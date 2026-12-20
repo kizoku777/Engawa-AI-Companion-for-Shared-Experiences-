@@ -57,8 +57,8 @@
 | **実 Android 15 `Canvas` 検証** | **`OK (3 tests)`**（19.382 s）：18 感情・53 動作・口パク・閉眼 0% 瞳透過・`aurora_pixel` 首ギャップ 0 px・`LEGACY` 4 表情・`drawBitmapMesh` p50 **5.610 ms** / p95 **7.273 ms** / p99 **7.693 ms**（`clipPath` 61→13 回） | `engawa/quality/phase18/android_canvas_metrics.json`、`boards/board_phase18_*.png` |
 | **5 場面共同鑑賞デモ（実 Android 15 Canvas）** | 各 90 フレーム（9.0 s @ 10fps）MP4 / GIF 計 10 本＋キーフレームボード目視確認（モック会話は画面内 `[モック会話]` / `[沈黙・非言語反応のみ]` 明記） | `engawa/quality/phase18/demos/*.{mp4,gif}`、`boards/board_phase18_5demos_keyframes.png` |
 | **UX 再撮影（朝昼夕夜・吹き出し同期・オンボ）** | 30 画面再撮影・目視確認（縁側可視 86.08%、Step 3 スクロールバー、Step 4 60h/500 円目安、驚き・ツッコミ表情同期） | `engawa/quality/phase18/boards/board_phase18_ux.png` |
-| **30 分実時間 Android 15 連続稼働ソーク** | 計測実行中（完了後に `phase18_soak_metrics.json` を追記） | `engawa/quality/phase18/phase18_soak_metrics.json` |
-| **0.5.1 移行・GitHub Actions CI（Linux `ubuntu-latest`）** | Draft PR 作成後に `debug-apk` / `android-tests` / `upgrade-from-051` 全ジョブ結果を追記 | GitHub Actions |
+| **30 分実時間 Android 15 連続稼働ソーク** | **`OK (1 test)`**（1,800.01 s / 38,782 frames / avg 21.55 fps / p50 **3.644 ms** / p95 **6.371 ms** / p99 **10.685 ms** / PSS 56,975→57,359 kB（+384 kB）/ GC 37 / inversions **0** / lip-sync conflicts **0** / pack swaps 21 / LEGACY rollbacks 14 / stop-restart 10 / consent revoke 10 / draw-after-stop **0** / API **0**） | `engawa/quality/phase18/phase18_soak_metrics.json`, `android15_soak_30min.txt` |
+| **0.5.1 移行・GitHub Actions CI（Linux `ubuntu-latest`）** | **全ジョブ成功**（PR #27 CI run `50630266699`）：`debug-apk`（4m 20s）・`android-tests`（6m 35s、**70 passed / 0 failed / 12 skipped**、screen fixture & periodic captions passed）・`upgrade-from-051`（2m 51s） | [CI run 50630266699](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/50630266699) |
 
 ### 検証済み候補 APK（テスト署名、ローカル保存・gitignore）
 - `engawa-0.6.0-dev-phase18-debug.apk`: **113,421,613 bytes**, SHA-256 `59aa152834d72a2fd9a7ca82a597a0fc2e7f4aa491ea655495244dfa295b262d`
