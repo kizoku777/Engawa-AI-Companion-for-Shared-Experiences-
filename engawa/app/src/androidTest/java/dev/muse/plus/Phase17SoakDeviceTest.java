@@ -34,6 +34,8 @@ public class Phase17SoakDeviceTest {
         int minutes = Math.max(1, Integer.parseInt(args.getString("phase17SoakMinutes", "31")));
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         context.deleteDatabase(DB);
+        android.content.SharedPreferences musePrefs = context.getSharedPreferences("muse", Context.MODE_PRIVATE);
+        final java.util.Map<String, ?> prefsBefore = new java.util.HashMap<>(musePrefs.getAll());
         Store store = new Store(context, DB);
         store.prefs.edit().remove(Phase17Flags.PREF_MODE).remove(Phase17Flags.PREF_OPT_IN)
                 .putBoolean("narrativeMemory", true).putBoolean("history", true)
@@ -149,6 +151,22 @@ public class Phase17SoakDeviceTest {
         assertTrue("coordinator stayed on the opt-in path", c.summary().contains("mode=opt_in"));
         store.close();
         context.deleteDatabase(DB);
+        // Restore the process-global prefs mutated above so other tests keep default retention.
+        android.content.SharedPreferences.Editor restore = musePrefs.edit().clear();
+        for (java.util.Map.Entry<String, ?> e : prefsBefore.entrySet()) {
+            String k = e.getKey(); Object v = e.getValue();
+            if (v instanceof Boolean bv) restore.putBoolean(k, bv);
+            else if (v instanceof String sv) restore.putString(k, sv);
+            else if (v instanceof Integer iv) restore.putInt(k, iv);
+            else if (v instanceof Long lv) restore.putLong(k, lv);
+            else if (v instanceof Float fv) restore.putFloat(k, fv);
+            else if (v instanceof java.util.Set<?> setv) {
+                java.util.Set<String> copy = new java.util.HashSet<>();
+                for (Object o : setv) if (o instanceof String so) copy.add(so);
+                restore.putStringSet(k, copy);
+            }
+        }
+        restore.commit();
     }
 
     private static long dbSizeKb(Context context) {

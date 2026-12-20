@@ -26,9 +26,11 @@ public class Phase17DeviceTest {
     private Context context;
     private Store store;
     private final List<String> dbs = new ArrayList<>();
+    private java.util.Map<String, ?> prefsBefore = new java.util.HashMap<>();
 
     @Before public void setUp() {
         context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        prefsBefore = new java.util.HashMap<>(context.getSharedPreferences("muse", Context.MODE_PRIVATE).getAll());
         String name = "phase17-" + System.nanoTime() + ".db";
         dbs.add(name);
         store = new Store(context, name);
@@ -40,9 +42,31 @@ public class Phase17DeviceTest {
     }
 
     @After public void tearDown() {
-        try { store.prefs.edit().remove(Phase17Flags.PREF_MODE).remove(Phase17Flags.PREF_OPT_IN).commit(); } catch (RuntimeException ignored) {}
+        // SharedPreferences ('muse') are process-global, not per-database: restore the full snapshot so
+        // narrativeMemory/history/etc. never leak into later tests (e.g. ScreenObservationTest privacy checks).
+        try { restorePrefs(); } catch (RuntimeException ignored) {}
         try { store.close(); } catch (RuntimeException ignored) {}
         for (String name : dbs) try { context.deleteDatabase(name); } catch (RuntimeException ignored) {}
+    }
+
+    private void restorePrefs() {
+        android.content.SharedPreferences sp = context.getSharedPreferences("muse", Context.MODE_PRIVATE);
+        android.content.SharedPreferences.Editor ed = sp.edit().clear();
+        for (java.util.Map.Entry<String, ?> e : prefsBefore.entrySet()) {
+            String k = e.getKey();
+            Object v = e.getValue();
+            if (v instanceof Boolean b) ed.putBoolean(k, b);
+            else if (v instanceof String s) ed.putString(k, s);
+            else if (v instanceof Integer i) ed.putInt(k, i);
+            else if (v instanceof Long l) ed.putLong(k, l);
+            else if (v instanceof Float f) ed.putFloat(k, f);
+            else if (v instanceof java.util.Set<?> set) {
+                java.util.Set<String> copy = new java.util.HashSet<>();
+                for (Object o : set) if (o instanceof String s) copy.add(s);
+                ed.putStringSet(k, copy);
+            }
+        }
+        ed.commit();
     }
 
     private static AutonomyBridge.Observation obs(long wall, String app, String work, String activity, String screen,
