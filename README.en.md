@@ -11,6 +11,8 @@ Engawa is an independent Android AI companion designed to share everyday experie
 > **Development preview — 0.6.0-dev, Phase 15**  
 > Android 14+. Updated 2026-12-20. The verified product baseline is [`a30a2b8`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/a30a2b817def9eb6842e1ba6017395c5aeff7b8b). This is not a stable public release or a physical-device-validated build.
 
+> **Latest integration CI: 5 unresolved Android test failures.** [Run 50588679530](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/50588679530) passed JVM/lint/debug APK and upgrade checks, but Android 15 reported 59 passed / 5 failed / 10 skipped. Persistent signing keys are not configured. [Issue #21](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/21) tracks the failures; no new release is being published.
+
 ## Features and status
 
 | Area | Status |

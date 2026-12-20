@@ -6,7 +6,7 @@
 
 | 優先 | 作業・受入条件 |
 | --- | --- |
-| P0 | 最新 Phase15 の全CI、Motorola edge40 30/60/120分、電池/発熱/FPS/PSS/録音許可/DRM/停止・削除・再起動・移行、継続署名と配布確認 |
+| P0 | [5件のAndroid回帰修正](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/21)、最新 Phase15 の全CI、Motorola edge40 30/60/120分、電池/発熱/FPS/PSS/録音許可/DRM/停止・削除・再起動・移行、継続署名と配布確認 |
 | P0 | schema v6 source_ids/work_key・削除伝播、派生要約・内輪ネタ・検索キャッシュの復活防止、独立監査 |
 | P1 | ゲーム画面理解：実タイトル・ジャンル分割の独立ラベル、OCR多言語、状態機械とフレーム差分の強いbaseline、重大誤断定の保留。Stage9/10を無条件採用しない |
 | P1 | 環境音：Stage11最終報告の監査、実音でprecision/recall/誤発火/min、ASR/VADとの分離・欠損ゲート |

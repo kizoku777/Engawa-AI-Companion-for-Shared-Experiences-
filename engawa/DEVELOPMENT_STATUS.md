@@ -26,6 +26,10 @@
 
 根拠：[プライバシー](PRIVACY_HARDENING_REPORT.md)、[永続化](PERSISTENCE_RECOVERY_REPORT.md)、[回帰表](PRIVACY_REGRESSION_MATRIX.csv)、[再現手順](REPRODUCE_PRIVACY_FIX.md)、[Phase14統合](PHASE14_INTEGRATION_REPORT.md)。本整理では既存製品コードを変更せず、上記基点の報告と追加の GitHub CI を区別する。
 
+## main統合後の CI（同日追記）
+
+[run 50588679530](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/50588679530)：debug APK（JVM/lint含む）、0.5.1からの移行ジョブ成功。継続署名ジョブは鍵未登録で署名APK生成なし。Android 15 全端末回帰 59 passed / 5 failed / 10 skipped。NarrativeTest 1件、Phase11MemoryStage2DeviceTest 1件、StoreTest 3件に失敗。原因は未確定で [Issue #21](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/21) に記録。製品コードは Phase15 基点と同一で、最新mainの全回帰は未達。0.6公開は保留。
+
 ## 重要事項
 
 - PS-01/02/03：代表的なPII検出、削除マーカーの永続化と世代ガードで独立プローブの残存不具合を修正。PS-05/06ほかにも対処。ただし非JPローカル電話形式・曖昧な数字・画像等の取りこぼし、ユーザー入力の生保存/エクスポート、フラッシュの完全消去は保証しない。

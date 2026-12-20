@@ -9,7 +9,7 @@
 - 履歴を保持した統合コミット: [`a81a3cb3eed27a9b7c9175c8999e254aa28edeb8`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/a81a3cb3eed27a9b7c9175c8999e254aa28edeb8)。両方を親として持つ。main は force push せず更新した。
 - Phase15 基点と統合コミットの比較は12ファイルのみ（文書、既存研究ノート、動画引継ぎ）。アプリ本体・ビルド・CI設定の差分0。旧mainの研究ノート・動画引継ぎのblobを保持。
 - [統合時の差分](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/compare/a30a2b817def9eb6842e1ba6017395c5aeff7b8b...a81a3cb3eed27a9b7c9175c8999e254aa28edeb8)。
-- [新 main の APK CI](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/50588679530) が起動（この文書の記録時点では実行中）。基点の645 JVM等は既存報告であり、新CIの合否ではない。
+- [新 main の APK CI](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/50588679530) は3/4ジョブ成功。debug/JVM/lint と移行は成功。継続署名ジョブは成功扱いだが鍵未登録で署名APK生成なし。Android端末回帰は59成功/5失敗/10スキップ。基点の645 JVM等と新CIを区別する。失敗詳細は [Issue #21](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/21)。
 - 研究ブランチ・評価タグは変更/削除しない。新モデルやアニメーションの製品採用は別タスク。
 
 ## PR の整理
@@ -24,4 +24,4 @@
 
 v0.5.1-preview は署名/移行互換性CIの入力でもある。公開旧APKはPhase15の安全性修正を含まない。新しい0.6の公開はこの更新では実施しない。
 
-削除はリリース管理権限を持つセッションが必要で、この記録時点のブラウザは未ログイン。実行結果が確認されるまでは旧3件を削除済みと扱わない。
+削除はリリース管理権限を持つセッションが必要で、ブラウザの追加ログインが完了しなかったため今回は削除未実施。実行結果が確認されるまでは旧3件を削除済みと扱わない。

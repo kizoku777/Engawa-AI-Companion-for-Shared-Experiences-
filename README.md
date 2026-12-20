@@ -11,6 +11,8 @@ Engawa（縁側）は、スマートフォンで毎日の体験を共有する A
 > **開発中 / 0.6.0-dev（Phase 15）** · Android 14+ · 非公式・非商用・無料の個人開発  
 > 2026-12-20 更新。開発コードの検証済み基点は [`a30a2b8`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/a30a2b817def9eb6842e1ba6017395c5aeff7b8b)。製品に未統合の研究は以下の表で明示しています。一般利用向け安定版・実機検証済み版ではありません。
 
+> **最新CI：端末回帰5件が未解決。** [run 50588679530](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/50588679530) で JVM/lint/debug APK・移行は成功、Android 15 は59成功/5失敗/10スキップ。継続署名鍵未登録。修正は [Issue #21](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/21) で追跡し、0.6の公開は保留しています。
+
 ## どんなアプリ？
 
 | 体験 | 実装されている基盤 |
