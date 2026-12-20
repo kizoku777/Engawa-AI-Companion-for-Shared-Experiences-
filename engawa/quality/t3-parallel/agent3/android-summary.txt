@@ -1,0 +1,30 @@
+Android 15 device QA summary (2026-12-21, Agent 3)
+- Device: isolated emulator on port 5600, AVD t3qa_api35, API 35 (Android 15), x86_64, 320x640, density 160, RAM 2560 MB
+- ANDROID_AVD_HOME: C:\Users\junca\AppData\Local\Temp\opencode\avd-t3qa (existing AVD home and emulator-5580 untouched)
+- APK: app-debug.apk / app-debug-androidTest.apk / MuseFixture-debug.apk installed on emulator-5600
+- Accessibility: dev.muse.plus/dev.muse.plus.ScreenAccess enabled
+- Emulator stopped after QA (adb -s emulator-5600 emu kill)
+
+Full instrumentation (excluding UpgradeFrom051Test, rebindFixtureService=true):
+  command: am instrument -w -r -e notClass dev.muse.plus.UpgradeFrom051Test -e rebindFixtureService true dev.muse.plus.test/androidx.test.runner.AndroidJUnitRunner
+  result: OK (114 tests), Time: 345.016
+  counts (unique tests): 114 total / 93 passed / 0 failed / 21 skipped (JUnit assumption -4: existing opt-in soak/benchmark/eval and deletion/restart tests)
+  logs/android-full-suite.log
+
+Key classes (unique pass/skip):
+  Phase16MemorySchemaDeviceTest 8/0
+  Phase16UnifiedDeviceTest 4/0
+  Phase17DeviceTest 6/0
+  Phase18CanonicalRuntimeDeviceTest 3/0
+  Phase18SharedMemoryDeviceTest 6/0 (includes deletionRestartTombstonesAndImportResurrectionGuard)
+  ScreenObservationTest 4/0
+  StoreTest 4/0
+  ApiUsageStoreTest 7/0
+
+Deletion/restart pair tests run individually with opt-in args (logs/deletion-restart.log):
+  Phase16DeletionRestartDeviceTest (phase16Kill=1): phase1 -> Process crashed (expected halt); phase2 -> OK (1 test), Time 0.475
+  Phase15DeletionRestartDeviceTest (phase15Kill=1): phase1 -> Process crashed (expected halt); phase2 -> OK (1 test), Time 0.772
+  Phase17DeletionRestartDeviceTest (phase17Kill=1): phase1 -> Process crashed (expected halt); phase2 -> OK (1 test), Time 0.673
+
+Note: running a whole deletion-restart class in one instrumentation invocation fails phase2 because phase1 halts the process; split by method (phase1 then phase2) is required.
+Not run: physical Motorola edge 40, live paid API (0 calls), UpgradeFrom051Test (CI upgrade-from-051 covers it).
