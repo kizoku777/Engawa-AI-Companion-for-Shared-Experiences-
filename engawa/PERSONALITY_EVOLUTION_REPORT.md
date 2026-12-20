@@ -1,6 +1,6 @@
 # Phase 17 キャラクター人格進化レポート
 
-- **実装:** `PersonalityEvolution.java` + `Phase17Coordinator` の event sourcing + `derived_memories(kind="character_event")`
+- **実装:** `PersonalityEvolution.java` + `Phase17Coordinator` の event sourcing + `UnifiedMemoryLedger.putDerived("character_event", ...)`（実 `Store` では schema v6 `derived_memories`）
 - **方針:** 利用者適応（`AdaptiveProfile` / `userPreferences` / `userObserved`）と、キャラクター自身の嗜好・意見・好奇心・余韻・再考・関係性を明確に分離する。既定は `LEGACY`、`EXPLICIT_OPT_IN` のみ。
 
 ## 1. 固定ベースライン
@@ -30,13 +30,13 @@
   1. `applyTraitExperience("curiosity", ±, "entry:<id>")`
   2. `reconsiderOwnOpinion("work:<workKey>" または "app:<app>", ±0.02〜0.03)`
   3. `addAfterglowEvent(topic, ±, 0.6, "entry:<id>")`
-  4. 各イベントを `derived_memories(kind="character_event", scope="memory", work_key, text=JSON, source_ids=["entry:<id>"])` に保存。
+  4. 各イベントを `UnifiedMemoryLedger.putDerived(store.narrative(), "character_event", JSON, ["entry:<id>"], work_key, now, 60, false)` で保存（実 `Store` では schema v6 `derived_memories(kind="character_event")`）。
 - 利用者ターン（`handleUserTurn`）:
   - 「〜が好き/嫌い/得意/苦手」→ `observeUserStatement`（`userPreferences` のみ）を `character_event` に保存。
   - 明示的な肯定反応（ありがとう/助かった/面白かった 等、否定・拒否を除く）→ `conversationalCloseness +0.02`, `topicSharedness +0.015` を証拠付きで記録。
   - 明示拒否・否定・無反応は人格や関係性を罰しない（内輪ネタ/ユーモア側のフィードバックとして処理）。
 - `PersonalityEvolution.promptFragment(now)` は「キャラクター自身の嗜好（利用者設定とは別）」として嗜好・自分の意見・余韻・関係性の数値を bounded に返し、`AutonomyHost.model().think` の既存プロンプト末尾と `ChatPanel` の既存コンテキストへ opt-in 時のみ追記される。
-- 再起動・削除後: `Phase17Coordinator.ensureFresh()` が `Store.deletionGeneration()` 変化で `derived_memories(kind="character_event")` を読み直し、`loadEvents` → `replay` で再構築する。ソース削除で派生行が連鎖削除されれば、次の再読込で基準値に戻る。
+- 再起動・削除後: `Phase17Coordinator.ensureFresh()` が `Store.deletionGeneration()` 変化で `UnifiedMemoryLedger.liveDerived(store.narrative(), now)` から `character_event` を読み直し、`loadEvents` → `replay` で再構築する。ソース削除で派生行が連鎖削除されれば、次の再読込で基準値に戻る。
 
 ## 4. 検証結果
 

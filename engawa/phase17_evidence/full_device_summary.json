@@ -1,0 +1,31 @@
+{
+  "device": "EngawaP17 (AVD) - 15",
+  "serial": "emulator-5596",
+  "tests": 115,
+  "skipped": 14,
+  "failed": 3,
+  "result": "FAILED (3 timing-sensitive failures on slow local emulator)",
+  "failures": [
+    {
+      "class": "dev.muse.plus.AdaptiveTurboDeviceTest",
+      "test": "actualObservationIntervalsAndAudioBurst",
+      "note": "burst/base interval timing under slow emulator"
+    },
+    {
+      "class": "dev.muse.plus.ScreenObservationTest",
+      "test": "periodicViewingReadsBothQuietCaptionsWithoutAnExtraAiEvaluation",
+      "note": "OCR missed ALPHA before 8.5s fixture switch on slow emulator"
+    },
+    {
+      "class": "dev.muse.plus.ScreenObservationTest",
+      "test": "oneTapSeesReaderAndConversationOperatesIt",
+      "note": "first mock AI call before screen text captured on slow emulator"
+    }
+  ],
+  "target_tests_passed": [
+    "ScreenObservationTest.autonomousEngineReactsOnTheDeviceWithoutAModel",
+    "ScreenObservationTest.permittedReaderScreenReachesMockObservation",
+    "Phase17DeviceTest 7/7"
+  ],
+  "note": "Post-fix targeted run on ec4b3ee: OK (20 tests). CI result recorded on PR #25."
+}

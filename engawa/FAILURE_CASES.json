@@ -252,6 +252,15 @@
       "test": "Phase17PureIntegrationTest.phase17IsWiredIntoRealProductExecutionPathsAndDuplicatesRemoved; Phase17DeviceTest"
     },
     {
+      "id": "DEV-05",
+      "area": "resolved_during_development",
+      "scenario": "Independent privacy probe probe_doubleDeleteAndMissingRowReconciliation failed on merge commit a760970: deleting the same entry twice bumped the deletion generation again because StructuredReflectionLedger/UnifiedMemoryLedger deletion hooks re-entered Store.ledgerDeleteSource",
+      "expected": "Double delete is idempotent: generation changes once, derived rows and tombstones stay reconciled",
+      "observed": "Store.ledgerDeleteSource/ledgerDeleteWork now short-circuit when the source/work tombstone already exists without calling beginDeletion; independent privacy probe passes 12/12 on ec4b3ee",
+      "status": "fixed",
+      "test": "AuditPrivacyProbeTest.probe_doubleDeleteAndMissingRowReconciliation (independent probe); Phase16MemorySchemaDeviceTest; Phase17DeviceTest"
+    },
+    {
       "id": "LIM-01",
       "area": "limitations",
       "scenario": "Real DeepSeek quality evaluation for reflection/humor and real LLM utterance quality",

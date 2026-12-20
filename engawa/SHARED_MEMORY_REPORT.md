@@ -36,11 +36,11 @@
   - 現在ティックで記録した entry は結果から除外（自分自身を過去記憶として想起しない）。
   - 未知語・ヒットなしは空リスト（捏造しない）。
   - 使用した記憶は `Store.noteRetrievals(ids, now)` で `retrieval_count` / `last_retrieved_at` のみ更新（確信度は上げない）。
-- 想起結果は (1) opt-in 時の反省証拠（`StructuredReflection` / `CognitiveCompanion`）、(2) 既存 think プロンプト末尾の参考ブロック（`AutonomyHost.model().think` の既存 1 回呼び出し内）、(3) `ChatPanel` の既存 chat コンテキスト、にのみ使う。追加 API 呼び出しはない。
+- 想起結果は (1) opt-in 時の反省証拠（`ReflectionIntegration` / `StructuredReflectionLedger` / `CognitiveCompanion`）、(2) 既存 think プロンプト末尾の参考ブロック（`AutonomyHost.model().think` の既存 1 回呼び出し内）、(3) `ChatPanel` の既存 chat コンテキスト、にのみ使う。追加 API 呼び出しはない。
 
 ## 4. 削除・同意撤回・保持
 
-- 原記憶の削除は Phase 16 `Store.delete(id)` / `deleteWorkEntries` / `withdrawNarrativeConsent` / `clearAll` がそのまま適用される。派生記録（`reflection` / `character_event` / `inside_joke` / `inside_joke_rejection`）は `derived_sources` 逆辺で連鎖削除。
+- 原記憶の削除は Phase 16 `Store.delete(id)` / `deleteWorkEntries` / `withdrawNarrativeConsent` / `clearAll` がそのまま適用される。派生記録（`reflection` / `reflection_record` / `character_event`）は schema v6 `derived_sources` 逆辺で連鎖削除され、内輪ネタ状態は `HumorStateStore` の削除フックで `deleted` になる。
 - `Phase17Coordinator` は `Store.deletionGeneration()` の変化を検知して `derived_memories` から状態を再読込するため、削除済み記憶を古いキャッシュから復活させない。`Store.clearEpoch()` が変わった場合は `process` が即 `legacy` を返す。
 - 自動忘却は Phase 16 `MemoryRetention` の明示保守（`ADAPTIVE` 既定 / `HIERARCHICAL` 任意）をそのまま利用し、Phase 17 から新しい自動スケジューラは追加していない。
 
@@ -49,9 +49,10 @@
 - `Phase17PureIntegrationTest.sharedExperienceClassifiesEightTypesAndNeverTreatsViewingAsEndorsement`（8 型・endorsement=false・ラベル/接頭辞）
 - `Phase17DeviceTest.optInWritesSharedExperienceToPhase16SqliteAndRecallsOnlyRelevantMemories`（実 SQLite 索引検索、関連 1 件のみ、未知語棄権、`retrieval_count` 増加）
 - `Phase17DeviceTest.legacyDefault...` / `shadowMode...`（LEGACY/SHADOW で `entries`・`derived_memories`・世代が不変）
-- `Phase17DeviceTest.insideJoke...`（全記憶削除後に派生が消え、再起動相当の新 coordinator で復活しない）
+- `Phase17DeviceTest.optInReflectionPersonalityDerivedRecordsAndSourceDeletionCascade`（ソース削除で `reflection` / `reflection_record` / `character_event` が消え、再起動相当の新 coordinator で基準値復帰）
+- `Phase17DeviceTest.unifiedInsideJokeStateRejectsAndDeletionPropagation`（明示拒否・削除語の永続化と復活禁止）
 - `Phase17DeletionRestartDeviceTest`（プロセス kill → 再起動で entries/derived/index 復活 0）
-- `Phase17SoakDeviceTest`（31 分連続実行で entries/derived/DB サイズ有界、未知語棄権）— 結果は `REGRESSION_REPORT.md` / `phase17_evidence/phase17_soak.log`。
+- `Phase17SoakDeviceTest`（opt-in の連続実行で entries/derived/DB サイズ有界、未知語棄権）— 結果は `REGRESSION_REPORT.md` / `phase17_evidence/phase17_soak.log`。
 
 ## 6. 限界
 

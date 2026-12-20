@@ -7,14 +7,10 @@
   "worktree": "C:/Users/junca/AppData/Local/Temp/opencode/phase17-integration",
   "base": {
     "branch": "main",
-    "commit": "147f6db",
-    "short": "147f6db",
-    "merged_phase15_1": "650a21b (origin/fix/phase15-release-reliability, PR #22)",
-    "merged_phase16": "1c6428e (feature/phase16-memory-reliability)",
-    "merge_commits": [
-      "b6c2e28",
-      "3ccf448"
-    ]
+    "commit": "11cde2aa40a8d704476943e2fb327fc50b7ea2eb",
+    "short": "11cde2a",
+    "merged_phase16_unified": "11cde2a (PR #24 Unified Experience Foundation)",
+    "merge_commit": "a760970152ad93cb4cbb182a6848c943787d20e1"
   },
   "references": {
     "phase15_1": "650a21b",
@@ -56,24 +52,19 @@
   },
   "implementationCommits": [
     {
-      "sha": "27e64b61642c27bdf3b3a8ca35571a104caadb43",
-      "short": "27e64b6",
-      "message": "Phase 17: integrate shared-experience memory, reflection, personality, humor, inside jokes, arbitration and budget"
+      "sha": "a760970152ad93cb4cbb182a6848c943787d20e1",
+      "short": "a760970",
+      "message": "Merge main (Phase 16 unified foundation) into Phase 17 integration; consolidate onto unified classes and remove duplicates"
     },
     {
-      "sha": "c991bae3f7c66bafef11fd827589eaf7f08f8846",
-      "short": "c991bae",
-      "message": "Phase 17: let strong grounded jokes and inside jokes outrank reflection in arbitration"
+      "sha": "27e64b61642c27bdf3b3a8ca35571a104caadb43",
+      "short": "27e64b6",
+      "message": "Phase 17: integrate shared-experience memory, reflection, personality, humor, inside jokes, arbitration and budget (earlier implementation, superseded by unified orchestration)"
     },
     {
       "sha": "f627f6853a1f34ed347fe453aefaa214496e6e94",
       "short": "f627f68",
-      "message": "Phase 17: use existing Stage 12 tiny linear humor judge model in strategies C/D"
-    },
-    {
-      "sha": "474acca99637d2485cd50de13e65c0f9718aae00",
-      "short": "474acca",
-      "message": "Phase 17: use truly out-of-vocabulary token for soak abstention assertion"
+      "message": "Phase 17: use existing Stage 12 tiny linear humor judge model in strategies C/D (earlier commit)"
     }
   ],
   "flags": {
@@ -94,25 +85,28 @@
         "GAME_STREAM",
         "USER_CONVERSATION"
       ],
-      "storage": "Phase 16 Store.addDetailed kind=episode + SQLite search index; no new DB",
+      "storage": "Phase 16 Store schema v6 entries (addDetailed kind=episode, work_key, event_key) + SQLite postings search index; no new DB",
       "retrieval": "SharedExperienceMemory.recall via Store.searchMemories; abstain on blank/unknown; exclude current tick; noteRetrievals",
       "viewing_is_not_endorsement": true
     },
     "autonomous_reflection": {
       "components": [
-        "StructuredReflection",
+        "ReflectionIntegration",
+        "StructuredReflectionLedger (Store schema v6 reflection_record with data JSON)",
+        "UnifiedMemoryLedger.putDerived(kind=reflection)",
         "CognitiveCompanion(TruthMaintenanceLayer,NarrativeUnderstanding,OccAppraisal)",
         "WorldModelSession",
+        "AdaptiveProfile",
         "ReflectionTiming"
       ],
       "rules": [
-        "future evidence rejected",
-        "idempotent confidence",
+        "future records invisible (availableAt <= now)",
+        "fact requires observed+confirmed+supporting evidence without counter-evidence",
+        "inference/hypothesis separation and confidence recompute",
         "association vs explicit causal",
-        "counter-evidence recompute",
-        "speech value rejects plot recap/generic/future leak/no evidence"
+        "reflectionSpeakable rejects generic/plot recap/future/vague/long"
       ],
-      "persistence": "derived_memories(kind=reflection) with entry source ids; deletion cascade + generation reload"
+      "persistence": "Store schema v6 derived_memories (kind=reflection_record + kind=reflection) with entry source ids; deletion cascade + generation reload"
     },
     "personality_evolution": {
       "baseline_traits": 6,
@@ -125,21 +119,17 @@
         "reconsider_step": 0.08,
         "afterglow_half_life_min": 30
       },
-      "separation": "own vs user preferences; user statement updates user only; absence no-op; event-sourced derived character_event rows"
+      "separation": "own vs user preferences; user statement updates user only; absence no-op; event-sourced via UnifiedMemoryLedger.putDerived(kind=character_event) in Store schema v6"
     },
     "humor": {
-      "policy": "Stage12 UnifiedHumorPolicy adapted to Java; one unified guard for internal/rule/external/LLM candidates",
+      "policy": "PR #24 UnifiedHumorPolicy + HumorIntegration.mergeState/decideMerged; one unified guard for internal/rule/external candidates; legacy external candidates checked with candidateVetoes",
       "strategies": [
-        "A_LLM_ONLY",
-        "B_RULES",
-        "C_RULES_SMALL_JUDGE",
-        "D_RULES_SMALL_DEEPSEEK (mock only)"
+        "PR #24 UnifiedHumorPolicy rule/tiny-model path (deterministic mock replay only)"
       ],
-      "product_strategy": "C_RULES_SMALL_JUDGE",
       "deepseek_humor_default": false,
       "extra_api_calls": 0,
       "silent_tsukkomi": true,
-      "small_judge_model": "Stage 12 TinyHumorModel linear_authored.json @481528d ported as TinyHumorJudge (48 features, 4 classes, 3 KB coefficients embedded, parity test); used as gate for strategies C/D; smallJudgeScore ranks guarded external candidates"
+      "small_judge_model": "PR #24 TinyHumorModel (linear_authored/mlp_authored @481528d, 48 features, 4 classes, parity-tested); advisory after hard gates; coordinator passes tiny-model-informed result via StepInput.humorResult"
     },
     "inside_joke": {
       "states": [
@@ -152,17 +142,19 @@
         "rejected",
         "deleted"
       ],
-      "cooldown_days": 7,
-      "dormancy_days": 14,
-      "saturated_rest_days": 21,
+      "implementation": "PR #24 HumorStateStore (key phase16:humor:state) + UnifiedHumorPolicy + HumorIntegration + Phase16DeletionHooks",
+      "cooldown_days": 14,
+      "dormancy_days": 21,
+      "mature_min_days": 30,
       "use_cap_window_days": 30,
       "max_uses": 4,
       "explicit_rejection_permanent": true,
       "no_response_is_unknown": true,
       "no_resurrection_after_delete": true,
-      "persistence": "derived_memories(kind=inside_joke / inside_joke_rejection)"
+      "persistence": "HumorStateStore bounded JSON (narrative key phase16:humor:state); deletion hooks mark deleted and keep short closure terms only"
     },
     "speech_arbitration": {
+      "implementation": "PR #24 UnifiedExperienceController + SpontaneousEmbodiedRouter + UnifiedPerceptionRouter; Phase17Coordinator.withChannel maps contract to existing Decision and 53 animation ids",
       "channels": [
         "NORMAL_CONVERSATION",
         "SPONTANEOUS_REFLECTION",
@@ -180,7 +172,8 @@
         "quiet_preference",
         "bubble_busy"
       ],
-      "animations": "existing 53 shipped ids only"
+      "animations": "existing 53 shipped ids only",
+      "extra_api_calls": 0
     },
     "api_budget": {
       "model": "deepseek-flash",
@@ -196,7 +189,8 @@
       "within_cap": true,
       "fx_jpy_per_usd": 150.0,
       "safety_buffer": 0.2,
-      "paid_api_calls_made": 0
+      "paid_api_calls_made": 0,
+      "implementation": "PR #24 UnifiedBudgetGuard + UnifiedEscalationRouter (canonical); Phase17Coordinator adds 0 API calls"
     },
     "experience_replay": {
       "scenario_count": 9,
@@ -216,43 +210,45 @@
       "funniness_claim": false,
       "naturalness_claim": false,
       "channels": {
-        "SPONTANEOUS_REFLECTION": 25,
-        "JOKE_TSUKKOMI": 23,
-        "QUIET_OBSERVATION": 10,
+        "SPONTANEOUS_REFLECTION": 35,
+        "JOKE_TSUKKOMI": 13,
+        "SILENT_BODY_REACTION": 8,
         "INSIDE_JOKE": 4,
-        "SILENT_BODY_REACTION": 1
+        "QUIET_OBSERVATION": 3
       }
     }
   },
   "verification": {
     "jvm": {
-      "classes": 127,
-      "tests": 670,
+      "classes": 135,
+      "tests": 704,
       "failures": 0,
       "errors": 0,
       "skipped": 0,
-      "new_phase17_tests": 18
+      "new_phase17_tests": 12
     },
     "lint": {
       "errors": 0,
       "warnings": 40
     },
     "apk": {
-      "debug_bytes": 111101594,
-      "debug_sha256": "a6239edabbb2c2c8881c194b1c2e21c95326bea5476b34965685a36f0527f093",
-      "test_bytes": 2395034,
-      "test_sha256": "a0f60135a8faf1ff43f13c2a1afb9995608ab44285f2298f6b507fcd98686d97"
+      "debug_bytes": 111542191,
+      "debug_sha256": "0be197f3c21225c223f5722fb0d134e686bfb5a03a749a9754df461f81bfef77",
+      "test_bytes": 2405039,
+      "test_sha256": "f188ed85f2c89bb2c720ad15a6ff5a1eee167d3cfd67b3c95450885508bea16a"
     },
     "device": {
       "avd": "EngawaP17",
       "serial": "emulator-5596",
       "full_suite": {
-        "tests": 97,
-        "result": "OK",
-        "seconds": 283.106
+        "tests": 115,
+        "skipped": 14,
+        "failed": 3,
+        "result": "local full suite had 3 timing-sensitive pre-existing failures on slow emulator (AdaptiveTurboDeviceTest interval, ScreenObservationTest periodicViewing/oneTap); target autonomousEngineReactsOnTheDeviceWithoutAModel, permittedReaderScreenReachesMockObservation and Phase17DeviceTest 7/7 passed; CI result recorded on PR #25",
+        "seconds": 480.2
       },
       "phase17_device_test": {
-        "tests": 6,
+        "tests": 7,
         "failures": 0
       },
       "phase16_schema_device_test": {
@@ -261,23 +257,19 @@
       },
       "phase17_kill_restart": "phase1 Process crashed -> phase2 OK (1 test)",
       "phase16_kill_restart_rerun": "phase1 Process crashed -> phase2 OK (1 test)",
+      "screen_observation_fixture_target": "PASS (included in targeted OK (20 tests))",
       "soak": {
-        "attempt1_note": "first 31-min soak passed elapsed/bounds but assertion used Japanese phrase sharing kanji U+77E5 with a stored entry (partial lexical hit); fixed test query to truly out-of-vocabulary ASCII token in 474acca and reran; evidence phase17_evidence/phase17_soak_attempt1_failed_query.log",
-        "minutes": 31,
-        "elapsedMs": 1861897,
-        "result": "OK (1 test)",
-        "entries": 9,
-        "derived": 63,
-        "dbKb": 144,
-        "warmPssKb": 38118,
-        "finalPssKb": 39944,
-        "unknownHits": 0,
-        "ticks": 588,
-        "userTurns": 83,
-        "deletions": 25,
-        "evidence": [
-          "engawa/phase17_evidence/phase17_soak.log",
-          "engawa/phase17_evidence/soak_summary.json"
+        "status": "running on final APK; result appended in follow-up evidence commit"
+      },
+      "targeted_post_fix": {
+        "tests": 20,
+        "result": "OK (20 tests)",
+        "includes": [
+          "Phase17DeviceTest 7/7",
+          "Phase16UnifiedDeviceTest 4/4",
+          "StoreTest 4/4",
+          "NarrativeTest 4/4",
+          "ScreenObservationTest#autonomousEngineReactsOnTheDeviceWithoutAModel with fixture"
         ]
       }
     },
@@ -285,14 +277,15 @@
       "tests": 12,
       "failures": 0,
       "errors": 0,
-      "commit": "f627f68"
+      "commit": "ec4b3ee",
+      "note": "initial merge a760970 exposed double-delete generation bump; fixed in ec4b3ee"
     },
     "runtime_replay": {
       "tests": 28,
       "failures": 0,
       "errors": 0,
       "fault_probes": "25/25 pass",
-      "commit": "f627f68"
+      "commit": "ec4b3ee"
     },
     "evidence_dir": "engawa/phase17_evidence/"
   },
@@ -327,7 +320,7 @@
     "bubbleBusy is false at AutonomyHost level; existing performDecision guard re-checks delivery",
     "SQLite deletion/tombstone/VACUUM is not cryptographic flash erase"
   ],
-  "finalCommit": "a95d57a636da843e74c04dc5ccb7d673b342b8d8",
+  "finalCommit": "ec4b3ee32207d0a435ef792468cb0f1f209469b5",
   "docsEvidenceCommits": [
     "2db6af4129b6cd2a8139f979bc2f1a1bb2cb0c76",
     "bd5c0a7ad6a1b894ce28ad776cebf886353a6175",
