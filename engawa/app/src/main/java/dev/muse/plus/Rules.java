@@ -1,5 +1,6 @@
 package dev.muse.plus;
 
+import dev.engawa.policy.PrivacySanitizer;
 import java.net.URI;
 import java.text.Normalizer;
 import java.util.HashSet;
@@ -25,16 +26,101 @@ final class Rules {
         }
         return uri;
     }
+    /**
+     * F-007 privacy gate. Wildcard allow (ordinaryApps mode) must still exclude credentials, 2FA, SMS/OTP, IME and
+     * financial apps. Always-denied classes (password managers, authenticators, SMS, IME, sensitive system packages)
+     * cannot be enabled even by an explicit allow entry; financial/securities/crypto/payment/email/government apps
+     * require an explicit allow entry. A malformed or blank package name fails closed.
+     */
     static boolean permittedPackage(String name, String allow, String deny) {
-        if (name == null || name.isBlank()) return false;
-        String lower = name.toLowerCase(Locale.ROOT);
-        if (lower.matches(".*(bank|wallet|password|authenticator|payment|paypay|broker|finance|bitwarden|1password|keepass|keyguard).*")
-                || lower.equals("com.android.systemui") || lower.equals("com.android.settings")) return false;
+        if (name == null) return false;
+        String clean = Normalizer.normalize(name, Normalizer.Form.NFKC).trim();
+        if (clean.isEmpty() || clean.chars().anyMatch(Character::isWhitespace)) return false;
+        String lower = clean.toLowerCase(Locale.ROOT);
+        if (alwaysDenied(lower)) return false;
         Set<String> allowed = packages(allow);
-        return allowed.contains(name) && !packages(deny).contains(name);
+        Set<String> denied = packages(deny);
+        if (denied.contains("*") || denied.contains(lower)) return false;
+        boolean wildcard = allowed.contains("*");
+        boolean explicit = allowed.contains(lower);
+        if (!wildcard && !explicit) return false;
+        if (!explicit && wildcardSensitive(lower)) return false;
+        return true;
     }
+
+    private static Set<String> packageTokens(String lower) {
+        Set<String> out = new HashSet<>();
+        for (String token : lower.split("[^a-z0-9]+")) if (!token.isEmpty()) out.add(token);
+        return out;
+    }
+
+    /** Credential / 2FA / SMS / IME / system classes that stay excluded even under an explicit allow entry. */
+    private static boolean alwaysDenied(String lower) {
+        if (lower.equals("com.android.systemui") || lower.equals("com.android.settings")
+                || lower.startsWith("com.google.android.gms") || lower.startsWith("com.android.vending")
+                || lower.contains("permissioncontroller") || lower.contains("keyguard")
+                || lower.contains("incognito") || lower.contains("credential")) return true;
+        Set<String> tokens = packageTokens(lower);
+        if (lower.contains("password") || lower.contains("passwd") || lower.contains("passkey") || lower.contains("keychain")
+                || lower.contains("1password") || lower.contains("onepassword") || lower.contains("bitwarden")
+                || lower.contains("lastpass") || lower.contains("dashlane") || lower.contains("keepass")
+                || lower.contains("enpass") || lower.contains("nordpass") || lower.contains("samsungpass")
+                || lower.contains("protonpass") || lower.contains("roboform") || lower.contains("msecure")
+                || lower.contains("authenticat") || lower.contains("authy") || lower.contains("freeotp")
+                || lower.contains("andotp") || lower.contains("twofactor") || lower.contains("two.factor")
+                || lower.contains("aegis") || lower.contains("wallet")
+                || tokens.contains("totp") || tokens.contains("2fa") || tokens.contains("mfa") || tokens.contains("otp")
+                || tokens.contains("pin")) return true;
+        // SMS / OTP messaging apps and telephony/contacts/IM apps (PS-05): phone numbers, call logs,
+        // contacts and private chat content must not become observation targets, even under wildcard allow.
+        if (tokens.contains("sms") || tokens.contains("mms") || lower.contains("messaging") || lower.contains(".messages")
+                || lower.contains("com.android.mms") || tokens.contains("dialer") || tokens.contains("telecom")
+                || tokens.contains("contacts") || tokens.contains("phone")
+                || lower.equals("com.android.phone") || lower.equals("com.android.server.telecom")
+                || lower.contains("com.whatsapp") || lower.contains("org.telegram")
+                || lower.contains("jp.naver.line.android") || lower.contains("line.android")
+                || lower.contains("facebook.orca") || lower.contains("com.instagram.android")
+                || lower.contains("com.facebook.katana") || lower.contains("com.facebook.lite")
+                || lower.contains("com.google.android.apps.messaging")
+                || lower.contains("com.samsung.android.messaging") || lower.contains("com.android.contacts")) return true;
+        // Keyboards / IMEs can observe every keystroke.
+        if (lower.contains("inputmethod") || lower.contains("input_method") || lower.contains("keyboard")
+                || lower.contains("swiftkey") || lower.contains("gboard") || lower.contains("fleksy")
+                || lower.contains("samsungkeyboard") || tokens.contains("ime") || lower.contains(".ime.")) return true;
+        return false;
+    }
+
+    /** Finance / payments / securities / crypto / email / government classes excluded under wildcard allow. */
+    private static boolean wildcardSensitive(String lower) {
+        Set<String> tokens = packageTokens(lower);
+        String[] substrings = {
+                "bank", "creditcard", "credit_card", "payjp", "rakuten.pay", "paypay", "paypal", "venmo", "cash.app",
+                "cashapp", "payment", "finance", "moneyforward", "mufg", "smbc", "mizuhobank", "mizuho", "japanpost.jp",
+                "rakuten.bank", "aozora", "resona", "securities", "broker", "brokerage", "trading", "investment",
+                "crypto", "bitcoin", "coinbase", "binance", "bitflyer", "coincheck", "kraken", "metamask", "phantom",
+                "ledger", "trezor", "robinhood", "schwab", "fidelity", "webull", "etrade", "tdameritrade",
+                "interactivebrokers", "nomura", "daiwa", "merpay", "dbarai", "d-barai", "au.pay", "linepay", "line.pay",
+                "alipay", "tencent.mm", "wechat", "weixin", "mynaportal", "myna", "jp.go.", "gov.",
+                "com.google.android.gm", "outlook", "gmail", "com.android.email", "email.provider", "yahoo.mobile.client.android.mail",
+                "stripe", "squareup", "sbi", "jcb", "visa", "mastercard", "amex"
+        };
+        for (String part : substrings) if (lower.contains(part)) return true;
+        for (String token : new String[]{"bank", "banking", "stocks", "stock", "invest", "broker", "mail", "email"})
+            if (tokens.contains(token)) return true;
+        return false;
+    }
+
+    /** PS-01: shared PrivacySanitizer (keywords + structured card/phone/email/OTP/API key/Bearer/private key). */
+    static boolean confidential(String text) { return PrivacySanitizer.containsSensitive(text); }
+
+    /** Central redaction used by prompts, diaries, logs and external-request boundaries. */
+    static String redact(String text) { return PrivacySanitizer.redact(text); }
+
     private static Set<String> packages(String list) {
-        return new HashSet<>(java.util.Arrays.asList(list.split("[,\\s]+")));
+        Set<String> out = new HashSet<>();
+        if (list == null) return out;
+        for (String part : list.split("[,\\s]+")) if (!part.isBlank()) out.add(part.strip().toLowerCase(Locale.ROOT));
+        return out;
     }
     static boolean quiet(int hour, int start, int end) {
         return start != end && (start < end ? hour >= start && hour < end : hour >= start || hour < end);
@@ -54,7 +140,15 @@ final class Rules {
     static int relevance(String query, String body) {
         Set<String> shared = tokens(query);
         shared.retainAll(tokens(body));
-        return Math.min(12, shared.size());
+        int overlap = Math.min(12, shared.size());
+        // F-018/E2E-011: a one-character (kanji/kana) query such as 「鍵」 has no bigram in the shared fragment index,
+        // so fall back to a direct containment check (returns 1, below the >=2 phrase-match thresholds).
+        if (overlap == 0 && query != null && body != null) {
+            String q = Normalizer.normalize(query, Normalizer.Form.NFKC).strip();
+            if (q.codePointCount(0, q.length()) == 1 && !Character.isDigit(q.codePointAt(0))
+                    && Character.isLetter(q.codePointAt(0)) && body.contains(q)) return 1;
+        }
+        return overlap;
     }
     static int sharedAppBonus(String query, String body) {
         String first = query.strip().split("\\s+", 2)[0];
@@ -79,22 +173,34 @@ final class Rules {
         return HIDDEN.matcher(output).replaceAll("");
     }
     static String silentEmotion(String action, int confidence, String emotion) {
-        if (!"react".equals(action) || confidence < 75 || confidence > 100) return "";
+        return silentEmotion(action, confidence, emotion, 75);
+    }
+
+    static String silentEmotion(String action, int confidence, String emotion, int minimum) {
+        if (!"react".equals(action) || confidence < minimum || confidence > 100) return "";
         return emotionEvent(emotion);
     }
 
     static String emotionEvent(String emotion) {
         return switch (emotion) {
             case "happy" -> "win";
+            case "funny" -> "funny";
             case "surprise" -> "surprise";
             case "sad" -> "sad";
             case "curious" -> "interesting";
+            case "angry","scared","moved","shy","frustrated" -> emotion;
+            case "disappointed" -> "disappointed";
+            case "worry" -> "worry";
             default -> "";
         };
     }
 
     static String speechEmotion(int confidence, String emotion) {
-        return confidence >= 75 && confidence <= 100 ? emotionEvent(emotion) : "";
+        return speechEmotion(confidence, emotion, 75);
+    }
+
+    static String speechEmotion(int confidence, String emotion, int minimum) {
+        return confidence >= minimum && confidence <= 100 ? emotionEvent(emotion) : "";
     }
 
     static boolean mayReact(long now, long previousAt, String previous, String next) {
@@ -126,7 +232,7 @@ final class Rules {
                                             boolean offline, boolean share, boolean localVision,
                                             boolean cloudVision, int textLength) {
         if (!enabled || textLength >= 120 || !("自動".equals(activity) || "ゲーム".equals(activity) || "動画".equals(activity))) return false;
-        if ("mock".equals(aiMode) || "embedded".equals(aiMode)) return false;
+        if ("mock".equals(aiMode) || "device".equals(aiMode)) return false;
         if (offline || "local".equals(aiMode) || "auto".equals(aiMode)) return localVision;
         return "cloud".equals(aiMode) && share && cloudVision;
     }
@@ -151,6 +257,11 @@ final class Rules {
 
     static int restingPosition(int anchor, int bottom, int distance) {
         return anchor <= bottom / 2 ? Math.min(bottom, anchor + distance) : Math.max(0, anchor - distance);
+    }
+
+    static boolean samePage(String app,String text,long hash,String nextApp,String next,long nextHash){
+        return app.equals(nextApp) && text.strip().length()>=12 && Long.bitCount(hash^nextHash)<5
+                && text.replaceAll("\\s+"," ").strip().equals(next.replaceAll("\\s+"," ").strip());
     }
 
     static int sceneTextHash(String text) {

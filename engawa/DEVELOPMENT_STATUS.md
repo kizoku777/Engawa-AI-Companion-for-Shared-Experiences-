@@ -1,59 +1,41 @@
-# Engawa 開発状況・リポジトリ索引
+# Engawa 開発状況（2026-12-20）
 
-確認：2026-12-16 JST。GitHub の main、PR、Actions、Releases と Phase 8 報告を照合したスナップショット。将来の状態は各リンクで確認する。
+[トップ](../README.md) · [技術](TECHNOLOGY.md) · [全ブランチ](REPOSITORY_INDEX.md) · [次の作業](ENGAWA_ROADMAP.md)
 
-## 入口
+## 製品の基準と配布
 
-| 目的 | リンク |
+| 区分 | 固定コミット・状態 |
 | --- | --- |
-| 概要 | [日本語](../README.md) / [English](../README.en.md) |
-| 公開試験版 | [v0.5.1-preview](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/releases/tag/v0.5.1-preview) |
-| 最新開発版（未マージ） | [PR #16](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/16) / [Phase 8 報告](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/05fb596bae5a89762397987e4c000bba32b634ed/engawa/PHASE8_REPORT.md) / [APK CI](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/49746495049) |
-| 研究 | [research/autonomous-engine](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/research/autonomous-engine)（c312ee4） |
-| 設計・次の作業 | [ロードマップ](ENGAWA_ROADMAP.md) / [動画アニメーション](VIDEO_ANIMATION_HANDOFF.md) / [Issue #5](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/5) |
-| 履歴・利用条件 | [PROGRESS](PROGRESS.md) / [権利と配布](../RIGHTS_AND_DISTRIBUTION.md) / [第三者表記](THIRD_PARTY_NOTICES.md) |
+| 開発版 | 0.6.0-dev / Phase 15 [a30a2b8](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/a30a2b817def9eb6842e1ba6017395c5aeff7b8b) |
+| 先行統合 | Phase 14 [9b9745e](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/9b9745e96f0a9539ba8987e569b0092eb11f888f) |
+| 旧公開版 | [v0.5.1-preview](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/releases/tag/v0.5.1-preview)（1bf2881、Phase 15 ではない） |
+| 旧 main 文書の履歴 | [4a61653](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/4a61653882805e7526fa840fd94554c04d16cf7c) |
+| 配布 | 開発APKはActions Artifact。安定リリース、継続署名鍵の登録・実機移行成功は未確認 |
 
-## 現在の状態と試験
+## 検証の区別
 
-- main の確認時点は 06be7e4（旧Android基盤と文書）。Phase 8 は未マージの下書き。公開済みAPKは v0.5.1-preview（1bf2881）、最新開発版は 05fb596。
-- #15 の実API試験は独立試験アプリ30分。最終10分の発言表示9回、中央値4.3秒。実ゲーム・動画・実機に一般化しない。
-- #16 は自律人格v3、端末内LLMの廃止、APIタブ、SQLite v4。報告書ではAndroid 15試験37成功、0失敗。最新 [APK CI](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/49746495049) のビルド、lint、単体試験、端末試験、更新試験成功。別の表現評価はスキップ。
-- [0.5.1移行試験](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/49745676455) はエミュレーター上。旧公開APKの署名は異なり、同じ鍵での更新と再インストール時の移行を区別する。継続署名鍵は未登録。 [署名ガイド](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/05fb596bae5a89762397987e4c000bba32b634ed/engawa/SIGNING.md)。
-- 研究バックアップの内容は c312ee4 に復元。元 Git bundle がないため元コミット daa7c0f の履歴は復元されていない。下書きバックアップは公開・削除しない。
-- 動画原本11本はリポジトリ未登録。方針・カタログのみ。素材の権利、変換、実機検証が必要。
+| 対象 | 基点の報告結果 |
+| --- | --- |
+| JVM | 123クラス、645/645、失敗・エラー・スキップ0（Phase 14の623を維持＋22） |
+| lint / build | 0 errors、40 warnings。debug/AndroidTest assemble・release Java compile 成功 |
+| APK | debug 110,671,858 B、SHA256 `1df94a257639bcddae92eb374dc5d49ce152adf0e663fc19205e54373b961f3d`（基点のローカル成果。現行コミットの再生成物ではない） |
+| 再現プローブ | 12/12プライバシー、25/25 fault probes、28/28評価テスト |
+| エミュレーター | 専用 Android15 で kill/restart 回復1件・Phase14回帰3件成功。旧Phase14の24件は別基点 |
+| 仮想時間 | 24h 17,280イベント・72h 51,840イベント、違反0の契約試験。実時間ではない |
+| 実機 | Motorola edge 40 の30/60/120分、発熱・電池・FPS・PSS・音声・人間評価は未実施 |
 
-## PR の依存関係（確認時点で14件 open）
+根拠：[プライバシー](PRIVACY_HARDENING_REPORT.md)、[永続化](PERSISTENCE_RECOVERY_REPORT.md)、[回帰表](PRIVACY_REGRESSION_MATRIX.csv)、[再現手順](REPRODUCE_PRIVACY_FIX.md)、[Phase14統合](PHASE14_INTEGRATION_REPORT.md)。本整理では既存製品コードを変更せず、上記基点の報告と追加の GitHub CI を区別する。
 
-これは GitHub 上の base/head の関係であり、全PRを順にマージする指示ではない。統合ブランチに既に含まれる変更の重複、未統合の差分、競合を確認してから統合する。
+## 重要事項
 
-| PR | head → base | 状態・役割 |
-| --- | --- | --- |
-| [#16](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/16) | feature/phase8-autonomous-engine → main | 下書き。#15依存の最新統合候補 |
-| [#15](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/15) | feature/deepseek-vision → feature/experience-lab | DeepSeek、公開0.5.1系列 |
-| [#14](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/14) | feature/experience-lab → feature/one-tap | 体験・操作試験 |
-| [#13](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/13) | feature/one-tap → feature/quiet-company | 観察開始・会話操作 |
-| [#12](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/12) | feature/quiet-company → feature/visual-ui-overhaul | 共同生活 |
-| [#11](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/11) | feature/visual-ui-overhaul → integration/veranda-shared-life | 下書き、UI刷新 |
-| [#9](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/9) | integration/veranda-shared-life → feature/engawa-veranda | 下書き、生活・縁側統合 |
-| [#7](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/7) | feature/engawa-veranda → integration/engawa-experience | 縁側 |
-| [#10](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/10) | feature/judgement-and-stability → feature/shared-life | 判定と安定性 |
-| [#8](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/8) | feature/shared-life → feature/daily-life | 共同生活拡張 |
-| [#6](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/6) | feature/daily-life → integration/engawa-experience | 日記・予想・生活支援 |
-| [#4](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/4) | integration/engawa-experience → main | 初期統合 |
-| [#3](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/3) | feature/narrative-memory → feature/integrated-cognition | 物語記憶 |
-| [#2](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/2) | feature/companion-intelligence → feature/shared-audio | 認知・記憶 |
+- PS-01/02/03：代表的なPII検出、削除マーカーの永続化と世代ガードで独立プローブの残存不具合を修正。PS-05/06ほかにも対処。ただし非JPローカル電話形式・曖昧な数字・画像等の取りこぼし、ユーザー入力の生保存/エクスポート、フラッシュの完全消去は保証しない。
+- schema v5。将来の安定 work_key/source_ids、派生記憶・内輪ネタ・埋め込み・嗜好への削除伝播は [契約](PHASE15_MEMORY_DELETION_CONTRACT.md) の段階。schema v6 未実装。
+- 既定 LEGACY、SHADOW は開発者設定（比較のみ）、DISTILLED 未解禁。研究候補のAPI削減率を現在の請求額に適用しない。
+- Stage 8/9 CNN、HGB8、GameUI-Net、Stage12ユーモア候補、階層記憶モデル、Stage4連続メッシュ描画は非同梱/未統合。既存画面変化・OCR・ASR/音響で動く。
+- RR-03：DeepSeekContextBridge は実送信未接続。既存 Ai のペルソナprefix、single-flight、予算予約・精算の経路を維持する。
+- 月額試算は仮定・既存価格表での参考（Astra独立監査の1日3h/30日：LEGACY 166円、50%キャッシュ102円；Phase15候補144円/88円）。実料金、現在の単価・トークン・キャッシュ実測ではない。
+- 継続署名、実機電力/熱、統合人間評価、ライセンス配布条件、ASR/OCRの多言語実データ検証が公開前の課題。
 
-## ブランチ・リリースの整理ルール
+## 過去版と関連PR
 
-確認時点で32ブランチ。main は案内と統合基盤、feature/* と integration/* は開発系列、research/* は研究成果、lab/* は比較試験・配布・移行検証用。chore/engawa-branding は名称変更の履歴。
-
-- 最新の作業起点は #16 の head。研究作業は research/autonomous-engine。旧PRの統合状態を確認するまでは feature/integration を削除しない。
-- lab/*、chore/engawa-branding、同じ c312ee4 を指す research/phase7-restore は整理候補に留める。PR、タグ、CI再現、バックアップへの参照と固有コミットを調べ、不要と確認してから別途削除判断する。
-- Releases は試験版と非公開バックアップを区別する。過去版のAPK・ハッシュ・ライセンス表記を保全する。Phase 8 はリリース済みと表記しない。
-- Issue #5 は採用方針の原本として保持。PR #16 に実装がある部分と、未完了・実機待ちの部分を分ける。新規実装・PRのクローズ・マージ・ブランチ削除はこの文書整理では実施しない。
-
-## 優先課題
-
-1. Phase 8 の統合差分と未マージPRの重複を確認し、継続署名・移行を整備する。
-2. 実機で共同鑑賞、自発発話、電池・発熱、記憶移行、API予算を検証する。
-3. 動画アニメーションの権利確認・変換PoC・再生アダプター・実機評価を進める。
+過去の個別PRは当時の差分証拠であり、順に再マージすべき作業リストではない。最新の製品統合に含まれる変更と、まだ別の研究候補を混ぜないこと。古いPR・タグ・研究ブランチを履歴として保持し、[索引](REPOSITORY_INDEX.md)を入口にする。旧mainの詳細なPR依存表は [旧文書](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/4a61653882805e7526fa840fd94554c04d16cf7c/engawa/DEVELOPMENT_STATUS.md) に保存されている。

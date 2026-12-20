@@ -14,7 +14,7 @@ mkdir -p "$ANDROID_AVD_HOME"
 adb start-server
 avdmanager create avd --name MuseCI --path "$ANDROID_AVD_HOME/MuseCI.avd" \
   --package 'system-images;android-35;default;x86_64' <<< no
-if [[ -n "${MUSE_REAL_MODEL:-}" ]]; then
+if [[ -n "${EXPERIENCE:-}" ]]; then
   sed -i '/^disk\.dataPartition\.size=/d' "$ANDROID_AVD_HOME/MuseCI.avd/config.ini"
   printf '\ndisk.dataPartition.size=10G\n' >>"$ANDROID_AVD_HOME/MuseCI.avd/config.ini"
 fi
@@ -57,21 +57,67 @@ until [[ $(timeout 12 adb shell getprop sys.boot_completed 2>>"$adb_log" | tr -d
 done
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
-gradle_args=(:app:connectedDebugAndroidTest)
-if [[ -n "${MUSE_REAL_MODEL:-}" ]]; then
-  gradle_args+=(
-    -Pandroid.testInstrumentationRunnerArguments.class=dev.muse.plus.EmbeddedModelTest
-    "-Pandroid.testInstrumentationRunnerArguments.museRealModel=$MUSE_REAL_MODEL"
-  )
-else
-  ./gradlew -p tests/screen-fixture assembleDebug
-  adb install tests/screen-fixture/build/outputs/apk/debug/MuseFixture-debug.apk
-  # Android can discard an enabled-service entry for a package that is not installed yet.
-  # The isolated instrumentation run enables it after Gradle installs Muse+.
-  gradle_args+=(-Pandroid.testInstrumentationRunnerArguments.rebindFixtureService=true)
+adb shell rm -rf /sdcard/Download/engawa-phase7
+if [[ -n "${SOAK_MINUTES:-}" ]]; then
+  # Phase 7: 60+ minute continuous soak (single instrumentation class; metrics pulled before the emulator stops).
+  gradle_args=()
+  source ci/pcm-fixture.sh
+  if [[ ${#gradle_args[@]} -eq 0 ]]; then
+    # push-triggered soak: the workflow_dispatch-only helper did not prepare fixtures itself.
+    if prepare_pcm; then
+      gradle_args+=(-Pandroid.testInstrumentationRunnerArguments.engawaPcm=true -Pandroid.testInstrumentationRunnerArguments.engawaVad=true)
+    else
+      echo "::error::Verified PCM / Silero VAD fixtures unavailable; cannot run the soak"
+      exit 1
+    fi
+  fi
+  result=0
+  ./gradlew :app:connectedDebugAndroidTest \
+    -Pandroid.testInstrumentationRunnerArguments.class=dev.muse.plus.ContinuousSoakTest \
+    -Pandroid.testInstrumentationRunnerArguments.engawaSoak=true \
+    -Pandroid.testInstrumentationRunnerArguments.engawaSoakMinutes="${SOAK_MINUTES}" \
+    "${gradle_args[@]}" || result=$?
+  mkdir -p build/phase7
+  adb pull /sdcard/Download/engawa-phase7 build/phase7 >/dev/null 2>&1 || true
+  exit "$result"
 fi
+if [[ -n "${COVIEW_MINUTES:-}" ]]; then
+  # Phase 8 item 5: 30+ minute real-time co-viewing product trial (offline counting model; no paid API).
+  result=0
+  ./gradlew :app:connectedDebugAndroidTest \
+    -Pandroid.testInstrumentationRunnerArguments.class=dev.muse.plus.CoViewingProductDeviceTest \
+    -Pandroid.testInstrumentationRunnerArguments.engawaCoViewing=true \
+    -Pandroid.testInstrumentationRunnerArguments.engawaCoViewingMinutes="${COVIEW_MINUTES}" || result=$?
+  mkdir -p build/phase7
+  adb pull /sdcard/Download/engawa-phase7 build/phase7 >/dev/null 2>&1 || true
+  exit "$result"
+fi
+if [[ -n "${TRIAL_MINUTES:-}" ]]; then
+  # Phase 10: 15/31/61-minute real-time integrated companion trial (v3 + PersonalityLayer + CompanionMemory
+  # over Android SQLite + EventTimeline + AdaptiveTurbo + RuntimeBudget; offline counting model, no paid API).
+  result=0
+  ./gradlew :app:connectedDebugAndroidTest \
+    -Pandroid.testInstrumentationRunnerArguments.class=dev.muse.plus.Phase10EndToEndTrialDeviceTest \
+    -Pandroid.testInstrumentationRunnerArguments.engawaTrial=true \
+    -Pandroid.testInstrumentationRunnerArguments.engawaTrialMinutes="${TRIAL_MINUTES}" || result=$?
+  mkdir -p build/phase7
+  adb pull /sdcard/Download/engawa-phase7 build/phase7 >/dev/null 2>&1 || true
+  exit "$result"
+fi
+if [[ "${EXPERIENCE:-}" == 1 ]]; then bash ci/walk.sh; exit; fi
+if [[ "${UPGRADE_CHECK:-}" == 1 ]]; then bash ci/check-upgrade.sh; exit; fi
+# The upgrade test needs the 0.5.1 data written by ci/check-upgrade.sh; it runs only there.
+gradle_args=(:app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.notClass=dev.muse.plus.UpgradeFrom051Test)
+./gradlew -p tests/screen-fixture assembleDebug
+adb install tests/screen-fixture/build/outputs/apk/debug/MuseFixture-debug.apk
+# Android can discard an enabled-service entry for a package that is not installed yet.
+# The isolated instrumentation run enables it after Gradle installs Muse+.
+gradle_args+=(-Pandroid.testInstrumentationRunnerArguments.rebindFixtureService=true)
+source ci/pcm-fixture.sh
 result=0
 ./gradlew "${gradle_args[@]}" || result=$?
+mkdir -p build/phase7
+adb pull /sdcard/Download/engawa-phase7 build/phase7 >/dev/null 2>&1 || true
 python3 - <<'PYTHON'
 from collections import Counter
 from pathlib import Path
