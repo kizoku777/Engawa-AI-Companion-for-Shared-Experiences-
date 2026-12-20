@@ -1,4 +1,102 @@
-# Phase 16 Active Execution Paths
+# Active Execution Paths — Phase 19 Social & Web Screen Understanding (with Phase 16 baseline)
+
+この文書は Phase 19 の画面理解が未参照クラス群ではなく、実際の製品実行経路に接続されていることを示す。Phase 19 の新機能は **既定 LEGACY（OFF）**、SHADOW / 明示オプトインは **debug ビルドのみ**、Release は常に LEGACY。LEGACY/SHADOW では既存の Phase 16/15 経路が不変。Phase 16 の元の記述は §Phase16 以降に保持している。
+
+## Phase 19 — Social & Web（`phase19Mode`）
+
+### 19.1 Activation / flags
+
+- `Phase19Flags.mode(store)` は `phase19Mode`（既定 `legacy`）+ `phase19ExplicitOptIn` を `BuildConfig.DEBUG` で解決する。`legacy` → LEGACY、`shadow` → SHADOW、`on` かつ opt-in → EXPLICIT_OPT_IN。Release/不明値は LEGACY に fail-closed。通常設定 UI なし。
+- 既定値は `Phase19Flags.resolveMode(null, false, true) = LEGACY`、`Phase19SocialWebDeviceTest` の sandbox Store で既定 LEGACY / debug opt-in を確認。
+
+### 19.2 入力経路（既存 AX + 既存 ML Kit OCR）
+
+```
+MuseOverlay.observeScreen -> ScreenAccess.capture
+  (既存 AccessibilityService 可視ノード -> Frame.Layout.nodes: AxNode[text,viewId,class,bounds,clickable,heading])
+  (既存 ML Kit OCR 結果 -> Frame.Layout.ocrLines: OcrLine[text,bbox,confidence]; 既存 ocr reuse も同じ行を保持)
+  (window title, 非パスワード address-bar 状ノードのみ strict URL candidate; query/fragment 除去 + Rules.redact)
+  Frame(app,text,hash,image,capturedAt,lower,stats,grid,layout)  // 旧コンストラクタは Layout.EMPTY で互換
+```
+
+- パスワード/フォーカス中編集欄は既存どおり `treeText` が null を返し capture 失敗（fail-closed）。新規 OCR/ASR/依存なし。DOM は仮定しない。
+
+### 19.3 レガシー/モック経路（`MuseOverlay.evaluate`）
+
+```
+MuseOverlay.evaluate(frame, attempt)
+  -> rememberFrame(frame) / 既存観測・gate・budget 計算
+  -> (mode==SHADOW) phase19ShadowProbe:
+         SocialWebExperienceBridge.fromFrame -> UnifiedPerceptionRouter.Input.phase19(SHADOW, input)
+         -> SocialWebScreenEngine.observe -> Phase19Flags.shadowObserved(numeric only)
+         -> Plan.socialWeb attached, Plan fields/decisions/memory/API unchanged
+  -> (mode==LEGACY) 既存経路のみ（Phase19 は即 return、Plan.socialWeb=null）
+  -> (mode==EXPLICIT_OPT_IN) unifiedExperienceStep:
+         if (!phase16Experience && mode!=ON) return null;
+         Phase16 StepInput.perception = UnifiedPerceptionRouter.Input(..., phase19(ON, structured))
+         flags: perception=true, humor=phase16Humor, escalation=phase16Escalation
+         -> UnifiedExperienceController.step:
+              p = UnifiedPerceptionRouter.plan(...)
+                   -> SocialWebScreenEngine.observe (AX+OCR+title/URL+layout, sanitize/redact/anonymize)
+                   -> Plan(socialWeb=obs, socialWebActive=true, lines/roles/duplicate/cloud flags refined)
+              sw = p.socialWeb()
+              duplicateSuppressed && (SPEAK|SILENT_EMBODIED) -> IGNORE duplicate_suppressed
+              embodied = SpontaneousEmbodiedRouter.route(SpontaneousSpeechGate + EmbodiedBody 53 IDs)
+              IGNORE -> Decision IGNORE
+              SILENT_EMBODIED -> Decision SILENT_EMBODIED (existing clip)
+              SPEAK:
+                reflectionFirst? -> reflection
+                else humor? -> UnifiedHumorPolicy
+                else sw && localReaction(sw) nonblank -> classification/actionType=screen_understanding, text=grounded local line
+                else reflection? -> reflection
+                esc = UnifiedEscalationRouter.plan(existing gates)
+                swBlocksApi = sw.consultation in {DEVICE_ONLY,SILENT}
+                apiCall = no local text && esc.shouldCallApi && !swBlocksApi
+                no local text && !apiCall -> IGNORE
+         -> phase19AfterDecision:
+              lastPhase19Report = "mode=on platform=... category=... attr=... consult=... dup=... missing=N"
+              SocialWebExperienceBridge.remember(store, sw, wallNow)
+                (only ON + store.flag("observe") + !duplicate + content; ads/nav/comments excluded)
+                -> store.add("memory", summary, "screen19", weight)  [existing entries v5]
+                -> UnifiedMemoryLedger.putDerived(store.narrative(), "screen_understanding", summary, ["entry:<id>"], ...)
+              decisions.add(DecisionTrace "画面理解 Phase19", title, "保存 #id / 出典 ... / consult ...")
+         -> back in evaluate:
+              Decision.speaks && !apiCall && text -> sayFromMemory(text, app, "統合経験") [bubble/TTS]
+              Decision.embodiedOnly -> express(existing clip)
+              Decision.ignored -> no bubble/body/API
+              Decision.speaks && apiCall -> existing single-flight Ai path (only when Phase16 escalation enabled & consent etc.)
+```
+
+### 19.4 自律 v3 経路（`MuseOverlay.rememberFrame` の `if (autonomous() && eligible())`）
+
+```
+rememberFrame(frame)
+  -> existing observation/packet/world/storyNote 構築
+  -> phase19AutonomousObservation(frame, worldNow, worldUptime):
+       LEGACY -> return null (即終了、完全に不変)
+       SHADOW -> UnifiedPerceptionRouter.plan(..., phase19(SHADOW, engineInput))
+                 -> Phase19Flags.shadowObserved(numeric only); lastPhase19Report = shadow summary; return null
+       ON     -> UnifiedPerceptionRouter.plan(..., phase19(ON, engineInput)) -> observation
+                 lastPhase19Report = phase19Report(obs); return obs
+  -> ON かつ non-duplicate && hasContent:
+       storyNote += "\n" + SocialWebExperienceBridge.promptHint(obs)   // untrusted-data framed, redacted, cited [L#]
+       SocialWebExperienceBridge.remember(store, obs, worldNow)        // existing Store v5 + ledger
+       decisions.add("画面理解 Phase19", ...)
+     ON かつ duplicate: decisions.add("重複観測のため記憶・文脈を抑制")
+  -> autonomy.observe(obs.withPacket(packet), frame.image(), storyNote)   // existing v3 engine / gates / EmbodiedBody / API budget unchanged
+```
+
+### 19.5 SHADOW / LEGACY の不変条件と削除契約
+
+- **SHADOW:** 上記の数値カウンタ（`Phase19Flags.summaryJson`: calls/attributed/duplicate/uncertain/deviceOnly/text/image/silent/injection/last codes）のみ。`MuseOverlay.debugReport()` に `画面理解19` 行。記憶書込み・吹き出し・身体・API 呼び出し・決定は一切変更しない。
+- **LEGACY（既定）:** `phase19Mode` 未設定で `mode==LEGACY`。`UnifiedPerceptionRouter.plan` の Phase19 ブロックは実行されず、既存フィールド/挙動は Phase 16 と同一（既存 Phase 16 JVM tests 全通過）。
+- **削除・同意:** 記憶要約は既存 `entries`（`source=screen19`）と `UnifiedMemoryLedger` 派生（`kind=screen_understanding`, `source_ids=[entry:<id>]`）。`Store.delete(id)` / `deleteWorkEntries` / `clearAll` / `withdrawNarrativeConsent` の既存連鎖で entry・派生・tombstone が処理される（`Phase19SocialWebDeviceTest` 実 Store で確認）。tombstone は ID と 16-hex hash のみで生本文を保持しない。
+- **プライバシー:** 全行 `Rules.redact`、注入文は `AutonomyPerception.sanitize` で隔離、handle は `@[user]` 置換 + 匿名ハッシュのみ。URL は query/fragment 除去、X/Twitter のユーザーパスは `/i/` に置換。生画面テキストは既定 LEGACY/SHADOW では保存しない。
+- **クラウド:** Phase 19 は新しい API 呼び出し経路を作らない。`consultation=DEVICE_ONLY/SILENT` は既存 escalation をさらに制限し、TEXT_ONLY/ONE_IMAGE_PLUS_TEXT の場合のみ既存 consent/observe/shareContext/offline/deviceOnly/tier/budget/single-flight の内側で相談候補になる。120 回/時上限 + 既存 `CallBudget`（既定 40/60 回/時） + `UnifiedBudgetGuard`（月 500 円）を維持。
+
+---
+
+# Phase 16 Active Execution Paths（baseline、変更なし）
 
 This document proves that Phase 16 is not a set of unreferenced classes: every capability has one real entry point, input contract, decision module, output, next step, user-visible result, activation condition, fallback, and deletion-eligibility rule. All Phase 16 activation flags default **OFF** and are debug-only; with flags OFF the pre-existing LEGACY paths run unchanged.
 

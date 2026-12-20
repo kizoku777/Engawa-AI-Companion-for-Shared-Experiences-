@@ -1,0 +1,23 @@
+started=2026-12-21 00:41:47 serial=emulator-5598 old_sha256=09940282e8784df164e707b978ab6786fe6b62c86dd5de5bed3366c80e2e8879
+signed disposable check/other APKs in temp lab (keys are temporary, never committed)
+rejected as expected (published 0.5.1-preview -> 0.6 check-signed): INSTALL_FAILED_UPDATE_INCOMPATIBLE (signature mismatch)
+dev.muse.plus.SeedFrom051:.
+Time: 0.811
+OK (1 test)
+0.5.1 seed exported 6 memories
+rejected as expected (other-key 0.6 while 0.5.1 data present): INSTALL_FAILED_UPDATE_INCOMPATIBLE (signature mismatch)
+0.5.1 data/DB stayed in place after rejected other-key install
+dev.muse.plus.UpgradeFrom051Test:.
+Time: 7.639
+OK (1 test)
+same-key in-place update 0.5.1-preview -> 0.6.0-dev (check-signed): updatedOver051 passed
+dev.muse.plus.UpgradeFrom051Test:.
+Time: 2.022
+OK (1 test)
+force-stop + restartedAfterForceStop passed
+dev.muse.plus.UpgradeFrom051Test:.
+Time: 0.191
+OK (1 test)
+fresh 0.6 install + 0.5.1 JSON import: all 6 memories restored without duplicates
+UPGRADE_CHECK_PASS
+finished=2026-12-21 00:42:27

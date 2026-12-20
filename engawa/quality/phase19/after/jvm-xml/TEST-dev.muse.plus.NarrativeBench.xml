@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.muse.plus.NarrativeBench" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-20T15:32:56" hostname="IMAMOTODEVICE" time="16.893">
+  <properties/>
+  <testcase name="ablation" classname="dev.muse.plus.NarrativeBench" time="7.883"/>
+  <testcase name="paraphraseGap" classname="dev.muse.plus.NarrativeBench" time="0.04"/>
+  <testcase name="loadAndLatency" classname="dev.muse.plus.NarrativeBench" time="8.97"/>
+  <system-out><![CDATA[[bench] queries=232 items=1030 events=568 stored=578 duplicatesFed=184 storeBytes=120734
+[bench] | system | recall@4 | precision@4 | nDCG@4 | MRR | 人物混同 | 古い事実が上位 | ネタバレ | 不在質問への返却 | µs/検索 | tokens/検索 |
+[bench] | B0 既存 (Rules.relevance+MemoryRank) | 0.458 | 0.115 | 0.329 | 0.285 | 0.125 | 0.563 | 0.750 | 1.000 | 9805 | 52.3 |
+[bench] | +BM25 n-gram (mem0 正規化) | 0.981 | 0.245 | 0.876 | 0.840 | 0.000 | 0.375 | 1.000 | 1.000 | 512 | 56.8 |
+[bench] | +エンティティ (mem0 entity boost) | 0.981 | 0.245 | 0.895 | 0.865 | 0.000 | 0.375 | 1.000 | 1.000 | 431 | 57.1 |
+[bench] | +時間的妥当性・ネタバレ上限 (Graphiti) | 0.986 | 0.247 | 0.910 | 0.884 | 0.000 | 0.000 | 0.000 | 1.000 | 385 | 57.1 |
+[bench] | +階層要約 (RAPTOR) | 0.986 | 0.247 | 0.910 | 0.884 | 0.000 | 0.000 | 0.000 | 1.000 | 681 | 57.8 |
+[bench] | +リンク展開 (A-MEM) | 0.986 | 0.247 | 0.910 | 0.884 | 0.000 | 0.000 | 0.000 | 1.000 | 551 | 57.8 |
+[bench] | 時間的妥当性 + 相対正規化（採用） | 0.986 | 0.247 | 0.917 | 0.894 | 0.000 | 0.000 | 0.000 | 1.000 | 376 | 56.7 |
+[bench] single-hop recall@4: 0.50 1.00 1.00 1.00 1.00 1.00 1.00
+[bench] multi-session recall@4: 0.30 1.00 1.00 1.00 1.00 1.00 1.00
+[bench] alias recall@4: 0.25 1.00 1.00 1.00 1.00 1.00 1.00
+[bench] same-name recall@4: 0.42 1.00 1.00 1.00 1.00 1.00 1.00
+[bench] knowledge-update recall@4: 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+[bench] temporal recall@4: 0.82 0.64 0.64 0.73 0.73 0.73 0.73
+[bench] spoiler recall@4: 0.75 1.00 1.00 0.00 0.00 0.00 0.00
+[bench] abstention recall@4: 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+[bench] duplicate events stored=0 of fed repeats 184
+[bench] hallucinated 'observed' claims=79 stored as observed=0
+[bench] abstention notice for unobserved episode 6: true
+[bench] context restored after reload: 6/6
+[paraphrase] exact wording recall@4=1.00 paraphrase recall@4=1.00 paraphrase top1=0.80 (n=10, 2000 distractors)
+[load] n=1000 uncapped insert=10ms heap≈3.0MB indexed=1000 search p50=1.53ms p95=2.20ms hit@4=1.00 long-tail=0/200
+[load] n=1000 cap5000+long-tail insert=10ms heap≈3.0MB indexed=1000 search p50=1.52ms p95=2.35ms hit@4=1.00 long-tail=0/200
+[load] n=10000 uncapped insert=126ms heap≈30.5MB indexed=10000 search p50=21.25ms p95=28.14ms hit@4=1.00 long-tail=0/200
+[load] n=10000 cap5000+long-tail insert=307ms heap≈15.8MB indexed=4866 search p50=17.94ms p95=24.00ms hit@4=1.00 long-tail=115/200
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

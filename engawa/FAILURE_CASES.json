@@ -1,136 +1,232 @@
 {
-  "schema": "engawa-phase16-failure-cases-v1",
-  "branch": "integration/phase16-unified-experience",
-  "base": "650a21b",
-  "note": "Honest residual limitations and failure cases from Phase 16 integration. Synthetic/emulator evidence only; no physical device or human evaluation performed.",
-  "cases": [
-    {
-      "id": "P16-F01",
-      "area": "validation",
-      "status": "not_executed",
-      "case": "Physical Motorola edge 40 ARM64 device validation (performance, thermal, battery, real screen/audio) was not performed.",
-      "impact": "CPU/PSS/battery/thermal and real-world OCR/YAMNet/SenseVoice accuracy unverified; emulator x86_64 results not representative.",
-      "mitigation": "REAL_DEVICE_CHECKLIST.md; keep all Phase 16 flags OFF in release until real-device approval."
-    },
-    {
-      "id": "P16-F02",
-      "area": "validation",
-      "status": "not_executed",
-      "case": "Human evaluation of Japanese humor naturalness/funniness and reflection quality was not performed (0 participants).",
-      "impact": "360 synthetic safety scenarios and template policies do not prove naturalness or humor quality.",
-      "mitigation": "Keep humor/reflection debug opt-in; use Stage 12 HUMAN_EVALUATION_PROTOCOL in future controlled evaluation."
-    },
-    {
-      "id": "P16-F03",
-      "area": "validation",
-      "status": "not_executed",
-      "case": "No real paid DeepSeek API request was executed; budget guard and escalation plans used mocks/token-equivalent estimates.",
-      "impact": "Live provider billing, prefix-cache hit rate and multi-frame latency are not verified.",
-      "mitigation": "UnifiedBudgetGuard uses conservative peak-price holds and clamps cap overflow; live test requires explicit owner approval."
-    },
-    {
-      "id": "P16-F04",
-      "area": "memory",
-      "status": "limited",
-      "case": "Deletion tombstones store source ids and 16-hex text hashes, not raw deleted text. A completely paraphrased memory with no shared text/hash/label may be created later.",
-      "impact": "Exact resurrection via summaries/import is blocked, semantic paraphrase detection is not possible without an embedding model (not permitted in Phase 16).",
-      "mitigation": "Derived records require source_ids and deletion closure is transitive; label/topic closure stored for humor; document limitation."
-    },
-    {
-      "id": "P16-F05",
-      "area": "memory",
-      "status": "limited",
-      "case": "Store.relatedCandidates caps candidate pool at 2000 rows (query-word SQL matches prioritized, then newest).",
-      "impact": "In a very large store where many query terms do not match any old row, arbitrary non-matching old memories may not be scored; 501st+ matching rows are no longer dropped.",
-      "mitigation": "Bounded latency; legacy search mode remains available; raise cap only with measured device latency."
-    },
-    {
-      "id": "P16-F06",
-      "area": "memory",
-      "status": "limited",
-      "case": "Corrupt ledger JSON fails closed for derived creation/display; historical unreadable tombstones cannot be recovered.",
-      "impact": "No derived resurrection is displayed, but deleted-text import hash check may lose older tombstones if ledger JSON is physically corrupted.",
-      "mitigation": "Store-level deletion markers remain durable in deletion_state; hooks rewrite new valid ledger on deletion."
-    },
-    {
-      "id": "P16-F07",
-      "area": "memory",
-      "status": "fixed_with_guard",
-      "case": "Persisted episodic chunk vectors could have wrong dimension/non-finite values from a different embedding provider/reranker build.",
-      "impact": "Stale vectors polluted cosine search; previously loaded unchecked.",
-      "mitigation": "EpisodicMemoryEngine validates dimension/finiteness on load, deletes invalid vectors via deleteChunkVector, exposes invalidVectorsDropped; scoring skips mismatched lengths."
-    },
-    {
-      "id": "P16-F08",
-      "area": "memory",
-      "status": "behavior_change",
-      "case": "StoreTest previously expected a deleted memory row to be restorable via backup JSON import.",
-      "impact": "Phase 15/16 deletion contract now blocks import of tombstoned text hash; StoreTest updated to expect no resurrection while still testing a fresh non-deleted import.",
-      "mitigation": "Documented in MEMORY_INTEGRATION_REPORT.md and UNIFIED_ARCHITECTURE.md; legacy migration itself untouched."
-    },
-    {
-      "id": "P16-F09",
-      "area": "humor",
-      "status": "limited",
-      "case": "TinyHumorModel assets are authored synthetic models; ART/ProGuard parity and real-world calibration were not verified.",
-      "impact": "Model is advisory only after deterministic hard gates; missing/corrupt asset falls back to rules.",
-      "mitigation": "Hard vetoes always win; model can only abstain at >=0.90 confidence for non-grounded jokes."
-    },
-    {
-      "id": "P16-F10",
-      "area": "perception",
-      "status": "contract_only",
-      "case": "Social & Web Understanding research is in_progress/partial (no real X screens, no GPU teacher, no human eval). ArticleBodyExtractor/NearDupSimHash/Bm25 research heuristics were not integrated.",
-      "impact": "X/web platforms emit input contracts and only local line filtering/dedupe; extraction quality on real pages unmeasured.",
-      "mitigation": "No false claim of research integration; router limits persistent data and applies consent/redaction."
-    },
-    {
-      "id": "P16-F11",
-      "area": "perception",
-      "status": "limited",
-      "case": "Stage11 acoustic gate was verified on synthetic hits/frame scores; real game/anime/film audio and Silero VAD integration on ARM64 were not run.",
-      "impact": "Hysteresis/refractory/audio gate logic verified, real-world false positive/negative rates unmeasured; audio alone never triggers reactions.",
-      "mitigation": "Audio availability false zeroes contribution; speechReactionAllowed always false; existing optional models unchanged."
-    },
-    {
-      "id": "P16-F12",
-      "area": "budget",
-      "status": "limited",
-      "case": "Budget guard is an estimate using pinned price table (DeepSeek Flash 2026-12-16) and FX 150 JPY/USD; provider price changes or over-reported tokens can differ from actual bill. Overflow above cap is clamped in ledger.",
-      "impact": "Ledger never exceeds ¥500 ceiling, but clamped overflow micro-yen may undercount actual provider cost in rare overage.",
-      "mitigation": "Conservative peak-price hold with image+max output; clamped overflow recorded; live billing verification requires approved key test."
-    },
-    {
-      "id": "P16-F13",
-      "area": "character/UX",
-      "status": "hold",
-      "case": "fix/portable-character-visual-quality (all 6 P0 claimed fixed with Java2D boards) and feature/immersive-veranda-ux were not merged.",
-      "impact": "No new character/veranda/onboarding changes; existing 53 actions/lip-sync/afterglow/gaze preserved. Pending real Android pixel/device and human evaluation; avoiding in-progress worktree interference.",
-      "mitigation": "Hold documented in MASTER matrix; existing behavior untouched and 53-action count covered by test."
-    },
-    {
-      "id": "P16-F14",
-      "area": "rollout",
-      "status": "limited",
-      "case": "All Phase 16 flags are debug-only preferences; if enabled in debug they persist until cleared and could be mistaken as product-ready.",
-      "impact": "Release builds fail closed to LEGACY and flags.read false; debug opt-in must be reset for clean comparison.",
-      "mitigation": "Phase16UnifiedDeviceTest verifies default OFF/LEGACY and debug toggle; docs state debug-only rollout."
-    },
-    {
-      "id": "P16-F15",
-      "area": "evaluation",
-      "status": "synthetic_only",
-      "case": "Experience comparison (40 pairs) is synthetic offline replay using legacy heuristic baseline and canned utterances.",
-      "impact": "Not evidence of real-world API reduction, naturalness or user experience.",
-      "mitigation": "Explicit labels in CSV/JSON/docs; separate emulator instrumentation/probe evidence."
-    },
-    {
-      "id": "P16-F16",
-      "area": "release",
-      "status": "pending",
-      "case": "Release signing keys not configured; release APK signing job skipped; Phase 15.1 was merged via PR #22 (`2c83d36`), but Phase 16 (this branch) remains unmerged to main; quality freeze remains.",
-      "impact": "No signed release or publication; branch only for review.",
-      "mitigation": "Do not register keys or publish; wait owner review/merge."
-    }
-  ]
+    "schema":  "engawa-phase19-failure-cases-v1",
+    "branch":  "integration/phase19-social-web-understanding",
+    "base":  "11cde2aa40a8d704476943e2fb327fc50b7ea2eb",
+    "note":  "Phase 16 residual cases preserved verbatim (P16-*); Phase 19 Social \u0026 Web integration cases appended (P19-*). Proxy/JVM/emulator evidence only; no physical device, human evaluation, real paid API or GPU.",
+    "cases":  [
+                  {
+                      "id":  "P16-F01",
+                      "area":  "validation",
+                      "status":  "not_executed",
+                      "case":  "Physical Motorola edge 40 ARM64 device validation (performance, thermal, battery, real screen/audio) was not performed.",
+                      "impact":  "CPU/PSS/battery/thermal and real-world OCR/YAMNet/SenseVoice accuracy unverified; emulator x86_64 results not representative.",
+                      "mitigation":  "REAL_DEVICE_CHECKLIST.md; keep all Phase 16 flags OFF in release until real-device approval."
+                  },
+                  {
+                      "id":  "P16-F02",
+                      "area":  "validation",
+                      "status":  "not_executed",
+                      "case":  "Human evaluation of Japanese humor naturalness/funniness and reflection quality was not performed (0 participants).",
+                      "impact":  "360 synthetic safety scenarios and template policies do not prove naturalness or humor quality.",
+                      "mitigation":  "Keep humor/reflection debug opt-in; use Stage 12 HUMAN_EVALUATION_PROTOCOL in future controlled evaluation."
+                  },
+                  {
+                      "id":  "P16-F03",
+                      "area":  "validation",
+                      "status":  "not_executed",
+                      "case":  "No real paid DeepSeek API request was executed; budget guard and escalation plans used mocks/token-equivalent estimates.",
+                      "impact":  "Live provider billing, prefix-cache hit rate and multi-frame latency are not verified.",
+                      "mitigation":  "UnifiedBudgetGuard uses conservative peak-price holds and clamps cap overflow; live test requires explicit owner approval."
+                  },
+                  {
+                      "id":  "P16-F04",
+                      "area":  "memory",
+                      "status":  "limited",
+                      "case":  "Deletion tombstones store source ids and 16-hex text hashes, not raw deleted text. A completely paraphrased memory with no shared text/hash/label may be created later.",
+                      "impact":  "Exact resurrection via summaries/import is blocked, semantic paraphrase detection is not possible without an embedding model (not permitted in Phase 16).",
+                      "mitigation":  "Derived records require source_ids and deletion closure is transitive; label/topic closure stored for humor; document limitation."
+                  },
+                  {
+                      "id":  "P16-F05",
+                      "area":  "memory",
+                      "status":  "limited",
+                      "case":  "Store.relatedCandidates caps candidate pool at 2000 rows (query-word SQL matches prioritized, then newest).",
+                      "impact":  "In a very large store where many query terms do not match any old row, arbitrary non-matching old memories may not be scored; 501st+ matching rows are no longer dropped.",
+                      "mitigation":  "Bounded latency; legacy search mode remains available; raise cap only with measured device latency."
+                  },
+                  {
+                      "id":  "P16-F06",
+                      "area":  "memory",
+                      "status":  "limited",
+                      "case":  "Corrupt ledger JSON fails closed for derived creation/display; historical unreadable tombstones cannot be recovered.",
+                      "impact":  "No derived resurrection is displayed, but deleted-text import hash check may lose older tombstones if ledger JSON is physically corrupted.",
+                      "mitigation":  "Store-level deletion markers remain durable in deletion_state; hooks rewrite new valid ledger on deletion."
+                  },
+                  {
+                      "id":  "P16-F07",
+                      "area":  "memory",
+                      "status":  "fixed_with_guard",
+                      "case":  "Persisted episodic chunk vectors could have wrong dimension/non-finite values from a different embedding provider/reranker build.",
+                      "impact":  "Stale vectors polluted cosine search; previously loaded unchecked.",
+                      "mitigation":  "EpisodicMemoryEngine validates dimension/finiteness on load, deletes invalid vectors via deleteChunkVector, exposes invalidVectorsDropped; scoring skips mismatched lengths."
+                  },
+                  {
+                      "id":  "P16-F08",
+                      "area":  "memory",
+                      "status":  "behavior_change",
+                      "case":  "StoreTest previously expected a deleted memory row to be restorable via backup JSON import.",
+                      "impact":  "Phase 15/16 deletion contract now blocks import of tombstoned text hash; StoreTest updated to expect no resurrection while still testing a fresh non-deleted import.",
+                      "mitigation":  "Documented in MEMORY_INTEGRATION_REPORT.md and UNIFIED_ARCHITECTURE.md; legacy migration itself untouched."
+                  },
+                  {
+                      "id":  "P16-F09",
+                      "area":  "humor",
+                      "status":  "limited",
+                      "case":  "TinyHumorModel assets are authored synthetic models; ART/ProGuard parity and real-world calibration were not verified.",
+                      "impact":  "Model is advisory only after deterministic hard gates; missing/corrupt asset falls back to rules.",
+                      "mitigation":  "Hard vetoes always win; model can only abstain at \u003e=0.90 confidence for non-grounded jokes."
+                  },
+                  {
+                      "id":  "P16-F10",
+                      "area":  "perception",
+                      "status":  "contract_only",
+                      "case":  "Social \u0026 Web Understanding research is in_progress/partial (no real X screens, no GPU teacher, no human eval). ArticleBodyExtractor/NearDupSimHash/Bm25 research heuristics were not integrated.",
+                      "impact":  "X/web platforms emit input contracts and only local line filtering/dedupe; extraction quality on real pages unmeasured.",
+                      "mitigation":  "No false claim of research integration; router limits persistent data and applies consent/redaction."
+                  },
+                  {
+                      "id":  "P16-F11",
+                      "area":  "perception",
+                      "status":  "limited",
+                      "case":  "Stage11 acoustic gate was verified on synthetic hits/frame scores; real game/anime/film audio and Silero VAD integration on ARM64 were not run.",
+                      "impact":  "Hysteresis/refractory/audio gate logic verified, real-world false positive/negative rates unmeasured; audio alone never triggers reactions.",
+                      "mitigation":  "Audio availability false zeroes contribution; speechReactionAllowed always false; existing optional models unchanged."
+                  },
+                  {
+                      "id":  "P16-F12",
+                      "area":  "budget",
+                      "status":  "limited",
+                      "case":  "Budget guard is an estimate using pinned price table (DeepSeek Flash 2026-12-16) and FX 150 JPY/USD; provider price changes or over-reported tokens can differ from actual bill. Overflow above cap is clamped in ledger.",
+                      "impact":  "Ledger never exceeds ¥500 ceiling, but clamped overflow micro-yen may undercount actual provider cost in rare overage.",
+                      "mitigation":  "Conservative peak-price hold with image+max output; clamped overflow recorded; live billing verification requires approved key test."
+                  },
+                  {
+                      "id":  "P16-F13",
+                      "area":  "character/UX",
+                      "status":  "hold",
+                      "case":  "fix/portable-character-visual-quality (all 6 P0 claimed fixed with Java2D boards) and feature/immersive-veranda-ux were not merged.",
+                      "impact":  "No new character/veranda/onboarding changes; existing 53 actions/lip-sync/afterglow/gaze preserved. Pending real Android pixel/device and human evaluation; avoiding in-progress worktree interference.",
+                      "mitigation":  "Hold documented in MASTER matrix; existing behavior untouched and 53-action count covered by test."
+                  },
+                  {
+                      "id":  "P16-F14",
+                      "area":  "rollout",
+                      "status":  "limited",
+                      "case":  "All Phase 16 flags are debug-only preferences; if enabled in debug they persist until cleared and could be mistaken as product-ready.",
+                      "impact":  "Release builds fail closed to LEGACY and flags.read false; debug opt-in must be reset for clean comparison.",
+                      "mitigation":  "Phase16UnifiedDeviceTest verifies default OFF/LEGACY and debug toggle; docs state debug-only rollout."
+                  },
+                  {
+                      "id":  "P16-F15",
+                      "area":  "evaluation",
+                      "status":  "synthetic_only",
+                      "case":  "Experience comparison (40 pairs) is synthetic offline replay using legacy heuristic baseline and canned utterances.",
+                      "impact":  "Not evidence of real-world API reduction, naturalness or user experience.",
+                      "mitigation":  "Explicit labels in CSV/JSON/docs; separate emulator instrumentation/probe evidence."
+                  },
+                  {
+                      "id":  "P16-F16",
+                      "area":  "release",
+                      "status":  "pending",
+                      "case":  "Release signing keys not configured; release APK signing job skipped; Phase 15.1 was merged via PR #22 (`2c83d36`), but Phase 16 (this branch) remains unmerged to main; quality freeze remains.",
+                      "impact":  "No signed release or publication; branch only for review.",
+                      "mitigation":  "Do not register keys or publish; wait owner review/merge."
+                  },
+                  {
+                      "id":  "P19-F01",
+                      "area":  "validation",
+                      "status":  "not_executed",
+                      "case":  "Physical Android device validation (Motorola edge 40) of Phase 19 was not run. Native AccessibilityService nodes, ML Kit OCR line boxes/confidence, real audio/ASR and real apps were not measured.",
+                      "impact":  "JVM product-engine evaluation uses research DOM-proxy AX + RapidOCR lines; emulator checks cover Store/Overlay logic only. Real-device latency, battery, thermal and OCR quality are unverified.",
+                      "mitigation":  "Keep phase19Mode default LEGACY; require Issue #26 real-Android evaluation before any default enablement."
+                  },
+                  {
+                      "id":  "P19-F02",
+                      "area":  "evaluation",
+                      "status":  "limited",
+                      "case":  "Frozen evaluation fixture (84 Stage 2 real screens, 140/139/140 answerable + 32/32/32 unanswerable) uses DOM-derived weak references, not human labels.",
+                      "impact":  "Scores are proxy measurements; reference noise (Mastodon/YouTube metadata lines, DOM/OCR concatenation) lowers key_point accuracy. They are not the Stage 2 research C numbers and not real product accuracy.",
+                      "mitigation":  "Scorecard and docs label proxy explicitly; failures stored in scorecard.json; human-labelled real-device evaluation required for acceptance."
+                  },
+                  {
+                      "id":  "P19-F03",
+                      "area":  "acceptance",
+                      "status":  "not_achieved",
+                      "case":  "Issue #26 90% target per domain is not achieved on the proxy evaluation: X 0.8357, YouTube 0.8993, Web 0.9286; all_domains_90pct_each=false.",
+                      "impact":  "First-stage 90% milestone cannot be claimed; key_point is the limiting type (X 0.607, YouTube 0.745, Web 0.821).",
+                      "mitigation":  "Report exact measured numbers; prioritize key-point extraction, layout/scroll integration, native AX/ML Kit evaluation and human-labelled unseen data."
+                  },
+                  {
+                      "id":  "P19-F04",
+                      "area":  "dataset",
+                      "status":  "limited",
+                      "case":  "Evaluation data has no real native X app screens (X 28 = public X embeds/Mastodon proxies), only 2 zh-Hans X screens, and YouTube audio/ASR is absent.",
+                      "impact":  "X and YouTube audio/multilingual generalization to real apps is not measured; no claims for private feeds/DM or DRM content.",
+                      "mitigation":  "Document per-language counts and zero real X app screens; no login/DRM circumvention; add consented real-app data only in approved research."
+                  },
+                  {
+                      "id":  "P19-F05",
+                      "area":  "android/input",
+                      "status":  "limited",
+                      "case":  "Android has no DOM. URL is only captured from strict address-bar-like non-password Accessibility nodes; native apps or browsers not exposing it yield url_missing.",
+                      "impact":  "On native apps/webviews without visible URL nodes, host attribution falls back to title or is marked missing; attribution confidence is lower than in DOM-proxy evaluation.",
+                      "mitigation":  "Explicit missingFields and no fabricated URL/host; engine fails closed to uncertain/TEXT_ONLY policy; verify on real browsers/apps."
+                  },
+                  {
+                      "id":  "P19-F06",
+                      "area":  "integration-dependency",
+                      "status":  "pending_external",
+                      "case":  "PR #25 (Phase 17: schema v6/persistent index/shared experience memory/personality/humor) and PR #27 (Phase 18: animation/UX) are not merged to main base 11cde2a.",
+                      "impact":  "Phase 19 connects to existing Phase 16 equivalents (Store v5/UnifiedMemoryLedger/ReflectionIntegration/HumorPolicy). Phase 17 v6/shared memory/personality and Phase 18 rendering are not exercised together yet.",
+                      "mitigation":  "Observation contract is isolated in SocialWebScreenEngine/Bridge for a small adapter after Phase17/18 merge; no duplication or modification of those branches."
+                  },
+                  {
+                      "id":  "P19-F07",
+                      "area":  "ocr/asr",
+                      "status":  "not_executed",
+                      "case":  "No new OCR/ASR engine was added; existing ML Kit/SenseVoice/VAD/YAMNet are reused. ML Kit accuracy on the Stage 2 multilingual screens was not re-measured.",
+                      "impact":  "Research RapidOCR/tesseract values are not product accuracy; real ML Kit line quality/confidence distribution is unknown.",
+                      "mitigation":  "No new weights; ML Kit stays primary; research OCR not bundled; evaluate ML Kit lines in SHADOW on real device before changing OCR."
+                  },
+                  {
+                      "id":  "P19-F08",
+                      "area":  "budget/api",
+                      "status":  "not_executed",
+                      "case":  "No real paid DeepSeek API call was executed. 120/hour consultation cap, monthly 500 yen guard, cache hit and image ratio were verified only with JVM/mocks and stored price estimates.",
+                      "impact":  "Actual billing, latency, provider cache behavior and real response quality are unverified; estimates may differ from real usage.",
+                      "mitigation":  "Existing UnifiedEscalationRouter/UnifiedBudgetGuard/UsageBudget/consent gates kept; Phase19 policy can only restrict API; real test requires owner approval."
+                  },
+                  {
+                      "id":  "P19-F09",
+                      "area":  "semantics",
+                      "status":  "limited",
+                      "case":  "Claims/evidence extraction is rule-based on verbatim sentences; claims may be incomplete or miss implicit reasoning/irony. Screen content may contain claims that are false in the world.",
+                      "impact":  "Engine represents observed screen statements, not verified truth; key_point/claims can miss meaning and must not be treated as user opinion or fact.",
+                      "mitigation":  "Prompt/memory label screen content as untrusted observed statements; no inference beyond visible text; 90% semantic evaluation still pending."
+                  },
+                  {
+                      "id":  "P19-F10",
+                      "area":  "rollout",
+                      "status":  "limited",
+                      "case":  "Phase 19 is debug-only preference mode (phase19Mode=legacy default; shadow/on reachable only in debug + explicit opt-in); SHADOW counters are process-wide static values.",
+                      "impact":  "No normal user setting or release activation; debug opt-in persists until reset; SHADOW diagnostics are numeric only and not persisted across process restarts.",
+                      "mitigation":  "Release fails closed to LEGACY; Phase19SocialWebTest/Phase19SocialWebDeviceTest verify defaults and SHADOW write-free behavior."
+                  },
+                  {
+                      "id":  "P19-F11",
+                      "area":  "privacy/injection",
+                      "status":  "limited",
+                      "case":  "Privacy sanitizer and injection quarantine are shared existing rules (not perfect detection). Handle anonymization covers standard @handle / URL shapes but unusual embedded handles or external redirect targets may remain.",
+                      "impact":  "Residual PII/injection risk exists; model-level injection resistance was not measured.",
+                      "mitigation":  "All lines Rules.redact + AutonomyPerception.sanitize; handles replaced/anonymous hashes; URLs query-stripped and user path anonymized; screen treated as untrusted data; real-device privacy/fault probes still required."
+                  },
+                  {
+                      "id":  "P19-F12",
+                      "area":  "release",
+                      "status":  "pending",
+                      "case":  "Release signing key not configured; Phase 19 branch is not merged to main and no public release/tag is created.",
+                      "impact":  "Only a debug/test-signed candidate and PR can be produced; quality freeze/release gates remain owner decisions.",
+                      "mitigation":  "No main direct push/force push/release; PR remains Draft until CI, quality gates and owner approval."
+                  }
+              ]
 }

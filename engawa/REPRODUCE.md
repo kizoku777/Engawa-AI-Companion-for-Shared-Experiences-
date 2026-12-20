@@ -1,4 +1,104 @@
-# Phase 10 再現手順
+# Phase 19 再現手順（Social & Web 画面理解統合）
+
+対象: `integration/phase19-social-web-understanding`（基点 `origin/main` `11cde2a`）。別ブランチ/worktree の履歴は下に保持している。
+
+## P19-1. 環境
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Microsoft\jdk-17.0.20.101-hotspot"   # 環境に合わせて JDK 17
+$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
+$env:ANDROID_SDK_ROOT = $env:ANDROID_HOME
+Set-Location C:\Users\junca\AppData\Local\Temp\opencode\phase19-social-web\engawa
+```
+
+- Windows / JDK 17 / Android SDK platform 35 / Gradle Wrapper 8.10.2、`--offline` のみ。新規依存なし。
+- **作業パス注意:** 日本語を含む OneDrive パスの worktree では Gradle テストワーカーが `ClassNotFoundException` になる環境があるため、ASCII のみの temp worktree で実行する。
+- 有料 API 0 回・GPU なし・CPU のみ。`main` 直接 push / force push / release / tag は行わない。
+
+## P19-2. 評価 fixture の再生成（Stage 2 研究データを再利用。研究の再実施ではない）
+
+```powershell
+git fetch origin research/social-web-understanding-stage2
+python tools\phase19\build_screen_eval_fixture.py
+# 生成物（コミット済み）:
+#   app/src/test/resources/phase19/screen_understanding_eval.json
+#   quality/phase19/DATASET_MANIFEST.json
+```
+
+- 由来: `origin/research/social-web-understanding-stage2` @ `57f0497` の `data/real_screens.json`, `data/reference_screens.json`, `results/ocr_modern_rapidocr310.json`。
+- 84 画面（X/YouTube/Web 各 28、ja/en/zh-Hant/zh-Hans）、回答可能 140/139/140 問、回答不能 32/32/32 問。ラベルは DOM 由来の弱参照で人間 GT ではない。テスト専用で APK 非同梱。
+
+## P19-3. JVM テスト（Phase 19 + 全回帰）
+
+```powershell
+# 統合テスト（fixture 評価 scorecard を quality/phase19/ に再生成）
+.\gradlew.bat --offline :app:testDebugUnitTest --tests "dev.muse.plus.Phase19SocialWebTest" --console=plain
+
+# 全 JVM 回帰
+.\gradlew.bat --offline :app:testDebugUnitTest --console=plain
+```
+
+- `Phase19SocialWebTest`（10 tests）: fixture 評価、フラグ、YouTube/X/Web の役割/重複/文脈/範囲、欠損/注入/PII、Router LEGACY/SHADOW/ON、Controller ローカル発話/API 抑制、既存 Ledger 削除伝播、120 回/時上限。
+- 最終結果・件数は `REGRESSION_REPORT.md`、証跡は `quality/phase19/`。
+
+## P19-4. Lint・ビルド・APK
+
+```powershell
+.\gradlew.bat --offline --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest :app:compileReleaseJavaWithJavac --console=plain
+```
+
+- `app/build/outputs/apk/debug/app-debug.apk`（debug/test-signed candidate）のサイズ・SHA-256 は `quality/phase19/after/apk-audit.txt` / `build-summary.txt`。
+- 新規モデル重みなし・新規 OCR/ASR なし・新規 DB/schema なし（Store v5 のまま）。
+
+## P19-5. Android 15 専用 AVD（他エミュレーターに触れない）
+
+```powershell
+$sdk = "$env:LOCALAPPDATA\Android\Sdk"
+$env:ANDROID_AVD_HOME = "$env:TEMP\opencode\avd-phase19"
+# 汎用プロファイル（-d を付けない）で作成する。Phase 16 基点と同じ 320x640 mdpi になり、fixture Reader の
+# ActionBar が本文に重なる問題を避けられる（-d pixel_6 + config 書換では未変更の base 11cde2a でも
+# ScreenObservationTest#oneTap... が失敗することを確認済み）。
+"no" | & "$sdk\cmdline-tools\latest\bin\avdmanager.bat" create avd -n EngawaP19 -k "system-images;android-35;default;x86_64" --force
+& "$sdk\emulator\emulator.exe" -avd EngawaP19 -port 5598 -no-window -no-audio -no-boot-anim `
+  -gpu swiftshader_indirect -no-snapshot -no-snapshot-save -memory 2560
+# 別ターミナルで boot_completed=1 を待つ
+$adb = "$sdk\platform-tools\adb.exe"
+& $adb -s emulator-5598 wait-for-device
+# screen fixture は tests/screen-fixture をオフラインでビルドしてインストール（MuseOverlay モック経路テスト用）
+.\gradlew.bat --offline -p tests\screen-fixture assembleDebug --console=plain
+& $adb -s emulator-5598 install -r -t app\build\outputs\apk\debug\app-debug.apk
+& $adb -s emulator-5598 install -r -t app\build\outputs\apk\androidTest\debug\app-debug-androidTest.apk
+& $adb -s emulator-5598 install -r -t tests\screen-fixture\build\outputs\apk\debug\MuseFixture-debug.apk
+& $adb -s emulator-5598 shell pm clear dev.muse.plus
+
+# Phase 19 device test (real Store v5 + real MuseOverlay ON/SHADOW path)
+& $adb -s emulator-5598 shell am instrument -w -e rebindFixtureService true `
+  -e class dev.muse.plus.Phase19SocialWebDeviceTest dev.muse.plus.test/androidx.test.runner.AndroidJUnitRunner
+
+# 全 Android 15 回帰（UpgradeFrom051Test は移行テスト専用のため除外）
+& $adb -s emulator-5598 shell am instrument -w -r -e notClass dev.muse.plus.UpgradeFrom051Test `
+  -e rebindFixtureService true dev.muse.plus.test/androidx.test.runner.AndroidJUnitRunner
+
+# 終了
+& $adb -s emulator-5598 emu kill
+```
+
+- 実測結果は `REGRESSION_REPORT.md` と `quality/phase19/after/`（`full-android-*`, `jvm-*`, `upgrade-check.log`, `soak-*`）。
+- 30 分連続稼働: `CoViewingProductDeviceTest#thirtyMinuteCoViewingTrial` を `-e engawaCoViewing true -e engawaCoViewingMinutes 31` で専用 AVD にて実行（結果は REGRESSION_REPORT）。kill/再起動: `Phase15DeletionRestartDeviceTest` の phase1/phase2 を `-e phase15Kill 1` で実行。
+- 0.5.1 移行: `engawa/tools/phase19/run_upgrade_check.ps1`（`ci/check-upgrade.sh` の PowerShell 版。既存の `old051` テスト APK + 公開 `Engawa-0.5.1-preview.apk` SHA-256 照合、使い捨て鍵ラボは `%TEMP%\opencode\phase19-upgrade-lab` のみで使用・終了時削除）を実行:
+  ```powershell
+  powershell -NoProfile -ExecutionPolicy Bypass -File tools\phase19\run_upgrade_check.ps1 -Serial emulator-5598
+  ```
+  同一鍵上書き（`UpgradeFrom051Test#updatedOver051` / `#restartedAfterForceStop`）と別鍵拒否、新規インストール + 0.5.1 JSON インポート（`#reinstalledAndImported051Export`）を確認する。結果は `REGRESSION_REPORT.md`。
+
+## P19-6. 独立プローブ・LIVE API なし
+
+- 独立 privacy/fault プローブは既存 `research/continuous-independent-audit` / `research/runtime-reliability-replay` の手順を再利用（Phase 15/16 の証跡と同一。本ブランチでは新規 API 呼び出しなし）。本ブランチ固有の検証は全 JVM テスト（`Phase15PrivacyIntegrationTest` / `Phase15ApiReliabilityContractTest` / `Unified*` / `Phase19SocialWebTest`）と Android device test。
+- 有料 DeepSeek API は 0 回。予算・相談ポリシーは `API_BUDGET_REPORT.md`。
+
+---
+
+# Phase 10 再現手順（履歴）
 
 ブランチ `feature/phase10-integrated-companion`、アプリコードの検証済みコミットは `10dacab`
 （端末トライアル・追加テストは `828cc70`、文書コミットはその後）。以下のコマンドは Windows + PowerShell で

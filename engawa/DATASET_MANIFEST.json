@@ -1,0 +1,65 @@
+{
+  "schema": "engawa-phase19-dataset-manifest-v1",
+  "fixture_file": "engawa/app/src/test/resources/phase19/screen_understanding_eval.json",
+  "fixture_sha256": "0ab0c487ead4ea93f3a312bb1db238df5c2567217114f8e9aa5b48e7864cd2f1",
+  "fixture_bytes": 588069,
+  "provenance": {
+    "research_branch": "origin/research/social-web-understanding-stage2",
+    "research_base_commit": "57f0497",
+    "uses": [
+      "data/real_screens.json",
+      "data/reference_screens.json",
+      "results/ocr_modern_rapidocr310.json"
+    ],
+    "labels": "DOM-derived weak references (not human ground truth); 0 human evaluators; 0 real DeepSeek calls",
+    "dataset_kind": "real_captured_public_pages_proxy_AX_and_research_OCR",
+    "key_point_filter": "metadata/UI-only reference lines (view/like counts, timestamps, follow/reply chrome, ads) are excluded from key-point questions because the product contract separates them from content; raw reference counts remain in the source research"
+  },
+  "counts": {
+    "x_sns": {
+      "screens": 28,
+      "answerable": 140,
+      "unanswerable": 32,
+      "by_language": {
+        "ja": 7,
+        "en": 12,
+        "zh-Hant": 7,
+        "zh-Hans": 2
+      }
+    },
+    "youtube": {
+      "screens": 28,
+      "answerable": 139,
+      "unanswerable": 32,
+      "by_language": {
+        "ja": 7,
+        "en": 7,
+        "zh-Hant": 7,
+        "zh-Hans": 7
+      }
+    },
+    "web": {
+      "screens": 28,
+      "answerable": 140,
+      "unanswerable": 32,
+      "by_language": {
+        "ja": 7,
+        "en": 7,
+        "zh-Hant": 7,
+        "zh-Hans": 7
+      }
+    }
+  },
+  "language_order": [
+    "ja",
+    "en",
+    "zh-Hant",
+    "zh-Hans"
+  ],
+  "limitations": [
+    "DOM-proxy AX and research RapidOCR line outputs, not native Android AccessibilityService/ML Kit captures",
+    "DOM-derived weak references; no human labels; X real app screens 0; YouTube audio/ASR not present",
+    "primarily test split but includes calib/train screens to reach the 100+ per-domain requirement",
+    "product-path JVM evaluation only; physical-device 90% acceptance remains unverified (Issue #26)"
+  ]
+}

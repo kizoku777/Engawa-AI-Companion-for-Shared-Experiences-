@@ -1,6 +1,6 @@
 {
   "schema": "engawa-phase15-research-state-v1",
-  "updated": "2026-12-20",
+  "updated": "2026-12-21",
   "phase": "Phase 15 Privacy & Persistence Hardening",
   "branch": "fix/phase14-privacy-persistence",
   "worktree": "C:/Users/junca/AppData/Local/Temp/opencode/phase14-privacy-fix",
@@ -979,6 +979,276 @@
       "engawa/DEVICE_TEST_REPORT.md",
       "engawa/PROGRESS.md",
       "engawa/RESEARCH_STATE.json"
+    ]
+  },
+  "phase19_social_web": {
+    "schema": "engawa-phase19-research-state-v1",
+    "updated": "2026-12-21",
+    "phase": "Phase 19 Social & Web Understanding Product Integration",
+    "branch": "integration/phase19-social-web-understanding",
+    "worktree": "C:/Users/junca/AppData/Local/Temp/opencode/phase19-social-web",
+    "base_branch": "main",
+    "base_commit": "11cde2aa40a8d704476943e2fb327fc50b7ea2eb",
+    "status": "phase19_social_web_product_integration_candidate_pending_90pct_real_device_human_eval_and_owner_gates",
+    "constraints_observed": {
+      "paid_api_calls": 0,
+      "gpu": false,
+      "cpu_only": true,
+      "new_external_dependencies": 0,
+      "new_ocr_asr": 0,
+      "new_model_weights_files": 0,
+      "new_model_weights_bytes": 0,
+      "new_db_schema": false,
+      "store_schema": "v5",
+      "new_normal_user_settings": 0,
+      "default_mode": "LEGACY",
+      "shadow_and_opt_in": "debug-only explicit opt-in",
+      "release_mode": "always LEGACY",
+      "existing_tests_deleted_or_relaxed": 0,
+      "phase17_phase18_reimplemented_or_modified": false,
+      "main_direct_push_or_force_push": false,
+      "release_or_tag": false,
+      "other_worktrees_or_emulators_touched": false
+    },
+    "research_adoption": {
+      "adopted": [
+        "Stage 2 (57f0497) best C configuration: AX + OCR + observed title/URL deterministic rules",
+        "Stage 14 (0360803): layout roles, body-split dedupe/SimHash, consultation delegation, read/watched range and memory contract",
+        "Stage 14/indep: untrusted screen framing, injection quarantine, PII redaction"
+      ],
+      "rejected": [
+        "VLM teachers (Qwen3-VL-2B/4B)",
+        "all distilled students (0 files / 0 bytes)",
+        "Qwen3-Embedding-0.6B",
+        "reranker",
+        "RapidOCR/PaddleOCR/tesseract.js runtime",
+        "new OCR/ASR engines",
+        "OmniParser/YOLO/ShowUI/UI-TARS",
+        "new Gradle dependencies",
+        "schema v6 or new tables"
+      ],
+      "reused_existing": [
+        "ScreenAccess (visible AX traverse + existing ML Kit OCR)",
+        "UnifiedPerceptionRouter / UnifiedExperienceController / SpontaneousEmbodiedRouter",
+        "SpontaneousSpeechGate / EmbodiedBody 53 IDs",
+        "Store v5 / CompanionMemory / UnifiedMemoryLedger / ReflectionIntegration / UnifiedHumorPolicy",
+        "UnifiedEscalationRouter / UnifiedBudgetGuard / UsageBudget / CallBudget / RuntimeBudget / CloudConsent / PrivacySanitizer / AutonomyPerception.sanitize"
+      ],
+      "phase17_18_boundary": "PR #25 (Phase 17) and PR #27 (Phase 18) are unmerged Draft PRs; Phase 19 uses Phase 16 equivalents on main and keeps a separate Observation contract for a future adapter. No Phase 17/18 classes were duplicated or edited."
+    },
+    "implementation": {
+      "new_files": [
+        "Phase19Flags.java",
+        "SocialWebScreenEngine.java",
+        "SocialWebExperienceBridge.java"
+      ],
+      "modified_files": [
+        "ScreenAccess.java",
+        "UnifiedPerceptionRouter.java",
+        "UnifiedExperienceController.java",
+        "MuseOverlay.java",
+        "Store.java"
+      ],
+      "store_change": "withdrawNarrativeConsent now also deletes source=screen19 entries and propagates tombstones to UnifiedMemoryLedger/Phase16DeletionHooks; no schema change",
+      "active_paths": [
+        "MuseOverlay.evaluate -> unifiedExperienceStep -> UnifiedExperienceController.step -> UnifiedPerceptionRouter.plan (Phase19 ON)",
+        "MuseOverlay.rememberFrame -> phase19AutonomousObservation -> storyNote hint + Store v5 memory",
+        "SHADOW numeric-only probe via phase19ShadowProbe/phase19AutonomousObservation"
+      ],
+      "consultation_policy": {
+        "modes": [
+          "DEVICE_ONLY",
+          "TEXT_ONLY",
+          "ONE_IMAGE_PLUS_TEXT",
+          "SILENT"
+        ],
+        "hourly_cap": 120,
+        "network_calls_added": 0
+      }
+    },
+    "evaluation": {
+      "kind": "JVM product-engine proxy evaluation; NOT native Android AX/ML Kit, NOT human labels, NOT real API",
+      "fixture": "engawa/app/src/test/resources/phase19/screen_understanding_eval.json",
+      "fixture_sha256": "0ab0c487ead4ea93f3a312bb1db238df5c2567217114f8e9aa5b48e7864cd2f1",
+      "screens": 84,
+      "screens_per_domain": 28,
+      "languages": [
+        "ja",
+        "en",
+        "zh-Hant",
+        "zh-Hans"
+      ],
+      "answerable_questions": {
+        "x_sns": 140,
+        "youtube": 139,
+        "web": 140
+      },
+      "unanswerable_questions": {
+        "x_sns": 32,
+        "youtube": 32,
+        "web": 32
+      },
+      "answerable_accuracy": {
+        "x_sns": 0.8357,
+        "youtube": 0.8993,
+        "web": 0.9286
+      },
+      "unanswerable_abstain": {
+        "x_sns": 1.0,
+        "youtube": 1.0,
+        "web": 1.0
+      },
+      "legacy_answerable_accuracy": {
+        "x_sns": 0.4429,
+        "youtube": 0.482,
+        "web": 0.4357
+      },
+      "revisit_duplicate_suppression": {
+        "phase19": "84/84",
+        "legacy": "0/84"
+      },
+      "all_domains_90pct_each": false,
+      "gap": "Issue #26 90% per domain NOT achieved on proxy: X 83.57%, YouTube 89.93%; key_point 0.607/0.745/0.821 is the limiting type. Web 92.86% is proxy-only.",
+      "evidence": [
+        "engawa/quality/phase19/scorecard.json",
+        "engawa/quality/phase19/SCORECARD.csv",
+        "engawa/quality/phase19/legacy_vs_phase19.json",
+        "engawa/quality/phase19/DATASET_MANIFEST.json",
+        "engawa/SCORECARD.csv",
+        "engawa/DATASET_MANIFEST.json"
+      ]
+    },
+    "verification": {
+      "jvm": {
+        "suites": 132,
+        "tests": 697,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "phase19_tests": 10,
+        "baseline_phase16_suites": 131,
+        "baseline_phase16_tests": 687
+      },
+      "lint": {
+        "errors": 0,
+        "warnings": 40,
+        "same_as_phase16_baseline": true
+      },
+      "build": {
+        "assembleDebug": "BUILD SUCCESSFUL",
+        "assembleDebugAndroidTest": "BUILD SUCCESSFUL",
+        "compileReleaseJavaWithJavac": "BUILD SUCCESSFUL",
+        "debug_apk_bytes": 111204811,
+        "debug_apk_sha256": "28a66b4fc8b0b3e2f236c3adc1f9dd59404fd79ca874cdaf18b87eaee196f95e",
+        "androidtest_apk_bytes": 2448495,
+        "androidtest_apk_sha256": "f4d1adf49fa9897cdca3689d55a3b9c075e56009dd14a32742bce549627bf798",
+        "apk_entries": 706,
+        "apk_forbidden_research_or_test_entries": 0,
+        "new_model_weights_bytes": 0
+      },
+      "android15_emulator": {
+        "avd": "EngawaP19",
+        "profile": "generic 320x640 mdpi",
+        "serial": "emulator-5598",
+        "api": 35,
+        "abi": "x86_64",
+        "isolated_avd_home": true,
+        "full_regression": {
+          "tests": 80,
+          "passed": 70,
+          "failed": 0,
+          "skipped": 10,
+          "skipped_reason": "same existing opt-in tests as Phase 16",
+          "elapsed_s": 222.712
+        },
+        "phase19_device_tests": {
+          "passed": 2,
+          "failed": 0,
+          "methods": [
+            "realStoreV5PersistsScreenMemoryAndDeletionConsentWipePropagate",
+            "mockOverlayExecutionPathRunsPhase19OnStoresAndShadowIsWriteFree"
+          ]
+        },
+        "environment_note": "Initial AVD created with -d pixel_6 and config-edited to 320x640 caused fixture ActionBar overlap; unmodified base 11cde2a failed ScreenObservationTest#oneTapSeesReaderAndConversationOperatesIt on that profile too. Generic-profile AVD matching Phase 16 baseline fixed it; full suite passed 0 failures on idle host."
+      },
+      "upgrade_051": {
+        "result": "UPGRADE_CHECK_PASS",
+        "script": "engawa/tools/phase19/run_upgrade_check.ps1",
+        "disposable_keys_only": true,
+        "old_apk_sha256": "09940282e8784df164e707b978ab6786fe6b62c86dd5de5bed3366c80e2e8879",
+        "checks": [
+          "published 0.5.1 -> check-signed 0.6 rejected INSTALL_FAILED_UPDATE_INCOMPATIBLE",
+          "SeedFrom051 exported 6 memories",
+          "other-key 0.6 rejected and 0.5.1 DB preserved",
+          "same-key update 0.5.1-preview -> 0.6.0-dev updatedOver051 passed",
+          "force-stop + restartedAfterForceStop passed",
+          "fresh install + JSON import reinstalledAndImported051Export passed (6 memories, no duplicates)"
+        ]
+      },
+      "kill_restart": {
+        "phase1": "Process crashed. (expected abrupt kill)",
+        "phase2": "OK (1 test)"
+      },
+      "soak_31min": {
+        "result": "OK (1 test)",
+        "command": "adb -s emulator-5598 shell am instrument -w -r -e engawaCoViewing true -e engawaCoViewingMinutes 31 -e class dev.muse.plus.CoViewingProductDeviceTest#thirtyMinuteCoViewingTrial dev.muse.plus.test/androidx.test.runner.AndroidJUnitRunner",
+        "internal_elapsed_ms": 1860016,
+        "internal_minutes": 31.0,
+        "host_wall": "2026-12-21 00:42:43 -> 01:22:20 (JUnit Time 2376.412 s; emulator virtual clock slower than wall under shared host load; internal assertion passed)",
+        "frames": 620,
+        "engine_steps": 620,
+        "decisions": 620,
+        "spoken": 1,
+        "model_requests": 44,
+        "actual_api_calls": 0,
+        "actual_cost_usd": 0.0,
+        "engine_mean_ms": 2.3758,
+        "engine_max_ms": 28.204,
+        "pss_warm_kb": 35988,
+        "pss_final_kb": 37601,
+        "java_warm_kb": 2876,
+        "java_final_kb": 3976,
+        "native_warm_kb": 6268,
+        "native_final_kb": 6911,
+        "device": "Android 15 AVD EngawaP19 x86_64 (not physical device)",
+        "evidence": [
+          "engawa/quality/phase19/after/soak-coving-31min-raw.txt",
+          "engawa/quality/phase19/after/soak-coving-31min-status.txt",
+          "engawa/quality/phase19/after/soak-coving-31min-metrics.txt"
+        ]
+      },
+      "evidence_dir": "engawa/quality/phase19/after/",
+      "paid_api_calls": 0,
+      "gpu": false,
+      "independent_privacy_fault_probes_rerun_on_phase19_head": false,
+      "independent_privacy_fault_note": "Phase 16 baseline evidence at 11cde2a preserved; Phase 19 adds no new network/API path and related JVM tests pass."
+    },
+    "not_run_or_blocked": [
+      "Physical Motorola edge 40 real-device evaluation (native AX/ML Kit/ASR/thermal/battery)",
+      "Human-labelled real-device dataset with >=100 answerable and >=30 unanswerable per domain",
+      "Real DeepSeek paid API quality/billing verification (0 calls by design)",
+      "Phase 17/18 merge and adapter rewiring",
+      "Release signing key registration, main merge, public release/tag, default ON (owner gates)"
+    ],
+    "deliverables": [
+      "engawa/PHASE19_INTEGRATION_REPORT.md",
+      "engawa/MASTER_INTEGRATION_MATRIX.csv",
+      "engawa/ACTIVE_EXECUTION_PATHS.md",
+      "engawa/SCREEN_UNDERSTANDING_REPORT.md",
+      "engawa/SCREEN_UNDERSTANDING_ACCEPTANCE.md",
+      "engawa/ANDROID_INTEGRATION_REPORT.md",
+      "engawa/SCORECARD.csv",
+      "engawa/DATASET_MANIFEST.json",
+      "engawa/REGRESSION_REPORT.md",
+      "engawa/API_BUDGET_REPORT.md",
+      "engawa/FAILURE_CASES.json",
+      "engawa/REPRODUCE.md",
+      "engawa/PROGRESS.md",
+      "engawa/RESEARCH_STATE.json",
+      "README.md",
+      "README.en.md",
+      "engawa/tools/phase19/build_screen_eval_fixture.py",
+      "engawa/quality/phase19/"
     ]
   }
 }

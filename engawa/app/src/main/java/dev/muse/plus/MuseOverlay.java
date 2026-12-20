@@ -307,6 +307,8 @@ public final class MuseOverlay extends Service {
     private final Stage8GateSignalState stage8GateSignals = new Stage8GateSignalState();
     private final Stage11AcousticGate stage11AcousticGate = new Stage11AcousticGate();
     private final UnifiedExperienceController unifiedExperience = new UnifiedExperienceController();
+    private final UnifiedPerceptionRouter phase19Router = new UnifiedPerceptionRouter();
+    private volatile String lastPhase19Report = "";
     private final EmbodiedReactionScheduler embodiedReactionScheduler = new EmbodiedReactionScheduler();
     private ShadowEvaluationLog shadowEvaluationLog;
     private long shadowEvaluationLogEpoch = -1L;
@@ -2097,6 +2099,8 @@ public final class MuseOverlay extends Service {
         stage8GateSignals.reset();
         stage11AcousticGate.reset();
         unifiedExperience.reset();
+        phase19Router.reset();
+        lastPhase19Report = "";
         embodiedReactionScheduler.reset();
         awareness.reset();
         cognitionEvents.clear();previousGrid=ScreenChangeAnalyzer.Grid.EMPTY;screenChange=ScreenChangeAnalyzer.Change.NONE;screenChangeValid=false;
@@ -2484,6 +2488,24 @@ public final class MuseOverlay extends Service {
                     } catch (RuntimeException ignored) {}
                 }
             }
+            // Phase 19 Social & Web screen understanding: LEGACY is inert; SHADOW counts only; ON appends a
+            // grounded, redacted context hint and stores a derived observation through existing Store v5.
+            try {
+                SocialWebScreenEngine.Observation swAut = phase19AutonomousObservation(frame, worldNow, worldUptime);
+                if (swAut != null) {
+                    if (!swAut.duplicateSuppressed() && swAut.hasContent()) {
+                        storyNote += "\n" + SocialWebExperienceBridge.promptHint(swAut);
+                        long swId = SocialWebExperienceBridge.remember(store, swAut, worldNow);
+                        decisions.add(new DecisionTrace.Entry(System.currentTimeMillis(), frame.app(), "", "", mood.label(),
+                                "画面理解 Phase19", swAut.title(), "記憶:" + (swId >= 0 ? "保存 #" + swId : "保存なし")
+                                        + " / 出典 " + (swAut.attribution().isEmpty() ? "未取得" : swAut.attributionType())
+                                        + " / " + swAut.consultation(), "", 0, 0, "", 1));
+                    } else {
+                        decisions.add(new DecisionTrace.Entry(System.currentTimeMillis(), frame.app(), "", "", mood.label(),
+                                "画面理解 Phase19", "", "重複観測のため記憶・文脈を抑制 / " + swAut.consultationReason(), "", 0, 0, "", 1));
+                    }
+                }
+            } catch (RuntimeException ignored) {}
             autonomy.observe(obs.withPacket(packet),frame.image(),storyNote);
             // Phase 12: notable world-model transitions react with existing bundled animations even when speech is
             // held (belief revision, contradiction, prediction hit/miss, foreshadow payoff, key person reappearance).
@@ -2894,6 +2916,8 @@ public final class MuseOverlay extends Service {
                 + "\nHGB7 " + (ScreenAccess.active == null ? "inactive" : ScreenAccess.active.hgb7ShadowSummary())
                 + "\n判断v4 " + JudgementV4Gate.shadowSummary()
                 + "\n自発発話ゲート " + SpontaneousSpeechIntegration.mode(store) + " " + SpontaneousSpeechIntegration.shadowSummary()
+                + "\n画面理解19 " + (store == null ? "LEGACY" : Phase19Flags.mode(store) == Phase19Flags.Mode.LEGACY ? "LEGACY"
+                        : Phase19Flags.mode(store) == Phase19Flags.Mode.SHADOW ? Phase19Flags.summaryJson() : lastPhase19Report)
                 + (embodied == null ? "" : "\n" + embodied.summary())
                 + (autonomy == null ? "" : "\n" + autonomy.costSummary());
     }
@@ -2950,10 +2974,12 @@ public final class MuseOverlay extends Service {
         return decision == null || decision.allowSpeechOutput();
     }
 
-    /** Phase 16 unified controller invocation for one observation (debug opt-in; null when flag off or on error). */
+    /** Phase 16/19 unified controller invocation for one observation (debug opt-in; null when flag off or on error). */
     private UnifiedExperienceController.Decision unifiedExperienceStep(ScreenAccess.Frame frame, ContextEngine.Situation situation,
             Stage8GateSignals gateSignals, CompanionPolicy.Gate gate, boolean gateBudget, boolean gateQuiet, long gateAt, long wallNow) {
-        if (store == null || !Phase16Flags.enabled(store, Phase16Flags.EXPERIENCE)) return null;
+        if (store == null) return null;
+        Phase19Flags.Mode p19mode = Phase19Flags.mode(store);
+        if (!Phase16Flags.enabled(store, Phase16Flags.EXPERIENCE) && p19mode != Phase19Flags.Mode.EXPLICIT_OPT_IN) return null;
         try {
             OccAppraisal.Reading occ = null;
             try {
@@ -2989,6 +3015,8 @@ public final class MuseOverlay extends Service {
                     .consented(Ai.generative(store))
                     .shareContext(store.flag("shareContext"))
                     .image(!frame.image().isEmpty(), store.flag("observe"), store.flag("cloudVision"), store.flag("deepseekImages"));
+            boolean p19On = p19mode == Phase19Flags.Mode.EXPLICIT_OPT_IN;
+            SocialWebScreenEngine.Input swIn = p19On ? phase19EngineInput(frame, situation, gateAt, wallNow) : null;
             UnifiedPerceptionRouter.Input perceptionIn = new UnifiedPerceptionRouter.Input(wallNow)
                     .app(frame.app())
                     .activity(situation.activity())
@@ -3005,20 +3033,122 @@ public final class MuseOverlay extends Service {
                     .deepseekImages(store.flag("deepseekImages"))
                     .audio(store.flag("audioContext"), store.flag("audioContext"), situation.mediaDialogue())
                     .userSpeaking(situation.userSpeaking())
-                    .tier(budgetState().tier());
+                    .tier(budgetState().tier())
+                    .phase19(p19On ? Phase19Flags.Mode.EXPLICIT_OPT_IN : Phase19Flags.Mode.LEGACY, swIn);
             UnifiedExperienceController.StepInput step = new UnifiedExperienceController.StepInput(wallNow)
                     .perception(perceptionIn)
                     .embodied(embodiedIn)
                     .embodiedMode(SpontaneousEmbodiedRouter.Mode.UNIFIED)
                     .humor(humorIn)
                     .escalation(escIn)
-                    .flags(Phase16Flags.enabled(store, Phase16Flags.PERCEPTION),
+                    .flags(Phase16Flags.enabled(store, Phase16Flags.PERCEPTION) || p19On,
                             Phase16Flags.enabled(store, Phase16Flags.HUMOR),
                             Phase16Flags.enabled(store, Phase16Flags.ESCALATION));
             return unifiedExperience.step(step);
         } catch (RuntimeException ignored) {
             return null;
         }
+    }
+
+    // ---- Phase 19 Social & Web screen understanding (debug-only legacy/shadow/on; LEGACY is byte-for-byte inert) ----
+    private SocialWebScreenEngine.Input phase19EngineInput(ScreenAccess.Frame frame, ContextEngine.Situation situation,
+                                                           long gateAt, long wallNow) {
+        return phase19EngineInput(frame, situation.activity(), situation.userSpeaking(), situation.mediaDialogue(),
+                awareness.tense(gateAt), wallNow);
+    }
+
+    private SocialWebScreenEngine.Input phase19EngineInput(ScreenAccess.Frame frame, String activity, boolean userSpeaking,
+                                                           boolean mediaDialogue, boolean tense, long wallNow) {
+        boolean offline = store.flag("offline");
+        boolean deviceOnly = Ai.DEVICE.equals(store.text("mode", Ai.DEFAULT_MODE)) || offline;
+        RuntimeBudget.Tier tier = RuntimeBudget.Tier.FULL;
+        try { tier = budgetState().tier(); } catch (RuntimeException ignored) {}
+        String windowTitle = frame.layout() == null || frame.layout().windowTitle() == null ? "" : frame.layout().windowTitle();
+        UnifiedPerceptionRouter.Platform hint = UnifiedPerceptionRouter.detectPlatform(frame.app(), activity, windowTitle);
+        return SocialWebExperienceBridge.fromFrame(frame, hint, activity, tier, store.flag("observe"),
+                store.flag("shareContext"), offline, deviceOnly, store.flag("cloudVision"), store.flag("deepseekImages"),
+                store.flag("localVision"), userSpeaking, mediaDialogue, tense, "", wallNow);
+    }
+
+    private static String phase19Report(SocialWebScreenEngine.Observation sw) {
+        return "mode=on platform=" + sw.platform() + " category=" + sw.category()
+                + " attr=" + (sw.attribution().isEmpty() ? "missing" : sw.attributionType())
+                + " consult=" + sw.consultation() + " dup=" + sw.duplicateSuppressed()
+                + " missing=" + sw.missingFields().size();
+    }
+
+    /** SHADOW: diagnostics only. Runs the same engine, increments numeric counters, never changes decisions or storage. */
+    private void phase19ShadowProbe(ScreenAccess.Frame frame, ContextEngine.Situation situation, long gateAt, long wallNow) {
+        if (store == null || Phase19Flags.mode(store) != Phase19Flags.Mode.SHADOW) return;
+        try {
+            boolean offline = store.flag("offline");
+            boolean deviceOnly = Ai.DEVICE.equals(store.text("mode", Ai.DEFAULT_MODE)) || offline;
+            RuntimeBudget.Tier tier = RuntimeBudget.Tier.FULL;
+            try { tier = budgetState().tier(); } catch (RuntimeException ignored) {}
+            SocialWebScreenEngine.Input si = phase19EngineInput(frame, situation, gateAt, wallNow);
+            UnifiedPerceptionRouter.Input in = new UnifiedPerceptionRouter.Input(wallNow).app(frame.app())
+                    .activity(situation.activity()).title(ViewingSession.clean(store.text("workTitle", "")))
+                    .text(frame.text()).image(!frame.image().isEmpty()).screenChanged(true).offline(offline)
+                    .deviceOnly(deviceOnly).observe(store.flag("observe")).shareContext(store.flag("shareContext"))
+                    .cloudVision(store.flag("cloudVision")).localVision(store.flag("localVision"))
+                    .deepseekImages(store.flag("deepseekImages"))
+                    .audio(store.flag("audioContext"), store.flag("audioContext"), situation.mediaDialogue())
+                    .userSpeaking(situation.userSpeaking()).tier(tier).phase19(Phase19Flags.Mode.SHADOW, si);
+            phase19Router.plan(in);
+            lastPhase19Report = "mode=shadow " + Phase19Flags.summaryJson();
+        } catch (RuntimeException ignored) {}
+    }
+
+    /** Autonomous v3 path (and periodic frame checks): returns ON-mode observation or null in LEGACY/SHADOW/errors. */
+    private SocialWebScreenEngine.Observation phase19AutonomousObservation(ScreenAccess.Frame frame, long wallNow, long uptime) {
+        if (store == null) return null;
+        Phase19Flags.Mode mode = Phase19Flags.mode(store);
+        if (mode == Phase19Flags.Mode.LEGACY) return null;
+        try {
+            boolean offline = store.flag("offline");
+            boolean deviceOnly = Ai.DEVICE.equals(store.text("mode", Ai.DEFAULT_MODE)) || offline;
+            RuntimeBudget.Tier tier = RuntimeBudget.Tier.FULL;
+            try { tier = budgetState().tier(); } catch (RuntimeException ignored) {}
+            boolean userSpeakingNow = awareness.userSpeaking(uptime);
+            boolean dialogueNow = awareness.mediaDialogue(uptime);
+            boolean tenseNow = awareness.tense(uptime);
+            SocialWebScreenEngine.Input si = phase19EngineInput(frame, viewingStatus(), userSpeakingNow, dialogueNow, tenseNow, wallNow);
+            UnifiedPerceptionRouter.Input in = new UnifiedPerceptionRouter.Input(wallNow).app(frame.app())
+                    .activity(viewingStatus()).title(ViewingSession.clean(store.text("workTitle", "")))
+                    .text(frame.text()).image(!frame.image().isEmpty()).screenChanged(true).offline(offline)
+                    .deviceOnly(deviceOnly).observe(store.flag("observe")).shareContext(store.flag("shareContext"))
+                    .cloudVision(store.flag("cloudVision")).localVision(store.flag("localVision"))
+                    .deepseekImages(store.flag("deepseekImages"))
+                    .audio(store.flag("audioContext"), store.flag("audioContext"), dialogueNow)
+                    .userSpeaking(userSpeakingNow).tier(tier).phase19(mode, si);
+            UnifiedPerceptionRouter.Plan plan = phase19Router.plan(in);
+            if (mode == Phase19Flags.Mode.SHADOW) {
+                lastPhase19Report = "mode=shadow " + Phase19Flags.summaryJson();
+                return null;
+            }
+            SocialWebScreenEngine.Observation sw = plan.socialWeb();
+            if (sw == null) return null;
+            lastPhase19Report = phase19Report(sw);
+            return sw;
+        } catch (RuntimeException ignored) {
+            return null;
+        }
+    }
+
+    /** ON mode after a unified controller decision: persist the derived observation (existing Store v5) and trace it. */
+    private void phase19AfterDecision(UnifiedExperienceController.Decision d, ScreenAccess.Frame frame, long wallNow) {
+        try {
+            if (store == null || d == null || d.perception() == null || !d.perception().socialWebActive()) return;
+            SocialWebScreenEngine.Observation sw = d.perception().socialWeb();
+            if (sw == null) return;
+            lastPhase19Report = phase19Report(sw);
+            long id = SocialWebExperienceBridge.remember(store, sw, wallNow);
+            decisions.add(new DecisionTrace.Entry(System.currentTimeMillis(), frame.app(), "", "", mood.label(),
+                    "画面理解 Phase19", sw.title(), "記憶:" + (id >= 0 ? "保存 #" + id
+                            : sw.duplicateSuppressed() ? "重複のため抑制" : "保存なし")
+                            + " / 出典 " + (sw.attribution().isEmpty() ? "未取得" : sw.attributionType())
+                            + " / " + sw.consultation() + " / " + sw.consultationReason(), "", 0, 0, "", 1));
+        } catch (RuntimeException ignored) {}
     }
 
     private void evaluate(ScreenAccess.Frame frame, int attempt) {
@@ -3098,12 +3228,15 @@ public final class MuseOverlay extends Service {
         }
         String storeRefs = relatedRows.stream().map(row -> "#" + row.optLong("id"))
                 .collect(java.util.stream.Collectors.joining(", "));
+        // Phase 19 SHADOW diagnostics (debug-only; numeric counters only; never changes decisions or storage).
+        phase19ShadowProbe(frame, situation, gateAt, wallNow);
         // Phase 16 opt-in unified experience gate (debug-only flags, default OFF). When active, the controller
         // produces the single SPEAK | SILENT_EMBODIED | IGNORE contract for this observation; local text/body
         // results are delivered here without an extra API call. SPEAK-with-API requests continue to the existing
         // single-flight path below. Any exception falls through to the untouched legacy path.
         UnifiedExperienceController.Decision unified = unifiedExperienceStep(frame, situation, gateSignals, gate,
                 gateBudget, gateQuiet, gateAt, wallNow);
+        if (unified != null) phase19AfterDecision(unified, frame, wallNow);
         if (unified != null && unified.speaks() && !unified.apiCall() && unified.text() != null && !unified.text().isBlank()) {
             sayFromMemory(unified.text(), frame.app(), "統合経験");
             decisions.add(new DecisionTrace.Entry(System.currentTimeMillis(), frame.app(), eventList(situation), situationLine(situation),

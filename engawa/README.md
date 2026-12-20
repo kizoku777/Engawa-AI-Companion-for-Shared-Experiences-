@@ -1,5 +1,7 @@
 # Engawa — Android 導入・開発ガイド
 
+> **Phase 19 Social & Web 画面理解（Draft PR・既定 LEGACY・debug 限定 SHADOW/ON・main 未マージ）**: Stage 2 の C 構成（AX+OCR+画面タイトル/URL ルール）と Stage 14 のレイアウト/重複/相談/記憶契約を `SocialWebScreenEngine` として既存の `ScreenAccess` → `UnifiedPerceptionRouter` → `UnifiedExperienceController` 経路へ接続。新規通常設定・新規依存・新規モデル重み・新規 OCR/ASR・schema 変更なし。JVM プロキシ評価は X 0.8357 / YouTube 0.8993 / Web 0.9286（回答可能）、棄権 1.0000、再訪抑止 84/84 で **90% 目標は未達**（実機・人間評価未実施）。詳細は [PHASE19_INTEGRATION_REPORT.md](PHASE19_INTEGRATION_REPORT.md)、[SCREEN_UNDERSTANDING_REPORT.md](SCREEN_UNDERSTANDING_REPORT.md)、[SCREEN_UNDERSTANDING_ACCEPTANCE.md](SCREEN_UNDERSTANDING_ACCEPTANCE.md)、[REGRESSION_REPORT.md](REGRESSION_REPORT.md)。
+
 > **Phase 16 統合（既定OFF・デバッグ限定・main未マージ）**: 記憶出典/削除伝播、構造化反省、統一ユーモア、身体/発話ルーター、画面音声ルーター、5段階エスカレーション、¥500/月予算ガードを接続。LEGACY・53動作・同意/削除/予算契約は維持。詳細は [INTEGRATED_FEATURES_REPORT.md](INTEGRATED_FEATURES_REPORT.md)、[UNIFIED_ARCHITECTURE.md](UNIFIED_ARCHITECTURE.md)、[REGRESSION_REPORT.md](REGRESSION_REPORT.md)。
 
 Android 14 以降で動く個人向け AI コンパニオンの開発版です。Engawa は独立した Android プロジェクトで、旧プロジェクトのバックエンドには依存しません。想定端末は Motorola edge 40（Android 15、arm64）です。

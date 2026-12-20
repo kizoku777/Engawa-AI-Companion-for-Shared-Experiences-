@@ -526,8 +526,27 @@ final class Store extends SQLiteOpenHelper {
         return generation;
     }
 
-    private static void applyConsentScope(SQLiteDatabase db, String scope) {
+    private void applyConsentScope(SQLiteDatabase db, String scope) {
         if (!"narrativeMemory".equals(scope)) return;
+        // Phase 19: screen-understanding memories are screen observations stored only under explicit opt-in.
+        // Withdrawing narrative observation consent removes those entries and tombstones their derived ledger
+        // records through the existing deletion hooks (no raw deleted text is stored).
+        List<long[]> screenIds = new ArrayList<>();
+        List<String> screenBodies = new ArrayList<>();
+        try (Cursor c = db.query("entries", new String[]{"id", "body"}, "source=?", new String[]{"screen19"},
+                null, null, null)) {
+            while (c.moveToNext()) { screenIds.add(new long[]{c.getLong(0)}); screenBodies.add(c.getString(1)); }
+        } catch (RuntimeException ignored) {}
+        if (!screenIds.isEmpty()) {
+            long now = System.currentTimeMillis();
+            for (int i = 0; i < screenIds.size(); i++) {
+                long id = screenIds.get(i)[0];
+                String body = screenBodies.get(i);
+                try { UnifiedMemoryLedger.onEntryDeleted(narrative(), id, body, now); } catch (RuntimeException ignored) {}
+                try { Phase16DeletionHooks.onEntryDeleted(narrative(), id, body, now); } catch (RuntimeException ignored) {}
+            }
+            try { db.delete("entries", "source=?", new String[]{"screen19"}); } catch (RuntimeException ignored) {}
+        }
         db.beginTransaction();
         try {
             db.delete("narrative", "key LIKE ? ESCAPE '\\' OR key IN ('bond','predictions','world:v1')",

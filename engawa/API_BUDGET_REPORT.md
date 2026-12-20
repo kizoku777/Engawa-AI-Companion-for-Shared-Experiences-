@@ -1,4 +1,44 @@
-# Phase 16 API / DeepSeek Coordination & Budget Report
+# API / DeepSeek Coordination & Budget Report — Phase 19 Addendum
+
+対象: `integration/phase19-social-web-understanding`（基点 main `11cde2a`）。**有料 API 呼び出し 0 回**。GPU なし。以下の金額はすべて既存の保存価格表・研究試算に基づく **推定** であり、実請求・実測課金ではない。
+
+## P19-1. 契約（1 日 2 時間 × 30 日 = 60 時間/月、月 500 円以内）
+
+- Phase 19 は新しい API 呼び出し経路・新しい API クライアント・新しいモデル経路を追加しない。既存の `Ai` / `UsageBudget` / `ApiUsage` / `ApiCostGate` / `UnifiedBudgetGuard` / `UnifiedEscalationRouter` / `CallBudget` / `RuntimeBudget` / `CloudConsent` / `PrivacySanitizer` をそのまま維持する。
+- Phase 19 が行うことは **相談ポリシーによる追加の制限のみ**:
+  - `SocialWebScreenEngine.Consult`: `DEVICE_ONLY`（高確信 → クラウド送信しない）、`TEXT_ONLY`（低確信/長文 → テキストのみ候補）、`ONE_IMAGE_PLUS_TEXT`（X/YouTube の低確信 + 画像同意 + 画像ありのみ）、`SILENT`（再訪/重複）、120 回/時超過時は `SILENT`（`hourly_cap_120`）。
+  - `UnifiedExperienceController` は `DEVICE_ONLY`/`SILENT` のとき `UnifiedEscalationRouter` が `shouldCallApi=true` でも `apiCall=false` に抑止する。`TEXT_ONLY` / `ONE_IMAGE_PLUS_TEXT` でも既存の consent / observe / shareContext / offline / deviceOnly / tier / budget / single-flight の全ゲートを通過しなければ送信されない。
+  - 既存 `CallBudget`（`MuseOverlay` レガシー経路は既定 40 回/時、lively で 60 回/時、自律経路も同様）は Phase 19 の 120 回/時上限より厳しいため、通常経路では既存上限が先に効く。
+  - 120 回/時上限は `Phase19SocialWebTest.consultationPolicyCapsAt120PerHourAndResets` で、1 時間内は 120 回まで `TEXT_ONLY`、121 回目以降は `SILENT`（`hourly_cap_120`）、1 時間後に再許可されることを JVM で確認済み（実送信なし）。
+- 月 500 円の強制は既存 Phase 16 `UnifiedBudgetGuard`（debug フラグ `phase16Budget`、60h/月・月 500 円のバケット台帳）と既存 `UsageBudget`（日/月上限）が担う。Phase 19 はこれらを置換・緩和しない。既定 LEGACY では Phase 19 は何も送信しない。
+
+## P19-2. 比較可能な測定基盤
+
+- 評価・予算検証は実 API を呼ばずに再現可能:
+  - `Phase19SocialWebTest.consultationPolicyCapsAt120PerHourAndResets`（120/h 上限、時間リセット）
+  - `Phase19ScreenUnderstandingEvaluation` の `consultation_distribution`（84 実画面プロキシで高確信 DEVICE_ONLY が大半、低確信のみ TEXT_ONLY。画像相談は画像同意・入力がある場合のみ候補）
+  - `Phase16EvaluationTest` / `Phase16EscalationBudgetTest`（既存の 60h synthetic schedule、500 円上限、bucket/月次拒否、single-flight、prefix cache、injection、untrusted wrapper）
+- 研究側の試算（実 API 0 回）:
+  - Stage 2 実画面 E シミュレーション: 55 分で相談判断 19.64 回/時（すべてテキストのみ、画像 0）、60h 換算 **44.5 円/月 peak（22.3 円 off-peak）**。120 回/時上限で **272.1 円/月 peak**（500 円以内）。240 回/時は 544.2 円で超過するため 120/h 上限が必要。
+  - Stage 14 試算: 60h/月で **5.6〜41.4 円/月**（80% キャッシュ・150 円/USD・画像 1,000 tokens 仮定）。
+  - Phase 16 `UnifiedBudgetGuard` 60h synthetic schedule: 月 500 円上限内で拒否・精算が機能（実請求なし）。
+- 実 DeepSeek の実応答品質・実トークン数・実キャッシュヒット率・実請求額・遅延は **未検証（0 回）**。上記はすべて推定・テンプレート・mock arithmetic であり、実測値として表示しない。
+
+## P19-2b. Phase 19 検証での確認（実 API なし）
+
+- 全 JVM 回帰 697 tests（`Phase19SocialWebTest` 10 件含む）・Android 15 全回帰 80 tests（`Phase19SocialWebDeviceTest` 2 件含む）はすべて **有料 API 0 回**（mock/オフラインのみ）で通過。120 回/時上限・DEVICE_ONLY/SILENT の API 抑止は JVM テストで確認済み。
+- APK 内に新規 API クライアント・新規モデル・新規 OCR/ASR は追加されていない（`quality/phase19/after/apk-audit.txt`）。
+
+## P19-3. 未検証・残存リスク
+
+1. 実 API 承認後の実測が必要。トークン/キャッシュ/画像比率が想定を超えれば 500 円/月を超え得るため、既存 `UsageBudget` / `UnifiedBudgetGuard` / 120/h 上限の実機・実 API 検証が必要。
+2. 低確信画面での `ONE_IMAGE_PLUS_TEXT` は画像 1,024 tokens 想定。画像比率が上がるほど単価が上がる。画像相談は同意・重要時のみに限定しているが、実運用分布は未測定。
+3. ネイティブ Android では URL 欠損時に帰属が低確信となり `TEXT_ONLY` 相談候補が増える可能性がある。実機での相談回数・費用分布は未測定。
+4. Phase 17 `Phase17Budget`（実装中 PR #25）との統合後は、既存 budget ledger との関係を再確認する（本ブランチでは未実装・未変更）。
+
+---
+
+# Phase 16 API / DeepSeek Coordination & Budget Report（baseline、変更なし）
 
 ## 1. Scope
 
