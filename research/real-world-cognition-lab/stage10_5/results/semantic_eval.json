@@ -1,0 +1,1608 @@
+{
+  "schema": "engawa-stage10_5-semantic-eval-v1",
+  "annotation_type": "analyst/OCR-assisted frame-inspection annotations with timestamps + visible evidence; NOT crowd/expert human GT; NOT teacher VLM labels",
+  "n_events_total": 146,
+  "n_negatives_total": 98,
+  "n_windows_used": 196,
+  "n_events_used": 146,
+  "n_negatives_used": 50,
+  "train_windows": {
+    "n": 85,
+    "pos": 66
+  },
+  "heldout_windows": {
+    "n": 111,
+    "pos": 80,
+    "neg": 31
+  },
+  "baselines_heldout": {
+    "A": {
+      "method": "A",
+      "threshold_train_title": 0.0726,
+      "train_f1_at_thr": 0.913,
+      "auroc_heldout": 0.6444,
+      "auroc_heldout_ci95": [
+        0.5215,
+        0.7523
+      ],
+      "precision": 0.7404,
+      "recall": 0.9625,
+      "f1": 0.837,
+      "tp": 77,
+      "fp": 27,
+      "fn": 3,
+      "tn": 4,
+      "precision_ci95": [
+        0.6486,
+        0.815
+      ],
+      "recall_ci95": [
+        0.8955,
+        0.9872
+      ],
+      "auroc": null,
+      "per_split": {
+        "test_title": {
+          "n": 85,
+          "n_pos": 70,
+          "auroc": 0.7486,
+          "ci95": [
+            0.5854,
+            0.8958
+          ]
+        },
+        "unseen_extra_title": {
+          "n": 26,
+          "n_pos": 10,
+          "auroc": 0.2562,
+          "ci95": [
+            0.0771,
+            0.4934
+          ]
+        }
+      }
+    },
+    "B": {
+      "method": "B",
+      "threshold_train_title": 0.1799,
+      "train_f1_at_thr": 0.8725,
+      "auroc_heldout": 0.6147,
+      "auroc_heldout_ci95": [
+        0.5005,
+        0.7154
+      ],
+      "precision": 0.7196,
+      "recall": 0.9625,
+      "f1": 0.8235,
+      "tp": 77,
+      "fp": 30,
+      "fn": 3,
+      "tn": 1,
+      "precision_ci95": [
+        0.628,
+        0.796
+      ],
+      "recall_ci95": [
+        0.8955,
+        0.9872
+      ],
+      "auroc": null,
+      "per_split": {
+        "test_title": {
+          "n": 85,
+          "n_pos": 70,
+          "auroc": 0.5981,
+          "ci95": [
+            0.4223,
+            0.7712
+          ]
+        },
+        "unseen_extra_title": {
+          "n": 26,
+          "n_pos": 10,
+          "auroc": 0.7219,
+          "ci95": [
+            0.5138,
+            0.9159
+          ]
+        }
+      }
+    },
+    "F": {
+      "method": "F",
+      "threshold_train_title": 0.1082,
+      "train_f1_at_thr": 0.9173,
+      "auroc_heldout": 0.6621,
+      "auroc_heldout_ci95": [
+        0.5485,
+        0.7734
+      ],
+      "precision": 0.7549,
+      "recall": 0.9625,
+      "f1": 0.8462,
+      "tp": 77,
+      "fp": 25,
+      "fn": 3,
+      "tn": 6,
+      "precision_ci95": [
+        0.6632,
+        0.8281
+      ],
+      "recall_ci95": [
+        0.8955,
+        0.9872
+      ],
+      "auroc": null,
+      "per_split": {
+        "test_title": {
+          "n": 85,
+          "n_pos": 70,
+          "auroc": 0.7333,
+          "ci95": [
+            0.5617,
+            0.8687
+          ]
+        },
+        "unseen_extra_title": {
+          "n": 26,
+          "n_pos": 10,
+          "auroc": 0.5813,
+          "ci95": [
+            0.3391,
+            0.7913
+          ]
+        }
+      }
+    },
+    "C": {
+      "method": "C",
+      "threshold_train_title": 0.0009,
+      "train_f1_at_thr": 0.8859,
+      "auroc_heldout": 0.6565,
+      "auroc_heldout_ci95": [
+        0.5149,
+        0.7955
+      ],
+      "precision": 0.7273,
+      "recall": 1.0,
+      "f1": 0.8421,
+      "tp": 80,
+      "fp": 30,
+      "fn": 0,
+      "tn": 1,
+      "precision_ci95": [
+        0.6374,
+        0.8018
+      ],
+      "recall_ci95": [
+        0.9542,
+        1.0
+      ],
+      "auroc": null,
+      "per_split": {
+        "test_title": {
+          "n": 85,
+          "n_pos": 70,
+          "auroc": 0.6905,
+          "ci95": [
+            0.5408,
+            0.8665
+          ]
+        },
+        "unseen_extra_title": {
+          "n": 26,
+          "n_pos": 10,
+          "auroc": 0.55,
+          "ci95": [
+            0.3226,
+            0.8033
+          ]
+        }
+      }
+    },
+    "D": {
+      "method": "D",
+      "threshold_train_title": 0.0261,
+      "train_f1_at_thr": 0.8873,
+      "auroc_heldout": 0.3395,
+      "auroc_heldout_ci95": [
+        0.2047,
+        0.5033
+      ],
+      "precision": 0.7326,
+      "recall": 0.7875,
+      "f1": 0.759,
+      "tp": 63,
+      "fp": 23,
+      "fn": 17,
+      "tn": 8,
+      "precision_ci95": [
+        0.6305,
+        0.8147
+      ],
+      "recall_ci95": [
+        0.6858,
+        0.8629
+      ],
+      "auroc": null,
+      "per_split": {
+        "test_title": {
+          "n": 85,
+          "n_pos": 70,
+          "auroc": 0.1457,
+          "ci95": [
+            0.029,
+            0.3212
+          ]
+        },
+        "unseen_extra_title": {
+          "n": 26,
+          "n_pos": 10,
+          "auroc": 0.5813,
+          "ci95": [
+            0.3451,
+            0.7857
+          ]
+        }
+      }
+    },
+    "G_imp": {
+      "method": "G_imp",
+      "threshold_train_title": 0.0033,
+      "train_f1_at_thr": 0.8859,
+      "auroc_heldout": 0.5363,
+      "auroc_heldout_ci95": [
+        0.4078,
+        0.6579
+      ],
+      "precision": 0.7207,
+      "recall": 1.0,
+      "f1": 0.8377,
+      "tp": 80,
+      "fp": 31,
+      "fn": 0,
+      "tn": 0,
+      "precision_ci95": [
+        0.631,
+        0.7957
+      ],
+      "recall_ci95": [
+        0.9542,
+        1.0
+      ],
+      "auroc": null,
+      "per_split": {
+        "test_title": {
+          "n": 85,
+          "n_pos": 70,
+          "auroc": 0.62,
+          "ci95": [
+            0.4577,
+            0.7837
+          ]
+        },
+        "unseen_extra_title": {
+          "n": 26,
+          "n_pos": 10,
+          "auroc": 0.5437,
+          "ci95": [
+            0.2824,
+            0.7549
+          ]
+        }
+      }
+    },
+    "ocr_cue": {
+      "method": "ocr_cue",
+      "threshold_train_title": 0.0,
+      "train_f1_at_thr": 0.8742,
+      "auroc_heldout": 0.5141,
+      "auroc_heldout_ci95": [
+        0.447,
+        0.5785
+      ],
+      "precision": 0.7207,
+      "recall": 1.0,
+      "f1": 0.8377,
+      "tp": 80,
+      "fp": 31,
+      "fn": 0,
+      "tn": 0,
+      "precision_ci95": [
+        0.631,
+        0.7957
+      ],
+      "recall_ci95": [
+        0.9542,
+        1.0
+      ],
+      "auroc": null,
+      "per_split": {
+        "test_title": {
+          "n": 85,
+          "n_pos": 70,
+          "auroc": 0.55,
+          "ci95": [
+            0.5197,
+            0.5906
+          ]
+        },
+        "unseen_extra_title": {
+          "n": 26,
+          "n_pos": 10,
+          "auroc": 0.5563,
+          "ci95": [
+            0.3909,
+            0.7083
+          ]
+        }
+      }
+    },
+    "ocr_nchg": {
+      "method": "ocr_nchg",
+      "threshold_train_title": 0.0,
+      "train_f1_at_thr": 0.8742,
+      "auroc_heldout": 0.5341,
+      "auroc_heldout_ci95": [
+        0.4309,
+        0.6359
+      ],
+      "precision": 0.7207,
+      "recall": 1.0,
+      "f1": 0.8377,
+      "tp": 80,
+      "fp": 31,
+      "fn": 0,
+      "tn": 0,
+      "precision_ci95": [
+        0.631,
+        0.7957
+      ],
+      "recall_ci95": [
+        0.9542,
+        1.0
+      ],
+      "auroc": null,
+      "per_split": {
+        "test_title": {
+          "n": 85,
+          "n_pos": 70,
+          "auroc": 0.3976,
+          "ci95": [
+            0.2817,
+            0.5236
+          ]
+        },
+        "unseen_extra_title": {
+          "n": 26,
+          "n_pos": 10,
+          "auroc": 0.5375,
+          "ci95": [
+            0.3895,
+            0.6708
+          ]
+        }
+      }
+    }
+  },
+  "baselines_per_event_type_recall": {
+    "A": {
+      "comeback": {
+        "n": 1,
+        "recall_at_thr": 1.0
+      },
+      "damage": {
+        "n": 16,
+        "recall_at_thr": 1.0
+      },
+      "death": {
+        "n": 35,
+        "recall_at_thr": 0.971
+      },
+      "defeat": {
+        "n": 2,
+        "recall_at_thr": 1.0
+      },
+      "heal": {
+        "n": 2,
+        "recall_at_thr": 1.0
+      },
+      "retry": {
+        "n": 2,
+        "recall_at_thr": 1.0
+      },
+      "revive": {
+        "n": 1,
+        "recall_at_thr": 1.0
+      },
+      "reward": {
+        "n": 15,
+        "recall_at_thr": 0.867
+      },
+      "victory": {
+        "n": 4,
+        "recall_at_thr": 1.0
+      },
+      "warning": {
+        "n": 2,
+        "recall_at_thr": 1.0
+      }
+    },
+    "B": {
+      "comeback": {
+        "n": 1,
+        "recall_at_thr": 1.0
+      },
+      "damage": {
+        "n": 16,
+        "recall_at_thr": 1.0
+      },
+      "death": {
+        "n": 35,
+        "recall_at_thr": 0.943
+      },
+      "defeat": {
+        "n": 2,
+        "recall_at_thr": 1.0
+      },
+      "heal": {
+        "n": 2,
+        "recall_at_thr": 1.0
+      },
+      "retry": {
+        "n": 2,
+        "recall_at_thr": 1.0
+      },
+      "revive": {
+        "n": 1,
+        "recall_at_thr": 1.0
+      },
+      "reward": {
+        "n": 15,
+        "recall_at_thr": 0.933
+      },
+      "victory": {
+        "n": 4,
+        "recall_at_thr": 1.0
+      },
+      "warning": {
+        "n": 2,
+        "recall_at_thr": 1.0
+      }
+    },
+    "F": {
+      "comeback": {
+        "n": 1,
+        "recall_at_thr": 1.0
+      },
+      "damage": {
+        "n": 16,
+        "recall_at_thr": 1.0
+      },
+      "death": {
+        "n": 35,
+        "recall_at_thr": 0.943
+      },
+      "defeat": {
+        "n": 2,
+        "recall_at_thr": 1.0
+      },
+      "heal": {
+        "n": 2,
+        "recall_at_thr": 1.0
+      },
+      "retry": {
+        "n": 2,
+        "recall_at_thr": 1.0
+      },
+      "revive": {
+        "n": 1,
+        "recall_at_thr": 1.0
+      },
+      "reward": {
+        "n": 15,
+        "recall_at_thr": 0.933
+      },
+      "victory": {
+        "n": 4,
+        "recall_at_thr": 1.0
+      },
+      "warning": {
+        "n": 2,
+        "recall_at_thr": 1.0
+      }
+    },
+    "C": {
+      "comeback": {
+        "n": 1,
+        "recall_at_thr": 1.0
+      },
+      "damage": {
+        "n": 16,
+        "recall_at_thr": 1.0
+      },
+      "death": {
+        "n": 35,
+        "recall_at_thr": 1.0
+      },
+      "defeat": {
+        "n": 2,
+        "recall_at_thr": 1.0
+      },
+      "heal": {
+        "n": 2,
+        "recall_at_thr": 1.0
+      },
+      "retry": {
+        "n": 2,
+        "recall_at_thr": 1.0
+      },
+      "revive": {
+        "n": 1,
+        "recall_at_thr": 1.0
+      },
+      "reward": {
+        "n": 15,
+        "recall_at_thr": 1.0
+      },
+      "victory": {
+        "n": 4,
+        "recall_at_thr": 1.0
+      },
+      "warning": {
+        "n": 2,
+        "recall_at_thr": 1.0
+      }
+    },
+    "D": {
+      "comeback": {
+        "n": 1,
+        "recall_at_thr": 0.0
+      },
+      "damage": {
+        "n": 16,
+        "recall_at_thr": 0.812
+      },
+      "death": {
+        "n": 35,
+        "recall_at_thr": 0.8
+      },
+      "defeat": {
+        "n": 2,
+        "recall_at_thr": 1.0
+      },
+      "heal": {
+        "n": 2,
+        "recall_at_thr": 1.0
+      },
+      "retry": {
+        "n": 2,
+        "recall_at_thr": 1.0
+      },
+      "revive": {
+        "n": 1,
+        "recall_at_thr": 1.0
+      },
+      "reward": {
+        "n": 15,
+        "recall_at_thr": 0.733
+      },
+      "victory": {
+        "n": 4,
+        "recall_at_thr": 0.75
+      },
+      "warning": {
+        "n": 2,
+        "recall_at_thr": 0.5
+      }
+    },
+    "G_imp": {
+      "comeback": {
+        "n": 1,
+        "recall_at_thr": 1.0
+      },
+      "damage": {
+        "n": 16,
+        "recall_at_thr": 1.0
+      },
+      "death": {
+        "n": 35,
+        "recall_at_thr": 1.0
+      },
+      "defeat": {
+        "n": 2,
+        "recall_at_thr": 1.0
+      },
+      "heal": {
+        "n": 2,
+        "recall_at_thr": 1.0
+      },
+      "retry": {
+        "n": 2,
+        "recall_at_thr": 1.0
+      },
+      "revive": {
+        "n": 1,
+        "recall_at_thr": 1.0
+      },
+      "reward": {
+        "n": 15,
+        "recall_at_thr": 1.0
+      },
+      "victory": {
+        "n": 4,
+        "recall_at_thr": 1.0
+      },
+      "warning": {
+        "n": 2,
+        "recall_at_thr": 1.0
+      }
+    },
+    "ocr_cue": {
+      "comeback": {
+        "n": 1,
+        "recall_at_thr": 1.0
+      },
+      "damage": {
+        "n": 16,
+        "recall_at_thr": 1.0
+      },
+      "death": {
+        "n": 35,
+        "recall_at_thr": 1.0
+      },
+      "defeat": {
+        "n": 2,
+        "recall_at_thr": 1.0
+      },
+      "heal": {
+        "n": 2,
+        "recall_at_thr": 1.0
+      },
+      "retry": {
+        "n": 2,
+        "recall_at_thr": 1.0
+      },
+      "revive": {
+        "n": 1,
+        "recall_at_thr": 1.0
+      },
+      "reward": {
+        "n": 15,
+        "recall_at_thr": 1.0
+      },
+      "victory": {
+        "n": 4,
+        "recall_at_thr": 1.0
+      },
+      "warning": {
+        "n": 2,
+        "recall_at_thr": 1.0
+      }
+    },
+    "ocr_nchg": {
+      "comeback": {
+        "n": 1,
+        "recall_at_thr": 1.0
+      },
+      "damage": {
+        "n": 16,
+        "recall_at_thr": 1.0
+      },
+      "death": {
+        "n": 35,
+        "recall_at_thr": 1.0
+      },
+      "defeat": {
+        "n": 2,
+        "recall_at_thr": 1.0
+      },
+      "heal": {
+        "n": 2,
+        "recall_at_thr": 1.0
+      },
+      "retry": {
+        "n": 2,
+        "recall_at_thr": 1.0
+      },
+      "revive": {
+        "n": 1,
+        "recall_at_thr": 1.0
+      },
+      "reward": {
+        "n": 15,
+        "recall_at_thr": 1.0
+      },
+      "victory": {
+        "n": 4,
+        "recall_at_thr": 1.0
+      },
+      "warning": {
+        "n": 2,
+        "recall_at_thr": 1.0
+      }
+    }
+  },
+  "classifier_G": {
+    "n_heldout_events": 80,
+    "accuracy": 0.0,
+    "labels": [
+      "victory",
+      "defeat",
+      "damage",
+      "heal",
+      "death",
+      "revive",
+      "warning",
+      "reward",
+      "comeback",
+      "retry"
+    ],
+    "confusion_matrix": [
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  "student_probe": {
+    "LR_8feat_semantic_train_titles": {
+      "method": "student_LR_semantic",
+      "threshold_train_title": 0.4492,
+      "train_f1_at_thr": 0.9365,
+      "auroc_heldout": 0.5819,
+      "auroc_heldout_ci95": [
+        0.4588,
+        0.7049
+      ],
+      "precision": 0.7579,
+      "recall": 0.9,
+      "f1": 0.8229,
+      "tp": 72,
+      "fp": 23,
+      "fn": 8,
+      "tn": 8,
+      "precision_ci95": [
+        0.6628,
+        0.8329
+      ],
+      "recall_ci95": [
+        0.8149,
+        0.9485
+      ],
+      "auroc": null,
+      "per_split": {
+        "test_title": {
+          "n": 85,
+          "n_pos": 70,
+          "auroc": 0.5267,
+          "ci95": [
+            0.3407,
+            0.6931
+          ]
+        },
+        "unseen_extra_title": {
+          "n": 26,
+          "n_pos": 10,
+          "auroc": 0.6125,
+          "ci95": [
+            0.3579,
+            0.8
+          ]
+        }
+      },
+      "features": [
+        "A",
+        "B",
+        "F",
+        "C",
+        "D",
+        "G_imp",
+        "ocr_cue",
+        "ocr_nchg"
+      ]
+    },
+    "LR_event_type": {
+      "n_train": 66,
+      "n_heldout": 80,
+      "accuracy": 0.1,
+      "macro_f1": 0.0495,
+      "labels": [
+        "comeback",
+        "damage",
+        "death",
+        "defeat",
+        "heal",
+        "retry",
+        "revive",
+        "reward",
+        "victory",
+        "warning"
+      ],
+      "confusion_matrix": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          0,
+          0,
+          4,
+          0,
+          0,
+          6,
+          1,
+          3
+        ],
+        [
+          1,
+          0,
+          4,
+          0,
+          17,
+          0,
+          3,
+          5,
+          0,
+          5
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          2,
+          0,
+          3,
+          0,
+          1,
+          3,
+          2,
+          3
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          2,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0
+        ]
+      ]
+    }
+  },
+  "video_durations_s": {
+    "anarch": 96.5,
+    "bobs_game_puzzle": 167.5,
+    "hedgewars": 100.0,
+    "junk_runner_64": 335.0,
+    "openarena": 99.0,
+    "redeclipse": 138.0,
+    "supertux": 470.0,
+    "tuxracer_path": 62.5,
+    "xonotic": 183.0
+  },
+  "stream_heldout_zero_shot": {
+    "A": {
+      "threshold": 0.0726,
+      "pooled": {
+        "duration_min": 13.32,
+        "truth_events": 80,
+        "tp": 2,
+        "fp": 15,
+        "fn": 78,
+        "dup": 0,
+        "precision": 0.118,
+        "recall": 0.025,
+        "fp_per_min": 1.126
+      },
+      "per_video": {
+        "anarch": {
+          "duration_min": 1.61,
+          "truth_events": 11,
+          "detections": 2,
+          "tp": 0,
+          "fp": 2,
+          "fn": 11,
+          "dup_within_2.5s": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "fp_per_min": 1.244
+        },
+        "bobs_game_puzzle": {
+          "duration_min": 2.79,
+          "truth_events": 3,
+          "detections": 1,
+          "tp": 0,
+          "fp": 1,
+          "fn": 3,
+          "dup_within_2.5s": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "fp_per_min": 0.358
+        },
+        "junk_runner_64": {
+          "duration_min": 5.58,
+          "truth_events": 7,
+          "detections": 9,
+          "tp": 1,
+          "fp": 8,
+          "fn": 6,
+          "dup_within_2.5s": 0,
+          "precision": 0.111,
+          "recall": 0.143,
+          "fp_per_min": 1.433
+        },
+        "redeclipse": {
+          "duration_min": 2.3,
+          "truth_events": 57,
+          "detections": 4,
+          "tp": 1,
+          "fp": 3,
+          "fn": 56,
+          "dup_within_2.5s": 0,
+          "precision": 0.25,
+          "recall": 0.018,
+          "fp_per_min": 1.304
+        },
+        "tuxracer_path": {
+          "duration_min": 1.04,
+          "truth_events": 2,
+          "detections": 1,
+          "tp": 0,
+          "fp": 1,
+          "fn": 2,
+          "dup_within_2.5s": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "fp_per_min": 0.96
+        }
+      }
+    },
+    "F": {
+      "threshold": 0.1082,
+      "pooled": {
+        "duration_min": 13.32,
+        "truth_events": 80,
+        "tp": 8,
+        "fp": 25,
+        "fn": 72,
+        "dup": 0,
+        "precision": 0.242,
+        "recall": 0.1,
+        "fp_per_min": 1.877
+      },
+      "per_video": {
+        "anarch": {
+          "duration_min": 1.61,
+          "truth_events": 11,
+          "detections": 7,
+          "tp": 2,
+          "fp": 5,
+          "fn": 9,
+          "dup_within_2.5s": 0,
+          "precision": 0.286,
+          "recall": 0.182,
+          "fp_per_min": 3.109
+        },
+        "bobs_game_puzzle": {
+          "duration_min": 2.79,
+          "truth_events": 3,
+          "detections": 1,
+          "tp": 0,
+          "fp": 1,
+          "fn": 3,
+          "dup_within_2.5s": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "fp_per_min": 0.358
+        },
+        "junk_runner_64": {
+          "duration_min": 5.58,
+          "truth_events": 7,
+          "detections": 18,
+          "tp": 3,
+          "fp": 15,
+          "fn": 4,
+          "dup_within_2.5s": 0,
+          "precision": 0.167,
+          "recall": 0.429,
+          "fp_per_min": 2.687
+        },
+        "redeclipse": {
+          "duration_min": 2.3,
+          "truth_events": 57,
+          "detections": 5,
+          "tp": 3,
+          "fp": 2,
+          "fn": 54,
+          "dup_within_2.5s": 0,
+          "precision": 0.6,
+          "recall": 0.053,
+          "fp_per_min": 0.87
+        },
+        "tuxracer_path": {
+          "duration_min": 1.04,
+          "truth_events": 2,
+          "detections": 2,
+          "tp": 0,
+          "fp": 2,
+          "fn": 2,
+          "dup_within_2.5s": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "fp_per_min": 1.92
+        }
+      }
+    },
+    "G_imp": {
+      "threshold": 0.0033,
+      "pooled": {
+        "duration_min": 13.32,
+        "truth_events": 80,
+        "tp": 1,
+        "fp": 5,
+        "fn": 79,
+        "dup": 0,
+        "precision": 0.167,
+        "recall": 0.013,
+        "fp_per_min": 0.375
+      },
+      "per_video": {
+        "anarch": {
+          "duration_min": 1.61,
+          "truth_events": 11,
+          "detections": 1,
+          "tp": 0,
+          "fp": 1,
+          "fn": 11,
+          "dup_within_2.5s": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "fp_per_min": 0.622
+        },
+        "bobs_game_puzzle": {
+          "duration_min": 2.79,
+          "truth_events": 3,
+          "detections": 1,
+          "tp": 0,
+          "fp": 1,
+          "fn": 3,
+          "dup_within_2.5s": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "fp_per_min": 0.358
+        },
+        "junk_runner_64": {
+          "duration_min": 5.58,
+          "truth_events": 7,
+          "detections": 1,
+          "tp": 0,
+          "fp": 1,
+          "fn": 7,
+          "dup_within_2.5s": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "fp_per_min": 0.179
+        },
+        "redeclipse": {
+          "duration_min": 2.3,
+          "truth_events": 57,
+          "detections": 2,
+          "tp": 1,
+          "fp": 1,
+          "fn": 56,
+          "dup_within_2.5s": 0,
+          "precision": 0.5,
+          "recall": 0.018,
+          "fp_per_min": 0.435
+        },
+        "tuxracer_path": {
+          "duration_min": 1.04,
+          "truth_events": 2,
+          "detections": 1,
+          "tp": 0,
+          "fp": 1,
+          "fn": 2,
+          "dup_within_2.5s": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "fp_per_min": 0.96
+        }
+      }
+    },
+    "B": {
+      "threshold": 0.1799,
+      "pooled": {
+        "duration_min": 13.32,
+        "truth_events": 80,
+        "tp": 4,
+        "fp": 19,
+        "fn": 76,
+        "dup": 0,
+        "precision": 0.174,
+        "recall": 0.05,
+        "fp_per_min": 1.426
+      },
+      "per_video": {
+        "anarch": {
+          "duration_min": 1.61,
+          "truth_events": 11,
+          "detections": 5,
+          "tp": 1,
+          "fp": 4,
+          "fn": 10,
+          "dup_within_2.5s": 0,
+          "precision": 0.2,
+          "recall": 0.091,
+          "fp_per_min": 2.487
+        },
+        "bobs_game_puzzle": {
+          "duration_min": 2.79,
+          "truth_events": 3,
+          "detections": 7,
+          "tp": 0,
+          "fp": 7,
+          "fn": 3,
+          "dup_within_2.5s": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "fp_per_min": 2.507
+        },
+        "junk_runner_64": {
+          "duration_min": 5.58,
+          "truth_events": 7,
+          "detections": 4,
+          "tp": 0,
+          "fp": 4,
+          "fn": 7,
+          "dup_within_2.5s": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "fp_per_min": 0.716
+        },
+        "redeclipse": {
+          "duration_min": 2.3,
+          "truth_events": 57,
+          "detections": 4,
+          "tp": 3,
+          "fp": 1,
+          "fn": 54,
+          "dup_within_2.5s": 0,
+          "precision": 0.75,
+          "recall": 0.053,
+          "fp_per_min": 0.435
+        },
+        "tuxracer_path": {
+          "duration_min": 1.04,
+          "truth_events": 2,
+          "detections": 3,
+          "tp": 0,
+          "fp": 3,
+          "fn": 2,
+          "dup_within_2.5s": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "fp_per_min": 2.88
+        }
+      }
+    },
+    "C": {
+      "threshold": 0.0009,
+      "pooled": {
+        "duration_min": 13.32,
+        "truth_events": 80,
+        "tp": 0,
+        "fp": 9,
+        "fn": 80,
+        "dup": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "fp_per_min": 0.676
+      },
+      "per_video": {
+        "anarch": {
+          "duration_min": 1.61,
+          "truth_events": 11,
+          "detections": 2,
+          "tp": 0,
+          "fp": 2,
+          "fn": 11,
+          "dup_within_2.5s": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "fp_per_min": 1.244
+        },
+        "bobs_game_puzzle": {
+          "duration_min": 2.79,
+          "truth_events": 3,
+          "detections": 1,
+          "tp": 0,
+          "fp": 1,
+          "fn": 3,
+          "dup_within_2.5s": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "fp_per_min": 0.358
+        },
+        "junk_runner_64": {
+          "duration_min": 5.58,
+          "truth_events": 7,
+          "detections": 3,
+          "tp": 0,
+          "fp": 3,
+          "fn": 7,
+          "dup_within_2.5s": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "fp_per_min": 0.537
+        },
+        "redeclipse": {
+          "duration_min": 2.3,
+          "truth_events": 57,
+          "detections": 2,
+          "tp": 0,
+          "fp": 2,
+          "fn": 57,
+          "dup_within_2.5s": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "fp_per_min": 0.87
+        },
+        "tuxracer_path": {
+          "duration_min": 1.04,
+          "truth_events": 2,
+          "detections": 1,
+          "tp": 0,
+          "fp": 1,
+          "fn": 2,
+          "dup_within_2.5s": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "fp_per_min": 0.96
+        }
+      }
+    },
+    "D": {
+      "threshold": 0.0261,
+      "pooled": {
+        "duration_min": 13.32,
+        "truth_events": 80,
+        "tp": 10,
+        "fp": 32,
+        "fn": 70,
+        "dup": 0,
+        "precision": 0.238,
+        "recall": 0.125,
+        "fp_per_min": 2.402
+      },
+      "per_video": {
+        "anarch": {
+          "duration_min": 1.61,
+          "truth_events": 11,
+          "detections": 1,
+          "tp": 0,
+          "fp": 1,
+          "fn": 11,
+          "dup_within_2.5s": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "fp_per_min": 0.622
+        },
+        "bobs_game_puzzle": {
+          "duration_min": 2.79,
+          "truth_events": 3,
+          "detections": 12,
+          "tp": 0,
+          "fp": 12,
+          "fn": 3,
+          "dup_within_2.5s": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "fp_per_min": 4.299
+        },
+        "junk_runner_64": {
+          "duration_min": 5.58,
+          "truth_events": 7,
+          "detections": 16,
+          "tp": 1,
+          "fp": 15,
+          "fn": 6,
+          "dup_within_2.5s": 0,
+          "precision": 0.062,
+          "recall": 0.143,
+          "fp_per_min": 2.687
+        },
+        "redeclipse": {
+          "duration_min": 2.3,
+          "truth_events": 57,
+          "detections": 12,
+          "tp": 9,
+          "fp": 3,
+          "fn": 48,
+          "dup_within_2.5s": 0,
+          "precision": 0.75,
+          "recall": 0.158,
+          "fp_per_min": 1.304
+        },
+        "tuxracer_path": {
+          "duration_min": 1.04,
+          "truth_events": 2,
+          "detections": 1,
+          "tp": 0,
+          "fp": 1,
+          "fn": 2,
+          "dup_within_2.5s": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "fp_per_min": 0.96
+        }
+      }
+    }
+  },
+  "stream_heldout_student_LR": {
+    "threshold": 0.4492,
+    "pooled": {
+      "duration_min": 13.32,
+      "truth_events": 80,
+      "tp": 14,
+      "fp": 50,
+      "fn": 66,
+      "dup": 0,
+      "precision": 0.219,
+      "recall": 0.175,
+      "fp_per_min": 3.754
+    },
+    "per_video": {
+      "anarch": {
+        "duration_min": 1.61,
+        "truth_events": 11,
+        "detections": 8,
+        "tp": 3,
+        "fp": 5,
+        "fn": 8,
+        "dup_within_2.5s": 0,
+        "precision": 0.375,
+        "recall": 0.273,
+        "fp_per_min": 3.109
+      },
+      "bobs_game_puzzle": {
+        "duration_min": 2.79,
+        "truth_events": 3,
+        "detections": 11,
+        "tp": 0,
+        "fp": 11,
+        "fn": 3,
+        "dup_within_2.5s": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "fp_per_min": 3.94
+      },
+      "junk_runner_64": {
+        "duration_min": 5.58,
+        "truth_events": 7,
+        "detections": 35,
+        "tp": 5,
+        "fp": 30,
+        "fn": 2,
+        "dup_within_2.5s": 0,
+        "precision": 0.143,
+        "recall": 0.714,
+        "fp_per_min": 5.373
+      },
+      "redeclipse": {
+        "duration_min": 2.3,
+        "truth_events": 57,
+        "detections": 9,
+        "tp": 6,
+        "fp": 3,
+        "fn": 51,
+        "dup_within_2.5s": 0,
+        "precision": 0.667,
+        "recall": 0.105,
+        "fp_per_min": 1.304
+      },
+      "tuxracer_path": {
+        "duration_min": 1.04,
+        "truth_events": 2,
+        "detections": 1,
+        "tp": 0,
+        "fp": 1,
+        "fn": 2,
+        "dup_within_2.5s": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "fp_per_min": 0.96
+      }
+    }
+  },
+  "elapsed_s": 12.5
+}

@@ -1,0 +1,76 @@
+{
+  "schema": "engawa-stage10_5-semantic-dataset-stats-v1",
+  "n_events": 146,
+  "n_negative_windows": 98,
+  "n_videos_with_events": 9,
+  "by_event_type": {
+    "comeback": 3,
+    "damage": 36,
+    "death": 37,
+    "defeat": 2,
+    "heal": 14,
+    "retry": 2,
+    "revive": 3,
+    "reward": 34,
+    "victory": 7,
+    "warning": 8
+  },
+  "by_split": {
+    "test_title": 70,
+    "unseen_extra_title": 10,
+    "train_title": 66
+  },
+  "by_game": {
+    "Anarch": 11,
+    "Bob's game": 3,
+    "Hedgewars": 1,
+    "Junk Runner 64": 7,
+    "OpenArena": 31,
+    "Red Eclipse": 57,
+    "SuperTux": 3,
+    "Tux Racer": 2,
+    "Xonotic": 31
+  },
+  "by_subject": {
+    "player": 103,
+    "feed_reported": 37,
+    "team": 6
+  },
+  "n_rapidocr_kill_feed_events": 32,
+  "n_events_excluding_feed": 114,
+  "annotation_type": "analyst/OCR-assisted frame-inspection annotations with timestamps + visible evidence; NOT crowd/expert human GT; NOT teacher VLM labels",
+  "split_rule": {
+    "train_titles": [
+      "Hedgewars",
+      "Minetest/Luanti",
+      "OpenArena",
+      "SuperTux",
+      "SuperTuxKart",
+      "Xonotic"
+    ],
+    "heldout_test_titles": [
+      "0 A.D.",
+      "Tux Racer",
+      "Red Eclipse",
+      "Anarch",
+      "Gigalomania"
+    ],
+    "heldout_unseen_extra_titles": [
+      "Bob's game",
+      "Piano Tiles",
+      "Junk Runner 64"
+    ],
+    "unit": "game title"
+  },
+  "sources": {
+    "analyst_hud_sheet": "manual reading of enlarged 1 fps HUD-strip sheets generated from raw video",
+    "rapidocr_kill_feed": "top-left kill-feed lines parsed from RapidOCR 1 fps timeline (visible on screen; subject=feed_reported, medium confidence)",
+    "winocr_phase1_keyword": "Phase 1 winocr OCR keyword hits verified for event overlays"
+  },
+  "caveats": [
+    "No real game-API state logs were available for these recordings; on-screen HUD/overlays are the evidence.",
+    "Kill-feed entries may refer to other players/entities (subject=feed_reported), not necessarily the camera player.",
+    "Timestamps have ~1 s precision from 1 fps review; labels are not human-annotated GT and may contain OCR/manual errors.",
+    "Some required event types (e.g., defeat/retry/comeback) are rare or absent in specific titles; see by_event_type."
+  ]
+}
