@@ -159,12 +159,27 @@ final class SocialWebScreenEngine {
     private static final Pattern TIME_AMPM = Pattern.compile("(?i)^\\s*\\d{1,2}:\\d{2}\\s*(?:am|pm)?\\b.*");
     private static final Pattern AD_LINE = Pattern.compile("(?i)^\\s*(?:\\[?(?:広告|廣告|广告|スポンサー|sponsored|promoted|advertisement|ad|promo|pr)\\]?)(?:\\s*[:：|・\\-]|\\s+|$).*");
     private static final Pattern AD_INLINE = Pattern.compile("(?i)(?:プロモーション|sponsored|promoted|贊助|赞助|贊助內容|赞助内容)");
-    private static final Pattern RELATED_HEADER = Pattern.compile("(?i)^\\s*(?:関連記事|関連リンク|関連する記事|おすすめ記事|人気記事|関連コンテンツ|related(?:\\s+(?:articles?|posts?|videos?|stories))?|read\\s+more|see\\s+also|more\\s+from)\\b.{0,30}$");
-    private static final Pattern RELATED_LINE = Pattern.compile("(?i)^\\s*(?:関連|おすすめ|人気|related|recommended|read\\s+more|see\\s+also)\\b.*");
+    // JDK 19+ changed \b to ASCII word boundaries, so boundary checks after CJK cues are written explicitly
+    // (end/separator for CJK, ASCII non-word lookahead for English) to behave identically on JDK 17 and 21.
+    private static final String CJK_CUE_END = "(?=$|[\\s:：,，、。.!?！？・·|｜\\-–—\\)）\\]】」』\"'])";
+    private static final Pattern RELATED_HEADER = Pattern.compile("(?i)^\\s*(?:"
+            + "(?:関連記事|関連リンク|関連する記事|おすすめ記事|人気記事|関連コンテンツ)" + CJK_CUE_END
+            + "|(?:related(?:\\s+(?:articles?|posts?|videos?|stories))?|read\\s+more|see\\s+also|more\\s+from)(?![A-Za-z0-9_])"
+            + ").{0,30}$");
+    private static final Pattern RELATED_LINE = Pattern.compile("(?i)^\\s*(?:"
+            + "(?:関連(?:記事|リンク|コンテンツ|する記事)?|おすすめ(?:記事)?|人気(?:記事)?)" + CJK_CUE_END
+            + "|(?:related|recommended|read\\s+more|see\\s+also)(?![A-Za-z0-9_])"
+            + ").*");
     private static final Pattern COMMENT_HEADER = Pattern.compile("(?i)^\\s*(?:コメント|comments?|返信|replies|リプライ)(?:\\s*[:：]?\\s*\\d+\\s*(?:件|個|件のコメント)?)?\\s*$");
     private static final Pattern COMMENT_LINE = Pattern.compile("(?i)^\\s*(?:[\\-–—•]\\s*)?(?:返信|reply|replies|コメント\\s*\\d*|comments?\\s*\\d*|\\d+\\s*件のコメント|にいいね|いいね\\s*\\d+|likes?\\s*\\d+).*");
-    private static final Pattern REPLY_CUE = Pattern.compile("(?i)^\\s*(?:replying\\s+to|reply\\s+to|返信先|返信|reply)\\b.*");
-    private static final Pattern QUOTE_CUE = Pattern.compile("(?i)^\\s*(?:引用元|引用ツイート|引用|quote(?:d)?|quoted|リポスト|repost)\\b.*");
+    private static final Pattern REPLY_CUE = Pattern.compile("(?i)^\\s*(?:"
+            + "(?:replying\\s+to|reply\\s+to|reply)(?![A-Za-z0-9_])"
+            + "|(?:返信先|返信)" + CJK_CUE_END
+            + ").*");
+    private static final Pattern QUOTE_CUE = Pattern.compile("(?i)^\\s*(?:"
+            + "(?:quote(?:d)?|quoted|repost)(?![A-Za-z0-9_])"
+            + "|(?:引用元|引用ツイート|引用|リポスト|轉推|转发|转推)" + CJK_CUE_END
+            + ").*");
     private static final Pattern YT_META = Pattern.compile("(?i)(?:高評価|低評価|チャンネル登録|視聴回数|回視聴|再生回数|回再生|subscribers?|views?|watch\\s+later|觀看次數|观看次数|播放|訂閱|订阅|コメント\\s*\\d+)");
     private static final Pattern BOILER = Pattern.compile("(?i)(cookie|プライバシー|利用規約|ログイン|sign\\s*in|log\\s*in|accept\\s+all|同意|ニュースレター|newsletter|all\\s+rights\\s+reserved|©|著作権|無断転載|会員登録|新規登録|アカウント作成)");
     private static final Pattern EVIDENCE = Pattern.compile("(?i)(\\d+(?:\\.\\d+)?\\s*%|(?:19|20)\\d{2}\\s*年|によると|調査|研究|データ|統計|報告|根拠|出典|according\\s+to|study|survey|report|data|statistics|because|therefore|したがって|そのため|なぜなら|source\\s*:|https?://)");

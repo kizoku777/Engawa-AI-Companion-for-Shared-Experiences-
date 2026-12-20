@@ -581,4 +581,59 @@ public class Phase19SocialWebTest {
                 .axNodes(List.of(ax("短い", 10, false))).consent(true, true));
         assertEquals(SocialWebScreenEngine.Consult.TEXT_ONLY, afterHour.consultation());
     }
+
+    @Test public void cjkCueRegexesUseExplicitBoundariesOnJdk17And21() {
+        // Reply cue in Japanese: JDK 21's ASCII \b used to fail immediately after CJK tokens.
+        SocialWebScreenEngine.Observation reply = new SocialWebScreenEngine().observe(new SocialWebScreenEngine.Input(NOW)
+                .platform(UnifiedPerceptionRouter.Platform.X).app("com.twitter.android")
+                .url("https://x.com/Alice_Dev/status/11")
+                .axNodes(List.of(ax("@Alice_Dev · follow", 10, false), ax("返信先 @Bob_News", 35, false),
+                        ax("返信の本文として詳しく説明しています。", 60, false)))
+                .consent(true, true));
+        assertTrue(reply.lines().stream().anyMatch(l -> l.text().contains("返信先") && l.role() == UnifiedPerceptionRouter.Role.REPLY));
+        assertTrue(reply.thread().reply());
+
+        // Quote cue in Japanese with punctuation immediately after the CJK cue.
+        SocialWebScreenEngine.Observation quote = new SocialWebScreenEngine().observe(new SocialWebScreenEngine.Input(NOW + 1_000)
+                .platform(UnifiedPerceptionRouter.Platform.X).app("com.twitter.android")
+                .url("https://x.com/Alice_Dev/status/12")
+                .axNodes(List.of(ax("@Alice_Dev · follow", 10, false), ax("引用元：@Bob_News", 35, false),
+                        ax("引用した投稿についての説明文です。", 60, false)))
+                .consent(true, true));
+        assertTrue(quote.lines().stream().anyMatch(l -> l.text().contains("引用元") && l.role() == UnifiedPerceptionRouter.Role.QUOTE));
+        assertTrue(quote.thread().quote());
+
+        // English cues must not over-match partial words ("Replying tomatoes", "Quotation marks").
+        SocialWebScreenEngine.Observation english = new SocialWebScreenEngine().observe(new SocialWebScreenEngine.Input(NOW + 2_000)
+                .platform(UnifiedPerceptionRouter.Platform.X).app("com.twitter.android")
+                .url("https://x.com/Alice_Dev/status/13")
+                .axNodes(List.of(ax("@Alice_Dev · follow", 10, false),
+                        ax("Replying tomatoes are a fruit and not a reply cue.", 35, false),
+                        ax("Quotation marks are punctuation and not a quote cue.", 60, false),
+                        ax("通常の投稿本文として残る説明です。", 85, false)))
+                .consent(true, true));
+        List<String> englishLines = new java.util.ArrayList<>();
+        for (SocialWebScreenEngine.ScreenLine l : english.lines()) englishLines.add(l.text() + "|" + l.role());
+        assertTrue(englishLines.toString(), english.lines().stream().anyMatch(l -> l.text().startsWith("Replying tomatoes")
+                && l.role() != UnifiedPerceptionRouter.Role.REPLY));
+        assertTrue(englishLines.toString(), english.lines().stream().anyMatch(l -> l.text().startsWith("Quotation marks")
+                && l.role() != UnifiedPerceptionRouter.Role.QUOTE));
+
+        // Web related headers: CJK cues match on their own or with a colon/title; English partial word is body.
+        for (String header : List.of("関連記事", "関連記事: 灯台の保存活動", "関連リンク", "おすすめ記事", "関連コンテンツ")) {
+            SocialWebScreenEngine.Observation related = new SocialWebScreenEngine().observe(new SocialWebScreenEngine.Input(NOW + 3_000)
+                    .platform(UnifiedPerceptionRouter.Platform.WEB).app("com.android.chrome")
+                    .pageTitle("地域ニュース").url("https://news.example.org/a")
+                    .axNodes(List.of(ax("灯台の歴史", 10, true), ax("灯台は1890年に建設され、保存活動が続いている。", 35, false),
+                            ax(header, 60, false)))
+                    .consent(true, true));
+            assertTrue(header, related.lines().stream().anyMatch(l -> l.text().equals(header) && l.role() == UnifiedPerceptionRouter.Role.RELATED));
+        }
+        SocialWebScreenEngine.Observation relatedness = new SocialWebScreenEngine().observe(new SocialWebScreenEngine.Input(NOW + 4_000)
+                .platform(UnifiedPerceptionRouter.Platform.WEB).app("com.android.chrome")
+                .pageTitle("地域ニュース").url("https://news.example.org/b")
+                .axNodes(List.of(ax("灯台の歴史", 10, true), ax("Relatedness is a graph property used in ranking.", 35, false)))
+                .consent(true, true));
+        assertTrue(relatedness.lines().stream().anyMatch(l -> l.text().startsWith("Relatedness") && l.role() == UnifiedPerceptionRouter.Role.BODY));
+    }
 }
