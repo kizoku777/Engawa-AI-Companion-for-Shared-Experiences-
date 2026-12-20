@@ -3,8 +3,8 @@
   "agent": 3,
   "task": "narrativeMemory consent withdrawal deletes Phase18/19 screen-observation schema v6 entries, derived rows, search index and episodic mirror",
   "model": "opencode-go/deepseek-v4.1-flash",
-  "reviewRound": 1,
-  "reviewFix": "CompanionMemory episodic mirror propagation: per-entry durable entry_delete markers in the same withdrawal transaction + post-commit memorySink.onEntryDeleted notifications + forgetStoredText cleanup; device tests cover mirror/search/cache removal and restart/recovery.",
+  "reviewRound": 2,
+  "reviewFix": "Exclude history conversation entries (event_key shared:conversation:%) from screen-observation deletion so Phase17Coordinator userTurn obs_* history rows and their derived closure survive; store withdrawal generation in consent entry_delete marker values and use it for recovery derived tombstones.",
   "verification": {
     "jvm": {
       "command": ".\\gradlew.bat --offline --no-daemon :app:testDebugUnitTest",
