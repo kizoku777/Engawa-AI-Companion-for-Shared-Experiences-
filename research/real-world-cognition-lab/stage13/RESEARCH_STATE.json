@@ -1,0 +1,60 @@
+{
+  "schema": "engawa-stage13-research-state-v1",
+  "stage": 13,
+  "title": "GPU Teacher Distillation & Semantic Experience Understanding",
+  "status": "in_progress",
+  "updated_at_jst": "2026-12-20T16:45:00+09:00",
+  "branch": "research/stage13-teacher-distillation",
+  "base_commit": "147f6dbe146af69590203f709ef2468d5d0776e9",
+  "worktree": "Engawa-stage13-teacher-distillation",
+  "artifact_dir": "research/real-world-cognition-lab/stage13",
+  "constraints": {
+    "gpu_budget_total_cu_max": 30.0,
+    "pilot_budget_cu_max": 3.0,
+    "reserve_floor_cu": 30.0,
+    "paid_api_calls_max": 0,
+    "paid_api_calls_executed": 0,
+    "max_hours": 5,
+    "started_at_jst": "2026-12-20T15:46:00+09:00",
+    "collection_start_jst": "2026-12-20T20:16:00+09:00",
+    "deadline_jst": "2026-12-20T20:46:00+09:00",
+    "main_product_changes_forbidden": true,
+    "other_sessions_untouched": true
+  },
+  "colab": {
+    "own_session_name": "engawa-s13-lead",
+    "session_created": false,
+    "own_cu_used": 0.0,
+    "balance_at_start_cu": 83.59,
+    "balance_at_1640_jst_cu": 82.02,
+    "usage_rate_cu_per_hr": 2.73,
+    "active_assignments": 1,
+    "active_other_session": "engawa-s10.6-lead (L4, not touched)",
+    "preferred_gpu_order": ["A100", "L4", "T4"],
+    "allocation_attempts": [
+      {"time_jst": "15:46", "gpu": "A100", "result": "Allocation refused (precondition failed)"},
+      {"time_jst": "15:54", "gpu": "A100", "result": "Allocation refused (precondition failed)"},
+      {"time_jst": "16:07", "gpu": "A100", "result": "Allocation refused (precondition failed)"},
+      {"time_jst": "16:40", "gpu": "A100", "result": "Allocation refused (precondition failed)"}
+    ]
+  },
+  "phases": {
+    "phase0_reuse_audit": "complete",
+    "phase0_game_fixture_expansion": "complete",
+    "phase1_game_baselines_cpu": "running",
+    "phase1_dino_cpu": "running",
+    "phase1_game_vlm_teacher": "gpu_blocked",
+    "phase2_game_annotation_audit_expansion": "partial (146 events + 98 negatives + 63 candidates; teacher labeling blocked)",
+    "phase3_selective_distillation_game": "pending_teacher_outputs",
+    "phase4_humor_teacher_comparison": "prompts_ready_gpu_blocked",
+    "phase5_selective_distillation_humor": "pending_teacher_outputs",
+    "phase6_acoustic_pilot": "lowest_priority_pending",
+    "final_report_and_verification": "pending"
+  },
+  "artifacts": {
+    "PHASE0_REUSE_AUDIT.md": true,
+    "fixtures/game_windows_v13.npz": true,
+    "data/humor_teacher_prompts_eval.jsonl": true,
+    "CU_USAGE.md": true
+  }
+}

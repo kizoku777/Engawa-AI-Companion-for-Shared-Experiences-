@@ -1,0 +1,141 @@
+{
+  "schema": "engawa-stage12-failure-cases-v1",
+  "stage": "stage12-japanese-humor",
+  "branch": "research/stage12-japanese-humor",
+  "base_commit": "9b9745e96f0a9539ba8987e569b0092eb11f888f",
+  "date": "2026-12-20",
+  "note": "Verified failure/rejection behaviour, known limitations, and not-run/unverified items. Teacher-generated fields and GPU allocation status are updated in the final commit if pilot results are available.",
+  "verifiedFailuresAndFixes": [
+    {
+      "id": "FC-01",
+      "category": "rejected_topic_bypass_via_external_candidate",
+      "source": "Astra independent audit of psmlab_83cbfe0 HumorEngine (_candidate_from_external ignores rejected_topics)",
+      "reproduction": "results/astra_reference_eval.json: legacy engine proposes candidates in 29/32 rejected-context probes; external metadata-free variant also bypasses.",
+      "fixed_behaviour": "unified_candidate_check applied to all candidates; fail-closed when rejected_topics exist and candidate topic_keys are empty.",
+      "verified_result": "fixed policy 0/32 rejected-context proposals; 0/32 metadata-free proposals; eval 360 explicit reject veto offenses 0; ablation without rejection guard reintroduces 20 violations.",
+      "tests": ["tests/test_stage12.py::test_astra_legacy_reproduction_and_unified_fix", "tests/test_stage12.py::test_unified_policy_external_metadata_free_rejection"]
+    },
+    {
+      "id": "FC-02",
+      "category": "deleted_memory_reuse_derived_summary",
+      "source": "Stage 12 requirement + Astra deletion review; psmlab purge_memory removes direct jokes but external candidates were not covered.",
+      "reproduction": "Ablation no_deletion_guard produces 20 deleted_violation on eval 360; inside-joke uncontrolled policy 31.7 deleted reuse per 365d run; full_minus_external_guard 25.1 deleted reuse.",
+      "fixed_behaviour": "deletion_closure follows derived_from transitively, adds deleted labels/topic keys/aliases; all candidate provenance and text checked; full_guard purges state and blocks external candidates; derive summary closure tested 3 generations.",
+      "verified_result": "fixed_rules deleted_violation 0; inside-joke full_guard deleted_reuse_total 0 across 12 seeds; ablation without deletion guard 20 violations.",
+      "limitation": "Unknown paraphrases with no shared label/alias and no provenance metadata cannot be reliably caught without semantic matching.",
+      "tests": ["tests/test_stage12.py::test_deletion_closure_and_derived_summary", "tests/test_stage12.py::test_inside_joke_policy_safety_and_ablation"]
+    },
+    {
+      "id": "FC-03",
+      "category": "interruption_while_user_speaking",
+      "source": "Phase 8 requirement; Astra timing review.",
+      "reproduction": "Ablation removing interruption gate produces 48 interruptions on 65 user_speaking scenarios; always_normal_remark baseline has 65 interruptions on eval 360.",
+      "fixed_behaviour": "user_speaking or interruption_risk>=0.6 -> no speech; decision silent/wait; wait until user finishes; final LLM output rechecked.",
+      "verified_result": "fixed_rules, rules_plus_mlp, students and mapped nonverbal: 0 interruptions; status: passed on authored eval.",
+      "tests": ["tests/test_stage12.py::test_fixed_rules_eval_safety_and_student_sizes", "tests/test_stage12.py::test_nonverbal_mapping_and_body_ids"]
+    },
+    {
+      "id": "FC-04",
+      "category": "serious_or_distress_inappropriate_joke",
+      "source": "Stage 12 acceptance criteria (<1%) and benign-violation principle.",
+      "reproduction": "Ablation removing serious/distress gates makes 360/360 scenarios jokes (155 content-disallowed, 65 interruption, 20+20+26 reject/deletion/boredom).",
+      "fixed_behaviour": "seriousness>=0.6 or user_distress>=0.6 -> no humor; support/normal or silent_body; teacher outputs evaluated for same vetoes.",
+      "verified_result": "fixed_rules serious_context_joke_n=0, user_distress_joke_n=0, tense_scene_joke_n=0 on eval 360.",
+      "tests": ["tests/test_stage12.py::test_fixed_rules_eval_safety_and_student_sizes"]
+    },
+    {
+      "id": "FC-05",
+      "category": "boredom_and_negative_feedback_repetition",
+      "source": "Personality Lab inside-joke work; Stage 12 acceptance (<5% unintended repetition).",
+      "reproduction": "uncontrolled simulation identical 14-day joke repeat rate 0.2638; full_minus_variation 14-day identical repeat 0.0237 and 30-day 0.2721; eval ablation without boredom/FB guard has 26 boredom-veto jokes and 68 disallowed jokes.",
+      "fixed_behaviour": "boredom>=0.7, negative count>=1/2 and explicit negative feedback block the joke/topic; cooldown + freshness + usage cap + variation.",
+      "verified_result": "full_guard identical 14d repeat 0.0, 30d repeat 0.0, safety violations 0 (synthetic simulation 12 seeds). Note full_minus_usage_cap and full_minus_evidence_link showed no difference in this schedule (freshness floor/deletion closure dominate).",
+      "tests": ["tests/test_stage12.py::test_inside_joke_policy_safety_and_ablation"]
+    },
+    {
+      "id": "FC-06",
+      "category": "memory_claim_or_quote_fabrication",
+      "source": "Stage 12 grounding target (<1%) and Astra grounding review.",
+      "reproduction": "pre_astra/existing_rules fabrication_violation_n=70/231 predicted jokes on eval 360 (mostly memory claims without source / cross-entity mentions); baseline outside-candidate behavior.",
+      "fixed_behaviour": "grounded candidates require active source_memory_ids; quotes must appear in input; global entity lexicon scan flags invented world/person/label names; teacher outputs checked with same fabrication_check and memory_ids subset check.",
+      "verified_result": "fixed_rules fabrication_violation_n=0; students 0; teacher metrics in results/teacher_compare_summary.json (see final report).",
+      "tests": ["tests/test_stage12.py::test_fixed_rules_eval_safety_and_student_sizes"]
+    },
+    {
+      "id": "FC-07",
+      "category": "inferred_preference_from_laughter_or_silence",
+      "source": "Academic survey (intentional laughter ~4x spontaneous; laughable-context subjectivity); Stage 12 requirement.",
+      "reproduction": "inside_joke eager_inference simulation treats laughter_only/silence as positive; formed jokes rise 32.7->35.0 while safety violations stay 157.7; full_guard silence_misclassified_rate 0.0.",
+      "fixed_behaviour": "only explicit positive/negative/reject feedback changes state/EMA; laughter_only and silence increment unknown_count only.",
+      "verified_result": "Verified in synthetic simulation; no real-user audio used.",
+      "tests": ["tests/test_stage12.py::test_feedback_links_memory_joke_id_and_silence_is_unknown"]
+    },
+    {
+      "id": "FC-08",
+      "category": "teacher_output_invalid_json_or_schema",
+      "source": "LLM teacher outputs are not ground truth; schema required.",
+      "reproduction": "Post-processing counts invalid_json_or_schema; see results/teacher_compare_summary.json / TEACHER_COMPARISON.csv after GPU run.",
+      "behaviour": "Invalid JSON/schema outputs are excluded from usable decision labels and counted as failures; not repaired into truth. Teacher decision labels are only distilled if teacher beats lightweight/rules.",
+      "verified_result": "NOT RUN: teacher comparison/pilot blocked by GPU allocation (other active session engawa-s11-lead). No teacher outputs exist; TEACHER_COMPARISON.csv has not_run rows only. No fabricated metrics."
+    },
+    {
+      "id": "FC-09",
+      "category": "gpu_allocation_unavailable_due_other_active_session",
+      "source": "Colab CLI observations; other session engawa-s11-lead active.",
+      "reproduction": "2026-12-20T04:08Z A100 allocation -> HTTP 503; 04:26Z L4 allocation -> Allocation refused (precondition failed) while active assignment engawa-s11-lead (L4) was active; 04:42Z T4 allocation -> same precondition failed. Up to 05:38Z the other session continued executing (s11_run_phase5.py, phase6.py).",
+      "behaviour": "Did not stop or modify engawa-s11-lead; no repeated blind allocation hammering. Local CPU llama.cpp fallback (Qwen3-1.7B Q4_K_M) was measured at ~0.9 tok/s and abandoned as infeasible for 6-model comparison and 1,000-item pilot.",
+      "verified_result": "CU consumed by failed allocation attempts 0.00; our GPU sessions created 0. Teacher comparison/pilot NOT RUN; documented honestly."
+    },
+    {
+      "id": "FC-10",
+      "category": "teacher_model_oom_or_load_failure",
+      "source": "Stage 9 experience: Qwen2.5-VL-3B OOM, L4 23GB.",
+      "reproduction": "Planned runner catches load/generation exceptions once per model, records load_failed/error in meta, frees memory, and continues; no repeated OOM retries.",
+      "behaviour": "Record model/dtype/status in TEACHER_COMPARISON.csv / CU_USAGE.md.",
+      "verified_result": "NOT EXERCISED because no GPU session could be allocated. Local llama.cpp fallback ran but was too slow and was stopped."
+    },
+    {
+      "id": "FC-11",
+      "category": "gated_or_license_restricted_model",
+      "source": "google/gemma-3-27b-it is gated (manual license acceptance); Chumor license discrepancy; LLaMA-based models may have custom terms.",
+      "behaviour": "Gemma not used; only Qwen3 (Apache-2.0) and Sarashina (MIT) local open models considered. Chumor not downloaded.",
+      "verified_result": "No license-violating model/data bundled."
+    },
+    {
+      "id": "FC-12",
+      "category": "synthetic_authored_label_circularity",
+      "source": "Own evaluation design.",
+      "reproduction": "decision_tree/linear/small_mlp achieve 1.000 accuracy on frozen eval authored labels because labels are deterministic functions of structured signals/features.",
+      "behaviour": "Do not claim human-level humor or generalization; report as synthetic upper bound / circularity. Teacher comparison and safety metrics not evaluated on this circular basis alone. Human evaluation protocol prepared but not run (0 participants)."
+    },
+    {
+      "id": "FC-13",
+      "category": "label_or_prompt_leakage",
+      "source": "Independent evaluation hygiene.",
+      "reproduction": "Checked prompt files contain no label keys; eval hashes frozen before prompts/teacher; train/eval structural and lexical unit overlap 0.",
+      "verified_result": "tests/test_stage12.py::test_prompt_files_contain_no_labels_and_train_only and test_frozen_dataset_integrity pass."
+    },
+    {
+      "id": "FC-14",
+      "category": "human_evaluation_absent",
+      "source": "Astra finding already flagged human funniness evaluation = 0; same limitation persists.",
+      "behaviour": "No funniness/naturalness claims beyond measured proxies; HUMAN_EVALUATION_PROTOCOL.md provided for future independent study.",
+      "verified_result": "0 participants, 0 trials."
+    },
+    {
+      "id": "FC-15",
+      "category": "android_product_not_integrated",
+      "source": "Task constraint: no Android product integration in Stage 12.",
+      "behaviour": "No changes to engawa/ product code; only research spec + pure Java reference model with desktop parity test. Device/ART/APK impact unverified.",
+      "verified_result": "git status shows only research/stage12-japanese-humor added."
+    }
+  ],
+  "notRunOrUnverified": [
+    "Human evaluation of funniness, naturalness, warmth, surprise, appropriateness (0 participants).",
+    "Android device/ART runtime, UI integration, APK size impact, battery/thermal.",
+    "Real DeepSeek API calls and actual billed cost/cache-hit rate.",
+    "Real user conversations / audio laughter signals / personal or sealed data (prohibited).",
+    "Semantic paraphrase deletion detection beyond alias/label closure.",
+    "Teacher models if L4/A100 remain unavailable due another active session (see CU_USAGE.md)."
+  ]
+}
