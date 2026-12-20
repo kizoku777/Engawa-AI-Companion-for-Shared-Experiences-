@@ -118,13 +118,13 @@ public final class Phase19SocialWebDeviceTest {
             // Engine revisit 10 s later is duplicate-suppressed and never remembered.
             SocialWebScreenEngine engine = new SocialWebScreenEngine();
             SocialWebScreenEngine.Observation first = webObservation("灯台の歴史", "灯台は1890年に建設され、現在も保存活動が続いている。", now + 2000);
-            SocialWebScreenEngine.Observation dup = engine.observe(new SocialWebScreenEngine.Input(now + 12_000)
+            SocialWebScreenEngine.Observation firstSameEngine = engine.observe(new SocialWebScreenEngine.Input(now + 2000)
                     .platform(UnifiedPerceptionRouter.Platform.WEB).app("com.android.chrome")
                     .pageTitle("灯台の歴史 | 地域ニュース").url("https://news.example.org/" + Math.abs("灯台の歴史".hashCode()))
                     .axNodes(List.of(new SocialWebScreenEngine.AxNode("灯台の歴史", 10, 10, 500, 40, true, false),
                             new SocialWebScreenEngine.AxNode("灯台は1890年に建設され、現在も保存活動が続いている。", 10, 50, 500, 80, false, false)))
                     .consent(true, true).tier(RuntimeBudget.Tier.FULL));
-            SocialWebScreenEngine.Observation firstSameEngine = engine.observe(new SocialWebScreenEngine.Input(now + 2000)
+            SocialWebScreenEngine.Observation dup = engine.observe(new SocialWebScreenEngine.Input(now + 12_000)
                     .platform(UnifiedPerceptionRouter.Platform.WEB).app("com.android.chrome")
                     .pageTitle("灯台の歴史 | 地域ニュース").url("https://news.example.org/" + Math.abs("灯台の歴史".hashCode()))
                     .axNodes(List.of(new SocialWebScreenEngine.AxNode("灯台の歴史", 10, 10, 500, 40, true, false),
@@ -182,12 +182,14 @@ public final class Phase19SocialWebDeviceTest {
         Store store = Store.get(context);
         boolean granted = Settings.canDrawOverlays(context);
         Map<String, ?> before = store.prefs.getAll();
-        connectScreenService();
         Intent svc = new Intent(context, MuseOverlay.class);
-        var activity = ins.startActivitySync(new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        android.app.Activity activity = null;
         final android.app.Activity[] activity2 = new android.app.Activity[1];
         try {
+            connectScreenService();
             if (!granted) shell("appops set " + context.getPackageName() + " SYSTEM_ALERT_WINDOW allow");
+            // All prerequisite prefs/flags must exist BEFORE MainActivity starts; otherwise the first-run
+            // onboarding page replaces the Veranda page that hosts the 一緒に過ごす button.
             store.prefs.edit().putBoolean("joinedV1", true).putBoolean("ordinaryApps", true).putString("allow", "dev.muse.fixture")
                     .putString("deny", "").putBoolean("audioContext", false).putBoolean("observe", true)
                     .putBoolean("narrativeMemory", true).putBoolean("tools", false)
@@ -198,10 +200,10 @@ public final class Phase19SocialWebDeviceTest {
             for (String k : Phase18Flags.ALL) store.prefs.edit().putBoolean(k, false).commit();
             // Explicit opt-in (debug-only): actual MuseOverlay -> AutonomyHost v3 -> UnifiedExperienceController ->
             // SocialWebScreenEngine -> canonical schema v6 memory (source=screen19, shared:web:obs_*) + local decision.
-            ins.runOnMainSync(() -> {
-                Phase19Flags.setDeveloperMode(store, Phase19Flags.Mode.EXPLICIT_OPT_IN);
-                ActivityTest.click(activity.getWindow().getDecorView(), "一緒に過ごす");
-            });
+            Phase19Flags.setDeveloperMode(store, Phase19Flags.Mode.EXPLICIT_OPT_IN);
+            activity = ins.startActivitySync(new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            final android.app.Activity a1 = activity;
+            ins.runOnMainSync(() -> ActivityTest.click(a1.getWindow().getDecorView(), "一緒に過ごす"));
             await("overlay active", () -> MuseOverlay.active != null, 20000);
             Thread.sleep(1200);
             context.startActivity(new Intent().setClassName("dev.muse.fixture", "dev.muse.fixture.Reader")
@@ -236,7 +238,7 @@ public final class Phase19SocialWebDeviceTest {
             store.delete(entryId);
             assertNull("Store.delete removes Phase 19 row", store.memoryRow(entryId));
             // Stop overlay, relaunch in SHADOW mode: counters increase, no memory write, no Phase19 decision change.
-            ins.runOnMainSync(() -> { context.stopService(svc); activity.finish(); });
+            ins.runOnMainSync(() -> { context.stopService(svc); a1.finish(); });
             shell("am force-stop dev.muse.fixture");
             Thread.sleep(800);
             ins.runOnMainSync(() -> Phase19Flags.setDeveloperMode(store, Phase19Flags.Mode.SHADOW));
@@ -262,10 +264,11 @@ public final class Phase19SocialWebDeviceTest {
                 if (DecisionTrace.render(e).contains("PHASE19_SCREEN_UNDERSTANDING")) { shadowTraced = true; break; }
             assertFalse("SHADOW does not alter decisions with Phase19 trace", shadowTraced);
         } finally {
+            final android.app.Activity a1 = activity;
             ins.runOnMainSync(() -> {
                 try { PhoneTools.stop(); } catch (RuntimeException ignored) {}
                 try { context.stopService(svc); } catch (RuntimeException ignored) {}
-                try { activity.finish(); } catch (RuntimeException ignored) {}
+                if (a1 != null) try { a1.finish(); } catch (RuntimeException ignored) {}
                 if (activity2[0] != null) try { activity2[0].finish(); } catch (RuntimeException ignored) {}
             });
             shell("am force-stop dev.muse.fixture");

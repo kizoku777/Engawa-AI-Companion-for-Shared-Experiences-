@@ -205,8 +205,10 @@ public class ObservationRetentionDeviceTest {
             assertFalse("explicit save persists with global flags false", hits(memory, explicitText).isEmpty());
             assertFalse("explicit save must not flip global history", store.flag("history"));
 
-            // Confidential or blank text is never retained, even through the explicit API.
-            String confidential = token + "カード番号 4111 1111 1111 1111";
+            // Confidential or blank text is never retained, even through the explicit API. Use a distinct
+            // token for this query so recall cannot hit the explicitly saved row sharing the earlier token.
+            String confidentialToken = "機密拒否" + letters(System.nanoTime() + 17);
+            String confidential = confidentialToken + "カード番号 4111 1111 1111 1111";
             assertTrue(Rules.confidential(confidential));
             assertEquals(-1, memory.rememberExplicit("EPISODIC", confidential, MemoryRecord.Provenance.USER_STATED,
                     "W", "", "", 60, 100, "", "", 0, now + 4000, "chat:confidential"));
@@ -215,9 +217,9 @@ public class ObservationRetentionDeviceTest {
             memory.observeTurnExplicit("assistant", confidential, now + 4000, "W", "");
             memory.observeTurnExplicit("assistant", "", now + 4000, "W", "");
             drain(memory);
-            assertTrue("confidential/blank explicit writes are rejected", hits(memory, token + "カード").isEmpty());
+            assertTrue("confidential/blank explicit writes are rejected", hits(memory, confidentialToken).isEmpty());
             assertTrue("confidential text absent from promptContext",
-                    !memory.promptContext(token + "カード", "", "", now + 4000, 8, "").contains("4111"));
+                    !memory.promptContext(confidentialToken, "", "", now + 4000, 8, "").contains("4111"));
 
             // promptContext uses the episodic DB and returns only the explicitly saved memory among test markers.
             memory.setSearchMode(CompanionMemory.MODE_EPISODIC);
