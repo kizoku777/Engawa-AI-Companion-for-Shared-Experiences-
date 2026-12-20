@@ -49,14 +49,15 @@
 | Java 2時間 60fps 頂点＋物理 p99 / GC | 0.20µs / 0 | **2.30µs / 1** | 60fps予算の 0.014% |
 
 ## 6. 改善前後の画像・動画の保存場所
-- **GitHub コミット済み（軽量・厳選）**:
+- **すべて `research/character-visual-consistency-stage4/DEMOS/` に保存し、全ハッシュを `DEMOS/MEDIA_INVENTORY.json` および `SHA256SUMS.txt` に記録**:
   - 40秒 Before/After 品質ショーケース動画: `DEMOS/stage4_quality_showcase_40s.mp4`, `DEMOS/stage4_quality_showcase_40s.gif`
+  - 4デモ別 Before/After 並置比較動画（各 ~4.5 MB）: `DEMOS/{game_coplay,anime_coview,study_focus,humor_inside_joke}_before_after_{compare.mp4,preview.gif}`
   - 最悪フレーム拡大 Before/After 比較: `DEMOS/worst_frames_before_after.png`
   - 18 感情・ユーモア比較ボード（ブラインド＆字幕あり）: `DEMOS/emotion_18_compare_blinded.png`, `DEMOS/emotion_18_compare_subtitled.png`
   - 透過 PNG 連番キーフレーム（12枚）: `DEMOS/transparent_seq/*.png`
   - 人間ブラインド A/B 評価 HTML: `HUMAN_AB_EVALUATION.html`
-- **ローカル保持（巨大動画の無条件コミット回避、`.gitignore` 除外・ハッシュは `DEMOS/MEDIA_INVENTORY.json` に記録）**:
-  - `DEMOS/local_only/{game_coplay,anime_coview,study_focus,humor_inside_joke}_before_after_{compare.mp4,preview.gif}`（`scripts/phase6_9_analyze_and_build_demos.py` で再生成可能）。
+- **ローカル中間フレーム（`.gitignore` 除外、GitHub 非コミット）**:
+  - `.cache/v2_real_frames/`, `.cache/stage4_real_frames/`, `.cache/ablation_frames/`, `.cache/emotion_humor_stills/`（`REPRODUCE.md` のスクリプトで完全再生成可能）。
 
 ## 7. 未解決の視覚的問題（誠実な残存課題）
 1. **`y=280` 付近の左後ろ髪水平シーム (`S4-RES-01`)**: `worst_frames_before_after.png` の拡大目視で確認。首ピボット頭部クリップ（`y<=280`）が長く垂れた左後ろ髪を横切るため、大きな首傾げ時に左髪にわずかな水平段差が見える。Phase 15 では後ろ髪を胴体背後の独立メッシュへ分離するかソフトフェザーマスク化する。
