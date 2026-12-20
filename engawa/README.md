@@ -10,6 +10,7 @@ Android 14 以降で動く個人向け AI コンパニオンの開発版です�
 - [AI の接続設定](#ai-の接続設定)
 - [実装とプライバシー](#実装とプライバシー)
 - [キャラクター素材](#キャラクター素材)
+- [キャラクターパックと Stage 4 描画（開発者向け・既定オフ）](#キャラクターパックと-stage-4-描画開発者向け既定オフ)
 - [共同鑑賞](#共同鑑賞)
 - [開発・検証](#開発検証)
 - [既知の制約と次の段階](#既知の制約と次の段階)
@@ -82,6 +83,16 @@ OSS 基盤比較・採用した移植部分・第三者ライセンスの詳細�
 設定の「キャラクターの生活」で、サイズ・透明度・生活行動の頻度を調整できます。日常の動作は端末内の状態機械が決めます。詳しくは [生活システム](LIFE_SYSTEM.md)、[共同鑑賞](CO_VIEWING_SYSTEM.md)、[OSS 依存関係](OSS_DEPENDENCIES.md) を参照してください。
 
 「休憩時にキャラクターが画面端で少し移動する」を有効にすると、画面端に置いたキャラクターが待機から休憩へ移る際に位置を少し調整します。
+
+### キャラクターパックと Stage 4 描画（開発者向け・既定オフ）
+
+キャラクターの見た目・リグ・表情・モーション対応を、Java を変更せずにデータ（`app/src/main/assets/characters/<packId>/` の `manifest.json` / `rig.json` / `expressions.json` / `motions.json` と PNG/WebP）で差し替えられる試験的な仕組みを追加しました。既存の `itako` 素材は `engawa/webp512` を変更せずに複製し、独自のテスト用パック `aurora_pixel` を同梱しています。
+
+- 新しい描画経路（Stage 4 Method G + ポータブルパック）は**既定オフ**で、デバッグビルドの開発者用フラグ `characterAnimationV2` / `characterAnimationStage4` / `characterAnimationPortablePack` をすべて有効にした場合だけ動作します。リリースビルドは常に従来の LEGACY 描画へフォールバックします。新しいユーザー設定は追加していません。
+- パックの読み込みはサイズ・パス・画像解像度・SHA-256・スキーマを検証し、失敗時は直前の正常パック、なければ従来描画を維持します。パックはデータのみでコードを実行しません。パック切替は認知・記憶・会話履歴に触れません。
+- 仕様・作成手順・ローカル編集ツールは [CHARACTER_PACK_SPEC.md](CHARACTER_PACK_SPEC.md)、[CHARACTER_PACK_CREATION_GUIDE.md](CHARACTER_PACK_CREATION_GUIDE.md)、[tools/character_pack/README.md](tools/character_pack/README.md)、[CHARACTER_RIG_ARCHITECTURE.md](CHARACTER_RIG_ARCHITECTURE.md) を参照してください。ローカル HTML エディタ `tools/character_pack/editor.html` と比較デモ `tools/character_pack/comparison_demo.html` は外部送信を行いません。
+- 検証結果と未実施事項（実機・エミュレーターでの見た目確認は未実施）は [STAGE4_ANDROID_INTEGRATION_REPORT.md](STAGE4_ANDROID_INTEGRATION_REPORT.md)、[FINAL_REPORT.md](FINAL_REPORT.md)、[PERFORMANCE_REPORT.md](PERFORMANCE_REPORT.md)、[LICENSE_AUDIT.md](LICENSE_AUDIT.md) を参照してください。
+
 ## 共同鑑賞
 
 共同体験の活動モードは手動で指定できます。「自動」では、観察 AI が返す活動分類を確信度80以上の場合に限り、その観察の無言反応と記憶候補に使用します。分類は推定であり、映像や音声を実際に理解できたことを保証しません。「ゲーム・動画中は無言の反応を優先」は初期オフで、判定が不確実なら静観します。

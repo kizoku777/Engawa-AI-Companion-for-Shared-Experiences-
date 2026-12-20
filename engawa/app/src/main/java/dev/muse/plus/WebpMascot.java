@@ -71,6 +71,8 @@ final class WebpMascot extends Drawable {
     final MascotTrack track;
     private final AssetManager assets;
     private final Map<String, String> assetPaths = new HashMap<>();
+    private PortableCharacterController portable;
+    PortableCharacterController portable() { return portable; }
     private final Set<String> pending = Collections.synchronizedSet(new HashSet<>());
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
@@ -195,6 +197,12 @@ final class WebpMascot extends Drawable {
         return assetPaths.containsKey("poses/coview_left") && assetPaths.containsKey("poses/coview_right");
     }
 
+    /** Debug-only development attach for the Stage 4 pack renderer; null/disabled keeps legacy path untouched. */
+    void attachPortable(PortableCharacterController controller) {
+        this.portable = controller;
+        invalidateSelf();
+    }
+
     void setFacing(String facing, float angle) {
         this.facing = facing == null ? "front" : facing;
         this.facingAngle = angle;
@@ -229,6 +237,7 @@ final class WebpMascot extends Drawable {
         this.breathing = breathing;
         this.saving = saving;
         this.amplitude = amplitude;
+        if (portable != null) portable.update(expression, stage, speaking, mouth, amplitude, now);
         if (!cadenceEnabled) invalidateSelf();
     }
 
@@ -293,6 +302,13 @@ final class WebpMascot extends Drawable {
         unscheduleSelf(tick);
         if (!interactive.getAsBoolean()) return;
         long now = SystemClock.elapsedRealtime();
+        if (portable != null && portable.active()) {
+            portable.draw(c, getBounds(), now);
+            if (!saving && amplitude > 0) {
+                scheduleSelf(tick, SystemClock.uptimeMillis() + Math.max(16L, portable.frameIntervalMs()));
+            }
+            return;
+        }
         var frame = track.choose(now, face, stage, now - lifeStart, walking, speaking, mouth);
         long t = frame.elapsed();
         float power = clamp(amplitude * frame.strength(), 0f, 1.15f);

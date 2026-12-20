@@ -1,0 +1,112 @@
+{
+  "phase": "Phase 0 - Pre-Fix Visual Baseline",
+  "base_commit": "5b66cfe3df5ee2f861ff03226808b0d79c7a3fca",
+  "qa_reference_commit": "2d8694bc4f4ed5b54b4a0eea9b87905d8e4511c4",
+  "stage4_js_reference_commit": "4b6988a",
+  "quality_freeze_commit": "147f6db",
+  "quality_freeze_active": true,
+  "product_code_modified": false,
+  "packs_audited": {
+    "itako": {
+      "baseResolution": [512, 512],
+      "footAnchor": [0.603516, 0.951172],
+      "neckPivot": [0.599609, 0.535156],
+      "torsoYs0": 0.519531,
+      "eyeLeft": [0.541016, 0.443359],
+      "eyeRight": [0.669922, 0.435547],
+      "eyeSpacingPx": 66.0,
+      "bubbleAnchor": [0.58, 0.26],
+      "drawOrder": ["torso", "ears", "head", "bangs", "brows", "eyes", "mouth"],
+      "preserveOriginalFace": true,
+      "earsCount": 2,
+      "textures": 103
+    },
+    "aurora_pixel": {
+      "baseResolution": [256, 384],
+      "footAnchor": [0.5, 0.964],
+      "neckPivot": [0.5, 0.44],
+      "torsoYs0": 0.49,
+      "neckTorsoGapPx": 19.2,
+      "eyeLeft": [0.445, 0.238],
+      "eyeRight": [0.555, 0.238],
+      "eyeSpacingPx": 28.16,
+      "bubbleAnchor": [0.5, 0.085],
+      "drawOrder": ["torso", "head", "bangs", "brows", "eyes", "mouth"],
+      "preserveOriginalFace": true,
+      "earsCount": 0,
+      "textures": 4
+    }
+  },
+  "p0_repro_cases": [
+    {
+      "id": "QA-P0-01",
+      "scenario": "itako idle + excited + blink=1.0",
+      "renderer_location": "Stage4CharacterRenderer.java:50,116,296-405",
+      "observed_defect": "Baked expression texture eyes/brows/mouth remain visible beneath procedural sclera/iris/brows/mouth; on blink=1.0 baked open ruby eyes stare through closed lid lines.",
+      "baseline_evidence": [
+        "phase0_baseline/boards/01_phase1_itako_actual_renders.png",
+        "phase0_baseline/boards/02_phase1_defect_zooms_and_veranda.png",
+        "phase0_baseline/boards/06_before_after_stage4js_vs_5b66cfe.png"
+      ]
+    },
+    {
+      "id": "QA-P0-02",
+      "scenario": "itako/aurora_pixel bangs vs brows/eyes drawOrder",
+      "renderer_location": "itako/rig.json:122-130; aurora_pixel/rig.json:91-98",
+      "observed_defect": "bangs drawn before brows and eyes, floating brows/lashes on top of hair bangs.",
+      "baseline_evidence": [
+        "phase0_baseline/boards/02_phase1_defect_zooms_and_veranda.png",
+        "phase0_baseline/boards/06_before_after_stage4js_vs_5b66cfe.png"
+      ]
+    },
+    {
+      "id": "QA-P0-03",
+      "scenario": "itako angry / sad eye slant",
+      "renderer_location": "Stage4CharacterRenderer.java:337-338",
+      "observed_defect": "strokeQuad(-18.5f, outer..., 17.5f, inner...) omits left/right X mirroring by eye side sign d.",
+      "baseline_evidence": [
+        "phase0_baseline/boards/01_phase1_itako_actual_renders.png",
+        "phase0_baseline/boards/02_phase1_defect_zooms_and_veranda.png"
+      ]
+    },
+    {
+      "id": "QA-P0-04",
+      "scenario": "itako head tilt + ear articulation",
+      "renderer_location": "Stage4CharacterRenderer.java:104-118",
+      "observed_defect": "clipRect(0, 0, bw, neckY + bh*0.012f) in rotated head space diagonally slices side hair and red hair ornaments; head texture still contains static ears behind articulated ear meshes (double fox ears).",
+      "baseline_evidence": [
+        "phase0_baseline/boards/02_phase1_defect_zooms_and_veranda.png",
+        "phase0_baseline/boards/06_before_after_stage4js_vs_5b66cfe.png"
+      ]
+    },
+    {
+      "id": "QA-P0-05",
+      "scenario": "aurora_pixel (256x384) idle/happy/speak/tilt swap",
+      "renderer_location": "Stage4CharacterRenderer.java:321-402; aurora_pixel/rig.json:17,30",
+      "observed_defect": "Hardcoded 512px eye/mouth dimensions (15.5, 24.0, 18.5, 9.5) collide across 28.16px eye spacing creating giant goggle eyes and floating mouth; neckPivot.y=0.44 vs torsoYs[0]=0.49 leaves 19.2px gap.",
+      "baseline_evidence": [
+        "phase0_baseline/boards/03_phase2_itako_vs_aurora_swap.png",
+        "phase0_baseline/boards/04_phase2_aurora_zoom_bug.png"
+      ]
+    },
+    {
+      "id": "QA-P0-06",
+      "scenario": "PortableCharacterController.update() emotion transitions",
+      "renderer_location": "PortableCharacterController.java:118,137-148",
+      "observed_defect": "styleFor() collapses angry, pout, smug, confused, excited, laugh_big, shy, surprise_mild to idle; update() invokes rig.setEmotion() every frame resetting EmotionDynamics.",
+      "baseline_evidence": [
+        "phase0_baseline/phase0_hardcode_39_raw.json"
+      ]
+    }
+  ],
+  "baseline_metrics": {
+    "jvm_unit_tests": {"classes": 133, "tests": 712, "failures": 0, "errors": 0, "skipped": 0},
+    "jvm_mock_30m_itako_30fps_us": {"p50": 6.20, "p95": 10.30, "p99": 64.50, "inversions": 0},
+    "jvm_mock_30m_itako_60fps_us": {"p50": 2.80, "p95": 3.60, "p99": 31.30, "inversions": 0},
+    "jvm_mock_30m_aurora_60fps_us": {"p50": 2.40, "p95": 3.70, "p99": 24.30, "inversions": 0},
+    "jvm_mock_30m_itako_lowpower_us": {"p50": 4.40, "p95": 6.80, "p99": 60.20, "inversions": 0},
+    "java2d_real_pixel_512_ms": {"p50": 14.707, "p95": 43.185, "p99": 54.168},
+    "long_idle_30m_blinks": 532,
+    "long_idle_30m_avg_blink_sec": 3.38
+  }
+}

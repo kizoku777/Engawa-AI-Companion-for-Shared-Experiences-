@@ -1,0 +1,332 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://engawa.local/schemas/character-pack-1.0.json",
+  "title": "Engawa Character Pack schema 1.0",
+  "description": "Data-only character pack (manifest.json, rig.json, expressions.json, motions.json). Runtime loader dev.engawa.anim.CharacterPackLoader enforces the same limits and fail-closed rules without executing pack code. Files are identified by their required properties (oneOf).",
+  "oneOf": [
+    { "$ref": "#/$defs/manifest" },
+    { "$ref": "#/$defs/rig" },
+    { "$ref": "#/$defs/expressions" },
+    { "$ref": "#/$defs/motions" }
+  ],
+  "$defs": {
+    "schemaVersion": { "const": "1.0" },
+    "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+    "safePath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9_./-]+$",
+      "not": { "pattern": "(^/|/$|\\\\|//|\\.\\.|(^|/)\\.(/|$))" }
+    },
+    "normalized": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+    "normalizedPositive": { "type": "number", "exclusiveMinimum": 0.0, "maximum": 1.0 },
+    "sha256": { "type": "string", "pattern": "^[0-9a-fA-F]{64}$" },
+    "color": { "type": "string", "pattern": "^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$" },
+    "point": {
+      "type": "object",
+      "required": ["x", "y"],
+      "additionalProperties": false,
+      "properties": { "x": { "$ref": "#/$defs/normalized" }, "y": { "$ref": "#/$defs/normalized" } }
+    },
+    "region": {
+      "type": "object",
+      "required": ["x", "y", "w", "h"],
+      "additionalProperties": false,
+      "properties": {
+        "x": { "$ref": "#/$defs/normalized" },
+        "y": { "$ref": "#/$defs/normalized" },
+        "w": { "$ref": "#/$defs/normalizedPositive" },
+        "h": { "$ref": "#/$defs/normalizedPositive" }
+      }
+    },
+    "manifest": {
+      "type": "object",
+      "required": ["schemaVersion", "characterId", "displayName", "packVersion", "renderer", "license", "textures", "supportedExpressions", "supportedMotions", "requiredRigFeatures", "files"],
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": { "$ref": "#/$defs/schemaVersion" },
+        "characterId": { "$ref": "#/$defs/id", "description": "Must equal the pack folder name and URL/asset directory name." },
+        "displayName": { "type": "string", "minLength": 1 },
+        "packVersion": { "type": "string", "minLength": 1 },
+        "renderer": {
+          "type": "object",
+          "required": ["primary", "supported"],
+          "additionalProperties": false,
+          "properties": {
+            "primary": { "enum": ["mesh_webp", "full_webp"] },
+            "supported": {
+              "type": "array", "minItems": 1, "maxItems": 8, "uniqueItems": true,
+              "items": { "enum": ["mesh_webp", "full_webp"] }
+            }
+          }
+        },
+        "license": {
+          "type": "object",
+          "required": ["name", "file"],
+          "additionalProperties": true,
+          "properties": {
+            "name": { "type": "string", "minLength": 1 },
+            "file": { "$ref": "#/$defs/safePath", "description": "Must be listed in files with a SHA-256 hash." },
+            "spdx": { "type": "string" }
+          }
+        },
+        "textures": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 127,
+          "items": {
+            "type": "object",
+            "required": ["id", "path"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1, "maxLength": 96 },
+              "path": { "$ref": "#/$defs/safePath" },
+              "width": { "type": "integer", "minimum": 8, "maximum": 1024 },
+              "height": { "type": "integer", "minimum": 8, "maximum": 1024 },
+              "bytes": { "type": "integer", "minimum": 0, "maximum": 4194304 },
+              "role": { "type": "string" },
+              "kind": { "type": "string" },
+              "description": { "type": "string" }
+            }
+          }
+        },
+        "supportedExpressions": {
+          "type": "array", "minItems": 1, "maxItems": 64, "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "supportedMotions": {
+          "type": "array", "minItems": 1, "maxItems": 200, "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "requiredRigFeatures": {
+          "type": "array", "minItems": 0, "maxItems": 16, "uniqueItems": true,
+          "items": { "enum": ["baseResolution", "footAnchor", "neckPivot", "torsoMesh", "ears", "faceOverlay", "bubbleAnchor", "masks"] }
+        },
+        "fallbacks": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "default": { "type": "array", "minItems": 1, "maxItems": 8, "items": { "$ref": "#/$defs/id" } },
+            "expressionOnly": { "type": "array", "minItems": 1, "maxItems": 8, "items": { "$ref": "#/$defs/id" } },
+            "unknown": { "type": "array", "minItems": 1, "maxItems": 8, "items": { "$ref": "#/$defs/id" } }
+          }
+        },
+        "bubbleAnchor": { "$ref": "#/$defs/point", "description": "Optional documentation copy; runtime uses rig.json bubbleAnchor." },
+        "files": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 127,
+          "additionalProperties": {
+            "type": "object",
+            "required": ["sha256", "bytes"],
+            "additionalProperties": false,
+            "properties": {
+              "sha256": { "$ref": "#/$defs/sha256" },
+              "bytes": { "type": "integer", "minimum": 0, "maximum": 4194304 }
+            }
+          }
+        }
+      }
+    },
+    "rig": {
+      "type": "object",
+      "required": ["schemaVersion", "baseResolution", "footAnchor", "neckPivot", "face", "bubbleAnchor"],
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": { "$ref": "#/$defs/schemaVersion" },
+        "baseResolution": {
+          "type": "object",
+          "required": ["width", "height"],
+          "additionalProperties": false,
+          "properties": {
+            "width": { "type": "integer", "minimum": 16, "maximum": 1024 },
+            "height": { "type": "integer", "minimum": 16, "maximum": 1024 }
+          }
+        },
+        "displaySize": {
+          "type": "object",
+          "required": ["width", "height"],
+          "additionalProperties": false,
+          "properties": {
+            "width": { "type": "integer", "minimum": 16, "maximum": 2048 },
+            "height": { "type": "integer", "minimum": 16, "maximum": 2048 }
+          }
+        },
+        "footAnchor": { "$ref": "#/$defs/point" },
+        "neckPivot": { "$ref": "#/$defs/point" },
+        "bubbleAnchor": { "$ref": "#/$defs/point" },
+        "torsoMesh": {
+          "type": "object",
+          "required": ["columns", "rows", "xs", "ys"],
+          "additionalProperties": false,
+          "properties": {
+            "columns": { "type": "integer", "minimum": 1, "maximum": 8 },
+            "rows": { "type": "integer", "minimum": 1, "maximum": 8 },
+            "xs": { "type": "array", "minItems": 2, "maxItems": 9, "items": { "$ref": "#/$defs/normalized" }, "description": "Strictly increasing; length columns+1." },
+            "ys": { "type": "array", "minItems": 2, "maxItems": 9, "items": { "$ref": "#/$defs/normalized" }, "description": "Strictly increasing; length rows+1." }
+          }
+        },
+        "ears": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "required": ["id", "texture", "bounds", "pivot"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "side": { "enum": [-1, 1] },
+              "texture": { "type": "string", "minLength": 1 },
+              "bounds": {
+                "type": "object",
+                "required": ["x0", "y0", "x1", "y1"],
+                "additionalProperties": false,
+                "properties": {
+                  "x0": { "$ref": "#/$defs/normalized" }, "y0": { "$ref": "#/$defs/normalized" },
+                  "x1": { "$ref": "#/$defs/normalized" }, "y1": { "$ref": "#/$defs/normalized" }
+                }
+              },
+              "pivot": { "$ref": "#/$defs/point" }
+            }
+          }
+        },
+        "face": {
+          "type": "object",
+          "required": ["eyeLeft", "eyeRight", "browLeft", "browRight", "mouth", "irisTexture", "irisSource", "colors"],
+          "additionalProperties": false,
+          "properties": {
+            "eyeLeft": { "$ref": "#/$defs/point" },
+            "eyeRight": { "$ref": "#/$defs/point" },
+            "browLeft": { "$ref": "#/$defs/point" },
+            "browRight": { "$ref": "#/$defs/point" },
+            "mouth": { "$ref": "#/$defs/point" },
+            "irisTexture": { "type": "string", "minLength": 1 },
+            "irisSource": { "$ref": "#/$defs/region" },
+            "bangsRegion": { "$ref": "#/$defs/region" },
+            "mouthStyle": { "type": "string", "pattern": "^[a-z_]{1,24}$", "default": "curved" },
+            "preserveOriginalFace": { "type": "boolean", "default": true },
+            "faceShiftBounds": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "x": { "type": "number", "minimum": 0, "maximum": 32 },
+                "y": { "type": "number", "minimum": 0, "maximum": 32 }
+              }
+            },
+            "colors": {
+              "type": "object",
+              "required": ["ink", "brow", "sclera", "mouth", "skin", "skinShadow"],
+              "additionalProperties": false,
+              "properties": {
+                "ink": { "$ref": "#/$defs/color" }, "brow": { "$ref": "#/$defs/color" },
+                "sclera": { "$ref": "#/$defs/color" }, "mouth": { "$ref": "#/$defs/color" },
+                "skin": { "$ref": "#/$defs/color" }, "skinShadow": { "$ref": "#/$defs/color" }
+              }
+            }
+          }
+        },
+        "drawOrder": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": { "enum": ["torso", "ears", "head", "bangs", "brows", "eyes", "mouth"] }
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "sway": { "type": "number", "exclusiveMinimum": 0, "maximum": 100000 },
+            "bob": { "type": "number", "exclusiveMinimum": 0, "maximum": 100000 },
+            "tilt": { "type": "number", "exclusiveMinimum": 0, "maximum": 100000 },
+            "turn": { "type": "number", "exclusiveMinimum": 0, "maximum": 100000 },
+            "nod": { "type": "number", "exclusiveMinimum": 0, "maximum": 100000 },
+            "ear": { "type": "number", "minimum": 0, "maximum": 100000 }
+          }
+        },
+        "springs": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "stiffness": { "type": "number", "exclusiveMinimum": 0, "maximum": 100000 },
+            "damping": { "type": "number", "exclusiveMinimum": 0, "maximum": 100000 },
+            "maxVelocity": { "type": "number", "exclusiveMinimum": 0, "maximum": 100000 },
+            "maxAcceleration": { "type": "number", "exclusiveMinimum": 0, "maximum": 100000 },
+            "maxJerk": { "type": "number", "exclusiveMinimum": 0, "maximum": 100000 }
+          }
+        },
+        "masks": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": { "browClipRegion": { "$ref": "#/$defs/region" } }
+        }
+      }
+    },
+    "expressions": {
+      "type": "object",
+      "required": ["schemaVersion", "default", "styles"],
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": { "$ref": "#/$defs/schemaVersion" },
+        "default": { "$ref": "#/$defs/id" },
+        "fallback": { "$ref": "#/$defs/id" },
+        "styles": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 64,
+          "additionalProperties": {
+            "type": "object",
+            "required": ["texture"],
+            "additionalProperties": false,
+            "properties": {
+              "texture": { "type": "string", "minLength": 1 },
+              "style": { "type": "string" }
+            }
+          }
+        },
+        "aliases": {
+          "type": "object",
+          "maxProperties": 64,
+          "additionalProperties": { "$ref": "#/$defs/id", "description": "Alias key must be a lowercase id; target must be a defined style." }
+        }
+      }
+    },
+    "motions": {
+      "type": "object",
+      "required": ["schemaVersion", "defaultAction", "actions"],
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": { "$ref": "#/$defs/schemaVersion" },
+        "defaultAction": { "$ref": "#/$defs/id" },
+        "actions": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 200,
+          "additionalProperties": {
+            "type": "object",
+            "required": ["mode"],
+            "additionalProperties": false,
+            "properties": {
+              "mode": { "enum": ["rig", "passthrough"] },
+              "emotion": { "type": "string", "minLength": 1 },
+              "power": { "type": "number", "minimum": 0.0, "maximum": 2.0 },
+              "sway": { "type": "number", "minimum": -50.0, "maximum": 50.0 },
+              "bob": { "type": "number", "minimum": -50.0, "maximum": 50.0 },
+              "tilt": { "type": "number", "minimum": -50.0, "maximum": 50.0 },
+              "turn": { "type": "number", "minimum": -50.0, "maximum": 50.0 },
+              "nod": { "type": "number", "minimum": -50.0, "maximum": 50.0 },
+              "ear": { "type": "number", "minimum": -3.0, "maximum": 3.0 }
+            }
+          }
+        },
+        "fallbacks": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array", "minItems": 0, "maxItems": 8, "items": { "$ref": "#/$defs/id" }
+          },
+          "description": "Keyed by requested legacy action id (or 'unknown'). Targets may be motion ids or expression-only style ids such as 'idle'; loader reads at most the first 8 entries."
+        }
+      }
+    }
+  }
+}

@@ -48,6 +48,7 @@ final class Veranda extends FrameLayout {
     private int appliedTint = Color.TRANSPARENT;
     private float cachedShadowRx = -1f;
     private Shader cachedShadowShader;
+    private Shader cachedShadowInner;
     private final BodyMotion motion = new BodyMotion();
     private final Runnable hide = this::hideBubble;
     private VerandaTutorial.Step activeTutorialStep;
@@ -240,22 +241,26 @@ final class Veranda extends FrameLayout {
         statusPill.setVisibility(editing() ? GONE : VISIBLE);
     }
 
-    /** Draw a soft grounded contact shadow ellipse right beneath the character's feet before drawing actor. */
+    /** Draw a soft grounded double-layer contact shadow ellipse right beneath the character's feet. */
     @Override protected boolean drawChild(Canvas canvas, View child, long drawingTime) {
         if (child == actor && actor.getWidth() > 0 && actor.getHeight() > 0 && art != null) {
-            float cx = actor.getLeft() + actor.getWidth() * 0.5f;
+            float cx = actor.getLeft() + actor.getWidth() * 0.56f;
             float footY = actor.getTop() + actor.getHeight() * (972f / 1024f);
-            float rx = actor.getWidth() * 0.23f;
-            float ry = rx * 0.24f;
+            // Antigravity visual-quality fix: outer warm ambient penumbra + inner contact core, cached per size.
+            float rx = actor.getWidth() * 0.27f;
+            float ry = rx * 0.22f;
             if (cachedShadowShader == null || Math.abs(cachedShadowRx - rx) > 1f) {
                 cachedShadowRx = rx;
-                cachedShadowShader = new RadialGradient(0, 0, Math.max(1f, rx), 0x523A242E, 0x003A242E, Shader.TileMode.CLAMP);
+                cachedShadowShader = new RadialGradient(0, 0, Math.max(1f, rx), 0x663A242E, 0x003A242E, Shader.TileMode.CLAMP);
+                cachedShadowInner = new RadialGradient(0, 0, Math.max(1f, rx * 0.58f), 0x5A2A1822, 0x002A1822, Shader.TileMode.CLAMP);
             }
             int saved = canvas.save();
             canvas.translate(cx, footY);
             canvas.scale(1f, ry / Math.max(1f, rx));
             shadowPaint.setShader(cachedShadowShader);
             canvas.drawCircle(0, 0, rx, shadowPaint);
+            shadowPaint.setShader(cachedShadowInner);
+            canvas.drawCircle(0, 0, rx * 0.58f, shadowPaint);
             shadowPaint.setShader(null);
             canvas.restoreToCount(saved);
         }

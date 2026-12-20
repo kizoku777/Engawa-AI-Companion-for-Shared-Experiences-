@@ -124,6 +124,8 @@ public final class MuseOverlay extends Service {
         String display = prefix + line + (SpeechBubbleStyle.needsExpand(line) ? "\n〔タップで全文・履歴〕" : "");
         view.setText(display);
         view.setContentDescription(em.label + " " + bubbleStyle + " " + line);
+        // Antigravity visual-quality fix: keep the character face consistent with surprise/tsukkomi bubbles.
+        syncBubbleToneToEmotion(bubbleStyle);
         view.animate().cancel();
         if (reduced || visual.entranceMs() <= 0L) {
             view.setAlpha(1f);
@@ -135,6 +137,28 @@ public final class MuseOverlay extends Service {
             view.animate().alpha(1f).translationY(0f).setDuration(visual.entranceMs()).start();
         }
     }
+    private void syncBubbleToneToEmotion(String style) {
+        if (style == null || style.isEmpty()) return;
+        String emo = bubbleToneEmotion(style);
+        if (emo.isEmpty()) return;
+        if (mascot != null && mascot.portable() != null && mascot.portable().active()) {
+            mascot.portable().rig().setEmotion(emo, 0.95);
+        }
+    }
+
+    /** Maps speech bubble style to a matching facial emotion (prevents idle face on surprise/tsukkomi bubbles). */
+    static String bubbleToneEmotion(String style) {
+        if (style == null) return "";
+        return switch (style) {
+            case "驚き" -> "surprise";
+            case "ツッコミ" -> "smug";
+            case "予想" -> "curious";
+            case "思い出" -> "relaxed";
+            case "質問" -> "curious";
+            default -> "";
+        };
+    }
+
     private void fadeBubble(){
         TextView current=showingBubble;
         if(current==null){hideBubble();return;}
@@ -702,6 +726,12 @@ public final class MuseOverlay extends Service {
         new Thread(()->{
             try{
                 var art=new WebpMascot(getAssets(),power::isInteractive,512);
+                try {
+                    if (CharacterAnimationFlags.portablePack(store)) {
+                        var portable = PortableCharacterController.create(getAssets(), store);
+                        if (portable != null) art.attachPortable(portable);
+                    }
+                } catch (RuntimeException ignored) { /* fail closed to legacy WebpMascot */ }
                 main.post(()->{
                     if(destroyed)return;
                     mascot=art;
@@ -1438,12 +1468,18 @@ public final class MuseOverlay extends Service {
             surface.addView(characterRow);
             TextView suggestion = null;
             badgeOffset = 0;
+            int maxBubbleW = Ui.dp(this, 210);
             if (!bubble.isBlank()) {
                 suggestion = Ui.text(this,bubble,store.number("bubbleText",14),Ui.textColor());
-                suggestion.setMaxWidth(Ui.dp(this, 210));
+                // Antigravity visual-quality fix: cap overlay bubble width at 54% of the screen so it does not
+                // cover subtitles/game controls; compact tones stay to three lines.
+                int maxScreenBubble = (int) (getResources().getDisplayMetrics().widthPixels * 0.54f);
+                maxBubbleW = Math.min(Ui.dp(this, 210), Math.max(Ui.dp(this, 120), maxScreenBubble));
+                suggestion.setMaxWidth(maxBubbleW);
                 suggestion.setElevation(Ui.dp(this, 4));
                 Ui.padding(suggestion, 14, 10);
-                suggestion.setMaxLines(SpeechBubbleStyle.needsExpand(bubble) ? 5 : 4);
+                boolean compactTone = "予想".equals(bubbleStyle) || "思い出".equals(bubbleStyle);
+                suggestion.setMaxLines(compactTone ? 3 : (SpeechBubbleStyle.needsExpand(bubble) ? 5 : 4));
                 suggestion.setEllipsize(android.text.TextUtils.TruncateAt.END);
                 presentBubble(suggestion);
                 suggestion.setOnClickListener(v -> render(true));
@@ -1459,7 +1495,7 @@ public final class MuseOverlay extends Service {
                         return true;
                     }
                 });
-                int bubbleWidth = Math.min(Ui.dp(this, 200), Math.max(Ui.dp(this, 96), maxOffset(true) - Ui.dp(this, 130)));
+                int bubbleWidth = Math.min(maxBubbleW, Math.min(Ui.dp(this, 200), Math.max(Ui.dp(this, 96), maxOffset(true) - Ui.dp(this, 130))));
                 boolean bubbleOnLeft = anchorX > maxOffset(true) / 2;
                 // Avoid covering bottom subtitle/game control band (~bottom 22% of viewport) when showing a bubble
                 int subtitleSafeMaxY = Math.max(Ui.dp(this, 48), (int) (maxOffset(false) * 0.72f) - badgeSize());

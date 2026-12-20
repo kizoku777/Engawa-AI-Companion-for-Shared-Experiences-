@@ -1,0 +1,843 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engawa Character Pack Rig Editor — local / offline</title>
+<style>
+  :root { color-scheme: light; --bg:#f4f0ea; --panel:#fffdf9; --ink:#2a2030; --muted:#6f6377; --line:#ddd3cb;
+          --accent:#7b3f61; --ok:#1d7a55; --warn:#946200; --err:#a32833; --foot:#d9482b; --neck:#2d64c9;
+          --bubble:#1c8a5a; --mesh:#7b3f61; --ear:#b8661a; --face:#3b5fa8; --region:#6b4fa3; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:12px 18px; background:#2a2030; color:#fff8f2; display:flex; gap:14px; align-items:baseline; flex-wrap:wrap; }
+  header h1 { margin:0; font-size:17px; letter-spacing:.02em; }
+  header .badge { font-size:12px; background:#1d7a55; color:#fff; padding:2px 8px; border-radius:999px; }
+  header .note { font-size:12px; color:#d9cdd8; }
+  main { display:grid; grid-template-columns:minmax(360px, 1.1fr) minmax(320px, .9fr); gap:14px; padding:14px; max-width:1280px; margin:0 auto; }
+  section, aside > div { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px; }
+  .toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px; }
+  button, select, input[type=file] { font:inherit; }
+  button { background:var(--accent); color:#fff; border:0; border-radius:7px; padding:6px 11px; cursor:pointer; }
+  button.secondary { background:#e9e0e8; color:var(--ink); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  label.file { font-size:12px; background:#efe7f0; padding:5px 9px; border-radius:7px; cursor:pointer; border:1px solid var(--line); }
+  label.file input { display:none; }
+  canvas { display:block; width:100%; height:auto; background:#e8e1da; border-radius:8px; border:1px solid var(--line); touch-action:none; cursor:crosshair; }
+  .hint { font-size:12px; color:var(--muted); margin-top:8px; }
+  .status-ok { color:var(--ok); font-weight:600; } .status-warn { color:var(--warn); font-weight:600; } .status-err { color:var(--err); font-weight:600; }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:0 0 8px; }
+  aside { display:flex; flex-direction:column; gap:12px; min-width:0; }
+  .kv { display:grid; grid-template-columns:auto 1fr; gap:2px 10px; font-size:12px; }
+  .kv b { color:var(--muted); font-weight:500; }
+  .fields { display:grid; grid-template-columns:1fr 1fr; gap:6px 10px; }
+  .field label { display:block; font-size:11px; color:var(--muted); }
+  .field input { width:100%; font:inherit; padding:4px 6px; border:1px solid var(--line); border-radius:5px; background:#fff; }
+  .msg-list { margin:0; padding-left:18px; font-size:12px; max-height:150px; overflow:auto; }
+  .msg-list.errors li { color:var(--err); } .msg-list.warnings li { color:var(--warn); }
+  .quiet { color:var(--muted); font-size:12px; margin:0; }
+  .legend { display:flex; gap:10px; flex-wrap:wrap; font-size:11px; color:var(--muted); margin-top:6px; }
+  .legend i { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:3px; vertical-align:middle; }
+  pre#log { margin:6px 0 0; padding:8px; background:#231b28; color:#f2e8ef; border-radius:7px; font-size:11px; max-height:110px; overflow:auto; white-space:pre-wrap; }
+  @media (max-width: 860px) { main { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Engawa Character Pack Rig Editor</h1>
+  <span class="badge">100% local · no uploads · no network</span>
+  <span class="note">Exports are new downloads; source pack folders are never overwritten. Schema 1.0.</span>
+</header>
+<main>
+  <section>
+    <div class="toolbar">
+      <label class="file">Load pack folder<input type="file" id="folderInput" webkitdirectory multiple></label>
+      <label class="file">Load pack files<input type="file" id="filesInput" multiple accept=".json,.png,.webp"></label>
+      <button class="secondary" id="syntheticBtn" type="button">Load synthetic sample</button>
+      <label style="font-size:12px">Preview expression
+        <select id="exprSelect"></select>
+      </label>
+      <label style="font-size:12px"><input type="checkbox" id="showGuides" checked> guides</label>
+    </div>
+    <canvas id="stage" width="640" height="720"></canvas>
+    <div class="legend">
+      <span><i style="background:var(--foot)"></i>foot</span><span><i style="background:var(--neck)"></i>neck</span>
+      <span><i style="background:var(--bubble)"></i>bubble</span><span><i style="background:var(--mesh)"></i>torso mesh</span>
+      <span><i style="background:var(--ear)"></i>ears</span><span><i style="background:var(--face)"></i>face</span>
+      <span><i style="background:var(--region)"></i>regions</span>
+    </div>
+    <p class="hint">Drag any handle to adjust the rig. Green = valid, amber = warning, red = error. Nothing is saved to the
+      source folder; use the download buttons to export edited JSON.</p>
+  </section>
+  <aside>
+    <div>
+      <h2>Pack</h2>
+      <div class="kv" id="packInfo"><span class="quiet">Load a pack folder or the synthetic sample.</span></div>
+      <div class="toolbar" style="margin:10px 0 0">
+        <button id="exportRig" type="button" disabled>Download rig.json</button>
+        <button id="exportManifest" type="button" disabled>Download manifest.json (rehash)</button>
+        <button class="secondary" id="resetBtn" type="button" disabled>Reset edits</button>
+      </div>
+      <div id="validationSummary" class="hint"></div>
+    </div>
+    <div>
+      <h2>Selected handle</h2>
+      <div id="selectedPanel"><p class="quiet">Click a handle on the canvas (or one of its inputs will appear here).</p></div>
+    </div>
+    <div>
+      <h2>Validation</h2>
+      <div id="diagErrors"></div>
+      <div id="diagWarnings"></div>
+    </div>
+    <div>
+      <h2>Activity log</h2>
+      <pre id="log">Ready. No network requests are made.</pre>
+    </div>
+  </aside>
+</main>
+<script>
+"use strict";
+const SUPPORTED_SCHEMA = "1.0";
+const RENDERERS = new Set(["mesh_webp", "full_webp"]);
+const DRAW_PARTS = new Set(["torso", "ears", "head", "bangs", "brows", "eyes", "mouth"]);
+const KNOWN_FEATURES = new Set(["baseResolution", "footAnchor", "neckPivot", "torsoMesh", "ears", "faceOverlay", "bubbleAnchor", "masks"]);
+const COLOR_RE = /^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
+
+const state = {
+  manifest: null, rig: null, expressions: null, motions: null,
+  files: new Map(), fileNames: new Map(), images: new Map(), imageUrls: new Map(),
+  originalRig: null, selectedId: null, activeHandle: null, hashReport: null, synthetic: false,
+  filesRich: false
+};
+const $ = (id) => document.getElementById(id);
+const canvas = $("stage");
+const ctx = canvas.getContext("2d");
+
+function log(msg) {
+  const el = $("log");
+  el.textContent = (msg + "\n" + el.textContent).split("\n").slice(0, 12).join("\n");
+}
+
+function safeId(s) { return typeof s === "string" && /^[a-z0-9_]+$/.test(s); }
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+// ------------------------------------------------------------------ loading
+async function readFileBytes(file) { return new Uint8Array(await file.arrayBuffer()); }
+
+function stripCommonRoot(names) {
+  const parts = names.map(n => n.split("/"));
+  const first = parts[0][0];
+  if (!first || !names.every(p => p.includes("/"))) return names.map((_, i) => names[i]);
+  const rooted = names.every(n => n.split("/")[0] === first && n.split("/").length > 1);
+  return names.map(n => rooted ? n.split("/").slice(1).join("/") : n);
+}
+
+async function loadFromFileList(fileList) {
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+  const names = files.map(f => f.webkitRelativePath || f.name);
+  const rels = stripCommonRoot(names);
+  const missingRoot = rels.some(r => r.includes("/") && !files.some((_, i) => rels[i] === r));
+  state.files = new Map(); state.fileNames = new Map(); state.images = new Map(); state.imageUrls = new Map();
+  state.filesRich = files.some(f => (f.webkitRelativePath || "").includes("/"));
+  const jsonText = new Map();
+  for (let i = 0; i < files.length; i++) {
+    const rel = rels[i];
+    state.files.set(rel, files[i]);
+    state.fileNames.set(rel, names[i]);
+    if (rel.endsWith(".json")) {
+      try { jsonText.set(rel, JSON.parse(await files[i].text())); }
+      catch (e) { log("Invalid JSON " + rel + ": " + e.message); }
+    }
+  }
+  const manifest = jsonText.get("manifest.json"), rig = jsonText.get("rig.json");
+  const expressions = jsonText.get("expressions.json"), motions = jsonText.get("motions.json");
+  if (!manifest || !rig || !expressions || !motions) {
+    log("Could not find manifest.json, rig.json, expressions.json and motions.json in the selected files.");
+    return;
+  }
+  if (!Array.isArray(manifest.textures) || !manifest.textures.length) {
+    log("manifest.json has no textures[]; use the folder picker so texture paths resolve.");
+  }
+  state.manifest = manifest; state.rig = rig; state.expressions = expressions; state.motions = motions;
+  state.originalRig = JSON.stringify(rig); state.selectedId = null; state.synthetic = false;
+  state.hashReport = await checkHashes();
+  log("Loaded pack folder: " + manifest.characterId + " (schema " + manifest.schemaVersion + ", " +
+      state.files.size + " files). Source files were not modified.");
+  afterLoad();
+}
+
+async function sha256Hex(bytes) {
+  if (!globalThis.crypto || !crypto.subtle) throw new Error("Web Crypto unavailable in this browser context");
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function checkHashes() {
+  const report = { checked: 0, mismatches: [], missing: [], skipped: 0 };
+  if (!state.manifest || !state.manifest.files) return report;
+  for (const [rel, meta] of Object.entries(state.manifest.files)) {
+    const file = state.files.get(rel);
+    if (!file) { report.missing.push(rel); continue; }
+    try {
+      const bytes = await readFileBytes(file);
+      const hash = await sha256Hex(bytes);
+      report.checked++;
+      if (hash.toLowerCase() !== String(meta.sha256 || "").toLowerCase() || bytes.length !== meta.bytes)
+        report.mismatches.push(rel);
+    } catch (e) { report.skipped++; }
+  }
+  return report;
+}
+
+function loadSynthetic() {
+  state.manifest = {
+    schemaVersion: "1.0", characterId: "synthetic_sample", displayName: "Synthetic Sample (editor demo)",
+    packVersion: "0.1.0", renderer: { primary: "mesh_webp", supported: ["mesh_webp", "full_webp"] },
+    license: { name: "Project-generated synthetic sample", file: "LICENSE.md", spdx: "CC0-1.0" },
+    textures: [{ id: "idle", path: "textures/idle.png", role: "default expression", width: 384, height: 512 }],
+    supportedExpressions: ["idle", "happy"], supportedMotions: ["idle_alive", "pet"],
+    requiredRigFeatures: ["baseResolution", "footAnchor", "neckPivot", "torsoMesh", "bubbleAnchor"],
+    fallbacks: { default: ["idle_alive", "idle"], expressionOnly: ["idle"], unknown: ["idle_alive"] },
+    files: {}
+  };
+  state.rig = {
+    schemaVersion: "1.0", baseResolution: { width: 384, height: 512 }, displaySize: { width: 384, height: 512 },
+    footAnchor: { x: 0.5, y: 0.95 }, neckPivot: { x: 0.5, y: 0.48 },
+    torsoMesh: { columns: 4, rows: 4, xs: [0.25, 0.375, 0.5, 0.625, 0.75], ys: [0.5, 0.62, 0.74, 0.85, 0.94] },
+    ears: [],
+    face: {
+      eyeLeft: { x: 0.41, y: 0.29 }, eyeRight: { x: 0.59, y: 0.29 },
+      browLeft: { x: 0.40, y: 0.24 }, browRight: { x: 0.60, y: 0.24 }, mouth: { x: 0.5, y: 0.38 },
+      irisTexture: "idle", irisSource: { x: 0.39, y: 0.25, w: 0.08, h: 0.09 },
+      bangsRegion: { x: 0.28, y: 0.16, w: 0.44, h: 0.14 }, mouthStyle: "round", preserveOriginalFace: true,
+      colors: { ink: "#2b2130", brow: "#4a2b3a", sclera: "#fff7ef", mouth: "#8b3550", skin: "#f6dfd0", skinShadow: "#e0c3b1" },
+      faceShiftBounds: { x: 2.5, y: 2.2 }
+    },
+    bubbleAnchor: { x: 0.5, y: 0.08 }, drawOrder: ["torso", "head", "bangs", "brows", "eyes", "mouth"],
+    limits: { sway: 12, bob: 14, tilt: 10, turn: 10, nod: 10, ear: 0 },
+    masks: { browClipRegion: { x: 0.3, y: 0.2, w: 0.4, h: 0.08 } },
+    springs: { stiffness: 70, damping: 16, maxVelocity: 34, maxAcceleration: 240, maxJerk: 3600 }
+  };
+  state.expressions = { schemaVersion: "1.0", default: "idle",
+    styles: { idle: { texture: "idle", style: "idle" }, happy: { texture: "idle", style: "happy" } },
+    aliases: { joy: "happy" }, fallback: "idle" };
+  state.motions = { schemaVersion: "1.0", defaultAction: "idle_alive", actions: {
+      idle_alive: { mode: "rig", emotion: "idle", power: 0.9, sway: 1, bob: 0, tilt: 0, turn: 0, nod: 0, ear: 0 },
+      pet: { mode: "rig", emotion: "happy", power: 0.8, sway: 0, bob: -2, tilt: 3, turn: 0, nod: 0, ear: 0 } },
+    fallbacks: { unknown: ["idle_alive", "idle"] } };
+  state.files = new Map(); state.fileNames = new Map(); state.images = new Map(); state.imageUrls = new Map();
+  state.originalRig = JSON.stringify(state.rig); state.selectedId = null; state.synthetic = true; state.filesRich = false;
+  state.hashReport = null;
+  log("Loaded synthetic sample pack (drawing is a placeholder; no original artwork is included).");
+  afterLoad();
+}
+
+function afterLoad() {
+  const sel = $("exprSelect");
+  sel.innerHTML = "";
+  for (const key of Object.keys(state.expressions.styles || {})) {
+    const o = document.createElement("option"); o.value = key; o.textContent = key; sel.appendChild(o);
+  }
+  sel.value = state.expressions.default || Object.keys(state.expressions.styles || {})[0] || "idle";
+  $("exportRig").disabled = false; $("resetBtn").disabled = false;
+  $("exportManifest").disabled = !state.manifest.files || Object.keys(state.manifest.files).length === 0;
+  refreshAll();
+}
+
+function getSelectedTexturePath() {
+  const styleName = $("exprSelect").value;
+  const style = state.expressions && state.expressions.styles && state.expressions.styles[styleName];
+  if (!style) return null;
+  const tex = (state.manifest.textures || []).find(t => t.id === style.texture);
+  return tex ? { id: style.texture, path: tex.path } : null;
+}
+
+function ensureImage(path) {
+  if (state.images.has(path)) return state.images.get(path);
+  const file = state.files.get(path);
+  if (!file) return null;
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => refreshAll();
+  img.onerror = () => log("Could not decode texture " + path);
+  img.src = url;
+  state.imageUrls.set(path, url);
+  state.images.set(path, img);
+  return img;
+}
+
+// ------------------------------------------------------------------ drawing
+let transform = { scale: 1, ox: 0, oy: 0, bw: 512, bh: 512 };
+
+function drawBackdrop(bw, bh) {
+  const g = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  g.addColorStop(0, "#f7f2ec"); g.addColorStop(1, "#e7ded6");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const step = 512 / 8;
+  ctx.strokeStyle = "rgba(70,50,70,0.08)"; ctx.lineWidth = 1;
+  const top = n2s(0, 0)[1], bottom = n2s(0, 1)[1], left = n2s(0, 0)[0], right = n2s(1, 0)[0];
+  for (let x = 0; x <= bw; x += step) {
+    const sx = n2s(x / bw, 0)[0];
+    ctx.beginPath(); ctx.moveTo(sx, top); ctx.lineTo(sx, bottom); ctx.stroke();
+  }
+  for (let y = 0; y <= bh; y += step) {
+    const sy = n2s(0, y / bh)[1];
+    ctx.beginPath(); ctx.moveTo(left, sy); ctx.lineTo(right, sy); ctx.stroke();
+  }
+}
+
+function drawPlaceholder(bw, bh) {
+  const f = state.rig.face || {}, c = f.colors || {};
+  const skin = c.skin || "#f3d6c2", skinSh = c.skinShadow || "#d9b8a4", ink = c.ink || "#2d2230", hair = c.brow || "#4b2f3e";
+  ctx.save();
+  // body
+  const g = ctx.createLinearGradient(0, bh * 0.45, 0, bh);
+  g.addColorStop(0, "#8d6a7c"); g.addColorStop(1, "#4d394f");
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(bw * 0.28, bh); ctx.quadraticCurveTo(bw * 0.3, bh * 0.55, bw * (state.rig.neckPivot.x - 0.07), bh * state.rig.neckPivot.y);
+  ctx.lineTo(bw * (state.rig.neckPivot.x + 0.07), bh * state.rig.neckPivot.y);
+  ctx.quadraticCurveTo(bw * 0.7, bh * 0.55, bw * 0.72, bh); ctx.closePath(); ctx.fill();
+  // head + hair
+  ctx.fillStyle = hair;
+  ctx.beginPath(); ctx.ellipse(bw * 0.5, bh * 0.34, bw * 0.235, bh * 0.22, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = skin;
+  ctx.beginPath(); ctx.ellipse(bw * 0.5, bh * 0.355, bw * 0.175, bh * 0.165, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = skinSh;
+  ctx.beginPath(); ctx.ellipse(bw * 0.5, bh * 0.25, bw * 0.18, bh * 0.055, 0, 0, Math.PI * 2); ctx.fill();
+  // bangs region backdrop
+  const bg = state.rig.face.bangsRegion;
+  if (bg) {
+    ctx.fillStyle = hair; ctx.globalAlpha = 0.92;
+    ctx.beginPath(); ctx.ellipse((bg.x + bg.w / 2) * bw, (bg.y + bg.h * 0.35) * bh, bg.w * 0.5 * bw, bg.h * 0.62 * bh, 0, Math.PI, 0); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  // eyes
+  const eyeY = [state.rig.face.eyeLeft.y * bh, state.rig.face.eyeRight.y * bh];
+  const eyeX = [state.rig.face.eyeLeft.x * bw, state.rig.face.eyeRight.x * bw];
+  for (let i = 0; i < 2; i++) {
+    ctx.fillStyle = c.sclera || "#fff7ef";
+    ctx.beginPath(); ctx.ellipse(eyeX[i], eyeY[i], bw * 0.05, bh * 0.04, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#7b3f61";
+    ctx.beginPath(); ctx.ellipse(eyeX[i], eyeY[i], bw * 0.021, bh * 0.031, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.arc(eyeX[i] - bw * 0.009, eyeY[i] - bh * 0.013, bw * 0.007, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = ink; ctx.lineWidth = 2; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(eyeX[i] - bw * 0.055, eyeY[i] - bh * 0.025);
+    ctx.quadraticCurveTo(eyeX[i], eyeY[i] - bh * 0.06, eyeX[i] + bw * 0.055, eyeY[i] - bh * 0.025); ctx.stroke();
+  }
+  // brows
+  ctx.strokeStyle = c.brow || ink; ctx.lineWidth = 2;
+  for (const b of [state.rig.face.browLeft, state.rig.face.browRight]) {
+    ctx.beginPath(); ctx.moveTo(b.x * bw - bw * 0.045, b.y * bh + bh * 0.008);
+    ctx.quadraticCurveTo(b.x * bw, b.y * bh - bh * 0.012, b.x * bw + bw * 0.045, b.y * bh + bh * 0.008); ctx.stroke();
+  }
+  // mouth
+  const m = state.rig.face.mouth;
+  ctx.beginPath(); ctx.moveTo(m.x * bw - bw * 0.045, m.y * bh);
+  ctx.quadraticCurveTo(m.x * bw, m.y * bh + bh * 0.035, m.x * bw + bw * 0.045, m.y * bh);
+  ctx.strokeStyle = ink; ctx.lineWidth = 2.2; ctx.stroke();
+  // hair strands crossing bangs region
+  ctx.strokeStyle = hair; ctx.lineWidth = 5; ctx.globalAlpha = 0.75;
+  for (let k = -2; k <= 2; k++) {
+    ctx.beginPath(); ctx.moveTo(bw * 0.5 + k * bw * 0.055, bh * 0.17);
+    ctx.quadraticCurveTo(bw * 0.5 + k * bw * 0.07, bh * 0.25, bw * 0.5 + k * bw * 0.06, bh * 0.32); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function n2s(nx, ny) {
+  return [transform.ox + nx * transform.bw * transform.scale, transform.oy + ny * transform.bh * transform.scale];
+}
+
+function buildHandles() {
+  const handles = [];
+  if (!state.rig) return handles;
+  const rig = state.rig, bw = rig.baseResolution.width, bh = rig.baseResolution.height;
+  const addPoint = (id, label, color, nx, ny, fields, extra = {}) => {
+    handles.push({ id, label, color, nx, ny, fields, ...extra });
+  };
+  const addBind = (id, label, color, getXY, setXY, extra = {}) => {
+    const p = getXY();
+    addPoint(id, label, color, p[0], p[1], [
+      { label: "x", get: () => getXY()[0], set: v => setXY(clamp(v, 0, 1), getXY()[1]) },
+      { label: "y", get: () => getXY()[1], set: v => setXY(getXY()[0], clamp(v, 0, 1)) }
+    ], extra);
+  };
+  const addObjPoint = (id, label, color, obj, extra = {}) => addBind(id, label, color,
+    () => [obj.x, obj.y], (x, y) => { obj.x = x; obj.y = y; }, extra);
+  addObjPoint("foot", "Foot anchor", "var(--foot)", rig.footAnchor, { primary: true });
+  addObjPoint("neck", "Neck pivot", "var(--neck)", rig.neckPivot, { primary: true });
+  addObjPoint("bubble", "Bubble anchor", "var(--bubble)", rig.bubbleAnchor, { primary: true });
+
+  const mesh = rig.torsoMesh;
+  if (mesh && Array.isArray(mesh.xs) && Array.isArray(mesh.ys)) {
+    for (let r = 0; r < mesh.ys.length; r++) for (let c = 0; c < mesh.xs.length; c++) {
+      const ci = c, ri = r;
+      const setX = (x) => {
+        const lo = ci === 0 ? 0 : mesh.xs[ci - 1] + 0.002;
+        const hi = ci === mesh.xs.length - 1 ? 1 : mesh.xs[ci + 1] - 0.002;
+        mesh.xs[ci] = clamp(x, lo, hi);
+      };
+      const setY = (y) => {
+        const lo = ri === 0 ? 0 : mesh.ys[ri - 1] + 0.002;
+        const hi = ri === mesh.ys.length - 1 ? 1 : mesh.ys[ri + 1] - 0.002;
+        mesh.ys[ri] = clamp(y, lo, hi);
+      };
+      addPoint("mesh-" + c + "-" + r, "Torso mesh (" + c + "," + r + ")", "var(--mesh)",
+        mesh.xs[c], mesh.ys[r],
+        [{ label: "x (col " + c + ")", get: () => mesh.xs[ci], set: v => setX(v) },
+         { label: "y (row " + ri + ")", get: () => mesh.ys[ri], set: v => setY(v) }],
+        { grid: true, ci, ri });
+    }
+  }
+
+  const addBox = (prefix, label, color, getBox, setBox, extra = {}) => {
+    const corners = [["x0y0", 0, 0], ["x1y0", 1, 0], ["x1y1", 1, 1], ["x0y1", 0, 1]];
+    for (const [suffix, cxn, cyn] of corners) {
+      const cx = cxn, cy = cyn;
+      const getXY = () => { const b = getBox(); return [cx ? b.x1 : b.x0, cy ? b.y1 : b.y0]; };
+      const setXY = (x, y) => {
+        const b = getBox();
+        const min = 0.005;
+        let x0 = b.x0, x1 = b.x1, y0 = b.y0, y1 = b.y1;
+        if (cx) x1 = clamp(x, x0 + min, 1); else x0 = clamp(x, 0, x1 - min);
+        if (cy) y1 = clamp(y, y0 + min, 1); else y0 = clamp(y, 0, y1 - min);
+        setBox(x0, y0, x1, y1);
+      };
+      addBind(prefix + "-" + suffix, label + " " + suffix, color, getXY, setXY, extra);
+    }
+  };
+  const boxObj = (obj, setter) => ({
+    get: () => ({ x0: obj.x, y0: obj.y, x1: obj.x + obj.w, y1: obj.y + obj.h }),
+    set: (x0, y0, x1, y1) => setter(x0, y0, x1, y1)
+  });
+  if (rig.face.bangsRegion) {
+    const b = rig.face.bangsRegion;
+    addBox("bangs", "Bangs region", "var(--region)",
+      () => ({ x0: b.x, y0: b.y, x1: b.x + b.w, y1: b.y + b.h }),
+      (x0, y0, x1, y1) => { b.x = x0; b.y = y0; b.w = x1 - x0; b.h = y1 - y0; }, { region: true });
+  }
+  if (rig.masks && rig.masks.browClipRegion) {
+    const b = rig.masks.browClipRegion;
+    addBox("browclip", "Brow clip region", "var(--region)",
+      () => ({ x0: b.x, y0: b.y, x1: b.x + b.w, y1: b.y + b.h }),
+      (x0, y0, x1, y1) => { b.x = x0; b.y = y0; b.w = x1 - x0; b.h = y1 - y0; }, { region: true });
+  }
+  if (Array.isArray(rig.ears)) {
+    rig.ears.forEach((ear, i) => {
+      addBox("ear" + i, "Ear " + (ear.id || i), "var(--ear)", () => ear.bounds,
+        (x0, y0, x1, y1) => { ear.bounds = { x0, y0, x1, y1 }; }, { ear: i });
+      addObjPoint("earpivot" + i, "Ear pivot " + (ear.id || i), "var(--ear)", ear.pivot, { ear: i });
+    });
+  }
+  const f = rig.face;
+  for (const key of ["eyeLeft", "eyeRight", "browLeft", "browRight", "mouth"]) addObjPoint("face-" + key, key, "var(--face)", f[key]);
+  addBind("iris", "Iris source", "var(--face)", () => [f.irisSource.x + f.irisSource.w / 2, f.irisSource.y + f.irisSource.h / 2],
+    (x, y) => { f.irisSource.x = clamp(x - f.irisSource.w / 2, 0, 1 - f.irisSource.w); f.irisSource.y = clamp(y - f.irisSource.h / 2, 0, 1 - f.irisSource.h); });
+  return handles;
+}
+
+function selectedHandle() {
+  if (!state.selectedId) return null;
+  return buildHandles().find(h => h.id === state.selectedId) || null;
+}
+
+function draw() {
+  if (!state.rig) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#e8e1da"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#6f6377"; ctx.font = "16px system-ui";
+    ctx.fillText("Load a pack folder, choose files, or load the synthetic sample.", 28, 48);
+    return;
+  }
+  const rig = state.rig, bw = rig.baseResolution.width, bh = rig.baseResolution.height;
+  const marginX = 46, marginY = 34;
+  const scale = Math.min((canvas.width - marginX * 2) / bw, (canvas.height - marginY * 2) / bh);
+  transform = { scale, ox: (canvas.width - bw * scale) / 2, oy: (canvas.height - bh * scale) / 2, bw, bh };
+  drawBackdrop(bw, bh);
+
+  ctx.save();
+  ctx.translate(transform.ox, transform.oy); ctx.scale(scale, scale);
+  ctx.beginPath(); ctx.rect(0, 0, bw, bh); ctx.clip();
+  const selectedTex = getSelectedTexturePath();
+  let drewImage = false;
+  if (selectedTex && state.filesRich) {
+    const img = ensureImage(selectedTex.path);
+    if (img && img.complete && img.naturalWidth > 0) {
+      ctx.drawImage(img, 0, 0, bw, bh);
+      drewImage = true;
+    }
+  }
+  if (!drewImage) drawPlaceholder(bw, bh);
+  ctx.restore();
+
+  // frame
+  const p0 = n2s(0, 0), p1 = n2s(1, 1);
+  ctx.strokeStyle = "rgba(50,35,55,0.35)"; ctx.lineWidth = 1;
+  ctx.strokeRect(p0[0], p0[1], p1[0] - p0[0], p1[1] - p0[1]);
+  ctx.fillStyle = "rgba(50,35,55,0.7)"; ctx.font = "11px system-ui";
+  ctx.fillText(bw + "×" + bh + "  (" + $("exprSelect").value + ")", p0[0] + 4, p0[1] - 8);
+  if (!drewImage) {
+    ctx.fillStyle = "rgba(123,63,97,0.75)";
+    ctx.fillText(state.filesRich ? "texture preview unavailable — placeholder shown" : "placeholder preview (load folder for artwork)", p0[0] + 4, p1[1] + 16);
+  }
+
+  if (!$("showGuides").checked) return;
+  const handles = buildHandles();
+  const selected = selectedHandle();
+
+  // mesh lines
+  const mesh = rig.torsoMesh;
+  if (mesh && Array.isArray(mesh.xs) && Array.isArray(mesh.ys)) {
+    ctx.strokeStyle = "rgba(123,63,97,0.55)"; ctx.lineWidth = 1;
+    for (const r of mesh.ys) {
+      const a = n2s(mesh.xs[0], r), b = n2s(mesh.xs[mesh.xs.length - 1], r);
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    }
+    for (const c of mesh.xs) {
+      const a = n2s(c, mesh.ys[0]), b = n2s(c, mesh.ys[mesh.ys.length - 1]);
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    }
+  }
+  // region boxes
+  for (const h of handles) {
+    if (!h.region && !h.ear) continue;
+    if (h.id.endsWith("x0y0") && h.fields.length === 2) {
+      const box = regionForHandle(handles, h);
+      if (box) {
+        const a = n2s(box.x0, box.y0), b = n2s(box.x1, box.y1);
+        ctx.strokeStyle = h.ear !== undefined ? "rgba(184,102,26,0.6)" : "rgba(107,79,163,0.55)";
+        ctx.setLineDash([4, 3]); ctx.lineWidth = 1;
+        ctx.strokeRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.setLineDash([]);
+      }
+    }
+  }
+  // anchor helper line foot->neck
+  const pf = n2s(rig.footAnchor.x, rig.footAnchor.y), pn = n2s(rig.neckPivot.x, rig.neckPivot.y);
+  ctx.strokeStyle = "rgba(45,100,201,0.28)"; ctx.setLineDash([3, 4]); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(pf[0], pf[1]); ctx.lineTo(pn[0], pn[1]); ctx.stroke(); ctx.setLineDash([]);
+
+  for (const h of handles) {
+    const s = n2s(h.nx, h.ny);
+    const isSel = selected && selected.id === h.id;
+    const r = isSel ? 6 : (h.primary ? 5 : (h.grid ? 3.2 : 4));
+    ctx.beginPath(); ctx.arc(s[0], s[1], r, 0, Math.PI * 2);
+    ctx.fillStyle = isSel ? "#ffffff" : h.color; ctx.fill();
+    ctx.lineWidth = isSel ? 3 : 1; ctx.strokeStyle = isSel ? "#1a1220" : "rgba(255,255,255,0.9)"; ctx.stroke();
+    if (isSel || h.primary) {
+      ctx.font = (isSel ? "600 " : "") + "11px system-ui";
+      const text = h.label;
+      const w = ctx.measureText(text).width;
+      const tx = s[0] + 9, ty = s[1] - 8;
+      ctx.fillStyle = "rgba(255,253,249,0.88)"; ctx.fillRect(tx - 3, ty - 11, w + 6, 14);
+      ctx.fillStyle = "#2a2030"; ctx.fillText(text, tx, ty);
+    }
+  }
+}
+
+function regionForHandle(handles, h) {
+  const p = h.id.replace(/-x0y0$/, "");
+  const corner = handles.find(x => x.id === p + "-x1y1");
+  const origin = handles.find(x => x.id === p + "-x0y0");
+  if (!corner || !origin) return null;
+  return { x0: origin.nx, y0: origin.ny, x1: corner.nx, y1: corner.ny };
+}
+
+// ------------------------------------------------------------------ interaction
+function eventToNorm(ev) {
+  const rect = canvas.getBoundingClientRect();
+  const mx = (ev.clientX - rect.left) * (canvas.width / rect.width);
+  const my = (ev.clientY - rect.top) * (canvas.height / rect.height);
+  return [(mx - transform.ox) / (transform.bw * transform.scale), (my - transform.oy) / (transform.bh * transform.scale)];
+}
+
+canvas.addEventListener("pointerdown", (ev) => {
+  if (!state.rig) return;
+  const rect = canvas.getBoundingClientRect();
+  const mx = (ev.clientX - rect.left) * (canvas.width / rect.width);
+  const my = (ev.clientY - rect.top) * (canvas.height / rect.height);
+  const hits = buildHandles().map(h => {
+    const s = n2s(h.nx, h.ny);
+    return { h, d: Math.hypot(s[0] - mx, s[1] - my) };
+  }).sort((a, b) => a.d - b.d);
+  const threshold = Math.max(9, 13 * (rect.width ? canvas.width / rect.width : 1));
+  if (hits.length && hits[0].d <= threshold) {
+    state.selectedId = hits[0].h.id;
+    state.activeHandle = hits[0].h;
+    canvas.setPointerCapture(ev.pointerId);
+    refreshAll();
+    ev.preventDefault();
+  }
+});
+canvas.addEventListener("pointermove", (ev) => {
+  if (!state.activeHandle) return;
+  const [nx, ny] = eventToNorm(ev);
+  state.activeHandle.fields[0].set(clamp(nx, 0, 1));
+  state.activeHandle.fields[1].set(clamp(ny, 0, 1));
+  // Re-resolve the setter target handle because builds close over state.rig only.
+  refreshAll();
+  ev.preventDefault();
+});
+function endDrag(ev) {
+  if (!state.activeHandle) return;
+  state.activeHandle = null;
+  try { canvas.releasePointerCapture(ev.pointerId); } catch (_) {}
+}
+canvas.addEventListener("pointerup", endDrag);
+canvas.addEventListener("pointercancel", endDrag);
+
+// ------------------------------------------------------------------ panels / diagnostics
+function refreshAll() {
+  draw();
+  renderPackInfo();
+  renderSelectedPanel();
+  renderDiagnostics();
+}
+
+function renderPackInfo() {
+  if (!state.manifest) return;
+  const m = state.manifest, rig = state.rig;
+  const texCount = (m.textures || []).length;
+  const motionCount = Object.keys((state.motions && state.motions.actions) || {}).length;
+  const rows = [
+    ["characterId", m.characterId], ["displayName", m.displayName], ["schema / pack", m.schemaVersion + " / " + m.packVersion],
+    ["renderer", (m.renderer && m.renderer.primary) || "?"], ["base resolution", rig.baseResolution.width + "×" + rig.baseResolution.height],
+    ["textures / styles / motions", texCount + " / " + Object.keys((state.expressions && state.expressions.styles) || {}).length + " / " + motionCount],
+    ["ears", Array.isArray(rig.ears) ? rig.ears.length : 0],
+    ["loaded files", state.files.size + (state.filesRich ? " (folder)" : state.synthetic ? " (synthetic)" : " (flat — texture previews need folders)")],
+    ["hash check", state.synthetic ? "n/a (synthetic)" : state.hashReport ? (state.hashReport.checked + " checked, " + state.hashReport.mismatches.length + " mismatches, " + state.hashReport.missing.length + " missing" + (state.hashReport.skipped ? ", " + state.hashReport.skipped + " skipped" : "")) : "not run"]
+  ];
+  $("packInfo").innerHTML = rows.map(([k, v]) => "<b>" + escapeHtml(k) + "</b><span>" + escapeHtml(v) + "</span>").join("");
+}
+
+function renderSelectedPanel() {
+  const h = selectedHandle();
+  const el = $("selectedPanel");
+  if (!h) { el.innerHTML = '<p class="quiet">Click a handle on the canvas; editable normalized values appear here.</p>'; return; }
+  el.innerHTML = '<div style="margin-bottom:6px"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:' +
+    h.color + ';margin-right:5px"></span><b>' + escapeHtml(h.label) + '</b> <span class="quiet">(' + escapeHtml(h.id) + ')</span></div>' +
+    '<div class="fields">' + h.fields.map((f, i) =>
+      '<div class="field"><label>' + escapeHtml(f.label) + '</label><input type="number" step="0.001" min="0" max="1" data-fi="' +
+      i + '" value="' + f.get().toFixed(4) + '"></div>').join("") + '</div>';
+  el.querySelectorAll("input[data-fi]").forEach(inp => {
+    inp.addEventListener("change", () => {
+      const idx = Number(inp.dataset.fi);
+      const cur = selectedHandle();
+      if (!cur) return;
+      const v = Number(inp.value);
+      if (!Number.isFinite(v)) { renderSelectedPanel(); return; }
+      cur.fields[idx].set(v);
+      refreshAll();
+    });
+  });
+}
+
+function regionWarnings() {
+  const errors = [], warnings = [];
+  const m = state.manifest, rig = state.rig, ex = state.expressions, mo = state.motions;
+  if (m.schemaVersion !== SUPPORTED_SCHEMA) errors.push("manifest.schemaVersion must be \"" + SUPPORTED_SCHEMA + "\" (found " + JSON.stringify(m.schemaVersion) + ")");
+  if (!safeId(m.characterId)) errors.push("manifest.characterId must match [a-z0-9_]+");
+  if (!m.renderer || !RENDERERS.has(m.renderer.primary)) errors.push("renderer.primary must be mesh_webp or full_webp");
+  if (!m.renderer || !Array.isArray(m.renderer.supported) || !m.renderer.supported.every(r => RENDERERS.has(r))) errors.push("renderer.supported contains an unsupported mode");
+  if (!m.renderer || !(m.renderer.supported || []).includes(m.renderer.primary)) errors.push("renderer.primary must be listed in renderer.supported");
+  if (rig.schemaVersion !== SUPPORTED_SCHEMA) errors.push("rig.schemaVersion must be \"" + SUPPORTED_SCHEMA + "\"");
+  for (const k of ["footAnchor", "neckPivot", "bubbleAnchor"]) {
+    const o = rig[k];
+    if (!o || !Number.isFinite(o.x) || !Number.isFinite(o.y) || o.x < 0 || o.x > 1 || o.y < 0 || o.y > 1) errors.push(k + " must have x,y in 0..1");
+  }
+  const bw = rig.baseResolution && rig.baseResolution.width, bh = rig.baseResolution && rig.baseResolution.height;
+  if (!Number.isInteger(bw) || bw < 16 || bw > 1024 || !Number.isInteger(bh) || bh < 16 || bh > 1024) errors.push("baseResolution width/height must be integers in 16..1024");
+  if (rig.neckPivot && rig.footAnchor && rig.neckPivot.y >= rig.footAnchor.y) warnings.push("neckPivot.y should be above footAnchor.y");
+  if (rig.bubbleAnchor && rig.bubbleAnchor.y > 0.5) warnings.push("bubbleAnchor.y is in the lower half; speech bubbles usually sit above the head");
+  const texIds = new Set((m.textures || []).map(t => t && t.id));
+  const texPaths = new Set((m.textures || []).map(t => t && t.path));
+  if (!texIds.size) errors.push("manifest.textures must not be empty");
+  if (texIds.size > 128) errors.push("manifest.textures has too many entries");
+  for (const t of m.textures || []) {
+    if (t.width && t.width !== bw && !texIds.size) warnings.push("texture " + t.id + " width differs from baseResolution");
+  }
+  // torso mesh
+  const mesh = rig.torsoMesh;
+  if (mesh) {
+    const cols = mesh.columns, rows = mesh.rows;
+    if (!Number.isInteger(cols) || cols < 1 || cols > 8 || !Number.isInteger(rows) || rows < 1 || rows > 8) errors.push("torsoMesh columns/rows must be integers 1..8");
+    const checkAxis = (arr, expected, name) => {
+      if (!Array.isArray(arr) || arr.length !== expected) { errors.push(name + " must have " + expected + " entries"); return; }
+      for (let i = 0; i < arr.length; i++) {
+        if (!Number.isFinite(arr[i]) || arr[i] < 0 || arr[i] > 1) errors.push(name + "[" + i + "] must be in 0..1");
+        if (i > 0 && arr[i] <= arr[i - 1]) errors.push(name + " must be strictly increasing (index " + i + ")");
+      }
+    };
+    checkAxis(mesh.xs, (cols | 0) + 1, "torsoMesh.xs");
+    checkAxis(mesh.ys, (rows | 0) + 1, "torsoMesh.ys");
+    if (Array.isArray(mesh.ys) && mesh.ys.length && rig.footAnchor && mesh.ys[mesh.ys.length - 1] < rig.footAnchor.y - 0.03)
+      warnings.push("torso mesh bottom row sits well above footAnchor.y; feet may float");
+  } else if ((m.requiredRigFeatures || []).includes("torsoMesh")) {
+    errors.push("requiredRigFeatures includes torsoMesh but rig.torsoMesh is absent");
+  }
+  // ears
+  if (!Array.isArray(rig.ears)) errors.push("rig.ears must be an array");
+  else {
+    if (rig.ears.length > 8) errors.push("rig.ears has more than 8 entries");
+    if (!rig.ears.length && (m.requiredRigFeatures || []).includes("ears")) errors.push("requiredRigFeatures includes ears but rig.ears is empty");
+    rig.ears.forEach((e, i) => {
+      if (!e || !e.bounds || !e.pivot) { errors.push("ears[" + i + "] needs bounds and pivot"); return; }
+      if (!texIds.has(e.texture)) errors.push("ears[" + i + "].texture " + JSON.stringify(e.texture) + " is not in manifest.textures");
+      const b = e.bounds;
+      for (const k of ["x0", "y0", "x1", "y1"]) if (!Number.isFinite(b[k]) || b[k] < 0 || b[k] > 1) errors.push("ears[" + i + "].bounds." + k + " must be in 0..1");
+      if (b.x1 <= b.x0 || b.y1 <= b.y0) errors.push("ears[" + i + "].bounds must increase (x1>x0, y1>y0)");
+      if (!Number.isFinite(e.pivot.x) || !Number.isFinite(e.pivot.y) || e.pivot.x < 0 || e.pivot.x > 1 || e.pivot.y < 0 || e.pivot.y > 1) errors.push("ears[" + i + "].pivot must be in 0..1");
+    });
+  }
+  // face
+  const f = rig.face || {};
+  for (const k of ["eyeLeft", "eyeRight", "browLeft", "browRight", "mouth"]) {
+    if (!f[k] || !Number.isFinite(f[k].x) || !Number.isFinite(f[k].y) || f[k].x < 0 || f[k].x > 1 || f[k].y < 0 || f[k].y > 1) errors.push("face." + k + " must have x,y in 0..1");
+  }
+  if (!texIds.has(f.irisTexture)) errors.push("face.irisTexture " + JSON.stringify(f.irisTexture) + " is not in manifest.textures");
+  if (f.irisSource) {
+    for (const k of ["x", "y"]) if (!(f.irisSource[k] >= 0 && f.irisSource[k] <= 1)) errors.push("face.irisSource." + k + " must be in 0..1");
+    for (const k of ["w", "h"]) if (!(f.irisSource[k] > 0 && f.irisSource[k] <= 1)) errors.push("face.irisSource." + k + " must be > 0 and <= 1");
+  } else errors.push("face.irisSource missing");
+  if (f.bangsRegion) for (const k of ["x", "y"]) if (!(f.bangsRegion[k] >= 0 && f.bangsRegion[k] <= 1)) errors.push("face.bangsRegion." + k + " out of range");
+  if (f.bangsRegion) for (const k of ["w", "h"]) if (!(f.bangsRegion[k] > 0 && f.bangsRegion[k] <= 1)) errors.push("face.bangsRegion." + k + " out of range");
+  for (const k of ["ink", "brow", "sclera", "mouth", "skin", "skinShadow"]) {
+    if (!f.colors || !COLOR_RE.test(String(f.colors[k] || ""))) errors.push("face.colors." + k + " must be #RRGGBB or #AARRGGBB");
+  }
+  const order = rig.drawOrder;
+  if (order && (!Array.isArray(order) || order.some(p => !DRAW_PARTS.has(p)))) errors.push("drawOrder contains an unknown part (allowed: " + Array.from(DRAW_PARTS).join(", ") + ")");
+  if (rig.masks && rig.masks.browClipRegion) {
+    const r = rig.masks.browClipRegion;
+    for (const k of ["x", "y"]) if (!(r[k] >= 0 && r[k] <= 1)) errors.push("masks.browClipRegion." + k + " out of range");
+    for (const k of ["w", "h"]) if (!(r[k] > 0 && r[k] <= 1)) errors.push("masks.browClipRegion." + k + " out of range");
+  }
+  // expressions
+  if (!ex || ex.schemaVersion !== SUPPORTED_SCHEMA) errors.push("expressions.schemaVersion must be \"" + SUPPORTED_SCHEMA + "\"");
+  const styles = (ex && ex.styles) || {};
+  if (!Object.keys(styles).length) errors.push("expressions.styles is empty");
+  for (const [k, v] of Object.entries(styles)) {
+    if (!v || !texIds.has(v.texture)) errors.push("expression " + k + " references unknown texture " + JSON.stringify(v && v.texture));
+  }
+  if (ex && !styles[ex.default]) errors.push("expressions.default " + JSON.stringify(ex.default) + " is not defined in styles");
+  if (ex && ex.fallback && !styles[ex.fallback]) errors.push("expressions.fallback " + JSON.stringify(ex.fallback) + " is not defined in styles");
+  if (ex && ex.aliases) for (const [a, t] of Object.entries(ex.aliases)) {
+    if (!safeId(a) || styles[a]) errors.push("expression alias " + JSON.stringify(a) + " is invalid or duplicates a style");
+    if (!styles[t]) errors.push("expression alias " + a + " targets unknown style " + JSON.stringify(t));
+  }
+  for (const e of m.supportedExpressions || []) if (!styles[e]) errors.push("supportedExpressions lists undefined style " + JSON.stringify(e));
+  // motions
+  if (!mo || mo.schemaVersion !== SUPPORTED_SCHEMA) errors.push("motions.schemaVersion must be \"" + SUPPORTED_SCHEMA + "\"");
+  const actions = (mo && mo.actions) || {};
+  if (!Object.keys(actions).length) errors.push("motions.actions is empty");
+  for (const [id, a] of Object.entries(actions)) {
+    if (!safeId(id)) errors.push("motion id " + JSON.stringify(id) + " must match [a-z0-9_]+");
+    if (!a || (a.mode !== "rig" && a.mode !== "passthrough")) errors.push("motion " + id + " mode must be rig or passthrough");
+    if (a && a.power !== undefined && !(a.power >= 0 && a.power <= 2)) errors.push("motion " + id + " power out of range 0..2");
+    if (a) for (const k of ["sway", "bob", "tilt", "turn", "nod"]) if (a[k] !== undefined && !(a[k] >= -50 && a[k] <= 50)) errors.push("motion " + id + "." + k + " out of range -50..50");
+  }
+  const checkFallback = (arr, where) => {
+    if (!Array.isArray(arr)) { errors.push(where + " must be an array"); return; }
+    if (arr.length > 8) warnings.push(where + " has more than 8 entries (loader only uses the first 8)");
+    for (const t of arr.slice(0, 8)) if (!(t in actions) && !(t in styles)) errors.push(where + " target " + JSON.stringify(t) + " missing in motions/expressions");
+  };
+  for (const [k, arr] of Object.entries((mo && mo.fallbacks) || {})) checkFallback(arr, "motions.fallbacks." + k);
+  const defFb = (m.fallbacks && m.fallbacks.default) || [];
+  if (defFb.length) checkFallback(defFb, "manifest.fallbacks.default");
+  if (defFb.length && !defFb.some(t => t in actions)) errors.push("manifest.fallbacks.default has no motion target");
+  if (mo && !(mo.defaultAction in actions)) errors.push("motions.defaultAction " + JSON.stringify(mo.defaultAction) + " is missing in actions");
+  for (const mid of m.supportedMotions || []) if (!(mid in actions)) errors.push("supportedMotions lists undefined motion " + JSON.stringify(mid));
+  for (const feat of m.requiredRigFeatures || []) if (!KNOWN_FEATURES.has(feat)) errors.push("requiredRigFeatures has unsupported feature " + JSON.stringify(feat));
+  if (!m.license || !m.license.name) errors.push("manifest.license.name is required");
+  if (state.hashReport) {
+    for (const rel of state.hashReport.mismatches) errors.push("stale hash/size in manifest.files for " + rel + " (use Download manifest.json to rehash exports)");
+    for (const rel of state.hashReport.missing) warnings.push("manifest.files lists missing file " + rel);
+    if (state.hashReport.skipped) warnings.push(state.hashReport.skipped + " file hashes could not be checked (Web Crypto unavailable)");
+  }
+  return { errors, warnings };
+}
+
+function renderDiagnostics() {
+  if (!state.rig) return;
+  const { errors, warnings } = regionWarnings();
+  const errEl = $("diagErrors"), warnEl = $("diagWarnings");
+  errEl.innerHTML = errors.length ? '<div class="status-err">Errors (' + errors.length + ')</div><ul class="msg-list errors">' +
+    errors.map(e => "<li>" + escapeHtml(e) + "</li>").join("") + "</ul>" : '<div class="status-ok">No validation errors.</div>';
+  warnEl.innerHTML = warnings.length ? '<div class="status-warn">Warnings (' + warnings.length + ')</div><ul class="msg-list warnings">' +
+    warnings.map(w => "<li>" + escapeHtml(w) + "</li>").join("") + "</ul>" : '<p class="quiet">No warnings.</p>';
+  const summary = errEl.querySelector("div");
+  $("validationSummary").innerHTML = errors.length ? '<span class="status-err">' + errors.length + ' error(s)</span> — fix before packing.' :
+    warnings.length ? '<span class="status-warn">' + warnings.length + ' warning(s)</span> — review before packing.' :
+      '<span class="status-ok">Pack edits are valid.</span>';
+}
+
+// ------------------------------------------------------------------ export
+function download(filename, text) {
+  const blob = new Blob([text], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function exportRig() {
+  if (!state.rig) return;
+  download("rig.json", JSON.stringify(state.rig, null, 2) + "\n");
+  log("Exported rig.json to your browser downloads (source pack untouched).");
+}
+
+async function exportManifest() {
+  if (!state.manifest) return;
+  if (!state.manifest.files || !Object.keys(state.manifest.files).length) {
+    log("No manifest.files table to rehash (load the real pack folder)."); return;
+  }
+  try {
+    const files = {};
+    const missing = [];
+    for (const rel of Object.keys(state.manifest.files)) {
+      const file = state.files.get(rel);
+      if (!file) { missing.push(rel); continue; }
+      const bytes = await readFileBytes(file);
+      files[rel] = { sha256: await sha256Hex(bytes), bytes: bytes.length };
+    }
+    if (missing.length) { log("Cannot rehash manifest: missing " + missing.join(", ")); return; }
+    state.manifest.files = files;
+    state.hashReport = await checkHashes();
+    refreshAll();
+    download("manifest.json", JSON.stringify(state.manifest, null, 2) + "\n");
+    log("Rehashed " + Object.keys(files).length + " files and exported manifest.json to downloads. Copy exported manifest.json into your pack folder yourself.");
+  } catch (e) {
+    log("Rehash failed: " + e.message);
+  }
+}
+
+function resetEdits() {
+  if (!state.originalRig) return;
+  state.rig = JSON.parse(state.originalRig);
+  state.selectedId = null; state.activeHandle = null;
+  log("Reverted rig edits to the last loaded state.");
+  afterLoad();
+}
+
+function setupSyntheticValidation() {
+  // Region warnings is computed lazily; expose for console/testing without touching page state.
+  globalThis.__engawaEditor = { state, loadSynthetic, exportRig, regionWarnings, buildHandles, draw, refreshAll, sha256Hex };
+}
+
+$("folderInput").addEventListener("change", e => loadFromFileList(e.target.files));
+$("filesInput").addEventListener("change", e => loadFromFileList(e.target.files));
+$("syntheticBtn").addEventListener("click", loadSynthetic);
+$("exprSelect").addEventListener("change", refreshAll);
+$("showGuides").addEventListener("change", refreshAll);
+$("exportRig").addEventListener("click", exportRig);
+$("exportManifest").addEventListener("click", exportManifest);
+$("resetBtn").addEventListener("click", resetEdits);
+window.addEventListener("keydown", e => { if (e.key === "Escape") { state.selectedId = null; state.activeHandle = null; refreshAll(); } });
+setupSyntheticValidation();
+loadSynthetic();
+</script>
+</body>
+</html>
