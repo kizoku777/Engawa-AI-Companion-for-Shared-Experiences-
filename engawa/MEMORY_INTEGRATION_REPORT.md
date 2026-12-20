@@ -112,3 +112,15 @@
   （365 日試験で 8,554 vs 8,529 bytes）。大チャンクでは圧縮が効くことを端末テストで確認している。
 - **オフライン/クラウド:** 記憶はすべて端末内。クラウド API への記憶送信は既存の同意・ゲートに従い、
   実 API での検証は費用 $0 のため未実施。
+
+
+## Phase 16 追記 — 記憶信頼性・出典・削除伝播
+
+Phase 16（`integration/phase16-unified-experience`、基点 `650a21b`、コード監査 commit `b2f7e77`）で既存記憶経路の欠陥を修正し、派生記憶の出典・削除契約を接続した。詳細は `MEMORY_INTEGRATION_REPORT.md` の Phase 16 節、`quality/phase16/`、`UNIFIED_ARCHITECTURE.md` を参照。
+
+- 501件目以降の記憶が `Store.related` の500行窓から落ちる問題を修正: SQL LIKE プリフィルタ（最大2語、一致行優先）＋直近行で候補上限2,000件を構成。Android 15 実機相当 SQLite 試験で520件中の最古関連記憶が検索候補に入ることを確認（`Phase16UnifiedDeviceTest`）。
+- 要約・派生の出典欠落による削除後復活を防止: `NarrativeRecall.Item.sources` に要約元イベントIDを保持し、参照元が消えた要約は検索不可。`NarrativeMemory.forgetStoredText` は一致イベント・事実を消して digest を再構築。
+- `UnifiedMemoryLedger`（既存 `narrative` テーブル key `phase16:memory:ledger`、新規DBなし）: 派生レコードは `source_ids` 必須。`Store.delete` / `deleteWorkEntries` から entry/work の tombstone（ID＋16桁テキストハッシュのみ、本文は保存しない）と派生の推移的削除を実行。`HumorStateStore` / `StructuredReflectionLedger` へも削除を伝播。
+- バックアップ再取込の復活防止: 削除済みテキストハッシュと一致する `importMemories` / `import` 書込みを拒否（Phase 15 削除契約に合わせ、旧 `StoreTest` の「削除後再取込で復活」期待を更新）。
+- 保存ベクトル不整合ガード: `EpisodicMemoryEngine.loadChunkVectorsValidated` が次元・有限値を検証し、不整合ベクトルを削除・カウント。GPU lab のリランカー／埋め込みモデルは導入せず、既存検索経路は既定 LEGACY のまま。
+- 根拠: `Phase16MemoryIntegrationTest`（5 tests）、`Phase16UnifiedDeviceTest`（4 tests）、`Phase16EvaluationTest`、全 JVM 687 tests、Android 15 エミュレーター 78 tests（68 passed / 0 failed / 10 skipped）、privacy probes 12/12。

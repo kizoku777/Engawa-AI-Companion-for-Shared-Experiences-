@@ -1,0 +1,107 @@
+{
+  "probe": "dev.muse.plus.AuditPrivacyProbeTest",
+  "probe_sha256": "2ff671cb98f1924154db94d4f929c3b1c5902d0bd77a2e90f7b8d6a83a295b2c",
+  "repo": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\phase16-unified-experience",
+  "generated": "2026-12-20T21:19:24+0900",
+  "host": "Windows-11-10.0.26300-SP0",
+  "python": "3.15.2",
+  "java_home": "C:\\Program Files\\Microsoft\\jdk-17.0.20.101-hotspot",
+  "robolectric": "4.14.1",
+  "scope": "Synthetic data only. Passing probes document confirmed residual behavior (assertions describe the current undesired state). Only Robolectric test dependency / offline testOptions are added to the throw-away extraction; product sources are unmodified.",
+  "source_equivalence": "git diff 10dacab 7eb2ffc -- engawa/app/src/main is empty (no product source changes between baseline 10dacab and latest 7eb2ffc).",
+  "runs": [
+    {
+      "label": "phase16",
+      "ref": "8deaef1",
+      "sha": "8deaef1d51a363048ff6f6b9dbe60cd1db3c7014",
+      "workdir": "(removed)",
+      "started": "2026-12-20T21:17:42+0900",
+      "gradle_exit": 0,
+      "build": "report",
+      "seconds": 95.0,
+      "report": "phase16-8deaef1.xml",
+      "log": "phase16-8deaef1.log",
+      "summary": {
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          {
+            "name": "probe_workDeleteDurableBeforeBlockedWorkerAndStartupRecovery",
+            "time_s": 10.191,
+            "status": "pass",
+            "message": ""
+          },
+          {
+            "name": "probe_prepareForWipeCancelsWritersWithoutDestroyingDataEarly",
+            "time_s": 1.529,
+            "status": "pass",
+            "message": ""
+          },
+          {
+            "name": "probe_narrativeConsentWithdrawalIsDurableAndBlocksStaleHandles",
+            "time_s": 0.566,
+            "status": "pass",
+            "message": ""
+          },
+          {
+            "name": "probe_storeImportSanitizesEverySourceLabel",
+            "time_s": 0.304,
+            "status": "pass",
+            "message": ""
+          },
+          {
+            "name": "probe_deleteAllDbWriteFailureDoesNotDeleteOrReportSuccess",
+            "time_s": 0.323,
+            "status": "pass",
+            "message": ""
+          },
+          {
+            "name": "probe_overlayConsentWithdrawalDropsNarrativeAndOldHandle",
+            "time_s": 0.745,
+            "status": "pass",
+            "message": ""
+          },
+          {
+            "name": "probe_startupRecoveryErasesSeededEpisodicDbAndEraseFailureNeverReportsSuccess",
+            "time_s": 1.19,
+            "status": "pass",
+            "message": ""
+          },
+          {
+            "name": "probe_postWipeStaleSaveNarrativeDoesNotRecreateWorkBondAndPredictions",
+            "time_s": 0.331,
+            "status": "pass",
+            "message": ""
+          },
+          {
+            "name": "probe_rawPiiBlockedForAutomaticSourcesAndKeywordSecretsStillBlocked",
+            "time_s": 0.141,
+            "status": "pass",
+            "message": ""
+          },
+          {
+            "name": "probe_rulesConfidentialDetectsStructuredPiiAndWildcardBlocksDialerOrMessaging",
+            "time_s": 0.09,
+            "status": "pass",
+            "message": ""
+          },
+          {
+            "name": "probe_doubleDeleteAndMissingRowReconciliation",
+            "time_s": 1.513,
+            "status": "pass",
+            "message": ""
+          },
+          {
+            "name": "probe_deleteAllBeforeEpisodicWorkerEraseSurvivesRestartAndIsNotRecallable",
+            "time_s": 0.42,
+            "status": "pass",
+            "message": ""
+          }
+        ]
+      },
+      "elapsed_s": 99.5
+    }
+  ]
+}

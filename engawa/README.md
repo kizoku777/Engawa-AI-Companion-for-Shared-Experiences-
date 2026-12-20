@@ -1,5 +1,7 @@
 # Engawa — Android 導入・開発ガイド
 
+> **Phase 16 統合（既定OFF・デバッグ限定・main未マージ）**: 記憶出典/削除伝播、構造化反省、統一ユーモア、身体/発話ルーター、画面音声ルーター、5段階エスカレーション、¥500/月予算ガードを接続。LEGACY・53動作・同意/削除/予算契約は維持。詳細は [INTEGRATED_FEATURES_REPORT.md](INTEGRATED_FEATURES_REPORT.md)、[UNIFIED_ARCHITECTURE.md](UNIFIED_ARCHITECTURE.md)、[REGRESSION_REPORT.md](REGRESSION_REPORT.md)。
+
 Android 14 以降で動く個人向け AI コンパニオンの開発版です。Engawa は独立した Android プロジェクトで、旧プロジェクトのバックエンドには依存しません。想定端末は Motorola edge 40（Android 15、arm64）です。
 
 > **0.6.0-dev / Phase 15**（基点 `a30a2b8`、2026-12-20）。[最新開発状況](DEVELOPMENT_STATUS.md)・[技術一覧](TECHNOLOGY.md)。以前の公開版・研究結果と区別します。

@@ -1,88 +1,115 @@
-# REGRESSION_REPORT — Phase 14 検証結果
+# Phase 16 Regression Report
 
-- **ブランチ:** `integration/phase14-unified-companion`（独立 worktree: `C:\Users\junca\AppData\Local\Temp\opencode\phase14`）
-- **環境:** Windows / JDK 17 / Android SDK platform 35 / ビルドは完全オフライン（`--offline`）、`ANDROID_HOME=C:\Users\junca\AppData\Local\Android\Sdk`。有料 API **0 回**、GPU なし、新規外部依存なし。
-- **最終ビルドコマンド:** `.\gradlew.bat --offline :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest :app:compileReleaseJavaWithJavac --console=plain` → **BUILD SUCCESSFUL（2m 50s）**
+Branch: `integration/phase16-unified-experience`  
+Base: `650a21b` (`fix/phase15-release-reliability`; `39e8cb0` fix + docs; PR #22 open/unmerged; `origin/main` remains `147f6db`)  
+Code commits: `b2f7e77` + `8deaef1` (stop/deletion fail-closed controller guard); final JVM, Android, probes, migration and build verification below run on HEAD  
+Environment: Windows, JDK 17 (`C:\Program Files\Microsoft\jdk-17.0.20.101-hotspot`), Android SDK platform 35, **offline Gradle only** (`--offline`), no paid API, no GPU, no new external dependency. Android tests on dedicated isolated AVD `Phase15QA` (`ANDROID_AVD_HOME=%TEMP%\opencode\avd-phase15-release`, AVD API 35 x86_64, 320x640, `emulator-5580`); other emulators/worktrees untouched.
 
-## 1. JVM 単体テスト
+## 1. JVM unit tests (full suite)
 
-- **結果:** **119 テストクラス / 623 テスト / 失敗 0 / エラー 0 / スキップ 0**（`app/build/test-results/testDebugUnitTest/TEST-*.xml` 集計）。
-- Phase 13 統合時点の 541 テストから、既存テストを削除せず増加（Phase 14 追加分を含む全テスト成功）。
-- **新規・変更テスト:**
-  - `dev.muse.plus.SpontaneousSpeechIntegrationTest`（14 件）: モード解決（LEGACY 既定・debug 限定 SHADOW・DISTILLED/未知値/release fail-closed）、22 特徴の正本マッピング、OCC `peek` 読み取り専用、LEGACY/SHADOW の Gate 不変・カウンタのみ、身体ヒント写像、`deliver` の DISTILLED 限定、`embodiedReady` の fail-closed、`projectForDistilled`、DeepSeek 契約。
-  - `dev.muse.plus.FeatureParityTest`（2 件）: Python 参照 21 ケース一致（**最大誤差 0.0000000**、許容 1e-5）、NaN/Inf/範囲外/負時間のサニタイズ。標準出力: `feature parity: 21/21 cases, max error 0.0000000`。
-  - `dev.muse.plus.HybridSpontaneousSpeechPolicyTest` は `dev.engawa.policy` パッケージ（7 件）: 調整値一致、56 parity ベクタ全一致（base/quiet_suppress/narrative_preserve/ambivalent_downgrade）、安全ブロック非 SPEAK、ambivalent の SILENT/IGNORE、ヒント v2 順序、null fail-closed。
-  - `dev.muse.plus.Stage8GateSignalStateTest`（15 件）: UT-03/05/06/07（一部）/08/09/10/11、HGB8 枠と legacy fallback、Gated Fusion、並行アクセス。
-  - `dev.muse.plus.EmbodiedReactionSchedulerTest`（9 件）: 活動別クールダウン、ローテーション、200 回連続同一クリップなし、既存 53 ID 不変、COOLDOWN_PRESENCE 可視クリップなし、`deliverNaturally` の DISTILLED 限定。
-  - `dev.muse.plus.ShadowEvaluationLogTest`（7 件）: 17 キー allowlist/スキーマ意味規則、2,200 回追記で 2,000 行・1 MiB 以下、7 日保持境界、clear/reset/外部削除、並行追記、禁止文字列なし。
-  - `dev.muse.plus.Phase14LongRunTest`（1 件）: **72 時間仮想**（5 秒ステップ 51,840 回、24 時間時点チェックポイント含む、リセット 17 回、SHADOW 評価 51,840 回、スケジューラ受理 10,588 回・既存クリップ 9 種・ヒント 4 種、例外 0・範囲外 0・ガード違反 0）。
-  - Phase 13 の両ブランチ固有テスト: `SpontaneousSpeechGateContractTest` 5 件（32 ベクタ parity、安全ガード、LEGACY/SHADOW、**24 時間仮想**ベンチ）、`DeepSeekContextBridgeContractTest` 4 件、`SpontaneousSpeechIntegrationTest` に 4e の 7 テスト内容を統合。すべて成功。
-- **主要な既存回帰:** `Stage8AdoptionPolicyTest` 3 件、`Stage7AdoptionPolicyTest`、`PerceptionConflictAbstentionTest`、`VictoryTearsPolicyTest`、`EmbodiedBodySafetyTest` / `EmbodiedBodyPerformanceTest`（24h）/ `EmbodiedBodyScenarioTest`、`Phase12CoViewingLongRunTest`、`Phase13CognitiveCompanionTest`、`RuntimeBudgetTest`、`Store`/privacy 系を含む全 119 クラスが成功。
+- **131 suites / 687 tests / 0 failed / 0 errors / 0 skipped** (Phase 15.1 baseline was 123 suites / 647 tests; Phase 16 adds 8 suites / 40 tests, no existing test deleted; `StoreTest` (Android) updated for deletion tombstone import contract).
+- Phase 16 test suites: `Phase16MemoryIntegrationTest`, `Phase16ReflectionIntegrationTest`, `Phase16HumorIntegrationTest`, `Phase16EmbodiedRouterTest`, `Phase16PerceptionAcousticTest`, `Phase16EscalationBudgetTest`, `Phase16UnifiedExperienceTest`, `Phase16EvaluationTest`.
+- Evidence: `quality/phase16/after/jvm-summary.json`, `quality/phase16/after/jvm-xml/`.
 
-## 2. Python / Java parity・スキーマ検証
+## 2. Lint / build / release compile / APK
 
-| 検証 | コマンド | 結果 |
-|---|---|---|
-| 22 特徴量 parity | `python engawa/tools/phase14/feature_parity_reference.py` → `FeatureParityTest` | 21/21 ケース、最大誤差 0.0000000（`feature_parity_vectors.json` 再生成済み） |
-| ハイブリッドポリシー parity | `python phase14_parity_extend.py`（56 ベクタ）→ `HybridSpontaneousSpeechPolicyTest` | 56/56 一致（Java 7/7 テスト成功） |
-| 32 ベクタ蒸留ゲート parity | `SpontaneousSpeechGateContractTest` | 32/32、最大誤差 1e-4 以内 |
-| SHADOW JSONL 公式検証 | `python spontaneous-speech-gate/evaluation/shadow_spec_validate.py engawa/app/build/phase14/shadow_sample.jsonl` | `{"total": 5, "invalid": 0, "errors": []}`（Java が書いた実ファイル） |
-| データ分離ハッシュ | `manifest.json` と `Get-FileHash` | tuning `94b401f9…a15`、final `d74c01c0…43f` 一致（2,500 行ずつ） |
-| 音響欠落 | `final_eval_audio_dropped` | Hybrid Acc .8576 / F1 .8535、重要見逃し 0、quietFP 0/720（詳細 `SPEECH_POLICY_EVALUATION.md`） |
-| 感情競合 | final `conflict` / locked `conflicting_emotion` | Hybrid Acc .832 / .826（legacy .298 / .306、MLP .794 / .756） |
-| 停止/削除/同意撤回 | `ShadowEvaluationLogTest`、`Phase14DeviceTest.developerModeSwitch...`、コード確認 | SHADOW ログ・カウンタは `setDeveloperMode` / `Store.clearAll` / `observe` OFF / 数値ログ OFF / `onDestroy` で消去。※PS-02/03 のメモリ削除問題は別途残存（§5） |
-| SHADOW 副作用ゼロ | `SpontaneousSpeechIntegrationTest`、`SpontaneousSpeechGateContractTest`、`Phase14DeviceTest`、`Phase14LongRunTest` | legacy 決定不変、Gate 不変、OCC `peek` 不変、SHADOW の身体/API 配送拒否、カウンタのみ、ログは数値のみ |
+- `lintDebug`: **0 errors, 40 warnings** (same warning count as Phase 15.1 baseline; no new error).
+- `assembleDebug`, `assembleDebugAndroidTest`, `compileReleaseJavaWithJavac`: **BUILD SUCCESSFUL**.
+- APK: **111,034,091 bytes**, SHA-256 `143491cd92f76712f4a71e439e93c8f05e393d9d6716dd2dd51c62258e37d4b0` (prior Phase 15.1 debug APK 108,903,301 bytes; delta +2,130,790 bytes (+1.96%) from new Phase 16 production classes/dex and 12,204 bytes humor TSV assets). Verified copy saved outside repo: `C:\Users\junca\AppData\Local\Temp\opencode\phase16-verified\Engawa-0.6.0-phase16-debug.apk` with `.sha256`.
+- APK audit: `quality/phase16/after/apk-audit.txt`; only new assets are `assets/humor/linear_authored.tsv` (3,229 B) and `assets/humor/mlp_authored.tsv` (8,975 B); no new native/model binary added.
 
-## 3. Lint・ビルド・APK
+## 3. Android 15 full instrumentation (dedicated emulator)
 
-- **`lintDebug`:** **0 errors / 40 warnings**（既存バックログと同数。ClickableViewAccessibility 5、DefaultLocale 12、RtlHardcoded 1、SetTextI18n 11、UseCompatLoadingForDrawables 1、UseSwitchCompatOrMaterialCode 7、ViewConstructor 3）。新規エラー・新規警告なし。
-- **`assembleDebug`:** 成功。`app/build/outputs/apk/debug/app-debug.apk`
-  - サイズ **108,870,533 bytes**
-  - SHA-256 **`56acb4149098968ce8f6e3e47ace3fc34226750bc7f9ac6274f0d152a368f841`**
-  - 検証済みコピー: `C:\Users\junca\AppData\Local\Temp\opencode\phase14\verified_apk\Engawa-0.6.0-phase14-debug.apk`（同一 SHA-256）
-- **`assembleDebugAndroidTest`:** 成功。`app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk` 2,230,406 bytes、SHA-256 `2a1cc8192d82b24ac7e6959b5a0734217159c29250db69e95f17e117e9c080b7`。コピー: `...\verified_apk\Engawa-0.6.0-phase14-debug-androidTest.apk`。
-- **Release コンパイル:** `:app:compileReleaseJavaWithJavac` 成功（署名・release APK パッケージングは未実施。debug ビルドのみ検証 APK）。
-- APK は `.gitignore` の `**/build/` 配下でリポジトリにコミットしていない（ローカル成果物と SHA-256 を記録）。
+- Command: `adb -s emulator-5580 shell am instrument -w -r -e notClass dev.muse.plus.UpgradeFrom051Test -e rebindFixtureService true dev.muse.plus.test/androidx.test.runner.AndroidJUnitRunner`
+- Result: **78 tests / 68 passed / 0 failed / 10 skipped** (the 10 skips are the same existing opt-in tests as Phase 15.1; elapsed 238.7 s). Phase 16 adds `Phase16UnifiedDeviceTest` 4/4 pass (501st+ memory retrieval with 516 rows, delete propagation + backup import refusal on real SQLite, default-off flags, budget ledger persistence + clearAll wipe).
+- Emulator info: `ro.build.version.sdk=35; ro.build.version.release=15; ro.product.model=Android SDK built for x86_64; ro.product.cpu.abi=x86_64; sys.boot_completed=1; wm_size=Physical size: 320x640`
+- Evidence: `quality/phase16/after/full-android-instrumentation-raw.txt`, `full-android-test-results.xml`, `full-android-test-summary.txt`, `emulator-Phase16QA-info.txt`, `full-android-elapsed.txt`.
 
-## 4. Android 15 エミュレーター検証（IT-01 一部）
+## 4. Independent privacy probes
 
-- **競合確認:** `adb devices` で `emulator-5556`（AVD `MuseCI10`、Android 15 / API 35、`sys.boot_completed=1`）のみ。トップはランチャー、`dev.muse.plus` プロセス・instrumentation プロセスなし、他 Gradle テストワーカーなしを確認してから使用。使用前にパッケージの既存状態を確認し、テスト後に SharedPreferences・ログファイルを復元するテスト設計（`Phase14DeviceTest`）。
-- **インストール:** 最終 debug APK と androidTest APK を `adb install -r -t` でインストール成功。
-- **実行結果（計 24 テスト、失敗 0）:**
-  - `dev.muse.plus.Phase14DeviceTest`（**3/3 成功**、2.178 s、最終 APK で再実行）: SHADOW 数値ログのファイル生成・17 キー検証・2,000 件上限・`clearAll`、実 Store での SHADOW `observe` 配線と LEGACY 不変、`setDeveloperMode` と `Store.clearAll` によるカウンタ/ログ/prefs 消去。
-  - 既存回帰 14 件成功（18.269 s）: `ConsentDeviceTest`, `StoreTest`, `Phase13CognitiveCompanionDeviceTest`, `Phase12PersonalCompanionDeviceTest`, `ActivityTest`, `PerceptionTest`。
-  - 既存回帰 7 件成功（5.322 s）: `Phase10MemoryDeviceTest`, `Phase11MemoryStage2DeviceTest`。
-- **未実行:** 全 androidTest スイート、長時間ソーク（`ContinuousSoakTest`, `Phase10LongHorizonDeviceTest`, 30 分 embodied トライアル等）、実機 Motorola edge 40。エミュレーターは CPU 仮想環境であり、実機の電池・発熱・レンダリング性能・実再生音/DRM・センサー入力の代替にはならない。
+- Adapter `run_privacy_probes.py` (unchanged probe source) against code commit `8deaef1`: **12 tests / 0 failures / 0 errors** (12/12 pass).
+- Evidence: `quality/phase16/after/audit-privacy-probes/SUMMARY.json`, XML and log.
 
-## 5. 既知の失敗・未達・残存不具合（隠さず記録）
+## 5. Runtime reliability replay + fault injection
 
-1. **プライバシー High 3 件は未修正:** PS-01（`Rules.confidential` キーワード限定・生 PII が観測/記憶/API に到達し得る、DeepSeekContextBridge は production 未使用）、PS-02（episodic DB の非同期消去が kill で失われ復活し得る）、PS-03（wipe 後 `saveNarrative` が work/bond/predictions を再作成し得る）。`fix/privacy-audit-high3` 不在のため監査・残存リスク明記で代替（`SHADOW_PRIVACY_REPORT.md` §5）。PS-04/07 も残存。
-2. **Stage 8 モデル未実装:** UT-01/02/04（S8-CNN 推論・4ch 前処理・HGB8 200 特徴/木評価）は重み・実行基盤・抽出器が非同梱のため未実施。production は `visual_event_score=0`、HGB8 は常に無効で legacy `SCENE_CUT` fallback のみ。`evidence_duplicate` は production で `false` 固定、残予算分数は未提供（-1→1.0）。UT-12 は Stage 8 のイベント発行経路がなく対象外。
-3. **ハイブリッドポリシーは封印候補:** 製品経路から未呼び出し・`DISTILLED` 到達不能。`original_test_clean` / `audio_dropout` と教師データでは Accuracy/Macro-F1 が MLP+guard より低く（例: clean .9655/.9556 vs .9750/.9682）、重要見逃し 0 とのトレードオフがある。合成データのみで実機・実利用の検証なし。
-4. **身体反応の限界:** final の最大連続同一クリップは 2 まで改善したが、最大連続同一ヒントは 60（game）。locked 5f7 は study イベント 0 件で game/video が目標外（参考値）。活動別目標は設計仮説で、実機での自然さ・飽和・ユーザー体感は未検証。スケジューラは封印候補（DISTILLED 未解禁）。
-5. **SHADOW ログの保持期間はファイル単位:** 壁時計時刻を保存しないスキーマのため、7 日判定は `lastModified` ベース。レコード単位 TTL は未実装（通常は停止で全消去される）。
-6. **実機未検証:** Motorola edge 40 未接続。実機性能・電池・発熱・長時間連続・実再生音キャプチャ・DRM・実 YAMNet/ASR 分布校正・人手評価は未実施。エミュレーター試験は CPU 仮想環境の範囲。
-7. **リリースビルド:** release の Java コンパイルのみ確認。release APK の署名・パッケージング・実機起動は未実施（本リポジトリの署名手順・秘密鍵に触れていない）。
-8. **その他:** 全 instrumentation テストは未実行。Stage 8 の `HgbScreenChangeModel` / `Hgb7Shadow` は既存のまま。`RuntimeBudget` 自体は変更していない。
+- `run_replay_suite.py` against `8deaef1`: **28 tests / 0 failures / 0 errors / 0 skipped**; includes FaultInjection 25/25, RuntimeReplay, LongRunStress, ApiRouteEval. No paid API called.
+- Evidence: `quality/phase16/after/runtime-replay/` (`SUMMARY.json`, XMLs, `REPLAY_TRACE.json`, `FAULT_INJECTION_RESULTS.json`, `LONGRUN_RESULTS.json`, `API_ROUTE_RESULTS.json`).
 
-## 6. 再現手順（要約）
+## 6. 0.5.1 → 0.6 migration/update check
 
-```powershell
-$env:ANDROID_HOME = "C:\Users\junca\AppData\Local\Android\Sdk"
-cd C:\Users\junca\AppData\Local\Temp\opencode\phase14\engawa
-.\gradlew.bat --offline :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest :app:compileReleaseJavaWithJavac --console=plain
-# 特徴量・ハイブリッド・身体評価（CPUのみ）
-cd tools\phase14
-python feature_parity_reference.py
-python phase14_parity_extend.py
-python phase14_policy_eval.py
-python phase14_embodied_eval.py
-# SHADOW スキーマ検証（テストが app/build/phase14/shadow_sample.jsonl を生成）
-python ..\..\..\spontaneous-speech-gate\evaluation\shadow_spec_validate.py ..\..\app\build\phase14\shadow_sample.jsonl
-# エミュレーター（競合確認後）
-adb -s emulator-5556 install -r -t app\build\outputs\apk\debug\app-debug.apk
-adb -s emulator-5556 install -r -t app\build\outputs\apk\androidTest\debug\app-debug-androidTest.apk
-adb -s emulator-5556 shell am instrument -w -r -e class dev.muse.plus.Phase14DeviceTest dev.muse.plus.test/androidx.test.runner.AndroidJUnitRunner
+Disposable temporary keys only (generated under temp lab dir, deleted after run; never committed/registered). Results:
+  - UPGRADE_CHECK_PASS
+  - RESULT published 0.5.1-preview -> check-signed 0.6: rejected (INSTALL_FAILED_UPDATE_INCOMPATIBLE)
+  - RESULT 0.5.1 source built SeedFrom051 wrote its own data and exported 6 memories as JSON
+  - RESULT another-key 0.6 APK rejected while 0.5.1 data/DB stayed in place
+  - RESULT same-key in-place update 0.5.1-preview -> 0.6.0-dev (check-signed): updatedOver051 passed
+  - RESULT force-stop + restartedAfterForceStop: persona/memory state identical
+  - RESULT fresh 0.6 install + 0.5.1 JSON import: 6 memories restored without duplicates
+- Evidence: `quality/phase16/after/upgrade-check.log`; seeded export snapshot in `quality/phase16/after/upgrade-051-seed/` (synthetic 0.5.1 seed data, not user data).
+
+## 7. Delete / process-kill / restart recovery
+
+- Phase 1 (`clearAll` then abrupt `Runtime.halt`) exit 0 with expected process crash; phase 2 restart recovery `OK (1 test)` with no recallable memory.
+- Evidence: `quality/phase16/after/kill-restart-phase1.txt`, `kill-restart-phase2.txt`.
+
+## 8. ≥30 minute continuous soak
+
 ```
+started=2026-12-20 20:37:43
+finished=2026-12-20 21:08:47
+elapsedSec=1864.0
+exit=0
+Time: 1,860.448
+OK (1 test)
+INSTRUMENTATION_CODE: -1
+```
+Soak device metrics (`soak-coving-31min-metrics.txt`):
+```
+coving_final device=Android SDK built for x86_64 sdk=35 minutes=31 elapsedMs=1860011 frames=620 engineSteps=620 decisions=620 spoken=1 speechCandidates=1 bodyOnly=0 repeatSuppressed=0 interruptGuards=0 quietBody=0 memoryBackedKept=1 modelRequests=44 actualApiCalls=0 actualCostUsd=0.0 engineMeanMs=3.0137 engineMaxMs=55.555 engineBytes=43729 warmPssKb=36257 finalPssKb=38012 warmJavaKb=3192 finalJavaKb=3908 warmNativeKb=6478 finalNativeKb=6855
+source_note=appended by Phase 16 verification from device /sdcard/Download/engawa-phase7 (pulled after 31-min trial; 0 paid API calls)
+```
+- Test: `CoViewingProductDeviceTest#thirtyMinuteCoViewingTrial` on dedicated emulator with `-e engawaCoViewing true -e engawaCoViewingMinutes 31` (real-time elapsed ≥30 min).
+- Evidence: `quality/phase16/after/soak-coving-31min-raw.txt`, `soak-coving-31min-status.txt`.
 
-`phase14_policy_eval.py` の再実行は評価 JSON・parity ベクタを再生成する（凍結パラメータ・乱数固定）。既存 `spontaneous-speech-gate/` 配下は読み取りのみで書き換えない。
+## 9. APK size / PSS / CPU (emulator snapshot; not physical device)
+
+```
+# Emulator snapshot on dedicated Phase15QA (API 35 x86_64); NOT physical Motorola edge 40
+
+ro.build.version.sdk=35
+ro.product.model=Android SDK built for x86_64
+ro.product.cpu.abi=x86_64
+pid=5645
+--- dumpsys meminfo dev.muse.plus (key lines) ---
+Java Heap:    11984                          41188
+Native Heap:    28400                          32484
+TOTAL PSS:    71633            TOTAL RSS:   196840      TOTAL SWAP (KB):        0
+--- /proc/meminfo (key lines) ---
+MemTotal:        2532436 kB
+MemFree:          406684 kB
+MemAvailable:    1553068 kB
+--- top snapshot (dev.muse.plus / summary) ---
+Tasks: 311 total,   1 running, 310 sleeping,   0 stopped,   0 zombie
+Mem:  2532436K total,  2126972K used,   405464K free,    80088K buffers
+PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+5645 u0_a178      10 -10  15G 190M 112M S 12.9   7.6   0:09.39 dev.muse.plus
+--- cpuinfo (dev.muse.plus line) ---
+```
+- Emulator PSS/CPU numbers are not representative of Motorola edge 40 ARM64; real-device measurements remain unchecked in `REAL_DEVICE_CHECKLIST.md`.
+- Evidence: `quality/phase16/after/device-metrics.txt`.
+
+## 10. Synthetic offline experience comparison
+
+- 5 domains (X, YouTube, Web, Anime, StudyReading) × 15 min = **40 before/after pairs**, source explicitly `synthetic_offline_replay_not_human_or_real_device`.
+- Legacy baseline (existing gate heuristic + API convention): 40 speaks / 40 API-equivalent calls, 10 tense-scene speaks, 10 reading/study speaks.
+- Integrated controller: **14 local utterances / 0 API calls**, 20 SILENT_EMBODIED (existing 53 clips), 6 silence; 0 user-speaking interruptions, 0 tense-scene speaks, 0 reading/study speaks; all 40 pairs changed.
+- Local JVM latency probe: controller p50 90 µs / p95 191 µs / max 997 µs over 300 steps; 200 ledger ops total 307972 µs, 0 live derived after deletion.
+- **No human evaluation and no real-device recording**; see `EXPERIENCE_COMPARISON.md`.
+
+## 11. Known limits / release gates
+
+- Physical Motorola edge 40 ARM64 testing, human funniness/naturalness evaluation and real paid-API billing validation were **not** performed.
+- Release signing keys remain unregistered (CI `release-signed-apk` skipped); no release/tag/publication, no main merge; quality freeze continues.
+- Character/UX branches remain held and unmodified in this branch; existing 53 actions/lip-sync/afterglow/gaze/veranda/onboarding preserved.
+- Full residual failure/limitation list: `FAILURE_CASES.json`.
+- **Note:** soak ran on the `b2f7e77` built APK (31-minute real-time co-viewing trial, flags default OFF); final HEAD `8deaef1` adds only a fail-closed controller guard for humor-level stop/deletion (debug `phase16Experience` path, OFF by default), covered by `Phase16UnifiedExperienceTest`; JVM, Android instrumentation, privacy/runtime probes, migration and kill/restart were re-run on final HEAD.

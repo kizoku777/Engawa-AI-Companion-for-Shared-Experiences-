@@ -189,3 +189,61 @@ python BENCHMARK_RUNNER\tests\run_tests.py
 - workflow_dispatch（モデル付き全端末テスト）は `engawaPcm=true / engawaVad=true / engawaAsrReal=true` を付けて
   `ci/run-android-tests.sh` を実行する（Phase 8 の run `50283897445` と同条件。Phase 10 ではローカルで
   同等の PCM テストを実行済み）。
+
+
+---
+
+# Phase 16 再現手順（統合検証）
+
+対象ブランチ: `integration/phase16-unified-experience`（基点 `650a21b`、コード commit `b2f7e77`、文書・証跡は後続 commit）。  
+全 Phase 16 フラグは既定 OFF・デバッグ限定。有料 API／GPU／署名鍵登録は使用しない。
+
+## 1. JVM テスト（687 tests / 131 suites、既存+Phase16 40 tests）
+
+```powershell
+cd engawa
+$env:ANDROID_HOME = "C:\Users\junca\AppData\Local\Android\Sdk"
+$env:JAVA_HOME = "C:\Program Files\Microsoft\jdk-17.0.20.101-hotspot"
+cmd /c "gradlew.bat --offline testDebugUnitTest"
+# レポート: app/build/test-results/testDebugUnitTest/TEST-*.xml
+```
+
+Phase 16 単体: `cmd /c "gradlew.bat --offline testDebugUnitTest --tests dev.muse.plus.Phase16*"`（40 tests）。  
+合成比較証跡は `Phase16EvaluationTest` が `engawa/quality/phase16/experience_comparison.{json,csv}` と `evaluation_summary.json` を再生成する（合成・オフラインであり人間/実機評価ではない）。
+
+## 2. Lint / ビルド
+
+```powershell
+cmd /c "gradlew.bat --offline lintDebug compileReleaseJavaWithJavac assembleDebug assembleDebugAndroidTest"
+# lint: app/build/reports/lint-results-debug.xml (0 errors / 40 warnings)
+```
+
+## 3. Android 15 専用エミュレーター
+
+隔離 `ANDROID_AVD_HOME` の専用 AVD `Phase15QA`（API 35 x86_64、320x640、port 5580）のみを使用。他セッションのエミュレーター／AVDには触れない。
+
+```powershell
+$env:ANDROID_AVD_HOME = "$env:TEMP\opencode\avd-phase15-release"
+& "$env:LOCALAPPDATA\Android\Sdk\emulator\emulator.exe" -avd Phase15QA -port 5580 -no-window `
+  -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -no-snapshot-save -memory 2560
+$adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
+& $adb -s emulator-5580 install -r -t app\build\outputs\apk\debug\app-debug.apk
+& $adb -s emulator-5580 install -r -t app\build\outputs\apk\androidTest\debug\app-debug-androidTest.apk
+& $adb -s emulator-5580 shell am instrument -w -r -e notClass dev.muse.plus.UpgradeFrom051Test `
+  -e rebindFixtureService true dev.muse.plus.test/androidx.test.runner.AndroidJUnitRunner
+# 結果: 78 tests / 68 passed / 0 failed / 10 skipped（既存オプトインスキップ）; 生ログは quality/phase16/after/
+```
+
+新規 Phase 16 端末試験のみ: `-e class dev.muse.plus.Phase16UnifiedDeviceTest`（4 tests: 501件目以降検索、削除伝播＋再取込拒否、フラグ既定OFF/LEGACY、予算台帳の永続化と clearAll 消去）。
+
+## 4. 独立プローブ・回帰
+
+- Privacy probes（Robolectric 12 tests）: 一時展開スクリプト `run_privacy_probes.py` を commit `b2f7e77` に対して実行（成果物は `engawa/quality/phase16/after/audit-privacy-probes/`）。専用一時鍵は使用せず、リポジトリを変更しない読み取り専用展開。
+- Runtime replay + fault injection（28 tests / FaultInjection 25 tests）: `run_replay_suite.py --ref 8deaef1`（`engawa/quality/phase16/after/runtime-replay/`）。
+- 0.5.1 移行: `run_upgrade_check_phase16.py`。0.5.1-preview 公開 APK と同梱 0.5.1 テスト APK、新規ビルド APK を一時 lab の使い捨て鍵で署名し、別鍵拒否→同一鍵更新→強制停止再起動→新規インストール+0.5.1 JSON インポートを確認。lab 鍵は実行後に削除し、リポジトリには保存しない。ログは `quality/phase16/after/upgrade-check.log`。
+- プロセス kill/再起動: `Phase15DeletionRestartDeviceTest` の phase1（clearAll 後 Runtime.halt）→ phase2（再起動回復、記憶非復活）を専用エミュレーターで実行（`quality/phase16/after/kill-restart-phase*.txt`）。
+- 31分連続稼働: 専用エミュレーターで `CoViewingProductDeviceTest#thirtyMinuteCoViewingTrial`（`-e engawaCoViewing true -e engawaCoViewingMinutes 31`）を実行（`quality/phase16/after/soak-coving-31min-*.txt`）。
+
+## 5. APK 証跡
+
+`app/build/outputs/apk/debug/app-debug.apk` のサイズ・SHA-256・PSS/CPU は `quality/phase16/after/apk-audit.txt` と `quality/phase16/after/device-metrics.txt` に記録。検証済み APK のコピーは一時成果物ディレクトリ（リポジトリ外）に保存し、SHA-256 を同ファイルに記載する。リリース署名・公開・main マージは行わない。

@@ -74,3 +74,16 @@ Phase 15 基点 `a30a2b8` の報告：**JVM 645/645**、lint 0 errors / 40 warni
 画面・音声・クラウド送信はそれぞれ許可された範囲に限定します。保存する情報の管理、停止、削除を用意していますが、機密情報検出は完全ではありません。ユーザーが入力した保存データとエクスポートは生の情報を含み得ます。利用者は対象アプリ、送信範囲、API 予算を確認してください。
 
 東北イタコ © 株式会社 SSS LLC。非公式の非商用・無料二次創作です。コードのライセンスはキャラクター素材の再利用許諾ではありません。VOICEVOX等の将来候補、モデル、データ、名称についても採用・配布前に個別条件を確認します。
+
+
+## Phase 16 統合状況（2026-12-20、ブランチ `integration/phase16-unified-experience`、main 未マージ）
+
+Phase 16 は検証済み研究と既存製品モジュールを接続し、既存の記憶・認知・発話・身体・画面音声・DeepSeek調整・予算経路に統合しました。**すべての新機能はデバッグ限定・既定 OFF**で、LEGACY・既存53動作・既存の同意/削除/予算契約を維持します。有料API呼び出し・GPU・新規研究・新規DB/スキーマ・新規モデル同梱はありません。
+
+- 基点: `650a21b`（`fix/phase15-release-reliability`、PR #22 は未マージ、`main` は `147f6db` のまま）。main へのマージ、リリース署名鍵登録、公開・タグ作成は行っていません。
+- 実装: 501件目以降の記憶検索修正、出典 `source_ids` と削除 tombstone/派生伝播、要約の出典欠落防止、保存ベクトル整合性ガード、構造化反省（TruthMaintenance/NarrativeUnderstanding/WorldModel/OCC/AdaptiveProfile/ReflectionTiming 接続）、Stage 12 統一ユーモア方針＋小型モデル2種（3,229B/8,975B）＋内輪ネタ状態＋既存53動作への無言身体マッピング、統一 `SPEAK | SILENT_EMBODIED | IGNORE` ルーター、X/YouTube/Web/読書・勉強/アニメ向け画面・音響ルーター＋Stage 11 純Java音響ゲート、5段階 DeepSeek エスカレーション、¥500/月バケット予算ガード。
+- 保留: キャラクター/UX（`fix/portable-character-visual-quality`、`feature/immersive-veranda-ux` 等）は実機実画素・人間評価未検証かつ他作業と競合するため統合せず、既存の吹き出し・ベランダ・オンボーディング・53動作を変更していません。Social/Web Understanding は研究が `in_progress` のため入力契約のみ（研究モデル未導入）。
+- 検証: JVM **131 suites / 687 tests / 0 failed / 0 skipped**、lint **0 errors / 40 warnings**、release Java コンパイル成功、専用 Android 15 エミュレーター（API35 x86_64、port 5580）全回帰 **78 tests / 68 passed / 0 failed / 10 skipped（既存オプトイン）**、privacy probes **12/12**、runtime replay **28/28**（fault injection 25/25）、0.5.1 移行・kill/再起動・31分連続稼働（結果は `engawa/REGRESSION_REPORT.md`）、APK サイズ/SHA-256 は `quality/phase16/after/` に記録。
+- 合成比較: X/YouTube/Web/アニメ/読書勉強 各15分・合計 **40 before/after pairs** を合成オフライン再生で保存（`engawa/quality/phase16/experience_comparison.csv`）。LEGACY 40発話/40 API 相当 → 統合 14ローカル発話/0 API/20無言身体/6沈黙、ユーザー発話中割込み0、緊張場面発話0。**合成データであり人間評価・実機評価ではありません。**
+- 未実施: 物理 Motorola edge 40 実機、人間による面白さ・自然さ評価、実 DeepSeek 課金検証、リリース署名・公開。品質凍結は継続します。
+- 詳細: `engawa/INTEGRATED_FEATURES_REPORT.md`、`engawa/UNIFIED_ARCHITECTURE.md`、`engawa/ACTIVE_EXECUTION_PATHS.md`、`engawa/MASTER_INTEGRATION_MATRIX.csv`、`engawa/REGRESSION_REPORT.md`、`engawa/REAL_DEVICE_CHECKLIST.md`。
