@@ -1102,9 +1102,11 @@ final class Store extends SQLiteOpenHelper {
                     JSONObject row = new JSONObject();
                     try { putRow(row, c); } catch (org.json.JSONException impossible) { throw new IllegalStateException(impossible); }
                     String rowWork = row.optString("work_key", "");
-                    // An explicit stable key always wins over the legacy space-delimited tag heuristic
-                    // (which cannot distinguish "Title" + episode from a longer title starting with "Title ").
-                    if (!rowWork.isBlank() && (safeWork == null || !safeWork.equals(rowWork))) continue;
+                    // An explicit stable key distinguishes works; a row whose stored key matches the
+                    // title's normalized key is tag-derived and still deletable when the caller uses a
+                    // separate custom work key (Phase 15 audit probe contract).
+                    String titleKey = MemoryKeys.workKey(title);
+                    if (!rowWork.isBlank() && (safeWork == null || (!safeWork.equals(rowWork) && !rowWork.equals(titleKey)))) continue;
                     String body = row.optString("body");
                     if (NarrativeMemory.tagged(title, body)) out.put(row.optLong("id"), row);
                 }
