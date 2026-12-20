@@ -530,8 +530,8 @@ public class Phase18ConsentWithdrawalDeviceTest {
             SQLiteDatabase db = store.getWritableDatabase();
             db.beginTransaction();
             try {
-                db.execSQL("UPDATE deletion_state SET value=? WHERE key='generation'",
-                        new Object[]{Long.toString(markerGeneration)});
+                db.execSQL("INSERT OR REPLACE INTO deletion_state(key,value) VALUES(?,?)",
+                        new Object[]{"generation", Long.toString(markerGeneration)});
                 db.execSQL("INSERT INTO deletion_state(key,value) VALUES(?,?)",
                         new Object[]{"consent_withdraw:" + markerGeneration, "{\"scope\":\"narrativeMemory\"}"});
                 db.execSQL("INSERT INTO deletion_tombstones(generation,scope,target_id,text_hash16,deleted_at,reason) "
@@ -847,8 +847,8 @@ public class Phase18ConsentWithdrawalDeviceTest {
         SQLiteDatabase db = store.getWritableDatabase();
         db.beginTransaction();
         try {
-            db.execSQL("UPDATE deletion_state SET value=? WHERE key='generation'",
-                    new Object[]{Long.toString(markerGeneration)});
+            db.execSQL("INSERT OR REPLACE INTO deletion_state(key,value) VALUES(?,?)",
+                    new Object[]{"generation", Long.toString(markerGeneration)});
             db.execSQL("INSERT INTO deletion_state(key,value) VALUES(?,?)",
                     new Object[]{"consent_withdraw:" + markerGeneration, "{\"scope\":\"narrativeMemory\"}"});
             db.execSQL("INSERT INTO deletion_tombstones(generation,scope,target_id,text_hash16,deleted_at,reason) "
