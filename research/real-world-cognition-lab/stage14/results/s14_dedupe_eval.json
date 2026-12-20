@@ -1,0 +1,66 @@
+{
+  "schema": "engawa-s14-dedupe-eval-v1",
+  "n_old_screens": 24,
+  "n_positive_pairs": 4,
+  "positive_pairs": [
+    {
+      "a": "syn_ja_simple_post_01",
+      "b": "syn_ja_near_duplicate_06",
+      "lang": "ja"
+    },
+    {
+      "a": "syn_en_simple_post_07",
+      "b": "syn_en_near_duplicate_12",
+      "lang": "en"
+    },
+    {
+      "a": "syn_zhHans_simple_post_13",
+      "b": "syn_zhHans_near_duplicate_18",
+      "lang": "zh-Hans"
+    },
+    {
+      "a": "syn_zhHant_simple_post_19",
+      "b": "syn_zhHant_near_duplicate_24",
+      "lang": "zh-Hant"
+    }
+  ],
+  "simhash_ocr_text": {
+    "positive_hamming_mean": 16.0,
+    "positive_pairs": [
+      {
+        "a": "syn_ja_simple_post_01",
+        "b": "syn_ja_near_duplicate_06",
+        "lang": "ja",
+        "hamming": 7
+      },
+      {
+        "a": "syn_en_simple_post_07",
+        "b": "syn_en_near_duplicate_12",
+        "lang": "en",
+        "hamming": 10
+      },
+      {
+        "a": "syn_zhHans_simple_post_13",
+        "b": "syn_zhHans_near_duplicate_18",
+        "lang": "zh-Hans",
+        "hamming": 28
+      },
+      {
+        "a": "syn_zhHant_simple_post_19",
+        "b": "syn_zhHant_near_duplicate_24",
+        "lang": "zh-Hant",
+        "hamming": 19
+      }
+    ],
+    "nn_recall@1": 0.75
+  },
+  "dhash_image": {
+    "positive_hamming_mean": 4.25,
+    "nn_recall@1": 0.0
+  },
+  "dino_embedding": {
+    "positive_cos_mean": 1.0,
+    "nn_recall@1": 0.25
+  },
+  "note": "Synthetic authored screens (fictional). OCR text SimHash uses tesseract OCR output (prior lab). Positive pairs share body text with different author."
+}

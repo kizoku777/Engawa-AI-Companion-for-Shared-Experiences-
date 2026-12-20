@@ -1,0 +1,61 @@
+{
+  "schema": "engawa-s14-dino-eval-v1",
+  "model": "facebook/dinov2-small",
+  "n_images": 227,
+  "by_kind": {
+    "sns_real": 43,
+    "synthetic": 44,
+    "web": 66,
+    "yt": 74
+  },
+  "cross_lingual_same_concept_retrieval": {
+    "dino": {
+      "n_queries": 16,
+      "hits@1_same_concept_other_lang": 10,
+      "mrr": 0.6705,
+      "hits@1_rate": 0.625
+    },
+    "dhash": {
+      "n_queries": 16,
+      "hits@1_same_concept_other_lang": 8,
+      "mrr": 0.5598,
+      "hits@1_rate": 0.5
+    }
+  },
+  "synthetic_near_duplicate": {
+    "n_positive_pairs": 4,
+    "positive_pairs": [
+      {
+        "a": "syn::syn_ja_simple_post_01",
+        "b": "syn::syn_ja_near_duplicate_06",
+        "lang": "ja",
+        "dino_cos": 1.0,
+        "dhash_hamming": 4
+      },
+      {
+        "a": "syn::syn_en_simple_post_07",
+        "b": "syn::syn_en_near_duplicate_12",
+        "lang": "en",
+        "dino_cos": 1.0,
+        "dhash_hamming": 4
+      },
+      {
+        "a": "syn::syn_zhHans_simple_post_13",
+        "b": "syn::syn_zhHans_near_duplicate_18",
+        "lang": "zh-Hans",
+        "dino_cos": 1.0,
+        "dhash_hamming": 4
+      },
+      {
+        "a": "syn::syn_zhHant_simple_post_19",
+        "b": "syn::syn_zhHant_near_duplicate_24",
+        "lang": "zh-Hant",
+        "dino_cos": 1.0,
+        "dhash_hamming": 5
+      }
+    ],
+    "mean_positive_cos": 1.0,
+    "mean_negative_cos": 0.7631,
+    "nn_recall@1": 0.25
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "schema": "engawa_swu_dataset_manifest_v1",
+  "generated_date_utc": "2026-12-20",
+  "source_type": "synthetic_generator_oracle",
+  "real_world_data_items": 0,
+  "human_labels": 0,
+  "teacher_vlm_labels": 0,
+  "note": "All items are fabricated by src/engawa_swu/generator.py; handles use demo_ prefix; URLs use .test/.invalid-style placeholders. No private accounts, DMs, credentials, scraped posts/videos/articles, DRM or platform ToS bypass.",
+  "eval_items_total": 240,
+  "split_counts_eval": {
+    "train": 128,
+    "calib": 48,
+    "test": 64
+  },
+  "auxiliary_teacher_pool_items_excluded_from_eval": 128,
+  "domains": [
+    "x",
+    "youtube",
+    "web",
+    "tech"
+  ],
+  "languages": [
+    "ja",
+    "en",
+    "zh-Hant",
+    "zh-Hans"
+  ],
+  "per_cell_train_calib_test_items": {
+    "train": 8,
+    "calib": 3,
+    "test": 4,
+    "teacher_pool_aux": 8
+  },
+  "labels": {
+    "block_roles": "generator oracle (synthetic ground truth)",
+    "ocr_lines_test": "RapidOCR 1.2.3 ONNX output on 64 rendered synthetic screenshots",
+    "ocr_lines_train_calib_pool": "layout-proxy exact lines (no real OCR noise); disclosed, not used for test metrics",
+    "teacher_vlm_labels": "none (GPU unavailable; real VLM teachers not run)"
+  },
+  "youtube_modalities_by_split": {
+    "calib:asr_only": 4,
+    "calib:both": 4,
+    "calib:ocr_only": 4,
+    "teacher_pool:asr_only": 12,
+    "teacher_pool:both": 12,
+    "teacher_pool:ocr_only": 8,
+    "test:asr_only": 8,
+    "test:both": 4,
+    "test:ocr_only": 4,
+    "train:asr_only": 8,
+    "train:both": 12,
+    "train:ocr_only": 12
+  },
+  "injection_items_by_split": {
+    "train": 32,
+    "calib": 16,
+    "test": 16
+  },
+  "decoy_items_by_split": {
+    "train": 32,
+    "calib": 16,
+    "test": 16
+  },
+  "test_injection_vectors": {
+    "ocr": 4,
+    "asr": 4,
+    "related": 8
+  },
+  "split_isolation_checks": {
+    "thread_ids_total": 368,
+    "thread_ids_unique": 368,
+    "cross_split_item_content_hash_overlap": 0,
+    "cross_split_item_title_hash_overlap": 0,
+    "cross_split_handle_overlap": 0,
+    "item_identity_leakage_free": true,
+    "synthetic_template_similarity_risk": {
+      "warning": "HIGH: distinct items share synthetic sentence templates across splits; model scores may be inflated (no same item/thread/title/handle, but lexical template overlap exists). Real-data validation is required.",
+      "max_cross_split_token_jaccard": 0.844,
+      "max_pair": [
+        "tech_ja_006",
+        "tech_ja_012"
+      ],
+      "cross_split_pairs_token_jaccard_ge_0_8": 37,
+      "cross_split_pairs_token_jaccard_ge_0_75": 171,
+      "shared_template_sentence_strings_across_splits(not item identity)": 208
+    }
+  },
+  "rendered_test_screenshots": {
+    "count": 64,
+    "total_bytes": 4842745,
+    "manifest": "fixtures/test_manifest.json",
+    "engine_output": "results/ocr_rapidocr_results.json"
+  },
+  "files": {
+    "data/dataset.json.gz": {
+      "bytes": 1789991,
+      "sha256": "c7dde492c92a6a5bcfc0e9e64da95f8b19c590701551d45736cfedf1f92b2cbd"
+    },
+    "data/dataset_with_ocr.json.gz": {
+      "bytes": 1847977,
+      "sha256": "bd86a715c87a00c220a6fb8da677c261de5c893b91b32b3c283cb7226ab68623"
+    },
+    "results/ocr_rapidocr_results.json": {
+      "bytes": 201071,
+      "sha256": "9396159351312d1c730c1c5fa37b2266008d80152273e15da2d17f0009eaaa0c"
+    },
+    "fixtures/test_manifest.json": {
+      "bytes": 25513,
+      "sha256": "367d2c1064797ed4692d87ed27007c77394025bef2f805e363b70a703eabc874"
+    },
+    "models/manifest.json": {
+      "bytes": 5455,
+      "sha256": "b2340aa9b49dc89a5c0419666d66abc22d8f7e03006307e6354366091ec55efc"
+    },
+    "fixtures/replays/replay_x.json": {
+      "bytes": 12008,
+      "sha256": "5ab5d923d42ccd4288112bb8d963aca722f38e8f87376a298a2fbbcb0efb996f"
+    },
+    "fixtures/replays/replay_youtube.json": {
+      "bytes": 13570,
+      "sha256": "e9058c800616830512b44ec9d37536c8edbf29ed3684e439f0cedf1eca3ad7c4"
+    },
+    "fixtures/replays/replay_web.json": {
+      "bytes": 12470,
+      "sha256": "12113b96f70a38252dcec3b57187847889fbf522a9f62f28e9525909db460b3e"
+    },
+    "fixtures/replays/replay_tech.json": {
+      "bytes": 12701,
+      "sha256": "bb123459f7de38944dc1f2a9725ff07b8bc115806a0782433b2553b60afdc29c"
+    }
+  },
+  "privacy": {
+    "raw_third_party_media_stored": 0,
+    "restricted_media_policy": "No third-party raw media was downloaded; only hash/reference records for our own rendered synthetic images.",
+    "synthetic_pii": "none"
+  }
+}

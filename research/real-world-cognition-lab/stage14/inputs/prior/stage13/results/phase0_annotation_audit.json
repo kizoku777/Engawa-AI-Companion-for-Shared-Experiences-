@@ -1,0 +1,171 @@
+{
+  "schema": "engawa-stage13-annotation-audit-v1",
+  "annotation_type": "analyst/OCR-assisted frame-inspection annotations with timestamps + visible evidence; NOT crowd/expert human GT; NOT teacher VLM labels",
+  "n_events": 146,
+  "n_negatives": 98,
+  "checks": {
+    "unique_event_ids": true,
+    "unique_negative_ids": true,
+    "split_consistent_with_title": true,
+    "timestamps_within_video": true
+  },
+  "issues": [],
+  "by_event_type": {
+    "damage": 36,
+    "reward": 34,
+    "warning": 8,
+    "victory": 7,
+    "defeat": 2,
+    "heal": 14,
+    "comeback": 3,
+    "death": 37,
+    "revive": 3,
+    "retry": 2
+  },
+  "by_split_events": {
+    "test_title": 70,
+    "unseen_extra_title": 10,
+    "train_title": 66
+  },
+  "by_split_negatives": {
+    "train_title": 33,
+    "test_title": 47,
+    "unseen_extra_title": 18
+  },
+  "by_game_events": {
+    "Anarch": 11,
+    "Bob's game": 3,
+    "Hedgewars": 1,
+    "Junk Runner 64": 7,
+    "OpenArena": 31,
+    "Red Eclipse": 57,
+    "SuperTux": 3,
+    "Tux Racer": 2,
+    "Xonotic": 31
+  },
+  "by_subject": {
+    "player": 103,
+    "feed_reported": 37,
+    "team": 6
+  },
+  "by_confidence": {
+    "high": 87,
+    "medium": 59
+  },
+  "by_evidence_source": {
+    "analyst_sheet": 20,
+    "winocr_phase1_keyword": 7,
+    "analyst_hud_sheet+rapidocr": 48,
+    "analyst_hud_sheet": 33,
+    "rapidocr_kill_feed": 32,
+    "rapidocr_objective_feed": 4,
+    "rapidocr_hud_crop": 2
+  },
+  "raw_video_durations_s": {
+    "0ad_alpha12": 188.2,
+    "0ad_test": 144.8,
+    "anarch": 96.5,
+    "bobs_game_puzzle": 167.6,
+    "gigalomania": 641.3,
+    "hedgewars": 244.9,
+    "junk_runner_64": 676.0,
+    "minetest": 41.4,
+    "openarena": 99.0,
+    "piano_tiles": 15.0,
+    "redeclipse": 137.8,
+    "stk": 70.8,
+    "supertux": 475.4,
+    "tuxracer_ingo": 65.0,
+    "tuxracer_path": 62.7,
+    "xonotic": 183.0
+  },
+  "near_duplicate_same_type_within_2s": 10,
+  "near_duplicate_examples": [
+    {
+      "video_key": "openarena",
+      "a": "openarena_00600_damage_0039",
+      "b": "openarena_00610_damage_0040",
+      "dt": 1.0
+    },
+    {
+      "video_key": "redeclipse",
+      "a": "redeclipse_00260_death_0056",
+      "b": "redeclipse_00270_death_0057",
+      "dt": 1.0
+    },
+    {
+      "video_key": "redeclipse",
+      "a": "redeclipse_00270_death_0057",
+      "b": "redeclipse_00270_death_0058",
+      "dt": 0.0
+    },
+    {
+      "video_key": "redeclipse",
+      "a": "redeclipse_00710_damage_0075",
+      "b": "redeclipse_00720_damage_0076",
+      "dt": 1.0
+    },
+    {
+      "video_key": "redeclipse",
+      "a": "redeclipse_01150_death_0097",
+      "b": "redeclipse_01160_death_0098",
+      "dt": 1.0
+    },
+    {
+      "video_key": "redeclipse",
+      "a": "redeclipse_01160_death_0098",
+      "b": "redeclipse_01160_death_0099",
+      "dt": 0.0
+    },
+    {
+      "video_key": "redeclipse",
+      "a": "redeclipse_01180_death_0100",
+      "b": "redeclipse_01180_death_0101",
+      "dt": 0.0
+    },
+    {
+      "video_key": "redeclipse",
+      "a": "redeclipse_01180_death_0101",
+      "b": "redeclipse_01190_death_0102",
+      "dt": 1.0
+    }
+  ],
+  "evidence_thumbnail_keys": 0,
+  "events_with_evidence_text": 146,
+  "caveats": [
+    "Not human ground truth; analyst/OCR-assisted frame inspection with ~1s precision.",
+    "Kill-feed events (subject=feed_reported) may refer to other players/entities.",
+    "Rare classes sparse (comeback 3, defeat 2, retry 2, revive 3, victory 7, warning 8)."
+  ],
+  "prior_fixture_invalid_frame_windows": 28,
+  "prior_fixture_invalid_frame_window_ids": [
+    "neg_stk_020_0017",
+    "neg_minetest_035_0013",
+    "neg_minetest_008_0009",
+    "neg_minetest_017_0010",
+    "neg_minetest_020_0011",
+    "neg_stk_056_0021",
+    "neg_stk_038_0020",
+    "neg_stk_008_0014",
+    "neg_stk_029_0019",
+    "neg_minetest_032_0012",
+    "neg_stk_014_0016",
+    "neg_gigalomania_053_0078",
+    "neg_0ad_test_023_0058",
+    "neg_tuxracer_ingo_011_0031",
+    "neg_0ad_test_041_0060",
+    "neg_tuxracer_ingo_050_0036",
+    "neg_0ad_test_026_0059",
+    "neg_0ad_alpha12_038_0024",
+    "neg_0ad_alpha12_074_0027",
+    "neg_tuxracer_ingo_038_0035",
+    "neg_gigalomania_008_0072",
+    "neg_0ad_alpha12_077_0028",
+    "neg_tuxracer_ingo_008_0030",
+    "neg_gigalomania_083_0079",
+    "neg_gigalomania_029_0075",
+    "neg_0ad_alpha12_029_0023",
+    "neg_piano_tiles_008_0089",
+    "neg_piano_tiles_005_0088"
+  ]
+}

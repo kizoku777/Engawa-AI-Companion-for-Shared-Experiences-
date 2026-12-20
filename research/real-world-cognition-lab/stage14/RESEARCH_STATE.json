@@ -1,0 +1,323 @@
+{
+  "schema": "engawa-stage14-research-state-v1",
+  "stage": 14,
+  "title": "Practical Mobile Screen Intelligence",
+  "status": "complete_with_recorded_limitations",
+  "updated_at_jst": "2026-12-20T22:24:05+09:00",
+  "branch": "research/stage14-practical-mobile-screen",
+  "base_commit": "2c83d3610564d37c4accebd4cf19f27af7f634f5",
+  "worktree": "Engawa-stage14-practical-mobile-screen",
+  "artifact_dir": "research/real-world-cognition-lab/stage14",
+  "constraints": {
+    "gpu_budget_total_cu_max": 15.0,
+    "reserve_floor_cu": 30.0,
+    "paid_api_calls_max": 0,
+    "paid_api_calls_executed": 0,
+    "main_product_changes_forbidden": true,
+    "other_sessions_untouched": true
+  },
+  "dataset_summary": {
+    "web": {
+      "n_total": 74,
+      "by_split": {
+        "train_wiki": 31,
+        "eval_web": 33,
+        "eval_unknown": 10
+      },
+      "by_origin": {
+        "prior_b38293d": 35,
+        "new_s14": 39
+      },
+      "screenshot_ok_by_split": {
+        "eval_unknown": 10,
+        "eval_web": 25,
+        "train_wiki": 31
+      },
+      "by_split_lang": {
+        "eval_unknown__en": 7,
+        "eval_unknown__ja": 2,
+        "eval_unknown__zh-hant": 1,
+        "eval_web__en": 15,
+        "eval_web__ja": 8,
+        "eval_web__zh-hans": 6,
+        "eval_web__zh-hant": 4,
+        "train_wiki__en": 11,
+        "train_wiki__ja": 10,
+        "train_wiki__zh-hans": 5,
+        "train_wiki__zh-hant": 5
+      }
+    },
+    "youtube": {
+      "n_total": 74,
+      "by_split": {
+        "eval_channel": 42,
+        "train_channel": 32
+      },
+      "transcripts_total": 18,
+      "transcripts_by_split": {
+        "eval_channel": 9,
+        "train_channel": 9
+      },
+      "by_split_lang": {
+        "eval_channel__en": 13,
+        "eval_channel__ja": 13,
+        "eval_channel__zh-Hans": 6,
+        "eval_channel__zh-Hant": 10,
+        "train_channel__en": 9,
+        "train_channel__ja": 13,
+        "train_channel__zh-Hans": 6,
+        "train_channel__zh-Hant": 4
+      },
+      "n_channels": 71
+    },
+    "sns_synthetic": {
+      "n_total": 44,
+      "by_split": {
+        "train_layout": 24,
+        "eval_sns_unseen_layout": 20
+      },
+      "eval_scenes": [
+        "image_post",
+        "notification",
+        "quote_reply",
+        "search_results",
+        "timeline_two"
+      ],
+      "train_scenes": [
+        "link_card",
+        "near_duplicate",
+        "promoted_ad",
+        "quote_post",
+        "reply_thread",
+        "simple_post"
+      ]
+    },
+    "sns_real": {
+      "n_total": 43,
+      "by_origin": {
+        "prior_b38293d": 31,
+        "new_s14": 12
+      },
+      "by_cluster": {
+        "twitter_x": 12,
+        "reddit": 8,
+        "youtube": 13,
+        "sns_generic": 2,
+        "instagram_threads": 4,
+        "other_sns": 4
+      },
+      "by_license": {
+        "Public domain": 21,
+        "CC BY-SA 4.0": 12,
+        "CC0": 1,
+        "CC BY 4.0": 5,
+        "Public Domain": 1,
+        "CC BY 3.0": 3
+      }
+    }
+  },
+  "split_assertions": {
+    "web_host_overlap_train_eval": [],
+    "web_title_overlap_train_eval": [],
+    "yt_channel_overlap_train_eval": [],
+    "yt_title_overlap_train_eval": [],
+    "sns_scene_overlap_train_eval": [],
+    "sns_screenshot_id_overlap": [],
+    "all_clean": true
+  },
+  "teacher_eval_tags": [
+    "prior_b38293d_Qwen3-VL-2B"
+  ],
+  "phases": {
+    "data_expansion": "complete (74 web pages [train_wiki 31 / eval_web 33 / eval_unknown 10], 74 yt videos [eval_channel 42 / train_channel 32], 44 synthetic SNS [24 train_layout + 20 unseen], 43 real Commons SNS; site/channel/layout splits asserted disjoint)",
+    "teacher_comparison": "partial: prior Qwen3-VL-2B re-scored on S14 splits; new desktop Qwen3-VL runs & RapidOCR depend on GPU availability (see CU_USAGE.md)",
+    "selective_distillation": "attempted: headline selector + attribution scorer (see DISTILLATION_REPORT.md); adoption per eval-vs-rule criterion",
+    "deepseek_delegation": "complete (price-list based cost model; 0 API calls; local latency measured)",
+    "evaluation_delivery": "complete (reports, CSVs, handoff, license audit, reproduce, checksums)"
+  },
+  "key_results": {
+    "teacher_eval_tags": [
+      "prior_b38293d_Qwen3-VL-2B"
+    ],
+    "baselines_tesseract": {
+      "en": {
+        "n_ocr_ok": 29,
+        "headline_hit_rate_vs_dom": 0.2759,
+        "body_precision_mean": 0.2282,
+        "mean_conf": 79.8762,
+        "mean_chars": 727.6897
+      },
+      "ja": {
+        "n_ocr_ok": 18,
+        "headline_hit_rate_vs_dom": 0.0,
+        "body_precision_mean": 0.1767,
+        "mean_conf": 79.2728,
+        "mean_chars": 617.5
+      },
+      "zh-hans": {
+        "n_ocr_ok": 9,
+        "headline_hit_rate_vs_dom": 0.0,
+        "body_precision_mean": 0.2034,
+        "mean_conf": 67.5856,
+        "mean_chars": 442.1111
+      },
+      "zh-hant": {
+        "n_ocr_ok": 10,
+        "headline_hit_rate_vs_dom": 0.0,
+        "body_precision_mean": 0.1093,
+        "mean_conf": 49.465,
+        "mean_chars": 418.5
+      }
+    },
+    "baselines_rapidocr_present": false,
+    "dino_eval": {
+      "cross_lingual_same_concept_retrieval": {
+        "dino": {
+          "n_queries": 16,
+          "hits@1_same_concept_other_lang": 10,
+          "mrr": 0.6705,
+          "hits@1_rate": 0.625
+        },
+        "dhash": {
+          "n_queries": 16,
+          "hits@1_same_concept_other_lang": 8,
+          "mrr": 0.5598,
+          "hits@1_rate": 0.5
+        }
+      },
+      "synthetic_near_duplicate": {
+        "n_positive_pairs": 4,
+        "positive_pairs": [
+          {
+            "a": "syn::syn_ja_simple_post_01",
+            "b": "syn::syn_ja_near_duplicate_06",
+            "lang": "ja",
+            "dino_cos": 1.0,
+            "dhash_hamming": 4
+          },
+          {
+            "a": "syn::syn_en_simple_post_07",
+            "b": "syn::syn_en_near_duplicate_12",
+            "lang": "en",
+            "dino_cos": 1.0,
+            "dhash_hamming": 4
+          },
+          {
+            "a": "syn::syn_zhHans_simple_post_13",
+            "b": "syn::syn_zhHans_near_duplicate_18",
+            "lang": "zh-Hans",
+            "dino_cos": 1.0,
+            "dhash_hamming": 4
+          },
+          {
+            "a": "syn::syn_zhHant_simple_post_19",
+            "b": "syn::syn_zhHant_near_duplicate_24",
+            "lang": "zh-Hant",
+            "dino_cos": 1.0,
+            "dhash_hamming": 5
+          }
+        ],
+        "mean_positive_cos": 1.0,
+        "mean_negative_cos": 0.7631,
+        "nn_recall@1": 0.25
+      }
+    },
+    "delegation_cost": {
+      "local_latency_measured": {
+        "n_pages": 66,
+        "heading_rule_ms_mean": 0.213,
+        "heading_rule_ms_p95": 0.412
+      },
+      "unit_costs": {
+        "text_only": {
+          "usd_per_call_blend_with_80pct_cache": 0.000211,
+          "jpy_per_call_blend": 0.0317,
+          "jpy_per_call_no_cache": 0.0524
+        },
+        "image1": {
+          "usd_per_call_blend_with_80pct_cache": 0.000408,
+          "jpy_per_call_blend": 0.0613,
+          "jpy_per_call_no_cache": 0.0819
+        },
+        "multi_image3": {
+          "usd_per_call_blend_with_80pct_cache": 0.000869,
+          "jpy_per_call_blend": 0.1303,
+          "jpy_per_call_no_cache": 0.1509
+        }
+      },
+      "scenarios_60h_per_month": [
+        {
+          "name": "local_first_light_delegation",
+          "per_hour": {
+            "text": 2.0,
+            "image1": 0.5,
+            "multi_image3": 0.0
+          },
+          "per_month_calls": {
+            "text": 120,
+            "image1": 30,
+            "multi_image3": 0
+          },
+          "usd_per_month": 0.0376,
+          "jpy_per_month": 5.6,
+          "within_500jpy": true,
+          "notes": "few ambiguous/important screens delegated to text (2/h) or 1 screenshot (0.5/h)"
+        },
+        {
+          "name": "moderate_delegation",
+          "per_hour": {
+            "text": 6.0,
+            "image1": 2.0,
+            "multi_image3": 0.0
+          },
+          "per_month_calls": {
+            "text": 360,
+            "image1": 120,
+            "multi_image3": 0
+          },
+          "usd_per_month": 0.1249,
+          "jpy_per_month": 18.7,
+          "within_500jpy": true,
+          "notes": "text 6/h + single image 2/h"
+        },
+        {
+          "name": "heavy_delegation",
+          "per_hour": {
+            "text": 12.0,
+            "image1": 4.0,
+            "multi_image3": 0.5
+          },
+          "per_month_calls": {
+            "text": 720,
+            "image1": 240,
+            "multi_image3": 30
+          },
+          "usd_per_month": 0.2759,
+          "jpy_per_month": 41.4,
+          "within_500jpy": true,
+          "notes": "text 12/h + single image 4/h + 3-image 0.5/h"
+        },
+        {
+          "name": "text_only_20_per_hour",
+          "per_hour": {
+            "text": 20.0,
+            "image1": 0.0,
+            "multi_image3": 0.0
+          },
+          "per_month_calls": {
+            "text": 1200,
+            "image1": 0,
+            "multi_image3": 0
+          },
+          "usd_per_month": 0.2532,
+          "jpy_per_month": 38.0,
+          "within_500jpy": true,
+          "notes": "no images sent (OCR text only)"
+        }
+      ]
+    },
+    "distill_files": [
+      "s14_distill_prior2b_tess.json"
+    ]
+  }
+}

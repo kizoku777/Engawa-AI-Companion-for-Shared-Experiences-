@@ -1,0 +1,78 @@
+{
+  "schema": "engawa-stage14-failure-cases-v1",
+  "n_cases": 9,
+  "cases": [
+    {
+      "id": "S14-F01",
+      "category": "gpu_allocation",
+      "what": "GPU slot occupied by another session (sweb2-gpu T4) for most of Stage 14; colab new A100/L4/T4 returned Allocation refused (precondition failed) repeatedly.",
+      "evidence": "colab sessions/status logs at 21:54-22:17 JST; own GPU session not created unless recorded in CU_USAGE.md",
+      "impact": "New Qwen3-VL-2B/4B/8B teacher runs on the expanded 202-item teacher set could not be executed if this case stands; only prior b38293d Qwen3-VL-2B predictions (90 old items) are re-scored as PRIOR_RUN_REREFERENCED.",
+      "next": "Run gpu/s14_teacher_run.py with s14_bundle.tgz when a GPU slot is free; RapidOCR via gpu/s14_rapidocr_run.py."
+    },
+    {
+      "id": "S14-F02",
+      "category": "ocr_quality",
+      "what": "tesseract.js OCR is unusable for CJK headlines on the expanded web set",
+      "evidence": "results/s14_baselines_tesseract.json: headline_hit eval_web 0.08 / eval_unknown 0.20; by lang en .276, ja 0.0, zh-hans 0.0, zh-hant 0.0; mean conf zh-hant 49.5",
+      "impact": "Local OCR+layout headline baseline is near-zero for CJK; need ML Kit OCR (Android) or RapidOCR/PaddleOCR evaluation.",
+      "next": "Run RapidOCR on Colab; measure ML Kit OCR on device."
+    },
+    {
+      "id": "S14-F03",
+      "category": "data_limits",
+      "what": "No real logged-in X/YouTube app screens; no YouTube full video frames/audio; transcripts only 18/74 (new 40 videos returned IpBlocked/TranscriptsDisabled)",
+      "evidence": "data/s14_dataset_manifest.json summary; collection logs s14_collect_yt.log",
+      "impact": "SNS real screenshots are unlabeled (Commons only); attribution eval set is tiny (9 eval-channel transcripts); YouTube frame/audio understanding unmeasured.",
+      "next": "Consent-based screen donations; open-licensed video frames; retry captions from non-blocked network."
+    },
+    {
+      "id": "S14-F04",
+      "category": "label_limits",
+      "what": "All labels are weak (DOM h1/title/body tokens, class-based ad/comment), authored synthetic (fictional), or real public titles — human GT = 0",
+      "evidence": "DATA_EXPANSION_REPORT.md §3; results/s14_teacher_eval_prior_b38293d_Qwen3-VL-2B.json",
+      "impact": "Accuracy numbers are agreement with proxies, not verified understanding; rare ad/comment labels noisy.",
+      "next": "Human adjudication (>=2 raters) on a stratified subset."
+    },
+    {
+      "id": "S14-F05",
+      "category": "prior_teacher_limits",
+      "what": "Prior Qwen3-VL-2B (b38293d) had JSON validity 29.2% on old synthetic SNS and language accuracy 28.6% on valid SNS screens; web eval headline hit 0.30-0.33 vs 0.875 on wiki pages",
+      "evidence": "results/s14_teacher_eval_prior_b38293d_Qwen3-VL-2B.json",
+      "impact": "2B teacher's advantage is task/template dependent; cannot assume general superiority; SNS structure tasks need better prompts/models or are unsuitable for distillation.",
+      "next": "Compare 4B/8B with concise schema; test prompt fixes for multi-post/notification scenes."
+    },
+    {
+      "id": "S14-F06",
+      "category": "distillation",
+      "what": "Preliminary headline-selector distillation on tesseract OCR lines (train_wiki 9 matched pages only) performed worse than the font-rank heuristic on eval pages (LR 0.0 / MLP .20 vs heuristic .267; teacher .333)",
+      "evidence": "results/s14_distill_prior2b_tess.json",
+      "impact": "No headline student adopted under tesseract OCR; pipeline bottleneck is OCR text quality & tiny teacher-label coverage.",
+      "next": "Use RapidOCR lines + new 2B/4B teacher labels on 31 train_wiki pages; re-train; reject if still <= heuristic."
+    },
+    {
+      "id": "S14-F07",
+      "category": "dino_limits",
+      "what": "DINOv2-small embedding similarity is dominated by layout/template: synthetic same-body different-author pairs have cosine ~1.0, but nearest-neighbour dedupe Recall@1 is only 0.25 (ties across templates), whereas OCR-text SimHash NN recall@1 was 0.75 in prior lab.",
+      "evidence": "results/dino_s14_eval.json",
+      "impact": "DINOv2 not suitable as duplicate detector; use body-text SimHash after extraction.",
+      "next": "Combine embedding for semantic concept retrieval only."
+    },
+    {
+      "id": "S14-F08",
+      "category": "attribution_small_n",
+      "what": "Subtitle->title attribution eval has only 9 eval-channel items; lexical baseline accuracy on eval is 0.333 (overall 0.556) with large variance.",
+      "evidence": "results/s14_baselines_tesseract.json attribution_lexical",
+      "impact": "Any teacher/student comparison on eval_channel is statistically weak; report CIs / per-item results.",
+      "next": "Collect more transcripts when unblocked; use train_channel/test-channel splits with >=50 transcripts."
+    },
+    {
+      "id": "S14-F09",
+      "category": "not_executed",
+      "what": "RapidOCR run on Colab, Qwen3-VL-4B/8B/32B runs, new Qwen3-VL-2B run on expanded items, human evaluation, DeepSeek API calls not executed (see CU_USAGE/RESEARCH_STATE for final status).",
+      "evidence": "CU_USAGE.md",
+      "impact": "Reported honestly as NOT_EXECUTED; no fabricated numbers.",
+      "next": "Execute when GPU frees; scripts & bundle ready."
+    }
+  ]
+}

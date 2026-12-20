@@ -1,0 +1,22 @@
+model,family,params,license,role,on_device_feasible,measured_status,decision,notes
+Qwen3-VL-2B-Instruct,Qwen3-VL,2.13B,apache-2.0,VLM teacher (measured: web/SNS/yt),no,MEASURED_STAGE13_GPU,teacher_measured_see_reports,"T4 fp16 concise JSON teacher measured on 90 items (json_valid 71/90): web headline_hit_vs_DOM 0.5938 (lang_acc 1.0, ad P/R 0.0/0.0, comment P/R 0.0/0.0); sns authored author/handle/body ok 0.5714/0.5714/0.5714 (ad recall 0.5, fpr 0.0, quote_flag_acc 1.0); yt thumb_title F1 0.3181 (lang_acc 0.5938, title_hit@0.3 0.4375)"
+Qwen3-VL-4B-Instruct,Qwen3-VL,4.44B,apache-2.0,VLM teacher candidate,no,NOT_EXECUTED_GPU_BLOCKED,pending_gpu,Primary recommended teacher for screen structure + YouTube thumbnails.
+Qwen3-VL-8B-Instruct,Qwen3-VL,8.77B,apache-2.0,VLM teacher candidate,no,NOT_EXECUTED_GPU_BLOCKED,pending_gpu,Higher-capacity teacher.
+Qwen3-VL-32B-Instruct,Qwen3-VL,33.36B,apache-2.0,optional teacher upper bound,no,NOT_EXECUTED_GPU_BLOCKED,optional,A100 only.
+OmniParser v2.0,GUI parser (YOLOv9-E+Florence-2),~0.7B caption + detector,CC-BY-4.0 repo / MIT HF weights,offline GUI parser reference,no,NOT_EXECUTED,reject_for_product,Agentic click parsing out of scope; license mixed across repo/weights.
+ShowUI-2B,GUI VLA,~2B,mit (HF card) / apache-2.0 repo,GUI agent,no,NOT_ADOPTED,reject_out_of_scope,Action/navigation model.
+UI-TARS-2B-SFT / 1.5-7B,GUI agent,2.44B / 8.29B,apache-2.0,GUI agent,no,NOT_ADOPTED,reject_out_of_scope,Action/navigation model.
+PaddleOCR PP-OCRv5,OCR,mobile/server variants,apache-2.0,offline OCR teacher/reference,possible (but existing ML Kit OCR stays),NOT_EXECUTED (onnxruntime unavailable for Python 3.15 locally; GPU blocked),reference_pending,Better CJK OCR needed; candidate for next CPU/Colab trial.
+PaddleOCR PP-StructureV3,layout/doc parsing,heavy,apache-2.0,offline layout teacher reference,no,NOT_EXECUTED,reference_only,Server-side layout reference.
+Google ML Kit Text Recognition v2 (ja/zh),OCR SDK,on-device via Play services,proprietary,existing on-device OCR baseline,yes (already in app),NOT_MEASURED_IN_THIS_STAGE,keep_existing,Already declared in engawa/app/build.gradle; hypothesised to beat tesseract.js on ja/zh.
+tesseract.js 5.1.1 (eng/jpn/chi_sim/chi_tra),OCR (WASM),WASM + traineddata,Apache-2.0,research OCR for this Stage,no (research only),MEASURED_CPU,research_only_weak_cjk,"en conf 86.2, ja 84.3, zh-hans 77.9, zh-hant 77.5; low heading/body accuracy."
+Mozilla Readability,article extraction (JS),~60KB,apache-2.0,rule-based web article extraction candidate,yes (JS logic / port),NOT_MEASURED (reference design),candidate_on_device,For WebView/DOM-available text only.
+Trafilatura / Docling (+ Granite-Docling-258M),web/doc extraction,Python; 258M,apache-2.0 (Trafilatura); MIT code + apache-2.0 Granite-Docling,offline extraction reference,no,NOT_EXECUTED,reference_only,Server-side document parsing.
+Qwen3-Embedding-0.6B / 4B,text embedding,0.60B / 4.02B,apache-2.0,teacher embedding candidate,no (0.6B ~1.2GB bf16),NOT_EXECUTED_GPU_BLOCKED,pending_gpu,> 10MB budget; distillation/remote only.
+Qwen3-Reranker-0.6B,reranker,0.60B,apache-2.0,offline reranker reference,no,NOT_EXECUTED_GPU_BLOCKED,pending_gpu,
+multilingual-e5-small,text embedding,118M (384-dim),mit,CPU embedding baseline,no (460MB fp32; >10MB budget),MEASURED_CPU,baseline_only,Web title-retrieval R@1 .774 vs BM25 .581; cross-lingual top5 .429 vs .143.
+BM25 (rank_bm25 algo),lexical retrieval,algorithm,apache-2.0,on-device retrieval baseline,yes (pure Java port),MEASURED_CPU,adopt_baseline,Transcript->video R@1 .556; title->page R@1 .581.
+SimHash / MinHash,near-duplicate detection,64-bit / 32 hashes,algorithm (datasketch MIT),on-device dedupe,yes,MEASURED_CPU (SimHash),adopt_baseline,Synthetic SNS dedupe NN Recall@1 .75; web boilerplate causes false near-dupes.
+tiny_heading_logistic (this Stage),weakly supervised linear,9 params / 695 bytes JSON,project code,tiny structure model,yes,MEASURED_CPU_REJECTED,reject,LOPO heading top-1 .214 vs rule C .571.
+"Existing Engawa rules/guards (AutonomyPerception, Prompts, Rules, ApiCostGate)",rules/policy,Java,project code,existing baseline & guard,yes,MEASURED_RULE_ONLY (injection regex),reuse,Injection quarantine hostile recall 1.0 / benign FPR .125 on test strings.
+DeepSeek V4.1 Flash (API),paid cloud LLM,n/a,commercial API,downstream conversation/vision (not a teacher here),cloud (consented only),0 CALLS,reference_only,Price-list based cost scenarios in results/api_cost_scenarios.json.

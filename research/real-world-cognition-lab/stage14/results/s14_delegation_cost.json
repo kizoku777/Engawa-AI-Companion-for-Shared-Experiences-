@@ -1,0 +1,162 @@
+{
+  "schema": "engawa-s14-delegation-cost-v1",
+  "api_calls_made": 0,
+  "fx_jpy_per_usd_assumption": 150.0,
+  "pricing_source": "https://api-docs.deepseek.com/quick_start/pricing (fetched 2026-12-20 JST); model deepseek-flash (V4.1-Flash-1214)",
+  "prices_usd_per_1m_tokens": {
+    "offpeak": {
+      "hit": 0.003,
+      "miss": 0.15,
+      "out": 0.6
+    },
+    "peak": {
+      "hit": 0.006,
+      "miss": 0.3,
+      "out": 1.2
+    }
+  },
+  "local_latency_measured": {
+    "n_pages": 66,
+    "heading_rule_ms_mean": 0.213,
+    "heading_rule_ms_p95": 0.412
+  },
+  "cloud_latency_assumptions": {
+    "text_only_s": [
+      1.5,
+      3.0
+    ],
+    "image1_s": [
+      4.0,
+      8.0
+    ],
+    "multi_image_s": [
+      8.0,
+      15.0
+    ],
+    "note": "ASSUMPTION ranges; no paid API calls were made"
+  },
+  "unit_costs": {
+    "text_only": {
+      "usd_per_call_blend_with_80pct_cache": 0.000211,
+      "jpy_per_call_blend": 0.0317,
+      "jpy_per_call_no_cache": 0.0524
+    },
+    "image1": {
+      "usd_per_call_blend_with_80pct_cache": 0.000408,
+      "jpy_per_call_blend": 0.0613,
+      "jpy_per_call_no_cache": 0.0819
+    },
+    "multi_image3": {
+      "usd_per_call_blend_with_80pct_cache": 0.000869,
+      "jpy_per_call_blend": 0.1303,
+      "jpy_per_call_no_cache": 0.1509
+    }
+  },
+  "scenarios_60h_per_month": [
+    {
+      "name": "local_first_light_delegation",
+      "per_hour": {
+        "text": 2.0,
+        "image1": 0.5,
+        "multi_image3": 0.0
+      },
+      "per_month_calls": {
+        "text": 120,
+        "image1": 30,
+        "multi_image3": 0
+      },
+      "usd_per_month": 0.0376,
+      "jpy_per_month": 5.6,
+      "within_500jpy": true,
+      "notes": "few ambiguous/important screens delegated to text (2/h) or 1 screenshot (0.5/h)"
+    },
+    {
+      "name": "moderate_delegation",
+      "per_hour": {
+        "text": 6.0,
+        "image1": 2.0,
+        "multi_image3": 0.0
+      },
+      "per_month_calls": {
+        "text": 360,
+        "image1": 120,
+        "multi_image3": 0
+      },
+      "usd_per_month": 0.1249,
+      "jpy_per_month": 18.7,
+      "within_500jpy": true,
+      "notes": "text 6/h + single image 2/h"
+    },
+    {
+      "name": "heavy_delegation",
+      "per_hour": {
+        "text": 12.0,
+        "image1": 4.0,
+        "multi_image3": 0.5
+      },
+      "per_month_calls": {
+        "text": 720,
+        "image1": 240,
+        "multi_image3": 30
+      },
+      "usd_per_month": 0.2759,
+      "jpy_per_month": 41.4,
+      "within_500jpy": true,
+      "notes": "text 12/h + single image 4/h + 3-image 0.5/h"
+    },
+    {
+      "name": "text_only_20_per_hour",
+      "per_hour": {
+        "text": 20.0,
+        "image1": 0.0,
+        "multi_image3": 0.0
+      },
+      "per_month_calls": {
+        "text": 1200,
+        "image1": 0,
+        "multi_image3": 0
+      },
+      "usd_per_month": 0.2532,
+      "jpy_per_month": 38.0,
+      "within_500jpy": true,
+      "notes": "no images sent (OCR text only)"
+    }
+  ],
+  "max_calls_within_500jpy_with_80pct_cache": {
+    "text_only_per_month": 15797,
+    "single_image_per_month": 8169
+  },
+  "routing_policy": {
+    "local_only": [
+      "screen structure (OCR lines + layout rules + tiny models)",
+      "headline selection when confidence high",
+      "dedupe (SimHash/MinHash on extracted body text)",
+      "memory retrieval (BM25 + reranker)",
+      "prompt-injection quarantine",
+      "cache-hit-heavy routine updates"
+    ],
+    "delegate_text_to_deepseek": [
+      "low local confidence / unknown site type",
+      "contradiction with memory or between sources",
+      "open-ended reflection or humor generation",
+      "multi-source synthesis / explanation"
+    ],
+    "delegate_image1_to_deepseek": [
+      "local OCR unreadable or headline/attribution miss",
+      "meme/diagram/chart interpretation",
+      "ambiguous layout requiring visual grounding",
+      "user asks about image content"
+    ],
+    "delegate_multi_image_to_deepseek": [
+      "temporal video/scrolling understanding where frames differ semantically",
+      "complex visual comparison across screens"
+    ],
+    "silent_no_send": [
+      "boring/repeated content",
+      "user focused/serious/distressed",
+      "rejected/deleted topics",
+      "budget exhausted or unconsented"
+    ]
+  },
+  "note": "costs are list-price based estimates, not billed amounts. Local latency measured for heading rule only; cloud latency is assumed."
+}

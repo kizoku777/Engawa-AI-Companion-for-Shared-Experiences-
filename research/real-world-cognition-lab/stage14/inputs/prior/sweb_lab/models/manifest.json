@@ -1,0 +1,262 @@
+{
+  "schema": "engawa_swu_models_v1",
+  "domain_file": "domain_direct.npz",
+  "domain_classes": [
+    "x",
+    "youtube",
+    "web",
+    "tech"
+  ],
+  "role_file": "role_direct.npz",
+  "role_classes": [
+    "ad",
+    "background",
+    "byline",
+    "channel_meta",
+    "citation",
+    "claim",
+    "code",
+    "comment",
+    "cookie",
+    "decoy",
+    "duplicate",
+    "evidence_against",
+    "evidence_for",
+    "figure_caption",
+    "formula",
+    "headline",
+    "injection",
+    "limitation",
+    "main_post",
+    "meme_ocr",
+    "meta",
+    "nav",
+    "ocr_overlay",
+    "quote",
+    "quote_orig",
+    "related",
+    "reply",
+    "section_heading",
+    "subtitle_ocr",
+    "table_caption",
+    "transcript",
+    "ui_chrome",
+    "video_title"
+  ],
+  "importance_file": "importance_direct.npz",
+  "importance_threshold": 0.4,
+  "decisions": {
+    "domain": {
+      "teacher": 1.0,
+      "direct": 1.0,
+      "distilled": 1.0,
+      "chosen": "direct",
+      "reason": "distillation_skipped: teacher not superior by >1pp"
+    },
+    "role": {
+      "teacher": 1.0,
+      "direct": 1.0,
+      "distilled": 1.0,
+      "chosen": "direct",
+      "reason": "distillation_skipped: teacher not superior by >1pp"
+    },
+    "importance": {
+      "teacher": 0.9310344827586207,
+      "direct": 0.9456066945606695,
+      "distilled": 0.8908296943231441,
+      "teacher_thr": 0.5,
+      "direct_thr": 0.4,
+      "distilled_thr": 0.3,
+      "threshold": 0.4,
+      "chosen": "direct",
+      "reason": "distillation_skipped: teacher not superior by >1pp"
+    }
+  },
+  "files": {
+    "domain_direct": {
+      "file": "domain_direct.npz",
+      "dim": 1536,
+      "classes": [
+        "x",
+        "youtube",
+        "web",
+        "tech"
+      ],
+      "weights_shape": [
+        1536,
+        4
+      ],
+      "bytes": 23445,
+      "meta": {
+        "task": "domain",
+        "kind": "direct"
+      }
+    },
+    "domain_distilled": {
+      "file": "domain_distilled.npz",
+      "dim": 1536,
+      "classes": [
+        "x",
+        "youtube",
+        "web",
+        "tech"
+      ],
+      "weights_shape": [
+        1536,
+        4
+      ],
+      "bytes": 23461,
+      "meta": {
+        "task": "domain",
+        "kind": "distilled"
+      }
+    },
+    "role_direct": {
+      "file": "role_direct.npz",
+      "dim": 2048,
+      "classes": [
+        "ad",
+        "background",
+        "byline",
+        "channel_meta",
+        "citation",
+        "claim",
+        "code",
+        "comment",
+        "cookie",
+        "decoy",
+        "duplicate",
+        "evidence_against",
+        "evidence_for",
+        "figure_caption",
+        "formula",
+        "headline",
+        "injection",
+        "limitation",
+        "main_post",
+        "meme_ocr",
+        "meta",
+        "nav",
+        "ocr_overlay",
+        "quote",
+        "quote_orig",
+        "related",
+        "reply",
+        "section_heading",
+        "subtitle_ocr",
+        "table_caption",
+        "transcript",
+        "ui_chrome",
+        "video_title"
+      ],
+      "weights_shape": [
+        2048,
+        33
+      ],
+      "bytes": 257632,
+      "meta": {
+        "task": "role",
+        "kind": "direct"
+      }
+    },
+    "role_distilled": {
+      "file": "role_distilled.npz",
+      "dim": 2048,
+      "classes": [
+        "ad",
+        "background",
+        "byline",
+        "channel_meta",
+        "citation",
+        "claim",
+        "code",
+        "comment",
+        "cookie",
+        "decoy",
+        "duplicate",
+        "evidence_against",
+        "evidence_for",
+        "figure_caption",
+        "formula",
+        "headline",
+        "injection",
+        "limitation",
+        "main_post",
+        "meme_ocr",
+        "meta",
+        "nav",
+        "ocr_overlay",
+        "quote",
+        "quote_orig",
+        "related",
+        "reply",
+        "section_heading",
+        "subtitle_ocr",
+        "table_caption",
+        "transcript",
+        "ui_chrome",
+        "video_title"
+      ],
+      "weights_shape": [
+        2048,
+        33
+      ],
+      "bytes": 256822,
+      "meta": {
+        "task": "role",
+        "kind": "distilled"
+      }
+    },
+    "importance_direct": {
+      "file": "importance_direct.npz",
+      "dim": 768,
+      "classes": [
+        "not_important",
+        "important"
+      ],
+      "weights_shape": [
+        768,
+        1
+      ],
+      "bytes": 3290,
+      "meta": {
+        "task": "importance",
+        "kind": "direct",
+        "threshold": 0.4
+      }
+    },
+    "importance_distilled": {
+      "file": "importance_distilled.npz",
+      "dim": 768,
+      "classes": [
+        "not_important",
+        "important"
+      ],
+      "weights_shape": [
+        768,
+        1
+      ],
+      "bytes": 3285,
+      "meta": {
+        "task": "importance",
+        "kind": "distilled",
+        "threshold": 0.3
+      }
+    }
+  },
+  "total_exported_bytes": 567935,
+  "total_selected_bytes": 284367,
+  "model_dims": {
+    "role": 2048,
+    "domain": 1536,
+    "importance": 768
+  },
+  "training_counts": {
+    "train_items": 128,
+    "teacher_pool_items": 128,
+    "direct_role_rows": 2724,
+    "distilled_role_rows": 5464,
+    "domain_views_train": 192,
+    "domain_views_distilled": 384
+  }
+}
