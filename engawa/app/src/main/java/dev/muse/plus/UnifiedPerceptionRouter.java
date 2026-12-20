@@ -16,7 +16,8 @@ import java.util.regex.Pattern;
  */
 final class UnifiedPerceptionRouter {
     enum Platform { X, YOUTUBE, WEB, READING_STUDY, ANIME, GAME, UNKNOWN }
-    enum Role { HEADING, BODY, SUBTITLE, DIALOGUE, NAV, COMMENT, AD, UNKNOWN }
+    enum Role { HEADING, BODY, SUBTITLE, DIALOGUE, NAV, COMMENT, AD, UNKNOWN,
+        AUTHOR, QUOTE, REPLY, META, RELATED, CLAIM, EVIDENCE }
 
     static final int MAX_LINES = 40;
     static final int MAX_LINE_CHARS = 240;
@@ -31,8 +32,15 @@ final class UnifiedPerceptionRouter {
         boolean cloudVision, localVision, deepseekImages;
         boolean audioConsent, audioAvailable, vadSpeech, userSpeaking;
         RuntimeBudget.Tier tier = RuntimeBudget.Tier.FULL;
+        Phase19Flags.Mode phase19Mode = Phase19Flags.Mode.LEGACY;
+        SocialWebScreenEngine.Input socialWeb;
 
         Input(long nowMs) { this.nowMs = nowMs; }
+        Input phase19(Phase19Flags.Mode mode, SocialWebScreenEngine.Input structured) {
+            phase19Mode = mode == null ? Phase19Flags.Mode.LEGACY : mode;
+            socialWeb = structured;
+            return this;
+        }
         Input app(String pkg) { appPackage = pkg == null ? "" : pkg; return this; }
         Input activity(String v) { activity = v == null ? "" : v; return this; }
         Input title(String v) { windowTitle = v == null ? "" : v; return this; }
@@ -56,12 +64,15 @@ final class UnifiedPerceptionRouter {
     record Plan(Platform platform, String contract, List<String> lines, List<Role> roles,
                 boolean duplicateSuppressed, long simhash, boolean cloudTextAllowed, boolean cloudImageAllowed,
                 boolean multiFrameAllowed, boolean audioAvailable, boolean audioCandidateOnly,
-                boolean speechReactionAllowed, boolean asrGateOpen, List<String> reasons, long nowMs) {}
+                boolean speechReactionAllowed, boolean asrGateOpen, List<String> reasons, long nowMs,
+                Phase19Flags.Mode phase19Mode, SocialWebScreenEngine.Observation socialWeb,
+                boolean socialWebActive) {}
 
     private long previousHash;
     private long previousAt = Long.MIN_VALUE / 4;
     private Platform previousPlatform = Platform.UNKNOWN;
     private final Stage11AcousticGate acoustic;
+    private final SocialWebScreenEngine screenEngine = new SocialWebScreenEngine();
 
     UnifiedPerceptionRouter() { this(null); }
 
@@ -233,8 +244,75 @@ final class UnifiedPerceptionRouter {
         if (severe) reasons.add("tier_severe");
         if (in.userSpeaking) reasons.add("user_speaking");
         if (duplicate) reasons.add("no_repeat_capture");
+        // Phase 19 Method C (Social & Web screen understanding): LEGACY is untouched. SHADOW computes numeric
+        // diagnostics only; EXPLICIT_OPT_IN replaces the contract-only handling with the structured observation.
+        Phase19Flags.Mode p19mode = in.phase19Mode == null ? Phase19Flags.Mode.LEGACY : in.phase19Mode;
+        SocialWebScreenEngine.Observation sw = null;
+        boolean swActive = false;
+        if (p19mode != Phase19Flags.Mode.LEGACY) {
+            try {
+                SocialWebScreenEngine.Input si = in.socialWeb;
+                if (si == null) {
+                    si = new SocialWebScreenEngine.Input(in.nowMs).platform(platform).app(in.appPackage).activity(in.activity)
+                            .windowTitle(in.windowTitle).text(in.visibleText)
+                            .image(in.hasImage, in.cloudVision, in.deepseekImages, in.localVision)
+                            .consent(in.observeAllowed, in.shareContext).mode(in.offline, in.deviceOnly)
+                            .tier(in.tier).social(in.userSpeaking, false, false);
+                }
+                if (si.nowMs <= 0) si.nowMs = in.nowMs;
+                if (si.platformHint == null || si.platformHint == Platform.UNKNOWN) si.platformHint = platform;
+                sw = screenEngine.observe(si);
+                if (p19mode == Phase19Flags.Mode.SHADOW) {
+                    Phase19Flags.shadowObserved(platform.name(), !sw.attribution().isEmpty(), sw.duplicateSuppressed(),
+                            sw.uncertain(), sw.consultation().name(), sw.injectionQuarantined());
+                } else {
+                    swActive = true;
+                    Platform improved = sw.platform() != Platform.UNKNOWN ? sw.platform() : platform;
+                    List<String> contentLines = new ArrayList<>();
+                    List<Role> contentRoles = new ArrayList<>();
+                    for (SocialWebScreenEngine.ScreenLine sl : sw.lines()) {
+                        Role role = sl.role();
+                        if (role == Role.AD || role == Role.NAV || role == Role.COMMENT || role == Role.AUTHOR
+                                || role == Role.META || role == Role.RELATED || role == Role.UNKNOWN) continue;
+                        contentLines.add(sl.text());
+                        contentRoles.add(role);
+                        if (contentLines.size() >= MAX_LINES) break;
+                    }
+                    boolean dup = duplicate || sw.duplicateSuppressed();
+                    if (dup) {
+                        contentLines = List.of();
+                        contentRoles = List.of();
+                        if (!reasons.contains("no_repeat_capture")) reasons.add("no_repeat_capture");
+                        if (sw.duplicateSuppressed()) reasons.add("phase19_revisit_or_duplicate");
+                    }
+                    if (sw.injectionQuarantined()) reasons.add("social_web_injection_quarantined");
+                    reasons.add("phase19_screen_understanding");
+                    reasons.add("phase19_consult=" + sw.consultation().name().toLowerCase(Locale.ROOT));
+                    if (!sw.missingFields().isEmpty()) reasons.add("phase19_missing_fields");
+                    boolean consultAllowsText = sw.consultation() == SocialWebScreenEngine.Consult.TEXT_ONLY
+                            || sw.consultation() == SocialWebScreenEngine.Consult.ONE_IMAGE_PLUS_TEXT
+                            || sw.consultation() == SocialWebScreenEngine.Consult.MULTI_IMAGE_PLUS_TEXT;
+                    boolean swCloudText = cloudText && consultAllowsText;
+                    boolean swCloudImage = swCloudText && cloudImage
+                            && sw.consultation() == SocialWebScreenEngine.Consult.ONE_IMAGE_PLUS_TEXT;
+                    boolean swMulti = multiFrame && swCloudImage
+                            && sw.consultation() == SocialWebScreenEngine.Consult.ONE_IMAGE_PLUS_TEXT;
+                    platform = improved;
+                    lines = contentLines;
+                    roles = contentRoles;
+                    duplicate = dup;
+                    cloudText = swCloudText;
+                    cloudImage = swCloudImage;
+                    multiFrame = swMulti;
+                }
+            } catch (RuntimeException ignored) {
+                sw = null;
+                swActive = false;
+            }
+        }
         return new Plan(platform, contractFor(platform), List.copyOf(lines), List.copyOf(roles), duplicate, hash,
-                cloudText, cloudImage, multiFrame, audioOk, audioOk, false, asrOpen, List.copyOf(reasons), in.nowMs);
+                cloudText, cloudImage, multiFrame, audioOk, audioOk, false, asrOpen, List.copyOf(reasons), in.nowMs,
+                p19mode, sw, swActive);
     }
 
     synchronized void reset() {
@@ -242,5 +320,6 @@ final class UnifiedPerceptionRouter {
         previousAt = Long.MIN_VALUE / 4;
         previousPlatform = Platform.UNKNOWN;
         acoustic.reset();
+        screenEngine.reset();
     }
 }
