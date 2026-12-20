@@ -4,6 +4,22 @@
 
 > **品質修復フェーズ**：Issue #21の全回帰5件を最優先に修正。新機能・UI・研究成果統合・公開は凍結中。[品質ゲート](../QUALITY_FREEZE.md)。
 
+## Cycle 3 統合候補（2026-12-21、Draft PR #33 更新・main 未マージ・オーナー承認待ち）
+
+- ブランチ: `t3/integrate-approved-engawa-work`（Draft PR #33 を fast-forward 更新、基点 `origin/main` = `3a5ba662379c3416055045b61f1ace25aedaa0bc` を祖先に維持）。
+- 統合内容: 独立レビュー round 1 承認済みの3ブランチを `--no-ff` で統合、コンフリクトなし。
+  - `t3/phase18-deletion-search-contract`（`f3b5087`）: `Phase18ConsentWithdrawalDeviceTest.crashRecoveryMarkerCompletesSameDeletionIdempotently` の削除対象 fixture（obs18/obs19/derObs18/derNarrative）に削除専用マーカー「撤去テスト」を導入し、保持対象と共有する「回復」との語彙衝突を解消。クラッシュ窓で obs18/obs19 がヒットすることを事前確認し、回復後・marker replay 後に削除専用語のヒットが空・obs18/obs19 が削除本文/共有語クエリのヒットに含まれないこと・保持対象 normal/historyObs/derNormal/derHistory/derHistoryJoke が検索/保持されることを明示検証。テスト削除・skip・断言緩和なし。
+  - `t3/fix-consent-tombstone-recovery`（`bc3dbff`）: `Store.applyConsentScope` が DDL 定数 `TOMBSTONE_TABLE`（CREATE TABLE 文）を `db.query` のテーブル名に渡していた誤用を修正し、実テーブル名定数 `TOMBSTONE_TABLE_NAME = "deletion_tombstones"` を追加。`TOMBSTONE_TABLE` は `execSQL` 専用のまま維持。entry 行が既に存在しない tombstone のみの回復状態を再現する計装回帰 `StoreTest.tombstoneOnlyConsentRecoveryCleansDiaryAndArchive` を追加し、回復後の該当 entry 由来日記 item/body とアーカイブ項目の削除、手動日記・対象外 entry・履歴会話の保持、tombstone に生本文を入れないハッシュ契約を検証。スキーマ変更なし。
+  - `t3/preserve-profile-on-forget`（`57c457e`）: `AdaptiveProfile` の逆包含 `n.contains(c)` を削除本文由来のノート候補と topic 抽出ラベルに限定し、observation の value/domain と explicit/hidden 設定のキー・値は順方向一致（`c.contains(n)`）のみに変更。`forgetText`/`forgetWork` 双方で、汎用語 like/slow/brief を含む無関係な削除本文が別トピックの value=like 観測・explicit conversation_frequency=low / explanation_detail=brief・hidden 状態を保持する JVM 精度回帰2件を `PersonalAdaptationPhase12Test` へ追加。NFKC 正規化・クリップノート・topic・journal 再ハッシュ・rollbackTo 復活防止・disabled purge の既存契約を維持。
+- 検証（ローカル、JDK17 OpenJDK 17.0.20.1 Microsoft、`--offline --no-daemon --rerun-tasks`、有料 API 0・GPU なし・新規依存 0）:
+  - 全 JVM 回帰: **153 suites / 851 tests / 0 failures / 0 errors / 0 skipped**（Cycle 2 153/849 から +2 = ブランチ3の精度回帰2件、既存テスト削除・skip追加なし）。対象 `PersonalAdaptationPhase12Test` 13/13。
+  - `compileDebugAndroidTestJavaWithJavac` 成功（コンパイルのみ）、`assembleDebug` 成功（`app-debug.apk` 113,749,293 bytes、SHA-256 `E04C5CB77D8C923E1DF54CAF05A30B3093D3D0FAF854516CA7A07EA46FEB1BCF`）、`lintDebug` 成功（0 errors / 51 warnings）。
+- 未実施・未達・リスク・承認待ち:
+  - Android エミュレーター未使用・実機なしのため `connectedDebugAndroidTest` 未実行。`Phase18ConsentWithdrawalDeviceTest`・`StoreTest`（新規 tombstone 回復回帰を含む）・`ChatPanelConsentDeviceTest`・`Phase19SocialWebDeviceTest`・`ObservationRetentionDeviceTest` はコンパイルのみで、push 後 CI `android-tests`（失敗0件・既存 skip 21件不変、新規 StoreTest 追加による計装件数の増加有無）の確認待ち。`upgrade-from-051` もローカル未実行で CI 確認待ち。`debug-apk` はローカルビルド成功も CI 未確認。これらをローカル成功扱いにはしていない。
+  - 前 cycle の C2-F01（逆包含による汎用短語の過剰削除）はコード修正と JVM 精度回帰2件で対応したが、全 generic value/domain に対する保持精度の網羅的保証はなく、実機/CI 確認待ち。`SocialWebScreenEngine` の `同意` BOILER 判定、`Phase17Coordinator.chatPromptContext` の `workKey` 未使用、Phase18 記憶 context の推定 token 上限が純 JVM 契約のみであることも引き続き残課題。
+  - 実機 Motorola edge 40・人間評価・実 DeepSeek API・有料サービス・研究 GPU は 0 件。既定フラグは `LEGACY`・Phase 19 は debug 限定 opt-in のまま。main マージ・公開・タグ・リリース・force push は行わずオーナー承認待ち。既存オープン PR（#32, #30, #25, #23, #3 等）とブランチは変更・クローズ・削除していない。
+- 証跡: `quality/autonomous/cycle-3/integration-c3/verification.md`、`quality/autonomous/cycle-3/integration-c3/test-summary.json`、同ディレクトリの Gradle/Java ログ、各承認ブランチの `quality/autonomous/cycle-3/agent-*/`。Cycle 2 以前の記録は下記に履歴として保持。
+
 ## Cycle 2 統合候補（2026-12-21、Draft PR #33 更新・main 未マージ・オーナー承認待ち）
 
 - ブランチ: `t3/integrate-approved-engawa-work`（Draft PR #33 を fast-forward 更新、基点 `origin/main` = `3a5ba662379c3416055045b61f1ace25aedaa0bc` を祖先に維持）。

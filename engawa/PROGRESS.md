@@ -1,5 +1,13 @@
 # 開発進捗（履歴）
 
+## Cycle 3 統合候補（2026-12-21、Draft PR #33 更新・main 未マージ・オーナー承認待ち）
+
+- PR #33 `t3/integrate-approved-engawa-work` に承認済み3ブランチ（`t3/phase18-deletion-search-contract` f3b5087、`t3/fix-consent-tombstone-recovery` bc3dbff、`t3/preserve-profile-on-forget` 57c457e）を `--no-ff` で追加統合。最新 `origin/main` `3a5ba66` を祖先に維持、コンフリクトなし。
+- 改善: (1) `Phase18ConsentWithdrawalDeviceTest.crashRecoveryMarkerCompletesSameDeletionIdempotently` の削除対象 fixture を削除専用マーカー「撤去テスト」へ変更し、保持対象と共有する「回復」による語彙衝突を解消。クラッシュ窓で対象 obs18/obs19 がヒットすること、回復後・replay 後に削除専用語のヒットが空で obs18/obs19 が削除本文/共有語クエリのヒットに含まれないこと、保持対象 normal/historyObs/derNormal/derHistory/derHistoryJoke が検索・保持されることを明示検証。(2) `Store.applyConsentScope` が DDL 定数 `TOMBSTONE_TABLE` を `db.query` のテーブル名に誤用して SQL エラーを握り潰していた問題を、実テーブル名定数 `TOMBSTONE_TABLE_NAME="deletion_tombstones"` の分離で修正。entry 行が既に消えた tombstone のみの回復経路を再現する計装回帰 `StoreTest.tombstoneOnlyConsentRecoveryCleansDiaryAndArchive` を追加し、日記 item/body・アーカイブの出典削除と手動日記・対象外 entry・履歴会話の保持、tombstone に生本文を入れない契約を検証。(3) `AdaptiveProfile` の逆包含 `n.contains(c)` を削除本文由来のノート候補・topic 抽出ラベルに限定し、observation の value/domain と明示/hidden 設定のキー・値は順方向一致のみに変更。`forgetText`/`forgetWork` で汎用語 like/slow/brief を含む無関係本文が他トピック観測・明示設定・hidden 状態を保持する JVM 精度回帰2件を追加。
+- 検証: JDK17 全 JVM **153 suites / 851 tests / 0 failures / 0 errors / 0 skipped**（Cycle 2 153/849 から +2、`PersonalAdaptationPhase12Test` 13/13）。`lintDebug` 0 errors / 51 warnings、`compileDebugAndroidTestJavaWithJavac`・`assembleDebug` 成功（APK 113,749,293 bytes、SHA-256 `E04C5CB7...`）。有料 API 0・GPU 0・新規依存 0・スキーマ変更なし、モデル固定 `opencode-go/deepseek-v4.1-flash`。
+- 未実施・未達・申し送り: Android エミュレーター未使用のため `connectedDebugAndroidTest` 未実行（`Phase18ConsentWithdrawalDeviceTest`・`StoreTest` 新規回帰・ChatPanel/Phase19/ObservationRetention 計装はコンパイルのみ）、`upgrade-from-051` 未実行、push 後 CI の `android-tests`（期待: 失敗0・既存 skip 21 不変、新 StoreTest 追加により計装件数は 126 から増える可能性）と `upgrade-from-051`・`debug-apk` 確認待ち。C2-F01 はコード修正+JVM 回帰で対応したが網羅的な保持精度保証・実機/CI 確認は未了。`SocialWebScreenEngine` の `同意` BOILER 判定、`Phase17Coordinator.chatPromptContext` workKey 未使用、実 API token 削減未計測は残課題。main マージ・公開・タグ・リリースはオーナー承認待ち。
+- 証跡: `quality/autonomous/cycle-3/integration-c3/`（`verification.md`、`test-summary.json`、Gradle ログ）、各承認ブランチの `quality/autonomous/cycle-3/agent-*/`。
+
 ## Cycle 2 統合候補（2026-12-21、Draft PR #33 更新・main 未マージ・オーナー承認待ち）
 
 - PR #33 `t3/integrate-approved-engawa-work` に承認済み3ブランチ（`t3/chatpanel-consent-persistence` a9cca7a、`t3/fix-consent-withdrawal-deletion` ec9e722、`t3/phase18-memory-context` c8b875b）を `--no-ff` で追加統合。最新 `origin/main` `3a5ba66` を祖先に維持、コンフリクトなし。
