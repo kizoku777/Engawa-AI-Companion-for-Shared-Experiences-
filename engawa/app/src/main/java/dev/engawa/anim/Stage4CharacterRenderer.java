@@ -234,8 +234,17 @@ public final class Stage4CharacterRenderer {
         if (torsoVerts.length < needed) torsoVerts = new float[needed];
         float footX = r.footX * r.baseWidth, footY = r.footY * r.baseHeight;
         float[] xs = new float[nx], ys = new float[ny];
-        for (int c = 0; c < nx; c++) xs[c] = r.torsoXs[c] * r.baseWidth;
-        for (int j = 0; j < ny; j++) ys[j] = r.torsoYs[j] * r.baseHeight;
+        if (useBitmapMesh) {
+            // Canvas.drawBitmapMesh samples uniform UV intervals [0..1]; use uniform rest vertices
+            // across [torsoXs[0]..torsoXs[cols]] x [torsoYs[0]..torsoYs[rows]] for 0 px rest distortion.
+            float xStart = r.torsoXs[0] * r.baseWidth, xEnd = r.torsoXs[nx - 1] * r.baseWidth;
+            float yStart = r.torsoYs[0] * r.baseHeight, yEnd = r.torsoYs[ny - 1] * r.baseHeight;
+            for (int c = 0; c < nx; c++) xs[c] = xStart + (xEnd - xStart) * c / cols;
+            for (int j = 0; j < ny; j++) ys[j] = yStart + (yEnd - yStart) * j / rows;
+        } else {
+            for (int c = 0; c < nx; c++) xs[c] = r.torsoXs[c] * r.baseWidth;
+            for (int j = 0; j < ny; j++) ys[j] = r.torsoYs[j] * r.baseHeight;
+        }
         float tiltRad = (float) Math.toRadians(tiltDeg);
         int idx = 0;
         double maxDrift = 0;
@@ -243,7 +252,7 @@ public final class Stage4CharacterRenderer {
             float v = (ys[ny - 1] - ys[j]) / Math.max(1e-6f, ys[ny - 1] - ys[0]);
             float vSmooth = v * v * (3f - 2f * v);
             float chest = (float) (Math.sin(Math.PI * v) * 0.012 * breath);
-            float rot = tiltRad * vSmooth * 0.50f;
+            float rot = tiltRad * vSmooth * 0.58f;
             float cosR = (float) Math.cos(rot), sinR = (float) Math.sin(rot);
             for (int c = 0; c < nx; c++) {
                 float rx = (xs[c] - footX) * (1f + chest);
@@ -326,7 +335,7 @@ public final class Stage4CharacterRenderer {
                              double angleDeg, double perkScale, int bw, int bh) {
         float x0 = ear.x0 * bw, y0 = ear.y0 * bh, x1 = ear.x1 * bw, y1 = ear.y1 * bh;
         float px = ear.pivotX * bw, py = ear.pivotY * bh;
-        float midY = y0 + (y1 - y0) * 0.52f;
+        float midY = useBitmapMesh ? (y0 + y1) * 0.5f : y0 + (y1 - y0) * 0.52f;
         float[] xs = {x0, (x0 + x1) * 0.5f, x1};
         float[] ys = {y0, midY, y1};
         double rad = Math.toRadians(angleDeg);

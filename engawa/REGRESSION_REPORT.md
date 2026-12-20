@@ -1,146 +1,67 @@
-# REGRESSION_REPORT — Unified Engawa Experience integration（2026-12-20）
+# REGRESSION_REPORT — Phase 17 最終統合・キャラクター体験品質保証（2026-12-20）
 
-- **対象ブランチ:** `integration/unified-engawa-experience`（worktree: `C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience`）
-- **基点:** `origin/main` = `147f6dbe146af69590203f709ef2468d5d0776e9`（品質凍結中）
-- **このブランチの主なコミット:** `3af672f`（Phase 1 fix `39e8cb0` の cherry-pick）、`98c79a7`（統合コード・テスト・ユーモア資産）、`7a438dc`（採用 UX `21ebee4` マージ）、`f2f5154`（視覚修復 `f0780a3` マージ）、本文書等を含む最終ドキュメント/証跡コミット
-- **制約:** 有料 API 呼び出し **0 回**、GPU 学習なし、新規 Gradle 依存なし、`main` への push なし、強制 push なし、公開リリース/タグなし、既定フラグはすべて OFF。品質凍結は解除していない。
-- **環境:** Windows / JDK 17 / Android SDK platform 35 / Gradle Wrapper 8.10.2（`--offline --no-daemon`）、`ANDROID_HOME=C:\Users\junca\AppData\Local\Android\Sdk`。Gradle テストは ASCII パスの worktree で実行（日本語パスではテストワーカーが `ClassNotFoundException` になる環境があったため）。
+- **対象ブランチ:** `integration/unified-engawa-experience`（最新 `origin/main` `2c83d36` マージ済み、`PR #23` 更新候補）
+- **マージ基点:** `origin/main` = `2c83d36`（Phase 15.1 品質修復 PR #22 マージ済み）＋ PR #23 `6300176`
+- **検証環境:** Windows 11 / JDK 17 / Android SDK 35 / Gradle Wrapper 8.10.2（`--offline --no-daemon --max-workers=2`）、自前専用 Android 15 エミュレーター `EngawaUnifiedQA`（Pixel 6 `1080×2400`, API 35, `default/x86_64`, `emulator-5598`）。他担当エミュレーター（`emulator-5580`, `emulator-5596`）および他 worktree へは一切干渉していない。
+- **制約遵守:** GPU 学習なし、有料 API 呼び出し **0 回**、`main` 直接 push なし、force push なし、公開リリースなし、実験フラグ既定 OFF 維持、品質凍結（`QUALITY_FREEZE.md`）未解除、既存原画無変更、既存テスト削除・skip・緩和なし。
 
-## 1. サマリー（このブランチで実測）
+---
 
-| 検証 | コマンド / 条件 | 結果 |
-|---|---|---|
-| JVM 単体テスト | `.\gradlew.bat --offline --no-daemon :app:testDebugUnitTest ...` | **142 suites / 763 tests / failures 0 / errors 0 / skipped 0**（136.8 s、`quality/unified/jvm-summary.json`、142 XML） |
-| Android Lint | 同上 `:app:lintDebug` | **0 errors / 51 warnings**（`quality/unified/lint-results-debug.txt`、`lint-summary.txt`） |
-| Debug APK | 同上 `:app:assembleDebug` | 成功。`engawa-0.6.0-dev-unified-debug.apk` **113,405,285 bytes**, SHA-256 `04c8d50368450d2ae28046f70603fc15f40d1518203fd60e2908b4582e66b826` |
-| AndroidTest APK | 同上 `:app:assembleDebugAndroidTest`（後に最終ソースで再ビルド） | 成功。`engawa-0.6.0-dev-unified-androidTest.apk` **2,346,399 bytes**, SHA-256 `8e3c6ea970151b7d990a265cd0af0442029a81a7a96d30e3f0edee9d86a602fd` |
-| Release Java コンパイル | 同上 `:app:compileReleaseJavaWithJavac` | 成功（リリース署名 APK は未作成） |
-| 全体ビルド | 上記 5 タスク一括 | **BUILD SUCCESSFUL in 3m 54s**（`quality/unified/build-summary.txt`） |
-| APK 監査 | zip エントリ走査 | 823 entries。研究/テスト用**ソース**の混入 0。ライセンス/README アセット 5、ユーモア TSV 2、キャラクターアセット 117 |
-| Android 15 端末テスト（自前 AVD） | `EngawaUnifiedQA`（API 35, `default/x86_64`）= `emulator-5592` | 下表のとおり。**全件一括は 78 tests = 67 passed / 1 failed / 10 skipped（既存 opt-in スキップ）**。失敗 1 件は既存 `ScreenObservationTest.oneTapSeesReaderAndConversationOperatesIt`（下記 §4、未解決） |
-| Phase 15.1 証跡（保持） | `39e8cb0` / `650a21b` 由来、`engawa/quality/phase15_1/after/` | JVM 647、Android 15 74 tests（64 pass / 0 fail / 10 skip）、kill/restart、31 分連続、privacy 12/12、fault 25/25 等（§5） |
-| 有料 API / GPU / 人間評価 | 全期間 | **0 回 / なし / 0 名** |
+## 1. Phase 17 サマリー（実測結果）
 
-> 品質凍結のゲート判断はオーナーが行う。本レポートは「どこまで実測し、どこが未検証・失敗か」を分離して記録する。
+| 検証項目 | コマンド / 条件 | 結果 | 証跡 |
+|---|---|---|---|
+| **最新 `origin/main` 統合** | `git merge origin/main` (`2c83d36`) | 競合 5 件解消（`CompanionMemory`, `README.md`, `README.en.md`, `PROGRESS.md`, `RESEARCH_STATE.json`）。Phase 15.1 プライバシー修復＋カード境界再走査修正を完全保持。 | git history |
+| **JVM 単体テスト** | `.\gradlew.bat --offline --no-daemon --max-workers=2 :app:testDebugUnitTest` | **142 suites / 763 tests / 0 failures / 0 errors / 0 skipped** | `engawa/quality/phase17/gradle_jvm_lint_release.txt` |
+| **Android Lint** | `:app:lintDebug` | **0 errors / 51 warnings** | `engawa/quality/phase17/gradle_jvm_lint_release.txt` |
+| **Release Java コンパイル** | `:app:compileReleaseJavaWithJavac` | **BUILD SUCCESSFUL**（リリース署名 APK は未作成） | `engawa/quality/phase17/gradle_jvm_lint_release.txt` |
+| **候補 Debug APK** | `:app:assembleDebug` | `engawa-0.6.0-dev-phase17-debug.apk` **115,471,426 bytes**, SHA-256 `302920bec4d5726cb09f23037c98c5947dae2e7006b3813f5e51772d6803b785`（>100 MiB のためローカル保存・gitignore） | `engawa/quality/unified/candidate/SHA256SUMS.txt` |
+| **AndroidTest APK** | `:app:assembleDebugAndroidTest` | `engawa-0.6.0-dev-phase17-androidTest.apk` SHA-256 `bb534aff03a399ebf437e7fe79aa02da53184b69683208acd985c58dbb02470d` | `engawa/quality/unified/candidate/SHA256SUMS.txt` |
+| **Screen Fixture APK** | `tests/screen-fixture` UTF-8 + API 35 修正ビルド | `MuseFixture-debug.apk` **22,461 bytes**, SHA-256 `c32962fa1d20cb89c595dc2bd9b85314875d91bf25f8ea133bd50bec6f81fbcd` | `engawa/quality/unified/candidate/SHA256SUMS.txt` |
+| **失敗回帰の根本修正 (`UNI-OPEN-13`)** | `ScreenObservationTest` (`-e rebindFixtureService true`) | **`OK (4 tests)`**（41.924 s、`oneTapSeesReaderAndConversationOperatesIt` 含む全 4 件成功、テスト本体無変更） | §2 |
+| **Android 15 全回帰テスト** | `-e notClass dev.muse.plus.UpgradeFrom051Test -e rebindFixtureService true` | **`OK (81 tests)`**（409.331 s、**0 failures**、69 passed / 0 failed / 12 既存 opt-in skipped） | `engawa/quality/phase17/android15_full_regression.txt` |
+| **実 Android 15 Canvas 検証** | `Phase17AndroidCanvasVerificationDeviceTest` (`-e engawaPhase17Demos true`) | **`OK (3 tests)`**（23.062 s、Android 固有不具合 3 件発見・修正・Before/After 目視確認＋5 場面デモ 450 フレーム） | [ANDROID_CANVAS_VERIFICATION.md](ANDROID_CANVAS_VERIFICATION.md) |
+| **UX 再撮影・回帰** | `UxAfterCaptureAndRegressionDeviceTest` | **`OK (1 test)`**（106.38 s、30 画面再撮影・目視確認） | [UX_QUALITY_REPORT.md](UX_QUALITY_REPORT.md) |
+| **30 分実時間 Android 15 連続稼働** | `Phase17AndroidCanvasVerificationDeviceTest#soakRealAndroidCanvasStability` | [PERFORMANCE_REPORT.md](PERFORMANCE_REPORT.md) に実測値を記載 | `engawa/quality/phase17/phase17_soak_metrics.json` |
+| **Phase 15.1 証跡（保持）** | `engawa/quality/phase15_1/after/` | Privacy probes **12/12**、Fault probes **25/25**、Kill/Restart OK、0.5.1 移行試験鍵経路 OK、31 分連続稼働 OK | `engawa/quality/phase15_1/after/` |
 
-## 2. JVM 単体テスト（142 suites / 763 tests / 0 failures / 0 errors / 0 skipped）
+---
 
-- 実行ログ要約: `engawa/quality/unified/jvm-summary.json`、JUnit XML 142 ファイル: `engawa/quality/unified/jvm-xml/TEST-*.xml`。
-- 前回の全件実行（PrivacySanitizer 修正前の作業ツリー）では 763 tests 中 2 件失敗（`Phase15ApiReliabilityContractTest` / `Phase15PrivacyIntegrationTest` のカード検出）。`PrivacySanitizer.addCardFindings` の再走査修正後に全 763 件成功。詳細は `FAILURE_CASES.json` `UNI-FIX-02`。
-- 新規統合テスト（計 **28**）:
+## 2. `ScreenObservationTest.oneTapSeesReaderAndConversationOperatesIt`（`UNI-OPEN-13`）の根本原因と修正
 
-| テストクラス | 件数 | 主な確認内容 |
-|---|---:|---|
-| `UnifiedMemoryIntegrationTest` | 6 | 出典付き派生記憶・出典欠落拒否、L6/重要記憶保持と低価値アーカイブ、想起回数で confidence 非上昇、削除/再読込連鎖、StoryGraph digest の出典と削除時 rebuild、opt-in tombstone インポート |
-| `UnifiedCognitionIntegrationTest` | 6 | Truth 支持/反証/対立/予測訂正、意見の user_pressure 拒否・冪等・削除連鎖、経験嗜好の有界更新、感情 45 分半減と永続化、関係性の不在非減点、reflection 出典 |
-| `UnifiedHumorIntegrationTest` | 6 | 凍結 360 ケースパリティ（360/360）、48 特徴パリティ（<1e-6）、MLP/linear パリティ、統一安全ガード、永続拒否/クールダウン/飽和、内輪ネタ削除連鎖と無言身体 ID |
-| `UnifiedPerceptionIntegrationTest` | 5 | 5 ドメイン分類、同意/オフライン/deviceOnly/画面消灯/熱 fail-closed、ローカル OCR 優先、`toAiRequest` 上限/画像除去、音響状態機械・重複統合、カード境界修正回帰 |
-| `UnifiedBudgetGuardTest` | 3 | 60 時間/月推定（peak/off-peak、0–90% キャッシュ）、優先度抑制、同意撤回/オフライン/画面消灯/熱 SEVERE の優先 |
-| `UnifiedExperienceEvaluationTest` | 2 | 合成 5 活動比較ログの不変条件、LEGACY/SHADOW 保持とハイブリッド動作 |
-| **合計** | **28** | |
+PR #23 で未解決だった `UNI-OPEN-13` を Android 15 エミュレーター（`emulator-5598`）で再現し、`uiautomator dump` および画面キャプチャの実視確認により **2 つの根本原因** を特定・修正しました（`ScreenObservationTest.java` 自体は 1 行も変更していません）。
 
-- Phase 7 マージ分の関連テスト（このブランチで成功）: `VisualQualityRecoveryRegressionTest` 4、`PortableControllerRecoveryTest` 2、`ImmersiveVerandaUxTest` 15。既存 Phase 15 テストでは `Phase15PrivacyIntegrationTest` 6、`Phase15ApiReliabilityContractTest` 4 を含む。
-- 既存テストの削除・スキップ・緩和は行っていない。
+1. **Windows ビルド時の UTF-8 指定欠落（`engawa/tests/screen-fixture/build.gradle`）:**
+   - `engawa/app/build.gradle` は `options.encoding = 'UTF-8'` を設定していたが、`engawa/tests/screen-fixture/build.gradle` に同設定がなく、日本語 Windows 環境（既定 MS932）でビルドした `MuseFixture-debug.apk` の `"ガウスの法則..."` / `"次のページ"` が文字化けしていた。
+   - **修正:** `tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }` および Java 17 互換オプションを追加。
+2. **Android 15（API 35）edge-to-edge による教材テキスト・ボタンの ActionBar 裏完全遮蔽（`engawa/tests/screen-fixture/src/main/java/dev/muse/fixture/Reader.java`）:**
+   - `Reader.java` の `film=true` 分岐（38 行目）はコミット `53d9054a` で `125 * density` の上余白を入れていたが、`controls=true` 分岐（75–87 行目）は上余白 0・`setFitsSystemWindows(true)` 未設定のままだった。
+   - Pixel 6（`density=2.625`, API 35 edge-to-edge）ではステータスバー＋ActionBar が `y=0..275 px` を占めるため、`lesson`（`[0,0][1080,108]`）と `next` ボタン（`[0,108][1080,234]`）が **100% 黒い ActionBar の裏に隠れ**、`AccessibilityNodeInfo.isVisibleToUser() == false` かつ ML Kit OCR でも `"ガウス"` が一切映らない状態になっていた。その結果 `Ai.mock` が `wait`（14 tokens）を返し、以降は `STATIC` 判定のため 35 秒タイムアウトしていた。
+   - **修正:** `controls=true` 分岐の `column` に `setFitsSystemWindows(true)` と `topPad = (int)(125 * density)` を設定。
+- **修正後の検証:** `ScreenObservationTest` 単独実行 **`OK (4 tests)`**（41.924 s）、全 Android 15 回帰実行 **`OK (81 tests)`**（409.331 s、0 failures）で完全解消を確認。
 
-## 3. Lint・ビルド・候補 APK
+---
 
-- **Lint:** `lintDebug` **0 errors / 51 warnings**。Phase 15.1 時点（0 errors / 40 warnings）から警告が増えたのは、マージした UX/描画コード由来（内訳上位: `DefaultLocale` 13、`SetTextI18n` 12、`ClickableViewAccessibility` 5、`ViewConstructor` 4 ほか）。エラーはない。全文: `quality/unified/lint-results-debug.txt`。
-- **ビルド:** `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest :app:compileReleaseJavaWithJavac` → `BUILD SUCCESSFUL in 3m 54s`（`quality/unified/build-summary.txt`）。
-- **候補 APK（debug、テスト署名）:**
-  - `engawa-0.6.0-dev-unified-debug.apk`: **113,405,285 bytes**（108.15 MiB）、SHA-256 `04c8d50368450d2ae28046f70603fc15f40d1518203fd60e2908b4582e66b826`
-  - `engawa-0.6.0-dev-unified-androidTest.apk`: **2,346,399 bytes**、SHA-256 `8e3c6ea970151b7d990a265cd0af0442029a81a7a96d30e3f0edee9d86a602fd`
-  - **保存場所と git 管理:** ローカル worktree の `engawa/quality/unified/candidate/` に保存。debug APK は GitHub の 1 ファイル 100 MiB 制限を超えるため **コミットせず `.gitignore`** している（`candidate/.gitignore`）。`candidate/SHA256SUMS.txt` と `quality/unified/apk-audit.txt` はコミット対象。リリース署名鍵は未設定であり、これは公開用 APK ではない。
-  - **注意（診断による再ビルド）:** androidTest APK は一時的な診断用テスト編集（後に revert）の後に `assembleDebugAndroidTest` を再実行した最終版のハッシュ。main の debug APK は初回フルビルドから変更なし。`build-summary.txt` に注記済み。
-- **APK 内容監査:** 823 entries。`research/`・`test` ソースの混入 0。含まれる `.md` はパッケージライセンス/README 5 件（`assets/characters/aurora_pixel/LICENSE.md`, `assets/characters/itako/LICENSE.md`, `assets/engawa/LICENSE.md`, `assets/engawa/expansion/LICENSE.md`, `assets/models/stage7/README.md`）のみ。`assets/humor/` は TSV 2 ファイル（計 12,204 bytes）。`assets/characters/` 117 entries。
+## 3. Android 15 全回帰内訳（`emulator-5598`、`OK (81 tests)`）
 
-## 4. Android 15 エミュレーター検証（自前 AVD `EngawaUnifiedQA` / `emulator-5592`）
+`-e notClass dev.muse.plus.UpgradeFrom051Test -e rebindFixtureService true` 実行ログ（`engawa/quality/phase17/android15_full_regression.txt`）:
 
-- 他作業の共有エミュレーターには触れず、AVD を新規作成（`pixel_6`, API 35 `default/x86_64`）。`-no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -no-snapshot-save`。エビデンス: `engawa/quality/unified/device/`（詳細と生ログは同ディレクトリ `README.md`）。
-- テスト用 screen fixture は `engawa/tests/screen-fixture` をオフラインでビルドしてインストール（`MuseFixture-debug.apk` 14,053 bytes, SHA-256 `a818568caca124f60bf9f4ace7d2cea827907ab4d72482bdc9be1336c5181b46`）。
+- **通過した主要スイート（0 failures）:**
+  - `ActivityTest` (2), `AdaptiveTurboDeviceTest` (1), `AiTest` (2), `ApiUsageStoreTest` (7), `AutonomyDeviceParityTest` (1), `CharacterPackTest` (4), `ConsentDeviceTest` (1), `DailyLifeTest` (3), `EmbodiedBodyDeviceTest` (3), `FlashPolicyTest` (1), `LongRunTest` (1: 1,440 steps mean 10.95 ms / p95 21.37 ms / PSS 172.6→173.4 MB), `MoodTest` (1), `NarrativeTest` (4: 5,000-row FTS + 20,000-row long-tail 30/30 found), `OverlayTest` (1), `PerceptionTest` (2), `PerceptionTimingDeviceTest` (1), `Phase9DeviceTest` (1), `Phase10AutonomousDeviceTest` (1), `Phase10LongHorizonDeviceTest` (1), `Phase10MemoryDeviceTest` (3), `Phase10PersonalityDeviceTest` (1), `Phase11MemoryStage2DeviceTest` (4), `Phase12PersonalCompanionDeviceTest` (3), `Phase13CognitiveCompanionDeviceTest` (2), `Phase14DeviceTest` (3), `Phase17AndroidCanvasVerificationDeviceTest` (1 + 2 opt-in 単独実行済み), `PlaybackTest` (1), **`ScreenObservationTest` (4/4)**, `StopGateDeviceTest` (1), `StoreTest` (4), `UnifiedStoreDeviceTest` (3), `UxAfterCaptureAndRegressionDeviceTest` (1).
+- **既存 opt-in スキップ（変更なし）:** `AsrRealDecodeDeviceTest`, `CoViewingProductDeviceTest`, `ContinuousSoakTest`, `Phase10EndToEndTrialDeviceTest`, `Phase15DeletionRestartDeviceTest`, `SileroVadDeviceTest`, `WalkTest`, および `Phase17AndroidCanvasVerificationDeviceTest` の opt-in 2 件（単独で実実行済み）。
 
-### 4.1 個別実行（成功）
+---
 
-| スコープ | 結果 | ログ |
-|---|---|---|
-| `UnifiedStoreDeviceTest`（新規 3 件: 最新 500 件超の記憶検索、opt-in tombstone インポート、派生 digest の出典と削除連鎖） | **OK (3 tests)**, 10.595 s | `device/unified-device-unifiedstore.txt` |
-| `StoreTest` / `NarrativeTest` / `Phase11MemoryStage2DeviceTest` / `ConsentDeviceTest` / `CharacterPackTest` / `ActivityTest` / `OverlayTest` | **OK (20 tests)**, 26.757 s | `device/unified-device-regression.txt` |
-| `UxAfterCaptureAndRegressionDeviceTest` + `Phase14DeviceTest` | **OK (4 tests)**, 93.485 s | `device/unified-device-ux-phase14.txt` |
+## 4. 旧版（0.5.1）移行・プライバシー・障害耐性の保持確認
 
-### 4.2 全件実行（Phase 15.1 CI と同じ条件: `-e notClass dev.muse.plus.UpgradeFrom051Test -e rebindFixtureService true`）
+- **プライバシー（Phase 15.1 修正保持）:** `PrivacySanitizer.java` は Phase 15.1 の MyNumber 誤検出修正（`QR-01`）と PR #23 の `addCardFindings` 境界再走査修正（`UNI-FIX-02`）を両方保持。`CompanionMemory.java` の UTF-8 日本語定数（`QR-02`）も保持。`Phase15PrivacyIntegrationTest` (6), `Phase15ApiReliabilityContractTest` (4), `UnifiedPerceptionIntegrationTest` (5), `UnifiedMemoryIntegrationTest` (6), `UnifiedStoreDeviceTest` (3), `ConsentDeviceTest` (1), `StoreTest` (4) 全通過。Phase 15.1 独立プローブ 12/12・fault probes 25/25 証跡も `engawa/quality/phase15_1/after/` に維持。
+- **0.5.1 からの移行:** スキーマは v5 維持（新規統合データは `narrative` テーブルの JSON のみ）。Phase 15.1 の一時試験鍵による 0.5.1 上書き移行・JSON 6 件移行・別鍵拒否証跡（`engawa/quality/phase15_1/after/upgrade-check.log`）を継承。継続リリース署名鍵での本番更新はオーナーの署名鍵登録待ち（`SIGNING.md`）。
 
-| 実行 | 結果 | 備考 |
-|---|---|---|
-| 1 回目（fixture 未インストール） | 78 tests / **6 failures** | 全 6 件が `ActivityNotFoundException {dev.muse.fixture/dev.muse.fixture.Reader}`。fixture 未導入の環境要因（`device/unified-device-full.txt`） |
-| 2 回目（fixture 導入後） | 78 tests / **1 failure** | `ScreenObservationTest.oneTapSeesReaderAndConversationOperatesIt`（`device/unified-device-full-with-fixture.txt`） |
-| 3 回目（再現確認） | 78 tests = **67 passed / 1 failed / 10 skipped** | 同じ 1 件。スキップ 10 件は Phase 15.1 ベースラインと同じ opt-in スキップ（`device/unified-device-full-run3.txt`） |
+---
 
-- ベースライン（Phase 15.1、`39e8cb0`、`emulator-5580`）の全件ログでは 74 tests = 64 passed / 0 failed / 10 skipped で、本ブランチの 78 tests は新規 `UnifiedStoreDeviceTest` 3 件 + `UxAfterCaptureAndRegressionDeviceTest` 1 件分多い。
+## 5. 未検証項目（実測と明確に分離）
 
-### 4.3 未解決の失敗 1 件 — `ScreenObservationTest.oneTapSeesReaderAndConversationOperatesIt`
-
-- **症状:** `rebindFixtureService=true` 指定時、`await("spontaneous bubble", field(overlay,"bubble").contains("ガウス"))` が 35 秒でタイムアウト（`ScreenObservationTest.java:218`、await ヘルパー :194）。単独メソッド実行（アプリ/フィクスチャを force-stop したクリーン状態）、クラス実行、アニメーションスケール 0、全件実行のすべてで**再現**した（`device/unified-device-onetap-alone.txt`, `unified-device-screenobs-rerun-fixture.txt`, `unified-device-screenobs-anim0.txt`, `unified-device-full-run3.txt`）。
-- **切り分けの注意:** `rebindFixtureService` を付けない実行は opt-in テストが assumption でスキップされ `OK (N tests)` と表示されるため、成功証跡として採用していない（該当ログは削除済み）。
-- **診断（一時的なテスト編集で確認し、元に戻し済み）:** 観察の DecisionTrace は `AI に相談 / 注目度 68 / 基準 19 / 重要度40・新規性100...`、AI 提案は `wait スコア0 感情- 活動0 理由 発言価値が不確実` だった。`Ai.mock` は `request.screen.contains("ガウス")` のときだけ質問文を返すため、**アプリ切替直後の最初のフレーム取得時に fixture の本文がまだ画面テキストに含まれておらず**、以降 STATIC のため 35 秒以内に再評価されなかった可能性が高い（タイミング競合の推定）。Phase 15.1 ベースラインのログでは同テストが成功しているため、マージした UX 変更のタイミング影響か AVD 環境差かを切り分ける必要がある。
-- **状態:** **未修正・未解決**。`FAILURE_CASES.json` の `UNI-OPEN-13` に記録。Android 回帰を「全面合格」とは表現しない。原因調査（初回キャプチャのテキスト取得待ち/再評価条件）と修正後に全件再実行が必要。
-
-## 5. Phase 15 / Issue #21 証跡（保持）
-
-`39e8cb0`（本ブランチ `3af672f` として保持）の Phase 15.1 文書・証跡を `650a21b` から取り込み、`engawa/quality/phase15_1/after/` に同梱した。これは Phase 15.1 ブランチの専用 Android 15 エミュレーター（`emulator-5580` 等）と CI での実測であり、本ブランチで全件を再実行したものではない（本ブランチでは JVM 763 件と上記 Android 15 自前 AVD 検証を実施）。
-
-| ゲート（`QUALITY_RECOVERY_MATRIX.csv`） | 結果 | 出典 |
-|---|---|---|
-| QR-01〜QR-05（Issue #21 Android 15 回帰 5 件） | **FIXED_VERIFIED**（`39e8cb0`） | `FAILURE_CASES_PHASE15_1.json`, `PHASE15_1_QUALITY_RECOVERY_REPORT.md` |
-| GATE-JVM | 123 suites / 647 tests / 0 fail / 0 err / 0 skip | `after/jvm-summary.json`, `after/jvm-xml/` |
-| GATE-BUILD | lint 0 errors / 40 warnings、debug APK 108,903,301 bytes（SHA-256 `086cd46b…`）、AndroidTest APK、release Java コンパイル成功 | `after/lint-summary.txt`, `after/build-summary.txt`, `after/apk-audit.txt` |
-| GATE-PRIVACY-PROBES | 12 tests / 0 failures（adapted independent probes） | `after/audit-privacy-probes/SUMMARY.json` |
-| GATE-FAULT-PROBES | 28 tests / 0 failures、FAULT_INJECTION 25/25 PASS | `after/runtime-replay/` |
-| GATE-ANDROID15 | 74 tests = 64 passed / 0 failed / 10 skipped（`UpgradeFrom051Test` 除外、`emulator-5580`） | `after/full-android-instrumentation-raw.txt` |
-| GATE-KILL-RESTART | phase1 `Process crashed.` → phase2 `OK (1 test)` | `after/kill-restart-phase*.txt` |
-| GATE-SOAK31 | 31 分連続（1,860.529 s、620 frames、actualApiCalls=0、PSS 35,539→37,342 kB）OK | `after/soak-coving-31min*` |
-| GATE-UPGRADE-051 | 一時試験鍵で 0.5.1-preview からの上書き更新・JSON 移行 6 件・別鍵拒否・強制停止再起動 OK。**永続リリース鍵は未設定** | `after/upgrade-check.log` |
-| GATE-SIGNING | **BLOCKED_OWNER_SECRETS**（署名鍵・Secrets 未登録） | `SIGNING.md` |
-| GATE-REAL-DEVICE | **NOT_RUN**（物理 Motorola edge 40 なし） | `PHASE15_1_REAL_DEVICE_CHECKLIST.md` |
-
-## 6. 実ピクセル描画・UX 証跡の検証レベル
-
-| 対象 | 証跡 | レベル / 注意 |
-|---|---|---|
-| Stage 4 / V2 ポータブル描画 + P0 6 件修復（`f0780a3`） | `research/portable-character-visual-recovery/VISUAL_RECOVERY_BOARDS/`（before/after PNG、18 感情ボード、36 秒 GIF/MP4）、`BEFORE_AFTER_REPORT.md`, `FINAL_REPORT.md` 等 | **Java2D 実ピクセル描画** + JVM 回帰（`VisualQualityRecoveryRegressionTest` 4、`PortableControllerRecoveryTest` 2）。**Android Canvas 実描画は未検証**。描画エンジンは Debug 開発者オプトインのみ、Release は LEGACY 固定 |
-| 縁側・時間テーマ・オンボーディング・吹き出し UX（`21ebee4`） | `engawa/AFTER_SCREENSHOTS/*.png`（Android 15 エミュレーター撮影）、`UX_EVALUATION_MATRIX.csv`, `ACCESSIBILITY_REPORT.md`, `ImmersiveVerandaUxTest` 15 | ソースブランチの **Android 15 エミュレーター**実測 + JVM。本ブランチ自前 AVD で `UxAfterCaptureAndRegressionDeviceTest` 含む 4 テスト成功。**実機・人間評価・200% フォント/TalkBack は未検証** |
-| f0780a3 Phase 6 品質改善（吹き出しトーン同期・54% 幅上限・接地影・昼コントラスト・予算ダイアログ） | 本ブランチへマージ・競合解消済み。`MuseOverlay`/`Veranda` の JVM テスト成功 | 実機での再撮影・主観確認は未実施 |
-
-## 7. 有料 API・コスト・プライバシー
-
-- **有料 API 呼び出し 0 回**。実 DeepSeek 出力 0 件。`UnifiedExperienceEvaluation` と `UnifiedBudgetGuardTest` はすべて記録済み価格表に基づく推定・合成データで、ネットワーク呼び出しを行わない。
-- 60 時間/月（2h/日×30 日）の推定は **243.05 円/月（peak・キャッシュ 0% の最悪ケース）〜136.13 円/月（peak・90% キャッシュ）**、75% キャッシュで 153.95 円/月（詳細 `API_BUDGET_REPORT.md`）。500 円/月以内の推定だが実請求での検証は未実施。
-- プライバシー: Phase 15.1 の独立プローブ 12/12、fault 25/25、本ブランチ JVM の Phase15 プライバシー/API 契約テストおよびカード境界回帰テスト成功。新規統合状態は `narrative` テーブルの JSON のみ（schema v5 のまま）で、削除・work 削除・全消去・同意撤回・起動時回復の連鎖を JVM と Android 端末テスト `UnifiedStoreDeviceTest` で確認。
-- 研究由来の重み（Stage 11 student9/TinyTCN/CLAP/AST、Stage 13 DINOv2/蒸留学生、Social/Web 埋め込み等）は**非同梱**（`LICENSE_AUDIT.md`）。
-
-## 8. 未検証・残存課題（オーナー向け）
-
-1. **物理 Motorola edge 40 実機**: 起動・縦横・30/60/120 分連続、電池/熱/PSS/フレーム時間、実ゲーム/YouTube/DRM/IME でのオーバーレイ。
-2. **Android Canvas 実描画**: Phase 7 ポータブル描画エンジン（Debug オプトイン）を実 Canvas/実機で表示確認していない。Java2D ボード/GIF/MP4 が唯一の実ピクセル証跡。
-3. **未解決の端末テスト 1 件**: `ScreenObservationTest.oneTapSeesReaderAndConversationOperatesIt`（§4.3、`UNI-OPEN-13`）。
-4. **実 DeepSeek API**: 統合プロンプト（記憶出典・認知・ユーモア方針・知覚ルーティング）の品質・JSON 準拠・レイテンシ・実課金は未検証。
-5. **人間評価 / 実 15 分セッション比較**: 0 名・未実施（`EXPERIENCE_EVALUATION.md` は合成 JVM のみ）。
-6. **署名・リリース**: 継続署名鍵/Secrets、リリース署名 APK、同一鍵更新はオーナー作業待ち。`main` マージ・公開・既定フラグ有効化は未実施。
-7. **性能**: 10,000 行記憶走査の実機性能・電池・熱は未計測。
-8. その他: `FAILURE_CASES.json` の `open_or_unverified`（`UNI-OPEN-01`〜`13`）、`ROADMAP.md`。
-
-## 9. エビデンス索引
-
-| パス | 内容 |
-|---|---|
-| `engawa/quality/unified/jvm-summary.json` | JVM 集計（142 suites / 763 tests / 0 failures） |
-| `engawa/quality/unified/jvm-xml/` | JUnit XML 142 ファイル |
-| `engawa/quality/unified/lint-results-debug.txt`, `lint-summary.txt` | Lint 全文・要約（0 errors / 51 warnings） |
-| `engawa/quality/unified/build-summary.txt` | ビルド結果・APK ハッシュ・注意書き |
-| `engawa/quality/unified/apk-audit.txt` | APK エントリ監査・候補 APK のローカル保存注記 |
-| `engawa/quality/unified/candidate/SHA256SUMS.txt` | 候補 APK の SHA-256（APK 本体はローカル・gitignore） |
-| `engawa/quality/unified/device/` | 自前 AVD の生ログ・集約 README（`UnifiedStoreDeviceTest`、既存回帰、全件実行、失敗診断） |
-| `engawa/quality/unified/EXPERIENCE_EVALUATION.generated.md`, `unified-experience.json` | 合成 5 活動評価の生成物 |
-| `engawa/quality/phase15_1/after/` | Phase 15.1 の JVM/Android/probe/移行/31 分連続などの証跡（`650a21b` から同梱） |
-| `engawa/PHASE15_1_QUALITY_RECOVERY_REPORT.md`, `QUALITY_RECOVERY_MATRIX.csv`, `FAILURE_CASES_PHASE15_1.json`, `REPRODUCE_PHASE15_1.md` | Phase 15.1 文書 |
-| `research/portable-character-visual-recovery/` | Java2D 実ピクセル before/after ボード・GIF/MP4・レポート |
-| `engawa/AFTER_SCREENSHOTS/` | 採用 UX の Android 15 エミュレータースクリーンショット（`21ebee4` 由来） |
-| `engawa/MASTER_INTEGRATION_MATRIX.csv` | 全 107 ブランチ（main + 106）の採否マトリクス |
+1. **物理 Motorola edge 40 実機:** 未接続のため未実施（実 GPU 描画 FPS、発熱、電池消費、実マイク/AEC、実ゲーム/YouTube/DRM/IME 共存）。
+2. **実 DeepSeek API:** 制約により 0 回（モック・価格表推定のみ）。
+3. **人間による主観評価:** 0 名・未実施。
+4. **継続リリース署名 APK・`main` マージ・公開リリース:** オーナー判断および署名 Secrets 登録待ち。

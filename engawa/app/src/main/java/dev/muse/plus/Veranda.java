@@ -291,10 +291,26 @@ final class Veranda extends FrameLayout {
 
     void showHistory() { history(); }
 
+    private String bubbleExpressionOverride = "";
+
     void hideBubble() {
         removeCallbacks(hide);
+        bubbleExpressionOverride = "";
         bubble.setVisibility(GONE);
         refreshTutorialHint();
+    }
+
+    static String bubbleEmotionFace(SpeechBubbleStyle.Emotion emotion) {
+        if (emotion == null) return "";
+        return switch (emotion) {
+            case JOY -> "happy";
+            case SURPRISE -> "surprise";
+            case TSUKKOMI -> "pout";
+            case INSIGHT -> "think";
+            case SAD -> "sad";
+            case URGENT -> "serious";
+            default -> "";
+        };
     }
 
     void showPreviewBubble(String line) {
@@ -304,6 +320,13 @@ final class Veranda extends FrameLayout {
     void showPreviewBubble(String line, SpeechBubbleStyle.Emotion emotion) {
         removeCallbacks(hide);
         hint.setVisibility(GONE);
+        bubbleExpressionOverride = bubbleEmotionFace(emotion);
+        if (art != null && !bubbleExpressionOverride.isEmpty()) {
+            art.update(bubbleExpressionOverride, "idle", 0L, false, false, "",
+                    false, !store.flag("disableBreathing"), power != null && power.isPowerSaveMode(),
+                    store.number("gestureAmplitude", 75) / 75f);
+            art.invalidateSelf();
+        }
         bubble.showMessage(line, emotion, true);
         requestLayout();
     }
@@ -327,6 +350,13 @@ final class Veranda extends FrameLayout {
 
         Runnable deliverBubble = () -> {
             if (detached || editing() || !director.canDeliver(cueGen, isUserReply)) return;
+            bubbleExpressionOverride = thinking ? "think" : bubbleEmotionFace(emotion);
+            if (art != null && !bubbleExpressionOverride.isEmpty()) {
+                art.update(bubbleExpressionOverride, "idle", 0L, false, false, "",
+                        false, !store.flag("disableBreathing"), power != null && power.isPowerSaveMode(),
+                        store.number("gestureAmplitude", 75) / 75f);
+                art.invalidateSelf();
+            }
             bubble.showMessage(line, emotion, !thinking);
             requestLayout();
             if (!thinking) {
@@ -470,7 +500,9 @@ final class Veranda extends FrameLayout {
             long now = SystemClock.elapsedRealtime();
             refreshControls();
             var state = CompanionData.tickHome(getContext());
-            String face = thinking ? "think" : state.expression();
+            String face = thinking ? "think"
+                    : (bubble.getVisibility() == VISIBLE && !bubbleExpressionOverride.isEmpty()
+                    ? bubbleExpressionOverride : state.expression());
             actor.setRotationY(0f);
             if (blinkAt == 0 || now > blinkAt + 140) blinkAt = now + 2800 + (long) (Math.random() * 3200);
             boolean blink = now >= blinkAt && !store.flag("disableBlink");

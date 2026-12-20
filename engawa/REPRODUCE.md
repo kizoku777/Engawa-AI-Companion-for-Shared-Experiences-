@@ -1,3 +1,54 @@
+# Reproduce — Phase 17 Final Integration & Character Experience QA (2026-12-20)
+
+Branch: `integration/unified-engawa-experience` (merged with `origin/main` `2c83d36`).
+All commands below run offline on Windows PowerShell 5.1 with JDK 17 + Android SDK 35 + Gradle 8.10.2 (0 paid API calls, 0 GPU training).
+
+## P17-1. Full JVM tests, Lint, Debug/AndroidTest APKs, Release Java compile
+
+```powershell
+$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
+Set-Location engawa
+.\gradlew.bat --offline --no-daemon --max-workers=2 :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest :app:compileReleaseJavaWithJavac
+```
+
+Expected: **142 JVM suites / 763 tests / 0 failures / 0 errors / 0 skipped**, `lintDebug` **0 errors / 51 warnings**, `BUILD SUCCESSFUL`.
+
+## P17-2. Build UTF-8 / API 35 Screen Fixture & Run Full Android 15 Regression
+
+```powershell
+Set-Location engawa\tests\screen-fixture
+..\..\gradlew.bat --offline --no-daemon assembleDebug
+$adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
+$serial = "emulator-5598"  # dedicated API 35 AVD (e.g. EngawaUnifiedQA)
+& $adb -s $serial install -r "build\outputs\apk\debug\MuseFixture-debug.apk"
+& $adb -s $serial install -r "..\..\app\build\outputs\apk\debug\app-debug.apk"
+& $adb -s $serial install -r "..\..\app\build\outputs\apk\androidTest\debug\app-debug-androidTest.apk"
+& $adb -s $serial shell "settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0"
+& $adb -s $serial shell am instrument -w -e notClass dev.muse.plus.UpgradeFrom051Test -e rebindFixtureService true dev.muse.plus.test/androidx.test.runner.AndroidJUnitRunner
+```
+
+Expected: **`OK (81 tests)`** (0 failures, including `ScreenObservationTest` 4/4 and `Phase17AndroidCanvasVerificationDeviceTest`).
+
+## P17-3. Real Android 15 Canvas Verification, 5 Co-Viewing Demos, UX Capture & Media Boards
+
+```powershell
+& $adb -s $serial shell am instrument -w -e class dev.muse.plus.Phase17AndroidCanvasVerificationDeviceTest -e engawaPhase17Demos true dev.muse.plus.test/androidx.test.runner.AndroidJUnitRunner
+& $adb -s $serial shell am instrument -w -e class dev.muse.plus.UxAfterCaptureAndRegressionDeviceTest dev.muse.plus.test/androidx.test.runner.AndroidJUnitRunner
+& $adb -s $serial pull /sdcard/Android/data/dev.muse.plus/files/phase17_android_canvas engawa\quality\phase17\raw_canvas
+& $adb -s $serial pull /sdcard/Android/data/dev.muse.plus/files/phase17_demos engawa\quality\phase17\raw_demos
+& $adb -s $serial pull /sdcard/Android/data/dev.muse.plus/files/ux_after engawa\quality\phase17\raw_ux
+python engawa\quality\phase17\build_phase17_media.py
+```
+
+## P17-4. 30-Minute Real-Time Android 15 Canvas Stability Soak
+
+```powershell
+& $adb -s $serial shell am instrument -w -e class "dev.muse.plus.Phase17AndroidCanvasVerificationDeviceTest#soakRealAndroidCanvasStability" -e engawaPhase17Soak true -e engawaPhase17SoakMinutes 30 dev.muse.plus.test/androidx.test.runner.AndroidJUnitRunner
+& $adb -s $serial pull /sdcard/Android/data/dev.muse.plus/files/phase17_soak/phase17_soak_metrics.json engawa\quality\phase17\phase17_soak_metrics.json
+```
+
+---
+
 # Reproduce — Character Animation Stage 4 + Portable Character Packs (2026-12-20)
 
 Branch: `feature/portable-character-animation` (worktree `portable-character-animation`, base

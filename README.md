@@ -15,18 +15,19 @@ Engawa（縁側）は、スマートフォンで毎日の体験を共有する A
 
 > **品質修復フェーズ（新機能・UI開発凍結）**：[Issue #21](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/21) の回帰5件は品質修復ブランチで修正・検証済みですが **main 未マージ**です。品質ゲート通過・オーナーの判断まで、新機能・UI・研究成果の製品統合と公開を停止します。[品質修復・リリースゲート](QUALITY_FREEZE.md)。
 
-## 統合候補ブランチ: `integration/unified-engawa-experience`（2026-12-20）
+## 統合候補ブランチ: `integration/unified-engawa-experience`（Phase 17 更新・2026-12-20）
 
-品質凍結中の基点 `main`（`147f6db`）から独立した統合候補ブランチで、Issue #21 の修正と研究・UX 成果を **オプトイン既定 OFF** で 1 つのコンパニオンにまとめました。`main`・公開 Release・品質凍結には触れていません。
+最新 `origin/main`（`2c83d36`、Phase 15.1 PR #22 マージ済み）を取り込み、Phase 17 で回帰修復・実 Android 15 Canvas 描画検証・キャラクター素材交換汎用化・UX 最終調整・5 場面共同鑑賞デモ・30 分連続稼働試験を完了した統合候補ブランチ（PR #23）です。**新規統合機能はすべてオプトイン既定 OFF** で、`main` 直接変更・公開 Release・品質凍結解除は行っていません。
 
 | 項目 | 状態 |
 | --- | --- |
-| Issue #21（Phase 15 Android 15 回帰5件） | `39e8cb0` を `3af672f` として保持。Phase 15.1 証跡（JVM 647、Android 15 エミュレーター 64 pass / 0 fail / 10 skip、kill/restart、31分連続、12 privacy probes、25 fault probes）を同梱 |
-| 統合候補（既定 OFF） | `unifiedMemory` / `unifiedCognition` / `unifiedHumor` / `unifiedPerception` / `unifiedBudgetGuard`。通常設定 UI は追加せず、既定値はすべて `false`。詳細は [有効機能レポート](engawa/ENABLED_FEATURES_REPORT.md) |
-| 採用 UX・描画 | `21ebee4`（縁側・時間テーマ・オンボーディング・吹き出し）と `f0780a3`（P0 視覚修復・汎用キャラクターパック仕様・品質改善）を統合。ポータブル描画エンジンは Debug 開発者オプトインのみ、Release は LEGACY 固定 |
-| 評価・予算 | 合成 JVM 比較 [EXPERIENCE_EVALUATION.md](engawa/EXPERIENCE_EVALUATION.md)（実 API / 実機 / 人間評価ではない）と 60時間/月・500円推定 [API_BUDGET_REPORT.md](engawa/API_BUDGET_REPORT.md) |
-| 検証 | [REGRESSION_REPORT.md](engawa/REGRESSION_REPORT.md)。有料 API 0 回、GPU なし。物理 Motorola edge 40・Android Canvas 実描画・実 DeepSeek・人間評価は未検証 |
-| 成果物一覧 | [統合マトリクス](engawa/MASTER_INTEGRATION_MATRIX.csv) · [アーキテクチャ](engawa/UNIFIED_ARCHITECTURE.md) · [失敗事例](engawa/FAILURE_CASES.json) · [ライセンス監査](engawa/LICENSE_AUDIT.md) · [再現手順](engawa/REPRODUCE.md) · [ロードマップ](engawa/ROADMAP.md) |
+| Phase 15.1（Issue #21 回帰 5 件＋プライバシー） | `origin/main` (`2c83d36`) とのマージ競合を解消し完全保持。カード境界再走査修正も維持。 |
+| Android 15 全回帰（`UNI-OPEN-13` 解消） | `ScreenObservationTest` 4/4（テスト本体無変更）を含め **Android 15 全回帰 `OK (81 tests)`・0 failures**。JVM **142 suites / 763 tests / 0 fail**、lint **0 errors / 51 warnings**。 |
+| 実 Android 15 Canvas 描画検証 | `itako`（18 感情＋53 動作＋口パク）・`aurora_pixel`（耳なし 256×384 交換・首ギャップ 0 px）・`LEGACY` を実 Android 15 `Canvas` で検証。Android 固有不具合 3 件（閉眼時 `Paint.setShader` 透過貫通・`drawBitmapMesh` 非均等 UV・耳消去スリット）を発見・修正し Before/After 目視確認済み（[ANDROID_CANVAS_VERIFICATION.md](engawa/ANDROID_CANVAS_VERIFICATION.md)）。 |
+| キャラクター素材交換汎用化 | 共通エンジンに座標・色ハードコード 0 件。認知・記憶・会話と完全分離。新規作成手順 [CHARACTER_PACK_AUTHORING_GUIDE.md](engawa/CHARACTER_PACK_AUTHORING_GUIDE.md) / [互換レポート](engawa/CHARACTER_PACK_COMPATIBILITY_REPORT.md)。 |
+| UX 最終調整・5 場面共同鑑賞デモ | オンボーディング Step 3–5 スクロールバー・60 時間/500 円目安・縁側吹き出し表情同期を修正し Android 15 で再撮影確認（[UX_QUALITY_REPORT.md](engawa/UX_QUALITY_REPORT.md)）。5 場面の実 Android 15 Canvas デモ動画（MP4/GIF）を同梱。 |
+| 性能・安定性・未検証範囲 | Android 15 `drawBitmapMesh` p50 **5.183 ms** / p99 **6.806 ms**＋30 分実時間連続稼働試験（[PERFORMANCE_REPORT.md](engawa/PERFORMANCE_REPORT.md)）。**物理 Motorola edge 40 実機（発熱・電池・実 GPU）・実 DeepSeek API（0 回）・人間評価（0 名）・継続リリース署名鍵は未検証**。 |
+| 成果物一覧 | [最終報告](engawa/FINAL_REPORT.md) · [回帰報告](engawa/REGRESSION_REPORT.md) · [実 Canvas 検証](engawa/ANDROID_CANVAS_VERIFICATION.md) · [UX 検証](engawa/UX_QUALITY_REPORT.md) · [性能報告](engawa/PERFORMANCE_REPORT.md) · [失敗事例](engawa/FAILURE_CASES.json) · [再現手順](engawa/REPRODUCE.md) |
 
 ## どんなアプリ？
 
@@ -57,7 +58,7 @@ Engawa（縁側）は、スマートフォンで毎日の体験を共有する A
 
 Phase 15 基点 `a30a2b8` の報告：**JVM 645/645**、lint 0 errors / 40 warnings、独立回帰25/25 fault probes、修正後プライバシープローブ12/12、専用 Android 15 エミュレーターのプロセス終了・再起動回復試験成功。実機の長時間計測・一般利用者による品質評価は未実施です。研究の合成評価値は実利用精度を保証しません。
 
-統合候補ブランチ `integration/unified-engawa-experience`（2026-12-20）の実測：**JVM 142 suites / 763 tests / 0 failures / 0 errors / 0 skipped**、`lintDebug` **0 errors / 51 warnings**、`assembleDebug` / `assembleDebugAndroidTest` / `compileReleaseJavaWithJavac` 成功。自前 Android 15 AVD で `UnifiedStoreDeviceTest` **3/3**、既存回帰（Store / Narrative / Phase 11 Memory / Consent / CharacterPack / Activity / Overlay）**20/20**、UX 撮影・Phase 14 **4/4** を確認。全件実行は **78 件中 67 成功 / 1 失敗 / 10 スキップ**で、既存 `ScreenObservationTest.oneTapSeesReaderAndConversationOperatesIt` が未解決の失敗として残っています（詳細・未検証項目: 物理 Motorola edge 40、実 DeepSeek API、Android Canvas 実描画、人間評価は [REGRESSION_REPORT.md](engawa/REGRESSION_REPORT.md) を参照）。Phase 15.1 の証跡（JVM 647、Android 15 74 件中 64 pass / 0 fail / 10 skip、kill/restart、31 分連続、12 privacy probes、25/25 fault probes）は `engawa/quality/phase15_1/after/` に同梱しています。
+統合候補ブランチ `integration/unified-engawa-experience`（Phase 17・2026-12-20）の実測：**JVM 142 suites / 763 tests / 0 failures / 0 errors / 0 skipped**、`lintDebug` **0 errors / 51 warnings**、`assembleDebug` / `assembleDebugAndroidTest` / `compileReleaseJavaWithJavac` 成功。専用 Android 15 エミュレーター（`EngawaUnifiedQA`, API 35）で **`ScreenObservationTest` 4/4 を含む全回帰 `OK (81 tests)`（0 failures）**、実 Android 15 `Canvas` 検証 `OK (3 tests)`、UX 再撮影 `OK (1 test)`、30 分実時間連続稼働試験を完了しました。未検証項目（物理 Motorola edge 40 実機、実 DeepSeek API、人間評価、継続リリース署名鍵）は [REGRESSION_REPORT.md](engawa/REGRESSION_REPORT.md) および [FINAL_REPORT.md](engawa/FINAL_REPORT.md) に明記しています。Phase 15.1 の証跡（privacy probes 12/12、fault probes 25/25、0.5.1 試験鍵移行、31 分連続稼働）も `engawa/quality/phase15_1/after/` に保持しています。
 
 ## 試す・開発する
 

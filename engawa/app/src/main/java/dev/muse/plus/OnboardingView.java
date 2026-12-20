@@ -124,11 +124,15 @@ final class OnboardingView extends FrameLayout {
         stageArea.addView(actorView, new LinearLayout.LayoutParams(initialPx, initialPx));
         contentCol.addView(stageArea, new LinearLayout.LayoutParams(-1, -2));
 
-        // Step card scroller
+        // Step card scroller (persistent scrollbar + vertical fade cue so narrow screens never silently clip)
         cardScroll = new ScrollView(c);
         cardScroll.setFillViewport(false);
+        cardScroll.setVerticalScrollBarEnabled(true);
+        cardScroll.setScrollbarFadingEnabled(false);
+        cardScroll.setVerticalFadingEdgeEnabled(true);
+        cardScroll.setFadingEdgeLength(Ui.dp(c, 22));
         cardBody = Ui.column(c);
-        Ui.padding(cardBody, 16, 6);
+        cardBody.setPadding(Ui.dp(c, 16), Ui.dp(c, 6), Ui.dp(c, 16), Ui.dp(c, 24));
         cardScroll.addView(cardBody, new ScrollView.LayoutParams(-1, -2));
         contentCol.addView(cardScroll, new LinearLayout.LayoutParams(-1, 0, 1));
 
@@ -549,16 +553,23 @@ final class OnboardingView extends FrameLayout {
         keyInput.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
         Ui.spaced(card, keyInput, 8);
 
-        Ui.spaced(card, Ui.text(c, "既存の API 利用上限（米セント・0 で停止）", 12, Ui.muted()), 8);
+        Ui.spaced(card, Ui.text(c, "API 利用上限（米セント・0 で停止）", 12, Ui.textColor()), 8);
+        Ui.spaced(card, Ui.text(c, "目安：月60時間の共同鑑賞で 500円/月 目標（100セント≒約150円・330セント≒約500円）", 11, Ui.muted()), 3);
         LinearLayout budgetRow = Ui.row(c);
-        EditText dayIn = Ui.input(c, "1日", String.valueOf(draftDayBudget));
+        LinearLayout dayCol = Ui.column(c);
+        dayCol.addView(Ui.text(c, "1日の上限（セント）", 11, Ui.muted()));
+        EditText dayIn = Ui.input(c, "例: 100", String.valueOf(draftDayBudget));
         dayIn.setInputType(InputType.TYPE_CLASS_NUMBER);
-        EditText monIn = Ui.input(c, "1か月", String.valueOf(draftMonthBudget));
+        Ui.spaced(dayCol, dayIn, 2);
+        LinearLayout monCol = Ui.column(c);
+        monCol.addView(Ui.text(c, "1か月の上限（セント）", 11, Ui.muted()));
+        EditText monIn = Ui.input(c, "例: 330〜1000", String.valueOf(draftMonthBudget));
         monIn.setInputType(InputType.TYPE_CLASS_NUMBER);
+        Ui.spaced(monCol, monIn, 2);
         LinearLayout.LayoutParams blp1 = new LinearLayout.LayoutParams(0, -2, 1);
         blp1.rightMargin = Ui.dp(c, 8);
-        budgetRow.addView(dayIn, blp1);
-        budgetRow.addView(monIn, new LinearLayout.LayoutParams(0, -2, 1));
+        budgetRow.addView(dayCol, blp1);
+        budgetRow.addView(monCol, new LinearLayout.LayoutParams(0, -2, 1));
         Ui.spaced(card, budgetRow, 4);
 
         Ui.spaced(card, Ui.text(c,
@@ -623,7 +634,7 @@ final class OnboardingView extends FrameLayout {
 
     // ---- Step 5: 一緒に見るための準備 (Issue #5 §8.4 + Phase 15 privacy) ----
     private void buildStep5ObservePrep(Context c, LinearLayout card) {
-        setBubble("観察や外部送信は、あなたが許可したものだけを使います。オフのままでも大丈夫ですわ。");
+        setBubble("観察や外部送信は許可したものだけ利用します。オフのままでも大丈夫ですわ。");
         triggerPreviewClip("nod", "calm");
 
         Ui.spaced(card, Ui.text(c,

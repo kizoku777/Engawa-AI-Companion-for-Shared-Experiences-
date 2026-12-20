@@ -192,6 +192,7 @@ public final class AndroidCharacterCanvas implements CanvasAdapter {
         if (canvas == null || xy == null || xy.length < 6) return;
         buildPolyPath(xy);
         float yEnd = Math.abs(y1 - y0) < 0.5f ? y0 + 1f : y1;
+        fillPaint.setColor(0xFFFFFFFF);
         fillPaint.setShader(new LinearGradient(0f, y0, 0f, yEnd, topArgb, bottomArgb, Shader.TileMode.CLAMP));
         canvas.drawPath(path, fillPaint);
         fillPaint.setShader(null);
@@ -217,6 +218,7 @@ public final class AndroidCharacterCanvas implements CanvasAdapter {
     @Override public void drawVerticalGradientRect(float x, float y, float width, float height,
                                                    int topArgb, int bottomArgb) {
         if (canvas == null || width <= 0 || height <= 0) return;
+        fillPaint.setColor(0xFFFFFFFF);
         fillPaint.setShader(new LinearGradient(x, y, x, y + height, topArgb, bottomArgb, Shader.TileMode.CLAMP));
         canvas.drawRect(x, y, x + width, y + height, fillPaint);
         fillPaint.setShader(null);
@@ -227,6 +229,7 @@ public final class AndroidCharacterCanvas implements CanvasAdapter {
         int save = canvas.save();
         canvas.translate(cx, cy);
         canvas.scale(1f, ry / rx);
+        fillPaint.setColor(0xFFFFFFFF);
         fillPaint.setShader(new RadialGradient(0f, 0f, rx, centerArgb, edgeArgb, Shader.TileMode.CLAMP));
         canvas.drawCircle(0f, 0f, rx, fillPaint);
         fillPaint.setShader(null);

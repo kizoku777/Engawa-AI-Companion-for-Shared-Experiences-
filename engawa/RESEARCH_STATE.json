@@ -854,7 +854,6 @@
       }
     ]
   },
-<<<<<<< HEAD
   "immersive_veranda_ux": {
     "schema": "engawa-phase15-ux-state-v1",
     "updated": "2026-12-20",
@@ -931,7 +930,7 @@
       "real_device_motorola_edge_40": "not executed (not connected)",
       "human_subjective_ux_evaluation": "not executed"
     }
-=======
+  },
   "phase15_1_quality_recovery": {
     "schema": "engawa-phase15_1-quality-recovery-state-v1",
     "updated": "2026-12-20",
@@ -1058,6 +1057,39 @@
       "engawa/PROGRESS.md",
       "engawa/RESEARCH_STATE.json"
     ]
->>>>>>> origin/main
+  },
+  "phase17_final_integration_qa": {
+    "date": "2026-12-20",
+    "branch": "integration/unified-engawa-experience",
+    "merged_main_commit": "2c83d36",
+    "status": "complete_ready_for_owner_review",
+    "jvm_suites": 142,
+    "jvm_tests": 763,
+    "jvm_failures": 0,
+    "lint_errors": 0,
+    "lint_warnings": 51,
+    "android15_full_regression": "OK (81 tests, 0 failures, emulator-5598 API 35)",
+    "screen_observation_test": "OK (4 tests, UNI-OPEN-13 resolved without modifying test)",
+    "android_canvas_verification": "OK (3 tests, P17-FIX-01..03 resolved, drawBitmapMesh p50=5.183ms p99=6.806ms)",
+    "android15_soak_30min": {
+      "duration_sec": 1800.01,
+      "frames_rendered": 52074,
+      "avg_fps": 28.93,
+      "frame_ms_p50": 4.319,
+      "frame_ms_p95": 7.724,
+      "frame_ms_p99": 13.241,
+      "pss_warm_kb": 57171,
+      "pss_final_kb": 58487,
+      "mesh_inversions": 0,
+      "draw_after_stop_violations": 0,
+      "paid_api_calls": 0
+    },
+    "candidate_debug_apk_sha256": "302920bec4d5726cb09f23037c98c5947dae2e7006b3813f5e51772d6803b785",
+    "unverified": [
+      "physical_motorola_edge_40",
+      "real_deepseek_api",
+      "human_evaluation",
+      "persistent_release_signing"
+    ]
   }
 }
