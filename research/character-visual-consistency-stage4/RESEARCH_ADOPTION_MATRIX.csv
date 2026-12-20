@@ -1,0 +1,16 @@
+stage,artifact_or_method,status,stage4_decision,rationale,notes
+Stage1,idle.webp canonical base & alpha bounds (309x487 foot anchor),verified,adopt_and_fix_pivot,V2 rotated around (256 460) causing 53px foot drift; Stage 4 anchors lower body at actual foot center (309 487),ea30874
+Stage1,53-action / 54-definition triage & occlusion audit,verified,adopt,Preserves PASSTHROUGH_ORIGINAL for occluded/profile/edge-contact poses,triage.csv
+Stage1,Static region-outside-zero proof,verified,reference_only,Static proof only; dynamic Stage 4 needs normalized landmark/silhouette continuity,proof_metrics.json
+Stage2,27 expression 13-value style parameter vectors,verified,adopt_and_recalibrate,Good continuous basis but V2 emotionPower<=1.5 causes overshoot and half-closed slits; needs soft clamping and refined lid/brow curves,portrait.js
+Stage2,curious.webp original iris crop (330 210 27x27),verified,adopt_and_enhance,High-res original iris texture; add subtle specular retention and softer sclera/lash blending,Engawa-Stage2.html
+Stage2,renderer.patch (disable legacy blink/crossfade),unapplied,defer_to_phase15,Standalone patch stops blink/lipsync; Stage 4 provides full continuous replacement path,stage2/ANDROID.md
+Stage3,TextureProof.java 7x6 / 3x3 inverse-affine triangle mesh warp,verified,adopt_for_dynamic_skinning,Achieved 0.8825 eye corr and 0.476ms p50 in Java; adapt into inversion-checked piecewise mesh for head/ear/hair/face without baked-eye freeze,TextureProof.java
+Stage3,regions.csv 27-expression mouth & upper-face registration,verified,adopt_as_reference,Useful deformation targets and mouth box constraints; do not blindly swap baked faces,regions.csv
+Stage3,ProofPolicy thermal/power-save gate,verified,adopt,Maintains RuntimeBudget safety cap on Android,android/ProofPolicy.java
+EngineV1,8-channel independent rig & Action53Bridge,verified,adopt_via_v2,Superseded by V2 layered architecture; kept for compatibility,6cfc0c4
+EngineV2,Layered priority (Emergency>Routine>Emotion>Action>Ambient) & 6-phase EmotionDynamics,verified,adopt,Solid behavioral state machine; Stage 4 focuses on fixing visual/rendering and kinematic smoothness defects,90c312c
+EngineV2,Headless Edge CDP real-browser capture harness,verified,adopt_and_extend,Reused to capture genuine browser frames for V2 audit and Stage 4 A/B comparisons,tools/cdp_client.mjs
+EngineV2,HAIR_MASK_PATH triple-draw & wrong ear ellipse (228/374 178),defective,replace,Visually confirmed ghosted bangs and circular cheek-hair cutout artifacts; replace with true fox-ear articulation + single feathered bangs mesh,engine.js:1405-1438
+EngineV2,Rigid full-body rotation around (256 460),defective,replace,Causes cardboard swing and foot lift; replace with neck-pivoted head + foot-anchored torso + spring-deformed hair/kimono,engine.js:1396-1400
+EngineV2,Flat #fee8dd SAFE_FACE_PATH repaint + uniform vector lashes,defective,improve,Wipes soft forehead shadow and original lash taper; replace with original-skin-sampled feathered patch + tapered calligraphic lash/brow + soft tear,engine.js:1471-1536

@@ -1,0 +1,16 @@
+technology,category,license,model_or_binary_size,cpu_cost,android_feasibility,classification,stage4_usage
+OpenCV (cv2),vision_eval,Apache-2.0,~40MB native (PC only),low_medium,avoid_bundling_native,evaluation_only,Phase 1 asset audit + Phase 3/4 optical flow/SSIM/contour/MP4 encoding on PC
+Optical Flow (Farneback / Lucas-Kanade),temporal_eval,Apache-2.0 (OpenCV),0B extra,medium (PC eval),not_needed_at_runtime,evaluation_only,Measures inter-frame local drift and separates global body motion from facial flicker
+RAFT Optical Flow,temporal_eval,BSD-3,~21MB PyTorch,very_high_gpu,infeasible_resident,rejected,Overkill without GPU; Farneback + normalized landmark tracking suffices
+SSIM,quality_eval,Public/BSD,0B,very_low,eval_only,evaluation_only,Measures structural/luminance preservation between original art and rendered frames
+LPIPS / DINOv2,perceptual_eval,BSD-2 / Apache-2.0,60-350MB,high_gpu,infeasible_resident,rejected,Too heavy for CPU-only workflow; replaced by Stage 3 eye-corr/gradient + SSIM + landmark metrics
+MediaPipe FaceMesh / dlib,landmark_detect,Apache-2.0 / BSL,3-100MB,medium,not_recommended,rejected,Fails/jitters on 2-3 head-tall anime chibi eyes/bangs; fixed topology uses calibrated manual landmarks
+Delaunay Triangulation + Piecewise Affine,mesh_warp,Standard math,0B,very_low (<0.5ms),high (Canvas.drawBitmapMesh),android_port_candidate,Piecewise mesh skinning for head/ear/hair/torso with inversion check (area>0)
+Image Registration (Foot/Neck Anchor),alignment,Standard math,0B,negligible,high,direct_use_and_android,Fixes 53px V2 pivot bug using verified foot (309 487) and neck (307 274) anchors
+ARAP Deformation,mesh_warp,Academic (SIGGRAPH 05),0B,high_full / low_constrained,algorithm_reference,algorithm_reference,Distill area-preservation & local rigidity bounds (area ratio 0.65..1.45) into mesh vertex constraints
+Thin Plate Spline (TPS),warp,Academic (1989),0B,medium_per_pixel / low_grid,algorithm_reference,algorithm_reference,Smooth control-point interpolation evaluated on coarse mesh vertices rather than every pixel
+2D Skeletal Animation / Hierarchical Skinning,rigging,Standard math,0B,very_low (<0.05ms),high (Canvas transforms + mesh),direct_use_and_android,Separates grounded torso + neck-pivoted head + true fox ears + spring hair/ribbon
+Spring Physics + Minimum-Jerk Clamping,motion,Standard math,0B,very_low (<0.02ms),high,direct_use_and_android,Velocity/acceleration/jerk-limited springs eliminate pop/overshoot on transitions & interruptions
+Live2D Cubism Principles (Deformers/Masks),rigging_concept,Proprietary SDK (rejected),N/A (SDK rejected),low_principle,principles_only,algorithm_reference,SDK rejected due to license/moc3 pipeline; non-destructive clip+deformer principles distilled to Canvas
+Inochi2D / Rive / Godot Skeleton2D,runtime_engine,BSD-2 / MIT,5-30MB runtime,low_medium,high_overhead_migration,rejected,Requires full asset re-authoring (.inx/.riv) and heavy runtime; incompatible with existing 159 WebP + 53 actions
+RIFE Frame Interpolation,neural_interp,MIT,20-100MB,very_high_gpu,infeasible_resident,rejected,Line-art ghosting + GPU cost; parametric 30/60fps rendering avoids interpolation entirely
