@@ -1,0 +1,48 @@
+{
+  "cycle": 3,
+  "agent": 3,
+  "task": "AdaptiveProfile.forgetText/forgetWork reverse-containment precision (C2-F01)",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "baseHead": "268fc73",
+  "filesChanged": [
+    "engawa/app/src/main/java/dev/muse/plus/AdaptiveProfile.java",
+    "engawa/app/src/test/java/dev/muse/plus/PersonalAdaptationPhase12Test.java"
+  ],
+  "baseline": {
+    "command": ".\\gradlew.bat --offline --no-daemon :app:testDebugUnitTest --tests dev.muse.plus.PersonalAdaptationPhase12Test --rerun-tasks",
+    "jdk": "17.0.20.1",
+    "suites": 1,
+    "tests": 13,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0,
+    "note": "New forgetText/forgetWork regressions failed with expected:<0> but was:<1> against original AdaptiveProfile",
+    "logs": ["baseline-targeted.log", "baseline-targeted-results.xml"]
+  },
+  "after": {
+    "targeted": {
+      "command": ".\\gradlew.bat --offline --no-daemon :app:testDebugUnitTest --tests dev.muse.plus.PersonalAdaptationPhase12Test --rerun-tasks",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "logs": ["after-fix-targeted.log", "after-fix-targeted-results.xml"]
+    },
+    "fullJvm": {
+      "command": ".\\gradlew.bat --offline --no-daemon :app:testDebugUnitTest --rerun-tasks",
+      "suites": 153,
+      "tests": 851,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "logs": ["after-full-jvm.log"]
+    }
+  },
+  "paid_api_calls": 0,
+  "gpu_used": false,
+  "new_dependencies": 0,
+  "new_external_services": 0,
+  "new_prefs_keys": 0,
+  "schema_changes": 0,
+  "voice_output_development": false
+}
