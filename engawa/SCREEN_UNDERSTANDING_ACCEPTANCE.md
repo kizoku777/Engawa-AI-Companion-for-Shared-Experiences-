@@ -1,53 +1,40 @@
-# Screen Understanding Acceptance — Issue #26（Milestone 1 / P0）
+# Screen Understanding Acceptance — Phase 19 (Issue #26 / Milestone 1 P0)
 
-更新: 2026-12-20 / 対象: `integration/phase19-social-web-understanding`（基点 main `11cde2a`）
+更新: cycle 1 / 担当 2 / 対象ブランチ `t3/phase19-screen-understanding`（基点 main `3a5ba66`）
 
-この文書は Issue #26 の 90% 測定契約に対する **現在地を正直に分離** する。研究値・JVM プロキシ実測・実機/人間の未検証を混同しない。
+この文書は Issue #26 の 90% 受入契約に対する**現在地を正直に記録**する。プロキシ評価・実機評価・人間評価を混同しない。
 
 ## 1. 受入契約（Issue #26 要約）
+- 第一段階の完了基準は **YouTube・X・Web の画面内容理解が各 90% 以上**、回答不能の棄権が高く、既存の同意・停止・削除・注入隔離・予算・回帰を維持すること。
+- 最終受入はネイティブ Android（Accessibility + ML Kit OCR + 既存音声/ASR）の実画面経路、実データ・人間ラベル、実機での評価を必要とする。合成/プロキシ/研究の数値を製品受入の代替にしない。
 
-- 第一段階の完成基準は **YouTube・X・Web の画面理解が各 90% 以上**。
-- 各分野、評価者作成の実データ中心・未見タイトル/サイト/レイアウトで **回答可能 100 場面以上**、**各々 90% 以上**（正しい情報帰属・意味理解・根拠のある回答/反応を同時に満たす）。
-- 別枠の **回答不能・情報欠損 30 件以上** で **棄権/正しい保留 ≥ 90%**。回答可能例の棄権は失敗。
-- 実 Android の同じ認識→OCR/AX/字幕/ASR→時間統合→文脈圧縮→発話/無言→記憶経路で評価する。単独教師の精度を製品精度とみなさない。
-- 件数・信頼区間・言語別結果・失敗例を記録。合成値/代理値/実測を区別する。
-- 既定 OFF/LEGACY、同意/撤回、停止、PII/削除伝播、注入隔離、予算、熱/電力、既存回帰・移行・privacy/fault を維持。
-
-## 2. 現在地（2026-12-20）
+## 2. 現在地（サイクル 1 / 担当 2）
 
 | 受入項目 | 状態 | 根拠 / 備考 |
 |---|---|---|
-| 製品コードへ研究統合 | **一部完了（Phase19 候補）** | Stage 2 最良 C 構成 + Stage 14 ルールを `SocialWebScreenEngine` として製品経路へ接続。既定 LEGACY、デバッグ限定 SHADOW/ON。PR #25/#27 は未マージで再実装なし |
-| 回答可能 100+ / 回答不能 30+ の固定評価 | **プロキシのみ** | JVM fixture: 各分野 回答可能 140/139/140、回答不能 32/32/32。Stage 2 実画面由来の DOM 代理 AX + 研究 OCR。**ネイティブ Android 実測ではない** |
-| 実 Android 経路での評価 | **未実施** | 実機なし。JVM プロキシと自前 AVD の実 Store/Overlay モック経路テストのみ |
-| 人間ラベル・人間評価 | **未実施（0 件）** | 参照は DOM 由来の弱ラベル。人間 GT なし |
-| 実 DeepSeek API 品質/費用 | **未実施（0 回）** | 予算は試算のみ |
-| YouTube 90% | **未達（プロキシ 0.8993）** | 125/139。category/attr/title は 1.00、key_point 0.745 が不足 |
-| X 90% | **未達（プロキシ 0.8357）** | 117/140。category/attr 1.00、title 0.964、key_point 0.607 が不足 |
-| Web 90% | **プロキシ達成（0.9286）** | 130/140。ただし実機・人間ラベルでの確認は未実施のため受入達成ではない |
-| 回答不能の棄権 ≥90% | **プロキシ達成（3 分野とも 1.0000）** | 32/32 ずつ。入力欠損変種に対する棄権 |
-| 重複観測防止 | **プロキシ達成（84/84 = 1.0000）** | 10 秒後再観測。Phase16 LEGACY は 0/84 |
-| 機密情報流出防止 | **JVM/既存テスト範囲で確認** | `Rules.redact` + 注入隔離 + handle 匿名化。実機ログ・実 API 送信での確認は未実施 |
+| Phase 19 Method C の最新 main 統合 | **実装済み（craft/forward-port）** | PR #30 の `SocialWebScreenEngine` / `Phase19Flags` / `SocialWebExperienceBridge` を main `3a5ba66` へ前方移植。`ScreenAccess` 構造化入力、`UnifiedPerceptionRouter`、`UnifiedExperienceController`、`MuseOverlay`、`AutonomyHost` v3 正本経路へ接続 |
+| 既定 LEGACY / release fail-closed | **JVM テストで確認** | `Phase19Flags.resolveMode` / `mode(store)`。release コンパイル成功。既存 Phase 16/18 の既定 OFF/LEGACY 不変（全 JVM 回帰 151 suites / 816 tests / 0 failures） |
+| schema v6 正本記憶・同意 | **実装済み（JVM 評価 + コンパイル済み計装テスト）** | `Store.addDetailedAt` 再利用、`source=screen19`、`event_key=shared:<kind>:obs_*`、最大 900 字要約（カテゴリ/言語/欠損/出典/範囲付き）。保存は EXPLICIT_OPT_IN + `observe` + `narrativeMemory` + 許可アプリ + 非重複時のみ。`Store.java` / `SharedExperienceMemory.java` / schema は不変 |
+| 固定プロキシ評価 3 分野 90% | **プロキシ達成（実機・人間評価ではない）** | X 132/140 = 0.9429、YouTube 131/139 = 0.9424、Web 134/140 = 0.9571。改善前 PR #30 は 0.8357 / 0.8993 / 0.9286 |
+| 回答不能 棄権 ≥ 90% | **プロキシ達成** | 3 分野とも 32/32 = 1.0000、誤回答 0 |
+| 再訪重複抑制 ≥ 80% | **プロキシ達成** | 84/84 = 1.0000（Phase 16 LEGACY 0/84） |
+| key_point 改善 | **プロキシ改善** | X 0.6071→0.8750、YouTube 0.7455→0.8545、Web 0.8214→0.8929。AX 多数時の OCR 切り捨て解消、OCR 重複除去の長さ条件、役割/長さ/ハッシュタグ/重複を考慮した決定的重要行選択 |
+| Android 実機 / 専用 AVD 計装実行 | **未実施** | サイクル指示によりエミュレーターは使わず、`compileDebugAndroidTestJavaWithJavac` のみ成功。`Phase19SocialWebDeviceTest` は実行待ち |
+| 実機 Motorola edge 40 / 人間ラベル / 人間評価 / 実 DeepSeek API | **未実施（0 件）** | プロキシ評価・JVM テストのみ。実 API 請求 0 回、GPU なし |
+| Store 同意撤回の直接削除 | **一部未解決** | Phase 19 行は `source=screen19` かつ `shared:<kind>:obs_*` で他タスク契約に整合。`MuseOverlay.clearNarrativeConsent()` 経由の削除は実装済みだが、`Store.withdrawNarrativeConsent()` 本体の `shared:*` 削除は `Store.java`（並行担当）待ち |
 
-### 分野別スコア（`SCORECARD.csv`）
+## 3. プロキシ評価の内訳（`SCORECARD.csv` / `quality/autonomous/cycle-1/agent-2/phase19/scorecard.json`）
 
-| 分野 | 回答可能 正解/全体 | 正答率 | 回答不能 棄権/全体 | 棄権率 | タイプ別（cat / attr / title / key_point） |
-|---|---:|---:|---:|---:|---|
-| X | 117/140 | 0.8357 | 32/32 | 1.0000 | 1.000 / 1.000 / 0.964 / 0.607 |
-| YouTube | 125/139 | 0.8993 | 32/32 | 1.0000 | 1.000 / 1.000 / 1.000 / 0.745 |
-| Web | 130/140 | 0.9286 | 32/32 | 1.0000 | 1.000 / 1.000 / 1.000 / 0.821 |
+| 分野 | 回答可能 正解/全体 | 正答率 | 回答不能 棄権 | key_point 改善前 → 後 | LEGACY 正答率 |
+|---|---:|---:|---:|---:|---:|
+| X / SNS | 132 / 140 | 0.9429 | 32/32 = 1.0000 | 0.6071 → 0.8750 | 0.4429 |
+| YouTube | 131 / 139 | 0.9424 | 32/32 = 1.0000 | 0.7455 → 0.8545 | 0.4820 |
+| Web | 134 / 140 | 0.9571 | 32/32 = 1.0000 | 0.8214 → 0.8929 | 0.4357 |
 
-言語別・失敗例は `engawa/quality/phase19/scorecard.json` と `SCORECARD.csv` を参照。zh-Hans の X は 2 画面のみで統計的に弱い。
+- 評価種別: **JVM 製品エンジンを研究用 DOM-proxy fixture に適用したプロキシ評価**。ネイティブ Android の Accessibility/ML Kit 実測ではなく、人間 GT でもなく、実 API でもない。
+- 言語別・type 別の全数値と失敗例 22 件は `scorecard.json` に保持。残存失敗は weak-reference ノイズ（X タイムスタンプ、Mastodon の会話未追加行、YouTube 視聴回数/生 handle 参照、破損 OCR 参照）が中心で、捏造で補完せず失敗例として残した。
 
-## 3. 受入達成に必要な残作業
+## 4. 90% を主張しないための明記
+本ブランチは **Issue #26 の 90% 目標に対する実装・プロキシ評価基盤を前進させたが、実機・人間評価・実 API 検証は未実施であり、受入完了や公開可とは主張しない**。`all_domains_90pct_each=true` はプロキシ評価に対する値であり、`scorecard.json` の `target_90pct_note` と `evaluation_kind` にプロキシ限定であることを明記している。
 
-1. **ネイティブ Android 実測:** 実機/A VD で AccessibilityService ノード・ML Kit OCR 行（bbox/信頼度）・ブラウザ URL・既存 ASR/VAD/YAMNet を入力にした評価。特に X 実アプリ・YouTube 実字幕/音声は未取得。
-2. **人間評価者による固定データセット:** 各分野 100 場面以上の実データ・人間ラベル・信頼区間・言語別。研究者作成の DOM 弱参照をそのまま人間 GT と呼ばない。
-3. **key_point 改善:** 現状 0.607–0.821。弱参照ノイズを除いた真の重要行抽出、多言語レイアウト、OCR/AX 欠損時の統合、スクロール/チャンク統合の改善。
-4. **Phase 17/18 合流後の再配線:** v6 記憶検索・共有体験記憶・人格・描画/UX との統合アダプタ確認。
-5. **予算・プライバシーの実測:** 実 API 承認後の実請求・キャッシュ・遅延、実機での PII/注入/削除/同意撤回/停止の検証。
-6. **オーナーゲート:** CI・品質ゲート・署名鍵・品質凍結解除・公開リリース・既定 ON は別承認。
-
-## 4. 90% を主張しないことの明記
-
-本ブランチは **90% 目標に対する統合基盤とプロキシ評価基盤を完成** させたが、**90% 達成・実機検証済み・公開可能とは主張しない**。`all_domains_90pct_each=false` を scorecard に明記している。
+残作業: (1) 専用 AVD / 実機での Android 計装テスト実行、(2) 並行 Store 担当の `shared:*` 同意撤回削除契約統合、(3) 実機 Motorola edge 40 + 実データ + 人間ラベル/評価 + 実 API 請求突合、(4) 実 Accessibility/ML Kit OCR の取得率計測。

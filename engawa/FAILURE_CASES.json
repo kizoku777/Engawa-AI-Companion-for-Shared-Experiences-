@@ -2,7 +2,7 @@
   "schema": "engawa-phase18-failure-cases-v1",
   "branch": "integration/phase18-canonical-memory",
   "base": "11cde2a (PR #24 Phase16 merge; PR #29 candidate)",
-  "note": "Honest residual limitations and failure cases from Phase 18/Phase 29 integration plus carried-forward Phase 16 cases. Synthetic/emulator evidence only; no physical device, paid API, GPU, human participant or live provider-billing verification. P0 repair evidence: CORE_PRODUCT_INTEGRATION_REPORT.md and quality/phase18/p0-repair/.",
+  "note": "Honest residual limitations and failure cases from Phase 18/Phase 29 integration, Phase 19 cycle-1 forward port (proxy-only evidence: no physical device, human labels, paid API or GPU), and carried-forward Phase 16 cases. See engawa/PHASE19_INTEGRATION_REPORT.md, engawa/SCORECARD.csv and engawa/quality/autonomous/cycle-1/agent-2/phase19/.",
   "cases": [
     {
       "id": "P18-F01",
@@ -159,10 +159,10 @@
     {
       "id": "P16-F10",
       "area": "perception",
-      "status": "contract_only",
-      "case": "Social & Web Understanding research is in_progress/partial (no real X screens, no GPU teacher, no human eval). YouTube/X/Web Method C deterministic rules were NOT ported in PR #29; per scope decision porting belongs to Phase 19. ArticleBodyExtractor/NearDupSimHash/Bm25 research heuristics were not integrated.",
-      "impact": "X/web platforms emit input contracts and only local line filtering/dedupe; content-understanding 90% target and real-page extraction quality remain unverified/not achieved.",
-      "mitigation": "No false claim of research integration; router applies consent/redaction; P29-F01 tracks Phase 19 scope."
+      "status": "implemented_proxy_only",
+      "case": "Phase 19 Method C (Social/Web deterministic screen understanding) is now forward-ported on main 3a5ba66 behind debug-only EXPLICIT_OPT_IN; LEGACY remains default and SHADOW is diagnostics-only. Real native Android Accessibility/ML Kit OCR accuracy, human labels, physical Motorola edge 40 evaluation and real paid API reconciliation were NOT executed in this cycle. Direct Store.withdrawNarrativeConsent deletion of shared:* rows depends on the concurrent Store task.",
+      "impact": "Fixed offline JVM DOM-proxy evaluation reached X 132/140 (0.9429), YouTube 131/139 (0.9424), Web 134/140 (0.9571) with abstain 32/32 each and revisit suppression 84/84; these are proxy scores only, not device/human acceptance. Issue #26 acceptance remains unachieved.",
+      "mitigation": "Keep Phase19 flags debug-only and LEGACY default; run Phase19SocialWebDeviceTest on the dedicated AVD/physical device after integration; integrate Store shared:* consent withdrawal; do not claim acceptance or public release from proxy evidence."
     },
     {
       "id": "P16-F11",
@@ -215,10 +215,10 @@
     {
       "id": "P29-F01",
       "area": "integration_scope",
-      "status": "deferred_phase19",
-      "case": "MB-P0-06: Social-Web Stage 2 Method C (YouTube/X/Web deterministic classification/extraction) and the 90% content-understanding target are not implemented in PR #29; porting belongs to Phase 19. GPU embedding/teacher research belongs to another owner.",
-      "impact": "First-milestone content understanding remains not achieved/unverified; public release stays NO-GO.",
-      "mitigation": "Keep experimental flags OFF; do not claim Method C integration; Phase 19 owner must port, test on Android and run Motorola edge 40 human evaluation (>=90 scenes, >=90% understanding, <=5% unsupported)."
+      "status": "forward_ported_proxy_only",
+      "case": "MB-P0-06: PR #30 Method C was not re-implemented from scratch; its SocialWebScreenEngine/Phase19Flags/Bridge/evaluation fixture were forward-ported onto main 3a5ba66 and connected to the canonical AutonomyHost v3 path and schema v6 memory (source=screen19, event_key=shared:<kind>:obs_*). key_point selection rules were improved. Proxy 90% per domain is reached on the frozen DOM-proxy fixture; native device, human evaluation and real API billing remain unverified.",
+      "impact": "Issue #26 first-milestone content understanding is still NOT accepted: proxy evidence only; device instrumentation not executed this cycle; Store direct consent-withdrawal contract for shared:* pending; public release remains NO-GO.",
+      "mitigation": "Run Android instrumentation/device evaluation with real AX/ML Kit OCR, human labels (>=90 scenes), and real API reconciliation; merge concurrent Store consent-withdrawal change; keep release freeze until owner approval."
     },
     {
       "id": "P29-F02",
@@ -243,6 +243,38 @@
       "case": "Local repair pass verified full JVM (150 suites / 805 tests) and CI-equivalent Android 15 suite (114 tests / 93 passed / 21 existing opt-in skips / 0 failed). PR #29 CI jobs (debug-apk, android-tests, upgrade-from-051), published 0.5.1-preview in-place update with release key, and owner review/merge have not yet completed.",
       "impact": "Public release/tag/signing-key change remains blocked; PR #29 is not merged.",
       "mitigation": "Push repair commit to PR #29, require all CI jobs green, review diff, keep release freeze until explicit owner decision."
+    },
+    {
+      "id": "P19-F01",
+      "area": "validation",
+      "status": "not_executed",
+      "case": "Physical Motorola edge 40, real Android Accessibility/ML Kit OCR capture, human-labeled evaluation and real DeepSeek API billing reconciliation were not executed in cycle 1 (0 device runs, 0 human evaluators, 0 paid calls).",
+      "impact": "Proxy >=90% cannot be treated as Issue #26 acceptance; native extraction quality and real API behaviour are unknown.",
+      "mitigation": "Execute the compiled Phase19SocialWebDeviceTest on the dedicated AVD/device, then physical-device human evaluation with the frozen protocol; keep proxy and device claims separate."
+    },
+    {
+      "id": "P19-F02",
+      "area": "evaluation_noise",
+      "status": "known_limitation",
+      "case": "22 residual proxy failures remain (scorecard.json answerable_failure_examples): X timestamp metadata key points, Mastodon empty-thread notices, YouTube view-count/raw-handle weak references, and garbled OCR reference lines. These are weak-reference noise rather than fabricated product output.",
+      "impact": "Per-language proxy accuracy is lower for X en (0.8667), YouTube zh-Hant (0.8000) and Web ja (0.8571) even though each domain total is >=0.90.",
+      "mitigation": "Keep verbatim points/failures visible, do not fabricate missing key points; re-measure on human-labeled real-screen data and tune only deterministic observed-line rules."
+    },
+    {
+      "id": "P19-F03",
+      "area": "integration_scope",
+      "status": "pending_concurrent_store_task",
+      "case": "Phase 19 rows are written with both source=screen19 and event_key=shared:<kind>:obs_* so the concurrent Store consent-withdrawal contract can target them. Store.withdrawNarrativeConsent() in Store.java (outside this agent edit scope) does not yet delete shared:* rows in isolation; MuseOverlay.clearNarrativeConsent() calls SocialWebExperienceBridge.forgetScreenMemories as the live UI cleanup.",
+      "impact": "Direct Store.withdrawNarrativeConsent() deletion of Phase 19 rows is not yet proven in this branch; Store.delete and deleteWorkEntries cascades are covered by the compiled instrumentation test.",
+      "mitigation": "Merge the concurrent Store.java change deleting source=screen19/shared:* rows on consent withdrawal, then run Phase19SocialWebDeviceTest on device to verify direct Store withdrawal deletion and tombstones."
+    },
+    {
+      "id": "P19-F04",
+      "area": "validation",
+      "status": "emulator_not_run",
+      "case": "Phase19SocialWebDeviceTest compiles via compileDebugAndroidTestJavaWithJavac but was not executed because this cycle instruction prohibits using the Android emulator; no dedicated AVD run occurred.",
+      "impact": "ON-mode real v3 overlay memory write, SHADOW zero-write, and deletion cascades are covered by JVM/product tests and source-level checks, not by an executed Android instrumentation run in this cycle.",
+      "mitigation": "Run connectedDebugAndroidTest on the pre-existing dedicated isolated AVD (or physical device) during integration verification."
     }
   ]
 }
