@@ -51,8 +51,8 @@
   - Phase15DeletionRestartDeviceTest **Phase 1 crash → Phase 2 OK (1 test)**
   - 旧 rows500 問題の回帰確認: `NarrativeTest` の長尾 like が `found=30/30`（p50 1.37ms / p95 3.12ms、20k 行）
   - 全端末テスト結果: 最終 production/test APK で **OK (88 tests)**（266.220s、`phase16_evidence/final_full_device_suite.log`）
-- 既存プライバシー監査プローブ（Phase15 適応版）: **12/12 PASS**（`phase16_evidence/privacy_probes_summary.json`、実行コミット `d539733`）。
-- ランタイム信頼性・リプレイ: **28 tests / 0 failures、25/25 fault probes PASS**（`phase16_evidence/runtime_replay_summary.json`、24h/72h 仮想含む、実行コミット `d539733`）。
+- 既存プライバシー監査プローブ（Phase15 適応版）: **12/12 PASS**（`phase16_evidence/privacy_probes_summary.json`、実行コミット `fca78b5`）。
+- ランタイム信頼性・リプレイ: **28 tests / 0 failures、25/25 fault probes PASS**（`phase16_evidence/runtime_replay_summary.json`、24h/72h 仮想含む、実行コミット `fca78b5`）。
 - **実 0.5.1-preview 更新試験**: 公式 `ci/check-upgrade.sh` の 6 検査を既存の 0.5.1-preview APK/old test APK と専用エミュレーターで実行し **全 PASS**（別キー拒否×2、同一キー更新、force-stop 後の persona 一致、新規インストール+JSON インポートの重複なし）。`phase16_evidence/upgrade_from_051_check.log`。
 - `lintDebug`: **0 errors / 40 warnings**（`phase16_evidence/lint_debug.txt`）。
 - APK: Debug 110,736,566 B / SHA-256 `d82e02ef…3411a`、Test 2,301,006 B / SHA-256 `32e4dfb5…a1663`。`assembleDebug` / `assembleDebugAndroidTest` 成功。
@@ -61,5 +61,6 @@
 ## 実装コミット・最終更新
 
 - `9676f28` Phase 16 implementation: fixes + schema v6 + search + retention + tests
-- `d539733` work delete compatibility fix (privacy probes 12/12, runtime 28/28)
-- 後続: 未使用コード整理・文書・CSV・証拠・最終検証（最終 HEAD は `RESEARCH_STATE.json` / git log を参照）
+- `d539733` work delete compatibility fix
+- `fca78b5` final code/evidence/deliverables commit (JVM 650, device 88, lint 0 errors, 0.5.1 upgrade check 6/6, privacy probes 12/12, runtime 28/28 / 25 fault on this commit, 100k/300k search benchmark, retention simulation)
+- 後続: 最終メタデータ更新コミット（本ファイル/`RESEARCH_STATE.json`/レポートのコミット記録更新）。最終 HEAD は git log / remote branch を参照。

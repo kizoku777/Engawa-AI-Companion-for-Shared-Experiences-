@@ -1,7 +1,7 @@
 {
   "schema": "engawa-runtime-fault-injection\/v1",
   "target_ref": "9b9745e",
-  "generated_at": "2026-12-20T07:40:38.745981600Z",
+  "generated_at": "2026-12-20T08:18:05.789878300Z",
   "results": [
     {
       "case_id": "API-01",
@@ -178,7 +178,7 @@
       "faults": "api_timeout_20s",
       "stage": "Ai.online readTimeout=20000ms",
       "expected": "Stalled API fails near 20s, surfaces a connection error once, and does not retry automatically.",
-      "observed": "success=false; elapsed_ms=20048; hits=1; error=AI 接続エラー。接続先・通信状態を確認してください",
+      "observed": "success=false; elapsed_ms=20055; hits=1; error=AI 接続エラー。接続先・通信状態を確認してください",
       "status": "PASS",
       "severity": "High",
       "product_path": "Ai.online connection.setReadTimeout(20000)",

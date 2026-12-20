@@ -121,8 +121,8 @@
 | 実 0.5.1-preview 更新チェック（公式 CI 6 検査の専用エミュレーター適応実行） | **6/6 PASS**（別キー拒否 2、同一キー更新、force-stop 復元、新規インストール+JSON インポート。`phase16_evidence/upgrade_from_051_check.log`） |
 | `Phase16DeletionRestartDeviceTest`（`phase16Kill=1`、専用エミュレーター） | Phase 1 `Process crashed`（`Runtime.halt(0)`）→ Phase 2 **OK (1 test)**、復活 0 |
 | `Phase15DeletionRestartDeviceTest`（`phase15Kill=1`）再実行 | Phase 1 crash → Phase 2 **OK (1 test)** |
-| 既存プライバシー監査プローブ（Phase 15 適応版 12 tests） | **12/12 PASS**（`phase16_evidence/privacy_probes_summary.json`） |
-| ランタイム信頼性・リプレイ（`RuntimeReplayTest` / `LongRunStressTest` / `ApiRouteEvalTest` / `FaultInjectionTest`） | **28 tests / 25 fault probes PASS**（障害プローブ 25/25、24h/72h 仮想含む） |
+| 既存プライバシー監査プローブ（Phase 15 適応版 12 tests） | **12/12 PASS**（実行コミット `fca78b5`、`phase16_evidence/privacy_probes_summary.json`） |
+| ランタイム信頼性・リプレイ（`RuntimeReplayTest` / `LongRunStressTest` / `ApiRouteEvalTest` / `FaultInjectionTest`） | **28 tests / 25 fault probes PASS**（実行コミット `fca78b5`、障害プローブ 25/25、24h/72h 仮想含む、`phase16_evidence/runtime_replay_summary.json`） |
 | `UpgradeFrom051Test`（0.5.1 移行） | 通常全端末スイートでは CI 専用引数のためスキップ。公式 CI 相当の 6 検査を専用エミュレーターで実行し **全 PASS**（§6 上表）、v3 DB 移行端末テストも PASS |
 | Android 全端末テスト（専用エミュレーター、全クラス） | **OK (88 tests)**（最終 production/test APK、266.220s、`phase16_evidence/final_full_device_suite.log`）。オプトインの kill/ベンチは別途実行し PASS |
 | `lintDebug` | **0 errors / 40 warnings**（`phase16_evidence/lint_debug.txt`） |

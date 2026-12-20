@@ -179,7 +179,7 @@ python -X utf8 "$refs\research\runtime-reliability-replay\runner\run_replay_suit
 
 - 必要: オフライン Robolectric 4.14.1 と `%USERPROFILE%\.m2\repository\org\robolectric\android-all-instrumented\15-robolectric-12650502-i7\...jar`。
 - 実行記録: `phase16_evidence/privacy_probes_summary.json`、`phase16_evidence/runtime_replay_summary.json`。
-- 実装コミット `d539733` で 12/12・28/28（25/25 fault）を確認。その後の差分は未使用フィールド削除・文書・CSV・テスト証拠のみで、プローブ対象コードの挙動は同一。
+- 最終実装コミット `fca78b5` で **12/12・28/28（25/25 fault）** を確認（`phase16_evidence/privacy_probes_final.log`, `runtime_replay_final_summary.log`）。
 
 ## 4. 24h / 72h 仮想連続運転・0.5.1 移行
 
