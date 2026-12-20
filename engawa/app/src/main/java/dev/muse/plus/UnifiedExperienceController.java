@@ -72,10 +72,18 @@ final class UnifiedExperienceController {
         trace.add("activation:unifiedExperience=true");
         try {
             UnifiedPerceptionRouter.Plan p = null;
+            SocialWebScreenEngine.Observation sw = null;
             if (in.perceptionEnabled && in.perception != null) {
                 p = perception.plan(in.perception);
                 trace.add("perception:platform=" + p.platform() + ":contract=" + p.contract()
                         + ":lines=" + p.lines().size() + ":dup=" + p.duplicateSuppressed());
+                if (p.socialWebActive() && p.socialWeb() != null) {
+                    sw = p.socialWeb();
+                    trace.add("screen_understanding:category=" + sw.category() + ":attribution="
+                            + (sw.attribution().isEmpty() ? "missing" : sw.attributionType())
+                            + ":consultation=" + sw.consultation() + ":missing=" + sw.missingFields().size()
+                            + ":duplicate=" + sw.duplicateSuppressed());
+                }
             } else {
                 trace.add("perception:skipped");
             }
@@ -87,8 +95,10 @@ final class UnifiedExperienceController {
                     : embodied.route(in.embodied, in.embodiedMode);
             trace.add("embodied:mode=" + in.embodiedMode + ":contract=" + em.contract() + ":reason=" + em.reason());
 
-            // Repeated identical screen content should not create a second reaction/utterance.
-            if (p != null && p.duplicateSuppressed() && em.contract() == SpontaneousEmbodiedRouter.Contract.SPEAK) {
+            // Repeated identical screen content should not create a second reaction/utterance. For Phase 19 screen
+            // understanding (explicit opt-in), a revisit/duplicate suppresses silent body reactions as well.
+            if (p != null && p.duplicateSuppressed() && (em.contract() == SpontaneousEmbodiedRouter.Contract.SPEAK
+                    || (p.socialWebActive() && em.contract() == SpontaneousEmbodiedRouter.Contract.SILENT_EMBODIED))) {
                 trace.add("duplicate_screen_suppressed");
                 return new Decision(in.nowMs, SpontaneousEmbodiedRouter.Contract.IGNORE, "silence", "duplicate_suppressed",
                         "", "", "", false, null, null, null, p, "duplicate_screen",
@@ -173,6 +183,13 @@ final class UnifiedExperienceController {
                 text = refl.promptLine() == null ? "" : refl.promptLine();
                 actionType = "reflection";
                 trace.add("reflection_selected:classification=reflection");
+            } else if (sw != null && !SocialWebExperienceBridge.localReaction(sw).isBlank()) {
+                // Phase 19: deterministic local grounded utterance derived only from observed lines. It is still
+                // gated by the existing SpontaneousSpeechGate/EmbodiedBody/CompanionPolicy path above.
+                classification = "screen_understanding";
+                text = SocialWebExperienceBridge.localReaction(sw);
+                actionType = "screen_understanding";
+                trace.add("screen_understanding_selected:chars=" + text.length());
             }
 
             UnifiedEscalationRouter.Plan esc = null;
@@ -181,9 +198,16 @@ final class UnifiedExperienceController {
                 trace.add("escalation:level=" + esc.level() + ":call=" + esc.shouldCallApi()
                         + ":reason=" + esc.reason());
             }
-            // Local text (joke / inside joke / reflection / policy normal) is already complete -> no extra API call.
+            // Phase 19 consultation policy can only restrict the existing escalation: device-only or silent
+            // screen understanding never triggers a paid API call even when the generic escalation router would.
+            boolean swBlocksApi = sw != null && (sw.consultation() == SocialWebScreenEngine.Consult.DEVICE_ONLY
+                    || sw.consultation() == SocialWebScreenEngine.Consult.SILENT);
+            if (swBlocksApi && esc != null && esc.shouldCallApi()) {
+                trace.add("escalation_blocked_by_screen_consultation:" + sw.consultation());
+            }
+            // Local text (screen understanding / joke / inside joke / reflection / policy normal) needs no API call.
             boolean localText = !text.isBlank();
-            boolean apiCall = !localText && esc != null && esc.shouldCallApi();
+            boolean apiCall = !localText && esc != null && esc.shouldCallApi() && !swBlocksApi;
             if (!localText && !apiCall) {
                 // No local text and API is not allowed -> silent; never invent an utterance.
                 trace.add("output:IGNORE:no_local_text_and_no_api");
@@ -197,6 +221,7 @@ final class UnifiedExperienceController {
             }
             if (classification.isEmpty()) classification = "normal";
             if (localText) actionType = "inside_joke".equals(classification) || "joke".equals(classification)
+                    || "screen_understanding".equals(classification)
                     ? classification : ("reflection".equals(classification) ? "reflection" : "normal");
             trace.add("output:SPEAK:classification=" + classification + ":apiCall=" + apiCall);
             List<String> sources = new ArrayList<>();

@@ -390,6 +390,9 @@ public final class MuseOverlay extends Service {
         narrative = null;
         worldModel = null;
         worldModelEpoch = -1L;
+        // Phase 19 screen-understanding rows are derived from narrative/observation consent; drop them from
+        // the live overlay path using the existing Store.delete cascade (Store-level withdrawal owns shared:*).
+        try { if (store != null) SocialWebExperienceBridge.forgetScreenMemories(store); } catch (RuntimeException ignored) {}
     }
 
     void prepareForWipe() {
@@ -2557,7 +2560,7 @@ public final class MuseOverlay extends Service {
                     } catch (RuntimeException ignored) {}
                 }
             }
-            autonomy.observe(obs.withPacket(packet),frame.image(),storyNote);
+            autonomy.observe(obs.withPacket(packet),frame.image(),storyNote,frame.layout());
             // Phase 12: notable world-model transitions react with existing bundled animations even when speech is
             // held (belief revision, contradiction, prediction hit/miss, foreshadow payoff, key person reappearance).
             if (world != null) {
@@ -2985,7 +2988,9 @@ public final class MuseOverlay extends Service {
                 + "\n判断v4 " + JudgementV4Gate.shadowSummary()
                 + "\n自発発話ゲート " + SpontaneousSpeechIntegration.mode(store) + " " + SpontaneousSpeechIntegration.shadowSummary()
                 + (embodied == null ? "" : "\n" + embodied.summary())
-                + (autonomy == null ? "" : "\n" + autonomy.costSummary());
+                + (autonomy == null ? "" : "\n" + autonomy.costSummary())
+                + (Phase19Flags.mode(store) == Phase19Flags.Mode.LEGACY ? ""
+                    : "\n画面理解19 mode=" + (Phase19Flags.shadow(store) ? "shadow" : "on") + " " + Phase19Flags.summaryJson());
     }
     java.util.List<DecisionTrace.Entry> recentDecisions(int limit) { return decisions.latest(limit); }
 
