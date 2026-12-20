@@ -1,7 +1,7 @@
 # Phase 16 Integrated Features Report
 
 Branch: `integration/phase16-unified-experience`  
-Base: `650a21b` (`fix/phase15-release-reliability`, PR #22 open/unmerged; `origin/main` remains `147f6db`)  
+Base: `650a21b` (`fix/phase15-release-reliability`; PR #22 was merged to `main` as `2c83d36` while Phase 16 was in verification, so the PR now contains only Phase 16 changes relative to `main`)  
 Code commits: `b2f7e77` (integration) + `8deaef1` (controller stop/deletion fail-closed guard); final JVM/Android/probe verification on `8deaef1`; 31-min soak ran on the `b2f7e77` built APK (guard only affects debug opt-in path)
 
 Phase 16 connects the validated research artifacts and existing Engawa modules into one opt-in execution path. Nothing new is default-on: **LEGACY remains the default**, `DISTILLED` stays sealed, all new flags default OFF and are writable only in debug builds. No paid API was called, no GPU was used, no new research was started, and no new schema/DB/model bundle was added.

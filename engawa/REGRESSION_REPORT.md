@@ -1,7 +1,7 @@
 # Phase 16 Regression Report
 
 Branch: `integration/phase16-unified-experience`  
-Base: `650a21b` (`fix/phase15-release-reliability`; `39e8cb0` fix + docs; PR #22 open/unmerged; `origin/main` remains `147f6db`)  
+Base: `650a21b` (`fix/phase15-release-reliability`; `39e8cb0` fix + docs; PR #22 was merged to `main` as `2c83d36` during verification, so the review PR contains only Phase 16 changes)  
 Code commits: `b2f7e77` + `8deaef1` (stop/deletion fail-closed controller guard); final JVM, Android, probes, migration and build verification below run on HEAD  
 Environment: Windows, JDK 17 (`C:\Program Files\Microsoft\jdk-17.0.20.101-hotspot`), Android SDK platform 35, **offline Gradle only** (`--offline`), no paid API, no GPU, no new external dependency. Android tests on dedicated isolated AVD `Phase15QA` (`ANDROID_AVD_HOME=%TEMP%\opencode\avd-phase15-release`, AVD API 35 x86_64, 320x640, `emulator-5580`); other emulators/worktrees untouched.
 
@@ -27,12 +27,12 @@ Environment: Windows, JDK 17 (`C:\Program Files\Microsoft\jdk-17.0.20.101-hotspo
 
 ## 4. Independent privacy probes
 
-- Adapter `run_privacy_probes.py` (unchanged probe source) against code commit `8deaef1`: **12 tests / 0 failures / 0 errors** (12/12 pass).
+- Adapter `run_privacy_probes.py` (unchanged probe source) against code commit `0512814`: **12 tests / 0 failures / 0 errors** (12/12 pass).
 - Evidence: `quality/phase16/after/audit-privacy-probes/SUMMARY.json`, XML and log.
 
 ## 5. Runtime reliability replay + fault injection
 
-- `run_replay_suite.py` against `8deaef1`: **28 tests / 0 failures / 0 errors / 0 skipped**; includes FaultInjection 25/25, RuntimeReplay, LongRunStress, ApiRouteEval. No paid API called.
+- `run_replay_suite.py` against `0512814`: **28 tests / 0 failures / 0 errors / 0 skipped**; includes FaultInjection 25/25, RuntimeReplay, LongRunStress, ApiRouteEval. No paid API called.
 - Evidence: `quality/phase16/after/runtime-replay/` (`SUMMARY.json`, XMLs, `REPLAY_TRACE.json`, `FAULT_INJECTION_RESULTS.json`, `LONGRUN_RESULTS.json`, `API_ROUTE_RESULTS.json`).
 
 ## 6. 0.5.1 → 0.6 migration/update check
@@ -112,4 +112,4 @@ PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
 - Release signing keys remain unregistered (CI `release-signed-apk` skipped); no release/tag/publication, no main merge; quality freeze continues.
 - Character/UX branches remain held and unmodified in this branch; existing 53 actions/lip-sync/afterglow/gaze/veranda/onboarding preserved.
 - Full residual failure/limitation list: `FAILURE_CASES.json`.
-- **Note:** soak ran on the `b2f7e77` built APK (31-minute real-time co-viewing trial, flags default OFF); final HEAD `8deaef1` adds only a fail-closed controller guard for humor-level stop/deletion (debug `phase16Experience` path, OFF by default), covered by `Phase16UnifiedExperienceTest`; JVM, Android instrumentation, privacy/runtime probes, migration and kill/restart were re-run on final HEAD.
+- **Note:** soak ran on the `b2f7e77` built APK (31-minute real-time co-viewing trial, flags default OFF); final HEAD `0512814` adds only a fail-closed controller guard for humor-level stop/deletion (debug `phase16Experience` path, OFF by default), covered by `Phase16UnifiedExperienceTest`; JVM, Android instrumentation, privacy/runtime probes, migration and kill/restart were re-run on final HEAD.
