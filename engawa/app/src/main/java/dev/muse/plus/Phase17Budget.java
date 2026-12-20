@@ -24,7 +24,7 @@ final class Phase17Budget {
     static final long IMAGE_TOKENS_PER_CALL = 1_500L;
     static final long OUTPUT_PER_CALL = 300L;
     static final long REASONING_PER_CALL = 0L; // deepseek-flash thought/reflect calls keep thinking disabled
-    static final double FX_JPY_PER_USD = ApiUsage.JPY_PER_USD;
+    static final double FX_JPY_PER_USD = ApiUsage.BUDGET_JPY_PER_USD;
     static final double SAFETY_BUFFER = 0.20;
     static final int DESIRED_CALLS_PER_HOUR = 17;
 
@@ -138,6 +138,9 @@ final class Phase17Budget {
             double estimate = costYen(ApiUsage.FLASH_PEAK, perCallInputMiss, Math.min(inputTokens, CACHE_HIT_PER_CALL),
                     imageTokens, outputTokens, reasoningTokens, FX_JPY_PER_USD) * (1.0 + SAFETY_BUFFER);
             if (spent + estimate > plan.monthlyCapYen()) return false;
+            // Compatibility planner also honors the canonical UnifiedBudgetGuard ledger (holds/settled spend).
+            long guardRemainingMicroYen = UnifiedBudgetGuard.remainingMicroYen(store.narrative(), null, nowMs);
+            if (guardRemainingMicroYen < (long) Math.ceil(estimate * UnifiedBudgetGuard.YEN)) return false;
             String p = purpose == null ? "" : purpose;
             if (plan.allocation().containsKey(p)) {
                 double purposeSpent = purposeSpentYen(rows, month, p);

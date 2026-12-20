@@ -32,6 +32,7 @@ final class UnifiedExperienceController {
         SpontaneousEmbodiedRouter.Input embodied;
         SpontaneousEmbodiedRouter.Mode embodiedMode = SpontaneousEmbodiedRouter.Mode.UNIFIED;
         UnifiedHumorPolicy.Input humor;
+        UnifiedHumorPolicy.Result humorResult;
         UnifiedEscalationRouter.Input escalation;
         ReflectionIntegration.Outcome reflectionOutcome;
         boolean reflectionFirst;
@@ -43,6 +44,8 @@ final class UnifiedExperienceController {
         StepInput embodied(SpontaneousEmbodiedRouter.Input v) { embodied = v; return this; }
         StepInput embodiedMode(SpontaneousEmbodiedRouter.Mode v) { embodiedMode = v == null ? SpontaneousEmbodiedRouter.Mode.LEGACY : v; return this; }
         StepInput humor(UnifiedHumorPolicy.Input v) { humor = v; return this; }
+        /** Optional precomputed result from HumorIntegration.decide (stateful rejections/cooldowns merged). */
+        StepInput humorResult(UnifiedHumorPolicy.Result v) { humorResult = v; return this; }
         StepInput escalation(UnifiedEscalationRouter.Input v) { escalation = v; return this; }
         StepInput reflection(ReflectionIntegration.Outcome v) { reflectionOutcome = v; return this; }
         StepInput reflectionFirst(boolean v) { reflectionFirst = v; return this; }
@@ -124,8 +127,8 @@ final class UnifiedExperienceController {
                 text = refl.promptLine() == null ? "" : refl.promptLine();
                 actionType = "reflection";
                 trace.add("reflection_selected:classification=reflection");
-            } else if (in.humorEnabled && in.humor != null) {
-                hr = UnifiedHumorPolicy.decide(in.humor);
+            } else if (in.humorEnabled && (in.humorResult != null || in.humor != null)) {
+                hr = in.humorResult != null ? in.humorResult : UnifiedHumorPolicy.decide(in.humor);
                 trace.add("humor:decision=" + hr.decision() + ":classification=" + hr.classification()
                         + ":reason=" + hr.reason() + ":vetoes=" + hr.vetoes().size());
                 if (hr.speaks() && hr.text() != null && !hr.text().isBlank()) {

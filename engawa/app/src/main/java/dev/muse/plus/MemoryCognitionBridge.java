@@ -261,6 +261,81 @@ final class MemoryCognitionBridge {
         return tryHumor(store, req, new SpontaneousEmbodiedRouter());
     }
 
+    /** Runtime humor input builder for AutonomyHost (canonical SharedExperienceMemory + HumorIntegration). */
+    record RuntimeHumor(UnifiedHumorPolicy.Input input, UnifiedHumorPolicy.Result result,
+                        String topLabel, String topTopic, String topSourceId, String jokeId) {
+        boolean joke() { return result != null && result.isJoke(); }
+    }
+
+    static RuntimeHumor runtimeHumor(Store store, String query, String workTitle, String activity,
+                                     String observation, boolean userSpeaking, float distress, float seriousness,
+                                     float tense, float receptivity, long now) {
+        if (store == null || store.hasPendingDeletions()) return null;
+        String q = query == null ? "" : query;
+        String work = workTitle == null ? "" : workTitle;
+        List<SharedExperienceMemory.Recalled> recalled = SharedExperienceMemory.recall(store, q, work, now, 3);
+        if (recalled.isEmpty()) return null;
+        SharedExperienceMemory.Recalled top = recalled.get(0);
+        String topicKey = MemoryKeys.workKey(work);
+        if (topicKey.isEmpty()) topicKey = top.memory().workKey();
+        List<UnifiedHumorPolicy.MemoryRef> refs = new ArrayList<>();
+        String topLabel = "";
+        for (SharedExperienceMemory.Recalled r : recalled) {
+            SharedExperienceMemory.Stored s = r.memory();
+            String id = s.entrySourceId();
+            String jokeId = "shared:" + s.eventKey();
+            String label = s.kind() == SharedExperienceMemory.Kind.SHARED_JOKE ? jokeLabel(s.body()) : "";
+            if (s == top.memory()) topLabel = label;
+            refs.add(new UnifiedHumorPolicy.MemoryRef(id, jokeId, label, topicKey, true, false,
+                    List.of(), List.of(), List.of(), s.body()));
+        }
+        List<UnifiedHumorPolicy.Candidate> candidates = new ArrayList<>();
+        for (SharedExperienceMemory.Recalled r : recalled) {
+            SharedExperienceMemory.Stored s = r.memory();
+            String text = null;
+            if (s.kind() == SharedExperienceMemory.Kind.GAME_FAILURE || s.kind() == SharedExperienceMemory.Kind.GAME_SUCCESS
+                    || s.kind() == SharedExperienceMemory.Kind.GAME_COMEBACK) {
+                String core = clip(s.body(), 36);
+                if (s.kind() == SharedExperienceMemory.Kind.GAME_FAILURE) text = core + "。次はきっと巻き返せるよ。";
+                else if (s.kind() == SharedExperienceMemory.Kind.GAME_COMEBACK) text = core + "。見事な逆転だったね！";
+                else text = core + "。いい場面だったね！";
+            }
+            if (text != null) {
+                candidates.add(new UnifiedHumorPolicy.Candidate(text, "tsukkomi", "rule",
+                        List.of(s.entrySourceId()), List.of(topicKey), "shared:" + s.eventKey(), 1,
+                        "after_user_finishes", true));
+            }
+        }
+        boolean gameTop = top.memory().kind() == SharedExperienceMemory.Kind.GAME_FAILURE
+                || top.memory().kind() == SharedExperienceMemory.Kind.GAME_COMEBACK
+                || top.memory().kind() == SharedExperienceMemory.Kind.SHARED_JOKE;
+        UnifiedHumorPolicy.Input in = new UnifiedHumorPolicy.Input(now)
+                .activity(activity == null ? "" : activity)
+                .scene(work + " " + clip(observation == null ? "" : observation, 100))
+                .observation(clip(observation == null ? "" : observation, 120))
+                .userUtterance(q)
+                .userSpeaking(userSpeaking)
+                .signals(new UnifiedHumorPolicy.Signals().distress(distress).seriousness(seriousness)
+                        .receptivity(receptivity).boredom(0.1f).interruptionRisk(0f)
+                        .tense(tense).necessity(gameTop ? 0.7f : 0.4f))
+                .memories(refs).externalCandidates(candidates);
+        UnifiedHumorPolicy.Result result = null;
+        try { result = HumorIntegration.decide(store, in); } catch (RuntimeException ignored) {}
+        String jokeId = "";
+        if (result != null) {
+            for (UnifiedHumorPolicy.MemoryRef m : refs) {
+                if (!m.id.isEmpty() && result.memoryIds().contains(m.id)) {
+                    jokeId = m.jokeId.isEmpty() ? m.id : m.jokeId;
+                    break;
+                }
+            }
+            if (jokeId.isEmpty()) {
+                jokeId = "rule:" + result.humorType() + ":" + Integer.toHexString(result.text().hashCode());
+            }
+        }
+        return new RuntimeHumor(in, result, topLabel, topicKey, top.memory().entrySourceId(), jokeId);
+    }
+
     private static String jokeLabel(String body) {
         if (body == null) return "";
         String b = body.strip();

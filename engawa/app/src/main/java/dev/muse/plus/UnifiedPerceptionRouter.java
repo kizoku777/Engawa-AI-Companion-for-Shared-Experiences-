@@ -61,7 +61,16 @@ final class UnifiedPerceptionRouter {
     private long previousHash;
     private long previousAt = Long.MIN_VALUE / 4;
     private Platform previousPlatform = Platform.UNKNOWN;
-    private final Stage11AcousticGate acoustic = new Stage11AcousticGate();
+    private final Stage11AcousticGate acoustic;
+
+    UnifiedPerceptionRouter() { this(null); }
+
+    /** Shares one Stage11AcousticGate with the runtime playback/VAD wiring and MuseOverlay YAMNet gate. */
+    UnifiedPerceptionRouter(Stage11AcousticGate acoustic) {
+        this.acoustic = acoustic == null ? new Stage11AcousticGate() : acoustic;
+    }
+
+    Stage11AcousticGate acousticGate() { return acoustic; }
 
     static Platform detectPlatform(String pkg, String activity, String title) {
         String p = pkg == null ? "" : pkg.toLowerCase(Locale.ROOT);

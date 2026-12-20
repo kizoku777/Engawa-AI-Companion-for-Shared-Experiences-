@@ -91,6 +91,11 @@ final class Phase17Coordinator {
     int replacedDecisions() { return replacedDecisions; }
     int pendingEvidence() { return pendingEvidence; }
     long lastGeneration() { return lastGeneration; }
+    /** Runtime hooks read these values after process(); never mutate the coordinator state. */
+    long lastObservedEntryId() { return lastObservedEntryId; }
+    String lastHumorJokeId() { return lastJokeId == null ? "" : lastJokeId; }
+    String lastHumorTopic() { return lastJokeTopic == null ? "" : lastJokeTopic; }
+    String lastHumorLabel() { return lastJokeLabel == null ? "" : lastJokeLabel; }
 
     private boolean stale() { return store == null || store.clearEpoch() != openedEpoch; }
 

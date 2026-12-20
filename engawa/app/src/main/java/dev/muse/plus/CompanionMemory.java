@@ -611,20 +611,21 @@ final class CompanionMemory {
     String promptContext(String query, String work, String personId, long now, int limit, String legacyFallback) {
         String base = promptContextBase(query, work, personId, now, limit, legacyFallback);
         String result = base == null ? "" : base;
-        if (Phase16Flags.enabled(store, Phase16Flags.MEMORY)) {
-            String derived = UnifiedMemoryIntegration.derivedContext(store, query, work, now);
-            if (derived != null && !derived.isBlank()) {
-                result = result.isBlank() ? derived : result.stripTrailing() + "\n" + derived;
-            }
-        }
-        // Phase 18 (debug opt-in): small, relevant, cited shared-experience context only (bounded tokens).
-        if (Phase18Flags.enabled(store, Phase18Flags.MEMORY_CONTEXT) && !wipeBlocked()) {
+        // Phase 18 schema v6 canonical context (debug opt-in) takes precedence over the retired Phase 16
+        // JSON-ledger context so the two derived-memory sources are never concatenated into one prompt.
+        boolean phase18Context = Phase18Flags.enabled(store, Phase18Flags.MEMORY_CONTEXT) && !wipeBlocked();
+        if (phase18Context) {
             try {
                 SharedExperienceMemory.PromptContext ctx = SharedExperienceMemory.context(store, query, work, now, 3, 240);
                 if (!ctx.text().isBlank()) {
                     result = result.isBlank() ? ctx.text() : result.stripTrailing() + "\n" + ctx.text();
                 }
             } catch (RuntimeException ignored) {}
+        } else if (Phase16Flags.enabled(store, Phase16Flags.MEMORY)) {
+            String derived = UnifiedMemoryIntegration.derivedContext(store, query, work, now);
+            if (derived != null && !derived.isBlank()) {
+                result = result.isBlank() ? derived : result.stripTrailing() + "\n" + derived;
+            }
         }
         return result;
     }

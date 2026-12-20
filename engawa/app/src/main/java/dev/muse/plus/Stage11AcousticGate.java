@@ -37,7 +37,7 @@ final class Stage11AcousticGate {
     private long accepted, suppressedDuplicate, weakOnly, droppedUnavailable;
 
     /** Explicit audio availability flag; false forces empty output (visual path is never changed). */
-    void audioAvailable(boolean available) {
+    synchronized void audioAvailable(boolean available) {
         this.audioAvailable = available;
         if (!available) {
             tracks.clear();
@@ -46,14 +46,14 @@ final class Stage11AcousticGate {
         }
     }
 
-    void vadFrame(long atMs, boolean speaking) {
+    synchronized void vadFrame(long atMs, boolean speaking) {
         if (!audioAvailable) { vadSpeech = false; return; }
         if (speaking) { vadSpeech = true; lastSpeechActivityAt = Math.max(lastSpeechActivityAt, atMs); }
         else if (vadSpeech && atMs - lastSpeechActivityAt >= 200) vadSpeech = false;
     }
 
     /** ASR is only opened when audio is available, VAD saw speech and the phrase gap is >= 0.6 s. */
-    boolean asrGateOpen(long nowMs) {
+    synchronized boolean asrGateOpen(long nowMs) {
         return audioAvailable && vadSpeech && nowMs - lastSpeechActivityAt >= ASR_FINAL_GAP_MS;
     }
 

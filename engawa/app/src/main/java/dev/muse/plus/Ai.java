@@ -217,7 +217,7 @@ final class Ai {
                 : URI.create(url).toURL().openConnection());
         job.connection = connection;
         UsageBudget budget=new UsageBudget(store);
-        boolean guardOn = deepseek && Phase16Flags.enabled(store, Phase16Flags.BUDGET);
+        boolean guardOn = deepseek;
         String guardCallId = guardOn ? java.util.UUID.randomUUID().toString() : "";
         UnifiedBudgetGuard.Bucket guardBucket = UnifiedBudgetGuard.Bucket.CHAT_SPONTANEOUS;
         long guardMaxTokens = body.optInt("max_tokens", 256);
@@ -233,7 +233,7 @@ final class Ai {
                 guardBucket = UnifiedBudgetGuard.bucketFor(purposeForBucket, !image.isEmpty(), memoryTask);
                 UnifiedBudgetGuard.Reservation res = UnifiedBudgetGuard.reserve(store.narrative(), guardCallId,
                         guardBucket, model, guardEstInput, guardMaxTokens, image.isEmpty() ? 0 : 1,
-                        System.currentTimeMillis(), ApiUsage.JPY_PER_USD);
+                        System.currentTimeMillis(), UnifiedBudgetGuard.DEFAULT_JPY_PER_USD);
                 if (!res.accepted()) {
                     throw new IllegalArgumentException("DeepSeek の日額または月額上限です。利用額を確認してください");
                 }
@@ -331,7 +331,7 @@ final class Ai {
                                 image.isEmpty() ? 0 : UnifiedBudgetGuard.IMAGE_TOKENS, 0);
                     }
                     UnifiedBudgetGuard.settle(store.narrative(), guardCallId, detail, rejected, sent, reported,
-                            System.currentTimeMillis(), ApiUsage.JPY_PER_USD);
+                            System.currentTimeMillis(), UnifiedBudgetGuard.DEFAULT_JPY_PER_USD);
                 } catch (RuntimeException ignored) {}
             }
             connection.disconnect();

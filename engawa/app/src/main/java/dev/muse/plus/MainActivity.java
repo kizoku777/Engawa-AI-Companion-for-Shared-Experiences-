@@ -1448,7 +1448,7 @@ public final class MainActivity extends Activity {
         box.addView(pictures);
         box.addView(Ui.text(this,"利用上限（米セント・1日／1か月・0で停止）",13,Ui.MUTED));
         EditText day=Ui.input(this,"日額（米セント）",String.valueOf(store.number("dailyBudgetCents",100)));
-        EditText month=Ui.input(this,"月額（米セント）",String.valueOf(store.number("monthlyBudgetCents",1000)));
+        EditText month=Ui.input(this,"月額（米セント）",String.valueOf(store.number("monthlyBudgetCents",UsageBudget.DEFAULT_MONTHLY_BUDGET_CENTS)));
         day.setInputType(InputType.TYPE_CLASS_NUMBER);
         month.setInputType(InputType.TYPE_CLASS_NUMBER);
         box.addView(Ui.text(this,"1日の上限（米セント：100 = 約150円）",12,Ui.MUTED));box.addView(day);

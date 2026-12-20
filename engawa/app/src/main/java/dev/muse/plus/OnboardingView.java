@@ -170,7 +170,7 @@ final class OnboardingView extends FrameLayout {
         draftLifeSupport = store.number("lifeSupport", 0);
         draftUseDeepSeek = "cloud".equals(store.text("mode", Ai.DEVICE)) && "deepseek".equals(store.text("provider", ""));
         draftDayBudget = store.number("dailyBudgetCents", 100);
-        draftMonthBudget = store.number("monthlyBudgetCents", 1000);
+        draftMonthBudget = store.number("monthlyBudgetCents", UsageBudget.DEFAULT_MONTHLY_BUDGET_CENTS);
         // Fail-closed: observation and cloud sharing always start OFF unless already consented
         draftObserve = store.flag("observe");
         draftAudio = store.flag("audioContext");

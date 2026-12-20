@@ -6,7 +6,10 @@ import android.os.Looper;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -42,6 +45,15 @@ final class AutonomyHost {
         default void thought(String raw, AutonomyBridge.Observation observation) {}
         /** Phase 17: read-only access to the overlay's current world-model session (null when unavailable). */
         default WorldModelSession worldModelForPhase17() { return null; }
+        /** Shared acoustic gate instance (playback availability + VAD + YAMNet) for the canonical path. */
+        default Stage11AcousticGate acousticGate() { return null; }
+        default boolean playbackAudioAvailable() { return false; }
+        default boolean vadSpeechNow() { return false; }
+        default RuntimeBudget.Tier runtimeTier() { return RuntimeBudget.Tier.FULL; }
+        default boolean unifiedSpeaking() { return false; }
+        default boolean unifiedAnswering() { return false; }
+        default boolean unifiedBubbleVisible() { return false; }
+        default boolean embodiedReady() { return false; }
     }
 
     private final Store store;
@@ -59,6 +71,17 @@ final class AutonomyHost {
     private final ApiCostGate costGate = new ApiCostGate();
     /** Phase 17: shared-experience memory / reflection / personality / humor / arbitration (LEGACY default). */
     private final Phase17Coordinator phase17;
+    /** Canonical Phase 16/18 opt-in orchestration executed from this single v3 host path. */
+    private final UnifiedExperienceController unified;
+    private final TruthMaintenanceLayer reflectionTruth = new TruthMaintenanceLayer();
+    private final ReflectionTiming reflectionTiming = new ReflectionTiming();
+    private long lastRuntimeMemoryAt;
+    private String lastRuntimeMemorySig = "";
+    private long lastReflectionAt;
+    private String lastReflectionSig = "";
+    private String lastHumorJokeId = "", lastHumorTopic = "", lastHumorLabel = "";
+    /** Opt-in Phase 18 evaluation counters (numbers only; exported in summary when EVALUATION is enabled). */
+    private long evalUnifiedSteps, evalUnifiedLocalSpeaks, evalReflections, evalHumorUses, evalRejections;
     private AutonomyEngine engine;
     private int seq;
     private long lastSave;
@@ -76,6 +99,10 @@ final class AutonomyHost {
         this.openedEpoch = store.clearEpoch();
         this.memory = CompanionMemory.get(context);
         this.phase17 = new Phase17Coordinator(store);
+        Stage11AcousticGate sharedAcoustic = stage == null ? null : stage.acousticGate();
+        UnifiedPerceptionRouter perceptionRouter = sharedAcoustic == null
+                ? new UnifiedPerceptionRouter() : new UnifiedPerceptionRouter(sharedAcoustic);
+        this.unified = new UnifiedExperienceController(perceptionRouter, new SpontaneousEmbodiedRouter());
         AutonomyConfig config = config(context);
         // Android-only perception hygiene (Phase 2). Applied only to the running host so the shipped research config
         // returned by config(Context) stays bit-identical to v3_optimized_config.json and the 1,676-tick parity fixture.
@@ -162,6 +189,15 @@ final class AutonomyHost {
     }
 
     /** The conversation panel's reply, so that the arc, repetition checks and topic turns know it. */
+    /** Scene reset: clears the unified controller/perception/embodied state on the worker thread. */
+    void resetRuntimeState() {
+        if (closed || stale()) return;
+        worker.execute(() -> {
+            if (closed || stale()) return;
+            try { unified.reset(); } catch (RuntimeException ignored) {}
+        });
+    }
+
     void replied(String text) {
         if (closed || stale() || text == null || text.isBlank()) return;
         worker.execute(() -> {
@@ -256,7 +292,11 @@ final class AutonomyHost {
                     engine.conversation.s.arc, engine.conversation.s.momentum, s.moodValence, s.moodArousal, s.curiosity, s.fatigue,
                     engine.opinion.activeList().size(), engine.interest.interests.size(), engine.topicBuffer.activeCount(), engine.memory.nodes.size())
                     + "\n" + costGate.summary()
-                    + "\n" + phase17.summary();
+                    + "\n" + phase17.summary()
+                    + (Phase18Flags.enabled(store, Phase18Flags.EVALUATION)
+                        ? "\n\u8a55\u4fa1: unified=" + evalUnifiedSteps + " localSpeak=" + evalUnifiedLocalSpeaks
+                            + " reflection=" + evalReflections + " humorUse=" + evalHumorUses
+                            + " reject=" + evalRejections : "");
             main.post(() -> out.accept(text));
         });
     }
@@ -342,14 +382,376 @@ final class AutonomyHost {
         }
         final AutonomyTypes.Decision reviewed = coViewingReview(o, decision);
         AutonomyTypes.Decision finalDecision = reviewed;
-        try {
-            finalDecision = phase17.process(o, reviewed, userTurn || (o.userText() != null && !o.userText().isBlank()),
-                    currentNote, stage.worldModelForPhase17(), System.currentTimeMillis());
-        } catch (RuntimeException ignored) { finalDecision = reviewed; }
+        long wallNow = System.currentTimeMillis();
+        long uptime = android.os.SystemClock.uptimeMillis();
+        boolean userTurnNow = userTurn || (o.userText() != null && !o.userText().isBlank());
+        boolean unifiedActive = Phase16Flags.enabled(store, Phase16Flags.EXPERIENCE);
+        long memoryEntryId = -1;
+        if (!unifiedActive && Phase17Flags.mode(store) != Phase17Flags.Mode.LEGACY) {
+            try {
+                finalDecision = phase17.process(o, reviewed, userTurnNow, currentNote, stage.worldModelForPhase17(), wallNow);
+                if (Phase17Flags.optIn(store)) {
+                    memoryEntryId = phase17.lastObservedEntryId();
+                    syncHumorFromPhase17();
+                }
+            } catch (RuntimeException ignored) { finalDecision = reviewed; }
+        }
+        if (unifiedActive || !Phase17Flags.optIn(store)) {
+            if (memoryEntryId <= 0) memoryEntryId = recordRuntimeExperience(o, wallNow, userTurnNow);
+        }
+        ReflectionIntegration.Outcome reflection = null;
+        try { reflection = maybeCanonicalReflection(o, memoryEntryId, wallNow, uptime); }
+        catch (RuntimeException ignored) {}
+        if (unifiedActive) {
+            try {
+                AutonomyTypes.Decision unifiedDecision = unifiedDecision(o, finalDecision, reflection, wallNow, uptime);
+                if (unifiedDecision != null) finalDecision = unifiedDecision;
+            } catch (RuntimeException ignored) {}
+        }
+        try { handleCanonicalFeedback(o, userTurnNow, wallNow); } catch (RuntimeException ignored) {}
         final AutonomyTypes.Decision delivered = finalDecision;
         main.post(() -> { if (!closed && !stale()) stage.perform(delivered, o); });
         long wall = System.currentTimeMillis();
         if (wall - lastSave >= SAVE_EVERY_MS) save(false);
+    }
+
+    /** OCC object from the host's read-only world model (null when unavailable). */
+    private static OccAppraisal occAppraisal(WorldModelSession w) {
+        try { return w != null && w.companion() != null ? w.companion().appraisal() : null; }
+        catch (RuntimeException ignored) { return null; }
+    }
+
+    private static OccAppraisal.Reading occReading(WorldModelSession w, long nowMs) {
+        try {
+            OccAppraisal a = occAppraisal(w);
+            return a == null ? null : a.peek(nowMs);
+        } catch (RuntimeException ignored) { return null; }
+    }
+
+    private void syncHumorFromPhase17() {
+        String joke = phase17.lastHumorJokeId();
+        if (joke != null && !joke.isBlank()) {
+            lastHumorJokeId = joke;
+            lastHumorTopic = phase17.lastHumorTopic();
+            lastHumorLabel = phase17.lastHumorLabel();
+        }
+    }
+
+    private ContextEngine.Situation unifiedSituation(AutonomyBridge.Observation o, long uptime) {
+        int importance = 35, novelty = 20;
+        if (o.packet() != null) {
+            importance = (int) Math.round(Math.max(0.0, Math.min(1.0, o.packet().importance())) * 100.0);
+            novelty = (int) Math.round(Math.max(0.0, Math.min(1.0, o.packet().novelty())) * 100.0);
+        } else if (o.screenText() != null && !o.screenText().isBlank()) {
+            importance = PerceptionRules.outcome(o.screenText() + " " + (o.subtitle() == null ? "" : o.subtitle()))
+                    != PerceptionRules.Outcome.NONE ? 75 : 35;
+        }
+        return new ContextEngine.Situation(uptime, o.app() == null ? "" : o.app(), o.activity() == null ? "" : o.activity(),
+                75, false, List.of(), importance, novelty, o.userSpeaking(), o.mediaDialogue(), o.tense(), false,
+                -1L, -1L, -1L, 0, Map.of(), List.of());
+    }
+
+    private static String runtimeQuery(AutonomyBridge.Observation o) {
+        String q = ((o.userText() == null ? "" : o.userText()) + " "
+                + (o.screenText() == null ? "" : o.screenText()) + " "
+                + (o.subtitle() == null ? "" : o.subtitle())).strip();
+        if (q.length() > 160) q = q.substring(0, 160);
+        return q;
+    }
+
+    /** Runtime writes into the canonical schema v6 shared-experience memory (debug opt-in only). */
+    private long recordRuntimeExperience(AutonomyBridge.Observation o, long wallNow, boolean userTurnNow) {
+        if (store == null || o == null || !Phase18Flags.enabled(store, Phase18Flags.SHARED_MEMORY)) return -1;
+        try {
+            if (Phase18Flags.enabled(store, Phase18Flags.RETENTION)) {
+                try { SharedExperienceMemory.consolidate(store, wallNow, MemoryRetention.Policy.ADAPTIVE); } catch (RuntimeException ignored) {}
+            }
+            if (!o.permitted()) return -1;
+            String screen = o.screenText() == null ? "" : o.screenText().strip();
+            String sub = o.subtitle() == null ? "" : o.subtitle().strip();
+            String user = o.userText() == null ? "" : o.userText().strip();
+            if (Rules.confidential(screen + " " + sub + " " + user)) return -1;
+            boolean userWrite = userTurnNow && !user.isEmpty() && store.flag("history");
+            boolean observationWrite = !userWrite && store.flag("narrativeMemory") && (screen.length() + sub.length() >= 8);
+            if (!userWrite && !observationWrite) return -1;
+            String text = userWrite ? user : (sub.isEmpty() || screen.contains(sub) ? screen : screen + " / " + sub);
+            if (text.length() < 4) return -1;
+            String sig = (userWrite ? "user|" : "obs|") + MemoryKeys.workKey(o.work() == null ? "" : o.work()) + "|" + text;
+            if (sig.equals(lastRuntimeMemorySig) && wallNow - lastRuntimeMemoryAt < 20_000L) return -1;
+            SharedExperienceMemory.Kind kind = Phase17Coordinator.canonicalKind(o.app(), o.work(), o.activity(), screen, sub, userWrite);
+            String eventId = (userWrite ? "conv_" : "obs_") + Long.toString(wallNow, 36) + "_" + Integer.toHexString(sig.hashCode());
+            double importance = o.packet() != null ? o.packet().importance()
+                    : (PerceptionRules.outcome(screen + " " + sub) != PerceptionRules.Outcome.NONE ? 0.75 : 0.5);
+            int weight = importance >= 0.7 ? 4 : 3;
+            int confidence = userWrite ? 90 : 80;
+            String summary = text.length() > 220 ? text.substring(0, 219) + "\u2026" : text;
+            long id = SharedExperienceMemory.record(store, kind, o.work() == null ? "" : o.work(), eventId, summary, "",
+                    weight, confidence, userWrite, wallNow, List.of());
+            if (id > 0) {
+                lastRuntimeMemorySig = sig;
+                lastRuntimeMemoryAt = wallNow;
+            }
+            return id;
+        } catch (RuntimeException ignored) { return -1; }
+    }
+
+    /**
+     * Canonical ReflectionIntegration/MemoryCognitionBridge runtime write path (debug opt-in). Writes one
+     * evidence-cited derived reflection per changed observation signature (60 s debounce) and returns the
+     * outcome so the unified controller can decide whether to speak it under the same ReflectionTiming gate.
+     */
+    private ReflectionIntegration.Outcome maybeCanonicalReflection(AutonomyBridge.Observation o, long memoryEntryId,
+                                                                  long wallNow, long uptime) {
+        if (store == null || o == null || memoryEntryId <= 0) return null;
+        if (!(Phase16Flags.enabled(store, Phase16Flags.REFLECTION)
+                || Phase18Flags.enabled(store, Phase18Flags.REFLECTION_MEMORY))) return null;
+        String work = o.work() == null ? "" : o.work();
+        String query = runtimeQuery(o);
+        if (query.isBlank()) query = work;
+        if (query.isBlank()) return null;
+        String sig = MemoryKeys.workKey(work) + "|" + query;
+        if (sig.equals(lastReflectionSig) && wallNow - lastReflectionAt < 60_000L) return null;
+        lastReflectionSig = sig;
+        lastReflectionAt = wallNow;
+        WorldModelSession wm = stage == null ? null : stage.worldModelForPhase17();
+        OccAppraisal occ = occAppraisal(wm);
+        long up = uptime > 0 ? uptime : android.os.SystemClock.uptimeMillis();
+        boolean speaking = stage != null && stage.unifiedSpeaking();
+        boolean answering = stage != null && stage.unifiedAnswering();
+        boolean bubbleVisible = stage != null && stage.unifiedBubbleVisible();
+        boolean conservePower = store.flag("preferSilent");
+        ReflectionIntegration.Outcome outcome = null;
+        try {
+            outcome = MemoryCognitionBridge.reflect(store,
+                    new MemoryCognitionBridge.ReflectionRequest(query, work, "")
+                            .timing(speaking, answering, bubbleVisible, o.userSpeaking(), o.mediaDialogue(),
+                                    o.tense(), conservePower),
+                    reflectionTruth, null, wm, occ, store.adaptation(), reflectionTiming);
+        } catch (RuntimeException ignored) {}
+        if (outcome != null) { evalReflections++; return outcome; }
+        // Fallback: write an inference reflection directly cited to the memory row just observed.
+        try {
+            String source = "entry:" + memoryEntryId;
+            String evidence = o.screenText() != null && !o.screenText().isBlank()
+                    ? o.screenText().strip() : (o.userText() == null ? "" : o.userText().strip());
+            if (evidence.length() > 44) evidence = evidence.substring(0, 43) + "\u2026";
+            String claim = "\u5171\u6709\u4f53\u9a13\u300c" + evidence + "\u300d\u304b\u3089\u6c17\u3065\u304d\u304c\u3042\u3063\u305f";
+            ReflectionIntegration.Input in = new ReflectionIntegration.Input(wallNow, claim)
+                    .kind(StructuredReflectionLedger.INFERENCE).work(work)
+                    .target(MemoryKeys.workKey(work))
+                    .forEvidence(source).sources(source).confidence(0.6)
+                    .timing(speaking, answering, bubbleVisible, o.userSpeaking(), o.mediaDialogue(),
+                            o.tense(), conservePower);
+            ReflectionIntegration.Outcome written = ReflectionIntegration.reflect(store.narrative(), in,
+                    reflectionTruth, null, wm, occ, store.adaptation(), reflectionTiming);
+            if (written != null) evalReflections++;
+            return written;
+        } catch (RuntimeException ignored) { return null; }
+    }
+
+    private void handleCanonicalFeedback(AutonomyBridge.Observation o, boolean userTurnNow, long wallNow) {
+        if (store == null || o == null || !userTurnNow) return;
+        String text = o.userText() == null ? "" : o.userText().strip();
+        if (text.isBlank()) return;
+        boolean optIn = Phase17Flags.optIn(store) || Phase16Flags.enabled(store, Phase16Flags.HUMOR)
+                || Phase18Flags.enabled(store, Phase18Flags.HUMOR_MEMORY);
+        if (!optIn) return;
+        boolean reject = JapaneseHumor.isExplicitReject(text);
+        boolean positive = !reject && JapaneseHumor.isExplicitPositive(text);
+        boolean negative = !reject && JapaneseHumor.isExplicitNegative(text);
+        String topic = !lastHumorTopic.isBlank() ? lastHumorTopic : MemoryKeys.workKey(o.work() == null ? "" : o.work());
+        if (topic.isBlank()) topic = "general";
+        if (reject) {
+            try {
+                HumorIntegration.onExplicitReject(store, lastHumorJokeId, topic,
+                        lastHumorLabel.isBlank() ? List.of() : List.of(lastHumorLabel), wallNow);
+            } catch (RuntimeException ignored) {}
+            evalRejections++;
+            lastHumorJokeId = ""; lastHumorTopic = ""; lastHumorLabel = "";
+        } else if (positive || negative) {
+            try {
+                HumorIntegration.onFeedback(store, lastHumorJokeId, topic, positive ? "positive" : "negative", wallNow);
+            } catch (RuntimeException ignored) {}
+            if (negative) { lastHumorJokeId = ""; lastHumorTopic = ""; lastHumorLabel = ""; }
+        }
+    }
+
+    private record UnifiedBundle(UnifiedExperienceController.StepInput input,
+                                 ContextEngine.Situation situation, CompanionPolicy.Gate gate,
+                                 MemoryCognitionBridge.RuntimeHumor humor, float remainingFraction) {}
+
+    private UnifiedBundle buildUnifiedBundle(AutonomyBridge.Observation o, long wallNow, long uptime,
+                                             ReflectionIntegration.Outcome reflection) {
+        float remaining = (float) UnifiedBudgetGuard.remainingFraction(store, wallNow);
+        ContextEngine.Situation situation = unifiedSituation(o, uptime);
+        WorldModelSession wm = stage == null ? null : stage.worldModelForPhase17();
+        OccAppraisal.Reading reading = occReading(wm, wallNow);
+        boolean quiet = store.flag("preferSilent");
+        boolean budgetOk = remaining > 0f;
+        CompanionPolicy.Gate gate = new CompanionPolicy.Gate(false, CompanionPolicy.Action.NONE,
+                situation.importance(), 45, List.of("autonomy_v3"));
+        dev.engawa.policy.SpontaneousSpeechGate.Features features = SpontaneousSpeechIntegration.features(
+                situation, null, budgetOk, remaining, quiet, stage.embodiedReady(), false,
+                reading, uptime);
+        SpontaneousEmbodiedRouter.Input embodiedIn = SpontaneousEmbodiedRouter.Input
+                .of(uptime, features, gate, situation.activity())
+                .busy(stage.unifiedSpeaking(), stage.unifiedAnswering(), stage.unifiedBubbleVisible());
+        String work = o.work() == null ? "" : o.work();
+        String activity = o.activity() == null ? "" : o.activity();
+        MemoryCognitionBridge.RuntimeHumor runtimeHumor = null;
+        boolean humorOptIn = Phase16Flags.enabled(store, Phase16Flags.HUMOR)
+                || Phase18Flags.enabled(store, Phase18Flags.HUMOR_MEMORY);
+        if (humorOptIn) {
+            String query = runtimeQuery(o);
+            if (query.isBlank()) query = work;
+            float receptivity = Math.max(0f, Math.min(1f, store.prefs.getInt("humorReceptivity", 60) / 100f));
+            String observation = (o.screenText() == null ? "" : o.screenText()) + " "
+                    + (o.subtitle() == null ? "" : o.subtitle());
+            runtimeHumor = MemoryCognitionBridge.runtimeHumor(store, query, work, activity, observation,
+                    o.userSpeaking(), 0.1f, o.tense() || activity.startsWith("\u52c9\u5f37") || activity.startsWith("\u8aad\u66f8") ? 0.75f : 0.1f,
+                    o.tense() ? 0.8f : 0.1f, receptivity, wallNow);
+        }
+        boolean deviceOnly = Ai.DEVICE.equals(store.text("mode", Ai.DEFAULT_MODE)) || store.flag("offline");
+        boolean imageAvailable = image != null && !image.isEmpty();
+        UnifiedEscalationRouter.Input escalation = new UnifiedEscalationRouter.Input(wallNow)
+                .importance(Math.max(0.0, Math.min(1.0, situation.importance() / 100.0)))
+                .ambiguity(Math.max(0.0, Math.min(1.0, situation.novelty() / 100.0)))
+                .novelty(Math.max(0.0, Math.min(1.0, situation.novelty() / 100.0)))
+                .budgetRemainingFraction(remaining)
+                .tier(stage.runtimeTier())
+                .platform(activity)
+                .screenText(o.screenText() == null ? "" : o.screenText())
+                .requestText(o.userText() == null ? "" : o.userText())
+                .offline(store.flag("offline"))
+                .deviceOnly(deviceOnly)
+                .localOnly(!Ai.generative(store))
+                .consented(Ai.generative(store))
+                .shareContext(store.flag("shareContext"))
+                .image(imageAvailable, store.flag("observe"), store.flag("cloudVision"), store.flag("deepseekImages"));
+        UnifiedPerceptionRouter.Input perception = new UnifiedPerceptionRouter.Input(wallNow)
+                .app(o.app() == null ? "" : o.app())
+                .activity(activity)
+                .title(work)
+                .text(o.screenText() == null ? "" : o.screenText())
+                .image(imageAvailable)
+                .screenChanged(true)
+                .offline(store.flag("offline"))
+                .deviceOnly(deviceOnly)
+                .observe(store.flag("observe"))
+                .shareContext(store.flag("shareContext"))
+                .cloudVision(store.flag("cloudVision"))
+                .localVision(store.flag("localVision"))
+                .deepseekImages(store.flag("deepseekImages"))
+                .audio(store.flag("audioContext"), stage.playbackAudioAvailable(), stage.vadSpeechNow())
+                .userSpeaking(o.userSpeaking())
+                .tier(stage.runtimeTier());
+        UnifiedExperienceController.StepInput step = new UnifiedExperienceController.StepInput(wallNow)
+                .perception(perception)
+                .embodied(embodiedIn)
+                .embodiedMode(SpontaneousEmbodiedRouter.Mode.UNIFIED)
+                .humor(runtimeHumor == null ? null : runtimeHumor.input())
+                .humorResult(runtimeHumor == null ? null : runtimeHumor.result())
+                .escalation(escalation)
+                .reflection(reflection)
+                .reflectionFirst(reflection != null)
+                .flags(Phase16Flags.enabled(store, Phase16Flags.PERCEPTION),
+                        Phase16Flags.enabled(store, Phase16Flags.HUMOR),
+                        Phase16Flags.enabled(store, Phase16Flags.ESCALATION))
+                .workKey(MemoryKeys.workKey(work));
+        return new UnifiedBundle(step, situation, gate, runtimeHumor, remaining);
+    }
+
+    /** Canonical Phase 16/18 opt-in orchestration from the v3 host path; never runs in release/default mode. */
+    private AutonomyTypes.Decision unifiedDecision(AutonomyBridge.Observation o, AutonomyTypes.Decision base,
+                                                    ReflectionIntegration.Outcome reflection, long wallNow, long uptime) {
+        // User-typed turns are answered by the conversation panel; never override them from this proactive path.
+        if (o.userText() != null && !o.userText().isBlank()) return base;
+        UnifiedBundle bundle = buildUnifiedBundle(o, wallNow, uptime, reflection);
+        try {
+            WorldModelSession wm = stage.worldModelForPhase17();
+            SpontaneousSpeechIntegration.observe(store, bundle.situation(), null, bundle.gate(),
+                    bundle.remainingFraction() > 0f, false, store.flag("preferSilent"), stage.embodiedReady(),
+                    false, wm != null ? wm.companion() : null, uptime, bundle.remainingFraction(), null);
+        } catch (RuntimeException ignored) {}
+        UnifiedExperienceController.Decision d = unified.step(bundle.input());
+        if (d == null) return base;
+        evalUnifiedSteps++;
+        if (d.speaks() && !d.apiCall()) evalUnifiedLocalSpeaks++;
+        if (d.embodiedOnly()) {
+            try { unified.confirmDisplayed(d); } catch (RuntimeException ignored) {}
+        }
+        if (d.speaks() && d.reflection() != null) {
+            try {
+                String key = d.reflection().record() == null
+                        ? MemoryKeys.workKey(o.work() == null ? "" : o.work())
+                        : d.reflection().record().targetKey;
+                reflectionTiming.spoken(wallNow, key);
+            } catch (RuntimeException ignored) {}
+        }
+        MemoryCognitionBridge.RuntimeHumor rh = bundle.humor();
+        if (d.speaks() && d.humor() != null) {
+            if (rh != null && rh.joke() && rh.result() != null && d.text() != null
+                    && d.text().equals(rh.result().text())) {
+                String jokeId = rh.jokeId() == null ? "" : rh.jokeId();
+                try {
+                    HumorIntegration.recordUse(store, rh.input(), rh.result(), rh.topLabel(), rh.topTopic(),
+                            rh.topSourceId(), o.work() == null ? "" : o.work());
+                    evalHumorUses++;
+                    lastHumorJokeId = jokeId;
+                    lastHumorTopic = rh.topTopic();
+                    lastHumorLabel = rh.topLabel();
+                } catch (RuntimeException ignored) {}
+            }
+        }
+        return applyUnifiedDecision(d, base);
+    }
+
+    private AutonomyTypes.Decision applyUnifiedDecision(UnifiedExperienceController.Decision u,
+                                                        AutonomyTypes.Decision base) {
+        if (u == null || base == null) return base;
+        String action;
+        boolean voice;
+        String text;
+        String animation;
+        String intent;
+        String emotion = base.emotion();
+        if (u.speaks() && !u.apiCall() && u.text() != null && !u.text().isBlank()) {
+            action = "SPEAK";
+            voice = base.voiceAllowed();
+            text = u.text();
+            animation = base.animation();
+            intent = u.classification() == null || u.classification().isBlank() ? "normal" : u.classification();
+            if ("reflection".equals(u.classification())) emotion = "curious";
+            else if ("joke".equals(u.classification()) || "inside_joke".equals(u.classification())) emotion = "funny";
+        } else if (u.embodiedOnly()) {
+            action = "BODY_GESTURE";
+            voice = false;
+            text = "";
+            animation = u.bodyClip() != null && !u.bodyClip().isBlank() ? u.bodyClip() : base.animation();
+            intent = "silent_reaction";
+        } else if (u.ignored()) {
+            action = "SILENCE";
+            voice = false;
+            text = "";
+            animation = "idle_alive";
+            intent = "silence";
+        } else {
+            return base;
+        }
+        List<String> reasons = new ArrayList<>(base.reasons() == null ? List.of() : base.reasons());
+        reasons.add("phase16_unified:" + u.classification() + ":" + u.reason());
+        if (reasons.size() > 8) reasons = new ArrayList<>(reasons.subList(reasons.size() - 8, reasons.size()));
+        List<String> used = new ArrayList<>(base.usedMemoryIds() == null ? List.of() : base.usedMemoryIds());
+        if (u.humor() != null) for (String id : u.humor().memoryIds()) if (!used.contains(id)) used.add(id);
+        List<String> recalled = new ArrayList<>(base.recalled() == null ? List.of() : base.recalled());
+        if (!text.isBlank() && !recalled.contains(text) && recalled.size() < 8) recalled.add(text);
+        return new AutonomyTypes.Decision(base.tickId(), base.tSec(), base.sessionId(), action, voice, "PHASE16_UNIFIED",
+                reasons, text, base.innerThought(), emotion, animation, intent, base.topicKey(), base.salience(),
+                base.thinkStrength(), base.thoughtScore(), base.momentum(), base.moodValence(), base.moodArousal(),
+                base.stagedCount(), base.activeOpinions(), base.reflected(), base.opinionRevised(),
+                base.opinionTopicRevised(), used, base.surfacedTopicId(), base.llmCalls(), base.injection(),
+                base.hudOscillation(), base.arc(), base.apiSaved(), base.delegated(), base.expressions(),
+                base.topicSummary(), recalled);
     }
 
     /** Phase 8 item 4: co-viewing review after the engine decision; user replies are never modified. */
