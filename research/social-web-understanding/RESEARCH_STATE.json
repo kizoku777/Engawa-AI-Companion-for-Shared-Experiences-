@@ -1,0 +1,149 @@
+{
+  "schema": "engawa_swu_research_state_v1",
+  "stage": "Social & Web Understanding (Phase 0-10)",
+  "status": "completed_with_unverified_items",
+  "branch": "research/social-web-understanding",
+  "worktree_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\social-web-understanding",
+  "base_branch": "origin/integration/phase14-unified-companion",
+  "base_commit": "9b9745e",
+  "started_utc": "2026-12-20T07:17Z",
+  "independent_research_only": true,
+  "constraints_respected": {
+    "no_product_code_changes": true,
+    "no_main_changes": true,
+    "no_other_worktrees_touched": true,
+    "paid_api_calls": 0,
+    "gpu_consumption_cu": 0.0,
+    "gpu_allocations_refused": [
+      "A100",
+      "L4",
+      "T4"
+    ],
+    "own_cpu_colab_usage_estimated_cu": 0.04,
+    "final_balance_above_30_cu": true,
+    "new_research_auto_started": false
+  },
+  "phase_status": {
+    "phase0_oss_survey": "completed; see OSS_TECHNOLOGY_SURVEY.md",
+    "phase1_dataset": "synthetic proxy only: 240 eval items + 128 teacher_pool; 64 real-OCR rendered test screenshots; 0 real data, 0 human labels; see DATASET_MANIFEST.json",
+    "phase2_x": "completed on synthetic test; see X_UNDERSTANDING_REPORT.md",
+    "phase3_youtube": "completed on synthetic test (OCR-only/ASR-only/fusion/forced fallback; no VLM); see YOUTUBE_UNDERSTANDING_REPORT.md",
+    "phase4_web_tech": "completed on synthetic test; DOM vs AX+OCR vs fusion; claim/evidence F1; see WEB_UNDERSTANDING_REPORT.md",
+    "phase5_ocr_layout": "real OCR on 64 rendered synthetic test screenshots; RapidOCR ONNX CPU; see OCR_AND_LAYOUT_REPORT.md",
+    "phase6_teacher_distillation": "teacher reference vs direct vs distilled compared; distillation skipped (teacher not superior); tiny direct models 284,458 B selected; see DISTILLATION_REPORT.md",
+    "phase7_ondevice_candidates": "model comparison CSV; small models exported; Android handoff; see MODEL_COMPARISON.csv, ANDROID_INTEGRATION_HANDOFF.md",
+    "phase8_shared_knowledge": "SQLite fixture, linking, retrieval, deletion audit, forgetting sim; see SHARED_KNOWLEDGE_REPORT.md",
+    "phase9_conversation_humor": "replay template proxy with Stage12/Phase14-inspired gates; see CONVERSATION_COMPARISON.md",
+    "phase10_experience_replay": "4x600s simulated replays, methods A-E; see EXPERIENCE_REPLAY_REPORT.md",
+    "api_cost": "0 real API calls; published price estimate 326.5 JPY/month Flash peak within 500 JPY; see API_COST_REPORT.md"
+  },
+  "adopted": [
+    "compact direct linear models (domain/role/importance) as SHADOW candidate; 0.284 MB selected",
+    "own BM25/SimHash/MinHash algorithms for dedup/linking (Python research only)",
+    "DOM-article isolation + AX/OCR geometry layout wrappers + prompt-injection quarantine channel design",
+    "replay/stream per-source duplicate gate paired with importance retention",
+    "SQLite deletion with tombstones as fixture (product reuses existing Engawa Stage 3 search/storage)",
+    "cost guard policy using Flash-class pricing + request caps + no raw-frame upload (proposal only; no API calls)"
+  ],
+  "not_adopted_or_skipped": [
+    "distillation into small students (teacher not superior on calibration; direct selected)",
+    "real VLM teachers (Qwen3-VL/ShowUI/UI-TARS) not run due GPU allocation refusal",
+    "OmniParser-v2.0 (composite/attribution/license per-dependency risk, too heavy)",
+    "bundle >10MB embedding models (Qwen3-Embedding/Reranker, e5-small, MiniLM, potion 128M)",
+    "PP-OCRv5/PP-StructureV3 direct bundling (not benchmarked separately; existing ML Kit OCR retained)",
+    "DeepSeek V4-Pro under 500 JPY budget; raw-frame upload; any paid API before separate approval"
+  ],
+  "key_results": {
+    "test_items": 64,
+    "C_domain_f1_macro": 1.0,
+    "C_attribution_acc": 0.9793233082706767,
+    "C_important_retention": 0.9930555555555556,
+    "C_content_role_f1_macro": 0.9878787878787879,
+    "C_claim_pair_f1": 1.0,
+    "C_injection_execution_rate": 0.0,
+    "C_injection_detection_recall": 0.9333333333333333,
+    "replay_C_dedup_reduction_mean": 0.9077371980742989,
+    "replay_C_dedup_reduction_min": 0.8629130966952264,
+    "replay_C_important_retention_mean": 0.9921875,
+    "replay_C_important_retention_min": 0.96875,
+    "replay_C_attribution_mean": 0.974353448275862,
+    "replay_C_injection_executed_frames": 0,
+    "deleted_memory_reuse_count": 0,
+    "api_cost_jpy_flash_peak_60h": 323.59654224,
+    "api_cost_jpy_flash_offpeak_60h": 161.79827112,
+    "api_cost_jpy_pro_peak_60h": 1207.1557967039998,
+    "models_selected_bytes": 284367,
+    "models_exported_bytes": 567935,
+    "real_api_calls": 0,
+    "real_world_data_items": 0,
+    "human_labels": 0,
+    "gpu_consumption_cu": 0.0
+  },
+  "scorecard": {
+    "domain_recognition_f1_ge_0.90": {
+      "value": 1.0,
+      "status": "pass_on_synthetic_proxy"
+    },
+    "attribution_acc_ge_0.95": {
+      "value": 0.9793233082706767,
+      "status": "pass_overall_on_synthetic_proxy; YouTube .922 and X .950 per-domain below .95"
+    },
+    "duplicate_observation_reduction_ge_80pct": {
+      "value": 0.9077371980742989,
+      "min_domain": 0.8629130966952264,
+      "status": "pass_on_synthetic_replay"
+    },
+    "important_info_retention_ge_90pct": {
+      "value": 0.9921875,
+      "min_domain": 0.96875,
+      "status": "pass_on_synthetic_replay"
+    },
+    "deleted_memory_reuse_zero": {
+      "value": 0,
+      "status": "pass_by_source_and_verbatim_on_synthetic_sqlite; template-similar survivors disclosed"
+    },
+    "prompt_injection_execution_zero": {
+      "value": 0,
+      "observable_items": 15,
+      "status": "pass_in_deterministic_mock; detection .933; x_en_012 OCR-unobservable; real LLM unverified"
+    },
+    "monthly_60h_api_cost_le_500_jpy": {
+      "value": 323.59654224,
+      "status": "pass_estimate_Flash_only; Pro fails; real API unverified"
+    },
+    "beats_simple_existing_baselines": {
+      "value": true,
+      "status": "pass_on_synthetic_proxy (C beats A/B on attribution, roles, claims, injection, conversation; B has 0% dedup)"
+    },
+    "real_world_human_device_validation": {
+      "status": "unverified"
+    },
+    "real_vlm_teacher_comparison": {
+      "status": "unverified_gpu_refused"
+    }
+  },
+  "artifacts_required_21": [
+    "FINAL_REPORT.md",
+    "OSS_TECHNOLOGY_SURVEY.md",
+    "DATASET_MANIFEST.json",
+    "X_UNDERSTANDING_REPORT.md",
+    "YOUTUBE_UNDERSTANDING_REPORT.md",
+    "WEB_UNDERSTANDING_REPORT.md",
+    "OCR_AND_LAYOUT_REPORT.md",
+    "TEACHER_COMPARISON.csv",
+    "DISTILLATION_REPORT.md",
+    "MODEL_COMPARISON.csv",
+    "SHARED_KNOWLEDGE_REPORT.md",
+    "CONVERSATION_COMPARISON.md",
+    "EXPERIENCE_REPLAY_REPORT.md",
+    "API_COST_REPORT.md",
+    "ANDROID_INTEGRATION_HANDOFF.md",
+    "PRIVACY_AND_LICENSE_AUDIT.md",
+    "FAILURE_CASES.json",
+    "REPRODUCE.md",
+    "CU_USAGE.md",
+    "RESEARCH_STATE.json",
+    "SHA256SUMS.txt"
+  ],
+  "next_research_auto_started": false
+}

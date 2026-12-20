@@ -1,0 +1,116 @@
+{
+  "schema": "engawa_swu_shared_knowledge_v1",
+  "source": "synthetic test items; method C observations; SQLite fixture",
+  "store": {
+    "records": 578,
+    "fts_rows": 578,
+    "test_items": 64
+  },
+  "cross_article_linking": {
+    "precision_at_5_topic": 0.5437500000000001,
+    "same_language_link_precision_at_5": 0.5017064846416383,
+    "cross_language_link_precision_at_5": 1.0,
+    "cross_language_link_share": 0.084375,
+    "n_links": 320
+  },
+  "knowledge_retrieval": {
+    "self_item_hit_at_5": 1.0,
+    "cross_language_related_hit_at_5": 0.34375,
+    "self_item_mrr": 0.9796875,
+    "queries": 64
+  },
+  "claims": {
+    "n_claims": 32,
+    "n_evidence_links": 64,
+    "examples": [
+      {
+        "item_id": "web_ja_011",
+        "claim": "市政研究所は若葉野で節電のコツ特集の実証を始めた。利用者数を46人から54人へ引き上げる計画だ。",
+        "for_count": 1,
+        "against_count": 1
+      },
+      {
+        "item_id": "web_ja_012",
+        "claim": "くらし実証班は中央台で図書館の開館時間延長の実証を始めた。消費電力を12kWhから20kWhへ引き上げる計画だ。",
+        "for_count": 1,
+        "against_count": 1
+      },
+      {
+        "item_id": "web_ja_013",
+        "claim": "デモ財団は西川沿で大雨による在来線の遅延の実証を始めた。回収率を16%から24%へ引き上げる計画だ。",
+        "for_count": 1,
+        "against_count": 1
+      }
+    ]
+  },
+  "deletion": {
+    "deleted_topics": [
+      0,
+      1
+    ],
+    "deleted_items": 32,
+    "deleted_records": 295,
+    "deleted_texts_unique_topic_specific": 242,
+    "deleted_texts_shared_template_also_in_survivors": 53,
+    "remaining_records": 283,
+    "tombstones": 327,
+    "fts_remaining": 283,
+    "queries_run": 272,
+    "deleted_source_returns": 0,
+    "deleted_memory_reuse_count": 0,
+    "verbatim_deleted_text_returns": 0,
+    "near_duplicate_deleted_text_returns": 10,
+    "template_phrase_collisions_with_survivors": 37,
+    "sentences_with_same_template_different_topic_tokens": 300,
+    "reuse_rate": 0.0,
+    "explicit_delete_effective": true,
+    "definition": "Reuse = any retrieved record sourced from a deleted item/tombstone, or any near-duplicate (character-bigram Dice >= .88) return of a deleted text that is not independently present verbatim in surviving records. Lexical template overlap in sentences with different topic/numbers is reported separately, not counted as reuse."
+  },
+  "forgetting_simulation": {
+    "adaptive_importance": {
+      "day_30": {
+        "kept_records": 578,
+        "total_records": 578,
+        "important_kept_rate": 1.0,
+        "low_importance_kept_rate": 1.0
+      },
+      "day_90": {
+        "kept_records": 578,
+        "total_records": 578,
+        "important_kept_rate": 1.0,
+        "low_importance_kept_rate": 1.0
+      },
+      "day_180": {
+        "kept_records": 131,
+        "total_records": 578,
+        "important_kept_rate": 1.0,
+        "low_importance_kept_rate": 0.0
+      }
+    },
+    "recency_only": {
+      "day_30": {
+        "kept_records": 578,
+        "total_records": 578,
+        "important_kept_rate": 1.0,
+        "low_importance_kept_rate": 1.0
+      },
+      "day_90": {
+        "kept_records": 0,
+        "total_records": 578,
+        "important_kept_rate": 0.0,
+        "low_importance_kept_rate": 0.0
+      },
+      "day_180": {
+        "kept_records": 0,
+        "total_records": 578,
+        "important_kept_rate": 0.0,
+        "low_importance_kept_rate": 0.0
+      }
+    }
+  },
+  "notes": [
+    "Deletion removes rows from records and FTS5, writes tombstones, and is verified after close/reopen.",
+    "Linking/retrieval use an unsupervised hybrid BM25+char-3gram index; topic_id is used only for scoring, never indexing.",
+    "All numbers are synthetic proxy results; real Android storage/search must reuse existing Stage 3 Java search."
+  ]
+}

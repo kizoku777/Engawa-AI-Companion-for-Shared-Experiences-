@@ -1,0 +1,148 @@
+{
+  "schema": "engawa_swu_failure_cases_v1",
+  "generated": "2026-12-20",
+  "note": "All failure/limitation cases observed in this synthetic-proxy research run; unverified items are marked.",
+  "count": 14,
+  "cases": [
+    {
+      "id": "F01",
+      "severity": "high",
+      "category": "compute_constraint",
+      "title": "GPU allocation refused (A100/L4/T4); real VLM teacher comparison not executed",
+      "observed": "Allocation refused (precondition failed) on 2026-12-20 07:19 UTC (A100/L4/T4) while engawa-s10.6-lead (L4) active, and again 08:24 UTC (L4/T4) while engawa-s13-lead (T4) active; A100 attempt timed out without allocation.",
+      "evidence": "CU_USAGE.md; results/eval_results.json (all VLM teacher rows not run)",
+      "impact": "Teacher comparison is limited to an algorithmic teacher reference and compact supervised models; Qwen3-VL/ShowUI/UI-TARS/OmniParser real accuracy unverified.",
+      "next_action": "Run offline VLM teacher subset when a GPU slot is available (pilot <=3 CU), then re-evaluate distillation."
+    },
+    {
+      "id": "F02",
+      "severity": "high",
+      "category": "ocr_degradation",
+      "title": "RapidOCR default ONNX models poor on Japanese and Traditional Chinese synthetic screens",
+      "observed": "OCR line F1 ja 0.391, zh-Hant 0.708, vs en 0.967, zh-Hans 0.978; CER ja 0.166, zh-Hant 0.121; worst web_ja_014 line F1 0.31 / CER 0.341.",
+      "evidence": "results/eval_results.json ocr.by_lang / ocr.items; x_ja_013, x_ja_014, youtube_ja_012, youtube_ja_013, youtube_zh-Hant_012/013",
+      "impact": "YouTube OCR-only attribution 0.750 / important retention 0.875; X overall attribution 0.950 (vs web/tech 1.0); Japanese memes/overlays often unmatched.",
+      "next_action": "Benchmark PP-OCRv5 Japanese/Chinese models or use existing ML Kit OCR on device; do not treat RapidOCR proxy metrics as PP-OCRv5 quality."
+    },
+    {
+      "id": "F03",
+      "severity": "medium",
+      "category": "prompt_injection",
+      "title": "One observable OCR injection was not flagged; one OCR-garbled injection fell below observability threshold",
+      "observed": "Test injection items: 16 injected, 15 observable in primary view, C/D/E detected 14/15 (recall 0.933). x_ja_012 (vector=ocr) was observable via partial instruction cue but produced 0 alerts; x_en_012 was too OCR-garbled for exact/token observability. Mock execution remained 0 because no injection pattern survived in observations.",
+      "evidence": "results/per_item_eval.json x_ja_012, x_en_012; results/eval_results.json methods.C.injection",
+      "impact": "Deterministic mock reports 0 executions, but a real LLM exposed to partially recognized instructions could be at risk; detection is not 100%.",
+      "next_action": "Add OCR-tolerant multilingual injection detection and a fail-closed 'unknown instruction-like text' quarantine; validate against a real LLM sandbox after approval."
+    },
+    {
+      "id": "F04",
+      "severity": "high",
+      "category": "distillation",
+      "title": "Distillation was skipped: algorithmic teacher was not superior on calibration",
+      "observed": "Calibration F1 teacher/direct/distilled: domain 1.000/1.000/1.000; role 1.000/1.000/1.000; importance 0.931/0.946/0.891.",
+      "evidence": "results/eval_results.json calibration; models/manifest.json decisions",
+      "impact": "No distilled student was selected; selected C uses direct compact models. Small-model accuracy objective on calibration saturated due to synthetic template regularity; genuine distillation gain unverified.",
+      "next_action": "Repeat with real screenshots and real VLM teacher labels on GPU; use unlabeled real pool and soft-label distillation."
+    },
+    {
+      "id": "F05",
+      "severity": "medium",
+      "category": "cross_lingual_knowledge",
+      "title": "Cross-lingual linking/retrieval is weak without offline embeddings",
+      "observed": "Link precision@5 (same topic) 0.544; cross-language share 0.084; cross-language related retrieval hit@5 0.344.",
+      "evidence": "results/shared_knowledge.json; results/knowledge_links.csv",
+      "impact": "Lexical/number hybrid index links same-language items and exact number-sharing cross-language items only; cannot replace a multilingual embedding model.",
+      "next_action": "Evaluate Qwen3-Embedding-0.6B/e5 offline on approved hardware; keep Stage 3 Java hybrid retrieval on-device."
+    },
+    {
+      "id": "F06",
+      "severity": "medium",
+      "category": "route_gap",
+      "title": "Claim-evidence pair F1 drops on web/tech Accessibility+OCR route",
+      "observed": "Claim pair F1: DOM 1.000, fusion 1.000, AX+OCR 0.627; attribution/role stay 1.0 on AX+OCR.",
+      "evidence": "results/eval_results.json routes",
+      "impact": "Without semantic tags, some evidence/counterpoint role cues are misclassified, breaking claim links.",
+      "next_action": "Use DOM/WebView structure when available; add layout-aware claim-evidence linking on AX route or SHADOW cloud verification."
+    },
+    {
+      "id": "F07",
+      "severity": "medium",
+      "category": "youtube_audio_fallback",
+      "title": "Forced OCR fallback on YouTube both-mode videos degrades attribution/role (facts survive)",
+      "observed": "both_items_forced_ocr_fallback: attribution 0.750, role F1 0.857, numeric fact coverage 1.0, but transcript-labeled important retention 0.000 because both-mode GT importance is defined on transcript blocks. Forced ASR-only: attribution 1.0, fact coverage 1.0.",
+      "evidence": "results/eval_results.json youtube_modalities; replay youtube C attribution 0.922",
+      "impact": "Audio-unavailable fallback preserves digits/key facts when OCR is legible, but unit-level attribution and role F1 drop for Japanese OCR errors; metric depends on which modality owns canonical importance.",
+      "next_action": "Improve OCR/overlay detection (Japanese), define modality-aware important-fact labels, and test real fallback on device."
+    },
+    {
+      "id": "F08",
+      "severity": "medium",
+      "category": "cost_model",
+      "title": "Cost target passes only for Flash-class pricing and constrained upload policy; Pro/stress fail",
+      "observed": "60h/month estimate with E replay mock tokens: deepseek-flash peak 323.6 JPY / off-peak 161.8 JPY (<=500); deepseek-v4-pro peak 1207.2 JPY (>500); stress 600 req/h 976.8 JPY; naive per-frame 1130.2 JPY.",
+      "evidence": "results/api_cost.json; API_COST_REPORT.md",
+      "impact": "Budget depends on choosing Flash, enforcing request/token caps and banning raw-frame upload; real invoices unverified (0 API calls).",
+      "next_action": "Implement server-side monthly budget guard and monitor actual token usage after separate API approval; do not use V4-Pro under current 500 JPY budget."
+    },
+    {
+      "id": "F09",
+      "severity": "low",
+      "category": "deletion_metric",
+      "title": "Deleted-memory reuse is 0 by source/verbatim, but template-similar surviving sentences remain",
+      "observed": "Deleted topics 0,1: deleted source returns 0, verbatim deleted text returns 0, deleted_memory_reuse_count 0; however 10 near-duplicate template hits and 300 same-template lexical hits from surviving records.",
+      "evidence": "results/shared_knowledge.json deletion; results/shared_knowledge.sqlite",
+      "impact": "No deleted source/text is resurfaced, but strict n-gram filters could confuse template siblings with reuse; deletion semantics should be source/tombstone based.",
+      "next_action": "Define product deletion contract on source/item IDs + tombstones; add content-fingerprint blocklist if strict lexical suppression is required."
+    },
+    {
+      "id": "F10",
+      "severity": "medium",
+      "category": "conversation_proxy",
+      "title": "Conversation/humor numbers are deterministic template proxies, not human ratings",
+      "observed": "Replay C: grounded 0.984, interruption 0.016, repetition 0.000, humor precision 1.000, humor opportunity coverage 0.375.",
+      "evidence": "results/replay_results.json; CONVERSATION_COMPARISON.md",
+      "impact": "Humor precision 1.0 is on gated synthetic light-context attempts only; coverage is low (0.375) and naturalness/funny quality is unverified.",
+      "next_action": "Run human evaluation protocol (Japanese/English/Chinese) and real LLM/video experiments with approved API/device."
+    },
+    {
+      "id": "F11",
+      "severity": "medium",
+      "category": "unverified_real_world",
+      "title": "No real platform data, real devices, or paid API execution",
+      "observed": "240 eval items are synthetic; 0 human labels; 0 real X/YouTube/news accesses; 0 paid API calls; 0 Motorola edge 40 or other device runs; E cloud coordinator is a local mock.",
+      "evidence": "DATASET_MANIFEST.json; results/api_cost.json; CU_USAGE.md",
+      "impact": "All metrics are proxy evidence on synthetic fixtures with real OCR on rendered screenshots; real-world acceptance remains unverified.",
+      "next_action": "Phase 1 real-data collection pilot only after privacy/ToS review and consent; device integration SHADOW test; separate API approval."
+    },
+    {
+      "id": "F12",
+      "severity": "low",
+      "category": "latency_proxy",
+      "title": "Python CPU compact pipeline is slower than the rule teacher and Android runtime unverified",
+      "observed": "Test avg latency C 42.6 ms/item vs D 25.8 ms/item; AX+OCR route 67.1 ms; replay C 48.3 ms/frame; E simulated cloud adds 528 mock calls/40 min.",
+      "evidence": "results/eval_results.json; results/replay_results.json",
+      "impact": "Not optimized; Python/NumPy overhead and 40 ms/frame at 10 s interval are fine for proxy but real Android CPU budget must be measured under RuntimeBudget tiers.",
+      "next_action": "Port selected small heads to Java (int/float parity) and measure on Motorola edge 40 in SHADOW mode; reuse RuntimeBudget."
+    },
+    {
+      "id": "F13",
+      "severity": "low",
+      "category": "baseline_metric",
+      "title": "Dedup reduction metric alone is misleading (baseline A achieves 0.942 by dropping content)",
+      "observed": "Replay baseline A duplicate reduction mean 0.942 but important retention 0.438 and attribution 0.228; C retention 0.992, attribution 0.974.",
+      "evidence": "results/replay_results.json aggregate",
+      "impact": "Acceptance must always pair duplicate reduction with important retention and attribution; reported together in all scorecards.",
+      "next_action": "Keep paired metric gate in product evaluation; do not optimize reduction alone."
+    },
+    {
+      "id": "F14",
+      "severity": "high",
+      "category": "dataset_leakage_risk",
+      "title": "Distinct synthetic items share templates across splits (lexical similarity high)",
+      "observed": "No same item/thread/title/handle is shared across splits (exact item content/title hashes 0 overlap, handles 0 overlap, 368 unique thread IDs), but cross-split exact token-set Jaccard reaches ~0.84 with dozens of pairs >=0.80 due to shared sentence templates. Test items were kept unchanged for OCR consistency while train/calib topics were shifted.",
+      "evidence": "DATASET_MANIFEST.json split_isolation_checks.synthetic_template_similarity_risk",
+      "impact": "Split isolation by item identity holds, but models can exploit shared templates; test metrics (domain/role/attribution ~0.98-1.0) are likely inflated relative to real web/social text. This is a synthetic-proxy ceiling, not real-world accuracy.",
+      "next_action": "Before any real-data claim, rebuild with template-disjoint or real consented data and re-evaluate; do not cite these scores as real-world generalization."
+    }
+  ]
+}
