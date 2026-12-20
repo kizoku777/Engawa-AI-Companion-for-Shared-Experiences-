@@ -13,6 +13,8 @@ Engawa（縁側）は、スマートフォンで毎日の体験を共有する A
 
 > **最新CI：端末回帰5件が未解決。** [run 50588679530](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/50588679530) で JVM/lint/debug APK・移行は成功、Android 15 は59成功/5失敗/10スキップ。継続署名鍵未登録。修正は [Issue #21](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/21) で追跡し、0.6の公開は保留しています。
 
+> **品質修復フェーズ（新機能・UI開発凍結）**：まず [Issue #21](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/21) の回帰5件を修正します。品質ゲート通過・オーナーの判断まで、新機能・UI・研究成果の製品統合と公開を停止します。[品質修復・リリースゲート](QUALITY_FREEZE.md)。
+
 ## どんなアプリ？
 
 | 体験 | 実装されている基盤 |

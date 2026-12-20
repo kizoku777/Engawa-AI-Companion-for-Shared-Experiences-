@@ -13,6 +13,8 @@ Engawa is an independent Android AI companion designed to share everyday experie
 
 > **Latest integration CI: 5 unresolved Android test failures.** [Run 50588679530](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/50588679530) passed JVM/lint/debug APK and upgrade checks, but Android 15 reported 59 passed / 5 failed / 10 skipped. Persistent signing keys are not configured. [Issue #21](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/21) tracks the failures; no new release is being published.
 
+> **Quality repair freeze:** resolve all five [Issue #21](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/21) regressions first. Feature/UI work and research adoption into the product are paused; no release until the quality gates and owner approval. [Quality freeze / release gates (Japanese)](QUALITY_FREEZE.md).
+
 ## Features and status
 
 | Area | Status |

@@ -4,6 +4,8 @@
 
 **目的：ゲーム・アニメ・勉強・日常で一緒に見て、感じて、考えて、覚えている存在。** 認識精度と人間が感じる自然さを両立させる。設定を増やしすぎない。
 
+> **品質修復フェーズ：下記新機能・UI/UX・schema v6等の計画は保留。** Issue #21修正、全回帰、継続署名、main RC、実機30分の確認を先行する。詳細は[品質ゲート](../QUALITY_FREEZE.md)。既存の安全性を維持し、品質修復に必要な最小限の変更のみ行う。
+
 | 優先 | 作業・受入条件 |
 | --- | --- |
 | P0 | [5件のAndroid回帰修正](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/21)、最新 Phase15 の全CI、Motorola edge40 30/60/120分、電池/発熱/FPS/PSS/録音許可/DRM/停止・削除・再起動・移行、継続署名と配布確認 |
