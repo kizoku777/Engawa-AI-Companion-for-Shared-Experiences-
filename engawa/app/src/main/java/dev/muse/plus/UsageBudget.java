@@ -92,13 +92,46 @@ final class UsageBudget {
     }
 
     synchronized boolean reserve(long inputTokens, long outputTokens, boolean enforceLimit) {
+        long dailyLimit = store.number("dailyBudgetCents", 100) * 10000L;
+        long monthlyLimit = store.number("monthlyBudgetCents", 1000) * 10000L;
+        return reserveWithLimits(inputTokens, outputTokens, enforceLimit, dailyLimit, monthlyLimit);
+    }
+
+    /**
+     * Phase 8 unified budget guard. When {@link UnifiedFeatureFlags#BUDGET} is off this is exactly the legacy
+     * reservation. When on, the monthly target defaults to 500 JPY (daily = monthly/30), and low-priority
+     * automatic calls are deferred before the hard cap is reached while consent/offline/screen-off/thermal
+     * restrictions continue to take precedence.
+     */
+    synchronized boolean reserveFor(long inputTokens, long outputTokens, boolean enforceLimit, String task,
+                                    boolean imageSent, boolean interactive, RuntimeBudget.Tier tier) {
+        if (!UnifiedFeatureFlags.enabled(store, UnifiedFeatureFlags.BUDGET)) {
+            return reserve(inputTokens, outputTokens, enforceLimit);
+        }
+        String day = LocalDate.now().toString();
+        String month = YearMonth.now().toString();
+        long daily = store.prefs.getString("usageDay", "").equals(day) ? store.prefs.getLong("usageDaily", 0) : 0;
+        long monthly = store.prefs.getString("usageMonth", "").equals(month) ? store.prefs.getLong("usageMonthly", 0) : 0;
+        long dailyLimit = Math.min(store.number("dailyBudgetCents", 100) * 10000L, UnifiedBudgetGuard.dailyTargetMicros(store));
+        long monthlyLimit = Math.min(store.number("monthlyBudgetCents", 1000) * 10000L, UnifiedBudgetGuard.monthlyTargetMicros(store));
+        long cost = estimate(inputTokens, outputTokens);
+        double importance = UnifiedBudgetGuard.importanceForTask(task, imageSent);
+        UnifiedBudgetGuard.Request req = UnifiedBudgetGuard.requestFor(task, imageSent, importance);
+        UnifiedBudgetGuard.Decision decision = UnifiedBudgetGuard.evaluate(req,
+                UnifiedBudgetGuard.remainingFraction(dailyLimit - daily - cost, dailyLimit),
+                UnifiedBudgetGuard.remainingFraction(monthlyLimit - monthly - cost, monthlyLimit),
+                interactive, tier, false, false);
+        if (!decision.allowed()) return false;
+        return reserveWithLimits(inputTokens, outputTokens, enforceLimit, dailyLimit, monthlyLimit);
+    }
+
+    private boolean reserveWithLimits(long inputTokens, long outputTokens, boolean enforceLimit,
+                                      long dailyLimit, long monthlyLimit) {
         String day = LocalDate.now().toString();
         String month = YearMonth.now().toString();
         long daily = store.prefs.getString("usageDay", "").equals(day) ? store.prefs.getLong("usageDaily", 0) : 0;
         long monthly = store.prefs.getString("usageMonth", "").equals(month) ? store.prefs.getLong("usageMonthly", 0) : 0;
         long cost = estimate(inputTokens, outputTokens);
-        long dailyLimit = store.number("dailyBudgetCents", 100) * 10000L;
-        long monthlyLimit = store.number("monthlyBudgetCents", 1000) * 10000L;
         if (enforceLimit && (daily + cost > dailyLimit || monthly + cost > monthlyLimit)) return false;
         reserved=cost;
         reservedDay=day;

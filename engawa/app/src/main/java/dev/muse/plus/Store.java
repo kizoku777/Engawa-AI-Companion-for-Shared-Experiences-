@@ -18,6 +18,26 @@ final class Store extends SQLiteOpenHelper {
     private final Context appContext;
     /** Phase 9: lazily created Stage 4/5 memory archive over the existing narrative table (no new DB schema). */
     private MemoryArchive archive;
+    /** Unified integration Phase 2: metadata / tombstones / cited derived ledger over the existing narrative table. */
+    private MemoryLedger ledger;
+
+    synchronized MemoryLedger ledger() {
+        if (ledger == null) {
+            ledger = new MemoryLedger(this::narrative, this::deletionGeneration);
+            ledger.sourceChecker(sourceId -> {
+                if (sourceId != null && sourceId.startsWith("entry:")) {
+                    try {
+                        long id = Long.parseLong(sourceId.substring("entry:".length()));
+                        JSONObject row = memoryRow(id);
+                        return row != null && row.optLong("disabled", 0) == 0;
+                    } catch (NumberFormatException bad) { return false; }
+                }
+                return true;
+            });
+            ledger.load();
+        }
+        return ledger;
+    }
 
     /** Phase 15: optional listener mirroring entry changes into the episodic memory DB. */
     interface MemorySink {
@@ -115,6 +135,8 @@ final class Store extends SQLiteOpenHelper {
             long pendingWipe = episodeWipeGeneration();
             if (pendingWipe > 0) recoverPendingFullWipe(pendingWipe);
             recoverPendingConsentWithdrawals();
+            // Adopt pending Phase 15 deletion markers into the derived-memory tombstone ledger before any recall.
+            ledger().reconcileFrom(this);
         } catch (RuntimeException ignored) { /* surface on first explicit read/write instead of crashing process start */ }
     }
     @Override public void onCreate(SQLiteDatabase db) {
@@ -161,6 +183,13 @@ final class Store extends SQLiteOpenHelper {
                     archive.add(new MemoryArchive.Item(id, kind, archivedBody, source, "", "", System.currentTimeMillis(),
                             weight, confidence, System.currentTimeMillis(), weight * 20, false, 0));
                     archive.flush();
+                } catch (RuntimeException ignored) {}
+            }
+            if (UnifiedFeatureFlags.enabled(this, UnifiedFeatureFlags.MEMORY)) {
+                try {
+                    JSONObject savedRow = memoryRow(id);
+                    String ledgerBody = savedRow != null ? savedRow.optString("body", body) : body;
+                    ledger().observeEntry(id, kind, ledgerBody, source, weight, confidence, "", System.currentTimeMillis());
                 } catch (RuntimeException ignored) {}
             }
         }
@@ -228,7 +257,10 @@ final class Store extends SQLiteOpenHelper {
         return result;
     }
     List<JSONObject> related(String query) {
-        ArrayList<JSONObject> matches = new ArrayList<>(rows("memory", 500));
+        // Candidate generation must not be limited to the latest 500 rows: an old pinned/important
+        // memory (or a shared experience far back in history) must still be rankable. Scan all
+        // memory rows in bounded pages (same 10,000-row ceiling as export/import).
+        ArrayList<JSONObject> matches = new ArrayList<>(allMemoryRows());
         java.util.Map<Long, Integer> scores = new java.util.HashMap<>();
         long now = System.currentTimeMillis();
         matches.removeIf(row -> {
@@ -248,6 +280,57 @@ final class Store extends SQLiteOpenHelper {
         matches.sort(Comparator.comparingInt((JSONObject row) -> scores.get(row.optLong("id"))).reversed());
         return matches.subList(0, Math.min(matches.size(), MemoryRank.RECALL_LIMIT));
     }
+    /**
+     * Every memory row, newest first, read in 500-row keyset pages. Bounded at 10,000 rows to match
+     * {@link #exportMemories()} / {@link #importMemories(String)}; unlike {@code rows("memory", 500)} this
+     * never silently drops older candidates.
+     */
+    synchronized List<JSONObject> allMemoryRows() {
+        ArrayList<JSONObject> all = new ArrayList<>();
+        long before = Long.MAX_VALUE;
+        while (all.size() < 10000) {
+            ArrayList<JSONObject> page = new ArrayList<>();
+            try (Cursor cursor = getReadableDatabase().query("entries", COLUMNS,
+                    "kind NOT IN ('chat','log','feedback') AND id < ?", new String[]{Long.toString(before)},
+                    null, null, "id DESC", "500")) {
+                while (cursor.moveToNext()) {
+                    JSONObject row = new JSONObject();
+                    try {
+                        for (int i = 0; i < COLUMNS.length; i++) {
+                            row.put(COLUMNS[i], i == 0 || i >= 4 ? cursor.getLong(i) : cursor.getString(i));
+                        }
+                        page.add(row);
+                    } catch (org.json.JSONException impossible) { throw new IllegalStateException(impossible); }
+                }
+            }
+            if (page.isEmpty()) break;
+            all.addAll(page);
+            before = page.get(page.size() - 1).optLong("id");
+        }
+        if (all.size() > 10000) return new ArrayList<>(all.subList(0, 10000));
+        return all;
+    }
+
+    /** Refreshes the cited shared-experience digest for a work from live Store rows (opt-in unified memory). */
+    synchronized void refreshDerivedLedger(String workTitle, long now) {
+        if (!UnifiedFeatureFlags.enabled(this, UnifiedFeatureFlags.MEMORY)) return;
+        String title = workTitle == null ? "" : workTitle.strip();
+        String key = MemoryLedger.normalizeWorkKey(title);
+        if (key.isBlank()) return;
+        List<MemoryLedger.SourceSnippet> snippets = new ArrayList<>();
+        for (JSONObject row : allMemoryRows()) {
+            if (row.optLong("disabled", 0) != 0) continue;
+            String body = row.optString("body", "");
+            if (!memoryKind(row.optString("kind", ""))) continue;
+            String taggedWork = MemoryLedger.extractWorkTag(body);
+            if (taggedWork.isBlank() || !MemoryLedger.normalizeWorkKey(taggedWork).equals(key)) continue;
+            snippets.add(new MemoryLedger.SourceSnippet(row.optLong("id"), body, row.optInt("weight", 3) * 20,
+                    row.optInt("weight", 3) * 10, row.optLong("updated", 0)));
+            if (snippets.size() >= 12) break;
+        }
+        if (snippets.size() >= 2) ledger().consolidate(key, title, snippets, now);
+    }
+
     /** One memory row by id (null for missing/non-memory rows), used by the episodic mirror. */
     synchronized JSONObject memoryRow(long id) {
         try (Cursor c = getReadableDatabase().query("entries", COLUMNS, "id=? AND kind NOT IN ('chat','log','feedback')",
@@ -451,6 +534,7 @@ final class Store extends SQLiteOpenHelper {
         db.delete("api_usage", null, null);
         db.execSQL("VACUUM");
         archive = null;
+        if (ledger != null) ledger.reset(false);
         try { EventTimeline.onStoreCleared(); } catch (RuntimeException ignored) {}
         ShadowEvaluationLog.bumpEpoch();
         SpontaneousSpeechIntegration.resetSession();
@@ -468,6 +552,7 @@ final class Store extends SQLiteOpenHelper {
                 gen -> new String[]{DEL_CONSENT_PREFIX + gen, "{\"scope\":\"narrativeMemory\"}"});
         narrativeConsentEpoch.incrementAndGet();
         applyConsentScope(db, "narrativeMemory");
+        try { ledger().consentWithdrawn("narrativeMemory", generation, System.currentTimeMillis()); } catch (RuntimeException ignored) {}
         completeConsentWithdrawal(generation);
         return generation;
     }
@@ -476,7 +561,9 @@ final class Store extends SQLiteOpenHelper {
         if (!"narrativeMemory".equals(scope)) return;
         db.beginTransaction();
         try {
-            db.delete("narrative", "key LIKE ? ESCAPE '\\' OR key IN ('bond','predictions','world:v1')",
+            db.delete("narrative", "key LIKE ? ESCAPE '\\' OR key IN ('bond','predictions','world:v1',"
+                            + "'unified:memory:ledger','unified:memory:tombstones','unified:humor:state',"
+                            + "'unified:cognition:state','unified:cognition:emotion','unified:cognition:relationship')",
                     new String[]{"work:%"});
             db.setTransactionSuccessful();
         } finally { db.endTransaction(); }
@@ -506,6 +593,11 @@ final class Store extends SQLiteOpenHelper {
         if (scopes.isEmpty()) return;
         narrativeConsentEpoch.incrementAndGet();
         for (String scope : scopes) applyConsentScope(db, scope);
+        try {
+            long latest = complete.isEmpty() ? deletionGeneration() : complete.get(complete.size() - 1)[0];
+            for (String scope : new java.util.LinkedHashSet<>(scopes))
+                ledger().consentWithdrawn(scope, latest, System.currentTimeMillis());
+        } catch (RuntimeException ignored) {}
         for (long[] g : complete) completeConsentWithdrawal(g[0]);
     }
 
@@ -587,14 +679,21 @@ final class Store extends SQLiteOpenHelper {
             });
         }
         java.util.Set<String> refs = new java.util.HashSet<>();
+        long ledgerGen = workGeneration > 0 ? workGeneration : deletionGeneration();
+        long ledgerNow = System.currentTimeMillis();
         for (JSONObject row : tagged) {
             long rowId = row.optLong("id");
+            String hash = dev.engawa.policy.PrivacySanitizer.textHash16(row.optString("body", ""));
             db.delete("entries", "id=?", new String[]{Long.toString(rowId)});
             if (archive != null) archive.delete(rowId); else MemoryArchive.markDeleted(narrative(), rowId);
             MemorySink sink = memorySink;
             if (sink != null) sink.onEntryDeleted(rowId);
+            try { if (ledger != null) ledger.deleteEntry(rowId, hash, ledgerGen, ledgerNow, "work_delete"); }
+            catch (RuntimeException ignored) {}
+            try { HumorState.forgetStoredText(narrative(), row.optString("body", "")); } catch (RuntimeException ignored) {}
             refs.add("entry:" + rowId);
         }
+        try { ledger().deleteWork(safeTitle, safeWork, ledgerGen, ledgerNow); } catch (RuntimeException ignored) {}
         java.util.Set<String> diaryRefs = new java.util.HashSet<>(refs);
         if (!safeWork.isEmpty()) diaryRefs.add("work:" + safeWork);
         if (!safeWork.isEmpty() || !refs.isEmpty()) new Diary.Book(narrative()).forgetSources(diaryRefs, safeWork.isEmpty() ? null : safeTitle);
@@ -631,11 +730,14 @@ final class Store extends SQLiteOpenHelper {
             if (c.moveToFirst()) { deletedBody = c.getString(0); exists = true; }
         } catch (RuntimeException ignored) {}
         SQLiteDatabase db = getWritableDatabase();
+        long deleteGeneration = 0L;
+        String deleteHash = "";
         if (exists) {
             // PS-02/PS-15: durable tombstone (entry id + 16-hex text hash only, never raw text) is committed
             // before the row is removed, so a process kill cannot lose the episodic deletion request.
             final String hash = dev.engawa.policy.PrivacySanitizer.textHash16(deletedBody);
-            beginDeletion(db, "delete", false, generation -> {
+            deleteHash = hash;
+            deleteGeneration = beginDeletion(db, "delete", false, generation -> {
                 JSONObject rec = new JSONObject();
                 try { rec.put("entryId", id).put("textHash", hash); }
                 catch (org.json.JSONException impossible) { throw new IllegalStateException(impossible); }
@@ -646,6 +748,13 @@ final class Store extends SQLiteOpenHelper {
         if (archive != null) archive.delete(id); else MemoryArchive.markDeleted(narrative(), id);
         MemorySink sink = memorySink;
         if (sink != null) sink.onEntryDeleted(id);
+        if (exists) {
+            try { ledger().deleteEntry(id, deleteHash, deleteGeneration, System.currentTimeMillis(), "user_delete"); }
+            catch (RuntimeException ignored) {}
+            if (deletedBody != null && !deletedBody.isBlank()) {
+                try { HumorState.forgetStoredText(narrative(), deletedBody); } catch (RuntimeException ignored) {}
+            }
+        }
         // Deleting a memory removes the diary sentence written from it.
         new Diary.Book(narrative()).forgetSource("entry:" + id, null);
         if (adaptation != null && deletedBody != null && !deletedBody.isBlank()) {
@@ -676,6 +785,21 @@ final class Store extends SQLiteOpenHelper {
         }
         MemorySink sink = memorySink;
         if (sink != null) sink.onEntryChanged(id);
+        try {
+            long editGen = deletionGeneration();
+            if (ledger != null) {
+                ledger.invalidateDerivedFor("entry:" + id, editGen, System.currentTimeMillis(), "entry_edited");
+                if (UnifiedFeatureFlags.enabled(this, UnifiedFeatureFlags.MEMORY)) {
+                    ledger.observeEntry(id, oldKind(id), body, oldSource(id), weight, 100, "", System.currentTimeMillis());
+                }
+            }
+        } catch (RuntimeException ignored) {}
+    }
+    private String oldKind(long id) {
+        JSONObject row = memoryRow(id); return row == null ? "episode" : row.optString("kind", "episode");
+    }
+    private String oldSource(long id) {
+        JSONObject row = memoryRow(id); return row == null ? "user" : row.optString("source", "user");
     }
     String exportMemories() { return new JSONArray(rows("memory", 10000)).toString(); }
     synchronized void importMemories(String raw) throws Exception {
@@ -693,6 +817,10 @@ final class Store extends SQLiteOpenHelper {
                 // PS-01: every imported row is sanitized regardless of its source label (a backup can claim "user").
                 String importedBody = Rules.redact(row.getString("body"));
                 if (importedBody.isBlank()) continue;
+                // Unified memory opt-in: re-importing a deleted memory from a backup must not resurrect it.
+                // The legacy Phase 15 path keeps its existing explicit backup-restore behaviour (StoreTest).
+                if (UnifiedFeatureFlags.enabled(this, UnifiedFeatureFlags.MEMORY)
+                        && ledger().isHashTombstoned(MemoryLedger.textHash16(importedBody))) continue;
                 long id = write(db, kind, importedBody, source, row.optInt("weight", 3),
                         row.optLong("updated", System.currentTimeMillis()), row.optInt("confidence", 100));
                 if (row.optLong("disabled") != 0 && id >= 0) {
@@ -701,6 +829,11 @@ final class Store extends SQLiteOpenHelper {
                     db.update("entries", off, "id=?", new String[]{Long.toString(id)});
                 }
                 if (id > 0) {
+                    if (UnifiedFeatureFlags.enabled(this, UnifiedFeatureFlags.MEMORY)) {
+                        try { ledger().observeEntry(id, kind, importedBody, source, row.optInt("weight", 3),
+                                row.optInt("confidence", 100), "", System.currentTimeMillis()); }
+                        catch (RuntimeException ignored) {}
+                    }
                     MemorySink sink = memorySink;
                     if (sink != null) sink.onEntryChanged(id);
                 }

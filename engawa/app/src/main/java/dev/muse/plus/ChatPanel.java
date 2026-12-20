@@ -238,10 +238,20 @@ final class ChatPanel {
         } catch (RuntimeException ignored) {}
         String adaptationHint = "";
         try { adaptationHint = store.adaptation().toneHint(); } catch (RuntimeException ignored) {}
+        String unifiedCognition = "";
+        String humorHint = "";
+        try {
+            long nowWall = System.currentTimeMillis();
+            if (UnifiedFeatureFlags.enabled(store, UnifiedFeatureFlags.COGNITION))
+                unifiedCognition = CognitionIntegration.promptContext(store.narrative(), store.ledger(), null, nowWall, nowWall);
+            humorHint = HumorIntegration.contextHint(store, "会話", message + " " + (frame == null ? "" : frame.text()),
+                    "", message, false, 0.1, 0.1, nowWall);
+        } catch (RuntimeException ignored) {}
         String context = moment + previous + (relation.isBlank() ? "" : "\n[記憶の関係]\n" + relation)
                 + "\n" + diary + related
                 + (eventContext.isBlank() ? "" : "\n[共通イベント]\n" + eventContext) + v4Candidate
-                + (adaptationHint.isBlank() ? "" : "\n[接し方の好み（ユーザー設定・端末内学習）]\n" + adaptationHint);
+                + (adaptationHint.isBlank() ? "" : "\n[接し方の好み（ユーザー設定・端末内学習）]\n" + adaptationHint)
+                + (unifiedCognition.isBlank() ? "" : "\n" + unifiedCognition) + humorHint;
         boolean remember = save.isChecked();
         if (remember) try {
             var memory = CompanionMemory.get(store.context());

@@ -104,7 +104,7 @@ public final class PrivacySanitizer {
                     + "|\\+[1-9]\\d{0,2}(?:[ \\-]?\\(\\d{1,4}\\))?(?:[ \\-]?\\d{1,4}){1,3}" // +81 90-1234-5678 / +1 (415) 555-2671
                     + ")(?![0-9A-Za-z])");
     private static final Pattern CARD_CANDIDATE = Pattern.compile(
-            "(?<![0-9A-Za-z])(?:\\d[ .\\-]?){12,18}\\d(?![0-9A-Za-z])");
+            "(?<![0-9A-Za-z])(?:\\d[ .\\-]?){12,18}\\d(?![0-9A-Za-z])(?![ .\\-]?\\d)");
     private static final Pattern MYNUMBER_CANDIDATE = Pattern.compile(
             "(?<![0-9A-Za-z])(?<!\\d[ \\-])\\d(?:[ \\-]?\\d){11}(?![0-9A-Za-z])(?![ \\-]\\d)");
     // MyNumber context words allow a 12-digit run that is glued to surrounding Japanese text (e.g.

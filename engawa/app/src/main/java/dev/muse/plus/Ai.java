@@ -217,9 +217,26 @@ final class Ai {
                 : URI.create(url).toURL().openConnection());
         job.connection = connection;
         UsageBudget budget=new UsageBudget(store);
+        boolean reserved = true;
         if(deepseek){
             long estimate=(system+payload).getBytes(StandardCharsets.UTF_8).length+512L+(image.isEmpty()?0:1024);
-            if(!budget.reserve(estimate,body.getInt("max_tokens"),true))
+            if (UnifiedFeatureFlags.enabled(store, UnifiedFeatureFlags.BUDGET)) {
+                boolean interactive = true;
+                RuntimeBudget.Tier tier = RuntimeBudget.Tier.FULL;
+                try {
+                    android.os.PowerManager pm = (android.os.PowerManager) store.context().getSystemService(android.content.Context.POWER_SERVICE);
+                    if (pm != null) {
+                        interactive = pm.isInteractive();
+                        tier = RuntimeBudget.rawTier(new RuntimeBudget.Inputs(pm.getCurrentThermalStatus(),
+                                pm.isPowerSaveMode(), 100, interactive, false, false));
+                    }
+                } catch (RuntimeException ignored) {}
+                reserved = budget.reserveFor(estimate, body.getInt("max_tokens"), true, request.task,
+                        !image.isEmpty(), interactive, tier);
+            } else {
+                reserved = budget.reserve(estimate,body.getInt("max_tokens"),true);
+            }
+            if(!reserved)
                 throw new IllegalArgumentException("DeepSeek の日額または月額上限です。利用額を確認してください");
         }
         boolean rejected=false, sent=false;

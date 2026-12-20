@@ -648,7 +648,19 @@ final class NarrativeMemory {
         String when = it.pos() >= 0 ? StoryGraph.describe(it.pos()) : it.wall() > 0 ? java.text.DateFormat.getDateInstance().format(new java.util.Date(it.wall())) : "";
         String other = current != null && !it.work().isEmpty() && !it.work().equals(current.key) ? "別作品 " : "";
         String label = labels.getOrDefault(it.id(), it.layer());
-        return "#" + it.id() + " " + other + label + (when.isEmpty() ? "" : " " + when) + (h.linked() ? " 関連" : "") + ": "
+        // Summary/digest records must stay attributable to their source records so a deleted source cannot
+        // leave an uncited summary behind and the model can cite evidence ids.
+        StringBuilder sources = new StringBuilder();
+        if (it.sources() != null && !it.sources().isEmpty()) {
+            int shown = 0;
+            for (long sid : it.sources()) {
+                if (shown++ >= 4) break;
+                if (sources.length() > 0) sources.append(", ");
+                sources.append('#').append(sid);
+            }
+        }
+        String citation = sources.length() == 0 ? "" : " [出典: " + sources + "]";
+        return "#" + it.id() + " " + other + label + (when.isEmpty() ? "" : " " + when) + (h.linked() ? " 関連" : "") + citation + ": "
                 + it.text().substring(0, Math.min(it.text().length(), 140));
     }
 
@@ -786,8 +798,10 @@ final class NarrativeMemory {
             if (!full && d.level < 3) continue;
             String key = g.key + "/d/" + d.level + "/" + d.from;
             String layer = d.level == 1 ? "digest:場面" : d.level == 2 ? "digest:話" : "digest:作品";
+            List<Long> sourceItems = new ArrayList<>();
+            for (long eventId : d.sources) sourceItems.add(id(g.key + "/e/" + eventId));
             recall.put(new NarrativeRecall.Item(id(key), layer, g.key, Set.of(), "「" + g.title + "」" + d.text, 50, 0, g.lastWall(),
-                    d.level == 3 ? d.from : d.to, 70, false, "", 0));
+                    d.level == 3 ? d.from : d.to, 70, false, "", 0, sourceItems));
             labels.put(id(key), layer.substring(7) + "の要約（元 " + d.sources.size() + " 件）");
         }
     }

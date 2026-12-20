@@ -613,22 +613,37 @@ final class CompanionMemory {
         if (wipeBlocked()) return "";
         String mode = searchMode();
         String legacy = legacyFallback != null ? legacyFallback : legacyPrompt(query, work, now, limit);
-        if (MODE_LEGACY.equals(mode)) return legacy;
+        String unified = "";
+        if (UnifiedFeatureFlags.enabled(store, UnifiedFeatureFlags.MEMORY)) {
+            try {
+                store.refreshDerivedLedger(work == null ? "" : work, now);
+                unified = store.ledger().promptContext(query, work, now, 3);
+            } catch (RuntimeException ignored) {}
+        }
+        if (MODE_LEGACY.equals(mode)) return joinContext(legacy, unified);
         long t0 = System.nanoTime();
         RecallResult res = search(query, work, personId, now, limit);
         long episodicNanos = System.nanoTime() - t0;
-        if (res == null) return legacy;
+        if (res == null) return joinContext(legacy, unified);
         if (MODE_SHADOW.equals(mode)) {
             recordShadow(res, legacy, episodicNanos);
-            return legacy;
+            return joinContext(legacy, unified);
         }
         EpisodicMemoryEngine eng = engine;
-        if (eng == null) return legacy;
+        if (eng == null) return joinContext(legacy, unified);
         if (res.abstained) {
             lastAbstainReason = res.abstainReason == null ? "" : res.abstainReason;
-            return ABSTAIN_MESSAGE;
+            return joinContext(ABSTAIN_MESSAGE, unified);
         }
-        return Rules.redact(eng.renderForPrompt(res));
+        return joinContext(Rules.redact(eng.renderForPrompt(res)), unified);
+    }
+
+    private static String joinContext(String primary, String extra) {
+        String a = primary == null ? "" : primary;
+        String b = extra == null ? "" : extra;
+        if (b.isBlank()) return a;
+        if (a.isBlank()) return b;
+        return a.stripTrailing() + "\n" + b;
     }
 
     private String legacyPrompt(String query, String work, long now, int limit) {

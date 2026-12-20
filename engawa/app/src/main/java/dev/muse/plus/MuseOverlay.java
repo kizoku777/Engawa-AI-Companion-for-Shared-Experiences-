@@ -305,6 +305,7 @@ public final class MuseOverlay extends Service {
     private final DecisionTrace decisions = new DecisionTrace();
     // Phase 14: Stage 8 gate signal state + embodied reaction scheduler (sealed until validated).
     private final Stage8GateSignalState stage8GateSignals = new Stage8GateSignalState();
+    private final Stage11AcousticGate stage11AcousticGate = new Stage11AcousticGate();
     private final EmbodiedReactionScheduler embodiedReactionScheduler = new EmbodiedReactionScheduler();
     private ShadowEvaluationLog shadowEvaluationLog;
     private long shadowEvaluationLogEpoch = -1L;
@@ -1732,6 +1733,8 @@ public final class MuseOverlay extends Service {
     void acoustic(String app,long at,java.util.List<AcousticEvents.Hit> hits){
         if (store == null || !store.permitted(app)) return;
         bindEvidence(app);
+        if (UnifiedFeatureFlags.enabled(store, UnifiedFeatureFlags.PERCEPTION))
+            hits = stage11AcousticGate.accept(at, hits);
         stage8GateSignals.acceptYamnet(at, hits);
         var trusted=hits==null?null:hits.stream().filter(AcousticEvents.Hit::strong).toList();
         if(hits!=null && !hits.isEmpty()){
@@ -2090,6 +2093,7 @@ public final class MuseOverlay extends Service {
         }
         recentScenes.reset();
         stage8GateSignals.reset();
+        stage11AcousticGate.reset();
         embodiedReactionScheduler.reset();
         awareness.reset();
         cognitionEvents.clear();previousGrid=ScreenChangeAnalyzer.Grid.EMPTY;screenChange=ScreenChangeAnalyzer.Change.NONE;screenChangeValid=false;
@@ -2459,6 +2463,16 @@ public final class MuseOverlay extends Service {
                 }
                 String worldNote = world.promptContext(worldNow, worldNow);
                 if (!worldNote.isEmpty()) storyNote += "\n" + worldNote;
+                if (UnifiedFeatureFlags.enabled(store, UnifiedFeatureFlags.COGNITION)) {
+                    try {
+                        if (world.companion() != null)
+                            CognitionIntegration.persistEmotion(store.narrative(), world.companion().lastReading(worldNow), worldNow);
+                        if (storyFrame != null && storyFrame.storyPos() >= 0)
+                            CognitionIntegration.recordSharedExperience(store.narrative(), false, worldNow);
+                        String cogNote = CognitionIntegration.promptContext(store, world.companion(), worldNow, worldNow);
+                        if (!cogNote.isEmpty()) storyNote += "\n" + cogNote;
+                    } catch (RuntimeException ignored) {}
+                }
                 String knowledgeNote = knowledgeNote(frame, work, worldNow);
                 if (!knowledgeNote.isEmpty()) storyNote += "\n" + knowledgeNote;
             }
@@ -3034,6 +3048,19 @@ public final class MuseOverlay extends Service {
         if(!frame.image().isEmpty())lastVisualCapture=elapsed;
         boolean direct=Ai.flash(store) && Ai.cloudImage(store) && store.flag("observeVision")
                 && !conserveObservationPower();
+        if (UnifiedFeatureFlags.enabled(store, UnifiedFeatureFlags.PERCEPTION)) {
+            try {
+                RuntimeBudget.Outputs rb = budgetState();
+                boolean interactive = getSystemService(PowerManager.class).isInteractive();
+                PerceptionRouter.Plan route = PerceptionRouter.plan(new PerceptionRouter.Input(frame.app(), frame.app(),
+                        frame.text(), viewingStatus(), !frame.image().isEmpty(), store.flag("offline"),
+                        Ai.DEVICE.equals(store.text("mode", Ai.DEFAULT_MODE)), store.flag("shareContext"),
+                        store.flag("deepseekImages"), store.flag("observeVision"), store.flag("localVision"),
+                        interactive, rb.tier(), false, situation.importance() >= 55,
+                        store.flag("audioContext") && store.flag("playbackWords"), 0f, store.flag("audioContext")));
+                direct = direct && route.sendsImage();
+            } catch (RuntimeException ignored) {}
+        }
         if ((!sameScreen || audioPacing.salient()) && frame.image().isEmpty() && (lastVisualCapture == 0 || elapsed - lastVisualCapture >= (direct ? 30000 : audioPacing.salient() && !sameScreen ? 45000 : 120000))
                 && (direct || Rules.visualObservationAllowed(store.flag("observeVision"), activity, store.text("mode", Ai.DEFAULT_MODE),
                 store.flag("offline"), store.flag("shareContext"), store.flag("localVision"),
@@ -3095,7 +3122,9 @@ public final class MuseOverlay extends Service {
                 + " / 好奇心 " + store.number("curiosity", 50) + " / 雑談 " + store.number("smallTalk", 35)
                 + " / 学習支援 " + store.number("learning", 60)
                 + " / 発言抑制補正 " + store.number("feedbackBias", 0) + " / 最近の評価 " + feedback
-                + (storyMode ? Prompts.STORY : narrative != null && workRef() == null ? Prompts.WORK_TITLE : "");
+                + (storyMode ? Prompts.STORY : narrative != null && workRef() == null ? Prompts.WORK_TITLE : "")
+                + HumorIntegration.contextHint(store, viewingStatus(), frame.text(), eventList(situation), "",
+                    situation.userSpeaking(), 0.1, awareness.tense(gateAt) ? 0.7 : 0.1, System.currentTimeMillis());
         state("発言を検討中");
         final long capturedAt = SystemClock.elapsedRealtime();
         String screenInput = facts + "\n" + NarrativeMemory.withoutClock(frame.text());
