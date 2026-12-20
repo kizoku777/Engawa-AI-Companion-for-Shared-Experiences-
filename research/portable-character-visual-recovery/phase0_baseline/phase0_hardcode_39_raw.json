@@ -1,0 +1,253 @@
+{
+  "findings_count": 39,
+  "findings": [
+    {
+      "file": "CharacterPackLoader.java",
+      "line": 552,
+      "kind": "hardcoded_itako_color",
+      "snippet": "if (s.length() == 7) return (int) (0xFF000000L | Long.parseLong(s.substring(1), 16));"
+    },
+    {
+      "file": "CharacterRigState.java",
+      "line": 147,
+      "kind": "hardcoded_itako_color",
+      "snippet": "public long blinkSeed = 0x51ed270bL;"
+    },
+    {
+      "file": "CharacterRigState.java",
+      "line": 450,
+      "kind": "hardcoded_itako_color",
+      "snippet": "double timeScale = 0.94 + 0.12 * MotionHash.hashUnit(routineId + \":\" + v + \":time\", 0x7711aaL);"
+    },
+    {
+      "file": "CharacterRigState.java",
+      "line": 459,
+      "kind": "hardcoded_itako_color",
+      "snippet": "rs.offsetBias = (MotionHash.hashUnit(routineId + \":\" + v + \":side\", 0x7711bbL) * 2 - 1) * 0.12;"
+    },
+    {
+      "file": "CharacterRigState.java",
+      "line": 855,
+      "kind": "hardcoded_itako_color",
+      "snippet": "blinkRngState = (blinkRngState * 1664525L + 1013904223L) & 0xffffffffL;"
+    },
+    {
+      "file": "CharacterRigState.java",
+      "line": 856,
+      "kind": "hardcoded_itako_color",
+      "snippet": "double u = (blinkRngState & 0xffffffffL) / 4294967296.0;"
+    },
+    {
+      "file": "EngawaCharacterRenderer.java",
+      "line": 9,
+      "kind": "hardcoded_itako_color",
+      "snippet": "private static final int INK = 0xFF300E20;"
+    },
+    {
+      "file": "EngawaCharacterRenderer.java",
+      "line": 10,
+      "kind": "hardcoded_itako_color",
+      "snippet": "private static final int BROW_INK = 0xFF482032;"
+    },
+    {
+      "file": "EngawaCharacterRenderer.java",
+      "line": 11,
+      "kind": "hardcoded_itako_color",
+      "snippet": "private static final int SCLERA = 0xFFFFF7EF;"
+    },
+    {
+      "file": "EngawaCharacterRenderer.java",
+      "line": 12,
+      "kind": "hardcoded_itako_color",
+      "snippet": "private static final int MOUTH_INNER = 0xFF842940;"
+    },
+    {
+      "file": "EngawaCharacterRenderer.java",
+      "line": 40,
+      "kind": "hardcoded_512_offset",
+      "snippet": "canvas.translate(-256f, -460f);"
+    },
+    {
+      "file": "EngawaCharacterRenderer.java",
+      "line": 64,
+      "kind": "hardcoded_512_offset",
+      "snippet": "float ex = (d == 1 ? 277f : 343f) + faceShiftX;"
+    },
+    {
+      "file": "EngawaCharacterRenderer.java",
+      "line": 71,
+      "kind": "hardcoded_512_eye_px",
+      "snippet": "float irW = (float) (24.0 * pupilScale);"
+    },
+    {
+      "file": "EngawaCharacterRenderer.java",
+      "line": 73,
+      "kind": "hardcoded_512_offset",
+      "snippet": "canvas.drawBitmapRegion(\"curious\", 330, 210, 27, 27,"
+    },
+    {
+      "file": "EngawaCharacterRenderer.java",
+      "line": 97,
+      "kind": "hardcoded_512_offset",
+      "snippet": "float mx = 313f + faceShiftX * 0.9f;"
+    },
+    {
+      "file": "EngawaCharacterRenderer.java",
+      "line": 98,
+      "kind": "hardcoded_512_offset",
+      "snippet": "float my = 253f + faceShiftY * 0.95f;"
+    },
+    {
+      "file": "EngawaCharacterRenderer.java",
+      "line": 110,
+      "kind": "hardcoded_512_offset",
+      "snippet": "float px = side == -1 ? 228f : 374f;"
+    },
+    {
+      "file": "MotionHash.java",
+      "line": 15,
+      "kind": "hardcoded_itako_color",
+      "snippet": "int h = (int) (seed & 0xffffffffL);"
+    },
+    {
+      "file": "MotionHash.java",
+      "line": 16,
+      "kind": "hardcoded_itako_color",
+      "snippet": "if (h == 0) h = 0x811c9dc5;"
+    },
+    {
+      "file": "MotionHash.java",
+      "line": 20,
+      "kind": "hardcoded_itako_color",
+      "snippet": "h *= 0x01000193;"
+    },
+    {
+      "file": "MotionHash.java",
+      "line": 33,
+      "kind": "hardcoded_itako_color",
+      "snippet": "double u0 = hashUnit(id + \":\" + variation + \":amp\", 0x1234567);"
+    },
+    {
+      "file": "MotionHash.java",
+      "line": 34,
+      "kind": "hardcoded_itako_color",
+      "snippet": "double u1 = hashUnit(id + \":\" + variation + \":time\", 0x2345678);"
+    },
+    {
+      "file": "MotionHash.java",
+      "line": 35,
+      "kind": "hardcoded_itako_color",
+      "snippet": "double u2 = hashUnit(id + \":\" + variation + \":side\", 0x3456789);"
+    },
+    {
+      "file": "MotionHash.java",
+      "line": 36,
+      "kind": "hardcoded_itako_color",
+      "snippet": "double u3 = hashUnit(id + \":\" + variation + \":tilt\", 0x456789a);"
+    },
+    {
+      "file": "MotionHash.java",
+      "line": 37,
+      "kind": "hardcoded_itako_color",
+      "snippet": "double u4 = hashUnit(id + \":\" + variation + \":gaze\", 0x56789ab);"
+    },
+    {
+      "file": "MotionHash.java",
+      "line": 38,
+      "kind": "hardcoded_itako_color",
+      "snippet": "double u5 = hashUnit(id + \":\" + variation + \":dur\", 0x6789abc);"
+    },
+    {
+      "file": "Stage4CharacterRenderer.java",
+      "line": 321,
+      "kind": "hardcoded_512_eye_px",
+      "snippet": "float top = (float) (-9.6 * a), bottom = (float) (9.8 * a);"
+    },
+    {
+      "file": "Stage4CharacterRenderer.java",
+      "line": 326,
+      "kind": "hardcoded_512_eye_px",
+      "snippet": "canvas.fillOval(0, (top + bottom) * 0.5f, 15.5f, ry, f.sclera);"
+    },
+    {
+      "file": "Stage4CharacterRenderer.java",
+      "line": 327,
+      "kind": "hardcoded_512_eye_px",
+      "snippet": "float irW = (float) (24.0 * size * 0.52);"
+    },
+    {
+      "file": "Stage4CharacterRenderer.java",
+      "line": 328,
+      "kind": "hardcoded_512_eye_px",
+      "snippet": "float irH = (float) (25.0 * size * 0.5 * Math.min(1.0, a * 1.15));"
+    },
+    {
+      "file": "Stage4CharacterRenderer.java",
+      "line": 333,
+      "kind": "hardcoded_itako_color",
+      "snippet": "canvas.fillOval((float) gx, (float) gy, 3.2f, 4.2f, 0xCCFFFDF8);"
+    },
+    {
+      "file": "Stage4CharacterRenderer.java",
+      "line": 337,
+      "kind": "hardcoded_512_eye_px",
+      "snippet": "canvas.strokeQuad(-18.5f, outer + top * 0.58f, -4f, top * 1.42f - (smileEye ? 6f : 0f),"
+    },
+    {
+      "file": "Stage4CharacterRenderer.java",
+      "line": 338,
+      "kind": "hardcoded_512_eye_px",
+      "snippet": "17.5f, inner + top * 0.52f, lashW, f.ink);"
+    },
+    {
+      "file": "Stage4CharacterRenderer.java",
+      "line": 341,
+      "kind": "hardcoded_itako_color",
+      "snippet": "1.05f * (float) Math.max(0.3, a), 0x887E3948);"
+    },
+    {
+      "file": "Stage4CharacterRenderer.java",
+      "line": 346,
+      "kind": "hardcoded_itako_color",
+      "snippet": "canvas.fillOval(-8f, 9.5f, 5.2f, 2.6f, (alpha << 24) | 0xBFE8F5);"
+    },
+    {
+      "file": "Stage4CharacterRenderer.java",
+      "line": 413,
+      "kind": "hardcoded_itako_color",
+      "snippet": "int accent = (r.face.browInk & 0x00FFFFFF) | 0xCC000000;"
+    },
+    {
+      "file": "Stage4CharacterRenderer.java",
+      "line": 414,
+      "kind": "hardcoded_itako_color",
+      "snippet": "int soft = (r.face.ink & 0x00FFFFFF) | 0x99000000;"
+    },
+    {
+      "file": "PortableCharacterController.java",
+      "line": 58,
+      "kind": "itako_literal",
+      "snippet": "if (!\"itako\".equals(requested) && c.switchPack(\"itako\")) {"
+    },
+    {
+      "file": "PortableCharacterController.java",
+      "line": 137,
+      "kind": "dropped_expression_whitelist",
+      "snippet": "private String styleFor(String expr) {"
+    }
+  ],
+  "pack_effort": {
+    "itako": {
+      "json_files": 4,
+      "json_total_lines": 1956,
+      "texture_files": 103,
+      "total_bytes": 4036737
+    },
+    "aurora_pixel": {
+      "json_files": 4,
+      "json_total_lines": 404,
+      "texture_files": 4,
+      "total_bytes": 20022
+    }
+  }
+}
