@@ -609,6 +609,15 @@ final class CompanionMemory {
 
     /** Context string for prompts. Backend selectable (legacy default, episodic, shadow) with legacy fallback. */
     String promptContext(String query, String work, String personId, long now, int limit, String legacyFallback) {
+        String base = promptContextBase(query, work, personId, now, limit, legacyFallback);
+        if (!Phase16Flags.enabled(store, Phase16Flags.MEMORY)) return base;
+        String derived = UnifiedMemoryIntegration.derivedContext(store, query, work, now);
+        if (derived == null || derived.isBlank()) return base;
+        String safeBase = base == null ? "" : base;
+        return safeBase.isBlank() ? derived : safeBase.stripTrailing() + "\n" + derived;
+    }
+
+    private String promptContextBase(String query, String work, String personId, long now, int limit, String legacyFallback) {
         // Fail closed while a durable full wipe is pending: never hand recalled text to a prompt.
         if (wipeBlocked()) return "";
         String mode = searchMode();

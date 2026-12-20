@@ -21,9 +21,20 @@ import java.util.Set;
  * memory_system.find_related_memories_raw); links come from shared entities and causes, not from a model.
  */
 final class NarrativeRecall {
-    /** One retrievable record. entityKeys are "workKey/entityId", so equal names in other works never match. */
+    /**
+     * One retrievable record. entityKeys are "workKey/entityId", so equal names in other works never match.
+     * sources are recall item ids this record was derived from (digest summaries); an empty list means
+     * the record is a primary event/fact/entry. A summary with a missing source is never retrievable.
+     */
     record Item(long id, String layer, String work, Set<String> entityKeys, String text, int importance,
-                int emotion, long wall, long pos, int confidence, boolean approved, String holder, long cause) {}
+                int emotion, long wall, long pos, int confidence, boolean approved, String holder, long cause,
+                List<Long> sources) {
+        Item(long id, String layer, String work, Set<String> entityKeys, String text, int importance,
+             int emotion, long wall, long pos, int confidence, boolean approved, String holder, long cause) {
+            this(id, layer, work, entityKeys, text, importance, emotion, wall, pos, confidence, approved, holder,
+                    cause, List.of());
+        }
+    }
 
     /** relative: blend mem0's sigmoid with score/max of the query, which avoids saturation on long queries. */
     record Options(boolean bm25, boolean entities, boolean spoilerCap, boolean hierarchy, boolean links,
@@ -147,6 +158,10 @@ final class NarrativeRecall {
 
     private boolean allowed(Item item, String work, long cap, Options o) {
         if (!o.hierarchy() && item.layer().startsWith("digest")) return false;
+        // Phase 16: a summary/digest is only retrievable while every leaf it cites is still live.
+        if (item.sources() != null && !item.sources().isEmpty()) {
+            for (long source : item.sources()) if (!items.containsKey(source)) return false;
+        }
         boolean sameWork = !work.isEmpty() && work.equals(item.work());
         if (o.spoilerCap() && sameWork && item.pos() > cap) return false;
         return true;

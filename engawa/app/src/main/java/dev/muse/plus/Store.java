@@ -10,6 +10,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 
 final class Store extends SQLiteOpenHelper {
@@ -180,6 +181,8 @@ final class Store extends SQLiteOpenHelper {
             return -1;
         }
         normalized = normalized.substring(0, Math.min(normalized.length(), 4000));
+        // Phase 16: a memory deleted once (tombstoned by 16-hex text hash) cannot be restored from a backup import.
+        if ("import".equals(source) && UnifiedMemoryLedger.isTextDeleted(narrative(), normalized)) return -1;
         ContentValues values = new ContentValues();
         values.put("kind", kind);
         values.put("body", normalized);
@@ -227,8 +230,59 @@ final class Store extends SQLiteOpenHelper {
         }
         return result;
     }
+    static final int RELATED_CANDIDATE_CAP = 2000;
+    /**
+     * Phase 16: SQL-prefiltered candidate pool for legacy related-memory scoring. The old path read only the
+     * 500 newest memory rows, so the 501st+ memory could never be retrieved. Query-matching rows are selected
+     * first (including old rows beyond 500), then the newest rows fill the bounded pool so latency stays
+     * capped even with large stores.
+     */
+    synchronized List<JSONObject> relatedCandidates(String query) {
+        LinkedHashMap<Long, JSONObject> pool = new LinkedHashMap<>();
+        SQLiteDatabase db = getReadableDatabase();
+        List<String> words = NarrativeMemory.prefilterWords(query);
+        if (!words.isEmpty()) {
+            StringBuilder where = new StringBuilder();
+            String[] args = new String[words.size()];
+            for (int i = 0; i < words.size(); i++) {
+                if (i > 0) where.append(" OR ");
+                where.append("body LIKE ? ESCAPE '\\'");
+                args[i] = "%" + words.get(i).replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
+            }
+            try (Cursor cursor = db.query("entries", COLUMNS,
+                    "kind NOT IN ('chat','log','feedback') AND (" + where + ")", args, null, null,
+                    "weight DESC, updated DESC, id DESC", Integer.toString(RELATED_CANDIDATE_CAP))) {
+                while (cursor.moveToNext()) {
+                    JSONObject row = rowFromCursor(cursor);
+                    pool.put(row.optLong("id"), row);
+                }
+            }
+        }
+        if (pool.size() < RELATED_CANDIDATE_CAP) {
+            int remaining = RELATED_CANDIDATE_CAP - pool.size();
+            try (Cursor cursor = db.query("entries", COLUMNS, "kind NOT IN ('chat','log','feedback')", null,
+                    null, null, "id DESC", Integer.toString(remaining + pool.size()))) {
+                while (cursor.moveToNext() && pool.size() < RELATED_CANDIDATE_CAP) {
+                    JSONObject row = rowFromCursor(cursor);
+                    pool.putIfAbsent(row.optLong("id"), row);
+                }
+            }
+        }
+        return new ArrayList<>(pool.values());
+    }
+
+    private static JSONObject rowFromCursor(Cursor cursor) {
+        JSONObject row = new JSONObject();
+        try {
+            for (int i = 0; i < COLUMNS.length; i++) {
+                row.put(COLUMNS[i], i == 0 || i >= 4 ? cursor.getLong(i) : cursor.getString(i));
+            }
+        } catch (org.json.JSONException impossible) { throw new IllegalStateException(impossible); }
+        return row;
+    }
+
     List<JSONObject> related(String query) {
-        ArrayList<JSONObject> matches = new ArrayList<>(rows("memory", 500));
+        ArrayList<JSONObject> matches = new ArrayList<>(relatedCandidates(query));
         java.util.Map<Long, Integer> scores = new java.util.HashMap<>();
         long now = System.currentTimeMillis();
         matches.removeIf(row -> {
@@ -591,10 +645,14 @@ final class Store extends SQLiteOpenHelper {
             long rowId = row.optLong("id");
             db.delete("entries", "id=?", new String[]{Long.toString(rowId)});
             if (archive != null) archive.delete(rowId); else MemoryArchive.markDeleted(narrative(), rowId);
+            try { UnifiedMemoryLedger.onEntryDeleted(narrative(), rowId, row.optString("body"), System.currentTimeMillis()); } catch (RuntimeException ignored) {}
+            try { Phase16DeletionHooks.onEntryDeleted(narrative(), rowId, row.optString("body"), System.currentTimeMillis()); } catch (RuntimeException ignored) {}
             MemorySink sink = memorySink;
             if (sink != null) sink.onEntryDeleted(rowId);
             refs.add("entry:" + rowId);
         }
+        try { UnifiedMemoryLedger.onWorkDeleted(narrative(), safeWork, safeTitle, System.currentTimeMillis()); } catch (RuntimeException ignored) {}
+        try { Phase16DeletionHooks.onWorkDeleted(narrative(), safeTitle, safeWork, System.currentTimeMillis()); } catch (RuntimeException ignored) {}
         java.util.Set<String> diaryRefs = new java.util.HashSet<>(refs);
         if (!safeWork.isEmpty()) diaryRefs.add("work:" + safeWork);
         if (!safeWork.isEmpty() || !refs.isEmpty()) new Diary.Book(narrative()).forgetSources(diaryRefs, safeWork.isEmpty() ? null : safeTitle);
@@ -644,6 +702,9 @@ final class Store extends SQLiteOpenHelper {
         }
         db.delete("entries", "id=?", new String[]{Long.toString(id)});
         if (archive != null) archive.delete(id); else MemoryArchive.markDeleted(narrative(), id);
+        // Phase 16: propagate deletion to derived summaries/jokes/reflections/preferences via source_ids + tombstones.
+        try { UnifiedMemoryLedger.onEntryDeleted(narrative(), id, deletedBody, System.currentTimeMillis()); } catch (RuntimeException ignored) {}
+        try { Phase16DeletionHooks.onEntryDeleted(narrative(), id, deletedBody, System.currentTimeMillis()); } catch (RuntimeException ignored) {}
         MemorySink sink = memorySink;
         if (sink != null) sink.onEntryDeleted(id);
         // Deleting a memory removes the diary sentence written from it.
@@ -693,6 +754,8 @@ final class Store extends SQLiteOpenHelper {
                 // PS-01: every imported row is sanitized regardless of its source label (a backup can claim "user").
                 String importedBody = Rules.redact(row.getString("body"));
                 if (importedBody.isBlank()) continue;
+                // Phase 16: deleted memories stay deleted across backup import (tombstone hash check).
+                if (UnifiedMemoryLedger.isTextDeleted(narrative(), importedBody.strip())) continue;
                 long id = write(db, kind, importedBody, source, row.optInt("weight", 3),
                         row.optLong("updated", System.currentTimeMillis()), row.optInt("confidence", 100));
                 if (row.optLong("disabled") != 0 && id >= 0) {
