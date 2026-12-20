@@ -1,984 +1,356 @@
 {
-  "schema": "engawa-phase15-research-state-v1",
-  "updated": "2026-12-20",
-  "phase": "Phase 15 Privacy & Persistence Hardening",
-  "branch": "fix/phase14-privacy-persistence",
-  "worktree": "C:/Users/junca/AppData/Local/Temp/opencode/phase14-privacy-fix",
-  "base_commits": {
-    "eb378c5": "integration/phase13-embodied-speech-gate-2 (structural base)",
-    "4e84057": "integration/phase13-embodied-speech-gate (comparison)",
-    "63a01f9": "common merge base",
-    "5f7cd87": "feature/spontaneous-speech-policy-distillation (evaluation + SHADOW spec, merged as cfbde7e)",
-    "71f58df": "feature/stage8-android-integration-spec (spec imported as d8bdc20)",
-    "7b54684": "research/active-perception-stage8 (final read-only reconciliation)",
-    "505e3eb": "research/continuous-independent-audit (read-only reference)",
-    "23bd0be": "research/runtime-reliability-replay (read-only reference)",
-    "83cbfe0": "research/personality-shared-memory-lab (read-only reference)"
+  "schema": "engawa-phase16-research-state-v1",
+  "phase": 16,
+  "title": "Memory Reliability & Persistence",
+  "repo": "https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-",
+  "branch": "feature/phase16-memory-reliability",
+  "worktree": "C:/Users/junca/AppData/Local/Temp/opencode/phase16-memory",
+  "base": {
+    "branch": "main",
+    "commit": "0aef4e9a86efe85d05f08396be54f376dc359e9d",
+    "short": "0aef4e9"
   },
-  "missing_reference": "fix/privacy-audit-high3 (absent locally and in 84 remote branches)",
-  "status": "phase15_privacy_persistence_hardening_complete_pending_integration_and_real_device_validation",
-  "constraints_observed": {
+  "references": {
+    "latest_main": "0aef4e9a86efe85d05f08396be54f376dc359e9d",
+    "issue": 21,
+    "ci_run": 50588679530,
+    "phase15": "a30a2b817def9eb6842e1ba6017395c5aeff7b8b",
+    "personality_shared_memory_lab": "83cbfe09c3ae30f6cbd82c2528c0d7c94cdb0c8d",
+    "personality_shared_memory_gpu_lab": "fa72c5ba7417c2420c35fb9ece9719c6fb4006a8",
+    "astra_phase15_review": "96346db37eda55df47478f1d707601c7a9d336a8",
+    "runtime_reliability_replay": "23bd0be826ba508d18802e9492385d2b75ec5fae",
+    "stage3_cognition": "d91009e",
+    "phase15_memory_deletion_contract": "engawa/PHASE15_MEMORY_DELETION_CONTRACT.md"
+  },
+  "constraints": {
+    "cpu_only": true,
+    "gpu_used": 0,
     "paid_api_calls": 0,
-    "gpu_training": false,
-    "new_external_dependencies": 0,
-    "normal_user_settings_added": 0,
-    "default_gate_mode": "LEGACY",
-    "shadow_reachable_only_in_debug_developer_settings": true,
-    "distilled_selectable_in_product": false,
-    "existing_tests_deleted": 0,
+    "personal_or_astra_sealed_data": 0,
+    "new_normal_user_settings": 0,
+    "legacy_default": true,
+    "distilled_enabled": false,
     "main_modified": false,
-    "research_branches_modified": false,
-    "force_push": false
+    "other_branches_worktrees_modified": false,
+    "other_session_models_integrated": false,
+    "research_tests_deleted_or_skipped": 0
   },
-  "deliverables": [
-    "engawa/PRIVACY_HARDENING_REPORT.md",
-    "engawa/PERSISTENCE_RECOVERY_REPORT.md",
-    "engawa/PRIVACY_REGRESSION_MATRIX.csv",
-    "engawa/PHASE15_MEMORY_DELETION_CONTRACT.md",
-    "engawa/FAILURE_CASES_AFTER_FIX.json",
-    "engawa/REPRODUCE_PRIVACY_FIX.md",
-    "engawa/PROGRESS.md",
-    "engawa/RESEARCH_STATE.json"
+  "implementationCommits": [
+    {
+      "sha": "9676f283eee72548da47164759aa2d5acc269cab",
+      "short": "9676f28",
+      "message": "Phase 16: fix five Android regressions and add schema v6 memory reliability foundation"
+    },
+    {
+      "sha": "d539733a69e29795896755433f4e3d1d1181c295",
+      "short": "d539733",
+      "message": "Phase 16: keep work deletion compatible with custom workKey for tag-derived rows"
+    },
+    {
+      "sha": "fca78b5789867ab5d27a742af110787f7f0f777d",
+      "short": "fca78b5",
+      "message": "Phase 16: finalize search long-tail fix, migration/device coverage and deliverables"
+    }
   ],
-  "implementation": {
-    "phase1_reconciliation": "eb378c5 structure retained; 4e84057 projection preserved only as sealed projectForDistilled; no duplicate bridge class or duplicate developer toggle",
-    "phase2_features": {
-      "python_source_of_truth": "spontaneous-speech-gate/features.py + STAGE8_ANDROID_INTEGRATION_SPEC.md §6",
-      "java_files": [
-        "Stage8GateSignals.java",
-        "Stage8GateSignalState.java",
-        "Stage8RuntimePolicy.java",
-        "SpontaneousSpeechIntegration.java"
-      ],
-      "parity_cases": 21,
-      "parity_max_error": 0.0,
-      "ut_implemented": [
-        "UT-03",
-        "UT-05",
-        "UT-06",
-        "UT-07",
-        "UT-08",
-        "UT-09",
-        "UT-10",
-        "UT-11",
-        "UT-14"
-      ],
-      "ut_not_implemented": {
-        "UT-01": "S8-CNN weights/runtime not bundled",
-        "UT-02": "4ch preprocessing not ported",
-        "UT-04": "HGB8 200-feature extractor/weights not bundled"
-      },
-      "ut_not_applicable": {
-        "UT-12": "Stage8 provider emits no events; legacy single trackEvent per frame unchanged"
-      }
-    },
-    "phase3_policy": {
-      "model": "rule_mlp_hybrid (HybridSpontaneousSpeechPolicy, sealed non-product candidate)",
-      "params": {
-        "qv": 0.24,
-        "qi": 0.22,
-        "qr": 0.2,
-        "qe": 0.14,
-        "qd": 0.3,
-        "qt": 0.25,
-        "nt": 0.45,
-        "nd": 0.65,
-        "ci": 0.65,
-        "cv": 0.55,
-        "ca": 0.58
-      },
-      "parity_vectors": 56,
-      "java_tests": 7,
-      "product_selectable": false
-    },
-    "phase4_embodied": {
-      "strategy": "natural_switching",
-      "java_files": [
-        "EmbodiedReactionScheduler.java",
-        "SpontaneousEmbodiedBridge.java"
-      ],
-      "activity_intervals_ms": {
-        "game": 5000,
-        "video": 5000,
-        "reading": 30000,
-        "study": 45000,
-        "idle": 15000,
-        "unknown": 30000
-      },
-      "existing_catalog_ids": 53,
-      "new_assets": 0,
-      "blink_breath_gaze": "kept in existing idle_alive path, never generated by scheduler",
-      "product_selectable": false
-    },
-    "phase5_shadow": {
-      "java_file": "ShadowEvaluationLog.java",
-      "schema": "engawa-shadow-v1",
-      "capture_level": "minimal",
-      "keys": 17,
-      "limits": {
-        "max_events": 2000,
-        "max_bytes": 1048576,
-        "retention_days": 7
-      },
-      "retention_scope": "file lastModified (no per-record wall clock; limitation documented)",
-      "clear_triggers": [
-        "mode_off",
-        "numeric_log_off",
-        "observe_off",
-        "onDestroy",
-        "Store.clearAll"
-      ]
-    },
-    "phase6_stage8_stage9": {
-      "spec_commit": "71f58df",
-      "reconciled_with": "7b54684",
-      "models_bundled": false,
-      "stage8_opt_in_in_production": false,
-      "realtime_reference": {
-        "wall_s": [
-          888,
-          1800,
-          3600
-        ],
-        "rtf": 1.0,
-        "busy": [
-          0.15,
-          0.187
-        ],
-        "drops": [
-          34,
-          10,
-          3
-        ]
-      },
-      "offline_reference": {
-        "wall_s": [
-          168,
-          311,
-          552
-        ],
-        "rtf": [
-          0.19,
-          0.173,
-          0.154
-        ],
-        "drops": 0
-      }
-    },
-    "phase7_privacy_audit": {
-      "remediated": false,
-      "residual_high": [
-        "PS-01",
-        "PS-02",
-        "PS-03"
-      ],
-      "residual_other": [
-        "PS-04",
-        "PS-07"
-      ],
-      "note": "DeepSeekContextBridge PII redaction is not called from production main sources; cannot claim all paths safe"
-    }
+  "phase0Audit": {
+    "classifiedA": [
+      "Store/deletion_state/clearEpoch",
+      "CompanionMemory worker fences and episodic recovery",
+      "NarrativeMemory/NarrativeRecall",
+      "MemoryArchive compatibility",
+      "TruthMaintenanceLayer",
+      "PrivacySanitizer detections",
+      "Diary/AdaptiveProfile/WorldModelSession/EventTimeline/AutonomyHost/KnowledgeGateway hooks"
+    ],
+    "classifiedB": [
+      "Store schema v6 stable work_key/event_key/source_ids/generation",
+      "derived_memories + derived_sources closure + deletion_tombstones",
+      "durable SQLite postings search index replacing rows500 candidate cap",
+      "MemoryRetention A-E + explicit maintenance",
+      "MyNumber false-positive boundary"
+    ],
+    "classifiedC": [
+      "Python Stage3/graph/FTS/embedding/300k research engines not integrated",
+      "other session humor/perception/GPU models not integrated",
+      "large embedding or graph DB not added",
+      "paid API/GPU not used"
+    ]
   },
-  "evaluation": {
-    "speech_policy": {
-      "datasets": {
-        "tuning_eval.csv": {
-          "rows": 2500,
-          "seed_base": 5100,
-          "sha256": "94b401f9d36c810a51df062c06f22dd9baba1f24a3a59fabed617a1278df3a15",
-          "usage": "tuning only"
-        },
-        "final_eval.csv": {
-          "rows": 2500,
-          "seed_base": 6100,
-          "sha256": "d74c01c0151326e6a73a22754d6a33aa4086f25d084094bd92453329fed5543f",
-          "usage": "final only"
-        },
-        "teacher_tuning_seeds": [
-          7001,
-          7101
-        ],
-        "teacher_final_seed": 7201,
-        "locked_5f7_independent": "read-only final",
-        "original_test_clean_and_audio_dropout": "read-only final"
-      },
-      "final_eval": {
-        "legacy_heuristic": {
-          "accuracy": 0.5672,
-          "macro_f1": 0.5008,
-          "speak_count": 1277,
-          "quiet_fp": "0/720",
-          "important_missed": "0/420",
-          "wasted_api_calls": 857,
-          "unsafe_speak_rate": 0.2471
-        },
-        "synthetic_oracle": {
-          "accuracy": 0.9024,
-          "macro_f1": 0.8871,
-          "speak_count": 626,
-          "quiet_fp": "0/720",
-          "important_missed": "0/420",
-          "wasted_api_calls": 206
-        },
-        "decision_tree_cart": {
-          "accuracy": 0.8236,
-          "macro_f1": 0.8277,
-          "speak_count": 444,
-          "quiet_fp": "0/720",
-          "important_missed": "53/420",
-          "wasted_api_calls": 77,
-          "unsafe_speak_rate": 0.0262
-        },
-        "distilled_mlp_guarded": {
-          "accuracy": 0.854,
-          "macro_f1": 0.852,
-          "speak_count": 577,
-          "quiet_fp": "17/720",
-          "important_missed": "0/420",
-          "wasted_api_calls": 157
-        },
-        "rule_mlp_hybrid": {
-          "accuracy": 0.8724,
-          "macro_f1": 0.8741,
-          "speak_count": 531,
-          "quiet_fp": "0/720",
-          "important_missed": "0/420",
-          "wasted_api_calls": 111
-        }
-      },
-      "final_eval_audio_dropped": {
-        "distilled_mlp_guarded": {
-          "accuracy": 0.8312,
-          "macro_f1": 0.8237,
-          "quiet_fp": "17/720"
-        },
-        "rule_mlp_hybrid": {
-          "accuracy": 0.8576,
-          "macro_f1": 0.8535,
-          "quiet_fp": "0/720",
-          "important_missed": "0/420"
-        }
-      },
-      "locked_5f7_independent": {
-        "distilled_mlp_guarded": {
-          "accuracy": 0.8356,
-          "macro_f1": 0.8325,
-          "quiet_fp": "25/720"
-        },
-        "rule_mlp_hybrid": {
-          "accuracy": 0.8628,
-          "macro_f1": 0.8646,
-          "quiet_fp": "0/720",
-          "important_missed": "0/420",
-          "wasted_api_calls": 119
-        }
-      },
-      "original_test_clean": {
-        "distilled_mlp_guarded": {
-          "accuracy": 0.975,
-          "macro_f1": 0.9682,
-          "important_missed": "10/259"
-        },
-        "rule_mlp_hybrid": {
-          "accuracy": 0.9655,
-          "macro_f1": 0.9556,
-          "important_missed": "0/259"
-        }
-      },
-      "original_test_audio_dropout": {
-        "distilled_mlp_guarded": {
-          "accuracy": 0.975,
-          "macro_f1": 0.9693,
-          "important_missed": "7/283"
-        },
-        "rule_mlp_hybrid": {
-          "accuracy": 0.966,
-          "macro_f1": 0.9578,
-          "important_missed": "0/283"
-        }
-      },
-      "teacher_final": {
-        "distilled_mlp_guarded": {
-          "accuracy": 0.9815,
-          "macro_f1": 0.977,
-          "important_missed": "9/240"
-        },
-        "rule_mlp_hybrid": {
-          "accuracy": 0.9645,
-          "macro_f1": 0.9521,
-          "important_missed": "0/240"
-        }
-      },
-      "known_tradeoff": "Hybrid accuracy/F1 is lower than MLP+guard on original test_clean/dropout and teacher data while reducing important misses to 0; synthetic-only data"
-    },
-    "embodied_diversity": {
-      "final_eval_natural_switching": {
-        "targets_per_10min": {
-          "game": [
-            25,
-            50
-          ],
-          "video": [
-            15,
-            35
-          ],
-          "reading": [
-            5,
-            15
-          ],
-          "study": [
-            3,
-            10
-          ],
-          "idle": [
-            5,
-            15
-          ]
-        },
-        "rates_per_10min": {
-          "game": 42.87,
-          "video": 33.54,
-          "reading": 9.4,
-          "study": 6.61,
-          "idle": 10.04,
-          "unknown": 9.12
-        },
-        "all_targets_hit": true,
-        "accepted_actions": 406,
-        "alignment_rate": 1.0,
-        "unique_hints": 4,
-        "unique_clips": 11,
-        "max_consecutive_same_clip": 2,
-        "max_consecutive_same_hint": 60
-      },
-      "locked_5f7_independent": {
-        "natural_switching_rates_per_10min": {
-          "game": 64.41,
-          "video": 40.35,
-          "reading": 9.12,
-          "study": 0.0,
-          "idle": 9.44
-        },
-        "study_events": 0,
-        "all_targets_hit": false,
-        "baseline_none_max_consecutive_same_clip": 181,
-        "natural_switching_max_consecutive_same_clip": 2
-      },
-      "caveat": "activity targets are design hypotheses; real-device/user-perception validation not performed"
-    }
-  },
-  "verification": {
-    "jvm": {
-      "command": "gradlew --offline :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest :app:compileReleaseJavaWithJavac",
-      "classes": 119,
-      "tests": 623,
-      "failures": 0,
-      "errors": 0,
-      "skipped": 0
-    },
-    "virtual_24h": "SpontaneousSpeechGateContractTest.twentyFourHourVirtualBenchmarkHasZeroSafetyViolationsAndLargeApiReduction passed",
-    "virtual_72h": {
-      "test": "Phase14LongRunTest",
-      "steps": 51840,
-      "evals": 51840,
-      "resets": 17,
-      "scheduled": 10588,
-      "clips": 9,
-      "hints": 4
-    },
-    "feature_parity": {
-      "cases": 21,
-      "max_error": 0.0,
-      "status": "passed"
-    },
-    "hybrid_parity": {
-      "vectors": 56,
-      "status": "passed"
-    },
-    "shadow_schema_validator": {
-      "file": "engawa/app/build/phase14/shadow_sample.jsonl",
-      "total": 5,
-      "invalid": 0
-    },
-    "lint": {
-      "errors": 0,
-      "warnings": 40
-    },
-    "assemble_debug": {
-      "status": "success",
-      "size_bytes": 108870533,
-      "sha256": "56acb4149098968ce8f6e3e47ace3fc34226750bc7f9ac6274f0d152a368f841"
-    },
-    "assemble_debug_android_test": {
-      "status": "success",
-      "size_bytes": 2230406,
-      "sha256": "2a1cc8192d82b24ac7e6959b5a0734217159c29250db69e95f17e117e9c080b7"
-    },
-    "compile_release_java": "success (release APK signing/packaging not executed)",
-    "verified_apk_copy": "C:/Users/junca/AppData/Local/Temp/opencode/phase14/verified_apk/Engawa-0.6.0-phase14-debug.apk",
-    "emulator": {
-      "device": "emulator-5556",
-      "avd": "MuseCI10",
-      "android": "15 (API 35)",
-      "conflict_check": "launcher idle, no dev.muse.plus/instrumentation process or other test worker observed before use",
-      "phase14_device_test": "3/3 passed",
-      "existing_regression_subset": [
-        "ConsentDeviceTest",
-        "StoreTest",
-        "Phase13CognitiveCompanionDeviceTest",
-        "Phase12PersonalCompanionDeviceTest",
-        "ActivityTest",
-        "PerceptionTest",
-        "Phase10MemoryDeviceTest",
-        "Phase11MemoryStage2DeviceTest"
+  "androidRegressionFix": {
+    "issue": 21,
+    "ciRun": 50588679530,
+    "before": {
+      "targetClasses": [
+        "dev.muse.plus.NarrativeTest",
+        "dev.muse.plus.Phase11MemoryStage2DeviceTest",
+        "dev.muse.plus.StoreTest"
       ],
-      "existing_regression_tests": 21,
-      "total_tests": 24,
+      "tests": 12,
+      "passed": 7,
+      "failed": 5
+    },
+    "after": {
+      "tests": 12,
+      "passed": 12,
       "failed": 0
     },
-    "real_device_motorola_edge_40": "not executed (not connected)",
-    "full_instrumentation_suite_and_soak": "not executed"
+    "rootCauses": [
+      "Phase 15 CompanionMemory encoding corruption replaced two Japanese strings with literal '?' (abstention text and legacy labels)",
+      "PrivacySanitizer MYNUMBER_CANDIDATE matched 12-digit System.nanoTime markers adjacent to Japanese text, causing Store.write to reject source=ai rows and Store.importMemories to redact markers"
+    ],
+    "testsModified": "none (no deletions/skips/expectation relaxation); added regression tests only",
+    "evidence": [
+      "engawa/phase16_evidence/regression_before.log",
+      "engawa/phase16_evidence/regression_after.log"
+    ]
   },
-  "residual_risks": [
-    {
-      "id": "PS-01",
-      "severity": "High",
-      "status": "fixed",
-      "summary": "Central PrivacySanitizer covers structured PII/secrets across storage/import/prompts/diary/logs/API boundary; current chat user_input preserved by design (UI warning UI/spec change); non-JP local phones without + and dot-separated phones not detected; bare generic code word not OTP; images governed by consent"
-    },
-    {
-      "id": "PS-02",
-      "severity": "High",
-      "status": "fixed",
-      "summary": "Durable deletion_state v5 + sync episodic erase + startup recovery + worker epoch fences; cooperative single-process SQLite, secure_delete/VACUUM best-effort; permanent storage failure remains fail-closed; legacy rows lack stable work_key column"
-    },
-    {
-      "id": "PS-03",
-      "severity": "High",
-      "status": "fixed",
-      "summary": "Store.narrative atomic epoch check+write; MuseOverlay/Mood/ShadowEvaluationLog generation guards; prepareForWipe/callbacks/receiver/onDestroy/diary/AI callbacks closed; empty archive resurrection fixed"
-    },
-    {
-      "id": "PS-04",
-      "severity": "Medium",
-      "status": "fixed",
-      "summary": "AppWipe per-step isolation + retry dialog; overlay prepareForWipe before data wipe; stopAll commits consent flags synchronously"
-    },
-    {
-      "id": "PS-05",
-      "severity": "Medium",
-      "status": "fixed",
-      "summary": "Wildcard blocks dialer/telecom/contacts/IM; vendor-specific package heuristics remain best-effort"
-    },
-    {
-      "id": "PS-06",
-      "severity": "Medium",
-      "status": "fixed",
-      "summary": "Prompt renderers/API payload/import/extraction redacted; current chat input and raw user-authored storage retained by design; export not redacted"
-    },
-    {
-      "id": "PS-07",
-      "severity": "Low",
-      "status": "fixed",
-      "summary": "Screen-off receiver/onDestroy/wellbeing/life/mood guarded by wipe/epoch; cleared prefs/narrative not recreated"
-    },
-    {
-      "id": "PS-08",
-      "severity": "Low",
-      "status": "partially_fixed",
-      "summary": "Durable work/entry tombstones + mapping/startup reconciliation + title/key cascade; persisted stable work_key/source_ids for Store rows and legacy migrator deferred to schema v6 contract"
-    },
-    {
-      "id": "RR-03",
-      "severity": "Medium",
-      "status": "documented_contract_tested_not_wired",
-      "summary": "Existing Ai path kept and contract-tested (prefix/single-flight/budget/usage logging); bridge stays unwired; DISTILLED enablement requires prefix unification + routing through Ai.run budgets/single-flight"
-    },
-    {
-      "id": "future_derived_data",
-      "severity": "Medium",
-      "status": "contract_only",
-      "summary": "PHASE15_MEMORY_DELETION_CONTRACT.md specifies generation/tombstones/scope withdrawal/stable source IDs for future personality, compressed memory, jokes, emotion history, reflection, embeddings, relationships; not integrated"
-    },
-    {
-      "id": "real_device_and_paid_api",
-      "severity": "Medium",
-      "status": "not_executed",
-      "summary": "Physical Motorola edge 40 validation and paid DeepSeek API evaluation not executed; dedicated emulator process-kill/restart and Phase14DeviceTest passed"
+  "schemaV6": {
+    "version": 6,
+    "entriesAddedColumns": [
+      "work_key",
+      "event_key",
+      "source_ids",
+      "pinned",
+      "archived",
+      "retrieval_count",
+      "last_retrieved_at",
+      "deletion_generation"
+    ],
+    "newTables": [
+      "derived_memories",
+      "derived_sources",
+      "deletion_tombstones",
+      "memory_search_docs",
+      "memory_search_postings",
+      "memory_search_stats",
+      "memory_search_meta"
+    ],
+    "migration": "in-transaction ALTER/CREATE/backfill work_key and search index; failure throws and rolls back; idempotent onOpen repair",
+    "tombstoneContent": "ids + 16-hex normalized-text hash only; never raw body",
+    "migrationFailureRollbackVerified": true,
+    "dedicatedDeviceTests": {
+      "class": "dev.muse.plus.Phase16MemorySchemaDeviceTest",
+      "tests": 7,
+      "failures": 0
     }
-  ],
-  "next_steps_not_started": [
-    "Integration owner: merge fix/phase14-privacy-persistence into integration/phase14-unified-companion and re-run full CI/device suite",
-    "Physical Motorola edge 40 validation (thermal/battery/RAM/real OCR/ASR/AudioPlaybackCapture/DRM/human evaluation)",
-    "Schema v6 stable work_key/source_ids backfill and future derived-data implementation per PHASE15_MEMORY_DELETION_CONTRACT.md",
-    "RR-03 bridge prefix unification and Ai.run routing before any DISTILLED network enablement (keep SHADOW debug-only/network-free)",
-    "Optional UX/spec items: warning for current user_input secrets, per-locale phone formats, decision on export redaction"
-  ],
-  "phase14_snapshot": {
-    "schema": "engawa-phase14-research-state-v1",
-    "phase": "Phase 14 Unified Integration & Policy Reliability",
-    "branch": "integration/phase14-unified-companion",
-    "worktree": "C:/Users/junca/AppData/Local/Temp/opencode/phase14",
-    "status": "phase14_complete_pending_next_integration_and_real_device_validation",
-    "verification": {
-      "jvm": {
-        "command": "gradlew --offline :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest :app:compileReleaseJavaWithJavac",
-        "classes": 119,
-        "tests": 623,
-        "failures": 0,
-        "errors": 0,
-        "skipped": 0
-      },
-      "virtual_24h": "SpontaneousSpeechGateContractTest.twentyFourHourVirtualBenchmarkHasZeroSafetyViolationsAndLargeApiReduction passed",
-      "virtual_72h": {
-        "test": "Phase14LongRunTest",
-        "steps": 51840,
-        "evals": 51840,
-        "resets": 17,
-        "scheduled": 10588,
-        "clips": 9,
-        "hints": 4
-      },
-      "feature_parity": {
-        "cases": 21,
-        "max_error": 0.0,
-        "status": "passed"
-      },
-      "hybrid_parity": {
-        "vectors": 56,
-        "status": "passed"
-      },
-      "shadow_schema_validator": {
-        "file": "engawa/app/build/phase14/shadow_sample.jsonl",
-        "total": 5,
-        "invalid": 0
-      },
-      "lint": {
-        "errors": 0,
-        "warnings": 40
-      },
-      "assemble_debug": {
-        "status": "success",
-        "size_bytes": 108870533,
-        "sha256": "56acb4149098968ce8f6e3e47ace3fc34226750bc7f9ac6274f0d152a368f841"
-      },
-      "assemble_debug_android_test": {
-        "status": "success",
-        "size_bytes": 2230406,
-        "sha256": "2a1cc8192d82b24ac7e6959b5a0734217159c29250db69e95f17e117e9c080b7"
-      },
-      "compile_release_java": "success (release APK signing/packaging not executed)",
-      "verified_apk_copy": "C:/Users/junca/AppData/Local/Temp/opencode/phase14/verified_apk/Engawa-0.6.0-phase14-debug.apk",
-      "emulator": {
-        "device": "emulator-5556",
-        "avd": "MuseCI10",
-        "android": "15 (API 35)",
-        "conflict_check": "launcher idle, no dev.muse.plus/instrumentation process or other test worker observed before use",
-        "phase14_device_test": "3/3 passed",
-        "existing_regression_subset": [
-          "ConsentDeviceTest",
-          "StoreTest",
-          "Phase13CognitiveCompanionDeviceTest",
-          "Phase12PersonalCompanionDeviceTest",
-          "ActivityTest",
-          "PerceptionTest",
-          "Phase10MemoryDeviceTest",
-          "Phase11MemoryStage2DeviceTest"
-        ],
-        "existing_regression_tests": 21,
-        "total_tests": 24,
-        "failed": 0
-      },
-      "real_device_motorola_edge_40": "not executed (not connected)",
-      "full_instrumentation_suite_and_soak": "not executed"
-    },
-    "residual_risks": [
-      {
-        "id": "PS-01",
-        "severity": "High",
-        "status": "unfixed",
-        "summary": "Rules.confidential is keyword-only; raw PII can reach observation/memory/Ai.online context_data; DeepSeekContextBridge redaction has no production caller"
-      },
-      {
-        "id": "PS-02",
-        "severity": "High",
-        "status": "unfixed",
-        "summary": "episodic-memory.db erase is queued async; process kill before erase can leave deleted memories recallable; startup migration does not reconcile"
-      },
-      {
-        "id": "PS-03",
-        "severity": "High",
-        "status": "unfixed",
-        "summary": "post-wipe saveNarrative (screen-off receiver/delayed save/refreshSettings) can recreate work/bond/predictions; in-memory NarrativeMemory not cleared by Store.clearAll; onDestroy ownsState guard is partial only"
-      },
-      {
-        "id": "PS-04",
-        "severity": "Medium",
-        "status": "unfixed",
-        "summary": "confirmDelete single try ordering aborts wipe if Keys.clear/CharacterPack.clear throws; async stopService wipe window"
-      },
-      {
-        "id": "PS-07",
-        "severity": "Low",
-        "status": "unfixed",
-        "summary": "screen-off receiver can rewrite prefs/timeline during wipe window"
-      },
-      {
-        "id": "policy_tradeoff",
-        "severity": "Medium",
-        "status": "documented",
-        "summary": "Hybrid lower accuracy/F1 than MLP+guard on original test_clean/dropout and teacher data; synthetic data only; sealed candidate"
-      },
-      {
-        "id": "embodied_hint_persistence",
-        "severity": "Low",
-        "status": "documented",
-        "summary": "max consecutive same hint 60 (game); locked 5f7 study has 0 events and game/video exceed targets"
-      },
-      {
-        "id": "shadow_retention_granularity",
-        "severity": "Low",
-        "status": "documented",
-        "summary": "7-day retention is checked per file lastModified because wall-clock timestamps are not stored"
-      },
-      {
-        "id": "stage8_models",
-        "severity": "Info",
-        "status": "not_implemented",
-        "summary": "S8-CNN/HGB8 weights, inference, preprocessing, 200-feature extractor not bundled; evidence_duplicate false and remainingBudgetFraction -1 in production"
-      }
+  },
+  "search": {
+    "candidateLimit": 2000,
+    "maxTermsPerDoc": 256,
+    "maxQueryTerms": 32,
+    "filterFields": [
+      "work_key",
+      "event_key",
+      "fromMs",
+      "toMs",
+      "minWeight",
+      "kind"
     ],
-    "next_steps_not_started": [
-      "Real-device validation on Motorola edge 40 (thermal/battery/latency/real audio capture/PRIVACY withdrawal/long runs/human evaluation)",
-      "Stage 9 model integration and UT-01/UT-02/UT-04 parity tests under separate approval",
-      "Fix PS-01/PS-02/PS-03 and related privacy findings on a separate branch, re-audit",
-      "Real-device SHADOW data collection before considering DISTILLED/Hybrid/embodied scheduler rollout"
+    "reranker": "lightweight linear hybrid (BM25 + importance + recency + confidence + scope + pin + user + exact phrase)",
+    "defaultRetrieval": "Store.related/like and CompanionMemory.legacyPrompt/legacySearch use durable SQLite index",
+    "benchmarkEnvironment": "Android 15 dedicated emulator EngawaP7 (x86_64, framework SQLite), synthetic 20 queries x 2 timed passes",
+    "benchmarkFiles": [
+      "engawa/MEMORY_SEARCH_BENCHMARK.csv",
+      "engawa/phase16_evidence/memory_search_benchmark_1k_10k.json",
+      "engawa/phase16_evidence/memory_search_benchmark_100k.json",
+      "engawa/phase16_evidence/memory_search_benchmark_300k.json"
+    ],
+    "benchmarkScaled": [
+      1000,
+      10000,
+      100000,
+      300000
+    ],
+    "headline": {
+      "100k_filtered_reranked": {
+        "recall_at_10": 1.0,
+        "p50_ms": 4.125,
+        "p95_ms": 7.725,
+        "p99_ms": 9.952,
+        "db_bytes": 171573248,
+        "postings": 4199940,
+        "java_heap_used_mb": 33.407,
+        "index_build_ms": 118951,
+        "deleted_resurrections": 0
+      },
+      "300k_filtered_reranked": {
+        "recall_at_10": 1.0,
+        "p50_ms": 7.196,
+        "p95_ms": 11.205,
+        "p99_ms": 36.164,
+        "db_bytes": 521756672,
+        "postings": 12599940,
+        "java_heap_used_mb": 32.579,
+        "index_build_ms": 409922,
+        "test_seconds": 662.012,
+        "deleted_resurrections": 0
+      },
+      "legacy_rows500_100k": {
+        "recall_at_10": 0.0,
+        "p95_ms": 233.163
+      },
+      "unknown_abstained": true
+    },
+    "caveats": [
+      "synthetic corpus/queries",
+      "emulator not physical device",
+      "disk grows ~1.7KB/memory due postings; 300k DB ~522MB",
+      "real conversational paraphrase/semantic recall not evaluated"
     ]
   },
-  "base_branch": "integration/phase14-unified-companion",
-  "base_commit": "9b9745e96f0a9539ba8987e569b0092eb11f888f",
-  "phase15": {
-    "base_commit": "9b9745e96f0a9539ba8987e569b0092eb11f888f",
-    "implementation_commits": [
-      "2dc02ad2af94c026d640620fbfbeb4520b3d187e",
-      "4112641ba8152b427b62d6a727ab660420c573d5",
-      "e6c5a8dcee9abcef72ad3d42883a1fa2cb4e3e30"
+  "retention": {
+    "policies": [
+      "CURRENT",
+      "LRU",
+      "FIXED_TTL",
+      "ADAPTIVE",
+      "HIERARCHICAL"
     ],
-    "new_product_files": [
-      "engawa/app/src/main/java/dev/engawa/policy/PrivacySanitizer.java",
-      "engawa/app/src/main/java/dev/muse/plus/ApiPayload.java",
-      "engawa/app/src/main/java/dev/muse/plus/AppWipe.java",
-      "engawa/app/src/test/java/dev/engawa/policy/PrivacySanitizerTest.java",
-      "engawa/app/src/test/java/dev/muse/plus/AppWipeTest.java",
-      "engawa/app/src/test/java/dev/muse/plus/Phase15ApiReliabilityContractTest.java",
-      "engawa/app/src/test/java/dev/muse/plus/Phase15PrivacyIntegrationTest.java",
-      "engawa/app/src/test/resources/privacy/synthetic_vectors.json",
-      "engawa/app/src/androidTest/java/dev/muse/plus/Phase15DeletionRestartDeviceTest.java",
-      "engawa/tools/phase15/AuditPrivacyProbeTest.java",
-      "engawa/tools/phase15/apply_runtime_flip.py"
-    ],
-    "constraints_observed": {
-      "paid_api_calls": 0,
-      "gpu_training": false,
-      "personal_or_astra_sealed_data": false,
-      "new_external_dependencies": 0,
-      "normal_user_settings_added": 0,
-      "main_modified": false,
-      "research_branches_modified": false,
-      "force_push": false,
-      "default_gate_mode": "LEGACY",
-      "distilled_selectable_in_product": false,
-      "shadow_debug_only_network_free": true,
-      "shared_emulator_5556_used": false
+    "simulation": {
+      "seeds": 5,
+      "horizonsDays": [
+        30,
+        90,
+        365,
+        1095
+      ],
+      "runs": 100,
+      "syntheticOnly": true,
+      "evidence": "engawa/phase16_evidence/retention_simulation_results.json",
+      "csv": "engawa/MODEL_COMPARISON.csv"
     },
-    "verification": {
-      "jvm": {
-        "classes": 123,
-        "tests": 645,
-        "failures": 0,
-        "errors": 0,
-        "skipped": 0,
-        "pre_existing_preserved": 623,
-        "new_tests": 22
+    "headline1095": {
+      "CURRENT": {
+        "important_recall_at_10": 1.0,
+        "active_end_mean": 2391.0
       },
-      "privacy_benchmark": {
-        "vectors_positive": 46,
-        "vectors_negative": 28,
-        "detected": 46,
-        "detection_rate": 1.0,
-        "false_positives": 0,
-        "false_positive_rate": 0.0,
-        "runs": 2000,
-        "corpus_chars": 1597,
-        "mean_ms": 4.79,
-        "p95_ms": 7.5264,
-        "max_ms": 54.1832,
-        "file": "engawa/app/build/phase15/privacy_benchmark.json"
+      "LRU": {
+        "important_recall_at_10": 0.0734,
+        "active_end_mean": 208.0
       },
-      "audit_probes_stock_before": {
-        "ref": "9b9745e",
-        "tests": 4,
-        "failures": 0
+      "FIXED_TTL": {
+        "important_recall_at_10": 0.0275,
+        "active_end_mean": 77.0
       },
-      "audit_probes_stock_after": {
-        "ref": "4112641",
-        "tests": 4,
-        "failures": 4
+      "ADAPTIVE": {
+        "important_recall_at_10": 1.0,
+        "active_end_mean": 445.8,
+        "old_noise_retention": 0.0
       },
-      "audit_probes_adapted_desired_after": {
-        "ref": "4112641",
-        "tests": 12,
-        "failures": 0,
-        "errors": 0
-      },
-      "runtime_replay_adapted_after": {
-        "ref": "4112641",
-        "tests": 28,
-        "failures": 0,
-        "errors": 0,
-        "fault_probes_pass": 25,
-        "fault_probes_total": 25
-      },
-      "virtual_24h": {
-        "test": "24h_virtual_coviewing",
-        "virtual_hours": 24,
-        "events": 17280,
-        "safety_violations": 0,
-        "max_queue": 1,
-        "max_gate": 6,
-        "wall_ms": 285
-      },
-      "virtual_72h": {
-        "test": "72h_virtual_fault_stress",
-        "virtual_hours": 72,
-        "events": 51840,
-        "safety_violations": 0,
-        "stop_resume_cycles": 11,
-        "max_queue": 1,
-        "max_gate": 6,
-        "wall_ms": 446
-      },
-      "device_dedicated_emulator": {
-        "device": "emulator-5582",
-        "avd": "MuseCI10",
-        "api": 35,
-        "process_kill_phase1": "INSTRUMENTATION_RESULT shortMsg=Process crashed; pidof empty",
-        "restart_phase2": "OK (1 test)",
-        "phase14_device_test": "OK (3 tests)",
-        "shared_emulator_5556_used": false
-      },
-      "lint": {
-        "errors": 0,
-        "warnings": 40
-      },
-      "assemble_debug": {
-        "status": "success",
-        "bytes": 110671858,
-        "sha256": "1df94a257639bcddae92eb374dc5d49ce152adf0e663fc19205e54373b961f3d"
-      },
-      "assemble_debug_android_test": {
-        "status": "success",
-        "bytes": 2246474,
-        "sha256": "528d2f127f123de63f2fdd16908bb8db66c72fd93445fe87b118bb14379b74d3"
-      },
-      "compile_release_java_with_javac": "success",
-      "real_device_motorola_edge_40": "not executed",
-      "paid_api_evaluation": "not executed (0 paid calls)"
-    },
-    "residual_risks": [
-      {
-        "id": "PS-01",
-        "severity": "High",
-        "status": "fixed",
-        "summary": "Central PrivacySanitizer covers structured PII/secrets across storage/import/prompts/diary/logs/API boundary; current chat user_input preserved by design (UI warning UI/spec change); non-JP local phones without + and dot-separated phones not detected; bare generic code word not OTP; images governed by consent"
-      },
-      {
-        "id": "PS-02",
-        "severity": "High",
-        "status": "fixed",
-        "summary": "Durable deletion_state v5 + sync episodic erase + startup recovery + worker epoch fences; cooperative single-process SQLite, secure_delete/VACUUM best-effort; permanent storage failure remains fail-closed; legacy rows lack stable work_key column"
-      },
-      {
-        "id": "PS-03",
-        "severity": "High",
-        "status": "fixed",
-        "summary": "Store.narrative atomic epoch check+write; MuseOverlay/Mood/ShadowEvaluationLog generation guards; prepareForWipe/callbacks/receiver/onDestroy/diary/AI callbacks closed; empty archive resurrection fixed"
-      },
-      {
-        "id": "PS-04",
-        "severity": "Medium",
-        "status": "fixed",
-        "summary": "AppWipe per-step isolation + retry dialog; overlay prepareForWipe before data wipe; stopAll commits consent flags synchronously"
-      },
-      {
-        "id": "PS-05",
-        "severity": "Medium",
-        "status": "fixed",
-        "summary": "Wildcard blocks dialer/telecom/contacts/IM; vendor-specific package heuristics remain best-effort"
-      },
-      {
-        "id": "PS-06",
-        "severity": "Medium",
-        "status": "fixed",
-        "summary": "Prompt renderers/API payload/import/extraction redacted; current chat input and raw user-authored storage retained by design; export not redacted"
-      },
-      {
-        "id": "PS-07",
-        "severity": "Low",
-        "status": "fixed",
-        "summary": "Screen-off receiver/onDestroy/wellbeing/life/mood guarded by wipe/epoch; cleared prefs/narrative not recreated"
-      },
-      {
-        "id": "PS-08",
-        "severity": "Low",
-        "status": "partially_fixed",
-        "summary": "Durable work/entry tombstones + mapping/startup reconciliation + title/key cascade; persisted stable work_key/source_ids for Store rows and legacy migrator deferred to schema v6 contract"
-      },
-      {
-        "id": "RR-03",
-        "severity": "Medium",
-        "status": "documented_contract_tested_not_wired",
-        "summary": "Existing Ai path kept and contract-tested (prefix/single-flight/budget/usage logging); bridge stays unwired; DISTILLED enablement requires prefix unification + routing through Ai.run budgets/single-flight"
-      },
-      {
-        "id": "future_derived_data",
-        "severity": "Medium",
-        "status": "contract_only",
-        "summary": "PHASE15_MEMORY_DELETION_CONTRACT.md specifies generation/tombstones/scope withdrawal/stable source IDs for future personality, compressed memory, jokes, emotion history, reflection, embeddings, relationships; not integrated"
-      },
-      {
-        "id": "real_device_and_paid_api",
-        "severity": "Medium",
-        "status": "not_executed",
-        "summary": "Physical Motorola edge 40 validation and paid DeepSeek API evaluation not executed; dedicated emulator process-kill/restart and Phase14DeviceTest passed"
+      "HIERARCHICAL": {
+        "important_recall_at_10": 1.0,
+        "medium_recall": 0.25,
+        "active_end_mean": 208.0,
+        "max_active_mean": 221.0,
+        "derived_digests_mean": 5.0
       }
-    ]
+    },
+    "decision": "ADAPTIVE adopted for explicit retention maintenance; HIERARCHICAL optional for hard active capacity; LRU/FIXED_TTL/CURRENT not adopted; no automatic scheduler/new user setting",
+    "pinned_loss_all_runs": 0,
+    "resurrections_all_runs": 0
   },
-  "phase15_1_quality_recovery": {
-    "schema": "engawa-phase15_1-quality-recovery-state-v1",
-    "updated": "2026-12-20",
-    "phase": "Phase 15.1 Product Quality Recovery (Issue #21)",
-    "branch": "fix/phase15-release-reliability",
-    "base_branch": "main",
-    "base_commit": "147f6dbe146af69590203f709ef2468d5d0776e9",
-    "fix_commit": "39e8cb0",
-    "status": "fixes_verified_review_pending_merge_signing_and_real_device_not_done",
-    "constraints_observed": {
-      "paid_api_calls": 0,
-      "gpu": false,
-      "new_features_ui_models_animation_integration": false,
-      "legacy_default_and_distilled_sealed": true,
-      "test_deletion_skip_or_expectation_relaxation": false,
-      "default_flags_unchanged": true,
-      "main_direct_push": false,
-      "force_push": false,
-      "release_published": false,
-      "tags_or_research_branches_modified": false,
-      "other_emulators_or_worktrees_operated": false
-    },
-    "root_causes": {
-      "QR-01": "PrivacySanitizer 12-digit MyNumber detector had no Unicode word-boundary context; ordinary 12-digit System.nanoTime() markers glued to Japanese words were rejected as confidential (AI rows) or redacted on import, breaking NarrativeTest and 3 StoreTest cases.",
-      "QR-02": "Phase 15 commit 2dc02ad replaced Japanese strings in CompanionMemory.java (abstention message, legacy labels) with literal '?' characters."
-    },
-    "fixes": [
-      "PrivacySanitizer.addMyNumberFindings: glued 12-digit runs require nearby explicit MyNumber label (マイナンバー/個人番号/my number/mynumber within 24 chars on same line); standalone/separated/labelled values remain detected.",
-      "CompanionMemory: restored UTF-8 strings as ABSTAIN_MESSAGE, LEGACY_USER_LABEL, LEGACY_AI_LABEL constants used by promptContext/legacyPrompt."
+  "deletionPropagation": {
+    "stableSourcePrefixes": [
+      "entry",
+      "derived",
+      "event",
+      "work"
     ],
-    "verification": {
-      "jvm": {
-        "suites": 123,
-        "tests": 647,
-        "failures": 0,
-        "errors": 0,
-        "skipped": 0,
-        "preserved_base_tests": 645,
-        "new_tests": 2
-      },
-      "lint": "0 errors / 40 warnings",
-      "builds": {
-        "assembleDebug": "success 108903301 bytes sha256 086cd46b2e720b9da4f7dc66a263f5ca94426a2621a01e73c719584a1e7b8ea4",
-        "assembleDebugAndroidTest": "success 1862208 bytes sha256 631a46fe199bfc920b2bdcf5d24b63192d1a3ae3c446b846a1e78df45d7fa92d",
-        "compileReleaseJavaWithJavac": "success",
-        "combined_build_time": "6m 30s"
-      },
-      "privacy_probes_adapted": {
-        "ref": "39e8cb0",
-        "tests": 12,
-        "failures": 0,
-        "errors": 0
-      },
-      "fault_probes": {
-        "total": 25,
-        "pass": 25,
-        "fail": 0,
-        "MEM-02": "PASS",
-        "MEM-03": "PASS"
-      },
-      "runtime_replay_suite": {
-        "tests": 28,
-        "failures": 0,
-        "errors": 0,
-        "longrun_24h_events": 17280,
-        "longrun_72h_events": 51840,
-        "safety_violations": 0,
-        "paid_or_external_api_calls": 0
-      },
-      "dedicated_android15_emulator": {
-        "avd": "Phase15QA",
-        "serial": "emulator-5580",
-        "api": 35,
-        "isolated_avd_home": true,
-        "full_regression": {
-          "tests": 74,
-          "passed": 64,
-          "failed": 0,
-          "skipped": 10,
-          "time_s": 255.017,
-          "skipped_reason": "same existing opt-in tests as CI"
-        },
-        "individual": {
-          "NarrativeTest": "OK (1 test)",
-          "Phase11MemoryStage2DeviceTest": "OK (1 test)",
-          "StoreTest": "OK (4 tests)"
-        },
-        "uptime_at_targeted_runs_s": 795,
-        "kill_restart": {
-          "phase1": "Process crashed. (pid empty)",
-          "phase2": "OK (1 test)"
-        },
-        "soak_31min": "31分連続稼働（`CoViewingProductDeviceTest`、31分設定・オフライン計数モデル）: 実時間 1,860.529 秒、620 frames / decisions、engineMeanMs 3.737、modelRequests 44、actualApiCalls 0、PSS 35,539→37,342 kB、Java 2,776→3,720 kB、native 6,213→6,751 kB、`OK (1 test)`（`quality/phase15_1/after/soak-coving-31min-*`）。"
-      },
-      "upgrade_051_and_same_key": "0.5.1-preview 移行・同一鍵更新経路（一時試験鍵、`ci/prepare-upgrade.sh` 相当）: 公開 v0.5.1-preview APK（SHA-256 一致）を一時試験鍵で `SeedFrom051` により実行し旧データ6件を JSON 書き出し、別鍵 0.6 の上書き拒否、同一試験鍵での上書き更新・初回起動移行（`updatedOver051` OK）、強制停止後の再起動（`restartedAfterForceStop` OK）、新規インストール + 0.5.1 JSON インポート（6件復元・重複なし、`reinstalledAndImported051Export` OK）を確認（`quality/phase15_1/after/upgrade-check.log`, `upgrade-051-seed/`）。試験鍵は一時ディレクトリのみで使用・削除。継続署名鍵は未登録のため、リリース署名 APK・リリース鍵での上書き更新は未実施。",
-      "apk_audit": {
-        "entries": 704,
-        "forbidden_research_entries": 0,
-        "no_test_apk_or_evidence_bundled": true,
-        "baseline_debug_apk_bytes": 108900969,
-        "fixed_debug_apk_bytes": 108903301,
-        "delta_bytes": 2332
-      }
-    },
-    "not_run_or_blocked": [
-      "Persistent signing key creation/registration in GitHub Actions Secrets (owner-only; no secrets stored)",
-      "Release-signed APK and same-persistent-key update verification",
-      "Merge to main, RC from main, public release/tag, quality-freeze lift (owner approval)",
-      "Motorola edge 40 physical-device 30/60/120 minute evaluation (checklist updated, not executed)"
+    "derivedSourceRequired": true,
+    "transitiveReverseClosure": true,
+    "generationFencedDerivedWrites": true,
+    "startupRecovery": [
+      "recoverPendingFullWipe",
+      "recoverPendingStoreMutations",
+      "recoverPendingConsentWithdrawals"
     ],
-    "deliverables": [
-      "engawa/PHASE15_1_QUALITY_RECOVERY_REPORT.md",
-      "engawa/REPRODUCE_PHASE15_1.md",
-      "engawa/FAILURE_CASES_PHASE15_1.json",
-      "engawa/QUALITY_RECOVERY_MATRIX.csv",
-      "engawa/PHASE15_1_REAL_DEVICE_CHECKLIST.md",
-      "engawa/quality/phase15_1/",
-      "engawa/README.md",
-      "README.en.md",
-      "engawa/DEVELOPMENT_STATUS.md",
-      "engawa/ENGAWA_ROADMAP.md",
-      "engawa/REPOSITORY_INDEX.md",
-      "engawa/DEVICE_TEST_REPORT.md",
-      "engawa/PROGRESS.md",
-      "engawa/RESEARCH_STATE.json"
-    ]
-  }
+    "killRestartPhase16": {
+      "phase1": "Process crashed (Runtime.halt)",
+      "phase2": "OK (1 test)"
+    },
+    "killRestartPhase15": {
+      "phase1": "Process crashed (Runtime.halt)",
+      "phase2": "OK (1 test)"
+    }
+  },
+  "independentVerification": {
+    "jvmFull": {
+      "classes": 125,
+      "tests": 650,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "note": "645 pre-existing preserved + 5 new"
+    },
+    "privacyAuditProbes": {
+      "tests": 12,
+      "failures": 0,
+      "runCommit": "fca78b5789867ab5d27a742af110787f7f0f777d",
+      "summary": "engawa/phase16_evidence/privacy_probes_summary.json"
+    },
+    "runtimeReplay": {
+      "junitTests": 28,
+      "faultProbes": 25,
+      "failures": 0,
+      "runCommit": "fca78b5789867ab5d27a742af110787f7f0f777d",
+      "summary": "engawa/phase16_evidence/runtime_replay_summary.json",
+      "includes24h72hVirtual": true
+    },
+    "upgradeFrom051": "PASS: official CI 6-check flow adapted to dedicated emulator-5554 with published 0.5.1-preview APK and old test APK; all 6 UPGRADE_OK (reject other key x2, same-key update, force-stop persona, fresh install+JSON import); evidence phase16_evidence/upgrade_from_051_check.log; plus Phase16 v3 DB migration device test",
+    "fullDeviceSuite": {
+      "result": "OK (88 tests)",
+      "timeSeconds": 266.22,
+      "environment": "dedicated Android 15 emulator EngawaP7 (emulator-5554)",
+      "note": "includes Phase16 schema 8 tests, existing Phase14/15 tests, skipped opt-in kill/bench tests; UpgradeFrom051Test skipped in regular suite but ran separately via official-stage flow"
+    },
+    "lintDebug": "0 errors, 40 warnings (phase16_evidence/lint_debug.txt)",
+    "apkBuild": "assembleDebug + assembleDebugAndroidTest success; app-debug.apk 110736566 B sha256 d82e02ef6634e42c780b61e44065daef383ec58685b7f093ca980a87fd83411a; androidTest 2301006 B sha256 32e4dfb5b9510921a73572fae819e53f7bacf01ef43359afb8770925860a1663",
+    "dedicatedDeviceSchemaTests": {
+      "class": "dev.muse.plus.Phase16MemorySchemaDeviceTest",
+      "tests": 8,
+      "failures": 0,
+      "includes": "v3 (0.5.1-equivalent) DB migration, v5->v6 migration, rollback, derived closure, work delete, consent/wipe, 501+ search/like, retention"
+    }
+  },
+  "deliverables": [
+    "PHASE16_MEMORY_RELIABILITY_REPORT.md",
+    "ANDROID_REGRESSION_FIX_REPORT.md",
+    "MEMORY_SEARCH_BENCHMARK.csv",
+    "MEMORY_FORGETTING_EVALUATION.md",
+    "DELETION_PROPAGATION_REPORT.md",
+    "SCHEMA_MIGRATION_REPORT.md",
+    "MODEL_COMPARISON.csv",
+    "FAILURE_CASES.json",
+    "COGNITIVE_MEMORY_INTEGRATION_HANDOFF.md",
+    "REPRODUCE.md",
+    "PROGRESS.md",
+    "RESEARCH_STATE.json"
+  ],
+  "unverifiedAndRisks": [
+    "No physical Motorola edge 40 or other device connected; emulator/JVM only",
+    "No human evaluation (0 participants); funniness/relationship quality not claimed",
+    "Future feature UIs/generators (inside jokes, humor, reflection, preferences, relationship) not integrated; only schema/API/contract",
+    "EventTimeline deletion -> Store.deleteDerivedBySources automatic hook not wired",
+    "SQLite deletion is cooperative/in-process; not cryptographic flash erase",
+    "Search disk footprint grows with postings (~522MB at 300k synthetic)",
+    "300k benchmark index build 410s on emulator; real-device startup/migration time not measured"
+  ],
+  "verificationEvidence": [
+    "phase16_evidence/regression_before.log",
+    "phase16_evidence/regression_after.log",
+    "phase16_evidence/jvm_unit_full.log",
+    "phase16_evidence/lint_debug.txt",
+    "phase16_evidence/privacy_probes_summary.json",
+    "phase16_evidence/runtime_replay_summary.json",
+    "phase16_evidence/runtime_fault_injection_results.json",
+    "phase16_evidence/runtime_longrun_results.json",
+    "phase16_evidence/upgrade_from_051_check.log",
+    "phase16_evidence/final_full_device_suite.log",
+    "phase16_evidence/final_phase16_schema_8tests.log",
+    "phase16_evidence/memory_search_benchmark_1k_10k.json",
+    "phase16_evidence/memory_search_benchmark_100k.json",
+    "phase16_evidence/memory_search_benchmark_300k.json",
+    "phase16_evidence/retention_simulation_results.json"
+  ],
+  "finalVerificationCommit": "fca78b5789867ab5d27a742af110787f7f0f777d"
 }

@@ -147,8 +147,8 @@ final class CompanionMemory {
                 st.eraseAll();
                 entryMap = new LinkedHashMap<>();
             }
-            // Connect the Phase 9 legacy archive to the live runtime at the same time (previously tests-only).
-            try { store.memoryArchive(); } catch (RuntimeException ignored) {}
+            // Phase 16: legacy search now uses the durable Store SQLite index; the gzip MemoryArchive is no
+            // longer eagerly loaded here (loading every row into the JVM would defeat bounded memory).
             EngineConfig cfg = new EngineConfig();
             // Phase 11 Stage 2: frozen reranker weights ship as a tiny asset (~1.4 KB), copied once to filesDir.
             try {
@@ -633,16 +633,15 @@ final class CompanionMemory {
 
     private String legacyPrompt(String query, String work, long now, int limit) {
         try {
-            var archive = store.memoryArchive();
-            List<MemoryArchive.Hit> hits = archive.search(query == null ? "" : query,
-                    new MemoryArchive.Filter(work == null ? "" : work, "", now, Long.MAX_VALUE, false),
-                    Math.max(1, limit));
+            List<SqliteMemorySearch.Hit> hits = store.searchMemories(query == null ? "" : query,
+                    new SqliteMemorySearch.Filter(work == null ? "" : work, "", 0L, Long.MAX_VALUE, 0, ""),
+                    Math.max(1, limit), true);
             StringBuilder b = new StringBuilder();
             for (var h : hits) {
-                var item = h.item();
-                b.append('#').append("mem").append(item.id()).append(' ').append(item.kind()).append(" / ")
-                        .append("user".equals(item.source()) ? LEGACY_USER_LABEL : LEGACY_AI_LABEL).append(" / ")
-                        .append(item.source()).append(": ").append(clip(Rules.redact(item.body()), 450)).append('\n');
+                var item = h.doc();
+                b.append('#').append("mem").append(item.id).append(' ').append(item.kind).append(" / ")
+                        .append("user".equals(item.source) ? LEGACY_USER_LABEL : LEGACY_AI_LABEL).append(" / ")
+                        .append(item.source).append(": ").append(clip(Rules.redact(item.body), 450)).append('\n');
             }
             return b.toString();
         } catch (RuntimeException failed) {
@@ -728,12 +727,19 @@ final class CompanionMemory {
 
     String shadowModeLabel() { return searchMode(); }
 
-    /** Legacy archive hits for UI surfaces that still use the Phase 9 search path. */
+    /** Legacy archive hits for UI surfaces that still use the Phase 9 search path (now SQLite-index backed). */
     List<MemoryArchive.Hit> legacySearch(String query, String work, String person, long now, int limit) {
         try {
-            return store.memoryArchive().search(query == null ? "" : query,
-                    new MemoryArchive.Filter(work == null ? "" : work, person == null ? "" : person, now, Long.MAX_VALUE, false),
-                    Math.max(1, limit));
+            List<SqliteMemorySearch.Hit> hits = store.searchMemories(query == null ? "" : query,
+                    new SqliteMemorySearch.Filter(work == null ? "" : work, "", 0L, Long.MAX_VALUE, 0, ""),
+                    Math.max(1, limit), true);
+            List<MemoryArchive.Hit> out = new ArrayList<>();
+            for (var h : hits) {
+                var d = h.doc();
+                out.add(new MemoryArchive.Hit(new MemoryArchive.Item(d.id, d.kind, d.body, d.source, d.workKey, "",
+                        d.updated, d.weight, d.confidence, d.updated, d.weight * 20, false, 0), h.score(), false));
+            }
+            return out;
         } catch (RuntimeException failed) {
             return List.of();
         }
