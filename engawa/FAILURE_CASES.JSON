@@ -258,6 +258,15 @@
       "observed": "Heuristic/lexical limits documented; synthetic tests only",
       "status": "not_verified",
       "test": "n/a"
+    },
+    {
+      "id": "HUM-05",
+      "area": "humor",
+      "scenario": "Existing Stage 12 tiny linear judge model linear_authored@481528d is invoked for strategies C/D and parity-checked against the research model",
+      "expected": "Calm neutral context probabilities match research model within 1e-6; speaking context predicts silent; hard gate still runs before judge",
+      "observed": "Probabilities [0.984243329, 0.00747727, 0.006084165, 0.002195236] matched within 1e-6; speaking -> silent; C/D call TinyHumorJudge.predict(ctx)",
+      "status": "pass",
+      "test": "Phase17PureIntegrationTest.existingStage12TinyHumorJudgeIsUsedByStrategiesCAndD"
     }
   ],
   "previousPhase16": {

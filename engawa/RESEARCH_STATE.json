@@ -1,356 +1,669 @@
 {
-  "schema": "engawa-phase16-research-state-v1",
-  "phase": 16,
-  "title": "Memory Reliability & Persistence",
+  "schema": "engawa-phase17-research-state-v1",
+  "phase": 17,
+  "title": "Shared Experience & Personality Integration",
   "repo": "https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-",
-  "branch": "feature/phase16-memory-reliability",
-  "worktree": "C:/Users/junca/AppData/Local/Temp/opencode/phase16-memory",
+  "branch": "integration/phase17-shared-experience",
+  "worktree": "C:/Users/junca/AppData/Local/Temp/opencode/phase17-integration",
   "base": {
     "branch": "main",
-    "commit": "0aef4e9a86efe85d05f08396be54f376dc359e9d",
-    "short": "0aef4e9"
+    "commit": "147f6db",
+    "short": "147f6db",
+    "merged_phase15_1": "650a21b (origin/fix/phase15-release-reliability, PR #22)",
+    "merged_phase16": "1c6428e (feature/phase16-memory-reliability)",
+    "merge_commits": [
+      "b6c2e28",
+      "3ccf448"
+    ]
   },
   "references": {
-    "latest_main": "0aef4e9a86efe85d05f08396be54f376dc359e9d",
-    "issue": 21,
-    "ci_run": 50588679530,
-    "phase15": "a30a2b817def9eb6842e1ba6017395c5aeff7b8b",
-    "personality_shared_memory_lab": "83cbfe09c3ae30f6cbd82c2528c0d7c94cdb0c8d",
-    "personality_shared_memory_gpu_lab": "fa72c5ba7417c2420c35fb9ece9719c6fb4006a8",
-    "astra_phase15_review": "96346db37eda55df47478f1d707601c7a9d336a8",
-    "runtime_reliability_replay": "23bd0be826ba508d18802e9492385d2b75ec5fae",
-    "stage3_cognition": "d91009e",
-    "phase15_memory_deletion_contract": "engawa/PHASE15_MEMORY_DELETION_CONTRACT.md"
+    "phase15_1": "650a21b",
+    "phase16": "1c6428e",
+    "phase14": "9b9745e",
+    "phase15": "a30a2b8",
+    "personality_shared_memory_lab": "83cbfe0",
+    "personality_shared_memory_gpu_lab": "fa72c5b",
+    "stage12_japanese_humor": "481528d",
+    "astra_phase15_review": "96346db",
+    "spontaneous_speech_distillation": "5f7cd87",
+    "stage11_acoustic": "1982e06",
+    "runtime_reliability_replay": "23bd0be",
+    "privacy_probe_reference": "505e3eb"
   },
   "constraints": {
     "cpu_only": true,
     "gpu_used": 0,
     "paid_api_calls": 0,
+    "real_deepseek_quality_eval": false,
+    "human_evaluation_participants": 0,
     "personal_or_astra_sealed_data": 0,
     "new_normal_user_settings": 0,
     "legacy_default": true,
     "distilled_enabled": false,
+    "phase17_default_mode": "LEGACY",
+    "shadow_debug_only": true,
+    "opt_in_requires_debug_and_explicit_pref": true,
     "main_modified": false,
     "other_branches_worktrees_modified": false,
     "other_session_models_integrated": false,
-    "research_tests_deleted_or_skipped": 0
+    "other_session_emulators_touched": false,
+    "research_tests_deleted_or_skipped": 0,
+    "dependencies_not_integrated": [
+      "Colab Social & Web Understanding (attach only after completion)",
+      "Antigravity animation/UX P0 fixes (integrate only after verified)",
+      "other session learned humor/perception/GPU models"
+    ]
   },
   "implementationCommits": [
     {
-      "sha": "9676f283eee72548da47164759aa2d5acc269cab",
-      "short": "9676f28",
-      "message": "Phase 16: fix five Android regressions and add schema v6 memory reliability foundation"
+      "sha": "27e64b61642c27bdf3b3a8ca35571a104caadb43",
+      "short": "27e64b6",
+      "message": "Phase 17: integrate shared-experience memory, reflection, personality, humor, inside jokes, arbitration and budget"
     },
     {
-      "sha": "d539733a69e29795896755433f4e3d1d1181c295",
-      "short": "d539733",
-      "message": "Phase 16: keep work deletion compatible with custom workKey for tag-derived rows"
+      "sha": "c991bae3f7c66bafef11fd827589eaf7f08f8846",
+      "short": "c991bae",
+      "message": "Phase 17: let strong grounded jokes and inside jokes outrank reflection in arbitration"
     },
     {
-      "sha": "fca78b5789867ab5d27a742af110787f7f0f777d",
-      "short": "fca78b5",
-      "message": "Phase 16: finalize search long-tail fix, migration/device coverage and deliverables"
+      "sha": "f627f6853a1f34ed347fe453aefaa214496e6e94",
+      "short": "f627f68",
+      "message": "Phase 17: use existing Stage 12 tiny linear humor judge model in strategies C/D"
     }
   ],
-  "phase0Audit": {
-    "classifiedA": [
-      "Store/deletion_state/clearEpoch",
-      "CompanionMemory worker fences and episodic recovery",
-      "NarrativeMemory/NarrativeRecall",
-      "MemoryArchive compatibility",
-      "TruthMaintenanceLayer",
-      "PrivacySanitizer detections",
-      "Diary/AdaptiveProfile/WorldModelSession/EventTimeline/AutonomyHost/KnowledgeGateway hooks"
-    ],
-    "classifiedB": [
-      "Store schema v6 stable work_key/event_key/source_ids/generation",
-      "derived_memories + derived_sources closure + deletion_tombstones",
-      "durable SQLite postings search index replacing rows500 candidate cap",
-      "MemoryRetention A-E + explicit maintenance",
-      "MyNumber false-positive boundary"
-    ],
-    "classifiedC": [
-      "Python Stage3/graph/FTS/embedding/300k research engines not integrated",
-      "other session humor/perception/GPU models not integrated",
-      "large embedding or graph DB not added",
-      "paid API/GPU not used"
-    ]
+  "flags": {
+    "legacy": "default; no reads/writes/calls; exact legacy Decision returned",
+    "shadow": "debug builds only (phase17Mode=shadow); numeric counters only, no store writes, no recall, no API, Decision unchanged",
+    "explicit_opt_in": "debug builds only (phase17Mode=on + phase17ExplicitOptIn=true); enables Phase 17 coordinator writes/arbitration",
+    "release": "always resolves to LEGACY"
   },
-  "androidRegressionFix": {
-    "issue": 21,
-    "ciRun": 50588679530,
-    "before": {
-      "targetClasses": [
-        "dev.muse.plus.NarrativeTest",
-        "dev.muse.plus.Phase11MemoryStage2DeviceTest",
-        "dev.muse.plus.StoreTest"
+  "features": {
+    "shared_experience_memory": {
+      "types": [
+        "X_POST",
+        "YOUTUBE_VIDEO",
+        "NEWS_BLOG",
+        "TECHNICAL_ARTICLE",
+        "STUDY_READING",
+        "ANIME",
+        "GAME_STREAM",
+        "USER_CONVERSATION"
       ],
-      "tests": 12,
-      "passed": 7,
-      "failed": 5
+      "storage": "Phase 16 Store.addDetailed kind=episode + SQLite search index; no new DB",
+      "retrieval": "SharedExperienceMemory.recall via Store.searchMemories; abstain on blank/unknown; exclude current tick; noteRetrievals",
+      "viewing_is_not_endorsement": true
     },
-    "after": {
-      "tests": 12,
-      "passed": 12,
-      "failed": 0
-    },
-    "rootCauses": [
-      "Phase 15 CompanionMemory encoding corruption replaced two Japanese strings with literal '?' (abstention text and legacy labels)",
-      "PrivacySanitizer MYNUMBER_CANDIDATE matched 12-digit System.nanoTime markers adjacent to Japanese text, causing Store.write to reject source=ai rows and Store.importMemories to redact markers"
-    ],
-    "testsModified": "none (no deletions/skips/expectation relaxation); added regression tests only",
-    "evidence": [
-      "engawa/phase16_evidence/regression_before.log",
-      "engawa/phase16_evidence/regression_after.log"
-    ]
-  },
-  "schemaV6": {
-    "version": 6,
-    "entriesAddedColumns": [
-      "work_key",
-      "event_key",
-      "source_ids",
-      "pinned",
-      "archived",
-      "retrieval_count",
-      "last_retrieved_at",
-      "deletion_generation"
-    ],
-    "newTables": [
-      "derived_memories",
-      "derived_sources",
-      "deletion_tombstones",
-      "memory_search_docs",
-      "memory_search_postings",
-      "memory_search_stats",
-      "memory_search_meta"
-    ],
-    "migration": "in-transaction ALTER/CREATE/backfill work_key and search index; failure throws and rolls back; idempotent onOpen repair",
-    "tombstoneContent": "ids + 16-hex normalized-text hash only; never raw body",
-    "migrationFailureRollbackVerified": true,
-    "dedicatedDeviceTests": {
-      "class": "dev.muse.plus.Phase16MemorySchemaDeviceTest",
-      "tests": 7,
-      "failures": 0
-    }
-  },
-  "search": {
-    "candidateLimit": 2000,
-    "maxTermsPerDoc": 256,
-    "maxQueryTerms": 32,
-    "filterFields": [
-      "work_key",
-      "event_key",
-      "fromMs",
-      "toMs",
-      "minWeight",
-      "kind"
-    ],
-    "reranker": "lightweight linear hybrid (BM25 + importance + recency + confidence + scope + pin + user + exact phrase)",
-    "defaultRetrieval": "Store.related/like and CompanionMemory.legacyPrompt/legacySearch use durable SQLite index",
-    "benchmarkEnvironment": "Android 15 dedicated emulator EngawaP7 (x86_64, framework SQLite), synthetic 20 queries x 2 timed passes",
-    "benchmarkFiles": [
-      "engawa/MEMORY_SEARCH_BENCHMARK.csv",
-      "engawa/phase16_evidence/memory_search_benchmark_1k_10k.json",
-      "engawa/phase16_evidence/memory_search_benchmark_100k.json",
-      "engawa/phase16_evidence/memory_search_benchmark_300k.json"
-    ],
-    "benchmarkScaled": [
-      1000,
-      10000,
-      100000,
-      300000
-    ],
-    "headline": {
-      "100k_filtered_reranked": {
-        "recall_at_10": 1.0,
-        "p50_ms": 4.125,
-        "p95_ms": 7.725,
-        "p99_ms": 9.952,
-        "db_bytes": 171573248,
-        "postings": 4199940,
-        "java_heap_used_mb": 33.407,
-        "index_build_ms": 118951,
-        "deleted_resurrections": 0
-      },
-      "300k_filtered_reranked": {
-        "recall_at_10": 1.0,
-        "p50_ms": 7.196,
-        "p95_ms": 11.205,
-        "p99_ms": 36.164,
-        "db_bytes": 521756672,
-        "postings": 12599940,
-        "java_heap_used_mb": 32.579,
-        "index_build_ms": 409922,
-        "test_seconds": 662.012,
-        "deleted_resurrections": 0
-      },
-      "legacy_rows500_100k": {
-        "recall_at_10": 0.0,
-        "p95_ms": 233.163
-      },
-      "unknown_abstained": true
-    },
-    "caveats": [
-      "synthetic corpus/queries",
-      "emulator not physical device",
-      "disk grows ~1.7KB/memory due postings; 300k DB ~522MB",
-      "real conversational paraphrase/semantic recall not evaluated"
-    ]
-  },
-  "retention": {
-    "policies": [
-      "CURRENT",
-      "LRU",
-      "FIXED_TTL",
-      "ADAPTIVE",
-      "HIERARCHICAL"
-    ],
-    "simulation": {
-      "seeds": 5,
-      "horizonsDays": [
-        30,
-        90,
-        365,
-        1095
+    "autonomous_reflection": {
+      "components": [
+        "StructuredReflection",
+        "CognitiveCompanion(TruthMaintenanceLayer,NarrativeUnderstanding,OccAppraisal)",
+        "WorldModelSession",
+        "ReflectionTiming"
       ],
-      "runs": 100,
-      "syntheticOnly": true,
-      "evidence": "engawa/phase16_evidence/retention_simulation_results.json",
-      "csv": "engawa/MODEL_COMPARISON.csv"
+      "rules": [
+        "future evidence rejected",
+        "idempotent confidence",
+        "association vs explicit causal",
+        "counter-evidence recompute",
+        "speech value rejects plot recap/generic/future leak/no evidence"
+      ],
+      "persistence": "derived_memories(kind=reflection) with entry source ids; deletion cascade + generation reload"
     },
-    "headline1095": {
-      "CURRENT": {
-        "important_recall_at_10": 1.0,
-        "active_end_mean": 2391.0
+    "personality_evolution": {
+      "baseline_traits": 6,
+      "baseline_prefs": 10,
+      "relationship_dimensions": 5,
+      "bounds": {
+        "step": 0.06,
+        "drift_from_baseline": 0.3,
+        "user_pressure_total": 0.04,
+        "reconsider_step": 0.08,
+        "afterglow_half_life_min": 30
       },
-      "LRU": {
-        "important_recall_at_10": 0.0734,
-        "active_end_mean": 208.0
-      },
-      "FIXED_TTL": {
-        "important_recall_at_10": 0.0275,
-        "active_end_mean": 77.0
-      },
-      "ADAPTIVE": {
-        "important_recall_at_10": 1.0,
-        "active_end_mean": 445.8,
-        "old_noise_retention": 0.0
-      },
-      "HIERARCHICAL": {
-        "important_recall_at_10": 1.0,
-        "medium_recall": 0.25,
-        "active_end_mean": 208.0,
-        "max_active_mean": 221.0,
-        "derived_digests_mean": 5.0
+      "separation": "own vs user preferences; user statement updates user only; absence no-op; event-sourced derived character_event rows"
+    },
+    "humor": {
+      "policy": "Stage12 UnifiedHumorPolicy adapted to Java; one unified guard for internal/rule/external/LLM candidates",
+      "strategies": [
+        "A_LLM_ONLY",
+        "B_RULES",
+        "C_RULES_SMALL_JUDGE",
+        "D_RULES_SMALL_DEEPSEEK (mock only)"
+      ],
+      "product_strategy": "C_RULES_SMALL_JUDGE",
+      "deepseek_humor_default": false,
+      "extra_api_calls": 0,
+      "silent_tsukkomi": true,
+      "small_judge_model": "Stage 12 TinyHumorModel linear_authored.json @481528d ported as TinyHumorJudge (48 features, 4 classes, 3 KB coefficients embedded, parity test); used as gate for strategies C/D; smallJudgeScore ranks guarded external candidates"
+    },
+    "inside_joke": {
+      "states": [
+        "candidate",
+        "forming",
+        "mature",
+        "saturated",
+        "dormant",
+        "rediscovered",
+        "rejected",
+        "deleted"
+      ],
+      "cooldown_days": 7,
+      "dormancy_days": 14,
+      "saturated_rest_days": 21,
+      "use_cap_window_days": 30,
+      "max_uses": 4,
+      "explicit_rejection_permanent": true,
+      "no_response_is_unknown": true,
+      "no_resurrection_after_delete": true,
+      "persistence": "derived_memories(kind=inside_joke / inside_joke_rejection)"
+    },
+    "speech_arbitration": {
+      "channels": [
+        "NORMAL_CONVERSATION",
+        "SPONTANEOUS_REFLECTION",
+        "JOKE_TSUKKOMI",
+        "INSIDE_JOKE",
+        "SILENT_BODY_REACTION",
+        "QUIET_OBSERVATION"
+      ],
+      "suppress_during": [
+        "user_speaking",
+        "video_explanation",
+        "focus",
+        "tense",
+        "serious",
+        "quiet_preference",
+        "bubble_busy"
+      ],
+      "animations": "existing 53 shipped ids only"
+    },
+    "api_budget": {
+      "model": "deepseek-flash",
+      "monthly_cap_yen": 500,
+      "hours_per_month": 60,
+      "worst_yen_per_call": 0.47196,
+      "typical_yen_per_call": 0.23598,
+      "planned_calls_per_hour": 17,
+      "planned_calls_per_month": 1020,
+      "planned_monthly_worst_yen": 481.4,
+      "max_affordable_calls": 1059,
+      "max_affordable_per_hour": 17,
+      "within_cap": true,
+      "fx_jpy_per_usd": 150.0,
+      "safety_buffer": 0.2,
+      "paid_api_calls_made": 0
+    },
+    "experience_replay": {
+      "scenario_count": 9,
+      "pair_count": 63,
+      "nonblank_improved_count": 52,
+      "silent_count": 11,
+      "modes": [
+        "A_old_product",
+        "B_phase16_memory",
+        "C_memory_reflection",
+        "D_memory_humor",
+        "E_phase17_integrated"
+      ],
+      "mock_only": true,
+      "real_llm_calls": 0,
+      "human_evaluation": false,
+      "funniness_claim": false,
+      "naturalness_claim": false,
+      "channels": {
+        "SPONTANEOUS_REFLECTION": 25,
+        "JOKE_TSUKKOMI": 23,
+        "QUIET_OBSERVATION": 10,
+        "INSIDE_JOKE": 4,
+        "SILENT_BODY_REACTION": 1
       }
-    },
-    "decision": "ADAPTIVE adopted for explicit retention maintenance; HIERARCHICAL optional for hard active capacity; LRU/FIXED_TTL/CURRENT not adopted; no automatic scheduler/new user setting",
-    "pinned_loss_all_runs": 0,
-    "resurrections_all_runs": 0
-  },
-  "deletionPropagation": {
-    "stableSourcePrefixes": [
-      "entry",
-      "derived",
-      "event",
-      "work"
-    ],
-    "derivedSourceRequired": true,
-    "transitiveReverseClosure": true,
-    "generationFencedDerivedWrites": true,
-    "startupRecovery": [
-      "recoverPendingFullWipe",
-      "recoverPendingStoreMutations",
-      "recoverPendingConsentWithdrawals"
-    ],
-    "killRestartPhase16": {
-      "phase1": "Process crashed (Runtime.halt)",
-      "phase2": "OK (1 test)"
-    },
-    "killRestartPhase15": {
-      "phase1": "Process crashed (Runtime.halt)",
-      "phase2": "OK (1 test)"
     }
   },
-  "independentVerification": {
-    "jvmFull": {
-      "classes": 125,
-      "tests": 650,
+  "verification": {
+    "jvm": {
+      "classes": 127,
+      "tests": 670,
       "failures": 0,
       "errors": 0,
       "skipped": 0,
-      "note": "645 pre-existing preserved + 5 new"
+      "new_phase17_tests": 18
     },
-    "privacyAuditProbes": {
+    "lint": {
+      "errors": 0,
+      "warnings": 40
+    },
+    "apk": {
+      "debug_bytes": 111101594,
+      "debug_sha256": "a6239edabbb2c2c8881c194b1c2e21c95326bea5476b34965685a36f0527f093",
+      "test_bytes": 2395030,
+      "test_sha256": "05a8a4bf44fa763d97d7966bffb0736870a419ee8630a7bea2c87a035e59540b"
+    },
+    "device": {
+      "avd": "EngawaP17",
+      "serial": "emulator-5596",
+      "full_suite": {
+        "tests": 97,
+        "result": "OK",
+        "seconds": 283.106
+      },
+      "phase17_device_test": {
+        "tests": 6,
+        "failures": 0
+      },
+      "phase16_schema_device_test": {
+        "tests": 8,
+        "failures": 0
+      },
+      "phase17_kill_restart": "phase1 Process crashed -> phase2 OK (1 test)",
+      "phase16_kill_restart_rerun": "phase1 Process crashed -> phase2 OK (1 test)",
+      "soak": {
+        "minutes": 31,
+        "result": "see phase17_evidence/phase17_soak.log",
+        "evidence": "phase17_evidence/phase17_soak.log"
+      }
+    },
+    "privacy_probes": {
       "tests": 12,
       "failures": 0,
-      "runCommit": "fca78b5789867ab5d27a742af110787f7f0f777d",
-      "summary": "engawa/phase16_evidence/privacy_probes_summary.json"
+      "errors": 0,
+      "commit": "f627f68"
     },
-    "runtimeReplay": {
-      "junitTests": 28,
-      "faultProbes": 25,
+    "runtime_replay": {
+      "tests": 28,
       "failures": 0,
-      "runCommit": "fca78b5789867ab5d27a742af110787f7f0f777d",
-      "summary": "engawa/phase16_evidence/runtime_replay_summary.json",
-      "includes24h72hVirtual": true
+      "errors": 0,
+      "fault_probes": "25/25 pass",
+      "commit": "f627f68"
     },
-    "upgradeFrom051": "PASS: official CI 6-check flow adapted to dedicated emulator-5554 with published 0.5.1-preview APK and old test APK; all 6 UPGRADE_OK (reject other key x2, same-key update, force-stop persona, fresh install+JSON import); evidence phase16_evidence/upgrade_from_051_check.log; plus Phase16 v3 DB migration device test",
-    "fullDeviceSuite": {
-      "result": "OK (88 tests)",
-      "timeSeconds": 266.22,
-      "environment": "dedicated Android 15 emulator EngawaP7 (emulator-5554)",
-      "note": "includes Phase16 schema 8 tests, existing Phase14/15 tests, skipped opt-in kill/bench tests; UpgradeFrom051Test skipped in regular suite but ran separately via official-stage flow"
-    },
-    "lintDebug": "0 errors, 40 warnings (phase16_evidence/lint_debug.txt)",
-    "apkBuild": "assembleDebug + assembleDebugAndroidTest success; app-debug.apk 110736566 B sha256 d82e02ef6634e42c780b61e44065daef383ec58685b7f093ca980a87fd83411a; androidTest 2301006 B sha256 32e4dfb5b9510921a73572fae819e53f7bacf01ef43359afb8770925860a1663",
-    "dedicatedDeviceSchemaTests": {
-      "class": "dev.muse.plus.Phase16MemorySchemaDeviceTest",
-      "tests": 8,
-      "failures": 0,
-      "includes": "v3 (0.5.1-equivalent) DB migration, v5->v6 migration, rollback, derived closure, work delete, consent/wipe, 501+ search/like, retention"
-    }
+    "evidence_dir": "engawa/phase17_evidence/"
   },
   "deliverables": [
-    "PHASE16_MEMORY_RELIABILITY_REPORT.md",
-    "ANDROID_REGRESSION_FIX_REPORT.md",
-    "MEMORY_SEARCH_BENCHMARK.csv",
-    "MEMORY_FORGETTING_EVALUATION.md",
-    "DELETION_PROPAGATION_REPORT.md",
-    "SCHEMA_MIGRATION_REPORT.md",
-    "MODEL_COMPARISON.csv",
-    "FAILURE_CASES.json",
-    "COGNITIVE_MEMORY_INTEGRATION_HANDOFF.md",
-    "REPRODUCE.md",
-    "PROGRESS.md",
-    "RESEARCH_STATE.json"
+    "engawa/PHASE17_INTEGRATION_REPORT.md",
+    "engawa/MASTER_INTEGRATION_MATRIX.csv",
+    "engawa/ACTIVE_EXECUTION_PATHS.md",
+    "engawa/SHARED_MEMORY_REPORT.md",
+    "engawa/AUTONOMOUS_REFLECTION_REPORT.md",
+    "engawa/PERSONALITY_EVOLUTION_REPORT.md",
+    "engawa/HUMOR_INTEGRATION_REPORT.md",
+    "engawa/INSIDE_JOKE_REPORT.md",
+    "engawa/SPEECH_AND_EMBODIED_REPORT.md",
+    "engawa/EXPERIENCE_COMPARISON.md",
+    "engawa/JAPANESE_CONVERSATION_EXAMPLES.md",
+    "engawa/API_BUDGET_REPORT.md",
+    "engawa/REGRESSION_REPORT.md",
+    "engawa/FAILURE_CASES.JSON",
+    "engawa/REPRODUCE.md",
+    "engawa/PROGRESS.md",
+    "engawa/RESEARCH_STATE.json",
+    "README.md",
+    "README.en.md",
+    "engawa/README.md"
   ],
-  "unverifiedAndRisks": [
-    "No physical Motorola edge 40 or other device connected; emulator/JVM only",
-    "No human evaluation (0 participants); funniness/relationship quality not claimed",
-    "Future feature UIs/generators (inside jokes, humor, reflection, preferences, relationship) not integrated; only schema/API/contract",
-    "EventTimeline deletion -> Store.deleteDerivedBySources automatic hook not wired",
-    "SQLite deletion is cooperative/in-process; not cryptographic flash erase",
-    "Search disk footprint grows with postings (~522MB at 300k synthetic)",
-    "300k benchmark index build 410s on emulator; real-device startup/migration time not measured"
+  "limitations": [
+    "No real DeepSeek quality evaluation (0 paid calls); strategy D uses mock teacher candidates only",
+    "No human evaluation of funniness, naturalness, timing, relationship quality or personality change",
+    "Dedicated Android 15 emulator only; no physical device (Motorola edge 40), battery/thermal/PSS, real storage speed or real-user data",
+    "Lexical recall/classification/reflection/humor heuristics have paraphrase/synonym/semantic limits",
+    "FX fixed 150 JPY/USD, taxes/card fees not modeled; image tokens fixed estimate",
+    "bubbleBusy is false at AutonomyHost level; existing performDecision guard re-checks delivery",
+    "SQLite deletion/tombstone/VACUUM is not cryptographic flash erase"
   ],
-  "verificationEvidence": [
-    "phase16_evidence/regression_before.log",
-    "phase16_evidence/regression_after.log",
-    "phase16_evidence/jvm_unit_full.log",
-    "phase16_evidence/lint_debug.txt",
-    "phase16_evidence/privacy_probes_summary.json",
-    "phase16_evidence/runtime_replay_summary.json",
-    "phase16_evidence/runtime_fault_injection_results.json",
-    "phase16_evidence/runtime_longrun_results.json",
-    "phase16_evidence/upgrade_from_051_check.log",
-    "phase16_evidence/final_full_device_suite.log",
-    "phase16_evidence/final_phase16_schema_8tests.log",
-    "phase16_evidence/memory_search_benchmark_1k_10k.json",
-    "phase16_evidence/memory_search_benchmark_100k.json",
-    "phase16_evidence/memory_search_benchmark_300k.json",
-    "phase16_evidence/retention_simulation_results.json"
-  ],
-  "finalVerificationCommit": "fca78b5789867ab5d27a742af110787f7f0f777d"
+  "previousPhases": {
+    "phase16": {
+      "schema": "engawa-phase16-research-state-v1",
+      "phase": 16,
+      "title": "Memory Reliability & Persistence",
+      "repo": "https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-",
+      "branch": "feature/phase16-memory-reliability",
+      "worktree": "C:/Users/junca/AppData/Local/Temp/opencode/phase16-memory",
+      "base": {
+        "branch": "main",
+        "commit": "0aef4e9a86efe85d05f08396be54f376dc359e9d",
+        "short": "0aef4e9"
+      },
+      "references": {
+        "latest_main": "0aef4e9a86efe85d05f08396be54f376dc359e9d",
+        "issue": 21,
+        "ci_run": 50588679530,
+        "phase15": "a30a2b817def9eb6842e1ba6017395c5aeff7b8b",
+        "personality_shared_memory_lab": "83cbfe09c3ae30f6cbd82c2528c0d7c94cdb0c8d",
+        "personality_shared_memory_gpu_lab": "fa72c5ba7417c2420c35fb9ece9719c6fb4006a8",
+        "astra_phase15_review": "96346db37eda55df47478f1d707601c7a9d336a8",
+        "runtime_reliability_replay": "23bd0be826ba508d18802e9492385d2b75ec5fae",
+        "stage3_cognition": "d91009e",
+        "phase15_memory_deletion_contract": "engawa/PHASE15_MEMORY_DELETION_CONTRACT.md"
+      },
+      "constraints": {
+        "cpu_only": true,
+        "gpu_used": 0,
+        "paid_api_calls": 0,
+        "personal_or_astra_sealed_data": 0,
+        "new_normal_user_settings": 0,
+        "legacy_default": true,
+        "distilled_enabled": false,
+        "main_modified": false,
+        "other_branches_worktrees_modified": false,
+        "other_session_models_integrated": false,
+        "research_tests_deleted_or_skipped": 0
+      },
+      "implementationCommits": [
+        {
+          "sha": "9676f283eee72548da47164759aa2d5acc269cab",
+          "short": "9676f28",
+          "message": "Phase 16: fix five Android regressions and add schema v6 memory reliability foundation"
+        },
+        {
+          "sha": "d539733a69e29795896755433f4e3d1d1181c295",
+          "short": "d539733",
+          "message": "Phase 16: keep work deletion compatible with custom workKey for tag-derived rows"
+        },
+        {
+          "sha": "fca78b5789867ab5d27a742af110787f7f0f777d",
+          "short": "fca78b5",
+          "message": "Phase 16: finalize search long-tail fix, migration/device coverage and deliverables"
+        }
+      ],
+      "phase0Audit": {
+        "classifiedA": [
+          "Store/deletion_state/clearEpoch",
+          "CompanionMemory worker fences and episodic recovery",
+          "NarrativeMemory/NarrativeRecall",
+          "MemoryArchive compatibility",
+          "TruthMaintenanceLayer",
+          "PrivacySanitizer detections",
+          "Diary/AdaptiveProfile/WorldModelSession/EventTimeline/AutonomyHost/KnowledgeGateway hooks"
+        ],
+        "classifiedB": [
+          "Store schema v6 stable work_key/event_key/source_ids/generation",
+          "derived_memories + derived_sources closure + deletion_tombstones",
+          "durable SQLite postings search index replacing rows500 candidate cap",
+          "MemoryRetention A-E + explicit maintenance",
+          "MyNumber false-positive boundary"
+        ],
+        "classifiedC": [
+          "Python Stage3/graph/FTS/embedding/300k research engines not integrated",
+          "other session humor/perception/GPU models not integrated",
+          "large embedding or graph DB not added",
+          "paid API/GPU not used"
+        ]
+      },
+      "androidRegressionFix": {
+        "issue": 21,
+        "ciRun": 50588679530,
+        "before": {
+          "targetClasses": [
+            "dev.muse.plus.NarrativeTest",
+            "dev.muse.plus.Phase11MemoryStage2DeviceTest",
+            "dev.muse.plus.StoreTest"
+          ],
+          "tests": 12,
+          "passed": 7,
+          "failed": 5
+        },
+        "after": {
+          "tests": 12,
+          "passed": 12,
+          "failed": 0
+        },
+        "rootCauses": [
+          "Phase 15 CompanionMemory encoding corruption replaced two Japanese strings with literal '?' (abstention text and legacy labels)",
+          "PrivacySanitizer MYNUMBER_CANDIDATE matched 12-digit System.nanoTime markers adjacent to Japanese text, causing Store.write to reject source=ai rows and Store.importMemories to redact markers"
+        ],
+        "testsModified": "none (no deletions/skips/expectation relaxation); added regression tests only",
+        "evidence": [
+          "engawa/phase16_evidence/regression_before.log",
+          "engawa/phase16_evidence/regression_after.log"
+        ]
+      },
+      "schemaV6": {
+        "version": 6,
+        "entriesAddedColumns": [
+          "work_key",
+          "event_key",
+          "source_ids",
+          "pinned",
+          "archived",
+          "retrieval_count",
+          "last_retrieved_at",
+          "deletion_generation"
+        ],
+        "newTables": [
+          "derived_memories",
+          "derived_sources",
+          "deletion_tombstones",
+          "memory_search_docs",
+          "memory_search_postings",
+          "memory_search_stats",
+          "memory_search_meta"
+        ],
+        "migration": "in-transaction ALTER/CREATE/backfill work_key and search index; failure throws and rolls back; idempotent onOpen repair",
+        "tombstoneContent": "ids + 16-hex normalized-text hash only; never raw body",
+        "migrationFailureRollbackVerified": true,
+        "dedicatedDeviceTests": {
+          "class": "dev.muse.plus.Phase16MemorySchemaDeviceTest",
+          "tests": 7,
+          "failures": 0
+        }
+      },
+      "search": {
+        "candidateLimit": 2000,
+        "maxTermsPerDoc": 256,
+        "maxQueryTerms": 32,
+        "filterFields": [
+          "work_key",
+          "event_key",
+          "fromMs",
+          "toMs",
+          "minWeight",
+          "kind"
+        ],
+        "reranker": "lightweight linear hybrid (BM25 + importance + recency + confidence + scope + pin + user + exact phrase)",
+        "defaultRetrieval": "Store.related/like and CompanionMemory.legacyPrompt/legacySearch use durable SQLite index",
+        "benchmarkEnvironment": "Android 15 dedicated emulator EngawaP7 (x86_64, framework SQLite), synthetic 20 queries x 2 timed passes",
+        "benchmarkFiles": [
+          "engawa/MEMORY_SEARCH_BENCHMARK.csv",
+          "engawa/phase16_evidence/memory_search_benchmark_1k_10k.json",
+          "engawa/phase16_evidence/memory_search_benchmark_100k.json",
+          "engawa/phase16_evidence/memory_search_benchmark_300k.json"
+        ],
+        "benchmarkScaled": [
+          1000,
+          10000,
+          100000,
+          300000
+        ],
+        "headline": {
+          "100k_filtered_reranked": {
+            "recall_at_10": 1.0,
+            "p50_ms": 4.125,
+            "p95_ms": 7.725,
+            "p99_ms": 9.952,
+            "db_bytes": 171573248,
+            "postings": 4199940,
+            "java_heap_used_mb": 33.407,
+            "index_build_ms": 118951,
+            "deleted_resurrections": 0
+          },
+          "300k_filtered_reranked": {
+            "recall_at_10": 1.0,
+            "p50_ms": 7.196,
+            "p95_ms": 11.205,
+            "p99_ms": 36.164,
+            "db_bytes": 521756672,
+            "postings": 12599940,
+            "java_heap_used_mb": 32.579,
+            "index_build_ms": 409922,
+            "test_seconds": 662.012,
+            "deleted_resurrections": 0
+          },
+          "legacy_rows500_100k": {
+            "recall_at_10": 0.0,
+            "p95_ms": 233.163
+          },
+          "unknown_abstained": true
+        },
+        "caveats": [
+          "synthetic corpus/queries",
+          "emulator not physical device",
+          "disk grows ~1.7KB/memory due postings; 300k DB ~522MB",
+          "real conversational paraphrase/semantic recall not evaluated"
+        ]
+      },
+      "retention": {
+        "policies": [
+          "CURRENT",
+          "LRU",
+          "FIXED_TTL",
+          "ADAPTIVE",
+          "HIERARCHICAL"
+        ],
+        "simulation": {
+          "seeds": 5,
+          "horizonsDays": [
+            30,
+            90,
+            365,
+            1095
+          ],
+          "runs": 100,
+          "syntheticOnly": true,
+          "evidence": "engawa/phase16_evidence/retention_simulation_results.json",
+          "csv": "engawa/MODEL_COMPARISON.csv"
+        },
+        "headline1095": {
+          "CURRENT": {
+            "important_recall_at_10": 1.0,
+            "active_end_mean": 2391.0
+          },
+          "LRU": {
+            "important_recall_at_10": 0.0734,
+            "active_end_mean": 208.0
+          },
+          "FIXED_TTL": {
+            "important_recall_at_10": 0.0275,
+            "active_end_mean": 77.0
+          },
+          "ADAPTIVE": {
+            "important_recall_at_10": 1.0,
+            "active_end_mean": 445.8,
+            "old_noise_retention": 0.0
+          },
+          "HIERARCHICAL": {
+            "important_recall_at_10": 1.0,
+            "medium_recall": 0.25,
+            "active_end_mean": 208.0,
+            "max_active_mean": 221.0,
+            "derived_digests_mean": 5.0
+          }
+        },
+        "decision": "ADAPTIVE adopted for explicit retention maintenance; HIERARCHICAL optional for hard active capacity; LRU/FIXED_TTL/CURRENT not adopted; no automatic scheduler/new user setting",
+        "pinned_loss_all_runs": 0,
+        "resurrections_all_runs": 0
+      },
+      "deletionPropagation": {
+        "stableSourcePrefixes": [
+          "entry",
+          "derived",
+          "event",
+          "work"
+        ],
+        "derivedSourceRequired": true,
+        "transitiveReverseClosure": true,
+        "generationFencedDerivedWrites": true,
+        "startupRecovery": [
+          "recoverPendingFullWipe",
+          "recoverPendingStoreMutations",
+          "recoverPendingConsentWithdrawals"
+        ],
+        "killRestartPhase16": {
+          "phase1": "Process crashed (Runtime.halt)",
+          "phase2": "OK (1 test)"
+        },
+        "killRestartPhase15": {
+          "phase1": "Process crashed (Runtime.halt)",
+          "phase2": "OK (1 test)"
+        }
+      },
+      "independentVerification": {
+        "jvmFull": {
+          "classes": 125,
+          "tests": 650,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "note": "645 pre-existing preserved + 5 new"
+        },
+        "privacyAuditProbes": {
+          "tests": 12,
+          "failures": 0,
+          "runCommit": "fca78b5789867ab5d27a742af110787f7f0f777d",
+          "summary": "engawa/phase16_evidence/privacy_probes_summary.json"
+        },
+        "runtimeReplay": {
+          "junitTests": 28,
+          "faultProbes": 25,
+          "failures": 0,
+          "runCommit": "fca78b5789867ab5d27a742af110787f7f0f777d",
+          "summary": "engawa/phase16_evidence/runtime_replay_summary.json",
+          "includes24h72hVirtual": true
+        },
+        "upgradeFrom051": "PASS: official CI 6-check flow adapted to dedicated emulator-5554 with published 0.5.1-preview APK and old test APK; all 6 UPGRADE_OK (reject other key x2, same-key update, force-stop persona, fresh install+JSON import); evidence phase16_evidence/upgrade_from_051_check.log; plus Phase16 v3 DB migration device test",
+        "fullDeviceSuite": {
+          "result": "OK (88 tests)",
+          "timeSeconds": 266.22,
+          "environment": "dedicated Android 15 emulator EngawaP7 (emulator-5554)",
+          "note": "includes Phase16 schema 8 tests, existing Phase14/15 tests, skipped opt-in kill/bench tests; UpgradeFrom051Test skipped in regular suite but ran separately via official-stage flow"
+        },
+        "lintDebug": "0 errors, 40 warnings (phase16_evidence/lint_debug.txt)",
+        "apkBuild": "assembleDebug + assembleDebugAndroidTest success; app-debug.apk 110736566 B sha256 d82e02ef6634e42c780b61e44065daef383ec58685b7f093ca980a87fd83411a; androidTest 2301006 B sha256 32e4dfb5b9510921a73572fae819e53f7bacf01ef43359afb8770925860a1663",
+        "dedicatedDeviceSchemaTests": {
+          "class": "dev.muse.plus.Phase16MemorySchemaDeviceTest",
+          "tests": 8,
+          "failures": 0,
+          "includes": "v3 (0.5.1-equivalent) DB migration, v5->v6 migration, rollback, derived closure, work delete, consent/wipe, 501+ search/like, retention"
+        }
+      },
+      "deliverables": [
+        "PHASE16_MEMORY_RELIABILITY_REPORT.md",
+        "ANDROID_REGRESSION_FIX_REPORT.md",
+        "MEMORY_SEARCH_BENCHMARK.csv",
+        "MEMORY_FORGETTING_EVALUATION.md",
+        "DELETION_PROPAGATION_REPORT.md",
+        "SCHEMA_MIGRATION_REPORT.md",
+        "MODEL_COMPARISON.csv",
+        "FAILURE_CASES.json",
+        "COGNITIVE_MEMORY_INTEGRATION_HANDOFF.md",
+        "REPRODUCE.md",
+        "PROGRESS.md",
+        "RESEARCH_STATE.json"
+      ],
+      "unverifiedAndRisks": [
+        "No physical Motorola edge 40 or other device connected; emulator/JVM only",
+        "No human evaluation (0 participants); funniness/relationship quality not claimed",
+        "Future feature UIs/generators (inside jokes, humor, reflection, preferences, relationship) not integrated; only schema/API/contract",
+        "EventTimeline deletion -> Store.deleteDerivedBySources automatic hook not wired",
+        "SQLite deletion is cooperative/in-process; not cryptographic flash erase",
+        "Search disk footprint grows with postings (~522MB at 300k synthetic)",
+        "300k benchmark index build 410s on emulator; real-device startup/migration time not measured"
+      ],
+      "verificationEvidence": [
+        "phase16_evidence/regression_before.log",
+        "phase16_evidence/regression_after.log",
+        "phase16_evidence/jvm_unit_full.log",
+        "phase16_evidence/lint_debug.txt",
+        "phase16_evidence/privacy_probes_summary.json",
+        "phase16_evidence/runtime_replay_summary.json",
+        "phase16_evidence/runtime_fault_injection_results.json",
+        "phase16_evidence/runtime_longrun_results.json",
+        "phase16_evidence/upgrade_from_051_check.log",
+        "phase16_evidence/final_full_device_suite.log",
+        "phase16_evidence/final_phase16_schema_8tests.log",
+        "phase16_evidence/memory_search_benchmark_1k_10k.json",
+        "phase16_evidence/memory_search_benchmark_100k.json",
+        "phase16_evidence/memory_search_benchmark_300k.json",
+        "phase16_evidence/retention_simulation_results.json"
+      ],
+      "finalVerificationCommit": "fca78b5789867ab5d27a742af110787f7f0f777d"
+    }
+  }
 }
