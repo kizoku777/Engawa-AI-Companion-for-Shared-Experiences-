@@ -1,0 +1,487 @@
+{
+  "audit_metadata": {
+    "audit_date_jst": "2026-12-20",
+    "repository": "https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-",
+    "audit_branch": "research/core-product-acceptance-audit",
+    "pinned_commits": {
+      "origin_main": "11cde2aa40a8d704476943e2fb327fc50b7ea2eb",
+      "pr_28_phase18_memory_intelligence": "5524fbd2d0953cc578f60ce85ecb89a4301d449f",
+      "pr_27_phase18_character_experience": "8b0f46e8bf840d03a6449138d7768ce03d000f79",
+      "pr_25_phase17_shared_experience": "01068d3f17dfd66e904c7fce713a6dddcd48cbc1",
+      "pr_23_unified_engawa_experience": "a2437698e9cc7d968a668637cd7ba2af2eda8dc9",
+      "integration_core_product_consolidation": "NOT_PRESENT_AT_SNAPSHOT",
+      "phase19_integration_branch": "NOT_PRESENT_AT_SNAPSHOT"
+    },
+    "total_subsystems_audited": 11
+  },
+  "subsystems": [
+    {
+      "id": "DUP-01",
+      "subsystem_key": "memory_database",
+      "subsystem_ja": "記憶データベース",
+      "severity": "HIGH",
+      "canonical_owner": "Store (SQLite engawa.db schema v6 from PR #28: entries, derived_memories, derived_sources, deletion_tombstones, memory_search_*)",
+      "active_default_on_main": "Store (SQLite v5 entries + narrative KV) mirrored via Store.memorySink to separate episodic_memory.db (dev.engawa.episodic.AndroidSqliteStore via CompanionMemory)",
+      "implementations": [
+        {
+          "name": "Store.java (SQLite v5 entries + narrative KV)",
+          "location": "origin/main (11cde2a)",
+          "status": "ACTIVE_DEFAULT",
+          "notes": "Canonical user-visible entries table plus narrative KV holding WorldModelSession, Predictions, and Phase 16 JSON ledgers."
+        },
+        {
+          "name": "dev.engawa.episodic.AndroidSqliteStore (episodic_memory.db)",
+          "location": "origin/main (11cde2a)",
+          "status": "ACTIVE_MIRROR_DEFAULT",
+          "notes": "Second SQLite database owned by CompanionMemory on companion-memory thread; receives incremental mirror writes via Store.memorySink and drives episodicSpontaneous (default ON)."
+        },
+        {
+          "name": "UnifiedMemoryLedger (JSON KV phase16:memory:ledger)",
+          "location": "origin/main (11cde2a)",
+          "status": "OPT_IN_UNWIRED_WRITER",
+          "notes": "Third derived-memory store inside narrative KV; deletion hooks wired on Store:648, but putDerived() only called by unwired ReflectionIntegration.reflect()."
+        },
+        {
+          "name": "Store.java Schema v6 + SharedExperienceMemory + MemoryKeys",
+          "location": "PR #28 (5524fbd)",
+          "status": "OPEN_PR_CLEAN_CI_PASS",
+          "notes": "Consolidates derived_memories, derived_sources, deletion_tombstones, and one-time migration from phase16:memory:ledger into SQLite v6; however runtime writers are unwired."
+        },
+        {
+          "name": "Store.java Schema v6 + SharedExperienceMemory (divergent copy)",
+          "location": "PR #25 (01068d3)",
+          "status": "OPEN_PR_DIRTY_DUPLICATE",
+          "notes": "20-file overlap with PR #28; branched pre-PR #24; lacks PR #28 300k benchmark and CI verification."
+        },
+        {
+          "name": "MemoryLedger (Phase 17 superseded copy)",
+          "location": "PR #23 (a243769)",
+          "status": "OPEN_PR_SUPERSEDED",
+          "notes": "Superseded by PR #24 + PR #28."
+        }
+      ],
+      "multi_path_invocation_risk": "HIGH: On main, every Store.add/delete writes to engawa.db AND mirrors to episodic_memory.db AND notifies Phase16DeletionHooks (3 separate stores). Merging PR #25 and PR #28 together would cause 20-file schema/class collisions. Deleting a memory must propagate across Store v6, episodic_memory.db, narrative KV, and Phase 16 caches without resurrection.",
+      "consolidation_plan": "Adopt PR #28 schema v6 as the sole canonical database for entries, derived records, and tombstones; migrate and retire phase16:memory:ledger JSON; keep CompanionMemory as single write facade; do not merge PR #25 or PR #23 storage classes."
+    },
+    {
+      "id": "DUP-02",
+      "subsystem_key": "memory_search",
+      "subsystem_ja": "記憶検索",
+      "severity": "HIGH",
+      "canonical_owner": "SqliteMemorySearch (PR #28 durable SQLite postings + exact BM25 + Stage 2 lightweight linear reranker + abstention floor)",
+      "active_default_on_main": "Legacy Store.related (newest-500 candidate scan + MemoryRank.score); CompanionMemory memorySearchMode=legacy",
+      "implementations": [
+        {
+          "name": "Store.related + MemoryRank.score (newest-500)",
+          "location": "origin/main (11cde2a)",
+          "status": "ACTIVE_DEFAULT",
+          "notes": "Fails completely once >500 noise rows accumulate (0/34 recall in PR #28 natural Japanese benchmark at 6,017 rows; p50 970ms at 300k rows)."
+        },
+        {
+          "name": "NarrativeRecall (in-memory cap 5,000)",
+          "location": "origin/main (11cde2a)",
+          "status": "ACTIVE_SECONDARY",
+          "notes": "Used by WorldModel/narrative paths; non-durable and loads rows into RAM."
+        },
+        {
+          "name": "EpisodicMemoryEngine.recall (memorySearchMode=episodic/shadow)",
+          "location": "origin/main (11cde2a)",
+          "status": "OPT_IN_DUPLICATE",
+          "notes": "Separate postings/cold-chunk index in episodic_memory.db; default OFF (legacy mode)."
+        },
+        {
+          "name": "UnifiedMemoryIntegration.derivedContext",
+          "location": "origin/main (11cde2a)",
+          "status": "OPT_IN_UNWIRED_WRITER",
+          "notes": "Appended in CompanionMemory:614 under phase16Memory; reads empty JSON ledger at runtime."
+        },
+        {
+          "name": "SqliteMemorySearch (PR #28 durable SQLite postings + reranker)",
+          "location": "PR #28 (5524fbd)",
+          "status": "OPEN_PR_CLEAN_CI_PASS",
+          "notes": "34/34 natural Japanese top-1, 7/7 abstention, 2.25ms p50 at 300k rows on emulator; wired into CompanionMemory:623 under phase18MemoryContext (default OFF)."
+        },
+        {
+          "name": "SqliteMemorySearch / MemorySearchIndex (PR #25 divergent copy)",
+          "location": "PR #25 (01068d3)",
+          "status": "OPEN_PR_DIRTY_DUPLICATE",
+          "notes": "Overlaps PR #28 search classes."
+        }
+      ],
+      "multi_path_invocation_risk": "HIGH: CompanionMemory.promptContext can concatenate legacy Store.related + Phase 16 UnifiedMemoryIntegration + Phase 18 SharedExperienceMemory.context simultaneously if flags are toggled on, causing duplicate context lines and conflicting ranking/abstention.",
+      "consolidation_plan": "Make PR #28 SqliteMemorySearch the single durable search backend behind CompanionMemory; retire Phase 16 JSON derived search; clearly gate or retire duplicate episodic_memory.db search mode before enabling by default."
+    },
+    {
+      "id": "DUP-03",
+      "subsystem_key": "personality_and_emotion",
+      "subsystem_ja": "人格・感情状態",
+      "severity": "MEDIUM",
+      "canonical_owner": "WorldModelSession + CognitiveCompanion (OccAppraisal + Mood/Appraisal) + extracted PersonalityEvolution (from PR #25) for bounded long-term character state",
+      "active_default_on_main": "Mood + Appraisal + WorldModelSession/OccAppraisal + bundled assets/personality/prompts/*.json",
+      "implementations": [
+        {
+          "name": "Mood + Appraisal + WorldModelSession + CognitiveCompanion (OccAppraisal)",
+          "location": "origin/main (11cde2a)",
+          "status": "ACTIVE_DEFAULT",
+          "notes": "Drives short-term emotional appraisal and highlight reactions in MuseOverlay and AutonomyHost."
+        },
+        {
+          "name": "RelationshipProfile (dev.engawa.episodic)",
+          "location": "origin/main (11cde2a)",
+          "status": "ACTIVE_DEFAULT",
+          "notes": "Tracks user-side preferences/promises/works in CompanionMemory."
+        },
+        {
+          "name": "PersonalityEvolution (character-own bounded event-sourced state)",
+          "location": "PR #25 (01068d3)",
+          "status": "OPEN_PR_UNIQUE_AT_RISK",
+          "notes": "ONLY implementation of character-own bounded preferences/opinions/curiosity/afterglow/5-dim relationship (±0.06/exp, ±0.30 drift cap, reversible on delete). Not on main or PR #28."
+        },
+        {
+          "name": "CharacterPack expression/emotion dynamics (EmotionDynamics in dev.engawa.anim)",
+          "location": "PR #27 (8b0f46e)",
+          "status": "OPEN_PR_CLEAN_CI_PASS",
+          "notes": "Visual 6-stage emotion decay/afterglow rendering layer; cleanly separated from cognitive personality when driven by canonical emotion state."
+        }
+      ],
+      "multi_path_invocation_risk": "MEDIUM: Legacy Mood/Appraisal and WorldModelSession OccAppraisal already both call MuseOverlay.feel(); without a single emotion state feed, visual EmotionDynamics (PR #27) and EmbodiedBody (main) can receive conflicting emotion pulses.",
+      "consolidation_plan": "Keep CognitiveCompanion/OccAppraisal as canonical immediate emotion source, port PersonalityEvolution from PR #25 onto PR #28 schema v6 as canonical long-term character state (separate from user RelationshipProfile), and drive both EmbodiedBody and PR #27 visual EmotionDynamics from that single state."
+    },
+    {
+      "id": "DUP-04",
+      "subsystem_key": "autonomous_reflection",
+      "subsystem_ja": "自発的考察",
+      "severity": "HIGH",
+      "canonical_owner": "ReflectionIntegration + StructuredReflectionLedger backed by PR #28 schema v6 derived_memories + ReflectionTiming",
+      "active_default_on_main": "Phase 11 WorldModelSession deliberation + ReflectionTiming (MuseOverlay:2507, worldModelReflect=ON)",
+      "implementations": [
+        {
+          "name": "Phase 11 WorldModelSession reflection + ReflectionTiming",
+          "location": "origin/main (11cde2a)",
+          "status": "ACTIVE_DEFAULT",
+          "notes": "Runs in MuseOverlay:2507 inside autonomous() path; device-only, emits nonverbal/spoken reflections."
+        },
+        {
+          "name": "Phase 16 StructuredReflectionLedger + ReflectionIntegration",
+          "location": "origin/main (11cde2a)",
+          "status": "OPT_IN_UNWIRED_WRITER",
+          "notes": "MuseOverlay:2482 reads promptContext (phase16Reflection=OFF), but ReflectionIntegration.reflect() has 0 runtime callers in main/java."
+        },
+        {
+          "name": "MemoryCognitionBridge.reflect",
+          "location": "PR #28 (5524fbd)",
+          "status": "OPEN_PR_UNWIRED_DEAD_IN_RUNTIME",
+          "notes": "Connects SharedExperienceMemory to ReflectionIntegration, but has 0 callers in main/java (test-only)."
+        },
+        {
+          "name": "StructuredReflection (Phase 17 duplicate)",
+          "location": "PR #25 (01068d3)",
+          "status": "OPEN_PR_DIRTY_DUPLICATE",
+          "notes": "Independent hypothesis/evidence/speech reflection engine invoked by Phase17Coordinator."
+        },
+        {
+          "name": "CognitionIntegration (Phase 17 superseded copy)",
+          "location": "PR #23 (a243769)",
+          "status": "OPEN_PR_SUPERSEDED",
+          "notes": "Superseded by PR #24."
+        }
+      ],
+      "multi_path_invocation_risk": "HIGH: Enabling Phase 16/18 reflection alongside Phase 11 worldModelReflect risks emitting two uncoordinated reflections from the same scene without shared cooldown/evidence deduplication.",
+      "consolidation_plan": "Unify Phase 11 WorldModelSession deliberation to write evidence-cited reflections through ReflectionIntegration / MemoryCognitionBridge into schema v6 derived_memories under one ReflectionTiming gate; discard PR #25 StructuredReflection."
+    },
+    {
+      "id": "DUP-05",
+      "subsystem_key": "humor_and_inside_jokes",
+      "subsystem_ja": "ユーモア・内輪ネタ",
+      "severity": "HIGH",
+      "canonical_owner": "UnifiedHumorPolicy + TinyHumorModel (Stage 12 authored TSV) + HumorStateStore + HumorIntegration (origin/main)",
+      "active_default_on_main": "Prompt-only persona guidance (Phase 16 humor flags all OFF by default)",
+      "implementations": [
+        {
+          "name": "UnifiedHumorPolicy + TinyHumorModel + HumorStateStore + HumorIntegration",
+          "location": "origin/main (11cde2a)",
+          "status": "OPT_IN_READ_ONLY_IN_RUNTIME",
+          "notes": "MuseOverlay:2474 calls contextHint() under phase16Humor, but recordUse/onFeedback/onExplicitReject have 0 runtime callers in main/java."
+        },
+        {
+          "name": "MemoryCognitionBridge.humor",
+          "location": "PR #28 (5524fbd)",
+          "status": "OPEN_PR_UNWIRED_DEAD_IN_RUNTIME",
+          "notes": "Grounds UnifiedHumorPolicy in SharedExperienceMemory inside jokes, but has 0 callers in main/java."
+        },
+        {
+          "name": "JapaneseHumor + TinyHumorJudge + InsideJokeStateMachine",
+          "location": "PR #25 (01068d3)",
+          "status": "OPEN_PR_DIRTY_DUPLICATE",
+          "notes": "Full parallel reimplementation of Stage 12 humor policy/model/state machine."
+        },
+        {
+          "name": "HumorState + duplicate HumorIntegration",
+          "location": "PR #23 (a243769)",
+          "status": "OPEN_PR_SUPERSEDED",
+          "notes": "Already excluded by PR #27."
+        }
+      ],
+      "multi_path_invocation_risk": "HIGH: Merging PR #25 would introduce two competing humor judges and two joke-rejection stores, risking reuse of a user-rejected joke across the other store.",
+      "consolidation_plan": "Keep main UnifiedHumorPolicy + TinyHumorModel + HumorStateStore as the sole humor stack; wire MemoryCognitionBridge + recordUse/onFeedback/onExplicitReject in Phase 19; reject PR #25 and PR #23 humor classes."
+    },
+    {
+      "id": "DUP-06",
+      "subsystem_key": "speech_decision",
+      "subsystem_ja": "発話判断",
+      "severity": "CRITICAL",
+      "canonical_owner": "AutonomyHost (v3 spine) integrated with UnifiedExperienceController (single SPEAK | SILENT_EMBODIED | IGNORE contract)",
+      "active_default_on_main": "AutonomyHost (v3 engine; MuseOverlay:3026 returns early whenever autonomous()==true, which is ALWAYS true in default device and deepseek modes!)",
+      "implementations": [
+        {
+          "name": "AutonomyHost (v3 autonomous decision engine)",
+          "location": "origin/main (11cde2a)",
+          "status": "ACTIVE_DEFAULT",
+          "notes": "Sole active decision engine in default device and deepseek modes; has 0 references to Phase16Flags, UnifiedExperienceController, or SpontaneousSpeechIntegration."
+        },
+        {
+          "name": "MuseOverlay.evaluate() + CompanionPolicy.dispatchGate (legacy path)",
+          "location": "origin/main (11cde2a)",
+          "status": "BYPASSED_IN_NORMAL_MODE",
+          "notes": "Only reached when mode=='mock' or developer flag legacyCompanion=true."
+        },
+        {
+          "name": "SpontaneousSpeechGate + SpontaneousSpeechIntegration",
+          "location": "origin/main (11cde2a)",
+          "status": "BYPASSED_IN_NORMAL_MODE",
+          "notes": "Hooked at MuseOverlay:3087-3091 AFTER if (autonomous()) return; never runs in normal device/deepseek mode."
+        },
+        {
+          "name": "UnifiedExperienceController + SpontaneousEmbodiedRouter + UnifiedEscalationRouter",
+          "location": "origin/main (11cde2a)",
+          "status": "BYPASSED_IN_NORMAL_MODE",
+          "notes": "Hooked at MuseOverlay:3105 AFTER if (autonomous()) return; additionally hardcodes budgetRemainingFraction(0.8) at MuseOverlay:2981."
+        },
+        {
+          "name": "Phase17Coordinator + SpeechArbitration",
+          "location": "PR #25 (01068d3)",
+          "status": "OPEN_PR_DIRTY_DUPLICATE",
+          "notes": "Duplicates UnifiedExperienceController, though notably hooks into AutonomyHost:61/78."
+        },
+        {
+          "name": "CompanionMemory / MuseOverlay.maybeSpontaneousMemory()",
+          "location": "origin/main (11cde2a)",
+          "status": "ACTIVE_PARALLEL_SPEECH_PATH",
+          "notes": "Independent spontaneous memory speech timer (episodicSpontaneous=ON) outside UnifiedExperienceController."
+        }
+      ],
+      "multi_path_invocation_risk": "CRITICAL: Four separate spontaneous speech paths exist (AutonomyHost, legacy CompanionPolicy + UnifiedExperienceController, Phase 11 worldModelReflect, and maybeSpontaneousMemory), AND the Phase 16 single-contract arbiter (UnifiedExperienceController) is completely bypassed in default v3 production mode!",
+      "consolidation_plan": "Move UnifiedExperienceController + SpontaneousSpeechIntegration into AutonomyHost as the single arbitration seam governing AutonomyHost, reflection, humor, and spontaneous memory under one SPEAK|SILENT_EMBODIED|IGNORE contract; retire PR #25 SpeechArbitration."
+    },
+    {
+      "id": "DUP-07",
+      "subsystem_key": "screen_perception",
+      "subsystem_ja": "画面認識",
+      "severity": "HIGH",
+      "canonical_owner": "ScreenAccess + ScreenChangeAnalyzer + UnifiedPerceptionRouter (extended with Social-Web Stage 2 Method C deterministic rules)",
+      "active_default_on_main": "ScreenAccess (MediaProjection + ML Kit OCR + Accessibility) + ScreenChangeAnalyzer; Hgb7Shadow opt-in shadow",
+      "implementations": [
+        {
+          "name": "ScreenAccess + ScreenChangeAnalyzer + ContextEngine",
+          "location": "origin/main (11cde2a)",
+          "status": "ACTIVE_DEFAULT",
+          "notes": "Active screen capture, ML Kit OCR, perceptual hash diff, and activity detection."
+        },
+        {
+          "name": "Hgb7Shadow (frame_hgb_stage7_features_80.json 1.25MB)",
+          "location": "origin/main (11cde2a)",
+          "status": "OPT_IN_SHADOW",
+          "notes": "Shadow comparison only via hgb7Shadow=OFF; does not drive decisions."
+        },
+        {
+          "name": "UnifiedPerceptionRouter",
+          "location": "origin/main (11cde2a)",
+          "status": "BYPASSED_CONTRACT_ONLY",
+          "notes": "Hooked only inside bypassed MuseOverlay.unifiedExperienceStep(); contract planner only, lacks Social-Web Stage 2 Method C rules."
+        },
+        {
+          "name": "Stage9ModelContract + PerceptionModelAcceptance + Stage7ModelPolicy",
+          "location": "origin/main (11cde2a)",
+          "status": "FALLBACK_OR_DEAD_METADATA",
+          "notes": "Stage9ModelContract always falls back (0 adopted models); PerceptionModelAcceptance and Stage7ModelPolicy have 0 callers in main/java."
+        },
+        {
+          "name": "PerceptionRouter (Phase 17 superseded copy)",
+          "location": "PR #23 (a243769)",
+          "status": "OPEN_PR_SUPERSEDED",
+          "notes": "Already excluded by PR #27."
+        },
+        {
+          "name": "Social-Web Stage 2 Method C (AX + Language-Routed OCR + Title/URL Classifier)",
+          "location": "research/social-web-understanding-stage2 (57f0497)",
+          "status": "RESEARCH_ONLY_NOT_PORTED",
+          "notes": "97.47% proxy domain classification; 0 Java code on Android."
+        }
+      ],
+      "multi_path_invocation_risk": "MEDIUM: No duplicate active capture loops on main, but UnifiedPerceptionRouter is bypassed by AutonomyHost and completely disconnected from Social-Web Stage 2 research.",
+      "consolidation_plan": "Wire UnifiedPerceptionRouter into AutonomyHost; port Social-Web Stage 2 deterministic Method C attribution/title/evidence rules onto ScreenAccess OCR+A11y output; remove unused policy table classes from main DEX."
+    },
+    {
+      "id": "DUP-08",
+      "subsystem_key": "acoustic_perception",
+      "subsystem_ja": "音響認識",
+      "severity": "MEDIUM",
+      "canonical_owner": "PlaybackService + SileroVad (gate) + YAMNet TFLite + single unified Stage11AcousticGate (with audioAvailable + vadFrame wired)",
+      "active_default_on_main": "PlaybackService + SoundWindow/SileroVad + YAMNet TFLite (optional downloads) + SenseVoiceSmall int8 ASR",
+      "implementations": [
+        {
+          "name": "PlaybackService + AcousticEvents (YAMNet) + SileroVad",
+          "location": "origin/main (11cde2a)",
+          "status": "ACTIVE_OPT_IN_MODELS",
+          "notes": "Real audio capture and optional model inference path."
+        },
+        {
+          "name": "Stage11AcousticGate.java",
+          "location": "origin/main (11cde2a)",
+          "status": "OPT_IN_PARTIALLY_WIRED",
+          "notes": "MuseOverlay:1738 calls accept() under phase16Perception, but NEVER calls audioAvailable(false) or vadFrame()! UnifiedPerceptionRouter:64 also instantiates a second separate Stage11AcousticGate instance."
+        },
+        {
+          "name": "AcousticEventStateMachine.java",
+          "location": "origin/main (11cde2a)",
+          "status": "DEAD_DUPLICATE_ON_MAIN",
+          "notes": "0 callers in main/java despite MASTER_INTEGRATION_MATRIX R12 claiming it is integrated alongside Stage11AcousticGate."
+        }
+      ],
+      "multi_path_invocation_risk": "MEDIUM: Two Stage 11 state-machine implementations exist on main (one completely dead), AND MuseOverlay holds one Stage11AcousticGate instance while UnifiedPerceptionRouter holds a separate unshared instance without synchronized audioAvailable/VAD state.",
+      "consolidation_plan": "Delete dead AcousticEventStateMachine.java (or delegate Stage11AcousticGate to it), share a single Stage11AcousticGate instance, and wire PlaybackService audio-availability + SileroVad speech state into it."
+    },
+    {
+      "id": "DUP-09",
+      "subsystem_key": "animation_control",
+      "subsystem_ja": "アニメーション制御",
+      "severity": "MEDIUM",
+      "canonical_owner": "EmbodiedBody (53-action arbitration/afterglow) -> WebpMascot (LEGACY fallback) / PortableCharacterController + Stage4CharacterRenderer (PR #27 opt-in)",
+      "active_default_on_main": "WebpMascot + BodyReflex + BodyPresence (bodyLegacyExpression=ON; bodyArbitration/bodyHybrid=OFF)",
+      "implementations": [
+        {
+          "name": "WebpMascot + BodyReflex + BodyPresence (legacy 53-action)",
+          "location": "origin/main (11cde2a)",
+          "status": "ACTIVE_DEFAULT",
+          "notes": "Stable production fallback."
+        },
+        {
+          "name": "EmbodiedBody (B Arbitration / B+D Hybrid) + BodyEvidenceGate",
+          "location": "origin/main (11cde2a)",
+          "status": "OPT_IN_WIRED_IN_V3",
+          "notes": "Properly wired across MuseOverlay in v3 autonomous path; mutually exclusive with legacyExpressionEnabled()."
+        },
+        {
+          "name": "SpontaneousEmbodiedRouter + SpontaneousEmbodiedBridge + EmbodiedReactionScheduler",
+          "location": "origin/main (11cde2a)",
+          "status": "BYPASSED_IN_NORMAL_MODE",
+          "notes": "MuseOverlay:310 instantiates an EmbodiedReactionScheduler, and UnifiedExperienceController owns a second one via SpontaneousEmbodiedRouter, but the unified path is bypassed when autonomous()==true."
+        },
+        {
+          "name": "PortableCharacterController + Stage4CharacterRenderer + AndroidCharacterCanvas",
+          "location": "PR #27 (8b0f46e)",
+          "status": "OPEN_PR_CLEAN_CI_PASS",
+          "notes": "Debug opt-in renderer wired cleanly into MuseOverlay:729 -> WebpMascot:201; release forced LEGACY."
+        },
+        {
+          "name": "EngawaCharacterRenderer + CharacterAnimationPhase14Adapter",
+          "location": "PR #27 (8b0f46e)",
+          "status": "OPEN_PR_ZERO_CALLER_REFERENCE",
+          "notes": "0 runtime callers in main/java (retained for V2 reference/tests; CharacterAnimationPhase14Adapter only cited in SpeechExpressionDirector Javadoc)."
+        }
+      ],
+      "multi_path_invocation_risk": "MEDIUM: When EmbodiedBody is OFF, multiple callers can call expressDirect() without unified evidence gating; in PR #27, unused V2 renderer/adapter classes remain in main/java alongside Stage4CharacterRenderer.",
+      "consolidation_plan": "Merge PR #27; keep EmbodiedBody as single action/afterglow arbiter feeding WebpMascot (LEGACY) or PortableCharacterController (Stage 4 opt-in); move or remove 0-caller EngawaCharacterRenderer/CharacterAnimationPhase14Adapter from production DEX."
+    },
+    {
+      "id": "DUP-10",
+      "subsystem_key": "api_budget_control",
+      "subsystem_ja": "API予算制御",
+      "severity": "HIGH",
+      "canonical_owner": "UnifiedBudgetGuard (¥500/month micro-yen hard cap) unified with UsageBudget + ApiUsage.Log (single ledger & single FX policy)",
+      "active_default_on_main": "UsageBudget (USD micro-dollars; default dailyBudgetCents=100, monthlyBudgetCents=1000 ≈ ¥1,500-¥1,615/mo) + CallBudget (calls/hour)",
+      "implementations": [
+        {
+          "name": "UsageBudget + ApiUsage.Log + CallBudget",
+          "location": "origin/main (11cde2a)",
+          "status": "ACTIVE_DEFAULT",
+          "notes": "Enforces $10/month default (~3x the ¥500 contract) in SharedPreferences; uses hardcoded ApiUsage.JPY_PER_USD=150.0."
+        },
+        {
+          "name": "UnifiedBudgetGuard (phase16Budget=OFF)",
+          "location": "origin/main (11cde2a)",
+          "status": "OPT_IN_WIRED_IN_AI",
+          "notes": "Enforces ¥500/month micro-yen 4-bucket cap in narrative KV before UsageBudget.reserve() in Ai.java:220-333; also hardcoded 150.0 JPY/USD; MuseOverlay:2981 ignores its remaining balance and hardcodes 0.8."
+        },
+        {
+          "name": "Phase17Budget",
+          "location": "PR #25 (01068d3)",
+          "status": "OPEN_PR_DIRTY_DUPLICATE",
+          "notes": "Third budget checker called only from Phase17Coordinator:555."
+        },
+        {
+          "name": "Duplicate UnifiedBudgetGuard",
+          "location": "PR #23 (a243769)",
+          "status": "OPEN_PR_SUPERSEDED",
+          "notes": "Already excluded by PR #27."
+        }
+      ],
+      "multi_path_invocation_risk": "HIGH: Two active-when-enabled ledgers (UsageBudget in SharedPreferences USD + UnifiedBudgetGuard in narrative KV JPY) with different caps ($10 vs ¥500), different storage backends, and an escalation router fed hardcoded 0.8 remainingFraction instead of actual ledger balance.",
+      "consolidation_plan": "Retire PR #25 Phase17Budget; unify default monthly cap and live remainingFraction around the ¥500/month contract with conservative FX headroom (165 JPY/USD) and single settlement ledger; verify on real DeepSeek API billing."
+    },
+    {
+      "id": "DUP-11",
+      "subsystem_key": "developer_flags",
+      "subsystem_ja": "開発者フラグ",
+      "severity": "HIGH",
+      "canonical_owner": "Single centralized EngawaFeatureFlags registry (debug-only, default OFF, release-safe, with adb/developer diagnostics export)",
+      "active_default_on_main": "Fragmented across 7+ classes/prefs on main (RuntimeFlags 14 keys, Phase16Flags 10 keys, EmbodiedBody 3 keys, SpontaneousSpeechIntegration 1 key, Stage9ModelContract 1 key, Stage7ModelPolicy 1 key, Store/MainActivity ad-hoc prefs like memorySearchMode, episodicSpontaneous, worldModelReflect, legacyCompanion)",
+      "implementations": [
+        {
+          "name": "RuntimeFlags (14 opt* keys)",
+          "location": "origin/main (11cde2a)",
+          "status": "ACTIVE_SCATTERED",
+          "notes": "Runtime performance switches."
+        },
+        {
+          "name": "Phase16Flags (10 phase16* keys)",
+          "location": "origin/main (11cde2a)",
+          "status": "ACTIVE_SCATTERED_NO_UI",
+          "notes": "0 references in MainActivity.java; cannot be toggled in Developer Settings UI on a physical device without adb."
+        },
+        {
+          "name": "EmbodiedBody / SpontaneousSpeechIntegration / Stage9ModelContract / Hgb7Shadow / CompanionMemory prefs",
+          "location": "origin/main (11cde2a)",
+          "status": "ACTIVE_SCATTERED",
+          "notes": "Some exposed in MainActivity Developer Settings (bodyArbitration, bodyHybrid, speechGateMode), others hidden (hgb7Shadow, stage9Models, legacyCompanion)."
+        },
+        {
+          "name": "CharacterAnimationFlags (7 characterAnimation*/characterPackId keys)",
+          "location": "PR #27 (8b0f46e)",
+          "status": "OPEN_PR_CLEAN_NO_UI",
+          "notes": "Debug-only with BuildConfig.DEBUG release guard; 0 refs in MainActivity.java."
+        },
+        {
+          "name": "Phase18Flags (6 phase18* keys)",
+          "location": "PR #28 (5524fbd)",
+          "status": "OPEN_PR_5_OF_6_UNUSED",
+          "notes": "Only phase18MemoryContext is checked in runtime (CompanionMemory:621); 5 of 6 flags have 0 runtime callers."
+        },
+        {
+          "name": "Phase17Flags (phase17Mode / phase17ExplicitOptIn)",
+          "location": "PR #25 (01068d3)",
+          "status": "OPEN_PR_DIRTY_DUPLICATE",
+          "notes": "Duplicates Phase16Flags + Phase18Flags."
+        },
+        {
+          "name": "UnifiedFeatureFlags",
+          "location": "PR #23 (a243769)",
+          "status": "OPEN_PR_SUPERSEDED",
+          "notes": "Already excluded by PR #27."
+        }
+      ],
+      "multi_path_invocation_risk": "HIGH: 40+ fragmented developer flags across 5 registries with overlapping domains (phase16Memory vs phase18MemoryContext vs memorySearchMode; phase16Experience vs phase17Mode vs legacyCompanion) create combinatorial dead states (e.g. phase16Experience=ON silently does nothing unless legacyCompanion=ON or mode=mock) and prevent reproducible human/device testing.",
+      "consolidation_plan": "Retire PR #25 Phase17Flags and PR #23 UnifiedFeatureFlags; remove unused Phase18Flags keys until wired; consolidate all debug flags behind one documented registry with a diagnostic snapshot dump and a single developer preset (without adding regular user settings)."
+    }
+  ]
+}
