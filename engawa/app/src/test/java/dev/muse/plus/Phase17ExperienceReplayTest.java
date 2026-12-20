@@ -200,13 +200,14 @@ public class Phase17ExperienceReplayTest {
                         0, 40, false, List.of());
                 String insideText = insideJokeText(sc, v);
                 double insideVal = insideJokeValue(sc, v);
-                double jokeVal = hd.isJoke() ? Math.min(0.95, 0.60 + 0.05 * hd.intensity) : 0.0;
+                double jokeVal = hd.isJoke() ? Math.min(0.95, 0.58 + 0.08 * hd.intensity) : 0.0;
                 String jokeText = hd.isJoke() ? hd.text : "";
                 boolean silentTsukkomi = !hd.isJoke() && !hd.blocked.isEmpty() && !v.userSpeaking() && !v.serious()
                         && !v.focused() && !v.videoExplanation() && !v.quietPreferred();
+                double reflectionVal = refl == null ? 0.0 : Math.min(0.72, refl.value());
                 SpeechArbitration.Input in = new SpeechArbitration.Input(false, v.userSpeaking(), v.videoExplanation(),
                         v.focused(), v.quietPreferred(), v.tense(), v.serious(), false,
-                        refl == null ? 0.0 : refl.value(), refl == null ? "" : refl.text(), "curious_lean", "h",
+                        reflectionVal, refl == null ? "" : refl.text(), "curious_lean", "h",
                         jokeVal, jokeText, hd.bodyId, insideVal, insideText, "laugh_shoulder",
                         silentTsukkomi, "SILENCE", "", "idle_alive", "none");
                 SpeechArbitration.Outcome e = SpeechArbitration.arbitrate(in);

@@ -260,7 +260,7 @@ final class Phase17Coordinator {
                 o.userSpeaking() ? 1.0 : 0.0, false, o.tense() ? "tense_scene" : "");
         JapaneseHumor.Decision hd = JapaneseHumor.decideWithStrategy(hc, JapaneseHumor.STRATEGY_C_RULES_SMALL_JUDGE, 0, 40,
                 false, List.of());
-        double jokeValue = hd.isJoke() ? 0.60 + 0.05 * hd.intensity : 0.0;
+        double jokeValue = hd.isJoke() ? 0.58 + 0.08 * hd.intensity : 0.0;
         SpeechArbitration.Input in = new SpeechArbitration.Input(userTurn && !user.isBlank(), o.userSpeaking(),
                 !userTurn && (o.mediaDialogue() || ("動画".equals(o.activity())
                         && SharedExperienceMemory.looksLikeExplanation(all))),
@@ -433,7 +433,8 @@ final class Phase17Coordinator {
             String timingBlocked = reflectionTiming.blockReason(now, hypId, false, actualUserTurn, false, userSpeaking,
                     videoExplanation, o.tense(), false, null);
             if (speech != null && timingBlocked.isEmpty()) {
-                refTextCandidate = speech.text(); refValue = speech.value();
+                // Keep reflection valuable but below a strong grounded joke/inside joke in the unified arbitration.
+                refTextCandidate = speech.text(); refValue = Math.min(0.72, speech.value());
             }
             // Persist a noteworthy reflection as a derived record (requires a live entry source).
             List<String> refSources = new ArrayList<>();
@@ -560,7 +561,7 @@ final class Phase17Coordinator {
         }
         if (!hd.vetoes.isEmpty()) vetoes.addAll(hd.vetoes);
         boolean jokeIsInside = hd.isJoke() && "inside_joke".equals(hd.humorType);
-        double jokeValue = hd.isJoke() && !jokeIsInside ? clamp(0.60 + 0.05 * hd.intensity, 0, 0.95) : 0.0;
+        double jokeValue = hd.isJoke() && !jokeIsInside ? clamp(0.58 + 0.08 * hd.intensity, 0, 0.95) : 0.0;
         String jokeText = hd.isJoke() && !jokeIsInside ? hd.text : "";
         String jokeBody = hd.bodyId;
         if (jokeIsInside && insideJokeText.isBlank()) {
