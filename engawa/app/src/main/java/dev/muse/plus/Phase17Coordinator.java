@@ -925,24 +925,89 @@ final class Phase17Coordinator {
         if (store == null || !Phase17Flags.optIn(store) || stale()) return "";
         try {
             ensureFresh();
-            StringBuilder sb = new StringBuilder();
             List<RecallView> recalls = recallCanonical(store, query, 4, nowMs);
-            if (!recalls.isEmpty()) {
-                sb.append("共有体験の記憶（参考・未確認、閲覧は同意ではない）:");
-                for (var r : recalls) sb.append("\n- [").append(r.label())
-                        .append("] ").append(clip(r.text(), 80));
-            }
+            String recall = recallSection(recalls, "共有体験の記憶（参考・未確認、閲覧は同意ではない）:", 80, 600);
+            String reflection = "";
             if (!reflectionHistory.isEmpty()) {
-                sb.append("\n直近の考察（未確認の仮説を含む）: ").append(clip(reflectionHistory.get(reflectionHistory.size() - 1), 80));
+                reflection = "直近の考察（未確認の仮説を含む）: " + clip(reflectionHistory.get(reflectionHistory.size() - 1), 80);
             }
             String ps = personality.promptFragment(nowMs);
-            if (!ps.isBlank()) sb.append("\n").append(clip(ps, 220));
+            String persona = ps.isBlank() ? "" : clip(ps, 220);
             String ik = insideJokeSummary(nowMs);
-            if (!ik.isBlank()) sb.append("\n").append(ik);
-            return sb.length() == 0 ? "" : clip(sb.toString(), 900);
+            return joinSections(List.of(recall, reflection, persona, ik), 900);
         } catch (RuntimeException ignored) {
             return "";
         }
+    }
+
+    /**
+     * Deduplicated recall block for a prompt (whole lines only). Duplicate ids or normalized texts
+     * are dropped, each body is clipped to {@code perItemChars}, and lines stop being added before
+     * the cap would be crossed instead of cutting a line in half.
+     */
+    static String recallSection(List<RecallView> recalls, String header, int perItemChars, int maxChars) {
+        if (recalls == null || recalls.isEmpty()) return "";
+        String head = header == null ? "" : header.strip();
+        int cap = Math.max(head.isEmpty() ? 1 : head.length(), maxChars);
+        List<String> lines = new ArrayList<>();
+        Set<Long> seenIds = new LinkedHashSet<>();
+        Set<String> seenTexts = new LinkedHashSet<>();
+        int len = head.length();
+        for (RecallView r : recalls) {
+            if (r == null) continue;
+            if (!seenIds.add(r.id())) continue;
+            if (!seenTexts.add(normalizeRecallText(r.text()))) continue;
+            String line = "- [" + safe(r.label()) + "] " + clip(r.text(), perItemChars);
+            int add = (len == 0 ? 0 : 1) + line.length();
+            if (len + add > cap) break;
+            lines.add(line);
+            len += add;
+        }
+        if (lines.isEmpty()) return "";
+        StringBuilder sb = new StringBuilder();
+        if (!head.isEmpty()) sb.append(head);
+        for (String line : lines) {
+            if (sb.length() > 0) sb.append('\n');
+            sb.append(line);
+        }
+        return sb.toString();
+    }
+
+    private static String normalizeRecallText(String text) {
+        return safe(text).toLowerCase(Locale.ROOT)
+                .replaceAll("[\\s\\p{Punct}、。，．・！？「」『』（）【】…]+", "");
+    }
+
+    /**
+     * Joins whole newline-separated prompt sections under a character cap without cutting a line in
+     * half: a trailing section that would overflow is dropped along with later sections. If the
+     * first section alone is over the cap it is clipped at its last complete line.
+     */
+    static String joinSections(List<String> sections, int maxChars) {
+        int cap = Math.max(1, maxChars);
+        StringBuilder out = new StringBuilder();
+        if (sections == null) return "";
+        for (String s : sections) {
+            if (s == null || s.isBlank()) continue;
+            String section = s.strip();
+            String candidate = out.length() == 0 ? section : out + "\n" + section;
+            if (candidate.length() <= cap) {
+                out.setLength(0);
+                out.append(candidate);
+                continue;
+            }
+            if (out.length() == 0) out.append(clipSection(section, cap));
+            break;
+        }
+        return out.toString();
+    }
+
+    private static String clipSection(String section, int cap) {
+        if (section.length() <= cap) return section;
+        if (cap <= 1) return "…";
+        int cut = section.lastIndexOf('\n', Math.min(section.length() - 1, cap - 1));
+        if (cut > 0) return section.substring(0, cut).stripTrailing();
+        return section.substring(0, cap - 1).stripTrailing() + "…";
     }
 
     private String insideJokeSummary(long nowMs) {
@@ -962,13 +1027,8 @@ final class Phase17Coordinator {
     static String chatPromptContext(Store store, String query, String workKey, long nowMs) {
         if (store == null || !Phase17Flags.optIn(store)) return "";
         try {
-            StringBuilder sb = new StringBuilder();
             List<RecallView> recalls = recallCanonical(store, query, 4, nowMs);
-            if (!recalls.isEmpty()) {
-                sb.append("[共有体験の記憶（参考・未確認、閲覧は同意ではない）]\n");
-                for (var r : recalls) sb.append("- [").append(r.label())
-                        .append("] ").append(clip(r.text(), 90)).append("\n");
-            }
+            String recall = recallSection(recalls, "[共有体験の記憶（参考・未確認、閲覧は同意ではない）]", 90, 560);
             PersonalityEvolution p = new PersonalityEvolution();
             List<PersonalityEvolution.Event> events = new ArrayList<>();
             for (JSONObject row : store.derivedMemories("character_event", null, "memory")) {
@@ -977,8 +1037,8 @@ final class Phase17Coordinator {
             }
             p.loadEvents(events);
             String pf = p.promptFragment(nowMs);
-            if (!pf.isBlank()) sb.append("[").append(pf).append("]\n");
-            return sb.length() == 0 ? "" : clip(sb.toString(), 800);
+            String persona = pf.isBlank() ? "" : "[" + pf + "]";
+            return joinSections(List.of(recall, persona), 800);
         } catch (RuntimeException ignored) {
             return "";
         }
