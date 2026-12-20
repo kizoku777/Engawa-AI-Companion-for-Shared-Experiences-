@@ -4,7 +4,7 @@
 - **基点:** `main` @ `0aef4e9a86efe85d05f08396be54f376dc359e9d`（独立 worktree。`main` は未変更）
 - **対象 CI:** GitHub Issue #21 / Engawa APK run `50588679530`（Android 15 全端末試験 59 passed / 5 failed / 10 skipped）
 - **再現端末:** 専用 AVD `EngawaP7`（Android 15 / API 35、`emulator-5554`）。他担当のエミュレーターは使用・停止していない。
-- **証拠:** `phase16_evidence/regression_before.log`、`phase16_evidence/regression_after.log`
+- **証拠:** 旧 Phase 17 ブランチの `phase16_evidence/regression_before.log` / `regression_after.log`（本統合ブランチには旧証跡ディレクトリを含めていません。正本記憶基盤での再計測は未実施）
 
 ## 1. 結果
 
@@ -19,7 +19,7 @@
 
 - テストの削除・スキップ・期待値変更は一切していない。修正前後のログを生のまま保存した。
 - 回帰修正の JVM 回帰テストを `Phase16MemoryFoundationTest` に追加（12 桁タイムスタンプ境界、abstention 文字列、保持スコア境界）。
-- Phase 15 のプライバシー保護は維持: 適応監査プローブ **12/12 PASS**（`phase16_evidence/privacy_probes_summary.json`）、`PrivacySanitizerTest` の合成ベクターは陽性 46/46・陰性 0 false positive（陰性ベクターは 28→30 件へ追加）。
+- Phase 15 のプライバシー保護は維持: 適応監査プローブ **12/12 PASS**（旧 `phase16_evidence/privacy_probes_summary.json`）、`PrivacySanitizerTest` の合成ベクターは陽性 46/46・陰性 0 false positive（陰性ベクターは 28→30 件へ追加）。
 
 ## 2. 根本原因
 
