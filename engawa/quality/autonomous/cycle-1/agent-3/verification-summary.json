@@ -1,0 +1,31 @@
+{
+  "cycle": 1,
+  "agent": 3,
+  "task": "narrativeMemory consent withdrawal deletes Phase18/19 screen-observation schema v6 entries, derived rows and search index",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "verification": {
+    "jvm": {
+      "command": ".\\gradlew.bat --offline --no-daemon :app:testDebugUnitTest",
+      "suites": 150,
+      "tests": 805,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 805,
+      "log": "jvm-testDebugUnitTest.log",
+      "summary": "jvm-testDebugUnitTest-summary.json"
+    },
+    "androidTestCompile": {
+      "command": ".\\gradlew.bat --offline --no-daemon :app:compileDebugAndroidTestJavaWithJavac",
+      "result": "BUILD SUCCESSFUL",
+      "log": "compileDebugAndroidTest.log"
+    },
+    "androidInstrumentation": {
+      "executed": false,
+      "reason": "Android emulator use is prohibited for this task and no physical device is attached; run Phase18ConsentWithdrawalDeviceTest on a real device/approved instrumentation runner."
+    }
+  },
+  "apiCalls": 0,
+  "gpuUsed": false,
+  "newDependencies": []
+}
