@@ -186,3 +186,19 @@
 - 実機（Motorola edge 40）での A/B 交互評価、電池・発熱・GPU FPS・タッチ/発話体感、人間の自然さ 5 段階評価は未実施。新フラグは既定 OFF のまま。
 - エミュレーターの描画ループ FPS（約 8〜9fps 駆動）は実ディスプレイ FPS ではない。PSS はテストプロセスの値。
 - 研究 C/D の全機能・学習モデルの置換は行っていない（B/D 設計の製品再実装）。
+
+---
+
+# Phase 15.1 追記: Issue #21 Android 15 回帰修正（2026-12-20）
+
+> 実機（Motorola edge 40 / Android 14+）は引き続き未接続・**未実施**。以下は JVM と専用 Android 15 x86_64 エミュレーター（独立 AVD ホームの `Phase15QA`、`emulator-5580`、API 35、Windows WHPX、swiftshader_indirect）の結果。共有・他担当のエミュレーターには触れていない。実機の電池・発熱・FPS・実画面/実音・人手評価は未保証。
+
+- **修正内容:** (1) `PrivacySanitizer` の 12 桁 MyNumber 検出が日本語語に連結した通常 ID（`System.nanoTime()` が起動直後に 12 桁になるマーカー）を誤爆していた問題を、Unicode 語境界＋MyNumber ラベル文脈ルールで修正。(2) `CompanionMemory` の棄権文・legacy ラベルが `?` に文字化けしていた Phase 15 の退行を復元。詳細は [PHASE15_1_QUALITY_RECOVERY_REPORT.md](PHASE15_1_QUALITY_RECOVERY_REPORT.md)。
+- **個別再現（QUALITY_FREEZE の3コマンド、各 `pm clear` 後、エミュレーター uptime 795 秒 = 12 桁窓内）:** `NarrativeTest#deletingAWorkRemovesDerivedRecordsAndTaggedMemories` **OK (1 test)**、`Phase11MemoryStage2DeviceTest#companionMemoryGroundingAbstentionAndShadowMetrics` **OK (1 test)**、`StoreTest` **OK (4 tests)**。
+- **全 Android 15 回帰（CI と同じ74 tests、`notClass=UpgradeFrom051Test`、screen-fixture 有効）:** **64 passed / 0 failed / 10 skipped**、`Time: 255.017`、`OK (74 tests)`。CI main `a81a3cb` の 59 passed / 5 failed / 10 skipped から失敗5件のみ解消。スキップ10件は既存オプトイン（ASR/Silero/Playback/長時間/Embodied/kill-restart 等）。
+- **プロセス kill/再起動:** `Phase15DeletionRestartDeviceTest` phase1 は `Process crashed.`（pid 空）、phase2 は **OK (1 test)**。
+- **31 分連続稼働（`CoViewingProductDeviceTest`、オフライン計数モデル、有料 API 0）:** 31分連続稼働（`CoViewingProductDeviceTest`、31分設定・オフライン計数モデル）: 実時間 1,860.529 秒、620 frames / decisions、engineMeanMs 3.737、modelRequests 44、actualApiCalls 0、PSS 35,539→37,342 kB、Java 2,776→3,720 kB、native 6,213→6,751 kB、`OK (1 test)`（`quality/phase15_1/after/soak-coving-31min-*`）。
+- **ビルド:** JVM 123 suites / 647 tests / 0 failures、`lintDebug` 0 errors / 40 warnings、`assembleDebug` 108,903,301 bytes SHA-256 `086cd46b2e720b9da4f7dc66a263f5ca94426a2621a01e73c719584a1e7b8ea4`、`assembleDebugAndroidTest` 成功、`compileReleaseJavaWithJavac` 成功。
+- **旧 0.5.1 移行・同一署名:** 0.5.1-preview 移行・同一鍵更新経路（一時試験鍵、`ci/prepare-upgrade.sh` 相当）: 公開 v0.5.1-preview APK（SHA-256 一致）を一時試験鍵で `SeedFrom051` により実行し旧データ6件を JSON 書き出し、別鍵 0.6 の上書き拒否、同一試験鍵での上書き更新・初回起動移行（`updatedOver051` OK）、強制停止後の再起動（`restartedAfterForceStop` OK）、新規インストール + 0.5.1 JSON インポート（6件復元・重複なし、`reinstalledAndImported051Export` OK）を確認（`quality/phase15_1/after/upgrade-check.log`, `upgrade-051-seed/`）。試験鍵は一時ディレクトリのみで使用・削除。継続署名鍵は未登録のため、リリース署名 APK・リリース鍵での上書き更新は未実施。
+- **未検証:** Motorola edge 40 実機 30/60/120 分、発熱・電池・FPS・実音・画面アクセス・人手評価、継続署名鍵登録後のリリース署名 APK と同一鍵上書き更新。[実機評価チェックリスト](PHASE15_1_REAL_DEVICE_CHECKLIST.md) を更新済み。
+- **証跡:** `quality/phase15_1/before/` と `quality/phase15_1/after/`。
