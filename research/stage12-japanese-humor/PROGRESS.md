@@ -43,5 +43,5 @@
 - `tests/test_stage12.py` 9/9 PASS、`check_artifacts.py` で完全性・JSON/CSV・凍結ハッシュ確認。commit/push は §7 と `FINAL_REPORT.md`。
 
 ## 7. コミット・プッシュ
-- 実装コミット: `PENDING_COMMIT_A`（本節はメタデータ更新コミットで確定）。プッシュ先 `origin/research/stage12-japanese-humor`（force push なし）。
+- 実装コミット: `0c860bd9f301603b4ba7b1234899c3c61052eab1`（本節はメタデータ更新コミットで確定）。プッシュ先 `origin/research/stage12-japanese-humor`（force push なし）。
 - main・Phase 14・既存研究ブランチ・engawa 製品コードは未変更。

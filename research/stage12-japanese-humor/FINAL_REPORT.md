@@ -2,7 +2,7 @@
 
 - ブランチ: `research/stage12-japanese-humor`
 - 基点: `integration/phase14-unified-companion` (`9b9745e96f0a9539ba8987e569b0092eb11f888f`)
-- 実装コミット: `PENDING_COMMIT_A`（最終メタデータ更新コミットは `git log -1` を参照）
+- 実装コミット: `0c860bd9f301603b4ba7b1234899c3c61052eab1`（最終メタデータ更新コミットは `git log -1` を参照）
 - プッシュ先: `origin/research/stage12-japanese-humor`（force push なし）
 - 実装日: 2026-12-20（UTC/JST）
 - 成果物保存先: `research/stage12-japanese-humor/`
@@ -137,7 +137,7 @@
 
 ## 9. コミット・プッシュ
 
-- 実装コミット: `PENDING_COMMIT_A`
+- 実装コミット: `0c860bd9f301603b4ba7b1234899c3c61052eab1`
 - メタデータ更新コミット: 本ファイルと `RESEARCH_STATE.json` を更新した後続コミット（`git log -1`）。
 - プッシュ先: `origin/research/stage12-japanese-humor`（通常 push、force push なし）。
 - 変更していないもの: `main`、`integration/phase14-unified-companion` (`9b9745e`)、他の研究ブランチ、タグ、`engawa/` 製品コード。
