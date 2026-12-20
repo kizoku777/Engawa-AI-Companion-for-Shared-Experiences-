@@ -1,0 +1,293 @@
+{
+  "review_id": "research/character-experience-visual-qa",
+  "quality_freeze_compliant": true,
+  "product_code_modified": false,
+  "target_commits": {
+    "portable_character_animation": "5b66cfe",
+    "stage4_visual_consistency": "4b6988a",
+    "animation_v2": "90c312c",
+    "phase15": "a30a2b8",
+    "stage12": "481528d",
+    "immersive_veranda_ux": "21ebee4",
+    "origin_main_freeze": "147f6db"
+  },
+  "summary": {
+    "P0": 6,
+    "P1": 9,
+    "P2": 5,
+    "total": 20
+  },
+  "defects": [
+    {
+      "id": "QA-P0-01",
+      "priority": "P0",
+      "category": "visual_rendering",
+      "phase": "Phase 1",
+      "title": "Double eyes, double brows, double mouth, and blink failure over baked expression textures",
+      "location": "engawa/app/src/main/java/dev/engawa/anim/Stage4CharacterRenderer.java:50,116,296-405",
+      "root_cause": "Draws base expression texture with baked eyes/brows/mouth without clearing the face region, then unconditionally overlays procedural sclera, undersized unclipped irises (radius=24*0.52), brows, and mouth.",
+      "evidence": [
+        "VISUAL_QA_BOARDS/01_phase1_itako_actual_renders.png",
+        "VISUAL_QA_BOARDS/02_phase1_defect_zooms_and_veranda.png",
+        "VISUAL_QA_BOARDS/06_before_after_stage4js_vs_5b66cfe.png"
+      ],
+      "fix_summary": "Separate face-blank skin mask (or preserve-original eye/mouth patch swap) from procedural overlay; clip iris inside sclera; hide baked eyes when blink > 0 or draw skin-colored upper eyelid cover matching Stage 4 JS."
+    },
+    {
+      "id": "QA-P0-02",
+      "priority": "P0",
+      "category": "visual_rendering",
+      "phase": "Phase 1",
+      "title": "Inverted drawOrder puts brows and eyes on top of bangs",
+      "location": "engawa/app/src/main/assets/characters/itako/rig.json:122-130; aurora_pixel/rig.json:91-98",
+      "root_cause": "drawOrder lists 'bangs' before 'brows' and 'eyes', causing procedural brows and lashes to float over hair bangs.",
+      "evidence": [
+        "VISUAL_QA_BOARDS/02_phase1_defect_zooms_and_veranda.png",
+        "VISUAL_QA_BOARDS/06_before_after_stage4js_vs_5b66cfe.png"
+      ],
+      "fix_summary": "Render eyes -> brows (with alpha-aware semi-transparent hair overlay mode if desired) -> bangs, matching anime layer hierarchy and Stage 4 JS."
+    },
+    {
+      "id": "QA-P0-03",
+      "priority": "P0",
+      "category": "visual_rendering",
+      "phase": "Phase 1",
+      "title": "Unmirrored left/right eyelashes slant in the same direction",
+      "location": "engawa/app/src/main/java/dev/engawa/anim/Stage4CharacterRenderer.java:337",
+      "root_cause": "strokeQuad(-18.5f, outer, ..., 17.5f, inner) does not mirror X coordinates by side sign d (-1/+1).",
+      "evidence": [
+        "VISUAL_QA_BOARDS/01_phase1_itako_actual_renders.png",
+        "VISUAL_QA_BOARDS/02_phase1_defect_zooms_and_veranda.png"
+      ],
+      "fix_summary": "Mirror outer/inner X endpoints by eye side sign d so angry/sad lash slopes remain horizontally symmetric."
+    },
+    {
+      "id": "QA-P0-04",
+      "priority": "P0",
+      "category": "visual_rendering",
+      "phase": "Phase 1",
+      "title": "Diagonal guillotine neck clip slices hair/ornaments and static head produces double fox ears",
+      "location": "engawa/app/src/main/java/dev/engawa/anim/Stage4CharacterRenderer.java:104-118",
+      "root_cause": "clipRect(0, 0, bw, neckY + bh*0.012) inside rotated head space cuts diagonally through long side hair and red ornaments on head tilt; head bitmap still contains static fox ears while articulated ear meshes draw behind it.",
+      "evidence": [
+        "VISUAL_QA_BOARDS/02_phase1_defect_zooms_and_veranda.png",
+        "VISUAL_QA_BOARDS/06_before_after_stage4js_vs_5b66cfe.png"
+      ],
+      "fix_summary": "Adopt soft feathered neck seam or contour polygon clip that preserves side hair & ornaments; erase baked ears from head base layer (or use ear-free base texture) when articulated ear meshes are active."
+    },
+    {
+      "id": "QA-P0-05",
+      "priority": "P0",
+      "category": "character_swap",
+      "phase": "Phase 2",
+      "title": "aurora_pixel (256x384) broken by hardcoded 512px face geometry and 19px neck-torso gap",
+      "location": "engawa/app/src/main/java/dev/engawa/anim/Stage4CharacterRenderer.java:326-402; aurora_pixel/rig.json:17,30",
+      "root_cause": "Renderer hardcodes 512px pixel constants (eye Rx 15.5, lash width 36px, iris 24px, mouth 9.5) that collide across aurora_pixel's 28px eye spacing; rig.json has neckPivot.y=0.44 while torsoYs[0]=0.49 leaving an empty ~19px horizontal gap.",
+      "evidence": [
+        "VISUAL_QA_BOARDS/03_phase2_itako_vs_aurora_swap.png",
+        "VISUAL_QA_BOARDS/04_phase2_aurora_zoom_bug.png"
+      ],
+      "fix_summary": "Move all eye/lash/iris/brow/mouth sizes and colors into pack rig.json (normalized to faceWidth or eyeDistance); align aurora_pixel torsoYs[0] <= neckPivot.y + overlap."
+    },
+    {
+      "id": "QA-P0-06",
+      "priority": "P0",
+      "category": "state_control",
+      "phase": "Phase 2",
+      "title": "PortableCharacterController collapses 8+ emotions to idle and resets rig dynamics every frame",
+      "location": "engawa/app/src/main/java/com/engawa/companion/overlay/PortableCharacterController.java:118,137-148",
+      "root_cause": "styleFor() whitelists only a tiny subset of styles (collapsing angry, pout, smug, confused, excited, laugh_big, shy, surprise_mild to idle), and update() calls rig.setEmotion() every tick which resets EmotionDynamics timers.",
+      "evidence": [
+        "CHARACTER_PACK_COMPATIBILITY_REPORT.md"
+      ],
+      "fix_summary": "Delegate emotion resolution to CharacterPack/PortableActionResolver data instead of a hardcoded switch; only call rig.setEmotion() when emotion or intensity actually changes."
+    },
+    {
+      "id": "QA-P1-01",
+      "priority": "P1",
+      "category": "nonverbal_humor",
+      "phase": "Phase 3",
+      "title": "Procedural humor accents render as brown cheek moles and scratches instead of readable comic signs",
+      "location": "engawa/app/src/main/java/dev/engawa/anim/Stage4CharacterRenderer.java:425-435",
+      "root_cause": "Hardcoded brown oval at neckX+42, neckY-34 and twin squiggles at mouthX+22 sit inside the face/cheek area using skin-shadow/brown colors.",
+      "evidence": [
+        "VISUAL_QA_BOARDS/05_phase3_9_nonverbal_humor.png"
+      ],
+      "fix_summary": "Reposition comic accents relative to pack head bounds (temple/above-head anchor), use clear anime palette (cyan sweatdrop, warm blush gradient, crisp sparkle/anger vein), or supply pack-defined accent sprites."
+    },
+    {
+      "id": "QA-P1-02",
+      "priority": "P1",
+      "category": "character_swap",
+      "phase": "Phase 2",
+      "title": "Hardcoded character colors/coordinates (39 hits) and wrong itako bubbleAnchor (0.58, 0.26)",
+      "location": "engawa/app/src/main/java/dev/engawa/anim/Stage4CharacterRenderer.java; PortableCharacterController.java:58; itako/rig.json:35",
+      "root_cause": "Renderer hardcodes Itako iris/sclera/blush/sweat colors and pixel offsets; controller hardcodes default pack 'itako'; itako bubbleAnchor.y=0.26 lands on Itako's forehead (y=133px) instead of above head.",
+      "evidence": [
+        "CHARACTER_PACK_COMPATIBILITY_REPORT.md",
+        "VISUAL_QA_BOARDS/02_phase1_defect_zooms_and_veranda.png"
+      ],
+      "fix_summary": "Externalize palette and facial metrics into rig.json schema; fix itako bubbleAnchor to (~0.50, 0.06..0.10); read default pack from config/pack manifest."
+    },
+    {
+      "id": "QA-P1-03",
+      "priority": "P1",
+      "category": "performance",
+      "phase": "Phase 5",
+      "title": "Per-triangle clipPath + Matrix.setPolyToPoly rasterization bottleneck (Java2D p95=43.2ms)",
+      "location": "engawa/app/src/main/java/dev/engawa/anim/AndroidCharacterCanvas.java:130-154",
+      "root_cause": "Renderer issues 32-48+ individual drawTexturedTriangle calls per frame using clipPath + concat(Matrix), never calling the already-implemented drawBitmapMesh (L159).",
+      "evidence": [
+        "PERFORMANCE_REPORT.md"
+      ],
+      "fix_summary": "Use Canvas.drawBitmapMesh for grid-based torso/hair/ear meshes and benchmark both paths on dedicated Android emulator and Motorola edge 40."
+    },
+    {
+      "id": "QA-P1-04",
+      "priority": "P1",
+      "category": "visual_rendering",
+      "phase": "Phase 1/5",
+      "title": "AlphaDefringe runs only on defaultExpression texture and synchronously on UI thread",
+      "location": "engawa/app/src/main/java/dev/engawa/anim/AndroidCharacterCanvas.java:65-92",
+      "root_cause": "Condition textureId.equals(defaultTex) skips defringing for all non-idle expression textures; allocates 1MB int[] synchronously during draw.",
+      "evidence": [
+        "PERFORMANCE_REPORT.md",
+        "UX_AUDIT_REPORT.md"
+      ],
+      "fix_summary": "Apply defringe cleanly offline during asset pack build or asynchronously on background loader thread for all pack textures."
+    },
+    {
+      "id": "QA-P1-05",
+      "priority": "P1",
+      "category": "ux_bubble",
+      "phase": "Phase 4",
+      "title": "Emotion-bubble desync: tsukkomi and surprise bubbles shown over calm idle facial expression",
+      "location": "feature/immersive-veranda-ux visual captures (after_09_bubble_tsukkomi.png, after_09_bubble_surprise.png)",
+      "root_cause": "Bubble tone rendering was not synchronized with facial expression/body state in the preview/overlay path.",
+      "evidence": [
+        "BUBBLE_DESIGN_REVIEW.md"
+      ],
+      "fix_summary": "Enforce atomic tone-to-expression binding whenever a styled speech bubble is emitted, and remove stray white dot artifact at top-left (55, 75)."
+    },
+    {
+      "id": "QA-P1-06",
+      "priority": "P1",
+      "category": "ux_bubble",
+      "phase": "Phase 4",
+      "title": "Collapsed insight bubble occupies ~82% x 25% of screen area (occlusion risk in overlay mode)",
+      "location": "feature/immersive-veranda-ux (after_09_bubble_insight_collapsed.png)",
+      "root_cause": "In-app veranda bubble styling uses wide multi-line card sizing that exceeds compact game/video overlay occlusion budgets.",
+      "evidence": [
+        "BUBBLE_DESIGN_REVIEW.md"
+      ],
+      "fix_summary": "Maintain strict distinction between Veranda full-screen bubble and Floating Overlay compact bubble (<= 55% width, <= 2-3 lines, tap-to-expand)."
+    },
+    {
+      "id": "QA-P1-07",
+      "priority": "P1",
+      "category": "ux_veranda",
+      "phase": "Phase 4",
+      "title": "Veranda character floats over stepping stones above empty zabuton; white kimono lacks daylight contrast",
+      "location": "feature/immersive-veranda-ux (VerandaScene / after_03_day_sakura_veranda.png, after_05_night_veranda.png)",
+      "root_cause": "Character anchor sits above the wooden deck without seated contact shadow; bright daylight veranda background matches white kimono luminance; right fox-ear tip retains white alpha fringe at night.",
+      "evidence": [
+        "UX_AUDIT_REPORT.md",
+        "VISUAL_QA_BOARDS/02_phase1_defect_zooms_and_veranda.png"
+      ],
+      "fix_summary": "Align character ground anchor to veranda wooden deck/zabuton with soft contact shadow; add subtle rim/backdrop tone separation in daylight; defringe all asset edges."
+    },
+    {
+      "id": "QA-P1-08",
+      "priority": "P1",
+      "category": "ux_onboarding",
+      "phase": "Phase 4",
+      "title": "Onboarding Step 3 & Step 5 bottom controls clipped by fixed footer without scroll cue",
+      "location": "feature/immersive-veranda-ux (after_08_onboard_step3.png, after_08_onboard_step5.png)",
+      "root_cause": "Fixed footer overlaps scrollable content bottom with no fading edge or scrollbar; Step 4 budget boxes (100 / 1000) omit Daily/Monthly unit clarity; Step 5 has awkward line break '使いま\\nす。'.",
+      "evidence": [
+        "ONBOARDING_REVIEW.md"
+      ],
+      "fix_summary": "Add bottom padding + persistent scroll fade indicator on Steps 3 & 5; add explicit Japanese '1日上限 / 月間上限 (米セント・目安円)' labels on Step 4; tighten Step 5 copy wrapping."
+    },
+    {
+      "id": "QA-P1-09",
+      "priority": "P1",
+      "category": "nonverbal_humor",
+      "phase": "Phase 3",
+      "title": "6 of 9 nonverbal humor situations have weak/ambiguous visual readability due to static crossed hands holding teacup",
+      "location": "Base artwork composition + 9 humor routines in Stage4CharacterRenderer / PortableActionResolver",
+      "root_cause": "All upper-body base poses keep hands locked holding a teacup/sleeves, preventing pointing tsukkomi, covering mouth to hold back laughter, or facepalm/head-shake failure poses.",
+      "evidence": [
+        "NONVERBAL_HUMOR_REVIEW.md",
+        "VISUAL_QA_BOARDS/05_phase3_9_nonverbal_humor.png"
+      ],
+      "fix_summary": "After fixing P0 face rendering, commission/draw hand-free neutral torso + 4-6 reusable gesture hand overlays (point/tsukkomi, mouth-cover giggle, chin-think, fist-pump cheer, facepalm)."
+    },
+    {
+      "id": "QA-P2-01",
+      "priority": "P2",
+      "category": "character_swap",
+      "phase": "Phase 2",
+      "title": "No automated pack visual smoke test (only mock-Canvas structural tests exist)",
+      "location": "engawa/app/src/test/java/dev/engawa/anim/*",
+      "root_cause": "712 JVM tests validate command invocation counts and math finiteness, not rendered pixels.",
+      "evidence": [
+        "VISUAL_QUALITY_REPORT.md",
+        "VISUAL_QA_BOARDS/06_before_after_stage4js_vs_5b66cfe.png"
+      ],
+      "fix_summary": "Add CI golden-image perceptual diff checks (Java2D or Robolectric/Instrumentation snapshot) for both itako and aurora_pixel on idle, blink=1.0, angry, speak, and tilt."
+    },
+    {
+      "id": "QA-P2-02",
+      "priority": "P2",
+      "category": "performance",
+      "phase": "Phase 5",
+      "title": "16MB Bitmap LruCache risk for future 1024px character packs",
+      "location": "engawa/app/src/main/java/dev/engawa/anim/AndroidCharacterCanvas.java:24",
+      "root_cause": "Fixed 16MB cache holds only 4 frames of 1024x1024 ARGB_8888, risking cache thrash.",
+      "evidence": [
+        "PERFORMANCE_REPORT.md"
+      ],
+      "fix_summary": "Scale cache budget modestly by device memory class or downsample overlay textures to display target resolution."
+    },
+    {
+      "id": "QA-P2-03",
+      "priority": "P2",
+      "category": "ux_onboarding",
+      "phase": "Phase 4",
+      "title": "API-key-less / permission-declined fallback capabilities are not summarized concisely before Step 4/5",
+      "location": "feature/immersive-veranda-ux onboarding flow",
+      "root_cause": "Users who decline overlay/accessibility/API key lack a single-glance capability summary card.",
+      "evidence": [
+        "ONBOARDING_REVIEW.md"
+      ],
+      "fix_summary": "Add compact 3-bullet '許可しない場合でも使える機能' note in Steps 3-5 without adding extra wizard steps."
+    },
+    {
+      "id": "QA-P2-04",
+      "priority": "P2",
+      "category": "verification_gap",
+      "phase": "Phase 5",
+      "title": "Android emulator & Motorola edge 40 real Canvas / PSS / GC / 30m soak remain UNVERIFIED",
+      "location": "Phase 5 Android verification",
+      "root_cause": "Only shared DeepSeek emulator (emulator-5554) was present and Motorola edge 40 was disconnected.",
+      "evidence": [
+        "PERFORMANCE_REPORT.md"
+      ],
+      "fix_summary": "Run dedicated AVD + Motorola edge 40 30-minute soak, PSS/GC logging, and stop/restart/permission-revoke verification post-freeze."
+    },
+    {
+      "id": "QA-P2-05",
+      "priority": "P2",
+      "category": "verification_gap",
+      "phase": "Phase 6",
+      "title": "Human A/B subjective evaluation has 0 raters (subjective quality unproven)",
+      "location": "research/character-visual-consistency-stage4/HUMAN_AB_EVALUATION.html",
+      "root_cause": "Automated and AI-assisted visual audits cannot substitute for human subjective judgment.",
+      "evidence": [
+        "FINAL_REPORT.md"
+      ],
+      "fix_summary": "After Phase A rendering fixes, run blinded human A/B evaluation reusing existing Stage 4 HUMAN_AB_EVALUATION.html."
+    }
+  ]
+}
