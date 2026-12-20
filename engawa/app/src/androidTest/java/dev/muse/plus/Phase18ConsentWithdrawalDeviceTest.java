@@ -170,15 +170,29 @@ public class Phase18ConsentWithdrawalDeviceTest {
                 context.contains("秘密の合図") || context.contains("月の地図"));
     }
 
+    private static String adaptationNote(String body) {
+        return AdaptationSignalParser.clip(body, 48);
+    }
+
     private static void seedAdaptationConsentFixture(Store store, String body18, String body19, long now) {
         store.prefs.edit().putBoolean(AdaptiveProfile.PREF_ENABLED, true).apply();
         AdaptiveProfile adaptation = store.adaptation();
+        String note18 = adaptationNote(body18);
+        String note19 = adaptationNote(body19);
         adaptation.observeSignal(AdaptiveProfile.TOPIC_PREFIX + "星のスープ", "like", "direct", 0.9, body18, "", now);
         adaptation.observeSignal(AdaptiveProfile.TOPIC_PREFIX + "月の地図", "dislike", "direct", 0.9, body19, "", now);
+        // Deleted-body-derived explicit/hidden state exercises every persisted profile section.
+        String derivedDomain = AdaptiveProfile.TOPIC_PREFIX + note18;
+        adaptation.setExplicit(derivedDomain, "like", now);
+        adaptation.delete(derivedDomain, "like", now);
         assertTrue("adaptation fixture records deleted-entry-derived topic",
                 adaptation.items().stream().anyMatch(it -> it.domain().equals(AdaptiveProfile.TOPIC_PREFIX + "星のスープ")));
         String persisted = store.narrative().read(AdaptiveProfile.KEY);
-        assertTrue("adaptation fixture persisted deleted-entry body", persisted != null && persisted.contains("秘密の合図"));
+        String journal = store.narrative().read(AdaptiveProfile.KEY_JOURNAL);
+        assertTrue("adaptation fixture persisted deleted-entry body",
+                persisted != null && persisted.contains(note18) && persisted.contains(note19));
+        assertTrue("adaptation journal fixture recorded deleted-entry body",
+                journal != null && journal.contains(note18) && journal.contains(note19));
     }
 
     private static void assertDiaryConsentFixtureCleaned(Store store, long obs18, long obs19, long normal, String stage) {
@@ -229,12 +243,22 @@ public class Phase18ConsentWithdrawalDeviceTest {
 
     private static void assertAdaptationConsentFixtureCleaned(Store store, String body18, String body19, String stage) {
         AdaptiveProfile adaptation = store.adaptation();
+        String note18 = adaptationNote(body18);
+        String note19 = adaptationNote(body19);
         assertTrue(stage + ": adaptation no longer exposes deleted-entry topic preferences",
                 adaptation.items().stream().noneMatch(it -> it.domain().equals(AdaptiveProfile.TOPIC_PREFIX + "星のスープ")
-                        || it.domain().equals(AdaptiveProfile.TOPIC_PREFIX + "月の地図")));
+                        || it.domain().equals(AdaptiveProfile.TOPIC_PREFIX + "月の地図")
+                        || it.domain().contains(note18) || it.domain().contains(note19)));
         String persisted = store.narrative().read(AdaptiveProfile.KEY);
+        String journal = store.narrative().read(AdaptiveProfile.KEY_JOURNAL);
+        String liveJournal = adaptation.journalEvents().toString();
         assertTrue(stage + ": persisted adaptation root has no deleted-entry text",
-                persisted == null || (!persisted.contains("秘密の合図") && !persisted.contains("月の地図")));
+                persisted == null || (!persisted.contains(note18) && !persisted.contains(note19)));
+        assertTrue(stage + ": persisted adaptation journal has no deleted-entry text",
+                journal == null || (!journal.contains(note18) && !journal.contains(note19)));
+        assertTrue(stage + ": live adaptation journal has no deleted-entry text",
+                !liveJournal.contains(note18) && !liveJournal.contains(note19));
+        assertTrue(stage + ": adaptation journal stays integrity-valid after purge", adaptation.journalHealthy());
     }
 
     @Test public void withdrawDeletesScreenObservationsDerivedIndexAndKeepsUnrelatedData() throws Exception {
@@ -307,6 +331,12 @@ public class Phase18ConsentWithdrawalDeviceTest {
             assertDiaryConsentFixturePresent(store, obs18, obs19, normal, "pre-withdraw");
             assertFalse(store.searchMemories("秘密の合図", SqliteMemorySearch.Filter.all(), 10, true).isEmpty());
             assertFalse(store.searchMemories("月の地図", SqliteMemorySearch.Filter.all(), 10, true).isEmpty());
+            assertTrue("archive fixture contains Phase 18 observation before withdraw",
+                    store.memoryArchive().search("秘密の合図", MemoryArchive.Filter.all(now + 10_000), 20).stream()
+                            .anyMatch(h -> h.item().id() == obs18 && h.item().body().contains("秘密の合図")));
+            assertTrue("archive fixture contains Phase 19 observation before withdraw",
+                    store.memoryArchive().search("月の地図", MemoryArchive.Filter.all(now + 10_000), 20).stream()
+                            .anyMatch(h -> h.item().id() == obs19 && h.item().body().contains("月の地図")));
             assertTrue(SharedExperienceMemory.recall(store, "秘密の合図", "", now + 1000, 5).stream()
                     .anyMatch(r -> r.memory().id() == obs18));
 
@@ -365,8 +395,14 @@ public class Phase18ConsentWithdrawalDeviceTest {
                     .anyMatch(h -> h.doc().id == historyObs));
             assertTrue(store.searchMemories("通常の共有体験", SqliteMemorySearch.Filter.all(), 10, true).stream()
                     .anyMatch(h -> h.doc().id == nonObsShared));
-            assertTrue(store.memoryArchive().search("秘密の合図", MemoryArchive.Filter.all(now + 10_000), 5).isEmpty());
-            assertTrue(store.memoryArchive().search("月の地図", MemoryArchive.Filter.all(now + 10_000), 5).isEmpty());
+            assertNull("Phase 18 observation item removed from archive", store.memoryArchive().get(obs18));
+            assertNull("Phase 19 observation item removed from archive", store.memoryArchive().get(obs19));
+            assertTrue("archive search excludes deleted Phase 18 observation body",
+                    store.memoryArchive().search("秘密の合図", MemoryArchive.Filter.all(now + 10_000), 20).stream()
+                            .noneMatch(h -> h.item().id() == obs18 || h.item().body().contains("秘密の合図")));
+            assertTrue("archive search excludes deleted Phase 19 observation body",
+                    store.memoryArchive().search("月の地図", MemoryArchive.Filter.all(now + 10_000), 20).stream()
+                            .noneMatch(h -> h.item().id() == obs19 || h.item().body().contains("月の地図")));
             assertTrue(store.memoryArchive().search("残すべき灯台", MemoryArchive.Filter.all(now + 10_000), 5).stream()
                     .anyMatch(h -> h.item().id() == normal));
 
@@ -587,9 +623,11 @@ public class Phase18ConsentWithdrawalDeviceTest {
         try {
             memory.awaitReady(8000);
             assertTrue("companion memory ready: " + memory.lastError(), memory.isReady());
+            // userShared=true models an explicit shared observation so it is eligible as evidence for recall;
+            // the deletion selector is the shared:<kind>:obs_* event_key (source-independent).
             long obs18 = SharedExperienceMemory.record(store, SharedExperienceMemory.Kind.WEB_FINDING,
                     "鏡像テストの作品", "obs_episodic_phase18", "鏡像テストの画面観測 星のスープ 秘密の鍵", "",
-                    3, 80, false, now, List.of());
+                    3, 80, true, now, List.of());
             long obs19 = store.add("memory", "[画面観測:web] 鏡像テストの画面理解 月の地図 忘却対象", "screen19", 3);
             long normal = store.add("episode", "鏡像テストの通常記憶 残す港の灯", "user", 4);
             assertTrue(obs18 > 0 && obs19 > 0 && normal > 0);
@@ -824,6 +862,62 @@ public class Phase18ConsentWithdrawalDeviceTest {
             }
         } finally {
             reopened.close();
+        }
+    }
+
+    @Test public void coldStartDeleteAndDeleteWorkPurgePersistedAdaptation() throws Exception {
+        String name = db("adapt-cold");
+        long now = 1_800_000_000_000L;
+        String bodyA = "[画面観測:web] 冷起動削除テスト 秘密の鍵A";
+        Store seeded = new Store(context, name);
+        long idA, idB;
+        String bodyB;
+        try {
+            seeded.prefs.edit().putBoolean(AdaptiveProfile.PREF_ENABLED, true).apply();
+            idA = seeded.add("memory", bodyA, "screen19", 3);
+            idB = SharedExperienceMemory.record(seeded, SharedExperienceMemory.Kind.WEB_FINDING,
+                    "冷起動の作品", "obs_cold_adapt", "冷起動作品削除テスト 秘密の鍵B", "", 3, 80, false, now, List.of());
+            assertTrue(idA > 0 && idB > 0);
+            bodyB = seeded.memoryRow(idB).optString("body");
+            AdaptiveProfile profile = seeded.adaptation();
+            profile.observeSignal(AdaptiveProfile.TOPIC_PREFIX + "秘密の鍵A", "like", "direct", 0.9, bodyA, "冷起動の作品", now);
+            profile.observeSignal(AdaptiveProfile.TOPIC_PREFIX + "秘密の鍵B", "dislike", "direct", 0.9, bodyB, "冷起動の作品", now);
+            String derivedDomain = AdaptiveProfile.TOPIC_PREFIX + adaptationNote(bodyA);
+            profile.setExplicit(derivedDomain, "like", now);
+            profile.delete(derivedDomain, "like", now);
+            String persisted = seeded.narrative().read(AdaptiveProfile.KEY);
+            String journal = seeded.narrative().read(AdaptiveProfile.KEY_JOURNAL);
+            assertTrue("cold-start fixture persisted both deleted bodies",
+                    persisted != null && persisted.contains("秘密の鍵A") && persisted.contains("秘密の鍵B"));
+            assertTrue("cold-start fixture journal persisted deleted bodies",
+                    journal != null && journal.contains("秘密の鍵A") && journal.contains("秘密の鍵B"));
+        } finally { seeded.close(); }
+
+        // Fresh Store: adaptation was never accessed in this process (cold start).
+        Store cold = new Store(context, name);
+        try {
+            cold.delete(idA);
+            String persisted = cold.narrative().read(AdaptiveProfile.KEY);
+            String journal = cold.narrative().read(AdaptiveProfile.KEY_JOURNAL);
+            assertTrue("cold-start delete purges persisted adaptation root",
+                    persisted == null || !persisted.contains("秘密の鍵A"));
+            assertTrue("cold-start delete purges persisted adaptation journal",
+                    journal == null || !journal.contains("秘密の鍵A"));
+            assertTrue("cold-start delete retains unrelated adaptation state",
+                    persisted != null && persisted.contains("秘密の鍵B"));
+            assertTrue("cold-start delete retains unrelated adaptation topic",
+                    cold.adaptation().items().stream().noneMatch(it -> it.domain().contains("秘密の鍵A")));
+
+            assertTrue("deleteWorkEntries removes tagged work entry", cold.deleteWorkEntries("冷起動の作品") >= 1);
+            persisted = cold.narrative().read(AdaptiveProfile.KEY);
+            journal = cold.narrative().read(AdaptiveProfile.KEY_JOURNAL);
+            assertTrue("cold-start deleteWork purges persisted adaptation root",
+                    persisted == null || !persisted.contains("秘密の鍵B"));
+            assertTrue("cold-start deleteWork purges persisted adaptation journal",
+                    journal == null || !journal.contains("秘密の鍵B"));
+            assertTrue("adaptation journal remains valid after cold-start purges", cold.adaptation().journalHealthy());
+        } finally {
+            cold.close();
         }
     }
 }
