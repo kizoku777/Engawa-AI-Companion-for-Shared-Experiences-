@@ -6,6 +6,8 @@
 - **制約:** 有料 API 0 回、GPU なし、新規外部依存 0、新規通常ユーザー設定 0、新規 DB テーブル/列/schema 変更 0、`Store.java` / `SharedExperienceMemory.java` 変更なし
 - **注意:** 本レポートの数値は **固定オフライン JVM DOM-proxy fixture 上のプロキシ評価** であり、実機 Motorola edge 40・人間ラベル/人間評価・実 DeepSeek API 請求の達成ではない。Issue #26 の受入完了や公開可を主張しない。
 
+> **Cycle 1 統合候補での更新（2026-12-21）:** PR #33 `t3/integrate-approved-engawa-work` に `t3/fix-phase19-ci-regressions`（CJK cue 境界の JDK17/21 修正と計装テスト修正）および `t3/narrative-diary-consent-cleanup`（`Store.applyConsentScope` の画面観測・派生・索引・ミラー・日記/adaptation 出典単位削除）を統合した。現在地は [SCREEN_UNDERSTANDING_ACCEPTANCE.md](SCREEN_UNDERSTANDING_ACCEPTANCE.md) と `quality/autonomous/cycle-1/integration-c1/` を参照。以下は本ブランチ時点の履歴。
+
 ## 1. PR #30 成果の前方移植（再実装なし）
 
 PR #30（`origin/integration/phase19-social-web-understanding` / 基点 `11cde2a`）の Method C 成果を、最新 main `3a5ba66` に前方移植した。

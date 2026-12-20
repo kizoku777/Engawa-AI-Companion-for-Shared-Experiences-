@@ -1,6 +1,6 @@
 # Engawa — Android 導入・開発ガイド
 
-> **Cycle 1r 統合候補（Draft PR、main 未マージ・オーナー承認待ち）**: 独立レビュー承認済みの `t3/memory-consent-gate`（ランタイム記憶書込みの同意ゲート）と `t3/phase19-screen-understanding`（Phase 19 画面理解の main 前方移植、`LEGACY` 既定・debug 限定 opt-in）を最新 `origin/main` `3a5ba66` 上に統合。ローカル JVM 152 suites / 827 tests 成功（失敗・エラー・スキップ 0）、Android 計装テストはコンパイルのみで未実行。Phase 19 の数値は固定 DOM-proxy fixture 上の評価であり、実機・人間評価・実 API は未実施。詳細は [PROGRESS.md](PROGRESS.md) と `quality/autonomous/cycle-1/integration-r1/`。
+> **Cycle 1 統合候補（Draft PR #33、main 未マージ・オーナー承認待ち）**: 独立レビュー承認済みの `t3/fix-phase19-ci-regressions`（JDK17/21 の CJK 境界修正と Android 計装テスト3件修正）、`t3/prevent-chat-memory-leaks`（ChatPanel ローカル保存OFF時の自動記憶保存停止と保存ON時の二重保存防止）、`t3/narrative-diary-consent-cleanup`（narrativeMemory 同意撤回時の削除対象 entry 由来日記項目・本文・adaptation の出典単位削除）を、承認済みの `t3/memory-consent-gate` と `t3/phase19-screen-understanding` を含む `t3/integrate-approved-engawa-work`（PR #33）へ統合。最新 `origin/main` `3a5ba66` 基点、マージコンフリクトなし。ローカル JVM 152 suites / 830 tests 成功（JDK21 全回帰、失敗・エラー・スキップ 0）、JDK17 対象 25 tests 成功、`lintDebug` 0 errors / 51 warnings、Android 計装テストはコンパイルのみで未実行。Phase 19 の数値は固定 DOM-proxy fixture 上の評価であり、実機・人間評価・実 API は未実施。詳細は [PROGRESS.md](PROGRESS.md)、`quality/autonomous/cycle-1/integration-c1/`、既存の `quality/autonomous/cycle-1/integration-r1/`。
 
 > **Phase 16 統合（既定OFF・デバッグ限定・main未マージ）**: 記憶出典/削除伝播、構造化反省、統一ユーモア、身体/発話ルーター、画面音声ルーター、5段階エスカレーション、¥500/月予算ガードを接続。LEGACY・53動作・同意/削除/予算契約は維持。詳細は [INTEGRATED_FEATURES_REPORT.md](INTEGRATED_FEATURES_REPORT.md)、[UNIFIED_ARCHITECTURE.md](UNIFIED_ARCHITECTURE.md)、[REGRESSION_REPORT.md](REGRESSION_REPORT.md)。
 

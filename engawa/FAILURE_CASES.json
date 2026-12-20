@@ -2,7 +2,7 @@
   "schema": "engawa-phase18-failure-cases-v1",
   "branch": "integration/phase18-canonical-memory",
   "base": "11cde2a (PR #24 Phase16 merge; PR #29 candidate)",
-  "note": "Honest residual limitations and failure cases from Phase 18/Phase 29 integration, Phase 19 cycle-1 forward port (proxy-only evidence: no physical device, human labels, paid API or GPU), Cycle 1r integration candidate (approved memory consent gate + Phase 19 branch merged cleanly; full JVM 152 suites / 827 tests pass; Android instrumentation compiled only and not executed; Store direct consent-withdrawal deletion for shared:* still pending; owner merge approval pending), and carried-forward Phase 16 cases. See engawa/PHASE19_INTEGRATION_REPORT.md, engawa/SCORECARD.csv and engawa/quality/autonomous/cycle-1/.",
+  "note": "Honest residual limitations and failure cases from Phase 18/Phase 29 integration, Phase 19 cycle-1 forward port (proxy-only evidence: no physical device, human labels, paid API or GPU), Cycle 1 integration candidate on PR #33 (approved memory consent gate + Phase 19 branch + cycle-1 CI/chat-consent/narrative-diary fixes merged cleanly; full JVM 152 suites / 830 tests pass; Android instrumentation compiled only and not executed; Store consent-withdrawal deletion of screen observations and entry-derived diary/adaptation implemented but device-unverified; owner merge approval pending), and carried-forward Phase 16 cases. See engawa/PHASE19_INTEGRATION_REPORT.md, engawa/SCREEN_UNDERSTANDING_ACCEPTANCE.md, engawa/SCORECARD.csv and engawa/quality/autonomous/cycle-1/.",
   "cases": [
     {
       "id": "P18-F01",
@@ -160,9 +160,9 @@
       "id": "P16-F10",
       "area": "perception",
       "status": "implemented_proxy_only",
-      "case": "Phase 19 Method C (Social/Web deterministic screen understanding) is now forward-ported on main 3a5ba66 behind debug-only EXPLICIT_OPT_IN; LEGACY remains default and SHADOW is diagnostics-only. Real native Android Accessibility/ML Kit OCR accuracy, human labels, physical Motorola edge 40 evaluation and real paid API reconciliation were NOT executed in this cycle. Direct Store.withdrawNarrativeConsent deletion of shared:* rows depends on the concurrent Store task.",
-      "impact": "Fixed offline JVM DOM-proxy evaluation reached X 132/140 (0.9429), YouTube 131/139 (0.9424), Web 134/140 (0.9571) with abstain 32/32 each and revisit suppression 84/84; these are proxy scores only, not device/human acceptance. Issue #26 acceptance remains unachieved.",
-      "mitigation": "Keep Phase19 flags debug-only and LEGACY default; run Phase19SocialWebDeviceTest on the dedicated AVD/physical device after integration; integrate Store shared:* consent withdrawal; do not claim acceptance or public release from proxy evidence."
+      "case": "Phase 19 Method C (Social/Web deterministic screen understanding) is now forward-ported on main 3a5ba66 behind debug-only EXPLICIT_OPT_IN; LEGACY remains default and SHADOW is diagnostics-only. Real native Android Accessibility/ML Kit OCR accuracy, human labels, physical Motorola edge 40 evaluation and real paid API reconciliation were NOT executed in this cycle. Direct Store.withdrawNarrativeConsent deletion of source=screen19/shared:<kind>:obs_* rows and entry-derived diary/adaptation is implemented in the Cycle 1 integration candidate (Store.applyConsentScope) but Android device/instrumentation execution was not run in this cycle.",
+      "impact": "Fixed offline JVM DOM-proxy evaluation reached X 132/140 (0.9429), YouTube 131/139 (0.9424), Web 134/140 (0.9571) with abstain 32/32 each and revisit suppression 84/84; these are proxy scores only, not device/human acceptance. Issue #26 acceptance remains unachieved; Store deletion semantics are JVM/source-verified and instrumentation-compiled only.",
+      "mitigation": "Keep Phase19 flags debug-only and LEGACY default; run ObservationRetentionDeviceTest, Phase19SocialWebDeviceTest, Phase18ConsentWithdrawalDeviceTest and ChatPanelConsentDeviceTest on the dedicated AVD/CI/physical device after integration; do not claim acceptance or public release from proxy evidence."
     },
     {
       "id": "P16-F11",
@@ -217,8 +217,8 @@
       "area": "integration_scope",
       "status": "forward_ported_proxy_only",
       "case": "MB-P0-06: PR #30 Method C was not re-implemented from scratch; its SocialWebScreenEngine/Phase19Flags/Bridge/evaluation fixture were forward-ported onto main 3a5ba66 and connected to the canonical AutonomyHost v3 path and schema v6 memory (source=screen19, event_key=shared:<kind>:obs_*). key_point selection rules were improved. Proxy 90% per domain is reached on the frozen DOM-proxy fixture; native device, human evaluation and real API billing remain unverified.",
-      "impact": "Issue #26 first-milestone content understanding is still NOT accepted: proxy evidence only; device instrumentation not executed this cycle; Store direct consent-withdrawal contract for shared:* pending; public release remains NO-GO.",
-      "mitigation": "Run Android instrumentation/device evaluation with real AX/ML Kit OCR, human labels (>=90 scenes), and real API reconciliation; merge concurrent Store consent-withdrawal change; keep release freeze until owner approval."
+      "impact": "Issue #26 first-milestone content understanding is still NOT accepted: proxy evidence only; device instrumentation not executed this cycle; Store consent-withdrawal deletion for screen observations and entry-derived diary/adaptation is implemented in the Cycle 1 integration candidate but device instrumentation is unverified; public release remains NO-GO.",
+      "mitigation": "Run Android instrumentation/device evaluation with real AX/ML Kit OCR, human labels (>=90 scenes), and real API reconciliation; verify the merged Store consent-withdrawal change with device instrumentation; keep release freeze until owner approval."
     },
     {
       "id": "P29-F02",
@@ -263,18 +263,26 @@
     {
       "id": "P19-F03",
       "area": "integration_scope",
-      "status": "pending_concurrent_store_task",
-      "case": "Phase 19 rows are written with both source=screen19 and event_key=shared:<kind>:obs_* so the concurrent Store consent-withdrawal contract can target them. Store.withdrawNarrativeConsent() in Store.java (outside this agent edit scope) does not yet delete shared:* rows in isolation; MuseOverlay.clearNarrativeConsent() calls SocialWebExperienceBridge.forgetScreenMemories as the live UI cleanup.",
-      "impact": "Direct Store.withdrawNarrativeConsent() deletion of Phase 19 rows is not yet proven in this branch; Store.delete and deleteWorkEntries cascades are covered by the compiled instrumentation test.",
-      "mitigation": "Merge the concurrent Store.java change deleting source=screen19/shared:* rows on consent withdrawal, then run Phase19SocialWebDeviceTest on device to verify direct Store withdrawal deletion and tombstones."
+      "status": "implemented_device_unverified",
+      "case": "Cycle 1 integration candidate merges t3/narrative-diary-consent-cleanup (via origin/t3/narrative-consent-screen-memory): Store.applyConsentScope for narrativeMemory now deletes source=screen19 and shared:<kind>:obs_* screen-observation entries, derived closure, search index, episodic mirror markers, entry-derived diary items/bodies (Diary.Book.forgetSource(\"entry:<id>\")), and per-entry adaptation state, including recovery/replay via entry tombstones; manual diary entries and out-of-scope entries/history conversations are preserved by ref. Android instrumentation was not executed locally.",
+      "impact": "Direct Store.withdrawNarrativeConsent deletion semantics are covered by compiled instrumentation tests (Phase18ConsentWithdrawalDeviceTest, Phase19SocialWebDeviceTest) and JVM regression (152 suites / 830 tests) but not by an executed device run in this cycle; CI android-tests confirmation is pending.",
+      "mitigation": "After pushing the integration candidate, require CI android-tests (and upgrade-from-051) green with 0 failures and unchanged 21 existing skips; then run the device tests on dedicated AVD/physical device to confirm diary/adaptation removal and manual/out-of-scope retention."
     },
     {
       "id": "P19-F04",
       "area": "validation",
       "status": "emulator_not_run",
-      "case": "Phase19SocialWebDeviceTest compiles via compileDebugAndroidTestJavaWithJavac but was not executed because this cycle instruction prohibits using the Android emulator; no dedicated AVD run occurred.",
-      "impact": "ON-mode real v3 overlay memory write, SHADOW zero-write, and deletion cascades are covered by JVM/product tests and source-level checks, not by an executed Android instrumentation run in this cycle.",
-      "mitigation": "Run connectedDebugAndroidTest on the pre-existing dedicated isolated AVD (or physical device) during integration verification."
+      "case": "Phase19SocialWebDeviceTest, ObservationRetentionDeviceTest, Phase18ConsentWithdrawalDeviceTest and ChatPanelConsentDeviceTest compile via compileDebugAndroidTestJavaWithJavac but were not executed because this cycle instruction prohibits using the Android emulator; no dedicated AVD or CI device run occurred locally.",
+      "impact": "ON-mode real v3 overlay memory write, SHADOW zero-write, deletion cascades, consent-retention counts and the four ChatPanel local-save/global-history combinations are covered by JVM/product tests, source-level checks and compiled instrumentation, not by an executed Android instrumentation run in this cycle.",
+      "mitigation": "Push the integration candidate and confirm CI android-tests returns 0 failures (3 previously failing tests fixed, 21 existing skips unchanged); then run connectedDebugAndroidTest on the pre-existing dedicated isolated AVD or physical device."
+    },
+    {
+      "id": "P19-F05",
+      "area": "deletion_recovery",
+      "status": "residual_risk",
+      "case": "In Store.applyConsentScope, entry tombstones and Diary.Book.forgetSource recovery cover the durable transaction window, but adaptation().forgetText for each removed body runs after the transaction commits. A process crash after commit and before adaptation purge completes could leave adaptation state until another cleanup; AdaptiveProfile.KEY_JOURNAL history is also not purged.",
+      "impact": "Narrow crash-window residual for adaptation state and past adaptation journal notes; normal withdrawal, restart, marker replay and startup-recovery paths are covered in code and compiled instrumentation but not yet device-executed.",
+      "mitigation": "Treat as optional hardening: move adaptation purge before/inside the deletion transaction or add body-independent recovery, and verify on device; do not claim physical-device acceptance from JVM/compile evidence."
     }
   ]
 }

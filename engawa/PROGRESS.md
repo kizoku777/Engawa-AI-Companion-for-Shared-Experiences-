@@ -1,5 +1,11 @@
 # 開発進捗（履歴）
 
+## Cycle 1 統合候補（2026-12-21、main 未マージ・オーナー承認待ち）
+
+- PR #33 `t3/integrate-approved-engawa-work` に承認済み3ブランチ（`t3/fix-phase19-ci-regressions`、`t3/prevent-chat-memory-leaks`、`t3/narrative-diary-consent-cleanup`）を追加統合。基点 `origin/main` `3a5ba66`、コンフリクトなし。
+- ローカル JVM 152 suites / 830 tests 成功（JDK21 全回帰、失敗・エラー・スキップ 0）、JDK17 対象 25 tests 成功、`lintDebug` 0 errors / 51 warnings、debug APK/release compile/計装テスト compile 成功。Android 計装テストは未実行（エミュレーター禁止）で CI 確認待ち。実機・人間評価・実 API は未実施。
+- 詳細は [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) と `quality/autonomous/cycle-1/integration-c1/`。
+
 ## 最新統合基点（2026-12-20）
 
 Phase 15 `a30a2b8` を製品基準とし、JVM 645件・lint 0 errors、削除回復と独立プローブの結果を [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) に整理。最新研究は [REPOSITORY_INDEX.md](REPOSITORY_INDEX.md) 参照。以下は各時点の開発履歴であり、当時の未統合、旧版、価格・検証情報を保持する。旧mainの履歴も [4a61653](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/4a61653882805e7526fa840fd94554c04d16cf7c/engawa/PROGRESS.md) から参照可能。
