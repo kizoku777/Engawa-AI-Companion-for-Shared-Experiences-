@@ -1,9 +1,9 @@
 {
-  "schema": "engawa-stage13-research-state-v1",
+  "schema": "engawa-stage13-state-v1",
   "stage": 13,
   "title": "GPU Teacher Distillation & Semantic Experience Understanding",
-  "status": "in_progress",
-  "updated_at_jst": "2026-12-20T16:45:00+09:00",
+  "status": "complete_with_gpu_blocked_not_executed",
+  "updated_at_jst": "2026-12-20T17:09:23+09:00",
   "branch": "research/stage13-teacher-distillation",
   "base_commit": "147f6dbe146af69590203f709ef2468d5d0776e9",
   "worktree": "Engawa-stage13-teacher-distillation",
@@ -26,35 +26,323 @@
     "session_created": false,
     "own_cu_used": 0.0,
     "balance_at_start_cu": 83.59,
-    "balance_at_1640_jst_cu": 82.02,
-    "usage_rate_cu_per_hr": 2.73,
-    "active_assignments": 1,
-    "active_other_session": "engawa-s10.6-lead (L4, not touched)",
-    "preferred_gpu_order": ["A100", "L4", "T4"],
-    "allocation_attempts": [
-      {"time_jst": "15:46", "gpu": "A100", "result": "Allocation refused (precondition failed)"},
-      {"time_jst": "15:54", "gpu": "A100", "result": "Allocation refused (precondition failed)"},
-      {"time_jst": "16:07", "gpu": "A100", "result": "Allocation refused (precondition failed)"},
-      {"time_jst": "16:40", "gpu": "A100", "result": "Allocation refused (precondition failed)"}
-    ]
+    "active_other_sessions_at_end": [
+      "engawa-s10.6-lead (L4, BUSY)",
+      "engawa-sw-cpu (CPU)"
+    ],
+    "gpu_attempts": [
+      "A100 (multiple)",
+      "L4",
+      "T4"
+    ],
+    "result": "Allocation refused (precondition failed) throughout"
   },
   "phases": {
-    "phase0_reuse_audit": "complete",
-    "phase0_game_fixture_expansion": "complete",
-    "phase1_game_baselines_cpu": "running",
-    "phase1_dino_cpu": "running",
-    "phase1_game_vlm_teacher": "gpu_blocked",
-    "phase2_game_annotation_audit_expansion": "partial (146 events + 98 negatives + 63 candidates; teacher labeling blocked)",
-    "phase3_selective_distillation_game": "pending_teacher_outputs",
-    "phase4_humor_teacher_comparison": "prompts_ready_gpu_blocked",
-    "phase5_selective_distillation_humor": "pending_teacher_outputs",
-    "phase6_acoustic_pilot": "lowest_priority_pending",
-    "final_report_and_verification": "pending"
+    "phase0_reuse_audit": "complete (PHASE0_REUSE_AUDIT.md)",
+    "game_fixture_expansion": "complete (377 windows: 146 events + 98 negatives + 63 candidates + 54 synthetic + 16 natural_proxy; 28 prior invalid-frame negatives repaired)",
+    "phase1_game_baselines_4frame": "complete (CPU)",
+    "phase1_dino_teacher": "complete (CPU; heldout AUROC .9269 LR emb probe, .8363 scalar l2_mean3, .8329 cos last)",
+    "phase1_game_vlm_teacher": "NOT_EXECUTED_GPU_BLOCKED",
+    "phase2_game_annotation_audit_expansion": "partial: audit+expansion fixture done; teacher labeling of 63 candidates not executed",
+    "phase3_selective_distillation_game": "partial: DINOv2 teacher -> tiny linear student attempted and REJECTED (AUROC .7433 <= frame-diff .7429); VLM-teacher distillation not executed",
+    "phase4_humor_teacher_comparison": "NOT_EXECUTED_GPU_BLOCKED (eval-360 prompts built: data/humor_teacher_prompts_eval.jsonl)",
+    "phase5_humor_distillation": "NOT_EXECUTED (no teacher outputs)",
+    "phase6_acoustic_pilot": "NOT_EXECUTED (lowest priority; GPU blocked; CLAP 5s re-distillation forbidden)"
   },
-  "artifacts": {
-    "PHASE0_REUSE_AUDIT.md": true,
-    "fixtures/game_windows_v13.npz": true,
-    "data/humor_teacher_prompts_eval.jsonl": true,
-    "CU_USAGE.md": true
-  }
+  "key_results": {
+    "game_4frame_baselines": {
+      "A_framediff": {
+        "auroc": 0.7429,
+        "precision": 0.6636,
+        "recall": 0.9125,
+        "f1": 0.7684
+      },
+      "B_screenchange": {
+        "auroc": 0.6023,
+        "precision": 0.6142,
+        "recall": 0.975,
+        "f1": 0.7536
+      },
+      "F_hud": {
+        "auroc": 0.5531,
+        "precision": 0.5081,
+        "recall": 0.7875,
+        "f1": 0.6176
+      },
+      "C_s8cnn": {
+        "auroc": 0.7298,
+        "precision": 0.5674,
+        "recall": 1.0,
+        "f1": 0.724
+      },
+      "D_s9cnn": {
+        "auroc": 0.4235,
+        "precision": 0.5781,
+        "recall": 0.925,
+        "f1": 0.7115
+      },
+      "E_gameui_imp": {
+        "auroc": 0.599,
+        "precision": 0.5468,
+        "recall": 0.95,
+        "f1": 0.6941
+      },
+      "P_ocr_cue": {
+        "auroc": 0.5394,
+        "precision": 0.5517,
+        "recall": 1.0,
+        "f1": 0.7111
+      },
+      "N_ocr_nchg": {
+        "auroc": 0.551,
+        "precision": 0.5517,
+        "recall": 1.0,
+        "f1": 0.7111
+      },
+      "A_framediff_max3": {
+        "auroc": 0.7073,
+        "precision": 0.621,
+        "recall": 0.9625,
+        "f1": 0.7549
+      },
+      "LR8_4frame_probe": {
+        "auroc": 0.6669,
+        "precision": 0.6697,
+        "recall": 0.9125,
+        "f1": 0.7725
+      }
+    },
+    "dino_teacher": {
+      "LR_emb_diff_probe": {
+        "subset": "semantic_heldout (test_title+unseen_extra)",
+        "n": 145,
+        "n_pos": 80,
+        "n_neg": 65,
+        "auroc": 0.9269,
+        "auroc_ci95": [
+          0.8816,
+          0.9627
+        ],
+        "precision": 1.0,
+        "recall": 0.5375,
+        "specificity": 1.0,
+        "f1": 0.6992,
+        "tp": 43,
+        "fp": 0,
+        "fn": 37,
+        "tn": 65
+      },
+      "LR6_dino_scalar": {
+        "subset": "semantic_heldout (test_title+unseen_extra)",
+        "n": 145,
+        "n_pos": 80,
+        "n_neg": 65,
+        "auroc": 0.854,
+        "auroc_ci95": [
+          0.7841,
+          0.9103
+        ],
+        "precision": 0.8769,
+        "recall": 0.7125,
+        "specificity": 0.8769,
+        "f1": 0.7862,
+        "tp": 57,
+        "fp": 8,
+        "fn": 23,
+        "tn": 57
+      },
+      "dino_l2_mean3": {
+        "subset": "semantic_heldout (test_title+unseen_extra)",
+        "n": 145,
+        "n_pos": 80,
+        "n_neg": 65,
+        "auroc": 0.8363,
+        "auroc_ci95": [
+          0.7606,
+          0.8999
+        ],
+        "precision": 0.8333,
+        "recall": 0.75,
+        "specificity": 0.8154,
+        "f1": 0.7895,
+        "tp": 60,
+        "fp": 12,
+        "fn": 20,
+        "tn": 53
+      }
+    },
+    "distillation": {
+      "E_student_hard_teacher": {
+        "n": 145,
+        "n_pos": 80,
+        "auroc": 0.7433,
+        "auroc_ci95": [
+          0.6564,
+          0.8183
+        ],
+        "threshold": 0.41416,
+        "precision": 0.6552,
+        "recall": 0.95,
+        "specificity": 0.3846,
+        "f1": 0.7755,
+        "tp": 76,
+        "fp": 40,
+        "fn": 4,
+        "tn": 25
+      },
+      "F_student_soft_teacher": {
+        "n": 145,
+        "n_pos": 80,
+        "auroc": 0.6515,
+        "auroc_ci95": [
+          0.5582,
+          0.7333
+        ],
+        "threshold": 0.59166,
+        "precision": 0.6235,
+        "recall": 0.6625,
+        "specificity": 0.5077,
+        "f1": 0.6424,
+        "tp": 53,
+        "fp": 32,
+        "fn": 27,
+        "tn": 33
+      },
+      "G_gated_fusion_student_plus_framediff": {
+        "n": 145,
+        "n_pos": 80,
+        "auroc": 0.6498,
+        "auroc_ci95": [
+          0.5554,
+          0.7305
+        ],
+        "threshold": 0.66995,
+        "precision": 0.625,
+        "recall": 0.6875,
+        "specificity": 0.4923,
+        "f1": 0.6548,
+        "tp": 55,
+        "fp": 33,
+        "fn": 25,
+        "tn": 32
+      }
+    },
+    "teacher_prior_stage10_5_reference": {
+      "A": {
+        "auroc_heldout": 0.6444,
+        "auroc_heldout_ci95": [
+          0.5215,
+          0.7523
+        ],
+        "precision": 0.7404,
+        "recall": 0.9625,
+        "f1": 0.837,
+        "threshold_train_title": 0.0726
+      },
+      "B": {
+        "auroc_heldout": 0.6147,
+        "auroc_heldout_ci95": [
+          0.5005,
+          0.7154
+        ],
+        "precision": 0.7196,
+        "recall": 0.9625,
+        "f1": 0.8235,
+        "threshold_train_title": 0.1799
+      },
+      "F": {
+        "auroc_heldout": 0.6621,
+        "auroc_heldout_ci95": [
+          0.5485,
+          0.7734
+        ],
+        "precision": 0.7549,
+        "recall": 0.9625,
+        "f1": 0.8462,
+        "threshold_train_title": 0.1082
+      },
+      "C": {
+        "auroc_heldout": 0.6565,
+        "auroc_heldout_ci95": [
+          0.5149,
+          0.7955
+        ],
+        "precision": 0.7273,
+        "recall": 1.0,
+        "f1": 0.8421,
+        "threshold_train_title": 0.0009
+      },
+      "D": {
+        "auroc_heldout": 0.3395,
+        "auroc_heldout_ci95": [
+          0.2047,
+          0.5033
+        ],
+        "precision": 0.7326,
+        "recall": 0.7875,
+        "f1": 0.759,
+        "threshold_train_title": 0.0261
+      },
+      "G_imp": {
+        "auroc_heldout": 0.5363,
+        "auroc_heldout_ci95": [
+          0.4078,
+          0.6579
+        ],
+        "precision": 0.7207,
+        "recall": 1.0,
+        "f1": 0.8377,
+        "threshold_train_title": 0.0033
+      },
+      "ocr_cue": {
+        "auroc_heldout": 0.5141,
+        "auroc_heldout_ci95": [
+          0.447,
+          0.5785
+        ],
+        "precision": 0.7207,
+        "recall": 1.0,
+        "f1": 0.8377,
+        "threshold_train_title": 0.0
+      },
+      "ocr_nchg": {
+        "auroc_heldout": 0.5341,
+        "auroc_heldout_ci95": [
+          0.4309,
+          0.6359
+        ],
+        "precision": 0.7207,
+        "recall": 1.0,
+        "f1": 0.8377,
+        "threshold_train_title": 0.0
+      },
+      "student_LR_semantic": {
+        "auroc_heldout": 0.5819,
+        "precision": 0.7579,
+        "recall": 0.9,
+        "f1": 0.8229,
+        "threshold_train_title": 0.4492
+      }
+    }
+  },
+  "artifacts": [
+    ".gitattributes",
+    "ABLATION_RESULTS.csv",
+    "ANDROID_INTEGRATION_HANDOFF.md",
+    "CONVERSATION_EXAMPLES.md",
+    "CU_USAGE.md",
+    "DISTILLATION_REPORT.md",
+    "FAILURE_CASES.json",
+    "FINAL_REPORT.md",
+    "GAME_SEMANTIC_UNDERSTANDING_REPORT.md",
+    "JAPANESE_HUMOR_TEACHER_REPORT.md",
+    "LICENSE_AUDIT.md",
+    "MODEL_COMPARISON.csv",
+    "PHASE0_REUSE_AUDIT.md",
+    "README.md",
+    "REPRODUCE.md",
+    "RESEARCH_STATE.json",
+    "SHA256SUMS.txt",
+    "TEACHER_COMPARISON.csv"
+  ]
 }

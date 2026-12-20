@@ -1,0 +1,86 @@
+{
+  "schema": "engawa-stage13-failure-cases-v1",
+  "n_cases": 10,
+  "cases": [
+    {
+      "id": "FC-G01",
+      "category": "gpu_blocked",
+      "what": "All VLM teacher runs (Qwen3-VL-2B/4B/8B, 32B) on 377 game windows NOT executed",
+      "evidence": "NOT_EXECUTED: Colab GPU allocation blocked. 'colab new -s engawa-s13-lead --gpu A100/L4/T4' returned 'Allocation refused (precondition failed)' because other sessions held the active assignment(s) (engawa-s10.6-lead L4 BUSY, later engawa-sw-cpu CPU). Own GPU session never created; own CU used 0.00; paid API 0.",
+      "impact": "No VLM teacher comparison on game semantics; teacher rows are NOT_EXECUTED.",
+      "next": "gpu/s13_game_teacher.py on A100/L4 once a session is free."
+    },
+    {
+      "id": "FC-G02",
+      "category": "gpu_blocked",
+      "what": "All LLM humor teacher runs (Qwen3-4B/8B/14B/32B, Sarashina-3B) on frozen eval 360 NOT executed",
+      "evidence": "NOT_EXECUTED: Colab GPU allocation blocked. 'colab new -s engawa-s13-lead --gpu A100/L4/T4' returned 'Allocation refused (precondition failed)' because other sessions held the active assignment(s) (engawa-s10.6-lead L4 BUSY, later engawa-sw-cpu CPU). Own GPU session never created; own CU used 0.00; paid API 0.",
+      "impact": "JAPANESE_HUMOR_TEACHER_REPORT has no teacher measurements; only Stage12 authored-label references.",
+      "next": "gpu/s13_humor_teacher.py --prompts data/humor_teacher_prompts_eval.jsonl; then evaluate_humor_teacher_s13.py."
+    },
+    {
+      "id": "FC-G03",
+      "category": "data_quality_fixed",
+      "what": "28 of 258 prior Stage10.5 teacher_windows.npz windows had empty JPEG placeholder bytes (FFD8FFD9), all semantic_negative from 7 videos without low-res sequence cache",
+      "evidence": "phase0_annotation_audit prior_fixture_invalid_frame_windows=28",
+      "impact": "Prior fixture could not be used as-is for teacher inference on those 28 negatives; repaired in game_windows_v13.npz (0 invalid remaining).",
+      "next": "Keep repaired fixture; Stage10.5 numbers were unaffected because teachers never ran there."
+    },
+    {
+      "id": "FC-G04",
+      "category": "annotation_limits",
+      "what": "Labels are analyst/OCR-assisted frame annotations (~1s precision), not human GT; 10 near-duplicate same-type event pairs within 2s; rare classes (defeat 2, retry 2, comeback 3, revive 3)",
+      "evidence": "results/phase0_annotation_audit.json",
+      "impact": "Per-class conclusions for rare types are unstable; AUROC CIs are wide on unseen_extra_title (28 windows).",
+      "next": "Human adjudication and more events from held-out titles."
+    },
+    {
+      "id": "FC-G05",
+      "category": "candidate_gap",
+      "what": "Only 63 unlabeled candidate windows (visual-change peaks) added; OCR keyword scan found 0 new hits outside annotated neighbourhoods; 146+63=209 events max (low end of 200-500 target)",
+      "evidence": "results/game_candidate_candidates.json",
+      "impact": "Annotation expansion depends on teacher labeling candidates (not executed).",
+      "next": "Run teacher on candidates and keep only confirmed proposals (teacher pseudo-labels)."
+    },
+    {
+      "id": "FC-G06",
+      "category": "distillation_failed",
+      "what": "Distilled tiny linear student on 880 pixel-diff features failed to approach the DINOv2 teacher",
+      "evidence": "student hard AUROC 0.7433 / soft 0.6515 / gated 0.6498 vs teacher 0.9269 and frame-diff 0.7429",
+      "impact": "Student not adopted (does not beat frame-diff); teacher (86MB) exceeds the <=10MB budget.",
+      "next": "Try non-linear tiny CNN / more windows / feature distillation or keep DINOv2 as server-side teacher."
+    },
+    {
+      "id": "FC-G07",
+      "category": "transfer_gap",
+      "what": "DINOv2 teacher generalises strongly to test_title (.9717) but weakly to unseen_extra_title (.6889); synthetic onset recall 0.0; natural_proxy AUROC .708",
+      "evidence": "results/game_dino_baseline.json",
+      "impact": "Teacher advantage is title-dependent; not yet safe as universal game event teacher.",
+      "next": "Collect more titles for train and heldout; evaluate per-genre."
+    },
+    {
+      "id": "FC-G08",
+      "category": "weak_baselines",
+      "what": "Existing 4-frame baselines remain far below target (best classic A .7429; S9-CNN D .4235 below chance; synthetic recall high only for HUD/CNN rules)",
+      "evidence": "results/game_baselines_4frame.json",
+      "impact": "Targets (unknown game AUROC >= .80, P/R >= .80) not met by any non-DINOv2 baseline; DINOv2 probe P=1.0 but R=.5375 (F1 .6992).",
+      "next": "Teacher/VLM comparison and better fusion/threshold calibration."
+    },
+    {
+      "id": "FC-G09",
+      "category": "not_executed_phases",
+      "what": "Humor selective distillation, game context ablation, acoustic Phase 6 pilot not executed",
+      "evidence": "GPU blocked + time; acoustic is lowest priority (10%)",
+      "impact": "Reported as NOT_EXECUTED; no numbers fabricated.",
+      "next": "Execute after GPU/humor teacher outputs exist; acoustic only if time+GPU budget remain."
+    },
+    {
+      "id": "FC-G10",
+      "category": "cpu_annotation_shortcut",
+      "what": "Frame-diff baseline A rose from .644 (Stage10.5 2fps series) to .7429 on the 4-frame fixture because frames are aligned to event time (t-1 vs t); this is a protocol difference, not a better model",
+      "evidence": "results/game_baselines_4frame.json vs prior_stage10_5_reference",
+      "impact": "Must compare like-for-like; both protocols reported separately.",
+      "next": "Keep reference rows clearly labelled."
+    }
+  ]
+}
