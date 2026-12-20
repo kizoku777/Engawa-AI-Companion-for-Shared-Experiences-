@@ -1,0 +1,92 @@
+{
+  "stage": "character-visual-consistency-stage4",
+  "resolved_from_v2": [
+    {
+      "id": "S4-FIX-01",
+      "severity": "high",
+      "title": "Triple-drawn HAIR_MASK_PATH causing double-outlined bangs ghosting",
+      "v2_location": "character-animation-engine/engine.js:1425-1438 & 1523",
+      "visual_evidence": "WORST_FRAMES/WORST_FRAMES_BOARD.png (anime_coview f111/f137)",
+      "fix": "Single clean spring-coupled HAIR_MASK_PATH pass inside _composeFaceArtPreserving()",
+      "verified_in": "DEMOS/worst_frames_before_after.png"
+    },
+    {
+      "id": "S4-FIX-02",
+      "severity": "high",
+      "title": "Wrong ear rotation coordinates (228/374, 178) slicing circular cutouts in cheek side-hair while actual fox ears stayed frozen",
+      "v2_location": "character-animation-engine/engine.js:1408-1419",
+      "visual_evidence": "WORST_FRAMES/WORST_FRAMES_BOARD.png & game_coplay_v2_contact.png",
+      "fix": "Calibrated true fox-ear roots (242,134)/(354,132) + static ear tip removal (headNoEars) + inversion-checked 2x2 articulated fox-ear meshes",
+      "verified_in": "DEMOS/worst_frames_before_after.png & DEMOS/emotion_18_compare_subtitled.png (#02, #14, #17)"
+    },
+    {
+      "id": "S4-FIX-03",
+      "severity": "high",
+      "title": "53px foot-anchor offset (256,460 vs actual 309,487) causing up to 20.0px foot sliding and rigid cardboard body rotation",
+      "v2_location": "character-animation-engine/engine.js:1396-1400",
+      "metric_before": "max foot_drift = 14.0..20.0 px across 4 demos",
+      "metric_after": "max foot_drift = 1.0 px across all 4 demos (-92.9% to -95.0%)",
+      "fix": "Grounded 4x4 torso mesh locked at (309,487) + independent neck pivot (307,274)"
+    },
+    {
+      "id": "S4-FIX-04",
+      "severity": "high",
+      "title": "High transition jerk (>45,000) in 2,173 / 2,809 (77.4%) of 53x53 transitions at 60fps due to unconstrained springs & abrupt state overwrite",
+      "v2_location": "character-animation-engine/engine.js:522-533 & 834-858",
+      "metric_before": "medianJerk60=61165, p95Jerk60=96012, highJerk=2173/2809",
+      "metric_after": "medianJerk60=27727 (-54.7%), p95Jerk60=43975 (-54.2%), highJerk=0/2809 (-100%), meanAmp=6.51 preserved",
+      "fix": "Acceleration- and jerk-limited critically damped springs (ConstrainedSpring) + smooth cross-fade"
+    },
+    {
+      "id": "S4-FIX-05",
+      "severity": "medium",
+      "title": "Flat #fee8dd face repaint, uniform vector lash, flat half-closed slits, stark white pill tear, and white alpha fringe",
+      "v2_location": "character-animation-engine/engine.js:1463-1520",
+      "fix": "Forehead-shadow skin gradient, tapered calligraphic upper lash + eyelid crease + upper-lid iris cast shadow + translucent radial tear + non-destructive alpha defringe",
+      "verified_in": "DEMOS/emotion_18_compare_subtitled.png (#07, #13) & DEMOS/worst_frames_before_after.png"
+    },
+    {
+      "id": "S4-FIX-06",
+      "severity": "medium",
+      "title": "emotionPower up to 1.5 overshooting eye/mouth bounds and fixed BROW_CLIP_PATH clipping brows during head turns",
+      "v2_location": "character-animation-engine/engine.js:1249 & 1524",
+      "fix": "softClampPower() tanh compression above 1.0 + face-coupled BROW_CLIP_PATH translation"
+    },
+    {
+      "id": "S4-FIX-07",
+      "severity": "medium",
+      "title": "Hard resetForDemo() jump at scenario loop boundary",
+      "v2_location": "character-animation-engine/engine.js:1014",
+      "fix": "Continuous spring wrap at scenario end without zeroing spring velocities/positions"
+    }
+  ],
+  "unresolved_residual_issues": [
+    {
+      "id": "S4-RES-01",
+      "severity": "medium",
+      "title": "Faint horizontal split seam near y=280 on left long back-hair during large head tilts in Method G",
+      "visual_evidence": "Visually caught in DEMOS/worst_frames_before_after.png (game_coplay f392 & anime_coview f137 right zoom panels)",
+      "root_cause": "Head clip rect(0,0,512,280) cuts across the hanging left back-hair below the neck pivot (307,274)",
+      "recommended_phase15_fix": "Separate long back-hair into its own behind-torso spring-deformed mesh layer OR replace hard y=280 rect clip with a soft neck-contour feathered mask"
+    },
+    {
+      "id": "S4-RES-02",
+      "severity": "medium",
+      "title": "Original idle.webp contains faint vertical translucent streaks near lower hair/hem (x~218, x~336) and fixed teacup-holding hands",
+      "visual_evidence": "ASSET_CONTACT_SHEETS/05_defect_zoom_reference.png crop 3",
+      "recommended_phase15_fix": "Requires clean hand-free neutral base artwork (cannot be fully synthesized without altering original character art)"
+    },
+    {
+      "id": "S4-RES-03",
+      "severity": "low",
+      "title": "Tension (#05) vs Suspicion (#08) remain visually close in single static frames without subtitle/motion context",
+      "visual_evidence": "DEMOS/emotion_18_compare_blinded.png",
+      "recommended_phase15_fix": "Validate in motion with human raters via HUMAN_AB_EVALUATION.html and pair with distinct gaze-hold + micro-breath patterns"
+    }
+  ],
+  "not_executed_honest_list": [
+    "Motorola edge 40 real-device GPU/Skia drawBitmapMesh timing, battery, thermal, and ART memory",
+    "Human blinded A/B evaluation (0 human raters so far; HUMAN_AB_EVALUATION.html prepared for execution)",
+    "Direct Android MuseOverlay/WebpMascot wiring (deferred to Phase 15 per constraints)"
+  ]
+}
