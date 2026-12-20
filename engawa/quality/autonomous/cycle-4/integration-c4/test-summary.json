@@ -1,0 +1,102 @@
+{
+  "cycle": "cycle-4",
+  "date": "2026-12-21",
+  "branch": "t3/integrate-approved-engawa-work",
+  "localCandidateBranch": "t3/integrate-approved-engawa-work-c4",
+  "baseMain": "3a5ba662379c3416055045b61f1ace25aedaa0bc",
+  "previousPrHead": "b91fd2818ba57a81005d7251836ad15edf037a50",
+  "mergedBranches": [
+    {
+      "branch": "t3/fix-crash-recovery-generation-fixture",
+      "headSha": "8781455a70857c61703dc7a8728f4ddb14f45040"
+    },
+    {
+      "branch": "t3/update-pr33-ci-evidence",
+      "headSha": "dd6c20f95eae6075be3dc9de0b660ddc3446e7ab"
+    },
+    {
+      "branch": "t3/socialweb-consent-context",
+      "headSha": "3f090f16068afa110fae9ae5af732ac142cd9761"
+    }
+  ],
+  "conflicts": false,
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "paidApiCalls": 0,
+  "gpuUsed": false,
+  "newDependencies": 0,
+  "emulatorUsed": false,
+  "jvm": {
+    "jdk": "OpenJDK 17.0.20.1 Microsoft",
+    "command": ".\\gradlew.bat --offline --no-daemon --rerun-tasks :app:testDebugUnitTest :app:compileDebugAndroidTestJavaWithJavac :app:assembleDebug",
+    "result": "BUILD SUCCESSFUL",
+    "suites": 153,
+    "tests": 852,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "baselineSuites": 153,
+    "baselineTests": 851,
+    "delta": 1
+  },
+  "targetedClasses": {
+    "Phase19SocialWebTest": {
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "PersonalAdaptationPhase12Test": {
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "Phase13CognitiveCompanionTest": {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "Phase18MemoryPersonalityJvmTest": {
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "androidTestCompile": "compileDebugAndroidTestJavaWithJavac SUCCESS (compile only)",
+  "debugApk": {
+    "bytes": 113749293,
+    "sha256": "0A29B48C40C005DB3AE769F600BF525B0631D6B418BCA4AC24D79A0720B1EF47"
+  },
+  "lint": {
+    "command": ".\\gradlew.bat --offline --no-daemon :app:lintDebug",
+    "result": "BUILD SUCCESSFUL",
+    "errors": 0,
+    "warnings": 51
+  },
+  "proxyEvaluation": {
+    "source": "quality/autonomous/cycle-4/agent-3/proxy-scorecard-after.json",
+    "x": "132/140 = 0.9429",
+    "youtube": "131/139 = 0.9424",
+    "web": "134/140 = 0.9571",
+    "abstain": "32/32 each",
+    "revisitSuppression": "84/84",
+    "note": "synthetic JVM DOM-proxy only; not real-screen/human evaluation or Issue #26 acceptance"
+  },
+  "notExecuted": [
+    "connectedDebugAndroidTest / real Android runner locally (emulator prohibited; physical device unavailable)",
+    "upgrade-from-051 locally (requires device/emulator/CI)",
+    "CI android-tests green after Cycle 4 integration push (pending)",
+    "release-signed-apk and Engawa expression eval"
+  ],
+  "logs": [
+    "gradle-full-jvm-android-build.log",
+    "gradle-lint.log",
+    "java-version.log"
+  ],
+  "ci": {
+    "status": "pending",
+    "note": "Cycle 4 integration commit pushed; new Engawa APK run result not yet observed. Do not claim success until recorded."
+  }
+}
