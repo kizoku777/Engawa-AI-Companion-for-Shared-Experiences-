@@ -1121,6 +1121,23 @@ final class Store extends SQLiteOpenHelper {
             // Any archive loaded before withdrawal holds a handle from the previous consent epoch (its
             // writes fail closed now), so drop it; observation cleanup reloads through a fresh handle.
             archive = null;
+            NarrativeMemory.Persistence fresh = narrative();
+            Set<Long> diaryDeletedIds = new LinkedHashSet<>(removedObservationIds);
+            try (Cursor c = db.query(TOMBSTONE_TABLE, new String[]{"target_id"},
+                    "generation=? AND scope='entry' AND reason='consent_withdraw' AND target_id LIKE 'entry:%'",
+                    new String[]{Long.toString(generation)}, null, null, null)) {
+                while (c.moveToNext()) {
+                    String target = c.getString(0);
+                    if (target == null || !target.startsWith("entry:")) continue;
+                    try { diaryDeletedIds.add(Long.parseLong(target.substring(6))); } catch (RuntimeException ignored) {}
+                }
+            } catch (RuntimeException ignored) {}
+            // Parity with Store.delete(id): remove diary items/lines sourced from each deleted entry by ref only,
+            // preserving manual diary entries and other entries' memories. Entry tombstones also close a crash
+            // window where the durable transaction committed but this cleanup did not run before recovery.
+            for (long id : diaryDeletedIds) {
+                try { new Diary.Book(fresh).forgetSource("entry:" + id, null); } catch (RuntimeException ignored) {}
+            }
             if (!removedObservationIds.isEmpty()) {
                 // Same-process mirror propagation (CompanionMemory.onEntryDeleted). Durable entry markers above
                 // cover a process kill between the Store commit and the async worker handling this callback.
@@ -1130,7 +1147,6 @@ final class Store extends SQLiteOpenHelper {
                         try { sink.onEntryDeleted(id); } catch (RuntimeException ignored) {}
                     }
                 }
-                NarrativeMemory.Persistence fresh = narrative();
                 MemoryArchive cleanup = null;
                 try {
                     if (fresh.read(MemoryArchive.BLOB) != null || fresh.read(MemoryArchive.TOMBS) != null
@@ -1146,6 +1162,8 @@ final class Store extends SQLiteOpenHelper {
                     }
                     try { Phase16DeletionHooks.onEntryDeleted(narrative(), id, body, now); } catch (RuntimeException ignored) {}
                     if (body != null && !body.isBlank()) {
+                        // Same per-entry adaptation purge as Store.delete(id), including state not yet loaded here.
+                        try { adaptation().forgetText(body, System.currentTimeMillis()); } catch (RuntimeException ignored) {}
                         try { NarrativeMemory.forgetStoredText(narrative(), body); } catch (RuntimeException ignored) {}
                         try { WorldModelSession.forgetStoredText(Store.this, body); } catch (RuntimeException ignored) {}
                         try { AutonomyHost.forgetStoredText(Store.this, body); } catch (RuntimeException ignored) {}

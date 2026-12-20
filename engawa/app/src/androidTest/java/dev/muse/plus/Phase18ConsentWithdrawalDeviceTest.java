@@ -1,6 +1,7 @@
 package dev.muse.plus;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -31,13 +32,18 @@ import static org.junit.Assert.*;
 @RunWith(AndroidJUnit4.class)
 public class Phase18ConsentWithdrawalDeviceTest {
     private Context context;
+    private SharedPreferences prefs;
+    private boolean adaptationWasEnabled;
     private final List<String> dbs = new ArrayList<>();
 
     @Before public void setUp() {
         context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        prefs = context.getSharedPreferences("muse", Context.MODE_PRIVATE);
+        adaptationWasEnabled = prefs.getBoolean(AdaptiveProfile.PREF_ENABLED, false);
     }
 
     @After public void tearDown() {
+        prefs.edit().putBoolean(AdaptiveProfile.PREF_ENABLED, adaptationWasEnabled).apply();
         for (String name : dbs) try { context.deleteDatabase(name); } catch (RuntimeException ignored) {}
     }
 
@@ -117,6 +123,120 @@ public class Phase18ConsentWithdrawalDeviceTest {
         }
     }
 
+    private static final String DIARY_MANUAL_DATE = "2026-12-21";
+    private static final String DIARY_UNRELATED_DATE = "2026-12-20";
+    private static final String DIARY_MIXED_DATE = "2026-12-19";
+    private static final String DIARY_TARGET_ONLY_DATE = "2026-12-18";
+    private static final String DELETED_DIARY_18 = "星のスープ 秘密の合図";
+    private static final String DELETED_DIARY_19 = "月の地図 忘却対象";
+    private static final String KEPT_DIARY_TEXT = "対象外記憶の日記 灯台の記録";
+    private static final String MANUAL_DIARY_TEXT = "手書きの日記 朝の散歩";
+
+    /**
+     * Mixed diary fixture: items/body sourced from deleted obs18/obs19, a manual line with no item ref,
+     * and an item sourced from an unrelated kept entry, plus a target-only day and an unrelated-only day.
+     */
+    private static void seedDiaryConsentFixture(Store store, long obs18, long obs19, long normal) {
+        Diary.Book book = new Diary.Book(store.narrative());
+        book.save(new Diary.Entry(DIARY_MIXED_DATE,
+                MANUAL_DIARY_TEXT + "\n" + DELETED_DIARY_18 + "の一文\n" + DELETED_DIARY_19 + "の一文\n" + KEPT_DIARY_TEXT,
+                List.of(new Diary.Item("memory", DELETED_DIARY_18, "entry:" + obs18, 1L, DELETED_DIARY_18 + "の一文"),
+                        new Diary.Item("memory", DELETED_DIARY_19, "entry:" + obs19, 1L, DELETED_DIARY_19 + "の一文"),
+                        new Diary.Item("memory", KEPT_DIARY_TEXT, "entry:" + normal, 1L, KEPT_DIARY_TEXT)),
+                false, 1L, "device"));
+        book.save(new Diary.Entry(DIARY_TARGET_ONLY_DATE,
+                DELETED_DIARY_18 + "\n" + DELETED_DIARY_19,
+                List.of(new Diary.Item("memory", DELETED_DIARY_18, "entry:" + obs18, 1L, DELETED_DIARY_18),
+                        new Diary.Item("memory", DELETED_DIARY_19, "entry:" + obs19, 1L, DELETED_DIARY_19)),
+                false, 1L, "device"));
+        book.save(new Diary.Entry(DIARY_UNRELATED_DATE,
+                KEPT_DIARY_TEXT,
+                List.of(new Diary.Item("memory", KEPT_DIARY_TEXT, "entry:" + normal, 1L, KEPT_DIARY_TEXT)),
+                false, 1L, "device"));
+    }
+
+    private static void assertDiaryConsentFixturePresent(Store store, long obs18, long obs19, long normal, String stage) {
+        Diary.Book book = new Diary.Book(store.narrative());
+        String mixedRaw = store.narrative().read("diary:" + DIARY_MIXED_DATE);
+        assertNotNull(stage + ": mixed diary fixture present", mixedRaw);
+        assertTrue(stage + ": deleted-entry refs exist before cleanup",
+                mixedRaw.contains("entry:" + obs18) && mixedRaw.contains("entry:" + obs19));
+        assertTrue(stage + ": unrelated entry ref exists before cleanup", mixedRaw.contains("entry:" + normal));
+        assertFalse(stage + ": deleted obs18 diary fixture searchable", book.search(DELETED_DIARY_18, 10).isEmpty());
+        assertFalse(stage + ": deleted obs19 diary fixture searchable", book.search(DELETED_DIARY_19, 10).isEmpty());
+        String context = ContextData.recall(book, "今日の日記を思い出して",
+                java.time.LocalDateTime.of(2026, 12, 19, 12, 0));
+        assertTrue(stage + ": promptContext includes fixture deleted text before cleanup",
+                context.contains("秘密の合図") || context.contains("月の地図"));
+    }
+
+    private static void seedAdaptationConsentFixture(Store store, String body18, String body19, long now) {
+        store.prefs.edit().putBoolean(AdaptiveProfile.PREF_ENABLED, true).apply();
+        AdaptiveProfile adaptation = store.adaptation();
+        adaptation.observeSignal(AdaptiveProfile.TOPIC_PREFIX + "星のスープ", "like", "direct", 0.9, body18, "", now);
+        adaptation.observeSignal(AdaptiveProfile.TOPIC_PREFIX + "月の地図", "dislike", "direct", 0.9, body19, "", now);
+        assertTrue("adaptation fixture records deleted-entry-derived topic",
+                adaptation.items().stream().anyMatch(it -> it.domain().equals(AdaptiveProfile.TOPIC_PREFIX + "星のスープ")));
+        String persisted = store.narrative().read(AdaptiveProfile.KEY);
+        assertTrue("adaptation fixture persisted deleted-entry body", persisted != null && persisted.contains("秘密の合図"));
+    }
+
+    private static void assertDiaryConsentFixtureCleaned(Store store, long obs18, long obs19, long normal, String stage) {
+        Diary.Book book = new Diary.Book(store.narrative());
+        String mixedRaw = store.narrative().read("diary:" + DIARY_MIXED_DATE);
+        assertNotNull(stage + ": mixed diary entry retained after ref-scoped cleanup", mixedRaw);
+        assertFalse(stage + ": deleted obs18 ref remains in diary DB", mixedRaw.contains("entry:" + obs18));
+        assertFalse(stage + ": deleted obs19 ref remains in diary DB", mixedRaw.contains("entry:" + obs19));
+        assertFalse(stage + ": deleted obs18 text remains in diary DB", mixedRaw.contains(DELETED_DIARY_18));
+        assertFalse(stage + ": deleted obs19 text remains in diary DB", mixedRaw.contains(DELETED_DIARY_19));
+        assertTrue(stage + ": unrelated entry ref retained in mixed diary", mixedRaw.contains("entry:" + normal));
+        assertTrue(stage + ": manual line retained in mixed diary DB", mixedRaw.contains(MANUAL_DIARY_TEXT));
+        assertTrue(stage + ": unrelated diary item retained in mixed diary DB", mixedRaw.contains(KEPT_DIARY_TEXT));
+        Diary.Entry mixed = book.get(DIARY_MIXED_DATE);
+        assertNotNull(stage + ": mixed diary entry readable", mixed);
+        assertEquals(stage + ": only unrelated item remains", 1, mixed.items().size());
+        assertEquals("entry:" + normal, mixed.items().get(0).ref());
+        assertTrue(stage + ": manual line retained in mixed body", mixed.body().contains(MANUAL_DIARY_TEXT));
+        assertTrue(stage + ": unrelated line retained in mixed body", mixed.body().contains(KEPT_DIARY_TEXT));
+        assertFalse(stage + ": deleted item lines removed from mixed body",
+                mixed.body().contains(DELETED_DIARY_18) || mixed.body().contains(DELETED_DIARY_19));
+        assertNull(stage + ": target-only diary entry removed", book.get(DIARY_TARGET_ONLY_DATE));
+        String unrelatedRaw = store.narrative().read("diary:" + DIARY_UNRELATED_DATE);
+        assertNotNull(stage + ": unrelated-entry diary retained in DB", unrelatedRaw);
+        assertTrue(stage + ": unrelated-entry ref retained", unrelatedRaw.contains("entry:" + normal));
+        assertTrue(stage + ": unrelated-entry body retained", unrelatedRaw.contains(KEPT_DIARY_TEXT));
+        String manualRaw = store.narrative().read("diary:" + DIARY_MANUAL_DATE);
+        assertNotNull(stage + ": manual diary retained in DB", manualRaw);
+        assertTrue(stage + ": manual diary body untouched", manualRaw.contains(MANUAL_DIARY_TEXT));
+        assertTrue(stage + ": diary search excludes deleted obs18 text", book.search(DELETED_DIARY_18, 10).isEmpty());
+        assertTrue(stage + ": diary search excludes deleted obs19 text", book.search(DELETED_DIARY_19, 10).isEmpty());
+        assertFalse(stage + ": manual diary searchable", book.search(MANUAL_DIARY_TEXT, 10).isEmpty());
+        assertFalse(stage + ": unrelated-entry diary searchable", book.search(KEPT_DIARY_TEXT, 10).isEmpty());
+        String mixedContext = ContextData.recall(book, "今日の日記を思い出して",
+                java.time.LocalDateTime.of(2026, 12, 19, 12, 0));
+        assertTrue(stage + ": promptContext retains manual diary", mixedContext.contains(MANUAL_DIARY_TEXT));
+        assertTrue(stage + ": promptContext retains unrelated diary", mixedContext.contains(KEPT_DIARY_TEXT));
+        assertFalse(stage + ": promptContext excludes deleted diary text",
+                mixedContext.contains("秘密の合図") || mixedContext.contains("月の地図"));
+        String targetOnlyContext = ContextData.recall(book, "今日の日記を思い出して",
+                java.time.LocalDateTime.of(2026, 12, 18, 12, 0));
+        assertFalse(stage + ": promptContext excludes target-only diary text",
+                targetOnlyContext.contains("秘密の合図") || targetOnlyContext.contains("月の地図"));
+        String manualContext = ContextData.recall(book, "今日の日記を思い出して",
+                java.time.LocalDateTime.of(2026, 12, 21, 12, 0));
+        assertTrue(stage + ": promptContext retains manual diary body", manualContext.contains(MANUAL_DIARY_TEXT));
+    }
+
+    private static void assertAdaptationConsentFixtureCleaned(Store store, String body18, String body19, String stage) {
+        AdaptiveProfile adaptation = store.adaptation();
+        assertTrue(stage + ": adaptation no longer exposes deleted-entry topic preferences",
+                adaptation.items().stream().noneMatch(it -> it.domain().equals(AdaptiveProfile.TOPIC_PREFIX + "星のスープ")
+                        || it.domain().equals(AdaptiveProfile.TOPIC_PREFIX + "月の地図")));
+        String persisted = store.narrative().read(AdaptiveProfile.KEY);
+        assertTrue(stage + ": persisted adaptation root has no deleted-entry text",
+                persisted == null || (!persisted.contains("秘密の合図") && !persisted.contains("月の地図")));
+    }
+
     @Test public void withdrawDeletesScreenObservationsDerivedIndexAndKeepsUnrelatedData() throws Exception {
         String name = db("withdraw");
         long now = 1_800_000_000_000L;
@@ -160,7 +280,9 @@ public class Phase18ConsentWithdrawalDeviceTest {
             store.narrative().write("bond", "{\"work\":\"星のスープの投稿\"}");
             store.narrative().write("predictions", "{}");
             store.narrative().write("world:v1", "{}");
-            store.narrative().write("diary:2026-12-21", "{\"body\":\"日記は別スコープ\"}");
+            store.narrative().write("diary:2026-12-21", "{\"body\":\"" + MANUAL_DIARY_TEXT + "\"}");
+            seedDiaryConsentFixture(store, obs18, obs19, normal);
+            seedAdaptationConsentFixture(store, body18, body19, now);
 
             long gen = store.deletionGeneration();
             derObs18 = store.addDerived(gen, "reflection", "memory", "星のスープの投稿",
@@ -182,6 +304,7 @@ public class Phase18ConsentWithdrawalDeviceTest {
                     && derHistory > 0 && derHistoryJoke > 0);
 
             // Before withdrawal, both observation forms are searchable and the Phase 18 form is recallable.
+            assertDiaryConsentFixturePresent(store, obs18, obs19, normal, "pre-withdraw");
             assertFalse(store.searchMemories("秘密の合図", SqliteMemorySearch.Filter.all(), 10, true).isEmpty());
             assertFalse(store.searchMemories("月の地図", SqliteMemorySearch.Filter.all(), 10, true).isEmpty());
             assertTrue(SharedExperienceMemory.recall(store, "秘密の合図", "", now + 1000, 5).stream()
@@ -191,12 +314,14 @@ public class Phase18ConsentWithdrawalDeviceTest {
             long withdrawalGeneration = store.withdrawNarrativeConsent();
             assertEquals("same durable generation advances once", generationBefore + 1, withdrawalGeneration);
 
-            // Narrative rows deleted; diary scope retained.
+            // Narrative rows deleted; diary scope retained, and only deleted-entry-sourced diary content is removed.
             assertNull(store.narrative().read("work:星のスープの投稿"));
             assertNull(store.narrative().read("bond"));
             assertNull(store.narrative().read("predictions"));
             assertNull(store.narrative().read("world:v1"));
             assertNotNull("diary scope retained", store.narrative().read("diary:2026-12-21"));
+            assertDiaryConsentFixtureCleaned(store, obs18, obs19, normal, "after-withdraw");
+            assertAdaptationConsentFixtureCleaned(store, body18, body19, "after-withdraw");
 
             // Primary observation entries and all their search-index rows are gone.
             assertNull(store.memoryRow(obs18));
@@ -275,6 +400,7 @@ public class Phase18ConsentWithdrawalDeviceTest {
             assertTrue(secondGeneration > genBeforeSecond);
             assertEquals(0, scalar(store, "SELECT COUNT(*) FROM entries WHERE id IN (?,?)",
                     Long.toString(obs18), Long.toString(obs19)));
+            assertDiaryConsentFixtureCleaned(store, obs18, obs19, normal, "second-withdraw");
             assertNotNull(store.memoryRow(normal));
             assertNotNull(store.memoryRow(history));
             assertNotNull(store.memoryRow(historyObs));
@@ -309,6 +435,8 @@ public class Phase18ConsentWithdrawalDeviceTest {
             assertTrue(reopened.derivedMemories("screen_understanding", null, null).isEmpty());
             assertTrue(reopened.derivedMemories("inside_joke", null, null).stream().anyMatch(o -> o.optLong("id") == derNormal));
             assertNotNull(reopened.narrative().read("diary:2026-12-21"));
+            assertDiaryConsentFixtureCleaned(reopened, obs18, obs19, normal, "after-restart");
+            assertAdaptationConsentFixtureCleaned(reopened, body18, body19, "after-restart");
             String tombText = reopened.deletionTombstones().toString();
             assertTrue(tombText.contains("entry:" + obs18));
             assertTrue(tombText.contains("entry:" + obs19));
@@ -342,7 +470,9 @@ public class Phase18ConsentWithdrawalDeviceTest {
             body19 = store.memoryRow(obs19).optString("body");
             store.narrative().write("work:回復作品", "{\"title\":\"回復作品\"}");
             store.narrative().write("bond", "{\"work\":\"回復作品\"}");
-            store.narrative().write("diary:2026-12-21", "{\"body\":\"日記は別スコープ\"}");
+            store.narrative().write("diary:2026-12-21", "{\"body\":\"" + MANUAL_DIARY_TEXT + "\"}");
+            seedDiaryConsentFixture(store, obs18, obs19, normal);
+            seedAdaptationConsentFixture(store, body18, body19, now);
             long generation = store.deletionGeneration();
             derObs18 = store.addDerived(generation, "reflection", "memory", "回復作品",
                     "回復テストの画面観測派生", List.of("entry:" + obs18));
@@ -374,6 +504,7 @@ public class Phase18ConsentWithdrawalDeviceTest {
             assertNotNull("rows still exist in the crash window", store.memoryRow(obs18));
             assertNotNull(store.memoryRow(obs19));
             assertFalse(store.derivedMemories(null, null, null).isEmpty());
+            assertDiaryConsentFixturePresent(store, obs18, obs19, normal, "recovery-crash-window");
         } finally { store.close(); }
 
         Store recovered = new Store(context, name);
@@ -397,6 +528,8 @@ public class Phase18ConsentWithdrawalDeviceTest {
             assertNull(recovered.narrative().read("work:回復作品"));
             assertNull(recovered.narrative().read("bond"));
             assertNotNull(recovered.narrative().read("diary:2026-12-21"));
+            assertDiaryConsentFixtureCleaned(recovered, obs18, obs19, normal, "after-recovery");
+            assertAdaptationConsentFixtureCleaned(recovered, body18, body19, "after-recovery");
             assertTrue(recovered.derivedMemories("reflection", null, null).stream().noneMatch(o -> o.optLong("id") == derObs18));
             assertTrue(recovered.derivedMemories("summary", null, null).stream().noneMatch(o -> o.optLong("id") == derNarrative));
             assertTrue(recovered.derivedMemories("inside_joke", null, null).stream().anyMatch(o -> o.optLong("id") == derNormal));
@@ -436,6 +569,8 @@ public class Phase18ConsentWithdrawalDeviceTest {
                 assertEquals("tombstones unchanged on replay", beforeReplay.toString(), replay.deletionTombstones().toString());
                 assertEquals(0L, scalar(replay, "SELECT COUNT(*) FROM deletion_state WHERE key LIKE 'consent_withdraw:%'"));
                 assertNotNull(replay.narrative().read("diary:2026-12-21"));
+                assertDiaryConsentFixtureCleaned(replay, obs18, obs19, normal, "after-marker-replay");
+                assertAdaptationConsentFixtureCleaned(replay, body18, body19, "after-marker-replay");
             } finally { replay.close(); }
         } finally {
             try { recovered.close(); } catch (RuntimeException ignored) {}
