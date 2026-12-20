@@ -854,6 +854,7 @@
       }
     ]
   },
+<<<<<<< HEAD
   "immersive_veranda_ux": {
     "schema": "engawa-phase15-ux-state-v1",
     "updated": "2026-12-20",
@@ -930,5 +931,133 @@
       "real_device_motorola_edge_40": "not executed (not connected)",
       "human_subjective_ux_evaluation": "not executed"
     }
+=======
+  "phase15_1_quality_recovery": {
+    "schema": "engawa-phase15_1-quality-recovery-state-v1",
+    "updated": "2026-12-20",
+    "phase": "Phase 15.1 Product Quality Recovery (Issue #21)",
+    "branch": "fix/phase15-release-reliability",
+    "base_branch": "main",
+    "base_commit": "147f6dbe146af69590203f709ef2468d5d0776e9",
+    "fix_commit": "39e8cb0",
+    "status": "fixes_verified_review_pending_merge_signing_and_real_device_not_done",
+    "constraints_observed": {
+      "paid_api_calls": 0,
+      "gpu": false,
+      "new_features_ui_models_animation_integration": false,
+      "legacy_default_and_distilled_sealed": true,
+      "test_deletion_skip_or_expectation_relaxation": false,
+      "default_flags_unchanged": true,
+      "main_direct_push": false,
+      "force_push": false,
+      "release_published": false,
+      "tags_or_research_branches_modified": false,
+      "other_emulators_or_worktrees_operated": false
+    },
+    "root_causes": {
+      "QR-01": "PrivacySanitizer 12-digit MyNumber detector had no Unicode word-boundary context; ordinary 12-digit System.nanoTime() markers glued to Japanese words were rejected as confidential (AI rows) or redacted on import, breaking NarrativeTest and 3 StoreTest cases.",
+      "QR-02": "Phase 15 commit 2dc02ad replaced Japanese strings in CompanionMemory.java (abstention message, legacy labels) with literal '?' characters."
+    },
+    "fixes": [
+      "PrivacySanitizer.addMyNumberFindings: glued 12-digit runs require nearby explicit MyNumber label (マイナンバー/個人番号/my number/mynumber within 24 chars on same line); standalone/separated/labelled values remain detected.",
+      "CompanionMemory: restored UTF-8 strings as ABSTAIN_MESSAGE, LEGACY_USER_LABEL, LEGACY_AI_LABEL constants used by promptContext/legacyPrompt."
+    ],
+    "verification": {
+      "jvm": {
+        "suites": 123,
+        "tests": 647,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "preserved_base_tests": 645,
+        "new_tests": 2
+      },
+      "lint": "0 errors / 40 warnings",
+      "builds": {
+        "assembleDebug": "success 108903301 bytes sha256 086cd46b2e720b9da4f7dc66a263f5ca94426a2621a01e73c719584a1e7b8ea4",
+        "assembleDebugAndroidTest": "success 1862208 bytes sha256 631a46fe199bfc920b2bdcf5d24b63192d1a3ae3c446b846a1e78df45d7fa92d",
+        "compileReleaseJavaWithJavac": "success",
+        "combined_build_time": "6m 30s"
+      },
+      "privacy_probes_adapted": {
+        "ref": "39e8cb0",
+        "tests": 12,
+        "failures": 0,
+        "errors": 0
+      },
+      "fault_probes": {
+        "total": 25,
+        "pass": 25,
+        "fail": 0,
+        "MEM-02": "PASS",
+        "MEM-03": "PASS"
+      },
+      "runtime_replay_suite": {
+        "tests": 28,
+        "failures": 0,
+        "errors": 0,
+        "longrun_24h_events": 17280,
+        "longrun_72h_events": 51840,
+        "safety_violations": 0,
+        "paid_or_external_api_calls": 0
+      },
+      "dedicated_android15_emulator": {
+        "avd": "Phase15QA",
+        "serial": "emulator-5580",
+        "api": 35,
+        "isolated_avd_home": true,
+        "full_regression": {
+          "tests": 74,
+          "passed": 64,
+          "failed": 0,
+          "skipped": 10,
+          "time_s": 255.017,
+          "skipped_reason": "same existing opt-in tests as CI"
+        },
+        "individual": {
+          "NarrativeTest": "OK (1 test)",
+          "Phase11MemoryStage2DeviceTest": "OK (1 test)",
+          "StoreTest": "OK (4 tests)"
+        },
+        "uptime_at_targeted_runs_s": 795,
+        "kill_restart": {
+          "phase1": "Process crashed. (pid empty)",
+          "phase2": "OK (1 test)"
+        },
+        "soak_31min": "31分連続稼働（`CoViewingProductDeviceTest`、31分設定・オフライン計数モデル）: 実時間 1,860.529 秒、620 frames / decisions、engineMeanMs 3.737、modelRequests 44、actualApiCalls 0、PSS 35,539→37,342 kB、Java 2,776→3,720 kB、native 6,213→6,751 kB、`OK (1 test)`（`quality/phase15_1/after/soak-coving-31min-*`）。"
+      },
+      "upgrade_051_and_same_key": "0.5.1-preview 移行・同一鍵更新経路（一時試験鍵、`ci/prepare-upgrade.sh` 相当）: 公開 v0.5.1-preview APK（SHA-256 一致）を一時試験鍵で `SeedFrom051` により実行し旧データ6件を JSON 書き出し、別鍵 0.6 の上書き拒否、同一試験鍵での上書き更新・初回起動移行（`updatedOver051` OK）、強制停止後の再起動（`restartedAfterForceStop` OK）、新規インストール + 0.5.1 JSON インポート（6件復元・重複なし、`reinstalledAndImported051Export` OK）を確認（`quality/phase15_1/after/upgrade-check.log`, `upgrade-051-seed/`）。試験鍵は一時ディレクトリのみで使用・削除。継続署名鍵は未登録のため、リリース署名 APK・リリース鍵での上書き更新は未実施。",
+      "apk_audit": {
+        "entries": 704,
+        "forbidden_research_entries": 0,
+        "no_test_apk_or_evidence_bundled": true,
+        "baseline_debug_apk_bytes": 108900969,
+        "fixed_debug_apk_bytes": 108903301,
+        "delta_bytes": 2332
+      }
+    },
+    "not_run_or_blocked": [
+      "Persistent signing key creation/registration in GitHub Actions Secrets (owner-only; no secrets stored)",
+      "Release-signed APK and same-persistent-key update verification",
+      "Merge to main, RC from main, public release/tag, quality-freeze lift (owner approval)",
+      "Motorola edge 40 physical-device 30/60/120 minute evaluation (checklist updated, not executed)"
+    ],
+    "deliverables": [
+      "engawa/PHASE15_1_QUALITY_RECOVERY_REPORT.md",
+      "engawa/REPRODUCE_PHASE15_1.md",
+      "engawa/FAILURE_CASES_PHASE15_1.json",
+      "engawa/QUALITY_RECOVERY_MATRIX.csv",
+      "engawa/PHASE15_1_REAL_DEVICE_CHECKLIST.md",
+      "engawa/quality/phase15_1/",
+      "engawa/README.md",
+      "README.en.md",
+      "engawa/DEVELOPMENT_STATUS.md",
+      "engawa/ENGAWA_ROADMAP.md",
+      "engawa/REPOSITORY_INDEX.md",
+      "engawa/DEVICE_TEST_REPORT.md",
+      "engawa/PROGRESS.md",
+      "engawa/RESEARCH_STATE.json"
+    ]
+>>>>>>> origin/main
   }
 }
