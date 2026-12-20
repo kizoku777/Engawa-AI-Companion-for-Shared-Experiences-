@@ -1,0 +1,22 @@
+category,metric,before_baseline,after_implementation,verification_method,status,notes
+Onboarding,初回の必須入力項目数,0 (オンボーディング未実装),0 (全6段階スキップ・空欄可),JVM単体テスト + Android 15実測,PASS,必須入力を増やさず任意設定・プレビューを提供
+Onboarding,初回利用開始までの体験,縁側直行＋静的チップ1件,6段階共同体験(最短1タップスキップ可),Android 15実測(after_08_onboard_step1-6),PASS,既存ユーザーは自動スキップでデータ維持
+Interaction,通常会話開始までのタップ数(縁側/常駐),1タップ,1タップ(維持),Android 15 ActivityTest + OverlayTest,PASS,タップ即Composer+IME表示を維持
+Interaction,設定変更までのタップ数,1タップ(下部設定タブ),1タップ(維持),Android 15 ActivityTest,PASS,既存5タブ配置を維持
+Interaction,観察停止までのタップ数(縁側/常駐),2タップ(設定→トグル)/長押し→常駐終了のみ,1タップ(縁側状態ピル) / 長押し→観察一時停止,ソース実装 + Android 15実測,PASS,常駐終了と観察一時停止を明確分離
+Interaction,入力欄の表示待ち時間,即時(post focus),即時(post focus維持),Android 15 ActivityTest + OverlayTest,PASS,ビュー再生成なし
+Interaction,誤タップ率(実操作),未測定,未測定(実機人間評価待ち),未実施,NOT_MEASURED,Motorola edge 40実機評価で測定予定
+Layout,キーボード/Composer表示時のレイアウト崩れ,なし(Veranda adjustResize),なし(after_10_veranda_composer確認),Android 15実測,PASS,5タブ非表示＋キャラ可視維持
+SpeechBubble,長文吹き出しのテキスト欠け,あり(4行で無言省略・展開不可),なし(「全文を読む/たたむ」展開＋履歴),Android 15実測(after_09_insight_collapsed/expanded),PASS,生成テキストの改変・欠落ゼロ
+SpeechBubble,吹き出しの重複,なし(単一View),なし(単一View＋世代フェンス),JVM単体テスト + Android 15実測,PASS,緊急停止/発話割込みで遅延表示抑止
+Overlay,操作領域・下部字幕の遮蔽回避,左右回避のみ(下部Y制限なし),下部28%字幕/操作帯回避クランプ追加,コード検証 + OverlayTest,PARTIAL,実ゲーム/動画アプリ上の実機検証は未実施
+Overlay,フォーカス復帰(FLAG_NOT_FOCUSABLE),正常復帰,正常復帰(維持),Android 15 OverlayTest,PASS,Composer終了後に元アプリへフォーカス返却
+Theme,背景とUI配色の時刻同期(5パレット+日替わり),未実装(常時桜クリーム固定),実装済み(朝/昼空/昼桜/夕/夜ダーク+同日固定),JVM単体テスト + Android 15実測,PASS,WCAG AA >=4.5:1 全テーマ全検証
+Theme,夜間眩しさ(背景相対輝度),高輝度固定(0.95相当・眩しい),低輝度ダーク(bg <0.05 / card <0.06),JVM単体テスト + Android 15実測(after_05),PASS,Switch/CheckBox含め夜間視認性を確認
+Layout,画面切替時のちらつき・時刻変更時入力保持,再生成なし/時刻同期なし,ビュー再生成なしでrefreshTheme()同期,コード検証 + Android 15実測,PASS,入力中テキストと会話状態を維持
+Layout,キャラクターの表示面積(1080x1920),734x734 px (25.98%),734x734 px (25.98% 維持),Android 15実測(metrics.txt),PASS,縁側可視高さ82.60%を維持
+Accessibility,全5テーマ×11感情コントラスト(WCAG AA),未検証(夜未対応),全55感情組合せ+全40UI組合せ >=4.5:1,JVM自動検証(ImmersiveVerandaUxTest),PASS,色だけに頼らないキュー記号＋バー併用
+Performance,VerandaScene描画時間(ソフトウェアCanvas 60f),mean 32.87ms / p95 36.99ms,mean 41.81ms / p95 48.73ms,Android 15エミュレーター実測,MEASURED_EMU,CPUソフトウェアCanvas値。実機GPU未測定
+Performance,プロセスPSSメモリ,未測定(Phase 12参考75-103MB),112.0 MB (112011 KB 撮影直後),Android 15エミュレーター実測,MEASURED_EMU,全タブ・オンボ遷移後ピーク。実機未測定
+Performance,Debug APK容量,110671858 bytes (Phase 15基準),110780322 bytes (+108 KB),実ビルド計測,PASS,新アセット・外部依存0件
+Privacy,既存645テスト＋プライバシー/削除回帰,645 tests PASS,660 tests PASS (既存645+新規15) + Device 12/12 PASS,JVM + Android 15実測,PASS,有料API 0回・同意拡大なし

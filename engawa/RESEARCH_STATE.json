@@ -853,5 +853,82 @@
         "summary": "Physical Motorola edge 40 validation and paid DeepSeek API evaluation not executed; dedicated emulator process-kill/restart and Phase14DeviceTest passed"
       }
     ]
+  },
+  "immersive_veranda_ux": {
+    "schema": "engawa-phase15-ux-state-v1",
+    "updated": "2026-12-20",
+    "branch": "feature/immersive-veranda-ux",
+    "base_commit": "a30a2b817def9eb6842e1ba6017395c5aeff7b8b",
+    "status": "implemented_and_verified_on_jvm_and_android15_emulator_pending_real_device_qa",
+    "constraints_observed": {
+      "paid_api_calls": 0,
+      "colab_gpu_used": false,
+      "new_external_dependencies": 0,
+      "new_third_party_assets": 0,
+      "main_modified": false,
+      "animation_v2_modified": false,
+      "privacy_fixes_preserved": true,
+      "existing_5_tabs_preserved": true
+    },
+    "new_product_files": [
+      "engawa/app/src/main/java/dev/muse/plus/TimeTheme.java",
+      "engawa/app/src/main/java/dev/muse/plus/VerandaEnvironment.java",
+      "engawa/app/src/main/java/dev/muse/plus/OnboardingState.java",
+      "engawa/app/src/main/java/dev/muse/plus/OnboardingView.java",
+      "engawa/app/src/main/java/dev/muse/plus/VerandaTutorial.java",
+      "engawa/app/src/main/java/dev/muse/plus/SpeechBubbleStyle.java",
+      "engawa/app/src/main/java/dev/muse/plus/SpeechBubbleView.java",
+      "engawa/app/src/main/java/dev/muse/plus/SpeechExpressionDirector.java",
+      "engawa/app/src/test/java/dev/muse/plus/ImmersiveVerandaUxTest.java",
+      "engawa/app/src/androidTest/java/dev/muse/plus/UxAfterCaptureAndRegressionDeviceTest.java"
+    ],
+    "verification": {
+      "jvm": {
+        "classes": 124,
+        "tests": 660,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "pre_existing_preserved": 645,
+        "new_ux_tests": 15
+      },
+      "lint_debug": {
+        "errors": 0,
+        "warnings": 50
+      },
+      "assemble_debug": {
+        "status": "success",
+        "bytes": 110780322,
+        "delta_vs_phase15_bytes": 108464,
+        "sha256": "dae8d2db822c3f52070ccf68106f3f7e4250a81ee3c2c5551bdc1ce998ae5e01",
+        "verified_apk_path": "engawa/app/build/outputs/verified_apk/Engawa-0.6.0-immersive-veranda-ux-debug.apk"
+      },
+      "assemble_debug_android_test": {
+        "status": "success",
+        "bytes": 2282358,
+        "sha256": "575c52da691a0682ba4516b247b357634a85241d4d6f99028875f87e3f2d42bf"
+      },
+      "compile_release_java_with_javac": "success",
+      "android15_emulator": {
+        "device": "emulator-5584",
+        "avd": "MuseCI10",
+        "viewport": "1080x2400@420dpi",
+        "tests_passed": 12,
+        "tests_failed": 0,
+        "suites": [
+          "UxAfterCaptureAndRegressionDeviceTest (1/1)",
+          "ActivityTest (2/2)",
+          "OverlayTest (1/1)",
+          "ConsentDeviceTest (1/1)",
+          "StoreTest (4/4)",
+          "Phase14DeviceTest (3/3)"
+        ],
+        "veranda_scene_sw_canvas_mean_ms": 41.81,
+        "veranda_scene_sw_canvas_p95_ms": 48.731,
+        "pss_kb": 112011
+      },
+      "real_device_motorola_edge_40": "not executed (not connected)",
+      "human_subjective_ux_evaluation": "not executed"
+    }
   }
 }
