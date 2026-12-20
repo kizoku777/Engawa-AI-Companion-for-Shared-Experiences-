@@ -1,0 +1,20 @@
+# Emulator snapshot on dedicated Phase15QA (API 35 x86_64); NOT physical Motorola edge 40
+
+ro.build.version.sdk=35
+ro.product.model=Android SDK built for x86_64
+ro.product.cpu.abi=x86_64
+pid=5645
+--- dumpsys meminfo dev.muse.plus (key lines) ---
+Java Heap:    11984                          41188
+Native Heap:    28400                          32484
+TOTAL PSS:    71633            TOTAL RSS:   196840      TOTAL SWAP (KB):        0
+--- /proc/meminfo (key lines) ---
+MemTotal:        2532436 kB
+MemFree:          406684 kB
+MemAvailable:    1553068 kB
+--- top snapshot (dev.muse.plus / summary) ---
+Tasks: 311 total,   1 running, 310 sleeping,   0 stopped,   0 zombie
+Mem:  2532436K total,  2126972K used,   405464K free,    80088K buffers
+PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+5645 u0_a178      10 -10  15G 190M 112M S 12.9   7.6   0:09.39 dev.muse.plus
+--- cpuinfo (dev.muse.plus line) ---

@@ -217,13 +217,39 @@ final class Ai {
                 : URI.create(url).toURL().openConnection());
         job.connection = connection;
         UsageBudget budget=new UsageBudget(store);
+        boolean guardOn = deepseek && Phase16Flags.enabled(store, Phase16Flags.BUDGET);
+        String guardCallId = guardOn ? java.util.UUID.randomUUID().toString() : "";
+        UnifiedBudgetGuard.Bucket guardBucket = UnifiedBudgetGuard.Bucket.CHAT_SPONTANEOUS;
+        long guardMaxTokens = body.optInt("max_tokens", 256);
+        long guardEstInput = Math.max(1L, CallBudget.estimateTokens(system + payload)
+                + (image.isEmpty() ? 0 : UnifiedBudgetGuard.IMAGE_TOKENS));
+        boolean guardReserved = false;
         if(deepseek){
             long estimate=(system+payload).getBytes(StandardCharsets.UTF_8).length+512L+(image.isEmpty()?0:1024);
-            if(!budget.reserve(estimate,body.getInt("max_tokens"),true))
+            if (guardOn) {
+                String purposeForBucket = ApiUsage.purpose(request.purpose(), request.task, !image.isEmpty());
+                boolean memoryTask = "memory".equals(purposeForBucket) || "reflect".equals(request.task)
+                        || "memory".equals(request.task);
+                guardBucket = UnifiedBudgetGuard.bucketFor(purposeForBucket, !image.isEmpty(), memoryTask);
+                UnifiedBudgetGuard.Reservation res = UnifiedBudgetGuard.reserve(store.narrative(), guardCallId,
+                        guardBucket, model, guardEstInput, guardMaxTokens, image.isEmpty() ? 0 : 1,
+                        System.currentTimeMillis(), ApiUsage.JPY_PER_USD);
+                if (!res.accepted()) {
+                    throw new IllegalArgumentException("DeepSeek の日額または月額上限です。利用額を確認してください");
+                }
+                guardReserved = true;
+            }
+            if(!budget.reserve(estimate,body.getInt("max_tokens"),true)) {
+                if (guardReserved) {
+                    UnifiedBudgetGuard.release(store.narrative(), guardCallId, System.currentTimeMillis());
+                    guardReserved = false;
+                }
                 throw new IllegalArgumentException("DeepSeek の日額または月額上限です。利用額を確認してください");
+            }
         }
         boolean rejected=false, sent=false;
         long[] reportedUsage = null;
+        UnifiedBudgetGuard.TokenUsage reportedDetail = null;
         try {
             if (job.cancelled) throw new IOException("停止");
             connection.setInstanceFollowRedirects(false);
@@ -258,6 +284,7 @@ final class Ai {
                     }
                     JSONObject response = new JSONObject(data.toString());
                     if (deepseek) reportedUsage = UsageBudget.reportedTokens(response);
+                    if (guardOn) reportedDetail = UnifiedBudgetGuard.parseUsage(response, image.isEmpty() ? 0 : 1);
                     if(deepseek && !image.isEmpty() && "observe".equals(request.task))visionResponses.incrementAndGet();
                     if(selecting)return Integer.toString(DeepSeekProtocol.selected(response,new JSONArray(request.screen).length()));
                     result.append(extract(response, gemini, false));
@@ -270,6 +297,11 @@ final class Ai {
                         if (deepseek) {
                             long[] candidate = UsageBudget.reportedTokens(response);
                             if (candidate != null) reportedUsage = candidate;
+                            if (guardOn) {
+                                UnifiedBudgetGuard.TokenUsage detail = UnifiedBudgetGuard.parseUsage(response,
+                                        image.isEmpty() ? 0 : 1);
+                                if (detail != null) reportedDetail = detail;
+                            }
                         }
                         result.append(extract(response, gemini, true));
                         if (result.length() > 16000) throw new IOException("応答が長すぎます");
@@ -290,6 +322,18 @@ final class Ai {
         } finally {
             if (deepseek) budget.settle(reportedUsage, rejected, sent,
                     ApiUsage.purpose(request.purpose(), request.task(), !image.isEmpty()), model);
+            if (guardOn && guardReserved) {
+                try {
+                    UnifiedBudgetGuard.TokenUsage detail = reportedDetail;
+                    boolean reported = detail != null;
+                    if (detail == null) {
+                        detail = new UnifiedBudgetGuard.TokenUsage(guardEstInput, guardMaxTokens, 0,
+                                image.isEmpty() ? 0 : UnifiedBudgetGuard.IMAGE_TOKENS, 0);
+                    }
+                    UnifiedBudgetGuard.settle(store.narrative(), guardCallId, detail, rejected, sent, reported,
+                            System.currentTimeMillis(), ApiUsage.JPY_PER_USD);
+                } catch (RuntimeException ignored) {}
+            }
             connection.disconnect();
         }
     }

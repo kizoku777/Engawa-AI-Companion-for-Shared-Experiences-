@@ -39,10 +39,19 @@ public final class StoreTest {
             assertEquals(4, selected.getJSONObject(0).getInt("weight"));
             store.delete(id);
             assertFalse(hasId(store, marker, id));
+            // Phase 16 deletion contract: a deleted memory's text hash is tombstoned, so re-importing the
+            // deleted backup row must not resurrect it.
             store.importMemories(selected.toString());
-            imported = store.related(marker).stream().filter(row -> row.optString("body").equals(marker + " ベクトル"))
+            assertFalse("deleted backup row must not be resurrected", hasId(store, marker, id));
+            assertFalse(store.related(marker).stream().anyMatch(row -> row.optString("body").equals(marker + " ベクトル")));
+            // Importing a different, non-deleted memory still works and is searchable.
+            String fresh = marker + " 新規";
+            selected.put(new org.json.JSONObject().put("kind", "study").put("body", fresh + " ベクトル")
+                    .put("source", "user").put("weight", 4));
+            store.importMemories(selected.toString());
+            imported = store.related(fresh).stream().filter(row -> row.optString("body").equals(fresh + " ベクトル"))
                     .findFirst().orElseThrow().optLong("id");
-            assertTrue(hasId(store, marker, imported));
+            assertTrue(hasId(store, fresh, imported));
             assertThrows(Exception.class, () -> store.importMemories(
                     "[{\"kind\":\"study\",\"body\":\"" + marker + " transaction\"},{\"kind\":\"log\",\"body\":\"bad\"}]"));
             assertFalse(store.rows("memory", 500).stream().anyMatch(row -> row.optString("body").equals(marker + " transaction")));
