@@ -29,12 +29,32 @@
 3. `git diff --check` against base / `origin/main` for source paths: no issues.
 4. Unrelated test-side-effect edits to `engawa/SCORECARD.csv` and existing `engawa/quality/**` files were reverted after the run.
 
+## Post-push CI verification (Cycle 4 update, 2026-12-21)
+
+Source: `gh run view 50690149282 --json ...` and `gh run view 50690149282 --log-failed` against PR #33 head `b91fd2818ba57a81005d7251836ad15edf037a50` (short `b91fd28`).
+
+- Workflow: **Engawa APK**, run ID **50690149282**, head SHA `b91fd2818ba57a81005d7251836ad15edf037a50`, status `completed`, conclusion **failure**, updated 2026-12-20T22:49:52Z.
+- Job results:
+
+| Job | Conclusion | Job ID |
+| --- | --- | --- |
+| `debug-apk` | **success** | 156415287228 |
+| `upgrade-from-051` | **success** | 156415287037 |
+| `android-tests` | **failure** | 156415287239 |
+| `release-signed-apk` | skipped | 156416798771 |
+
+- Separate workflow: Engawa expression eval run **50690146025** (same head `b91fd28`) conclusion **skipped**.
+- `android-tests` result: started **127 tests** on emulator-5556 Android 15; final notice **105 passed / 1 failed / 21 skipped** (screen fixture: passed; periodic captions: passed).
+- Single failure: `dev.muse.plus.Phase18ConsentWithdrawalDeviceTest > crashRecoveryMarkerCompletesSameDeletionIdempotently`, `Phase18ConsentWithdrawalDeviceTest.java:604`, `java.lang.AssertionError: recovery does not advance generation expected:<1> but was:<0>`.
+- Cause (test fixture defect): the crash-window fixture at `Phase18ConsentWithdrawalDeviceTest.java:533` and `:850` runs `UPDATE deletion_state SET value=? WHERE key='generation'`. A fresh Store has no `generation` row in `deletion_state` until the first deletion writes one (`Store.delWrite` uses `insertWithOnConflict`; `Store.deletionGeneration()` returns 0 when the row is absent), so both `UPDATE` statements affect 0 rows and `markerGeneration` (=1) is not persisted. After recovery removes the `consent_withdraw:1` marker, the assertion at `:604` observes generation 0 instead of markerGeneration 1. This is a fixture setup defect, not evidence that product deletion/recovery logic lost data; nevertheless the CI run is failure, not green.
+- Task1 fix tracking: fixture correction is being handled by Task1 (separate owner). As of this 2026-12-21 check, PR #33 head is still `b91fd28` and the latest Engawa APK run is still 50690149282, so the **new CI run after the Task1 fix is not completed/confirmed**. Do not claim success; append the new run ID, head SHA, per-job results and passed/failed/skipped counts here once it completes.
+
 ## Not executed / unresolved (not treated as success)
 
-- `connectedDebugAndroidTest` / real Android runner: **not executed locally** (emulator prohibited by task; no physical device). `Phase18ConsentWithdrawalDeviceTest`, `StoreTest` (including new `tombstoneOnlyConsentRecoveryCleansDiaryAndArchive`), `ChatPanelConsentDeviceTest`, `Phase19SocialWebDeviceTest` and `ObservationRetentionDeviceTest` are compile-verified only; CI `android-tests` confirmation is pending after push. The new StoreTest method may increase the executed instrumentation test count by 1 above the previous 126-test configuration; existing skips are expected to stay 21.
-- `upgrade-from-051`: not executed locally; CI confirmation pending.
-- CI runs `android-tests`, `debug-apk`, `upgrade-from-051`: pending after push.
+- `connectedDebugAndroidTest` / real Android runner: **not executed locally** (emulator prohibited by task; no physical device). `Phase18ConsentWithdrawalDeviceTest`, `StoreTest` (including new `tombstoneOnlyConsentRecoveryCleansDiaryAndArchive`), `ChatPanelConsentDeviceTest`, `Phase19SocialWebDeviceTest` and `ObservationRetentionDeviceTest` are compile-verified only locally. CI `android-tests` ran in run 50690149282 with 127 tests and failed on `Phase18ConsentWithdrawalDeviceTest.java:604` due to the generation-row fixture defect at `:533`/`:850` described above; CI is not green.
+- `upgrade-from-051`: not executed locally; CI run 50690149282 job `upgrade-from-051` **succeeded**.
+- CI jobs in run 50690149282: `debug-apk` success, `upgrade-from-051` success, `android-tests` failure, `release-signed-apk` skipped; Engawa expression eval run 50690146025 skipped. New CI run after Task1's line604 fixture fix: **pending / unconfirmed** (no new run/push observed at 2026-12-21 check).
 - Previous baseline CI run 50685780194 job 156401419411 was failure (104 passed / 1 failed / 21 skipped) on `crashRecoveryMarkerCompletesSameDeletionIdempotently` line 559; local evidence here is JVM + instrumentation compile only, so CI is the final device confirmation.
-- Residual non-blocker `C2-F01` is addressed in code with 2 JVM precision regressions for the listed generic values; retention is not exhaustively proven for every possible generic value/domain, and device/CI confirmation is pending.
+- Residual non-blocker `C2-F01` is addressed in code with 2 JVM precision regressions for the listed generic values; retention is not exhaustively proven for every possible generic value/domain, and device confirmation is pending. Current CI run 50690149282 failed on the unrelated line604 fixture, so C2-F01 CI green is also unconfirmed until the post-fix run.
 - Existing residual limitations remain: `SocialWebScreenEngine` BOILER pattern treats short lines containing `同意` as chrome (Phase19 fixture neutral; product change out of scope); Phase17Coordinator.chatPromptContext workKey unused; Phase18 prompt token cap is pure-JVM estimated-token contract only.
-- Physical device (Motorola edge 40), human evaluation, real DeepSeek API, paid services and research GPU remain unexecuted/approved separately. Main merge, release, tags and force push are not performed; owner approval pending.
+- Physical device (Motorola edge 40), human evaluation, real DeepSeek API, paid services and research GPU remain unexecuted/approved separately. Main merge, release, tags and force push are not performed; default remains `LEGACY` with Phase 19 debug-only opt-in, and owner approval is pending.
