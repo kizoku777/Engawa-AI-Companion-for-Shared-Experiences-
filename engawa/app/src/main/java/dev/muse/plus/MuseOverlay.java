@@ -305,6 +305,8 @@ public final class MuseOverlay extends Service {
     private final DecisionTrace decisions = new DecisionTrace();
     // Phase 14: Stage 8 gate signal state + embodied reaction scheduler (sealed until validated).
     private final Stage8GateSignalState stage8GateSignals = new Stage8GateSignalState();
+    private final Stage11AcousticGate stage11AcousticGate = new Stage11AcousticGate();
+    private final UnifiedExperienceController unifiedExperience = new UnifiedExperienceController();
     private final EmbodiedReactionScheduler embodiedReactionScheduler = new EmbodiedReactionScheduler();
     private ShadowEvaluationLog shadowEvaluationLog;
     private long shadowEvaluationLogEpoch = -1L;
@@ -1732,6 +1734,9 @@ public final class MuseOverlay extends Service {
     void acoustic(String app,long at,java.util.List<AcousticEvents.Hit> hits){
         if (store == null || !store.permitted(app)) return;
         bindEvidence(app);
+        if (Phase16Flags.enabled(store, Phase16Flags.PERCEPTION)) {
+            hits = stage11AcousticGate.accept(at, hits);
+        }
         stage8GateSignals.acceptYamnet(at, hits);
         var trusted=hits==null?null:hits.stream().filter(AcousticEvents.Hit::strong).toList();
         if(hits!=null && !hits.isEmpty()){
@@ -2090,6 +2095,8 @@ public final class MuseOverlay extends Service {
         }
         recentScenes.reset();
         stage8GateSignals.reset();
+        stage11AcousticGate.reset();
+        unifiedExperience.reset();
         embodiedReactionScheduler.reset();
         awareness.reset();
         cognitionEvents.clear();previousGrid=ScreenChangeAnalyzer.Grid.EMPTY;screenChange=ScreenChangeAnalyzer.Change.NONE;screenChangeValid=false;
@@ -2461,6 +2468,21 @@ public final class MuseOverlay extends Service {
                 if (!worldNote.isEmpty()) storyNote += "\n" + worldNote;
                 String knowledgeNote = knowledgeNote(frame, work, worldNow);
                 if (!knowledgeNote.isEmpty()) storyNote += "\n" + knowledgeNote;
+                // Phase 16 (opt-in flags, default OFF): device-only humor hint and structured reflection context.
+                if (Phase16Flags.enabled(store, Phase16Flags.HUMOR)) {
+                    try {
+                        String humorHint = HumorIntegration.contextHint(store, viewingStatus(), frame.text(), "", "",
+                                awareness.userSpeaking(worldUptime), awareness.tense(worldUptime) ? 0.2f : 0.1f,
+                                awareness.tense(worldUptime) ? 0.75f : 0.1f, worldNow);
+                        if (!humorHint.isEmpty()) storyNote += humorHint;
+                    } catch (RuntimeException ignored) {}
+                }
+                if (Phase16Flags.enabled(store, Phase16Flags.REFLECTION)) {
+                    try {
+                        String reflectionNote = ReflectionIntegration.promptContext(store.narrative(), worldNow, 2);
+                        if (!reflectionNote.isEmpty()) storyNote += "\n[構造化振り返り]\n" + reflectionNote;
+                    } catch (RuntimeException ignored) {}
+                }
             }
             autonomy.observe(obs.withPacket(packet),frame.image(),storyNote);
             // Phase 12: notable world-model transitions react with existing bundled animations even when speech is
@@ -2932,6 +2954,77 @@ public final class MuseOverlay extends Service {
         return decision == null || decision.allowSpeechOutput();
     }
 
+    /** Phase 16 unified controller invocation for one observation (debug opt-in; null when flag off or on error). */
+    private UnifiedExperienceController.Decision unifiedExperienceStep(ScreenAccess.Frame frame, ContextEngine.Situation situation,
+            Stage8GateSignals gateSignals, CompanionPolicy.Gate gate, boolean gateBudget, boolean gateQuiet, long gateAt, long wallNow) {
+        if (store == null || !Phase16Flags.enabled(store, Phase16Flags.EXPERIENCE)) return null;
+        try {
+            OccAppraisal.Reading occ = null;
+            try {
+                if (worldModel != null && worldModel.companion() != null) occ = worldModel.companion().appraisal().peek(wallNow);
+            } catch (RuntimeException ignored) {}
+            dev.engawa.policy.SpontaneousSpeechGate.Features features = SpontaneousSpeechIntegration.features(situation, gateSignals, gateBudget,
+                    -1f, gateQuiet, SpontaneousSpeechIntegration.embodiedReady(embodiedEnabled(), embodied), false, occ, wallNow);
+            SpontaneousEmbodiedRouter.Input embodiedIn = SpontaneousEmbodiedRouter.Input
+                    .of(gateAt, features, gate, situation.activity())
+                    .busy(speaking, answering, !bubble.isEmpty());
+            UnifiedHumorPolicy.Input humorIn = new UnifiedHumorPolicy.Input(wallNow)
+                    .activity(situation.activity())
+                    .scene(ViewingSession.clean(store.text("workTitle", "")))
+                    .observation(frame.text())
+                    .userSpeaking(situation.userSpeaking())
+                    .signals(new UnifiedHumorPolicy.Signals()
+                            .distress(situation.userSpeaking() ? 0.3f : 0.1f)
+                            .seriousness(awareness.tense(gateAt) ? 0.75f : 0.1f)
+                            .tense(awareness.tense(gateAt) ? 0.8f : 0.1f));
+            boolean deviceOnly = Ai.DEVICE.equals(store.text("mode", Ai.DEFAULT_MODE)) || store.flag("offline");
+            UnifiedEscalationRouter.Input escIn = new UnifiedEscalationRouter.Input(wallNow)
+                    .importance((situation.importance() >= 55 ? 0.7 : 0.2) + (gate.consult() ? 0.15 : 0.0))
+                    .ambiguity(Math.max(0, Math.min(1, situation.novelty() / 100.0)))
+                    .novelty(Math.max(0, Math.min(1, situation.novelty() / 100.0)))
+                    .budgetRemainingFraction(0.8)
+                    .tier(budgetState().tier())
+                    .platform(viewingStatus())
+                    .screenText(frame.text())
+                    .requestText("観察")
+                    .offline(store.flag("offline"))
+                    .deviceOnly(deviceOnly)
+                    .localOnly(!Ai.generative(store))
+                    .consented(Ai.generative(store))
+                    .shareContext(store.flag("shareContext"))
+                    .image(!frame.image().isEmpty(), store.flag("observe"), store.flag("cloudVision"), store.flag("deepseekImages"));
+            UnifiedPerceptionRouter.Input perceptionIn = new UnifiedPerceptionRouter.Input(wallNow)
+                    .app(frame.app())
+                    .activity(situation.activity())
+                    .title(ViewingSession.clean(store.text("workTitle", "")))
+                    .text(frame.text())
+                    .image(!frame.image().isEmpty())
+                    .screenChanged(true)
+                    .offline(store.flag("offline"))
+                    .deviceOnly(deviceOnly)
+                    .observe(store.flag("observe"))
+                    .shareContext(store.flag("shareContext"))
+                    .cloudVision(store.flag("cloudVision"))
+                    .localVision(store.flag("localVision"))
+                    .deepseekImages(store.flag("deepseekImages"))
+                    .audio(store.flag("audioContext"), store.flag("audioContext"), situation.mediaDialogue())
+                    .userSpeaking(situation.userSpeaking())
+                    .tier(budgetState().tier());
+            UnifiedExperienceController.StepInput step = new UnifiedExperienceController.StepInput(wallNow)
+                    .perception(perceptionIn)
+                    .embodied(embodiedIn)
+                    .embodiedMode(SpontaneousEmbodiedRouter.Mode.UNIFIED)
+                    .humor(humorIn)
+                    .escalation(escIn)
+                    .flags(Phase16Flags.enabled(store, Phase16Flags.PERCEPTION),
+                            Phase16Flags.enabled(store, Phase16Flags.HUMOR),
+                            Phase16Flags.enabled(store, Phase16Flags.ESCALATION));
+            return unifiedExperience.step(step);
+        } catch (RuntimeException ignored) {
+            return null;
+        }
+    }
+
     private void evaluate(ScreenAccess.Frame frame, int attempt) {
         rememberFrame(frame);
         if (autonomous()) {
@@ -3009,6 +3102,38 @@ public final class MuseOverlay extends Service {
         }
         String storeRefs = relatedRows.stream().map(row -> "#" + row.optLong("id"))
                 .collect(java.util.stream.Collectors.joining(", "));
+        // Phase 16 opt-in unified experience gate (debug-only flags, default OFF). When active, the controller
+        // produces the single SPEAK | SILENT_EMBODIED | IGNORE contract for this observation; local text/body
+        // results are delivered here without an extra API call. SPEAK-with-API requests continue to the existing
+        // single-flight path below. Any exception falls through to the untouched legacy path.
+        UnifiedExperienceController.Decision unified = unifiedExperienceStep(frame, situation, gateSignals, gate,
+                gateBudget, gateQuiet, gateAt, wallNow);
+        if (unified != null && unified.speaks() && !unified.apiCall() && unified.text() != null && !unified.text().isBlank()) {
+            sayFromMemory(unified.text(), frame.app(), "統合経験");
+            decisions.add(new DecisionTrace.Entry(System.currentTimeMillis(), frame.app(), eventList(situation), situationLine(situation),
+                    mood.label(), "統合経験", unified.text(), "SPEAK・端末内判断（追加 API なし） / " + unified.classification()
+                            + " / " + unified.reason(), storeRefs, 0, 0, "", 1));
+            scheduleReplay(viewingStatus(), 600000);
+            state("観察中");
+            return;
+        }
+        if (unified != null && unified.embodiedOnly()) {
+            if (unified.bodyClip() != null && !unified.bodyClip().isEmpty()) express(unified.bodyClip(), .7f);
+            unifiedExperience.confirmDisplayed(unified);
+            decisions.add(new DecisionTrace.Entry(System.currentTimeMillis(), frame.app(), eventList(situation), situationLine(situation),
+                    mood.label(), "統合経験", "", "SILENT_EMBODIED・" + unified.bodyClip() + " / " + unified.reason(),
+                    storeRefs, 0, 0, "", 1));
+            scheduleReplay(viewingStatus(), 600000);
+            state("観察中");
+            return;
+        }
+        if (unified != null && unified.ignored()) {
+            decisions.add(new DecisionTrace.Entry(System.currentTimeMillis(), frame.app(), eventList(situation), situationLine(situation),
+                    mood.label(), "統合経験", "", "IGNORE・" + unified.reason(), storeRefs, 0, 0, "", 1));
+            scheduleReplay(viewingStatus(), 600000);
+            state("観察中");
+            return;
+        }
         if (!gate.consult()) {
             boolean deferred = gate.local() == CompanionPolicy.Action.WAIT;
             if (deferred && !situation.userSpeaking()) callBudget.limited(); else callBudget.gated();

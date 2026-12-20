@@ -45,7 +45,7 @@
 11. `JAPANESE_CONVERSATION_EXAMPLES.md`
 12. `API_BUDGET_REPORT.md`
 13. `REGRESSION_REPORT.md`
-14. `FAILURE_CASES.JSON`
+14. `FAILURE_CASES.json`
 15. `REPRODUCE.md`
 16. `PROGRESS.md`（Phase17 追記）
 17. `RESEARCH_STATE.json`（Phase17 更新）
@@ -75,7 +75,7 @@
 - **未統合（指示どおり）:** Colab Social & Web Understanding、Antigravity アニメーション/UX 修正、他セッションの学習モデル・知覚/ユーモアモデル・GPU 研究。参照ブランチは読み取り専用。
 - **未検証:** 実 DeepSeek 品質評価（戦略 D・反省委譲）、面白さ/自然さ/関係性/人格変化の人間評価、実機（Motorola edge 40）・電池/発熱/PSS・実ユーザー長期データ。
 - **意図的に行っていない:** `main` へのマージ、公開/リリース、既定での新機能有効化、`DISTILLED` 解禁、新規通常ユーザー設定、有料 API/GPU 利用、他セッションのエミュレーター操作。
-- **既知の制約:** 分類・反省・ユーモア・安全判定はルール/ヒューリスティックで、語彙検索の同義語・表記ゆれ、文脈依存の皮肉/矛盾検出、`bubbleBusy` のホスト側未伝播（既存 `performDecision` ガードで補完）、FX 固定 150 円/ドル・税/手数料未モデル化など。詳細は各レポートと `FAILURE_CASES.JSON`。
+- **既知の制約:** 分類・反省・ユーモア・安全判定はルール/ヒューリスティックで、語彙検索の同義語・表記ゆれ、文脈依存の皮肉/矛盾検出、`bubbleBusy` のホスト側未伝播（既存 `performDecision` ガードで補完）、FX 固定 150 円/ドル・税/手数料未モデル化など。詳細は各レポートと `FAILURE_CASES.json`。
 
 ## 6. ロールバック・安全性
 

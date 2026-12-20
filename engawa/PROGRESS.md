@@ -65,26 +65,21 @@
 - `fca78b5` final code/evidence/deliverables commit (JVM 650, device 88, lint 0 errors, 0.5.1 upgrade check 6/6, privacy probes 12/12, runtime 28/28 / 25 fault on this commit, 100k/300k search benchmark, retention simulation)
 - 後続: 最終メタデータ更新コミット（本ファイル/`RESEARCH_STATE.json`/レポートのコミット記録更新）。最終 HEAD は git log / remote branch を参照。
 
-## Phase 17: Shared Experience & Personality Integration [完了・未マージ]
+## Phase 17: Shared Experience & Personality Integration [???????]
 
-- ブランチ: `integration/phase17-shared-experience`（独立 worktree）。基点 `origin/main` @ `147f6db` に Phase 15.1 `650a21b` と Phase 16 `1c6428e` を統合（`b6c2e28`, `3ccf448`）。
-- Phase 0: 競合 2 件（`PrivacySanitizer` MyNumber 文脈判定 / `CompanionMemory` の ABSTAIN・LEGACY 定数）を両立解決。schema v6・SQLite 索引・保持・削除基盤・既存 652 JVM テスト維持。
-- Phase 1: `SharedExperienceMemory`（8 型分類、Phase16 `Store.addDetailed`/`searchMemories`、閲覧≠同意、未知語棄権、想起カウンタ、新規 DB なし）。
-- Phase 2: `StructuredReflection` + `CognitiveCompanion`（TruthMaintenanceLayer / NarrativeUnderstanding / OccAppraisal）+ `WorldModelSession` + `ReflectionTiming`。未来証拠拒否・冪等・共起/因果分離・筋書き復唱/一般感想/未来リーク拒否・`reflection` 派生永続化。
-- Phase 3: `PersonalityEvolution`（特性 6・嗜好 10・関係性 5 次元、経験 ±0.06/ドリフト ±0.30、圧力 ±0.04、ユーザー発言は userPreferences のみ、不在で劣化なし、event sourcing `character_event`、削除で基準復帰）。
-- Phase 4: `JapaneseHumor`（Stage12 UnifiedHumorPolicy の Java 版、既存 Stage12 小型判定モデル `linear_authored@481528d` を `TinyHumorJudge` として統合、統一安全ガード、短いツッコミ/矛盾/誇張/比喩/言葉遊び/軽い皮肉/共有体験/無言ツッコミ、A/B/C/D 戦略のモック比較、追加 API 0）。
-- Phase 5: `InsideJokeStateMachine`（candidate/forming/mature/saturated/dormant/rediscovered/rejected/deleted、鮮度、7 日 cooldown、4 回飽和、21 日休止、明示拒否永久、削除復活なし、`inside_joke`/`inside_joke_rejection` 派生）。
-- Phase 6: `SpeechArbitration`（6 チャネル、動画解説/利用者発話/集中/緊迫/深刻/静かで抑制、既存 53 アニメ ID、LEGACY 既定 + debug SHADOW + 明示 opt-in `phase17Mode=on` + `phase17ExplicitOptIn=true`、release は常に LEGACY）。
-- Phase 7: `Phase17Budget`（deepseek-flash、月 500 円・60h、画像/キャッシュ/出力/推論/FX/20% バッファ込み worst 0.47196 円/回、17 回/時=1020 回/月=481.40 円、最大 1059 回）。有料 API 0 回。
-- Phase 8: `Phase17ExperienceReplayTest` 9 シナリオ × 7 = 63 組（改善非空 52、沈黙 11）、A-E モード比較。全出力は決定論的モックで実 LLM 出力・人間評価と明確に分離。`EXPERIENCE_COMPARISON.md` / `JAPANESE_CONVERSATION_EXAMPLES.md` / `phase17_evidence/experience_pairs.csv`。
-- Phase 9 検証:
-  - JVM: **127 classes / 670 tests / 0 failures / 0 errors / 0 skipped**（既存 652 + 新規 18）。
-  - 専用 Android 15 エミュレーター AVD `EngawaP17`（`emulator-5596`）全端末テスト **OK (97 tests)**、283.106s。`Phase17DeviceTest` 6/6 PASS。
-  - Phase16 schema/migration **8/8 PASS**。Phase17 kill/restart Phase 1 crash → Phase 2 **OK (1 test)**。Phase16 kill/restart 再実行 **OK (1 test)**。
-  - Privacy probes **12/12 PASS**、Runtime replay **28 tests / 25/25 fault probes PASS**（実行コミット `f627f68`）。
-  - `lintDebug` **0 errors / 40 warnings**、`assembleDebug` / `assembleDebugAndroidTest` / `compileReleaseJavaWithJavac` 成功。
-  - Debug APK 111,101,594 B / SHA-256 `a6239edabbb2c2c8881c194b1c2e21c95326bea5476b34965685a36f0527f093`、Test APK 2,395,034 B / SHA-256 `a0f60135a8faf1ff43f13c2a1afb9995608ab44285f2298f6b507fcd98686d97`。
-  - 31 分 soak: **OK (1 test)**、1861.9 秒、entries=9・derived=63・DB=144 KB・unknownHits=0（`phase17_evidence/phase17_soak.log` / `soak_summary.json`）。
-- 制約: CPU のみ・GPU 0・有料 API 0・個人/Astra データ 0・新規通常設定 0・`main` 未変更・他ブランチ/worktree/他セッションのエミュレーター未変更。依存先（Colab Social & Web Understanding、Antigravity 修正）は未統合。
-- 成果物: `PHASE17_INTEGRATION_REPORT.md`, `MASTER_INTEGRATION_MATRIX.csv`, `ACTIVE_EXECUTION_PATHS.md`, `SHARED_MEMORY_REPORT.md`, `AUTONOMOUS_REFLECTION_REPORT.md`, `PERSONALITY_EVOLUTION_REPORT.md`, `HUMOR_INTEGRATION_REPORT.md`, `INSIDE_JOKE_REPORT.md`, `SPEECH_AND_EMBODIED_REPORT.md`, `EXPERIENCE_COMPARISON.md`, `JAPANESE_CONVERSATION_EXAMPLES.md`, `API_BUDGET_REPORT.md`, `REGRESSION_REPORT.md`, `FAILURE_CASES.JSON`, `REPRODUCE.md`, `PROGRESS.md`, `RESEARCH_STATE.json`, 日英 README 更新、`tools/phase17/build_phase17_reports.py`、`phase17_evidence/`。
-- コミット: `27e64b6`（実装）、`c991bae`（アービトレーション調整）、`f627f68`（Stage12 小型判定モデル統合）、`474acca`（soak 未知語クエリ修正・androidTest のみ）。文書・証跡コミット: `2db6af4`（初回成果物）、`bd5c0a7`（README/PROGRESS 修正・soak 初回記録）、`a95d57a`（31 分 soak 結果・最終証跡）。未マージ・未公開・停止状態（追加研究は自動開始しない）。
+- ????: `integration/phase17-shared-experience`??? worktree???? `main` `11cde2a`?Phase 16 ???? PR #24???????Phase 17 ???????????`main` ??????????????????
+- Phase 0 ???????: Phase 17 ????????`JapaneseHumor`, `InsideJokeStateMachine`, `StructuredReflection`, `SpeechArbitration`, `Phase17Budget`, `TinyHumorJudge`?????`Phase17Coordinator` ? PR #24 ????????????????`UnifiedMemoryLedger` / `StructuredReflectionLedger` ?? `Store` ?? schema v6 SQLite?`derived_memories` / `derived_sources` / `deletion_tombstones`?????????? JSON ???? JVM ?????????????????
+- Phase 1: `SharedExperienceMemory`?8 ????Phase16 `Store.addDetailed`/`searchMemories`?????????????????????? DB ????
+- Phase 2: `ReflectionIntegration` + `StructuredReflectionLedger` + `CognitiveCompanion`?TruthMaintenanceLayer / NarrativeUnderstanding / OccAppraisal?+ `WorldModelSession` + `ReflectionTiming`???????????????fact/inference/hypothesis????/??????????/????/????????`reflection_record` / `reflection` ???????????
+- Phase 3: `PersonalityEvolution`??? 6??? 10???? 5 ????? ?0.06/???? ?0.30??? ?0.04???????? userPreferences ???????????`UnifiedMemoryLedger.putDerived("character_event", ...)`??????????
+- Phase 4: `UnifiedHumorPolicy` + `HumorIntegration` + `HumorStateStore` + `TinyHumorModel`??? Stage 12 ????????????????A/B/C/D ??????????? API 0??`HumorIntegration.mergeState` / `decideMerged` / `recordUseAndId` ?????coordinator ? tiny model ???? `hr` ? `UnifiedExperienceController.StepInput.humorResult(hr)` ????
+- Phase 5: ????? `HumorStateStore` ????????candidate/forming/mature/saturated/dormant/rediscovered/rejected/deleted?14 ????????30 ??? 4 ?????21 ???????????????????????`Phase17Coordinator` ????? `HumorIntegration.recordUseAndId` ????
+- Phase 6: `UnifiedExperienceController` + `SpontaneousEmbodiedRouter` + `UnifiedPerceptionRouter`?`SPEAK | SILENT_EMBODIED | IGNORE` ? 6 ????????????????????? 53 ??? ID?LEGACY ?? + debug SHADOW + ?? opt-in `phase17Mode=on` + `phase17ExplicitOptIn=true`?release ??? LEGACY?escalation ????? API 0??
+- Phase 7: `UnifiedBudgetGuard` / `UnifiedEscalationRouter`?deepseek-flash?? 500 ??60h???/?????/??/??/FX/20% ?????? worst 0.47196 ?/??17 ?/?=1020 ?/?=481.40 ???? 1059 ???Phase 17 ???? API ???? 0 ??
+- Phase 8: `Phase17ExperienceReplayTest` 9 ???? ? 7 = 63 ?????? 52??? 11??A-E ??????????????????? LLM ??????????????`EXPERIENCE_COMPARISON.md` / `JAPANESE_CONVERSATION_EXAMPLES.md` / `phase17_evidence/experience_pairs.csv`?
+- CI ????: `Phase17DeviceTest` / `Phase17SoakDeviceTest` ??? SharedPreferences ??????????????? prefs ?? `narrativeMemory`/`history` ??????`Phase17DeviceTest.defaultRetentionNeverPersistsScreenTextWithoutConsent` ????`ScreenObservationTest.autonomousEngineReactsOnTheDeviceWithoutAModel` ??????????? fixture ???? PASS?
+- Phase 9 ??:
+{{VERIFY_BULLETS}}
+- ??: CPU ???GPU 0??? API 0???/Astra ??? 0??????? 0?`main` ?????????/worktree/??????????????????????Colab Social & Web Understanding?Antigravity ????????
+- ???: `PHASE17_INTEGRATION_REPORT.md`, `MASTER_INTEGRATION_MATRIX.csv`, `ACTIVE_EXECUTION_PATHS.md`, `SHARED_MEMORY_REPORT.md`, `AUTONOMOUS_REFLECTION_REPORT.md`, `PERSONALITY_EVOLUTION_REPORT.md`, `HUMOR_INTEGRATION_REPORT.md`, `INSIDE_JOKE_REPORT.md`, `SPEECH_AND_EMBODIED_REPORT.md`, `EXPERIENCE_COMPARISON.md`, `JAPANESE_CONVERSATION_EXAMPLES.md`, `API_BUDGET_REPORT.md`, `REGRESSION_REPORT.md`, `FAILURE_CASES.json`, `REPRODUCE.md`, `PROGRESS.md`, `RESEARCH_STATE.json`, ?? README ???`tools/phase17/build_phase17_reports.py`?`phase17_evidence/`?
+- ????: ??????????????????? `main` `11cde2a` ?????? Phase 17 ?????? `27e64b6` / `c991bae` / `f627f68` / `474acca` ?????????????????????????????????????

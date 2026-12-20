@@ -1,5 +1,6 @@
 package dev.muse.plus;
 
+import dev.engawa.policy.SpontaneousSpeechGate;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -13,12 +14,13 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Phase 17 Phase 8 experience replay: deterministic mock comparison of A old product / B Phase 16 memory only /
- * C memory+reflection / D memory+humor / E Phase 17 integrated over nine scenarios (X funny post, X differing
- * opinions, YouTube science, game stream, article-related news, Taiwan/Chinese-language content, technical
- * article/paper, serious study, long quiet viewing). All utterances are deterministic mock/rule outputs, NOT
- * real LLM output, and no funniness/naturalness claim is made (human evaluation not performed). Writes
- * build/phase17/experience_replay.json and experience_pairs.csv with >= 50 old-vs-improved pairs.
+ * Phase 17 Phase 8 experience replay using the unified PR #24 foundation (UnifiedHumorPolicy,
+ * ReflectionIntegration, UnifiedExperienceController / SpontaneousEmbodiedRouter) plus the Phase 17
+ * shared-experience classifier and personality state. Deterministic mock comparison of A old product /
+ * B Phase 16 memory only / C memory+reflection / D memory+humor / E Phase 17 integrated over nine scenarios.
+ * All utterances are deterministic mock/rule outputs, NOT real LLM output, and no funniness/naturalness
+ * claim is made (human evaluation not performed). Writes build/phase17/experience_replay.json and
+ * experience_pairs.csv with >= 50 old-vs-improved pairs.
  */
 public class Phase17ExperienceReplayTest {
     record Variant(String id, String scene, String oldUtterance, boolean userSpeaking, boolean videoExplanation,
@@ -28,7 +30,7 @@ public class Phase17ExperienceReplayTest {
                     String insideLabel, List<Variant> variants) {}
 
     private static final long T0 = 1_800_000_000_000L;
-    private static final long DAY = InsideJokeStateMachine.DAY_MS;
+    private static final long DAY = 86_400_000L;
 
     private static Variant v(String id, String scene, String old) {
         return new Variant(id, scene, old, false, false, false, false, false, false);
@@ -130,59 +132,45 @@ public class Phase17ExperienceReplayTest {
         return t;
     }
 
-    private static StructuredReflection.Speech reflectionSpeech(Scenario sc, Variant v) {
-        StructuredReflection r = new StructuredReflection();
+    private static ReflectionIntegration.Outcome reflectionOutcome(Scenario sc, Variant v) {
+        var p = new Phase16TestSupport.MemoryPersistence();
         String kw = keyword(v.scene());
-        r.addEvidence(new StructuredReflection.Evidence("e1", "1", sc.work(), "experience", kw, "observed", 0.8, 1,
-                T0 - 5_000, v.scene(), false, "", ""), T0);
-        r.addEvidence(new StructuredReflection.Evidence("e2", "2", sc.work(), "experience", keyword(sc.memory()),
-                "recalled_memory", 0.66, 1, T0 - 60_000, sc.memory(), false, "", ""), T0);
         String claim = "「" + sc.work() + "」では「" + kw + "」が気になる。前の「" + keyword(sc.memory()) + "」とつながるのかな？";
-        r.form("h:" + sc.id() + ":" + v.id(), "次はどうなるのかな？", claim, sc.work(), "experience", kw, 0.6, false, T0);
-        r.reflect(T0);
-        return r.decideSpeech(T0, v.scene(), false, false, false, false);
+        ReflectionIntegration.Input in = new ReflectionIntegration.Input(T0, claim)
+                .kind("hypothesis").work(sc.work()).target(sc.work()).prior(0.6)
+                .forEvidence("ev1", "ev2").sources("entry:1", "entry:2")
+                .timing(false, false, false, false, false, false, false);
+        ReflectionIntegration.Outcome out = ReflectionIntegration.reflect(p, in, null, null, null, null, null, null);
+        if (out == null) return null;
+        return new ReflectionIntegration.Outcome(out.record(), out.speakEligible(), out.timingBlockReason(), out.derived(), claim);
     }
 
-    private static JapaneseHumor.Context humorContext(Scenario sc, Variant v) {
-        JapaneseHumor.Context ctx = new JapaneseHumor.Context();
-        ctx.scene = v.scene();
-        ctx.observation = v.scene();
-        ctx.memories.add(new JapaneseHumor.Memory("1", sc.work(), sc.insideLabel() == null ? "" : sc.insideLabel(),
-                List.of(), sc.memory()));
-        if (!sc.insideLabel().isBlank()) {
-            ctx.targetLabel = sc.insideLabel();
-            ctx.preferredLabel = sc.insideLabel();
-            ctx.targetTopic = sc.insideLabel();
-        }
-        ctx.signal = new JapaneseHumor.Signal(v.userSpeaking(), false, v.serious() || v.focused(), 0.65, 0.0,
-                v.userSpeaking() ? 1.0 : 0.0, false, v.tense() ? "tense_scene" : "");
-        ctx.situation = v.tense() ? "tense_scene" : "";
-        ctx.activity = sc.activity();
-        ctx.relationship = 0.3;
-        return ctx;
+    private static UnifiedHumorPolicy.Input humorInput(Scenario sc, Variant v) {
+        // Mirror product recall: a memory-grounded inside-joke reference is only available when the current
+        // scene actually mentions the recalled label (otherwise no inside-joke memory ref is supplied).
+        List<UnifiedHumorPolicy.MemoryRef> mems = sc.insideLabel().isBlank()
+                || !v.scene().contains(sc.insideLabel()) ? List.of()
+                : List.of(UnifiedHumorPolicy.MemoryRef.active("1", "joke:1", sc.insideLabel(), sc.work()));
+        return new UnifiedHumorPolicy.Input(T0).activity(sc.activity()).scene(v.scene()).observation(v.scene())
+                .userUtterance("").userSpeaking(v.userSpeaking()).insideJokeEnabled(true)
+                .signals(new UnifiedHumorPolicy.Signals().distress(0f)
+                        .seriousness(v.serious() || v.focused() ? 1f : 0f).receptivity(0.65f).boredom(0f)
+                        .relationship(0.3f).interruptionRisk(v.userSpeaking() ? 1f : 0f).tense(v.tense() ? 1f : 0f))
+                .memories(mems);
     }
 
-    private static String insideJokeText(Scenario sc, Variant v) {
-        if (sc.insideLabel().isBlank() || !v.scene().contains(sc.insideLabel())) return "";
-        InsideJokeStateMachine sm = new InsideJokeStateMachine();
-        long t0 = T0 - 40 * DAY;
-        sm.seed("j", sc.insideLabel(), sc.work(), List.of("entry:1"), t0);
-        sm.consider(sc.work(), t0 + 1000);
-        sm.markUsed("j", t0 + 1000);
-        sm.feedback("j", InsideJokeStateMachine.Feedback.EXPLICIT_POSITIVE, t0 + 2000);
-        long t1 = t0 + 8 * DAY;
-        sm.consider(sc.work(), t1);
-        sm.markUsed("j", t1);
-        sm.feedback("j", InsideJokeStateMachine.Feedback.EXPLICIT_POSITIVE, t1 + 1000);
-        long t2 = t1 + 8 * DAY;
-        InsideJokeStateMachine.Joke eligible = sm.consider(sc.work(), t2);
-        if (eligible == null) return "";
-        return InsideJokeStateMachine.candidateTemplate(eligible, 0);
-    }
-
-    private static double insideJokeValue(Scenario sc, Variant v) {
-        if (sc.insideLabel().isBlank() || !v.scene().contains(sc.insideLabel())) return 0.0;
-        return 0.82;
+    private static SpontaneousSpeechGate.Features features(Scenario sc, Variant v, boolean suppress) {
+        float visual = 0.85f, scene = 0.6f, occInt = 0.45f, occArousal = 0.45f, valenceAbs = 0.35f, expectation = 0.1f;
+        float payoff = suppress ? 0f : 1f;
+        float userSpeaking = v.userSpeaking() ? 1f : 0f;
+        float tense = v.tense() || v.focused() || v.videoExplanation() ? 0.9f : 0.05f;
+        float video = "動画".equals(sc.activity()) ? 1f : 0f;
+        float game = "ゲーム".equals(sc.activity()) ? 1f : 0f;
+        float reading = "読書".equals(sc.activity()) || "勉強".equals(sc.activity()) ? 1f : 0f;
+        float budget = suppress ? 0.05f : 1f;
+        return new SpontaneousSpeechGate.Features(visual, scene, 0f, 0f, v.videoExplanation() ? 1f : 0f,
+                occInt, occArousal, valenceAbs, expectation, payoff, 0f, 0f, userSpeaking, tense,
+                video, game, reading, 0.5f, 0.2f, 1f, 0f, budget);
     }
 
     @Test public void experienceReplayProducesAtLeastFiftyOldVsImprovedMockPairs() throws Exception {
@@ -193,41 +181,46 @@ public class Phase17ExperienceReplayTest {
         int nonBlankImproved = 0, silentCount = 0, total = 0;
         for (Scenario sc : scenarios) {
             JSONObject scenarioModes = new JSONObject();
-            int aSpeech = 0, bRecall = 0, cRefl = 0, dJoke = 0, eSpeech = 0, eBody = 0, eRefl = 0, eJoke = 0, count = sc.variants().size();
+            int aSpeech = 0, bRecall = 0, cRefl = 0, dJoke = 0, eSpeech = 0, eBody = 0, eRefl = 0, eJoke = 0;
+            int count = sc.variants().size();
             for (Variant v : sc.variants()) {
                 total++;
-                StructuredReflection.Speech refl = reflectionSpeech(sc, v);
-                JapaneseHumor.Context hc = humorContext(sc, v);
-                JapaneseHumor.Decision hd = JapaneseHumor.decideWithStrategy(hc, JapaneseHumor.STRATEGY_C_RULES_SMALL_JUDGE,
-                        0, 40, false, List.of());
-                String insideText = insideJokeText(sc, v);
-                double insideVal = insideJokeValue(sc, v);
-                double jokeVal = hd.isJoke() ? Math.min(0.95, 0.58 + 0.08 * hd.intensity) : 0.0;
-                String jokeText = hd.isJoke() ? hd.text : "";
-                boolean silentTsukkomi = !hd.isJoke() && !hd.blocked.isEmpty() && !v.userSpeaking() && !v.serious()
-                        && !v.focused() && !v.videoExplanation() && !v.quietPreferred();
-                double reflectionVal = refl == null ? 0.0 : Math.min(0.72, refl.value());
-                SpeechArbitration.Input in = new SpeechArbitration.Input(false, v.userSpeaking(), v.videoExplanation(),
-                        v.focused(), v.quietPreferred(), v.tense(), v.serious(), false,
-                        reflectionVal, refl == null ? "" : refl.text(), "curious_lean", "h",
-                        jokeVal, jokeText, hd.bodyId, insideVal, insideText, "laugh_shoulder",
-                        silentTsukkomi, "SILENCE", "", "idle_alive", "none");
-                SpeechArbitration.Outcome e = SpeechArbitration.arbitrate(in);
-                String improved = e.text() == null ? "" : e.text();
+                ReflectionIntegration.Outcome refl = reflectionOutcome(sc, v);
+                UnifiedHumorPolicy.Input hin = humorInput(sc, v);
+                UnifiedHumorPolicy.Result hr = UnifiedHumorPolicy.decide(hin);
+                boolean suppress = v.focused() || v.quietPreferred() || v.videoExplanation() || v.serious();
+                SpontaneousSpeechGate.Features feats = features(sc, v, suppress);
+                UnifiedPerceptionRouter.Input pin = new UnifiedPerceptionRouter.Input(T0)
+                        .app(sc.app()).activity(sc.activity()).title(sc.work()).text(v.scene()).image(false)
+                        .screenChanged(true).offline(true).deviceOnly(true).observe(true).shareContext(false)
+                        .cloudVision(false).localVision(false).deepseekImages(false).audio(false, false, false)
+                        .userSpeaking(v.userSpeaking()).tier(RuntimeBudget.Tier.FULL);
+                UnifiedExperienceController controller = new UnifiedExperienceController();
+                UnifiedExperienceController.StepInput step = new UnifiedExperienceController.StepInput(T0)
+                        .perception(pin)
+                        .embodied(SpontaneousEmbodiedRouter.Input.of(T0, feats,
+                                new CompanionPolicy.Gate(false, CompanionPolicy.Action.NONE, 20, 50, List.of("legacy")),
+                                sc.activity()).consent(true).stop(false).deletionPending(false).busy(false, false, false))
+                        .embodiedMode(SpontaneousEmbodiedRouter.Mode.UNIFIED)
+                        .humor(hin).reflection(refl).reflectionFirst(!hr.isJoke())
+                        .flags(true, true, false).workKey(sc.work());
+                UnifiedExperienceController.Decision e = controller.step(step);
+                String improved = e.speaks() && !e.apiCall() && e.text() != null ? e.text() : "";
                 boolean eSpeechFlag = !improved.isBlank();
-                boolean eBodyFlag = !"idle_alive".equals(e.animation()) && (e.channel() == SpeechArbitration.Channel.SILENT_BODY_REACTION
-                        || e.channel() == SpeechArbitration.Channel.JOKE_TSUKKOMI
-                        || e.channel() == SpeechArbitration.Channel.INSIDE_JOKE
-                        || e.channel() == SpeechArbitration.Channel.SPONTANEOUS_REFLECTION);
+                boolean eBodyFlag = e.embodiedOnly() || (!"".equals(e.bodyClip() == null ? "" : e.bodyClip()));
+                String channel = e.speaks() ? ("reflection".equals(e.classification()) ? "SPONTANEOUS_REFLECTION"
+                        : ("inside_joke".equals(e.classification()) ? "INSIDE_JOKE"
+                        : ("joke".equals(e.classification()) ? "JOKE_TSUKKOMI" : "NORMAL_CONVERSATION")))
+                        : (e.embodiedOnly() ? "SILENT_BODY_REACTION" : "QUIET_OBSERVATION");
+                String body = e.bodyClip() == null || e.bodyClip().isBlank() ? "idle_alive" : e.bodyClip();
                 if (eSpeechFlag) nonBlankImproved++; else silentCount++;
-                aSpeech++;
-                bRecall++;
-                if (refl != null) cRefl++;
-                if (hd.isJoke()) dJoke++;
+                aSpeech++; bRecall++;
+                if (refl != null && refl.speakEligible()) cRefl++;
+                if (hr.isJoke()) dJoke++;
                 if (eSpeechFlag) eSpeech++;
                 if (eBodyFlag) eBody++;
-                if (e.channel() == SpeechArbitration.Channel.SPONTANEOUS_REFLECTION) eRefl++;
-                if (e.channel() == SpeechArbitration.Channel.JOKE_TSUKKOMI || e.channel() == SpeechArbitration.Channel.INSIDE_JOKE) eJoke++;
+                if ("SPONTANEOUS_REFLECTION".equals(channel)) eRefl++;
+                if ("JOKE_TSUKKOMI".equals(channel) || "INSIDE_JOKE".equals(channel)) eJoke++;
 
                 JSONObject p = new JSONObject();
                 p.put("id", sc.id() + ":" + v.id());
@@ -237,15 +230,15 @@ public class Phase17ExperienceReplayTest {
                 p.put("source_type", SharedExperienceMemory.classify(sc.app(), sc.work(), sc.activity(), v.scene(), "", false).name());
                 p.put("old_utterance", v.oldUtterance());
                 p.put("improved_utterance", improved);
-                p.put("improved_channel", e.channel().name());
-                p.put("body_reaction", e.animation());
+                p.put("improved_channel", channel);
+                p.put("body_reaction", body);
                 p.put("memory_recall", true);
-                p.put("reflection_candidate", refl != null);
-                p.put("joke_decision", hd.decision + ":" + hd.humorType);
+                p.put("reflection_candidate", refl != null && refl.speakEligible());
+                p.put("joke_decision", hr.decision() + ":" + hr.humorType());
                 p.put("mock", true);
                 p.put("real_llm", false);
                 p.put("human_evaluation", false);
-                p.put("note", "deterministic mock/rule replay; not real LLM output; no funniness/naturalness claim");
+                p.put("note", "deterministic mock/rule replay using unified PR24 foundation; not real LLM output; no funniness/naturalness claim");
                 pairs.put(p);
             }
             scenarioModes.put("A_old_product", new JSONObject().put("understanding", 0.35).put("memory_recall", 0)
@@ -273,7 +266,7 @@ public class Phase17ExperienceReplayTest {
         JSONObject root = new JSONObject();
         root.put("meta", new JSONObject().put("phase", 17).put("mock_only", true).put("real_llm_calls", 0)
                 .put("human_evaluation", false).put("funniness_claim", false).put("naturalness_claim", false)
-                .put("note", "All utterances are deterministic mock/rule outputs, not real LLM output or human ratings.")
+                .put("note", "All utterances are deterministic mock/rule outputs using the unified PR24 foundation, not real LLM output or human ratings.")
                 .put("scenario_count", 9).put("pair_count", total).put("nonblank_improved_count", nonBlankImproved)
                 .put("silent_count", silentCount));
         root.put("pairs", pairs);

@@ -11,6 +11,7 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -300,6 +301,8 @@ final class Store extends SQLiteOpenHelper {
             return -1;
         }
         normalized = normalized.substring(0, Math.min(normalized.length(), 4000));
+        // Phase 16: a memory deleted once (tombstoned by 16-hex text hash) cannot be restored from a backup import.
+        if ("import".equals(source) && UnifiedMemoryLedger.isTextDeleted(narrative(), normalized)) return -1;
         String stableWork = workKey == null ? "" : MemoryKeys.workKey(workKey);
         if (stableWork.isBlank()) stableWork = MemoryKeys.workKeyFromTaggedBody(normalized);
         String stableEvent = MemoryKeys.eventKey(eventKey);
@@ -370,6 +373,40 @@ final class Store extends SQLiteOpenHelper {
         }
         return result;
     }
+    static final int RELATED_CANDIDATE_CAP = 2000;
+
+    /**
+     * Bounded candidate pool for legacy related-memory scoring. In schema v6 candidates come from the
+     * durable SQLite postings index (including rows beyond the old 500-row window), with open items and a
+     * bounded newest-row fallback. Kept as a Store API for Phase 16 compatibility tests.
+     */
+    synchronized List<JSONObject> relatedCandidates(String query) {
+        String q = query == null ? "" : query.strip();
+        SQLiteDatabase db = getReadableDatabase();
+        List<Long> ids = new ArrayList<>();
+        if (!q.isEmpty()) ids.addAll(searchIndex.candidateIds(db, q, "", "", 0, Long.MAX_VALUE, 0, RELATED_CANDIDATE_CAP));
+        try (Cursor c = db.query("entries", new String[]{"id"}, "kind='open' AND disabled=0 AND archived=0",
+                null, null, null, "id DESC", "200")) {
+            while (c.moveToNext() && ids.size() < RELATED_CANDIDATE_CAP) {
+                long id = c.getLong(0);
+                if (!ids.contains(id)) ids.add(id);
+            }
+        }
+        if (ids.size() < RELATED_CANDIDATE_CAP) {
+            try (Cursor c = db.query("entries", new String[]{"id"}, "kind NOT IN ('chat','log','feedback') AND disabled=0 AND archived=0",
+                    null, null, null, "id DESC", Integer.toString(RELATED_CANDIDATE_CAP))) {
+                while (c.moveToNext() && ids.size() < RELATED_CANDIDATE_CAP) {
+                    long id = c.getLong(0);
+                    if (!ids.contains(id)) ids.add(id);
+                }
+            }
+        }
+        List<SqliteMemorySearch.Doc> docs = SqliteMemorySearch.fetchDocs(db, ids);
+        List<JSONObject> out = new ArrayList<>();
+        for (SqliteMemorySearch.Doc d : docs) if (d.disabled == 0 && d.archived == 0) out.add(d.toJson());
+        return out;
+    }
+
     /**
      * Phase 16 search-backed related rows. The old implementation read only the newest 500 rows, so a
      * memory at position 501 could never be a candidate regardless of weight/pin. Candidates now come
@@ -493,6 +530,7 @@ final class Store extends SQLiteOpenHelper {
         final long openedEpoch = clearEpoch();
         final long openedConsentEpoch = narrativeConsentEpoch();
         return new NarrativeMemory.Persistence() {
+            @Override public Store store() { return Store.this; }
             @Override public String read(String key) {
                 synchronized (Store.this) {
                     try (Cursor c = getReadableDatabase().query("narrative", new String[]{"body"}, "key=?", new String[]{key}, null, null, null)) {
@@ -763,6 +801,19 @@ final class Store extends SQLiteOpenHelper {
      */
     synchronized long addDerived(long expectedGeneration, String kind, String scope, String workKey,
                                  String text, Collection<String> sourceIds) {
+        return addDerivedWithData(expectedGeneration, kind, scope, workKey, text, sourceIds, "{}");
+    }
+
+    /**
+     * Schema v6 derived record with an optional bounded JSON data payload (used by the unified
+     * reflection/humor/memory ledger facade so no separate JSON ledger is needed in product paths).
+     */
+    synchronized long addDerived(String kind, String scope, String workKey, String text, Collection<String> sourceIds) {
+        return addDerived(deletionGeneration(), kind, scope, workKey, text, sourceIds);
+    }
+
+    synchronized long addDerivedWithData(long expectedGeneration, String kind, String scope, String workKey,
+                                         String text, Collection<String> sourceIds, String dataJson) {
         String k = kind == null ? "" : kind.strip();
         if (k.isEmpty() || k.length() > 64 || k.chars().anyMatch(Character::isISOControl)) return -1;
         SQLiteDatabase db = getWritableDatabase();
@@ -775,6 +826,8 @@ final class Store extends SQLiteOpenHelper {
         String body = Rules.redact(text == null ? "" : text).strip().replaceAll("\\s+", " ");
         if (body.isEmpty()) return -1;
         if (body.length() > 2000) body = body.substring(0, 2000);
+        String data = dataJson == null || dataJson.isBlank() ? "{}" : Rules.redact(dataJson).strip();
+        if (data.length() > 6000) data = data.substring(0, 6000);
         String scopeValue = scope == null || scope.isBlank() ? "memory" : scope.strip();
         if (scopeValue.length() > 64 || scopeValue.chars().anyMatch(Character::isISOControl)) return -1;
         String stableWork = MemoryKeys.normalizeKey(workKey == null ? "" : workKey);
@@ -788,6 +841,7 @@ final class Store extends SQLiteOpenHelper {
             v.put("source_ids", MemoryKeys.jsonSourceIds(sources));
             v.put("generation", current);
             v.put("text", body);
+            v.put("data", data);
             v.put("created_at", now);
             v.put("updated_at", now);
             v.put("status", "active");
@@ -806,11 +860,75 @@ final class Store extends SQLiteOpenHelper {
             db.endTransaction();
         }
     }
-    synchronized long addDerived(String kind, String scope, String workKey, String text, Collection<String> sourceIds) {
-        return addDerived(deletionGeneration(), kind, scope, workKey, text, sourceIds);
+
+    synchronized boolean updateDerivedData(long id, String text, String dataJson) {
+        if (id <= 0) return false;
+        String body = Rules.redact(text == null ? "" : text).strip().replaceAll("\\s+", " ");
+        if (body.isEmpty()) return false;
+        if (body.length() > 2000) body = body.substring(0, 2000);
+        String data = dataJson == null || dataJson.isBlank() ? "{}" : Rules.redact(dataJson).strip();
+        if (data.length() > 6000) data = data.substring(0, 6000);
+        ContentValues v = new ContentValues();
+        v.put("text", body);
+        v.put("data", data);
+        v.put("updated_at", System.currentTimeMillis());
+        return getWritableDatabase().update("derived_memories", v, "id=? AND status='active'",
+                new String[]{Long.toString(id)}) > 0;
     }
+
+    synchronized boolean ledgerSourceTombstoned(String sourceId) {
+        if (sourceId == null || sourceId.isBlank()) return false;
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT 1 FROM deletion_tombstones WHERE target_id=? LIMIT 1",
+                new String[]{sourceId})) { return c.moveToFirst(); }
+    }
+
+    synchronized boolean ledgerTextTombstoned(String hash16) {
+        if (hash16 == null || hash16.isBlank()) return false;
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT 1 FROM deletion_tombstones WHERE text_hash16=? LIMIT 1",
+                new String[]{hash16})) { return c.moveToFirst(); }
+    }
+
+    /** Schema v6 ledger deletion: tombstone source id + text hash, then purge the derived closure. */
+    synchronized int ledgerDeleteSource(String sourceId, String hash16, String reason) {
+        if (sourceId == null || sourceId.isBlank()) return 0;
+        SQLiteDatabase db = getWritableDatabase();
+        final String src = sourceId.strip();
+        final String hash = hash16 == null ? "" : hash16.strip();
+        String prefix = src.contains(":") ? src.substring(0, src.indexOf(':')) : "source";
+        long generation = beginDeletion(db, "ledgerSourceDelete", false,
+                gen -> new String[]{DEL_SOURCE_PREFIX + gen, src},
+                (d, gen) -> recordTombstone(d, gen, prefix, src, hash, System.currentTimeMillis(),
+                        reason == null ? "source_delete" : reason));
+        int deleted = eraseDerivedRows(db, List.of(), List.of(src), "", generation,
+                reason == null ? "source_delete" : reason);
+        db.delete(DELETION_TABLE, "key=?", new String[]{DEL_SOURCE_PREFIX + generation});
+        return deleted;
+    }
+
+    /** Schema v6 ledger work deletion: tombstone work/title identifiers and purge derived closure. */
+    synchronized int ledgerDeleteWork(String workKey, String title, String reason) {
+        SQLiteDatabase db = getWritableDatabase();
+        final String wk = MemoryKeys.normalizeKey(workKey == null ? "" : workKey);
+        final String tt = title == null ? "" : title.strip();
+        if (wk.isBlank() && tt.isBlank()) return 0;
+        long generation = beginDeletion(db, "ledgerWorkDelete", false,
+                gen -> new String[]{DEL_WORK_PREFIX + gen, "{\"workKey\":\"" + wk.replace("\"", "") + "\"}"},
+                (d, gen) -> {
+                    if (!wk.isBlank()) recordTombstone(d, gen, "work", "work:" + wk, "", System.currentTimeMillis(),
+                            reason == null ? "work_delete" : reason);
+                    if (!tt.isBlank() && !tt.equals(wk)) recordTombstone(d, gen, "title", "title:" + tt, "",
+                            System.currentTimeMillis(), reason == null ? "work_delete" : reason);
+                });
+        List<String> roots = new ArrayList<>();
+        if (!wk.isBlank()) roots.add("work:" + wk);
+        if (!tt.isBlank()) roots.add("title:" + tt);
+        int deleted = eraseDerivedRows(db, List.of(), roots, wk, generation, reason == null ? "work_delete" : reason);
+        db.delete(DELETION_TABLE, "key=?", new String[]{DEL_WORK_PREFIX + generation});
+        return deleted;
+    }
+
     synchronized List<JSONObject> derivedMemories(String kind, String workKey, String scope) {
-        StringBuilder sql = new StringBuilder("SELECT id,kind,scope,work_key,source_ids,generation,text,created_at,updated_at,status ")
+        StringBuilder sql = new StringBuilder("SELECT id,kind,scope,work_key,source_ids,generation,text,created_at,updated_at,status,data ")
                 .append("FROM derived_memories WHERE status='active'");
         List<String> args = new ArrayList<>();
         if (kind != null && !kind.isBlank()) { sql.append(" AND kind=?"); args.add(kind.strip()); }
@@ -825,7 +943,8 @@ final class Store extends SQLiteOpenHelper {
                     o.put("id", c.getLong(0)).put("kind", c.getString(1)).put("scope", c.getString(2))
                             .put("work_key", c.getString(3)).put("source_ids", new JSONArray(c.getString(4)))
                             .put("generation", c.getLong(5)).put("text", c.getString(6))
-                            .put("created_at", c.getLong(7)).put("updated_at", c.getLong(8)).put("status", c.getString(9));
+                            .put("created_at", c.getLong(7)).put("updated_at", c.getLong(8)).put("status", c.getString(9))
+                            .put("data", c.getString(10) == null ? "{}" : c.getString(10));
                     out.add(o);
                 } catch (org.json.JSONException impossible) { throw new IllegalStateException(impossible); }
             }
@@ -1168,6 +1287,8 @@ final class Store extends SQLiteOpenHelper {
             db.delete("entries", "id=?", new String[]{Long.toString(rowId)});
             try { searchIndex.remove(db, rowId); } catch (RuntimeException ignored) {}
             if (archive != null) archive.delete(rowId); else MemoryArchive.markDeleted(narrative(), rowId);
+            try { UnifiedMemoryLedger.onEntryDeleted(narrative(), rowId, row.optString("body"), System.currentTimeMillis()); } catch (RuntimeException ignored) {}
+            try { Phase16DeletionHooks.onEntryDeleted(narrative(), rowId, row.optString("body"), System.currentTimeMillis()); } catch (RuntimeException ignored) {}
             MemorySink sink = memorySink;
             if (sink != null) sink.onEntryDeleted(rowId);
             refs.add("entry:" + rowId);
@@ -1176,6 +1297,8 @@ final class Store extends SQLiteOpenHelper {
         if (!safeWork.isBlank()) cascadeRoots.add("work:" + safeWork);
         long cascadeGeneration = workGeneration > 0 ? workGeneration : deletionGeneration();
         eraseDerivedRows(db, List.of(), cascadeRoots, safeWork, cascadeGeneration, "work_delete");
+        try { UnifiedMemoryLedger.onWorkDeleted(narrative(), safeWork, safeTitle, System.currentTimeMillis()); } catch (RuntimeException ignored) {}
+        try { Phase16DeletionHooks.onWorkDeleted(narrative(), safeTitle, safeWork, System.currentTimeMillis()); } catch (RuntimeException ignored) {}
         java.util.Set<String> diaryRefs = new java.util.HashSet<>(refs);
         if (!safeWork.isEmpty()) diaryRefs.add("work:" + safeWork);
         if (!safeWork.isEmpty() || !refs.isEmpty()) new Diary.Book(narrative()).forgetSources(diaryRefs, safeWork.isEmpty() ? null : safeTitle);
@@ -1253,6 +1376,9 @@ final class Store extends SQLiteOpenHelper {
         db.delete("entries", "id=?", new String[]{Long.toString(id)});
         try { searchIndex.remove(db, id); } catch (RuntimeException ignored) {}
         if (archive != null) archive.delete(id); else MemoryArchive.markDeleted(narrative(), id);
+        // Phase 16: propagate deletion to derived summaries/jokes/reflections/preferences via source_ids + tombstones.
+        try { UnifiedMemoryLedger.onEntryDeleted(narrative(), id, deletedBody, System.currentTimeMillis()); } catch (RuntimeException ignored) {}
+        try { Phase16DeletionHooks.onEntryDeleted(narrative(), id, deletedBody, System.currentTimeMillis()); } catch (RuntimeException ignored) {}
         MemorySink sink = memorySink;
         if (sink != null) sink.onEntryDeleted(id);
         // Deleting a memory removes the diary sentence written from it.
@@ -1403,6 +1529,8 @@ final class Store extends SQLiteOpenHelper {
                 // PS-01: every imported row is sanitized regardless of its source label (a backup can claim "user").
                 String importedBody = Rules.redact(row.getString("body"));
                 if (importedBody.isBlank()) continue;
+                // Phase 16: deleted memories stay deleted across backup import (tombstone hash check).
+                if (UnifiedMemoryLedger.isTextDeleted(narrative(), importedBody.strip())) continue;
                 long id = write(db, kind, importedBody, source, row.optInt("weight", 3),
                         row.optLong("updated", System.currentTimeMillis()), row.optInt("confidence", 100),
                         row.optString("work_key", ""), row.optString("event_key", ""),

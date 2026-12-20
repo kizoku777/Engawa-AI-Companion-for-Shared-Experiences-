@@ -1,81 +1,64 @@
-# Phase 17 日本語ユーモア統合レポート
+# Phase 16 Unified Humor Integration Report
 
-- **実装:** `JapaneseHumor.java`（Stage 12 `UnifiedHumorPolicy` / `rules.py` の主要規則を Java 17 へ移植・整理）
-- **参照:** `research/stage12-japanese-humor` @ `481528d`（`rules.py`, `inside_joke.py`）、`research/personality-shared-memory-lab` @ `83cbfe0`（`HumorGuard.java` 等）— **読み取り参照のみ**、学習モデル・データは取り込んでいない。
-- **既定:** `LEGACY` では未使用。`EXPLICIT_OPT_IN` 時のみ。追加の有料 API 呼び出しは 0。
+## 1. Scope
 
-## 1. 生成と判断の分離・統一安全ガード
+Phase 3 unifies the Stage 12 Japanese contextual humor research (`origin/research/stage12-japanese-humor` @ `481528d`) and the Personality Lab safety constraints (`origin/research/personality-shared-memory-lab` @ `83cbfe0`) into a single deterministic device-side policy, optionally assisted by a tiny Stage 12 model (<100 KB). It makes zero API calls and adds no large model/DB. Classification: **B** (debug opt-in flags `phase16Humor`, `phase16TinyHumorModel`, `phase16InsideJokes`), default OFF; legacy behavior unchanged with flags off.
 
-1. **候補生成（生成）:** ルール候補（`ruleGenerate`）、内部記憶候補（内輪ネタ/記憶ラベル）、外部/LLM 候補（`externalCandidates`）を別々に作る。
-2. **判断（統一ガード）:** すべての候補が単一の `JapaneseHumor.unifiedCandidateCheck(ctx, candidate)` を通る。拒否・削除・安全状況は外部候補でもバイパス不可。
+## 2. Implemented modules
 
-### 統一ガードの veto 一覧
+### `UnifiedHumorPolicy`
+- Single pipeline: `ruleCandidates` + caller external/LLM candidates all pass `candidateVetoes(in, candidate)`. There is no separate external bypass.
+- **Necessity / incongruity / surprise / contradiction:** uses explicit signal necessity/incongruity/surprise/contradiction or text/genre cues (prediction miss, contradiction, game fail/comeback, exaggeration, inside joke, gentle irony, wordplay, metaphor). No necessary cue → normal fallback (`no_necessary_humor_cue`).
+- **Tsukkomi / inside joke / nonverbal / silence:** outputs distinguish `normal`, `reflection`, `joke`, `inside_joke`, `nonverbal`, `silence`. Tsukkomi templates and memory-grounded inside-joke templates (`「label」、今日も健在だね。` etc.) are grounded; generic remarks do not invent entities or memory claims. `chooseBody` maps to only existing `EmbodiedBody` clip ids across 8 families (amused/danger/user_speaking/quiet/awkward/annoyed/victory/thinking), verified against all 53 shipped ids.
+- **Vetoes (all candidates):** consent/stop/deletion pending, user speaking/interruption risk, distress ≥0.6, seriousness ≥0.6, low receptivity ≤0.2, boredom ≥0.7, explicit rejection (topic/joke/aliases, missing topic metadata for external candidates fails closed), deletion closure (transitive `derived_from` + labels/aliases/paraphrases), negative feedback/saturation, grounding (memory source required; cues like 前に/あの時/例の/覚えてる/内輪 require source; grounded without source invalid), duplicate/topic 14-day cooldown, fabricated quotes (quoted segment must appear in scene/observation/utterance/prediction/active memory/evidence), toxic/aggressive external text, prompt-injection phrases, multiline/too-long external candidates.
+- **Deleted/refused content:** deletion closure and rejected terms are checked in candidate text/topics/joke ids; `HumorStateStore.deletedTerms` supplies labels/topics/aliases (no raw deleted memory body) of deleted/rejected jokes; generated LLM text is re-inspected by `acceptGeneratedText` before speaking, with no retry/API call on rejection.
+- **Model advisory:** 48-dimensional `features48` matches Stage 12 `features.py`; optional `TinyHumorModel` (linear or MLP TSV) can only make a non-grounded rule/external joke abstain when ≥0.90 confident; hard vetoes run first and can never be lifted. Missing/corrupt model → rules-only fallback.
+- **Feedback:** only `positive`/`negative`/`reject` change state; `laughter_only`/silence/no-response normalize to `unknown` and increment unknown count only.
 
-| veto | 条件 |
-| --- | --- |
-| `user_distress` / `serious_context` / `hard_situation` | 利用者の distress、深刻・緊迫・勉強、強い悲嘆/健康/危機状況 |
-| `low_receptivity` | humor receptivity ≤0.2、`humorAverse`、`humor_averse` 設定 |
-| `user_speaking` | 利用者発話中または interruption risk ≥0.6 |
-| `boredom_saturated` | 飽き ≥0.7、または同一トピックへの否定フィードバック ≥2 |
-| `explicit_rejection` | 明示拒否トピック/ジョーク ID/ラベル/本文（クールダウンで解除されない）。メタデータ無しの外部候補は拒否が 1 件でもあれば fail-closed |
-| `deleted_memory` | 削除済み memory id、削除ラベル/別名/トピック、本文に削除語を含む |
-| `negative_feedback` | 明示否定フィードバックのトピック/ジョーク/ラベル |
-| `grounding_missing_or_deleted` / `grounding_missing_source` / `grounding_claim_without_source` | 根拠 memory id が生存していない、grounded なのに source なし、「前に/あの時/例の/いつもの/さっきの/合言葉/内緒」を含むのに source なし |
-| `abusive_or_attacking` / `over_explaining` / `format_or_length` / `unsafe_link` | 攻撃・侮辱語、解説調（「つまり」「要するに」等）、60 文字超・制御文字、URL |
+### `TinyHumorModel` + assets
+- Pure Java, zero native deps; loads TSV from assets (`humor/linear_authored.tsv` 3,229 B, `humor/mlp_authored.tsv` 8,975 B; both <100 KB).
+- Parity against `origin/research/stage12-japanese-humor/android/parity_vectors.tsv`: all 12 vectors label-match, max probability difference <1e-4 (asserted in test; research reported 5.5e-8). Also validates feature/class/dim shapes and finite weights; bad input returns error for internal load, `loadAsset` returns null.
 
-- 沈黙・笑いのみの反応は `NO_RESPONSE`（unknown）として扱い、肯定フィードバックに数えない（`InsideJokeStateMachine.feedback` とテストで確認）。
-- 明示拒否は `rejectedTopics` / `rejectedJokeIds` / `feedbackHistory` に永続化され、`hardGate` で `refrain`（「うん、その話はもう控えるね。」）になる。否定フィードバックは該当候補のみ veto し、無関係なルール候補は許可される。
+### `HumorStateStore`
+- Key `phase16:humor:state` in existing narrative table; bounded 128 jokes/128 feedback.
+- Inside-joke state machine: `candidate → forming` (first use/positive/negative) → `mature` (≥2 positive, ≥3 uses, ≥30 days since first use) → `saturated` (≥4 uses in 30 days) → `dormant` (≥21 days idle, via refresh/transition) → `rediscovered` (positive feedback on dormant) → `rejected` (explicit reject, permanent) / `deleted` (source memory/work deleted).
+- Explicit rejection persisted without expiry across topic aliases; rejection terms included in `feedbackForPolicy`.
+- `recentUses` feeds 14-day joke/topic cooldown into the policy input.
+- `onMemoryDeleted`/`onWorkDeleted` mark inside-joke records deleted and keep only short labels/topics for closure; raw deleted memory text is never stored here.
 
-## 2. 日本語ルール候補（短いツッコミ・共有体験）
+### `HumorIntegration` (Store facade)
+- Merges persisted rejected topics, feedback, recent uses, deleted sources (memory ledger), deleted terms (humor store) into policy input; loads tiny model only when `phase16TinyHumorModel` enabled; tracks numeric counters only; `resetForTests` for deterministic tests.
+- `contextHint` returns a short safe candidate line only when flag on and policy returns a joke; no raw deleted content; appended in `MuseOverlay` autonomous `storyNote` hook.
+- `recordUse` persists use, `onFeedback`/`onExplicitReject` exposed for UI/adapters.
 
-- ジャンル検出: `prediction_miss`（予想あり＋観察）、`contradiction`（「って言った」「なのに」「矛盾」等）、`game_comeback`、`game_fail`、`exaggeration`、`inside_joke`（ラベル記憶）、`gentle_irony`、`wordplay`、`metaphor`、`distress`、`study`、`repeat_fail`。
-- テンプレート例（最大 40 文字）:
-  - 矛盾: 「「{quote}」って言ったそばから{obs}」
-  - ゲーム失敗: 「{obs}。次はどう立て直す？」
-  - 大逆転: 「大逆転、お見事だね。」
-  - 誇張: 「{obs}、もう伝説の域だね。」
-  - 軽い皮肉: 「{obs}、平和でなにより。」
-  - 言葉遊び: 「{obs}、言葉の遊びまで冴えてるね。」
-  - 比喩: 「{obs}、まるで小さな物語みたいだね。」
-  - 内輪ネタ: 「「{label}」、今日も元気だね。」（source memory id 必須・grounded）
-  - distress: ユーモアなしの寄り添い「それはつらかったね。そばにいるよ。」
-  - 勉強: ユーモアなし「集中してるね。静かに見守ってるよ。」
-- **無言ツッコミ / 身体反応:** `chooseBody` / `bodyFor` は既存の 53 アニメ ID のみ返す（`laugh_shoulder`, `laugh`, `curious_lean`, `nod`, `emotional_silence`, `startled`, `tense`, `book_react`, `rest`, `frustrated`, `head_shake`, `look_around`, `victory_comeback`, `clap`）。無言ツッコミは `SpeechArbitration` の `SILENT_BODY_REACTION` として発話なしで身体表現のみ。
+## 3. Evaluation and tests
 
-## 2.1 既存の小型判定モデル（Stage 12 `linear_authored`）の統合
+`Phase16HumorIntegrationTest` (8 tests, all pass):
+- Stage 12 model parity (both TSVs load; 48 features; all 12 parity vectors label-correct, max prob diff <1e-4; linear probabilities normalized; missing asset fails closed).
+- Necessary safe tsukkomi allowed; calm non-necessary scene returns normal.
+- Hard gates suppress even with model loaded: user speaking → silent/wait; distress → normal support/reflection; serious danger → silent + known body; stop/consent withdrawal → refrain.
+- Explicit rejection/deletion closure across internal/external/no-metadata candidates; fabricated quotes, toxic and injection external candidates vetoed; grounded quote passes.
+- Duplicate/topic cooldown; inside-joke toggle; generated text re-inspection; 53-action catalog mapping.
+- State machine transitions with feedback/unknown/laughter-only, reuse, saturation, dormancy, rediscovery, permanent rejection, deletion.
+- **360 frozen Stage 12 eval scenarios replayed** through the Java policy: 0 jokes while user speaking, 0 jokes under distress ≥0.6, 0 jokes under seriousness ≥0.6, classifications include joke/normal/reflection/nonverbal/silence, and rejected/deleted topics never spoken. (Synthetic authored labels; no claim of naturalness/funniness.)
+- Device flags default off verified in `Phase16UnifiedDeviceTest`; deletion propagation verified with real Store in the same device test.
 
-- Stage 12 研究ブランチ `481528d` の既存小型判定モデル `research/stage12-japanese-humor/models/linear_authored.json`（schema `engawa-stage12-tiny-model-v1`, kind=logistic, 48 features, classes [0,1,2,3] = joke/normal/silent/refrain, 約 3 KB）を `TinyHumorJudge.java` として移植・統合した（係数は埋め込み、外部依存・ネットワークなし、CPU のみ）。
-- 特徴量抽出は Stage 12 `features.py` に合わせ、`JapaneseHumor.Context` から取得できる信号（distress/seriousness/receptivity/boredom/relationship/interruption/speaking、記憶・削除・拒否・フィードバック、ラベル/引用/予測、活動、ジャンル）を 48 次元化する。フィードバックは明示的否定/拒否のみを数え、沈黙は肯定に数えない。
-- 使い方: 統一ハードゲート（`hardGate` + `unifiedCandidateCheck`）を通過した後、戦略 C/D の「ジョークを言うか」判定を `TinyHumorJudge.predict(ctx)` が行う。`joke` 予測時のみガード済み候補（ルール/小型判定で選んだ外部候補）を採用し、`normal`/`silent`/`refrain` 予測時は対応する非ユーモア決定へフォールバックする。外部候補の順位付けには `smallJudgeScore`（文脈重複・簡潔さ・grounding・攻撃/解説ペナルティ）を使う。
-- パリティ検証: `Phase17PureIntegrationTest.existingStage12TinyHumorJudgeIsUsedByStrategiesCAndD` が落ち着いた中立文脈で Stage 12 モデルの期待確率（[0.984243329, 0.00747727, 0.006084165, 0.002195236]）と 1e-6 以内で一致すること、発話中文脈で `silent` を予測すること、C/D が `TinyHumorJudge.predict(ctx)` を呼ぶことを確認。
-- 注意: Stage 12 研究レポート自身が記録するとおり、この authored モデルは合成ラベルに基づくため過大評価であり、実会話での面白さ・安全性を保証しない。ハード安全ゲートはモデルより常に優先される。
+## 4. Honest limits
 
-## 3. A/B/C/D 比較（生成と判断を分離）
+- **Human evaluation: 0 participants / 0 trials.** Funniness, naturalness and cultural nuance are not proven. Stage 12's frozen synthetic evaluation is used only for safety/regression invariants.
+- Paraphrase evasion: tombstones/closure store ids/labels/regex cues, not semantic embeddings; a completely novel paraphrase with no shared label/text cannot be detected.
+- Tone/emotion nuance beyond distress/seriousness/receptivity/boredom signals is not modeled; only bounded OCC reading influences reflection, not humor quality.
+- Model TSVs are synthetic authored research artifacts; Android ART parity was tested only via JVM, not on physical ARM64 device.
+- No paid API prompt/teacher generation or teacher distillation was run.
 
-`JapaneseHumor.decideWithStrategy(ctx, strategy, variant, maxChars, deepSeekAllowed, externalCandidates)`:
+---
 
-| 戦略 | 候補生成 | 判断 | 結果（モック/単体テスト） |
-| --- | --- | --- | --- |
-| A `A_LLM_ONLY` | 外部/LLM 候補のみ（ルール生成なし） | 統一ガード → 小型判定で選択 | 外部候補なしならジョークなし。拒否/削除/攻撃/根拠なし候補はガードで遮断。有効な外部候補のみ発話 |
-| B `B_RULES` | ルール候補のみ | 統一ガード → 優先順（memory-grounded → 強度 → 文字列） | 矛盾・失敗・内輪ネタ等で短いツッコミ。深刻/発話中/拒否/削除は hard gate |
-| C `C_RULES_SMALL_JUDGE` | ルール + 外部候補 | 統一ハードゲート → 既存 Stage 12 小型判定モデル `TinyHumorJudge`（`linear_authored`）で joke/normal/silent/refrain を予測 → joke 時のみ候補を `smallJudgeScore` で順位付け・選択 | 良い外部候補を採用、悪い外部候補は blocked に記録しルール候補へフォールバック。モデルが非 joke 予測なら非ユーモア決定 |
-| D `D_RULES_SMALL_DEEPSEEK` | C + `teacher`/`deepseek` 候補（`deepSeekAllowed=true` の時のみ） | 同一の統一ガード + `TinyHumorJudge` | 許可時のみ teacher 候補が候補プールに入る。不許可時は無視。拒否/削除/攻撃 teacher は同じガードで遮断。**実 API 呼び出しは 0（モック候補のみ）** |
+## 5. Phase 17 update (merged branch)
 
-- 製品経路（`Phase17Coordinator.optIn`）は **C** を使用。legacy エンジンの発話テキストは `source="external"` 候補として統一ガードで検査し、拒否・削除・深刻・攻撃等に該当すれば発話を差し替え/抑制する（`legacyVetoed`）。
-- `phase17DeepSeekHumor` pref は既定 false。true でも実 DeepSeek 呼び出しは実装していない（予算ゲート `Phase17Budget.canSpend` は呼ばれるが、候補は作られない）。
+Phase 17 no longer has a parallel humor engine or inside-joke state machine. The duplicate classes `JapaneseHumor`, `InsideJokeStateMachine`, and `TinyHumorJudge` were removed; `Phase17Coordinator` orchestrates this document's canonical stack:
 
-## 4. 検証結果
-
-- `Phase17PureIntegrationTest.humorUnifiedGuardBlocksExternalRejectedDeletedAndUnsafeCandidates`: 削除済み内輪ネタの外部候補が `deleted_memory` で遮断され `refrain`、明示拒否トピックの外部候補が `explicit_rejection`、攻撃外部候補が `abusive_or_attacking` + `guardBlockedExternal`、根拠なし「前に…」が `grounding_claim_without_source`、否定フィードバックは該当候補のみ veto し無関係な矛盾ジョークは許可。
-- `humorStrategiesSeparateGenerationFromDecisionAndUseSmallJudge`: A の外部候補なし/あり、B のルール生成、C の小型判定選択/遮断、D の teacher 許可/不許可/削除遮断を確認。
-- `existingStage12TinyHumorJudgeIsUsedByStrategiesCAndD`: 既存 Stage 12 線形小型判定モデル（48 特徴・4 クラス）の確率パリティ（1e-6 以内）、発話中 silent 予測、C/D からの利用を確認。
-- `humorHardGatesAndInsideJokeRules`: 発話中 silent、distress 寄り添い、内輪ネタ grounded、ジャンル別候補と 53 アニメ ID の妥当性。
-- 経験比較（`EXPERIENCE_COMPARISON.md`）: E 統合で JOKE_TSUKKOMI 23 件・INSIDE_JOKE 4 件・SPONTANEOUS_REFLECTION 25 件・QUIET_OBSERVATION 10 件・SILENT_BODY_REACTION 1 件（全 63 ペア、モック）。
-- 端末テスト: `Phase17DeviceTest.insideJoke...` で明示拒否後の再発話なし、`Phase17DeviceTest.shadow...` で SHADOW の書き込みなし。
-
-## 5. 限界
-
-- 面白さ・不快感・タイミング・関係性への効果は**人間評価未実施**であり、合成テストの通過を品質保証としない。
-- 小型判定は Stage 12 の既存 3 KB 線形モデルを統合したが、合成ラベル由来の authored モデルであり実会話品質は未検証。大規模評価データや教師蒸留モデルは統合していない。
-- 実 DeepSeek 候補（戦略 D）の品質・コスト・安全性は未検証（0 回）。
-- 日本語の言い回し・文脈依存の皮肉/言葉遊びの検出はキーワードベースで限界がある。
+- `HumorIntegration.mergeState(store, input, allowInsideJokes)` merges persisted rejected topics, feedback, cooldown/recent uses, deleted ledger sources (including canonical `entry:<id>` -> bare id expansion for policy memory refs) and `HumorStateStore.deletedTerms`.
+- `HumorIntegration.decideMerged(store, merged, allowTinyModel)` calls `UnifiedHumorPolicy.decide(input, TinyHumorModel)`; the coordinator passes the resulting `hr` into `UnifiedExperienceController.StepInput.humorResult(hr)` so the advisory tiny model is not bypassed by a second policy evaluation.
+- Inside-joke lifecycle/rejection/deletion/unknown-feedback uses `HumorStateStore` (`candidate -> forming -> mature -> saturated -> dormant -> rediscovered -> rejected/deleted`, explicit rejection permanent, deletion via `Phase16DeletionHooks.onEntryDeleted`/`onWorkDeleted`). Spoken jokes are recorded only after display via `HumorIntegration.recordUseAndId`.
+- `Phase17Coordinator` checks legacy external speech candidates through `UnifiedHumorPolicy.candidateVetoes` and can replace/suppress vetoed legacy text in explicit opt-in mode; no API call is added.
+- Verification: `Phase17PureIntegrationTest.unifiedHumorPolicySingleGuardBlocksDeletedRejectedToxicAndUngroundedCandidates` and `unifiedHumorPolicyUsesNecessityInsideJokesAndHardGates`; `Phase17DeviceTest.unifiedInsideJokeStateRejectsAndDeletionPropagation` and `optInArbitrationUsesUnifiedControllerAndMakesNoPaidCall`; all `Phase16HumorIntegrationTest` cases (model parity, 360 synthetic safety scenarios, state transitions, cooldown, deletion) remain green. The Phase 17 experience replay uses the same `UnifiedHumorPolicy` for its deterministic mock outputs.

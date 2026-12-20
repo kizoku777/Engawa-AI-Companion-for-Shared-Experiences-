@@ -1,6 +1,8 @@
 package dev.muse.plus;
 
 import android.content.Context;
+import android.content.ContextWrapper;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Debug;
 import android.os.SystemClock;
@@ -32,9 +34,16 @@ public class Phase17SoakDeviceTest {
         Bundle args = InstrumentationRegistry.getArguments();
         Assume.assumeTrue("phase17Soak=true required", "true".equals(args.getString("phase17Soak")));
         int minutes = Math.max(1, Integer.parseInt(args.getString("phase17SoakMinutes", "31")));
-        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext().getApplicationContext();
+        String prefsName = "phase17-soak-prefs-" + System.nanoTime();
+        Context sandbox = new ContextWrapper(context) {
+            @Override public SharedPreferences getSharedPreferences(String name, int mode) {
+                return context.getSharedPreferences(prefsName, mode);
+            }
+            @Override public Context getApplicationContext() { return this; }
+        };
         context.deleteDatabase(DB);
-        Store store = new Store(context, DB);
+        Store store = new Store(sandbox, DB);
         store.prefs.edit().remove(Phase17Flags.PREF_MODE).remove(Phase17Flags.PREF_OPT_IN)
                 .putBoolean("narrativeMemory", true).putBoolean("history", true)
                 .putBoolean("preferSilent", false).putBoolean("humorAverse", false)
@@ -149,6 +158,7 @@ public class Phase17SoakDeviceTest {
         assertTrue("coordinator stayed on the opt-in path", c.summary().contains("mode=opt_in"));
         store.close();
         context.deleteDatabase(DB);
+        context.deleteSharedPreferences(prefsName);
     }
 
     private static long dbSizeKb(Context context) {

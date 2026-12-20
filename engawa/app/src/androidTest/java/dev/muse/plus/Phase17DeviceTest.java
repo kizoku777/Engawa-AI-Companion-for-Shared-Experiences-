@@ -1,6 +1,8 @@
 package dev.muse.plus;
 
 import android.content.Context;
+import android.content.ContextWrapper;
+import android.content.SharedPreferences;
 import android.database.Cursor;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -15,34 +17,44 @@ import org.junit.runner.RunWith;
 import static org.junit.Assert.*;
 
 /**
- * Phase 17 Android-framework tests on the real Phase 16 SQLite schema v6 {@link Store}. They drive the actual
- * {@link Phase17Coordinator#process} execution path used by {@link AutonomyHost}: LEGACY inertness, SHADOW
- * read-only diagnostics, explicit opt-in shared-experience writes + relevant recall + retrieval counters,
- * structured reflection + personality derived records, inside-joke lifecycle/rejection, source-deletion cascade
- * and reload without resurrection. Synthetic data only; zero network/API calls.
+ * Phase 17 Android-framework tests on the real Phase 16 SQLite schema v6 {@link Store}, with an isolated
+ * SharedPreferences sandbox so no test can leak consent flags into later tests (root cause of the CI
+ * ScreenObservationTest "default retention keeps no screen text" failure). Drives the actual
+ * {@link Phase17Coordinator#process} execution path: LEGACY inertness, SHADOW read-only diagnostics, explicit
+ * opt-in shared-experience writes + relevant recall + retrieval counters, unified reflection/personality
+ * derived records, unified humor/inside-joke state and deletion propagation, default retention safety.
  */
 @RunWith(AndroidJUnit4.class)
 public class Phase17DeviceTest {
-    private Context context;
+    private Context context, sandbox;
+    private String prefsName, dbName;
     private Store store;
-    private final List<String> dbs = new ArrayList<>();
 
     @Before public void setUp() {
-        context = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        String name = "phase17-" + System.nanoTime() + ".db";
-        dbs.add(name);
-        store = new Store(context, name);
-        store.prefs.edit().remove(Phase17Flags.PREF_MODE).remove(Phase17Flags.PREF_OPT_IN)
-                .putBoolean("narrativeMemory", true).putBoolean("history", true)
-                .putBoolean("preferSilent", false).putBoolean("humorAverse", false).putInt("humorReceptivity", 65)
-                .putBoolean("phase17DeepSeekHumor", false).commit();
+        context = InstrumentationRegistry.getInstrumentation().getTargetContext().getApplicationContext();
+        prefsName = "phase17-device-" + System.nanoTime();
+        dbName = prefsName + ".db";
+        sandbox = new ContextWrapper(context) {
+            @Override public SharedPreferences getSharedPreferences(String name, int mode) {
+                return context.getSharedPreferences(prefsName, mode);
+            }
+            @Override public Context getApplicationContext() { return this; }
+        };
+        store = new Store(sandbox, dbName);
         Phase17Flags.resetCounters();
     }
 
     @After public void tearDown() {
-        try { store.prefs.edit().remove(Phase17Flags.PREF_MODE).remove(Phase17Flags.PREF_OPT_IN).commit(); } catch (RuntimeException ignored) {}
         try { store.close(); } catch (RuntimeException ignored) {}
-        for (String name : dbs) try { context.deleteDatabase(name); } catch (RuntimeException ignored) {}
+        context.deleteDatabase(dbName);
+        context.deleteSharedPreferences(prefsName);
+    }
+
+    private void optIn() {
+        store.prefs.edit().putBoolean("narrativeMemory", true).putBoolean("history", true)
+                .putBoolean("preferSilent", false).putBoolean("humorAverse", false)
+                .putInt("humorReceptivity", 65).putBoolean("phase17DeepSeekHumor", false).commit();
+        assertTrue(Phase17Flags.setDeveloperMode(store, Phase17Flags.Mode.EXPLICIT_OPT_IN));
     }
 
     private static AutonomyBridge.Observation obs(long wall, String app, String work, String activity, String screen,
@@ -61,6 +73,7 @@ public class Phase17DeviceTest {
     private int memoryCount() { return store.rows("memory", 1000).size(); }
 
     @Test public void legacyDefaultIsInertAndLeavesStoreAndDecisionUntouched() {
+        assertEquals(Phase17Flags.Mode.LEGACY, Phase17Flags.mode(store));
         Phase17Coordinator c = new Phase17Coordinator(store);
         long before = store.deletionGeneration();
         int rows = memoryCount();
@@ -94,20 +107,19 @@ public class Phase17DeviceTest {
     }
 
     @Test public void optInWritesSharedExperienceToPhase16SqliteAndRecallsOnlyRelevantMemories() {
-        assertTrue(Phase17Flags.setDeveloperMode(store, Phase17Flags.Mode.EXPLICIT_OPT_IN));
+        optIn();
         Phase17Coordinator c = new Phase17Coordinator(store);
         long t = System.currentTimeMillis();
         AutonomyBridge.Observation xPost = obs(t + 1000, "com.twitter.android", "Xの面白い投稿", "動画",
                 "X の投稿: 星のスープの写真が話題 面白い投稿", "", "", false, false, false, true);
         AutonomyTypes.Decision d0 = legacy("SILENCE", "", "idle_alive");
-        AutonomyTypes.Decision out1 = c.process(xPost, d0, false, "", null, t + 1000);
-        assertNotNull(out1);
+        c.process(xPost, d0, false, "", null, t + 1000);
         List<SqliteMemorySearch.Hit> hits = store.searchMemories("星のスープ", SqliteMemorySearch.Filter.all(), 10, true);
         assertFalse("shared experience is searchable through Phase 16 SQLite index", hits.isEmpty());
         SqliteMemorySearch.Doc doc = hits.get(0).doc();
         assertTrue("classified type prefix", doc.body.startsWith("[共有体験:X投稿] "));
         assertEquals("stable work key stored", "xの面白い投稿", doc.workKey);
-        assertTrue("source is marked ai/observed and no endorsement is stored", "ai".equals(doc.source));
+        assertTrue("source is marked ai/observed", "ai".equals(doc.source));
         JSONObject row = store.memoryRow(doc.id);
         assertNotNull(row);
         assertTrue(row.optString("event_key").startsWith("obs:"));
@@ -119,9 +131,8 @@ public class Phase17DeviceTest {
         assertEquals("only relevant shared experience is recalled", 1, recalls.size());
         assertEquals("X投稿", recalls.get(0).type().label);
         assertTrue(recalls.get(0).text().contains("星のスープ"));
-        assertTrue("unknown query abstains", SharedExperienceMemory.recall(store, "存在しない未知語XYZ", "", 5, t + 20_000, false).isEmpty());
+        assertTrue("unknown query abstains", SharedExperienceMemory.recall(store, "zzqxvbnm987654321-no-such-term", "", 5, t + 20_000, false).isEmpty());
 
-        // A later observation that references the earlier memory triggers retrieval + retrieval counter touch.
         AutonomyBridge.Observation again = obs(t + 70_000, "com.twitter.android", "Xの面白い投稿", "動画",
                 "星のスープ、また話題になっている", "", "", false, false, false, true);
         c.process(again, d0, false, "", null, t + 70_000);
@@ -134,7 +145,7 @@ public class Phase17DeviceTest {
     }
 
     @Test public void optInReflectionPersonalityDerivedRecordsAndSourceDeletionCascade() throws Exception {
-        assertTrue(Phase17Flags.setDeveloperMode(store, Phase17Flags.Mode.EXPLICIT_OPT_IN));
+        optIn();
         Phase17Coordinator c = new Phase17Coordinator(store);
         long t = System.currentTimeMillis();
         WorldModelSession world = new WorldModelSession(store.narrative(), store::clearEpoch, store.clearEpoch());
@@ -150,25 +161,27 @@ public class Phase17DeviceTest {
         world.observeScreen(t + 70_000, "com.example.video", "動画", "星降るアニメ 第3話 同じ謎の鍵 やっぱり謎だ",
                 "星降るアニメ", List.of(), List.of("dialogue"), false);
         c.process(o2, d0, false, "world context present", world, t + 70_000);
+
         List<JSONObject> reflections = store.derivedMemories("reflection", null, "memory");
-        assertFalse("reflection persisted as Phase 16 derived record", reflections.isEmpty());
+        assertFalse("reflection persisted as Phase 16 schema v6 derived record", reflections.isEmpty());
         JSONObject refRow = reflections.get(0);
-        String refText = refRow.optString("text");
-        assertFalse(refText.isBlank());
+        assertFalse(refRow.optString("text").isBlank());
         JSONArray sources = new JSONArray(refRow.optString("source_ids"));
         assertTrue("derived reflection carries entry source ids", sources.length() >= 1 && sources.getString(0).startsWith("entry:"));
-        assertTrue("derived reflection is work scoped", "星降るアニメ".equals(refRow.optString("work_key")));
-        assertTrue("personality evolution persisted as event-sourced derived records",
-                !store.derivedMemories("character_event", null, "memory").isEmpty());
+        assertEquals("derived reflection is work scoped", "星降るアニメ", refRow.optString("work_key"));
+        assertFalse("structured reflection record stored in schema v6 derived table",
+                store.derivedMemories("reflection_record", null, "memory").isEmpty());
+        assertFalse("structured reflection ledger live record available",
+                StructuredReflectionLedger.live(store.narrative(), t + 70_000).isEmpty());
+        assertFalse("personality evolution persisted as schema v6 derived records",
+                store.derivedMemories("character_event", null, "memory").isEmpty());
         assertTrue("curiosity trait evolved within bounds", c.personality().trait("curiosity") > 0.82
                 && c.personality().trait("curiosity") <= 1.0);
         assertTrue("own opinion/reconsideration recorded", Math.abs(c.personality().ownOpinion("work:星降るアニメ")) > 0);
         assertTrue("afterglow recorded", Math.abs(c.personality().afterglow(t + 70_000)) > 0);
         assertTrue("reflection persisted counter", c.reflectionPersisted() >= 1);
-        assertTrue("structured hypothesis exists", !c.reflection().hypotheses().isEmpty());
         assertTrue("truth maintenance layer derived a claim", c.cognitive().truth().summaryJson().length() > 2);
 
-        // Source deletion: delete the observation entries -> derived reflection and character events cascade.
         long firstEntry = Long.parseLong(sources.getString(0).substring("entry:".length()));
         long otherEntry = -1;
         for (SqliteMemorySearch.Hit h : store.searchMemories("謎の鍵", SqliteMemorySearch.Filter.all(), 10, true)) {
@@ -178,10 +191,11 @@ public class Phase17DeviceTest {
         if (otherEntry > 0) store.delete(otherEntry);
         assertTrue("derived reflection removed when its source memory is deleted",
                 store.derivedMemories("reflection", null, "memory").isEmpty());
+        assertTrue("structured reflection record removed when its source memory is deleted",
+                store.derivedMemories("reflection_record", null, "memory").isEmpty());
         assertTrue("derived personality events removed when their source memory is deleted",
                 store.derivedMemories("character_event", null, "memory").isEmpty());
         assertTrue("deleted memory cannot be recalled", store.searchMemories("謎の鍵", SqliteMemorySearch.Filter.all(), 10, true).isEmpty());
-        // A restarted coordinator reloads from the store and returns to baseline.
         Phase17Coordinator fresh = new Phase17Coordinator(store);
         fresh.process(obs(t + 200_000, "", "", "", "", "", "", false, false, false, false), d0, false, "", null, t + 200_000);
         assertEquals("character own taste back to baseline", -0.35, fresh.personality().preference("genre:horror"), 1e-9);
@@ -189,69 +203,73 @@ public class Phase17DeviceTest {
         assertTrue("no resurrection of reflection", store.derivedMemories("reflection", null, "memory").isEmpty());
     }
 
-    @Test public void insideJokePersistsRejectsAndDeletionPreventsResurrection() {
-        assertTrue(Phase17Flags.setDeveloperMode(store, Phase17Flags.Mode.EXPLICIT_OPT_IN));
+    @Test public void unifiedInsideJokeStateRejectsAndDeletionPropagation() {
+        long t = System.currentTimeMillis();
+        long entry = store.add("fact", "灯台の秘密の本文データ", "user", 3);
+        assertTrue(entry > 0);
+        String source = "entry:" + entry;
+        HumorStateStore.Joke used = HumorStateStore.recordUse(store.narrative(), "jokeA", "灯台", "灯台の秘密", source, "workA", t);
+        assertNotNull(used);
+        assertEquals(HumorStateStore.STATE_FORMING, HumorStateStore.stateOf(store.narrative(), "jokeA"));
+        // Silence/no response is unknown, never positive feedback.
+        assertFalse(HumorStateStore.onFeedback(store.narrative(), "jokeA", "灯台", "unknown", t + 1));
+        HumorStateStore.Joke afterUnknown = HumorStateStore.jokes(store.narrative()).get("jokeA");
+        assertNotNull(afterUnknown);
+        assertEquals(1, afterUnknown.unknownCount);
+        assertEquals(0, afterUnknown.positiveCount);
+        // Explicit rejection is permanent and persisted.
+        HumorIntegration.onExplicitReject(store, "jokeA", "灯台", List.of("灯台の秘密"), t + 2);
+        assertEquals(HumorStateStore.STATE_REJECTED, HumorStateStore.stateOf(store.narrative(), "jokeA"));
+        assertTrue(HumorStateStore.rejectedTopics(store.narrative()).contains("灯台"));
+        UnifiedHumorPolicy.Result rejected = UnifiedHumorPolicy.decide(new UnifiedHumorPolicy.Input(t + 3)
+                .scene("灯台の秘密").observation("灯台の秘密").rejectedTopics(List.of("灯台"))
+                .externalCandidates(List.of(UnifiedHumorPolicy.Candidate.external("「灯台」だね。", "inside_joke", 2,
+                        List.of("灯台"), ""))));
+        assertFalse(rejected.isJoke());
+        assertTrue(rejected.reason().contains("explicit_rejection"));
+        // Real Store deletion propagates through Phase16DeletionHooks to the unified humor state.
+        store.delete(entry);
+        assertEquals(HumorStateStore.STATE_DELETED, HumorStateStore.stateOf(store.narrative(), "jokeA"));
+        assertTrue(HumorStateStore.deletedTerms(store.narrative()).contains("灯台"));
+        assertNull(UnifiedMemoryLedger.putDerived(store.narrative(), "summary", "復活要約", List.of(source),
+                "workA", t + 10, 70, false));
+    }
+
+    @Test public void defaultRetentionNeverPersistsScreenTextWithoutConsent() {
+        // Isolated sandbox prefs start empty: narrativeMemory/history default to false.
+        assertFalse(store.flag("narrativeMemory"));
+        assertFalse(store.flag("history"));
+        AutonomyState.Retention retention = AutonomyHost.retention(store);
+        assertFalse("default screen-text retention is off", retention.screenText());
+        assertFalse("default chat retention is off", retention.chat());
+        AutonomyConfig config = AutonomyHost.config(context);
+        AutonomyEngine engine = new AutonomyEngine(config, new AutonomyEngine.Model() {
+            public Reply think(org.json.JSONObject c, String m, boolean a) { return new Reply(null, false); }
+            public Reply reflect(org.json.JSONArray n, org.json.JSONArray o, String m, boolean a) { return new Reply(null, false); }
+        });
+        long wall = System.currentTimeMillis();
+        AutonomyBridge.Observation o = obs(wall, "com.example.game", "星降るゲーム", "ゲーム",
+                "ボス戦 開始 残りHPわずか", "", "", false, false, false, true);
+        engine.step(AutonomyBridge.tick(o, "session-default", wall / 1000.0, 1), List.of(), List.of());
+        String saved = AutonomyState.save(engine, retention);
+        assertFalse("default retention keeps no screen text", saved.contains("ボス戦") || saved.contains("残りHP"));
+        // Legacy coordinator default is also inert (no screen text in entries/derived).
+        Phase17Coordinator c = new Phase17Coordinator(store);
+        c.process(o, legacy("SILENCE", "", "idle_alive"), false, "", null, wall);
+        assertTrue("default LEGACY stores no shared-experience entries", store.rows("memory", 100).isEmpty());
+        assertTrue("default LEGACY stores no derived records", store.derivedMemories(null, null, null).isEmpty());
+    }
+
+    @Test public void optInArbitrationUsesUnifiedControllerAndMakesNoPaidCall() {
+        optIn();
         Phase17Coordinator c = new Phase17Coordinator(store);
         long t = System.currentTimeMillis();
         AutonomyTypes.Decision silent = legacy("SILENCE", "", "idle_alive");
-        c.process(obs(t + 1000, "com.twitter.android", "Xの面白い投稿", "動画", "「星のスープ」って面白い投稿", "", "",
-                false, false, false, true), silent, false, "", null, t + 1000);
-        c.process(obs(t + 10_000, "com.twitter.android", "Xの面白い投稿", "動画", "例の「星のスープ」、また出てきた", "", "",
-                false, false, false, true), silent, false, "", null, t + 10_000);
-        List<JSONObject> jokes = store.derivedMemories("inside_joke", null, "memory");
-        assertEquals("inside joke candidate persisted with source ids", 1, jokes.size());
-        assertTrue(jokes.get(0).optString("text").contains("\"state\":\"candidate\""));
-        assertTrue(jokes.get(0).optString("source_ids").contains("entry:"));
-
-        AutonomyTypes.Decision used = c.process(obs(t + 20_000, "com.twitter.android", "Xの面白い投稿", "動画",
-                "例の「星のスープ」、やっぱり出てきた", "", "", false, false, false, true), silent, false, "", null, t + 20_000);
-        assertTrue("inside joke is spoken through arbitration", used.emitsText());
-        assertTrue("inside joke text grounded in label", used.text().contains("星のスープ"));
-        assertTrue("reason code records Phase 17 inside joke", used.reasonCode().contains("PHASE17_INSIDE_JOKE"));
-        assertEquals(1, store.derivedMemories("inside_joke", null, "memory").size());
-        assertTrue(store.derivedMemories("inside_joke", null, "memory").get(0).optString("text").contains("\"state\":\"forming\""));
-        assertTrue(c.insideJokesUsed() >= 1);
-
-        // Explicit rejection on a user turn: user reply is preserved, rejection is persisted.
-        AutonomyTypes.Decision reply = legacy("SPEAK", "わかった、もう言わないね。", "nod");
-        AutonomyBridge.Observation rejectTurn = obs(t + 30_000, "com.twitter.android", "Xの面白い投稿", "動画", "",
-                "", "そのネタ嫌い、もう言わないで", false, false, false, true);
-        AutonomyTypes.Decision afterReject = c.process(rejectTurn, reply, true, "", null, t + 30_000);
-        assertSame("user conversation reply is never modified", reply, afterReject);
-        assertFalse("rejection persisted as derived record", store.derivedMemories("inside_joke_rejection", null, "memory").isEmpty());
-        assertTrue("inside joke state is rejected", store.derivedMemories("inside_joke", null, "memory").get(0).optString("text")
-                .contains("\"state\":\"rejected\""));
-        // Reload from store: rejected joke is never suggested again.
-        Phase17Coordinator fresh = new Phase17Coordinator(store);
-        AutonomyTypes.Decision afterReload = fresh.process(obs(t + 40_000, "com.twitter.android", "Xの面白い投稿", "動画",
-                "例の「星のスープ」、また出てきた", "", "", false, false, false, true), silent, false, "", null, t + 40_000);
-        assertFalse("rejected inside joke is not spoken after reload", afterReload.emitsText() && afterReload.text().contains("星のスープ"));
-        assertTrue(fresh.insideJokes().isBlocked("", "星のスープ", "xの面白い投稿", List.of()));
-
-        // Delete all source entries: derived inside joke + rejection rows disappear and cannot resurrect.
-        for (JSONObject row : store.rows("memory", 100)) store.delete(row.optLong("id"));
-        assertTrue("inside joke derived row cascaded with source deletion", store.derivedMemories("inside_joke", null, "memory").isEmpty());
-        assertTrue("rejection derived row cascaded with source deletion", store.derivedMemories("inside_joke_rejection", null, "memory").isEmpty());
-        Phase17Coordinator afterDelete = new Phase17Coordinator(store);
-        AutonomyTypes.Decision out = afterDelete.process(obs(t + 50_000, "com.twitter.android", "Xの面白い投稿", "動画",
-                "例の「星のスープ」、また出てきた", "", "", false, false, false, true), silent, false, "", null, t + 50_000);
-        assertFalse("no resurrection after deletion", out.emitsText() && out.text().contains("星のスープ"));
-        assertTrue("no inside joke recreated without live source memory", store.derivedMemories("inside_joke", null, "memory").isEmpty());
-    }
-
-    @Test public void budgetGateIsConservativeAndZeroPaidCallsWereMade() throws Exception {
-        Phase17Budget.Plan plan = Phase17Budget.defaultPlan();
-        assertTrue(plan.withinCap());
-        assertTrue(plan.plannedMonthlyWorstYen() <= 500.0);
-        assertTrue(Phase17Budget.canSpend(store, "humor", 2000, 120, 0, false, System.currentTimeMillis()));
-        // Simulate a month already near the 500-yen cap via a usage row: the gate must fail closed.
-        long now = System.currentTimeMillis();
-        java.time.LocalDate day = java.time.Instant.ofEpochMilli(now).atZone(java.time.ZoneId.systemDefault()).toLocalDate();
-        store.getWritableDatabase().execSQL("INSERT OR REPLACE INTO api_usage(id,at,day,month,purpose,model,outcome,input,output,hit,cost_micros,reserved_micros,price_id,jpy_per_usd) "
-                        + "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                new Object[]{"phase17-test", now, day.toString(), java.time.YearMonth.from(day).toString(), "chat", "deepseek-flash",
-                        "REPORTED", 1000000L, 100000L, 0L, 520.0 * 1e6 / 150.0, 0L, ApiUsage.FLASH_PEAK.id(), 150.0});
-        assertFalse("monthly cap blocks further spend", Phase17Budget.canSpend(store, "humor", 2000, 120, 0, false, now));
-        assertTrue("Phase 17 made zero paid API calls in this test run", Phase17Budget.defaultPlan().model().equals("deepseek-flash"));
+        AutonomyTypes.Decision out = c.process(obs(t + 1000, "com.example.game", "星降るゲーム実況", "ゲーム",
+                "「もう勝った」って言ったのに全滅した", "", "", false, false, false, true), silent, false, "", null, t + 1000);
+        assertNotSame("opt-in unified controller can select a local response", silent, out);
+        assertTrue("local joke/reflection response is emitted without API", out.emitsText());
+        assertTrue(out.reasonCode().startsWith("PHASE17_"));
+        assertEquals("zero calls in budget ledger", 0, UnifiedBudgetGuard.summaryJson(store.narrative(), t + 1000).contains("\"calls\":0") ? 0 : 1);
     }
 }

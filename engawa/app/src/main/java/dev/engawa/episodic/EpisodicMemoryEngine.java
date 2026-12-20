@@ -152,7 +152,8 @@ public final class EpisodicMemoryEngine implements AutoCloseable {
         if (coldCount != store.countCold()) {
             // stores are expected to agree; countCold() is kept cheap for stats
         }
-        chunkVectors.putAll(store.allChunkVectors());
+        invalidVectorsDropped = 0;
+        loadChunkVectorsValidated();
         for (long t : tombstones) maxId = Math.max(maxId, t);
         long metaNext = parseLong(store.getMeta("next_id"), 1);
         nextId = Math.max(Math.max(maxId + 1, metaNext), 1);
@@ -771,11 +772,69 @@ public final class EpisodicMemoryEngine implements AutoCloseable {
         return loadChunkEntry(chunkId).records;
     }
 
+    /**
+     * Phase 16 saved-vector integrity: stored chunk centroids are only trusted when their dimension matches
+     * the current embedding space and every value is finite. Stale/mismatched saved vectors from another
+     * embedder/reranker build are dropped (and deleted from the store) instead of silently polluting search.
+     */
+    public static boolean validVector(float[] v, int expectedDim) {
+        if (v == null || v.length == 0 || v.length > 4096) return false;
+        if (expectedDim > 0 && v.length != expectedDim) return false;
+        for (float f : v) if (!Float.isFinite(f)) return false;
+        return true;
+    }
+
+    /** Number of persisted vectors rejected during the last load due to dimension/NaN mismatch. */
+    public synchronized int invalidVectorsDropped() { return invalidVectorsDropped; }
+    public synchronized int chunkVectorCount() { return chunkVectors.size(); }
+
+    private int invalidVectorsDropped;
+    private int expectedStoredVectorDim() {
+        return embeddingProvider == null ? Math.max(16, textCfg.embeddingDim) : -1;
+    }
+
+    private void loadChunkVectorsValidated() {
+        Map<Integer, float[]> raw = store.allChunkVectors();
+        int fixedDim = expectedStoredVectorDim();
+        int chosenDim = fixedDim;
+        if (chosenDim < 0) {
+            // External provider: infer the dominant dimension from valid stored vectors and drop outliers.
+            Map<Integer, Integer> counts = new HashMap<>();
+            for (float[] v : raw.values()) {
+                if (v == null || v.length == 0 || v.length > 4096) continue;
+                boolean finite = true;
+                for (float f : v) if (!Float.isFinite(f)) { finite = false; break; }
+                if (finite) counts.merge(v.length, 1, Integer::sum);
+            }
+            int best = 0;
+            for (Map.Entry<Integer, Integer> e : counts.entrySet()) {
+                if (e.getValue() > best || e.getValue() == best && chosenDim > 0 && e.getKey() < chosenDim) {
+                    best = e.getValue(); chosenDim = e.getKey();
+                }
+            }
+        }
+        for (Map.Entry<Integer, float[]> e : raw.entrySet()) {
+            float[] v = e.getValue();
+            if (validVector(v, chosenDim)) {
+                chunkVectors.put(e.getKey(), v);
+            } else {
+                invalidVectorsDropped++;
+                try { store.deleteChunkVector(e.getKey()); } catch (RuntimeException ignored) {}
+            }
+        }
+    }
+
     private void refreshChunkVector(int chunkId, ChunkEntry e) {
         if (!cfg.enableVectorSearch) { chunkVectors.remove(chunkId); store.deleteChunkVector(chunkId); return; }
         List<float[]> vecs = new ArrayList<>(e.profiles.size());
         for (DocProfile p : e.profiles.values()) if (p.vec != null && p.vec.length > 0) vecs.add(p.vec);
         float[] c = Stage2Text.centroid(vecs);
+        int dim = expectedStoredVectorDim();
+        if (!validVector(c, dim < 0 ? 0 : dim)) {
+            chunkVectors.remove(chunkId);
+            store.deleteChunkVector(chunkId);
+            return;
+        }
         chunkVectors.put(chunkId, c);
         store.putChunkVector(chunkId, c);
     }
@@ -1724,12 +1783,12 @@ public final class EpisodicMemoryEngine implements AutoCloseable {
             lexicalChunksSelectedTotal += lexChunks.size();
 
             LinkedHashSet<Integer> vecChunks = new LinkedHashSet<>();
-            if (cfg.enableVectorSearch && p.qVec != null && p.qVec.length > 0 && !chunkVectors.isEmpty()) {
+            if (cfg.enableVectorSearch && validVector(p.qVec, 0) && !chunkVectors.isEmpty()) {
                 List<Object[]> scoredVec = new ArrayList<>();
                 for (Map.Entry<Integer, float[]> e : chunkVectors.entrySet()) {
                     if (!chunkScopeAllowed(e.getKey(), p)) continue;
                     float[] cv = e.getValue();
-                    if (cv == null || cv.length != p.qVec.length) continue;
+                    if (cv == null || cv.length != p.qVec.length || !validVector(cv, p.qVec.length)) continue;
                     double cos = Stage2Text.cosine(p.qVec, cv);
                     if (cos > 0.015) scoredVec.add(new Object[]{e.getKey(), cos});
                 }

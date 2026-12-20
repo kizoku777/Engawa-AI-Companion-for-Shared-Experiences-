@@ -1,5 +1,6 @@
 package dev.muse.plus;
 
+import dev.engawa.policy.SpontaneousSpeechGate;
 import dev.engawa.world.Ev;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -15,21 +16,21 @@ import org.json.JSONObject;
 
 /**
  * Phase 17 integration coordinator. It is called from the real product execution path ({@link AutonomyHost}
- * step/model/tick hooks and the chat prompt) and only acts when {@link Phase17Flags} resolves to the explicit
- * debug opt-in; LEGACY returns before touching storage and SHADOW only computes numeric diagnostics.
+ * step/model hooks and the chat prompt) and only acts when {@link Phase17Flags} resolves to the explicit debug
+ * opt-in; LEGACY returns before touching storage and SHADOW only computes numeric diagnostics.
  *
- * <p>When opted in it: classifies and records shared experiences into the Phase 16 SQLite v6 entries (no new
- * database), retrieves only lexically relevant memories, feeds evidence into the on-device cognitive companion
- * ({@link TruthMaintenanceLayer}, {@link NarrativeUnderstanding}, {@link OccAppraisal}) and
- * {@link StructuredReflection}, reads {@link WorldModelSession} context, uses {@link ReflectionTiming}, evolves
- * the character's own bounded personality ({@link PersonalityEvolution}) separately from the user model, runs
- * {@link JapaneseHumor} with the unified guard and {@link InsideJokeStateMachine}, and arbitrates with
- * {@link SpeechArbitration}. Derived records use Phase 16 {@code derived_memories} with required source ids, so
- * deleting a source entry/work/null wipes them through the store's existing cascade; the coordinator reloads its
- * state whenever the store deletion generation changes, preventing stale resurrection.</p>
+ * <p>Phase 17 no longer carries its own memory ledger, humor engine, reflection ledger or speech gate. It
+ * orchestrates the PR #24 unified foundation on top of the Phase 16 SQLite schema v6 Store:
+ * {@link SharedExperienceMemory} writes/recalls entries through {@link Store}; derived records go through the
+ * Store-backed {@link UnifiedMemoryLedger}; reflection uses {@link ReflectionIntegration} /
+ * {@link StructuredReflectionLedger}; humor and inside jokes use {@link UnifiedHumorPolicy} /
+ * {@link HumorStateStore} / {@link HumorIntegration}; the final speech/embodied decision uses
+ * {@link UnifiedExperienceController} / {@link SpontaneousEmbodiedRouter}; budget stays in
+ * {@link UnifiedBudgetGuard}. The coordinator adds only Phase 17-specific bounded personality evolution,
+ * shared-experience classification and opt-in orchestration; it never adds a paid API call.</p>
  */
 final class Phase17Coordinator {
-    record Outcome(Phase17Flags.Mode mode, SpeechArbitration.Channel channel, String reason, String proposedText,
+    record Outcome(Phase17Flags.Mode mode, String channel, String reason, String proposedText,
                    String reflectionText, double reflectionValue, String jokeText, double jokeValue,
                    String insideJokeText, double insideJokeValue, boolean vetoedExternal, boolean replaced,
                    List<String> usedMemoryIds, List<String> vetoes, String hypothesisId) {}
@@ -45,41 +46,38 @@ final class Phase17Coordinator {
     private static final Pattern CAUSAL_RE = Pattern.compile("(だから|なので|のせいで|おかげで|が原因|という理由|理由は)");
     private static final Pattern NEG_WORDS = Pattern.compile("(嫌い|つまらない|つまんない|悪い|失敗|負け|怖い|不快|最悪|微妙|苦手|滑った|寒い|やられた|全滅|ミス)");
     private static final Pattern POS_WORDS = Pattern.compile("(好き|面白い|おもしろい|良い|いい|楽しい|勝利|成功|すごい|感動|おかしい|嬉しい|安心|納得|クリア|逆転)");
-    private static final Pattern CUE_SEED = Pattern.compile("(例の|いつもの|合言葉|また|さっきの)");
+    private static final Pattern DISTRESS_RE = Pattern.compile("(死にたい|消えたい|つらい|辛い|苦しい|怖い|不安|助けて|"
+            + "泣きたい|絶望|もうだめ|もうダメ|しんどい)");
+    private static final Pattern STUDY_RE = Pattern.compile("(試験|勉強|宿題|レポート|論文|暗記|問題集)");
+    private static final Pattern GENERIC_RE = Pattern.compile(
+            "^(面白い|おもしろい|すごい|凄い|感動した|興味深い|なるほど|いい感じ|最高|楽しい|興味がある|気になる)[。！!…\\s]*$");
+    private static final Pattern FUTURE_ASSERT_RE = Pattern.compile(
+            "(次回|この後|今後|未来|明日|来週)(は|に)?[^。？?]{0,20}(する|なる|起きる|判明する|終わる)(だろう|はず|に違いない|。|$)");
+    private static final Pattern QUESTION_RE = Pattern.compile("(？|\\?|かな|だろうか|なのかな|だろう|では|かも|気になる|知りたい)");
 
     private final Store store;
     private final long openedEpoch;
-    private final StructuredReflection reflection = new StructuredReflection();
     private final PersonalityEvolution personality = new PersonalityEvolution();
-    private final InsideJokeStateMachine insideJokes = new InsideJokeStateMachine();
     private final CognitiveCompanion cognitive = new CognitiveCompanion(true, true, true);
     private final ReflectionTiming reflectionTiming = new ReflectionTiming();
     private final ReflectionTiming reflectionPersistTiming = new ReflectionTiming(60_000L, 120_000L, 600_000L, 4);
-    private final Map<String, Long> derivedRowIds = new LinkedHashMap<>();
-    private final List<String> reflectionHistory = new ArrayList<>();
-    private final List<InsideJokeStateMachine.Rejection> negativeFeedback = new ArrayList<>();
+    private final UnifiedExperienceController experience = new UnifiedExperienceController();
     private long lastGeneration = Long.MIN_VALUE;
     private long sessionStartedAt = System.currentTimeMillis();
-    private long lastReflectAt;
-    private long lastExperienceAt;
-    private long lastObservedEntryId = -1;
-    private long lastJokeAt;
+    private long lastReflectAt, lastExperienceAt, lastObservedEntryId = -1, lastJokeAt;
     private String lastExperienceSig = "", lastObservedWork = "";
     private String lastJokeId = "", lastJokeLabel = "", lastJokeTopic = "", lastJokeText = "";
-    private String lastChannel = "none";
+    private String lastChannel = "none", lastSummary = "";
     private Outcome lastOutcome;
     private int pendingEvidence, recordedMemories, dedupedObservations, droppedFuture, reflectionPersisted,
             reflectionSpoken, jokesUsed, insideJokesUsed, legacyVetoes, replacedDecisions, seq;
-    private long lastPromptTouch;
 
     Phase17Coordinator(Store store) {
         this.store = store;
         this.openedEpoch = store == null ? -1 : store.clearEpoch();
     }
 
-    StructuredReflection reflection() { return reflection; }
     PersonalityEvolution personality() { return personality; }
-    InsideJokeStateMachine insideJokes() { return insideJokes; }
     CognitiveCompanion cognitive() { return cognitive; }
     Outcome lastOutcome() { return lastOutcome; }
     int recordedMemories() { return recordedMemories; }
@@ -94,58 +92,36 @@ final class Phase17Coordinator {
 
     private boolean stale() { return store == null || store.clearEpoch() != openedEpoch; }
 
-    // ------------------------------------------------------------------ state loading / persistence
-
     private void ensureFresh() {
         if (store == null) return;
         long gen = store.deletionGeneration();
-        if (lastGeneration == Long.MIN_VALUE || gen != lastGeneration) { lastGeneration = gen; reloadState(); }
+        if (lastGeneration == Long.MIN_VALUE || gen != lastGeneration) {
+            lastGeneration = gen;
+            reloadState();
+        }
     }
 
     private void reloadState() {
-        long gen = store.deletionGeneration();
-        lastGeneration = gen;
-        derivedRowIds.clear();
-        reflectionHistory.clear();
-        personality.loadEvents(List.of());
-        insideJokes.clearState();
-        if (store.episodeWipePending() > 0) return;
-        // Character events (append-only, event sourced; deleting their source entry cascades here).
+        long now = System.currentTimeMillis();
         List<PersonalityEvolution.Event> events = new ArrayList<>();
-        for (JSONObject row : store.derivedMemories("character_event", null, "memory")) {
-            PersonalityEvolution.Event e = eventFromJson(row);
-            if (e != null) events.add(e);
-        }
-        personality.loadEvents(events);
-        // Reflection history (readable claims for dedupe/context).
-        for (JSONObject row : store.derivedMemories("reflection", null, "memory")) {
-            String t = row.optString("text", "");
-            if (!t.isBlank()) reflectionHistory.add(t);
-            if (reflectionHistory.size() > 32) reflectionHistory.remove(0);
-        }
-        // Inside joke snapshots and rejections.
-        for (JSONObject row : store.derivedMemories("inside_joke", null, "memory")) {
-            InsideJokeStateMachine.Joke j = InsideJokeStateMachine.fromJson(row.optString("text", ""));
-            if (j != null) {
-                insideJokes.load(j);
-                derivedRowIds.put("ik:" + j.id, row.optLong("id"));
+        if (store.episodeWipePending() <= 0) {
+            for (UnifiedMemoryLedger.Derived d : UnifiedMemoryLedger.liveDerived(store.narrative(), now)) {
+                if (!"character_event".equals(d.kind())) continue;
+                PersonalityEvolution.Event e = eventFromJson(d.text(), "derived:" + d.id());
+                if (e != null) events.add(e);
             }
         }
-        for (JSONObject row : store.derivedMemories("inside_joke_rejection", null, "memory")) {
-            InsideJokeStateMachine.Rejection r = InsideJokeStateMachine.rejectionFromJson(row.optString("text", ""));
-            if (r != null) insideJokes.loadRejection(r);
-        }
+        personality.loadEvents(events);
     }
 
-    private static PersonalityEvolution.Event eventFromJson(JSONObject row) {
+    private static PersonalityEvolution.Event eventFromJson(String text, String fallbackId) {
         try {
-            String text = row.optString("text", "");
-            if (text.isBlank()) return null;
+            if (text == null || text.isBlank()) return null;
             JSONObject o = new JSONObject(text);
             PersonalityEvolution.Kind kind;
             try { kind = PersonalityEvolution.Kind.valueOf(o.optString("kind", "EXPERIENCE")); }
             catch (IllegalArgumentException bad) { kind = PersonalityEvolution.Kind.EXPERIENCE; }
-            return new PersonalityEvolution.Event("derived:" + row.optLong("id"), kind, o.optString("topic", ""),
+            return new PersonalityEvolution.Event(fallbackId, kind, o.optString("topic", ""),
                     o.optDouble("delta", 0.0), o.optString("attribute", "preference"), o.optString("value", ""),
                     o.optString("evidenceId", ""), o.optLong("at", 0));
         } catch (org.json.JSONException | RuntimeException bad) { return null; }
@@ -159,75 +135,10 @@ final class Phase17Coordinator {
         } catch (org.json.JSONException impossible) { throw new IllegalStateException(impossible); }
     }
 
-    private List<String> liveEntrySources(List<String> sourceIds) {
-        List<String> out = new ArrayList<>();
-        if (sourceIds == null) return out;
-        for (String s : sourceIds) {
-            if (s == null || !s.startsWith("entry:")) continue;
-            try {
-                long id = Long.parseLong(s.substring("entry:".length()));
-                if (store.memoryRow(id) != null && !out.contains(s)) out.add(s);
-            } catch (NumberFormatException ignored) {}
-        }
-        return out;
-    }
-
-    private long addDerivedTracked(String kind, String scope, String workKey, String text, List<String> sources) {
-        List<String> live = liveEntrySources(sources);
-        if (live.isEmpty()) return -1;
-        long gen = store.deletionGeneration();
-        long id = store.addDerived(gen, kind, scope, workKey, text, live);
-        if (id > 0) {
-            derivedRowIds.put(kind + ":" + id, id);
-            lastGeneration = store.deletionGeneration();
-        }
-        return id;
-    }
-
-    private void persistEvent(PersonalityEvolution.Event e, String workKey) {
-        if (e == null) return;
-        List<String> sources = List.of(e.evidenceId());
-        addDerivedTracked("character_event", "memory", workKey, eventToJson(e), sources);
-    }
-
-    private void persistJokeState(InsideJokeStateMachine.Joke j, long nowMs, String workKey) {
-        if (j == null) return;
-        List<String> sources = liveEntrySources(j.sourceMemoryIds);
-        if (sources.isEmpty()) return;
-        Long old = derivedRowIds.get("ik:" + j.id);
-        if (old != null && old > 0) {
-            try { store.deleteDerived(old, "phase17_update"); } catch (RuntimeException ignored) {}
-            derivedRowIds.remove("ik:" + j.id);
-        }
-        long gen = store.deletionGeneration();
-        long id = store.addDerived(gen, "inside_joke", "memory", workKey,
-                InsideJokeStateMachine.toJson(j, nowMs), sources);
-        if (id > 0) {
-            derivedRowIds.put("ik:" + j.id, id);
-            lastGeneration = store.deletionGeneration();
-        } else {
-            lastGeneration = store.deletionGeneration();
-        }
-    }
-
-    private void persistRejection(InsideJokeStateMachine.Rejection r, long nowMs, String workKey, List<String> fallbackSources) {
-        if (r == null) return;
-        List<String> sources = liveEntrySources(r.sourceMemoryIds());
-        if (sources.isEmpty()) sources = liveEntrySources(fallbackSources);
-        if (sources.isEmpty()) return;
-        addDerivedTracked("inside_joke_rejection", "memory", workKey,
-                InsideJokeStateMachine.rejectionToJson(r), sources);
-    }
-
-    private boolean persistReflection(String text, String workKey, List<String> sources, List<String> hypothesisEvidence) {
-        String clean = text == null ? "" : text.strip();
-        if (clean.length() < 6 || clean.length() > 200) return false;
-        if (reflectionHistory.contains(clean)) return false;
-        long id = addDerivedTracked("reflection", "memory", workKey, clean, sources);
-        if (id <= 0) return false;
-        reflectionHistory.add(clean);
-        if (reflectionHistory.size() > 32) reflectionHistory.remove(0);
-        return true;
+    private void persistPersonalityEvent(PersonalityEvolution.Event e, long entryId, String workKey, long now) {
+        if (e == null || entryId <= 0 || store.memoryRow(entryId) == null) return;
+        UnifiedMemoryLedger.putDerived(store.narrative(), "character_event", eventToJson(e),
+                List.of("entry:" + entryId), workKey, now, 60, false);
     }
 
     // ------------------------------------------------------------------ main entry from AutonomyHost
@@ -243,8 +154,7 @@ final class Phase17Coordinator {
             if (mode == Phase17Flags.Mode.SHADOW) return shadow(o, legacy, userTurn, wallMs);
             return optIn(o, legacy, userTurn, note, world, wallMs);
         } catch (RuntimeException broken) {
-            // Fail closed to the existing product path; never let Phase 17 break conversation or observation.
-            return legacy;
+            return legacy; // fail closed to the existing product path
         }
     }
 
@@ -252,29 +162,28 @@ final class Phase17Coordinator {
     private AutonomyTypes.Decision shadow(AutonomyBridge.Observation o, AutonomyTypes.Decision legacy, boolean userTurn, long wallMs) {
         String screen = safe(o.screenText()), sub = safe(o.subtitle()), user = safe(o.userText());
         String all = screen + " " + sub + " " + user;
-        JapaneseHumor.Context hc = new JapaneseHumor.Context();
-        hc.scene = screen; hc.userUtterance = user; hc.observation = sub.isBlank() ? clip(screen, 80) : clip(sub, 80);
-        boolean distress = NEG_DISTRESS.matcher(all).find();
-        boolean serious = distress || o.tense() || "勉強".equals(o.activity()) || "読書".equals(o.activity());
-        hc.signal = new JapaneseHumor.Signal(o.userSpeaking(), distress, serious, 0.6, 0.0,
-                o.userSpeaking() ? 1.0 : 0.0, false, o.tense() ? "tense_scene" : "");
-        JapaneseHumor.Decision hd = JapaneseHumor.decideWithStrategy(hc, JapaneseHumor.STRATEGY_C_RULES_SMALL_JUDGE, 0, 40,
-                false, List.of());
-        double jokeValue = hd.isJoke() ? 0.58 + 0.08 * hd.intensity : 0.0;
-        SpeechArbitration.Input in = new SpeechArbitration.Input(userTurn && !user.isBlank(), o.userSpeaking(),
-                !userTurn && (o.mediaDialogue() || ("動画".equals(o.activity())
-                        && SharedExperienceMemory.looksLikeExplanation(all))),
-                "勉強".equals(o.activity()) || "読書".equals(o.activity()), false, o.tense(), serious, false,
-                0.0, "", "", "", jokeValue, hd.isJoke() ? hd.text : "", hd.bodyId, 0.0, "", "",
-                false, legacy.action(), legacy.text(), legacy.animation(), legacy.emotion());
-        SpeechArbitration.Outcome out = SpeechArbitration.arbitrate(in);
-        boolean legacySpeaks = SpeechArbitration.legacyEmits(legacy.action()) && !legacy.text().isBlank();
-        boolean proposedSpeaks = SpeechArbitration.legacyEmits(SpeechArbitration.actionFor(out, legacy.action()))
-                && !out.text().isBlank();
-        boolean vetoed = !hd.blocked.isEmpty();
-        Phase17Flags.shadowObserved(legacySpeaks, proposedSpeaks, vetoed);
-        lastOutcome = new Outcome(Phase17Flags.Mode.SHADOW, out.channel(), out.reason(), out.text(), "", 0.0,
-                hd.text, jokeValue, "", 0.0, vetoed, false, List.of(), List.of(), "");
+        boolean distress = DISTRESS_RE.matcher(all).find();
+        boolean serious = distress || o.tense() || focused(o.activity());
+        UnifiedHumorPolicy.Input hin = new UnifiedHumorPolicy.Input(wallMs)
+                .scene(screen).observation(sub.isBlank() ? clip(screen, 80) : clip(sub, 80))
+                .userUtterance(user).activity(o.activity()).userSpeaking(o.userSpeaking())
+                .signals(new UnifiedHumorPolicy.Signals().distress(distress ? 1f : 0f)
+                        .seriousness(serious ? 1f : 0f).receptivity(0.65f)
+                        .interruptionRisk(o.userSpeaking() ? 1f : 0f).tense(o.tense() ? 1f : 0f));
+        boolean legacySpeech = legacy.emitsText() && !legacy.text().isBlank();
+        if (legacySpeech) hin.externalCandidates(List.of(UnifiedHumorPolicy.Candidate.external(
+                AutonomyBridge.speakable(legacy.text()), "tsukkomi", 1, List.of(), "")));
+        UnifiedHumorPolicy.Result hr = UnifiedHumorPolicy.decide(hin);
+        boolean suppress = focused(o.activity()) || o.tense() || distress || videoExplanation(o, o.activity(), all, userTurn);
+        SpontaneousEmbodiedRouter router = new SpontaneousEmbodiedRouter();
+        SpontaneousEmbodiedRouter.Output out = router.route(SpontaneousEmbodiedRouter.Input.of(wallMs,
+                features(o, o.userSpeaking(), o.tense() || focused(o.activity()), suppress, o.mediaDialogue()),
+                legacyGate(legacySpeech), o.activity()), SpontaneousEmbodiedRouter.Mode.UNIFIED);
+        boolean proposedSpeaks = out.speaks() && !hr.vetoes().contains("consent_or_stop");
+        boolean vetoed = !hr.blocked().isEmpty() || !hr.vetoes().isEmpty();
+        Phase17Flags.shadowObserved(legacySpeech, proposedSpeaks, vetoed);
+        lastOutcome = new Outcome(Phase17Flags.Mode.SHADOW, out.contract().name(), out.reason(), out.clip(),
+                "", 0.0, hr.text(), hr.isJoke() ? 0.70 : 0.0, "", 0.0, vetoed, false, List.of(), hr.vetoes(), "");
         return legacy;
     }
 
@@ -294,16 +203,14 @@ final class Phase17Coordinator {
         double importance = o.packet() == null ? 0.5 : o.packet().importance();
         if (PerceptionRules.outcome(screen + " " + sub) != PerceptionRules.Outcome.NONE) importance = Math.max(importance, 0.7);
         String worldContext = "";
-        int worldEvents = 0;
         if (world != null) {
-            try { worldContext = clip(world.promptContext(now, now), 240); worldEvents = world.eventCount(); }
-            catch (RuntimeException ignored) {}
+            try { worldContext = clip(world.promptContext(now, now), 240); } catch (RuntimeException ignored) {}
         }
         boolean screenUsable = permitted && !Rules.confidential(screen + " " + sub) && (screen.length() + sub.length() >= 8);
         boolean writeConsent = store.flag("narrativeMemory");
         boolean historyConsent = store.flag("history");
 
-        // 1) Record shared-experience memories into Phase 16 SQLite entries (the only persistent store).
+        // 1) Shared-experience entries go to the Phase 16 SQLite schema v6 Store (entries + durable index).
         long obsEntryId = -1, userEntryId = -1;
         SharedExperienceMemory.Experience userExp = null, obsExp = null;
         if (actualUserTurn && historyConsent) {
@@ -334,133 +241,110 @@ final class Phase17Coordinator {
         }
         long primaryEntry = obsEntryId > 0 ? obsEntryId : userEntryId;
 
-        // 2) User turn handling: explicit preferences, joke feedback/rejection, relationship evidence.
+        // 2) User turn: preferences, relationship evidence, humor feedback/rejection.
         handleUserTurn(actualUserTurn, userText, userEntryId, wk, now);
 
-        // 3) Retrieve only lexically relevant shared-experience memories (abstain when none).
+        // 3) Recall only relevant shared experiences (Store.searchMemories); current tick is excluded.
         String query = (userText + " " + sub + " " + clip(screen, 140) + " " + work).strip();
         List<SharedExperienceMemory.Recall> recalls = new ArrayList<>();
         for (SharedExperienceMemory.Recall r : SharedExperienceMemory.recall(store, query, "", 5, now, false)) {
-            // Never recall the entry recorded from this very tick as if it were a past memory.
             if (r.id() == obsEntryId || r.id() == userEntryId) continue;
             recalls.add(r);
             if (recalls.size() >= 4) break;
         }
         List<Long> recallIds = new ArrayList<>();
         for (var r : recalls) if (!recallIds.contains(r.id())) recallIds.add(r.id());
-        // touch retrieval counters only for memories actually injected into context/decision
         if (!recallIds.isEmpty()) {
             try { store.noteRetrievals(recallIds, now); } catch (RuntimeException ignored) {}
         }
 
-        // 4) Reflection with StructuredReflection + CognitiveCompanion (TruthMaintenanceLayer, NarrativeUnderstanding, OccAppraisal) + WorldModelSession + ReflectionTiming.
-        String obsText = obsExp != null ? obsExp.text() : (actualUserTurn ? userText : "");
-        String refText = "";
-        String refTextCandidate = "";
-        double refValue = 0.0;
-        String hypId = "";
+        boolean videoExplanation = videoExplanation(o, activity, screen + " " + sub, actualUserTurn);
+        boolean focused = focused(activity);
+        boolean distress = DISTRESS_RE.matcher(userText + " " + screen + " " + sub).find();
+        boolean seriousTense = o.tense() || isSerious(obsText(obsExp, userText, actualUserTurn), userText);
+        String obsText = obsText(obsExp, userText, actualUserTurn);
+
+        // 4) Structured reflection via PR #24 ReflectionIntegration + schema v6 ledgers.
+        String reflectionText = "";
+        double reflectionValue = 0.0;
+        String reflectionTarget = "";
+        ReflectionIntegration.Outcome reflectionOutcome = null;
         boolean dueReflection = pendingEvidence > 0 && now - lastReflectAt >= 60_000L
                 && (pendingEvidence >= 2 || now - sessionStartedAt >= 60_000L || pendingEvidence >= 3);
         if (dueReflection) {
-            List<String> evidenceIds = new ArrayList<>();
             String subject = subjectFor(wk, app, actualUserTurn);
             int obsPolarity = polarityOf(obsText);
-            if (!obsText.isBlank()) {
-                String evId = "p17:obs:" + (primaryEntry > 0 ? primaryEntry : ++seq);
-                StructuredReflection.Evidence ev = new StructuredReflection.Evidence(evId,
-                        primaryEntry > 0 ? Long.toString(primaryEntry) : "", subject, "experience",
-                        keyword(obsText), "observed", 0.78, obsPolarity, now, clip(obsText, 90),
-                        CAUSAL_RE.matcher(obsText).find(), CAUSAL_RE.matcher(obsText).find() ? keyword(obsText) : "",
-                        CAUSAL_RE.matcher(obsText).find() ? "observation" : "");
-                if (!reflection.addEvidence(ev, now)) droppedFuture++;
-                evidenceIds.add(evId);
+            List<String> evidenceFor = new ArrayList<>(), evidenceAgainst = new ArrayList<>();
+            List<String> sources = new ArrayList<>();
+            if (primaryEntry > 0) {
+                String src = "entry:" + primaryEntry;
+                sources.add(src);
+                String evId = "p17:obs:" + primaryEntry;
+                evidenceFor.add(evId);
                 ingestCognitive(evId, subject, keyword(obsText), obsText, wk, obsPolarity, now, actualUserTurn);
             }
             String positiveKw = "", negativeKw = "";
-            boolean contradiction = false;
             for (SharedExperienceMemory.Recall r : recalls) {
-                String rSubject = subjectFor(MemoryKeys.workKey(r.workKey()), app, false);
+                String src = "entry:" + r.id();
+                if (!sources.contains(src)) sources.add(src);
                 int pol = polarityOf(r.text());
                 String evId = "p17:mem:" + r.id() + ":" + (++seq);
-                StructuredReflection.Evidence ev = new StructuredReflection.Evidence(evId, Long.toString(r.id()),
-                        rSubject, "experience", keyword(r.text()), "recalled_memory", 0.66, pol, now,
-                        clip(r.text(), 90), CAUSAL_RE.matcher(r.text()).find(), "", "");
-                if (!reflection.addEvidence(ev, now)) droppedFuture++;
-                evidenceIds.add(evId);
-                ingestCognitive(evId, rSubject, keyword(r.text()), r.text(), wk, pol, now, false);
-                if (pol < 0) negativeKw = keyword(r.text());
-                if (pol > 0) positiveKw = keyword(r.text());
+                if (pol < 0) { evidenceAgainst.add(evId); negativeKw = keyword(r.text()); }
+                else { evidenceFor.add(evId); positiveKw = keyword(r.text()); }
+                ingestCognitive(evId, subjectFor(MemoryKeys.workKey(r.workKey()), app, false),
+                        keyword(r.text()), r.text(), wk, pol, now, false);
             }
-            if (obsPolarity < 0 && !positiveKw.isBlank() || obsPolarity > 0 && !negativeKw.isBlank()) contradiction = true;
+            boolean contradiction = (obsPolarity < 0 && !positiveKw.isBlank()) || (obsPolarity > 0 && !negativeKw.isBlank());
             String kw = keyword(obsText.isBlank() ? userText : obsText);
-            if (!kw.isBlank()) {
-                StructuredReflection.Hypothesis h;
+            if (!sources.isEmpty() && !kw.isBlank()) {
+                String claim;
                 if (!recalls.isEmpty()) {
-                    String claim = "「" + shortSubject(subject) + "」では「" + kw + "」の場面が続いている。気になるテーマなのかもしれない。";
-                    h = reflection.form("h:common:" + Integer.toHexString((subject + kw).hashCode()), "この先どう展開するのかな？",
-                            claim, subject, "experience", "", 0.42, false, now);
                     if (contradiction) {
                         String prev = !negativeKw.isBlank() ? negativeKw : positiveKw;
-                        String cClaim = "前に「" + prev + "」、今回は「" + kw + "」。印象が変わったのかな？";
-                        StructuredReflection.Hypothesis ch = reflection.form("h:contra:" + Integer.toHexString((subject + kw + prev).hashCode()),
-                                "本当に印象が変わったのか、もう少し見てみたい。", cClaim, subject, "experience", "", 0.44, false, now);
-                        if (ch != null) { reflection.markCorrected(ch.id, now); hypId = ch.id; }
+                        claim = "前に「" + prev + "」、今回は「" + kw + "」。印象が変わったのかな？";
+                        if (obsPolarity > 0 && !evidenceAgainst.isEmpty()) {
+                            String moved = evidenceAgainst.remove(0);
+                            evidenceFor.add(moved);
+                        }
+                    } else {
+                        claim = "「" + shortSubject(subject) + "」では「" + kw + "」の場面が続いている。気になるテーマなのかもしれない。";
                     }
                 } else {
-                    String claim = "「" + kw + "」は初めて見る。どういうものか気になる。";
-                    h = reflection.form("h:new:" + Integer.toHexString((subject + kw).hashCode()),
-                            "「" + kw + "」についてもう少し知りたいな。", claim, subject, "experience", "", 0.36, false, now);
+                    claim = "「" + kw + "」は初めて見る。どういうものか気になる。";
                 }
-                if (hypId.isBlank() && h != null) hypId = h.id;
-                if (CAUSAL_RE.matcher(obsText).find()) {
-                    StructuredReflection.Hypothesis ch = reflection.form("h:cause:" + Integer.toHexString((subject + kw).hashCode()),
-                            "なぜそうなったのか確かめたい。", "「" + kw + "」には理由がありそう。原因を確かめたい。",
-                            subject, "experience", "", 0.50, false, now);
-                    if (ch != null && hypId.isBlank()) hypId = ch.id;
-                }
-            }
-            reflection.reflect(now);
-            if (hypId.isBlank()) {
-                List<StructuredReflection.Hypothesis> noteworthy = reflection.noteworthy(now);
-                if (!noteworthy.isEmpty()) hypId = noteworthy.get(0).id;
-            }
-            boolean userSpeaking = o.userSpeaking();
-            boolean videoExplanation = videoExplanation(o, activity, screen + " " + sub, actualUserTurn);
-            boolean focused = focused(activity);
-            boolean seriousTense = o.tense() || isSerious(obsText, userText);
-            StructuredReflection.Speech speech = reflection.decideSpeech(now, screen + " " + worldContext, userSpeaking,
-                    videoExplanation, focused, seriousTense);
-            String timingBlocked = reflectionTiming.blockReason(now, hypId, false, actualUserTurn, false, userSpeaking,
-                    videoExplanation, o.tense(), false, null);
-            if (speech != null && timingBlocked.isEmpty()) {
-                // Keep reflection valuable but below a strong grounded joke/inside joke in the unified arbitration.
-                refTextCandidate = speech.text(); refValue = Math.min(0.72, speech.value());
-            }
-            // Persist a noteworthy reflection as a derived record (requires a live entry source).
-            List<String> refSources = new ArrayList<>();
-            if (primaryEntry > 0) refSources.add("entry:" + primaryEntry);
-            for (SharedExperienceMemory.Recall r : recalls) refSources.add("entry:" + r.id());
-            StructuredReflection.Hypothesis top = hypId.isBlank() ? null : reflection.hypothesis(hypId);
-            String persistText = speech != null ? speech.text() : top == null ? "" : top.claim;
-            if (top != null && reflectionPersistTiming.blockReason(now, top.id, false, false, false, userSpeaking,
-                    videoExplanation, o.tense(), false, null).isEmpty()) {
-                if (persistReflection(persistText, wk, refSources, evidenceIds)) {
-                    reflectionPersisted++;
-                    reflectionPersistTiming.spoken(now, top.id);
-                    try { cognitive.truth().derive("p17:" + top.id, top.subject, top.claim, evidenceIds,
-                            top.confidence, "reflection", wk); } catch (RuntimeException ignored) {}
-                    // Bounded character evolution driven by reflection evidence, never by view count.
-                    if (primaryEntry > 0) {
-                        String evSrc = "entry:" + primaryEntry;
-                        personality.applyTraitExperience("curiosity", top.confidence >= 0.5 ? 0.5 : 0.25, evSrc, now,
-                                "reflect:trait:" + top.id);
-                        persistEvent(personality.lastEvent(), wk);
-                        String topicKey = !wk.isBlank() ? "work:" + wk : (!app.isBlank() ? "app:" + app : "");
-                        if (!topicKey.isBlank()) {
-                            personality.reconsiderOwnOpinion(topicKey, contradiction ? -0.03 : 0.02, evSrc, now);
-                            persistEvent(personality.lastEvent(), wk);
-                            personality.addAfterglowEvent(topicKey, obsPolarity < 0 ? -0.6 : 0.5, 0.6, evSrc, now);
-                            persistEvent(personality.lastEvent(), wk);
+                String timingBlock = reflectionPersistTiming.blockReason(now, subject, false, actualUserTurn, false,
+                        o.userSpeaking(), videoExplanation, o.tense(), false, null);
+                if (timingBlock.isEmpty()) {
+                    ReflectionIntegration.Input rin = new ReflectionIntegration.Input(now, claim)
+                            .kind(contradiction ? StructuredReflectionLedger.HYPOTHESIS
+                                    : (CAUSAL_RE.matcher(obsText).find() ? StructuredReflectionLedger.INFERENCE
+                                    : StructuredReflectionLedger.HYPOTHESIS))
+                            .work(wk).target(subject).prior(contradiction ? 0.44 : 0.42)
+                            .forEvidence(evidenceFor.toArray(new String[0]))
+                            .againstEvidence(evidenceAgainst.toArray(new String[0]))
+                            .sources(sources.toArray(new String[0]))
+                            .reading(cognitive.appraisal().peek(now))
+                            .timing(false, actualUserTurn, false, o.userSpeaking(), videoExplanation, o.tense(), false);
+                    reflectionOutcome = ReflectionIntegration.reflect(store.narrative(), rin, cognitive.truth(),
+                            cognitive.narrative(), world, cognitive.appraisal(), store.adaptation(), reflectionTiming);
+                    if (reflectionOutcome != null && reflectionOutcome.record() != null) {
+                        reflectionPersisted++;
+                        reflectionPersistTiming.spoken(now, subject);
+                        if (reflectionOutcome.speakEligible() && reflectionSpeakable(claim, screen + " " + worldContext, now)) {
+                            reflectionText = claim; reflectionValue = 0.72; reflectionTarget = subject;
+                        }
+                        if (primaryEntry > 0 && store.memoryRow(primaryEntry) != null) {
+                            String evSrc = "entry:" + primaryEntry;
+                            personality.applyTraitExperience("curiosity", reflectionOutcome.record().confidence >= 0.5 ? 0.5 : 0.25,
+                                    evSrc, now, "reflect:trait:" + reflectionOutcome.record().id);
+                            persistPersonalityEvent(personality.lastEvent(), primaryEntry, wk, now);
+                            String topicKey = !wk.isBlank() ? "work:" + wk : (!app.isBlank() ? "app:" + app : "");
+                            if (!topicKey.isBlank()) {
+                                personality.reconsiderOwnOpinion(topicKey, contradiction ? -0.03 : 0.02, evSrc, now);
+                                persistPersonalityEvent(personality.lastEvent(), primaryEntry, wk, now);
+                                personality.addAfterglowEvent(topicKey, obsPolarity < 0 ? -0.6 : 0.5, 0.6, evSrc, now);
+                                persistPersonalityEvent(personality.lastEvent(), primaryEntry, wk, now);
+                            }
                         }
                     }
                 }
@@ -468,231 +352,185 @@ final class Phase17Coordinator {
             pendingEvidence = 0;
             lastReflectAt = now;
         }
-        // pick latest noteworthy reflection text for prompt/recalled context (even if timing blocked speech)
-        if (refTextCandidate.isBlank() && !reflectionHistory.isEmpty()) {
-            // no fresh candidate this tick; do not reuse old reflection as new speech
-        }
 
-        // 5) Inside joke lifecycle and humor decision.
-        boolean videoExplanation = videoExplanation(o, activity, screen + " " + sub, actualUserTurn);
-        boolean focused = focused(activity);
-        boolean seriousTense = o.tense() || isSerious(obsText, userText);
-        boolean distress = NEG_DISTRESS.matcher(userText + " " + screen + " " + sub).find();
+        // 5) Humor / inside jokes via PR #24 UnifiedHumorPolicy + HumorStateStore + HumorIntegration.
         boolean quietPreferred = store.flag("preferSilent");
         boolean humorAverse = store.prefs.getBoolean("humorAverse", false);
         double receptivity = clamp(store.prefs.getInt("humorReceptivity", 60) / 100.0, 0.0, 1.0);
-        insideJokes.advance(now);
-        String ikTopic = !wk.isBlank() ? wk : (!app.isBlank() ? app : "");
-        List<String> activeSources = new ArrayList<>();
-        if (obsEntryId > 0) activeSources.add("entry:" + obsEntryId);
-        else if (userEntryId > 0) activeSources.add("entry:" + userEntryId);
-        for (var r : recalls) if (!activeSources.contains("entry:" + r.id()) && (obsEntryId > 0 || userEntryId > 0))
-            activeSources.add("entry:" + r.id());
-        String seedLabel = quoteLabel(screen + " " + sub + " " + userText);
-        if (seedLabel.isBlank() && (!wk.isBlank() || !work.isBlank())) seedLabel = work.length() <= 16 ? work : work.substring(0, 15);
-        if (seedLabel.isBlank()) seedLabel = keyword(obsText);
-        String seedId = "joke:" + Integer.toHexString((seedLabel + "|" + ikTopic).hashCode());
-        boolean seededNow = false;
-        if (!seedLabel.isBlank() && ikTopic != null && !seedLabel.isBlank() && !activeSources.isEmpty()
-                && CUE_SEED.matcher(screen + " " + sub + " " + userText).find()
-                && !recalls.isEmpty() && !insideJokes.hasJoke(seedId)
-                && insideJokes.seed(seedId, seedLabel, ikTopic, activeSources, now) != null) {
-            InsideJokeStateMachine.Joke seeded = insideJokes.joke(seedId);
-            persistJokeState(seeded, now, wk);
-            seededNow = true;
-        }
-        InsideJokeStateMachine.Joke chosenJoke = seededNow ? null : insideJokes.consider(ikTopic, now);
-        String insideJokeText = "";
-        double insideJokeValue = 0.0;
-        if (chosenJoke != null) {
-            double fresh = insideJokes.freshness(chosenJoke, now);
-            if (fresh >= InsideJokeStateMachine.MIN_FRESHNESS) {
-                insideJokeText = InsideJokeStateMachine.candidateTemplate(chosenJoke, 0);
-                insideJokeValue = clamp(0.52 + 0.42 * fresh, 0.0, 0.95);
-            }
-        }
-
-        JapaneseHumor.Context hc = new JapaneseHumor.Context();
-        hc.scene = screen; hc.userUtterance = userText;
-        hc.observation = sub.isBlank() ? clip(screen, 80) : clip(sub, 80);
-        hc.prediction = "";
-        for (var r : recalls) {
-            String label = "";
-            for (InsideJokeStateMachine.Joke j : insideJokes.jokes())
-                if (j.sourceMemoryIds.contains("entry:" + r.id()) || j.topicKey.equals(MemoryKeys.workKey(r.workKey())))
-                    label = j.label;
-            hc.memories.add(new JapaneseHumor.Memory(Long.toString(r.id()), MemoryKeys.workKey(r.workKey()), label,
-                    List.of(), clip(r.text(), 120)));
-        }
-        if (chosenJoke != null) {
-            for (String src : chosenJoke.sourceMemoryIds) {
-                if (src.startsWith("entry:")) {
-                    String id = src.substring("entry:".length());
-                    boolean exists = hc.memories.stream().anyMatch(m -> m.id().equals(id));
-                    if (!exists) hc.memories.add(new JapaneseHumor.Memory(id, ikTopic, chosenJoke.label, List.of(), chosenJoke.label));
+        Map<String, HumorStateStore.Joke> jokes = HumorStateStore.jokes(store.narrative());
+        List<UnifiedHumorPolicy.MemoryRef> memoryRefs = new ArrayList<>();
+        for (SharedExperienceMemory.Recall r : recalls) {
+            String id = Long.toString(r.id());
+            String label = "", jokeId = "", topic = MemoryKeys.workKey(r.workKey());
+            for (HumorStateStore.Joke j : jokes.values()) {
+                if (j.deleted || j.rejected) continue;
+                if (("entry:" + r.id()).equals(UnifiedMemoryLedger.canonicalSource(j.sourceMemoryId))
+                        || (!topic.isBlank() && topic.equals(j.workKey))) {
+                    label = j.label; jokeId = j.id;
+                    if (!j.topic.isBlank()) topic = j.topic;
+                    break;
                 }
             }
-            hc.targetLabel = chosenJoke.label; hc.targetTopic = chosenJoke.topicKey; hc.preferredLabel = chosenJoke.label;
+            memoryRefs.add(UnifiedHumorPolicy.MemoryRef.active(id, jokeId, label, topic));
         }
-        hc.rejectedTopics.addAll(insideJokes.rejectedTerms());
-        for (var neg : negativeFeedback) {
-            hc.feedbackHistory.add(new JapaneseHumor.Rejection(neg.jokeId(), neg.topicKey(), neg.label(), "", neg.atMs()));
-        }
-        hc.signal = new JapaneseHumor.Signal(o.userSpeaking(), distress, seriousTense || focused, receptivity,
-                0.0, o.userSpeaking() ? 1.0 : 0.0, humorAverse,
-                o.tense() ? "tense_scene" : distress ? "distress" : "");
-        hc.situation = o.tense() ? "tense_scene" : distress ? "distress" : "";
-        hc.activity = activity;
-        hc.relationship = 0.3;
+        UnifiedHumorPolicy.Input hin = new UnifiedHumorPolicy.Input(now)
+                .activity(activity).scene(screen).observation(sub.isBlank() ? clip(screen, 80) : sub)
+                .userUtterance(userText).userSpeaking(o.userSpeaking()).consent(true).stop(false)
+                .deletionPending(store.episodeWipePending() > 0).insideJokeEnabled(true)
+                .signals(new UnifiedHumorPolicy.Signals().distress(distress ? 1f : 0f)
+                        .seriousness(seriousTense || focused || humorAverse ? 1f : 0f)
+                        .receptivity(humorAverse ? 0f : (float) receptivity).boredom(0f)
+                        .relationship(0.3f).interruptionRisk(o.userSpeaking() ? 1f : 0f)
+                        .tense(o.tense() ? 1f : 0f))
+                .memories(memoryRefs);
         boolean legacySpeech = legacy.emitsText() && !legacy.text().isBlank();
-        List<JapaneseHumor.Candidate> external = new ArrayList<>();
+        UnifiedHumorPolicy.Candidate legacyCandidate = null;
         if (legacySpeech) {
-            List<String> topicKeys = legacy.topicKey() == null || legacy.topicKey().isBlank() ? List.of() : List.of(legacy.topicKey());
-            external.add(new JapaneseHumor.Candidate(AutonomyBridge.speakable(legacy.text()), "tsukkomi", "external",
-                    legacy.usedMemoryIds() == null ? List.of() : legacy.usedMemoryIds(), topicKeys, "", 1, false));
+            List<String> topicKeys = legacy.topicKey() == null || legacy.topicKey().isBlank()
+                    ? List.of() : List.of(legacy.topicKey());
+            legacyCandidate = UnifiedHumorPolicy.Candidate.external(AutonomyBridge.speakable(legacy.text()),
+                    "tsukkomi", 1, topicKeys, "");
+            hin.externalCandidates(List.of(legacyCandidate));
         }
-        boolean deepSeekAllowed = store.prefs.getBoolean("phase17DeepSeekHumor", false)
-                && Phase17Budget.canSpend(store, "humor", 2000, 120, 0, false, now);
-        JapaneseHumor.Decision hd = JapaneseHumor.decideWithStrategy(hc, JapaneseHumor.STRATEGY_C_RULES_SMALL_JUDGE,
-                0, 40, false, external);
+        UnifiedHumorPolicy.Input merged = HumorIntegration.mergeState(store, hin, true);
+        UnifiedHumorPolicy.Result hr = HumorIntegration.decideMerged(store, merged, true);
         List<String> vetoes = new ArrayList<>();
         boolean legacyVetoed = false;
-        if (legacySpeech && !external.isEmpty()) {
-            List<String> extVetoes = JapaneseHumor.unifiedCandidateCheck(hc, external.get(0));
-            if (!extVetoes.isEmpty()) { legacyVetoed = true; legacyVetoes++; vetoes.addAll(extVetoes); }
+        if (legacyCandidate != null) {
+            List<String> v = UnifiedHumorPolicy.candidateVetoes(merged, legacyCandidate);
+            if (!v.isEmpty()) { legacyVetoed = true; legacyVetoes++; vetoes.addAll(v); }
         }
-        if (!hd.vetoes.isEmpty()) vetoes.addAll(hd.vetoes);
-        boolean jokeIsInside = hd.isJoke() && "inside_joke".equals(hd.humorType);
-        double jokeValue = hd.isJoke() && !jokeIsInside ? clamp(0.58 + 0.08 * hd.intensity, 0, 0.95) : 0.0;
-        String jokeText = hd.isJoke() && !jokeIsInside ? hd.text : "";
-        String jokeBody = hd.bodyId;
-        if (jokeIsInside && insideJokeText.isBlank()) {
-            insideJokeText = hd.text;
-            insideJokeValue = 0.80;
-        }
-        boolean hasBlockedHumor = hd.blocked.stream().anyMatch(b -> !"none".equals(b.humorType()));
-        boolean hardRejection = !hc.rejectedTopics.isEmpty() || !hc.rejectedJokeIds.isEmpty()
-                || vetoes.contains("explicit_rejection") || vetoes.contains("deleted_memory");
-        boolean silentTsukkomi = hasBlockedHumor && !hardRejection && !legacySpeech && !distress
-                && (o.userSpeaking() || focused || videoExplanation || quietPreferred || seriousTense || o.tense());
-        if (legacyVetoed && legacySpeech) vetoes.add("external_speech_vetoed");
+        if (!hr.vetoes().isEmpty()) vetoes.addAll(hr.vetoes());
+        boolean jokeIsInside = hr.isJoke() && "inside_joke".equals(hr.humorType());
+        double jokeValue = hr.isJoke() && !jokeIsInside ? clamp(0.58 + 0.08 * hr.intensity(), 0, 0.95) : 0.0;
+        double insideJokeValue = jokeIsInside ? clamp(0.78 + 0.04 * hr.intensity(), 0, 0.95) : 0.0;
 
-        // 6) Unified arbitration (speech / reflection / joke / inside joke / silent body / quiet observation).
-        boolean suppressLegacy = legacyVetoed;
-        SpeechArbitration.Input in = new SpeechArbitration.Input(actualUserTurn, o.userSpeaking(), videoExplanation,
-                focused, quietPreferred, o.tense(), seriousTense || focused, false,
-                refValue, refTextCandidate, "curious_lean", hypId,
-                jokeValue, jokeText, jokeBody,
-                insideJokeValue, insideJokeText, "laugh_shoulder",
-                silentTsukkomi, suppressLegacy ? "SILENCE" : legacy.action(), suppressLegacy ? "" : legacy.text(),
-                legacy.animation(), legacy.emotion());
-        SpeechArbitration.Outcome out = SpeechArbitration.arbitrate(in);
+        // 6) Final speech/embodied arbitration via PR #24 UnifiedExperienceController + SpontaneousEmbodiedRouter.
+        boolean suppress = focused || quietPreferred || videoExplanation || distress
+                || (seriousTense && !o.tense());
+        SpontaneousSpeechGate.Features feats = features(o, o.userSpeaking(), o.tense() || focused || videoExplanation,
+                suppress, o.mediaDialogue() || videoExplanation);
+        SpontaneousEmbodiedRouter.Input emb = SpontaneousEmbodiedRouter.Input.of(now, feats, legacyGate(legacySpeech), activity)
+                .consent(true).stop(false).deletionPending(store.episodeWipePending() > 0)
+                .busy(false, actualUserTurn, false);
+        UnifiedPerceptionRouter.Input pin = new UnifiedPerceptionRouter.Input(now)
+                .app(app).activity(activity).title(work).text(screen + " " + sub).image(false)
+                .screenChanged(o.packet() != null && o.packet().novelty() >= 0.5)
+                .offline(true).deviceOnly(true).observe(true).shareContext(false)
+                .cloudVision(false).localVision(false).deepseekImages(false)
+                .audio(false, false, false).userSpeaking(o.userSpeaking()).tier(RuntimeBudget.Tier.FULL);
+        UnifiedExperienceController.StepInput step = new UnifiedExperienceController.StepInput(now)
+                .perception(pin).embodied(emb).embodiedMode(SpontaneousEmbodiedRouter.Mode.UNIFIED)
+                .humor(merged).humorResult(hr).reflection(reflectionOutcome).reflectionFirst(!hr.isJoke())
+                .flags(true, true, false).workKey(wk);
+        UnifiedExperienceController.Decision cd = experience.step(step);
+        String channel = channelOf(cd);
         List<String> usedMemoryIds = new ArrayList<>();
         for (var r : recalls) if (!usedMemoryIds.contains(Long.toString(r.id()))) usedMemoryIds.add(Long.toString(r.id()));
+        for (String id : hr.memoryIds()) if (!usedMemoryIds.contains(id)) usedMemoryIds.add(id);
         List<String> recalledLines = new ArrayList<>();
         for (var r : recalls) recalledLines.add("[" + (r.type() == null ? "共有体験" : r.type().label) + "] " + clip(r.text(), 70));
 
         boolean replaced = false;
         AutonomyTypes.Decision result = legacy;
         if (!actualUserTurn) {
-            boolean legacyEmits = SpeechArbitration.legacyEmits(legacy.action()) && !legacy.text().isBlank();
-            boolean shouldReplace = shouldReplace(legacy, out, legacyEmits, suppressLegacy, silentTsukkomi);
-            if (shouldReplace) {
-                result = withChannel(legacy, out, usedMemoryIds, recalledLines);
-                replaced = true;
-                replacedDecisions++;
-                if (out.channel() == SpeechArbitration.Channel.INSIDE_JOKE && chosenJoke != null) {
-                    InsideJokeStateMachine.Joke after = insideJokes.markUsed(chosenJoke.id, now);
-                    if (after != null) {
-                        persistJokeState(after, now, wk);
-                        lastJokeId = after.id; lastJokeLabel = after.label; lastJokeTopic = after.topicKey;
-                        lastJokeText = out.text(); lastJokeAt = now;
-                        insideJokesUsed++;
+            boolean controllerSpeaks = cd != null && cd.speaks() && !cd.apiCall() && cd.text() != null && !cd.text().isBlank();
+            if (controllerSpeaks) {
+                String cls = cd.classification() == null ? "" : cd.classification();
+                if ("reflection".equals(cls)) {
+                    if (!legacySpeech || legacyVetoed || !"normal".equals(cls)) {
+                        result = withChannel(legacy, "SPEAK", AutonomyBridge.speakable(cd.text()), "curious_lean",
+                                "curious", "reflection", "PHASE17_SPONTANEOUS_REFLECTION", legacy.voiceAllowed(),
+                                usedMemoryIds, recalledLines);
+                        replaced = true;
+                        reflectionSpoken++;
+                        if (!reflectionTarget.isBlank()) reflectionTiming.spoken(now, reflectionTarget);
                     }
-                } else if (out.channel() == SpeechArbitration.Channel.JOKE_TSUKKOMI) {
-                    jokesUsed++;
-                    lastJokeId = jokeIsInside ? lastJokeId : "";
-                    lastJokeLabel = "";
-                    lastJokeTopic = ikTopic;
-                    lastJokeText = out.text();
-                    lastJokeAt = now;
-                } else if (out.channel() == SpeechArbitration.Channel.SPONTANEOUS_REFLECTION) {
-                    reflectionSpoken++;
-                    reflectionTiming.spoken(now, hypId);
-                    refText = out.text();
+                } else if ("joke".equals(cls) || "inside_joke".equals(cls)) {
+                    boolean inside = "inside_joke".equals(cls);
+                    String animation = validAnimation(cd.bodyClip(), inside ? "laugh_shoulder" : "laugh_shoulder");
+                    String text = AutonomyBridge.speakable(cd.text());
+                    result = withChannel(legacy, text.length() <= 18 ? "SHORT_REACTION" : "SPEAK", text, animation,
+                            "funny", inside ? "inside_joke" : "joke_tsukkomi",
+                            inside ? "PHASE17_INSIDE_JOKE" : "PHASE17_JOKE_TSUKKOMI", legacy.voiceAllowed(),
+                            usedMemoryIds, recalledLines);
+                    replaced = true;
+                    String label = "", topic = wk;
+                    String sourceId = hr.memoryIds().isEmpty() ? "" : hr.memoryIds().get(0);
+                    for (UnifiedHumorPolicy.MemoryRef ref : memoryRefs) {
+                        if (!sourceId.isEmpty() && sourceId.equals(ref.id)) {
+                            if (!ref.humorLabel.isBlank()) label = ref.humorLabel;
+                            if (!ref.topicKey.isBlank()) topic = ref.topicKey;
+                            break;
+                        }
+                    }
+                    if (label.isBlank() && !memoryRefs.isEmpty()) {
+                        label = memoryRefs.get(0).humorLabel;
+                        if (topic.isBlank() && !memoryRefs.get(0).topicKey.isBlank()) topic = memoryRefs.get(0).topicKey;
+                    }
+                    String jokeId = HumorIntegration.recordUseAndId(store, merged, hr, label, topic, sourceId, wk);
+                    if (!jokeId.isBlank()) {
+                        lastJokeId = jokeId; lastJokeLabel = label; lastJokeTopic = topic;
+                        lastJokeText = text; lastJokeAt = now;
+                    }
+                    if (inside) insideJokesUsed++; else jokesUsed++;
+                } else if (legacyVetoed || !legacySpeech) {
+                    result = withChannel(legacy, "SPEAK", AutonomyBridge.speakable(cd.text()), validAnimation(cd.bodyClip(), "nod"),
+                            legacy.emotion(), "react", "PHASE17_UNIFIED", legacy.voiceAllowed(), usedMemoryIds, recalledLines);
+                    replaced = true;
                 }
-            } else if (suppressLegacy && legacyEmits) {
-                // External candidate vetoed by unified guard: never let it reach speech even if arbitration preserved it.
-                SpeechArbitration.Outcome quiet = new SpeechArbitration.Outcome(SpeechArbitration.Channel.QUIET_OBSERVATION,
-                        "", "curious_lean", "external_guard_veto", "", out.suppressed(), true);
-                result = withChannel(legacy, quiet, usedMemoryIds, recalledLines);
+            } else if (cd != null && cd.embodiedOnly()) {
+                String clip = validAnimation(cd.bodyClip(), "emotional_silence");
+                if (legacySpeech || legacyVetoed || !clip.equals(legacy.animation())) {
+                    result = withChannel(legacy, "idle_alive".equals(clip) ? "SILENCE" : "BODY_GESTURE", "",
+                            clip, legacy.emotion(), "silent_tsukkomi", "PHASE17_SILENT_BODY", false,
+                            usedMemoryIds, recalledLines);
+                    replaced = true;
+                    try { experience.confirmDisplayed(cd); } catch (RuntimeException ignored) {}
+                }
+            } else if (legacySpeech && (legacyVetoed || suppress || o.userSpeaking())) {
+                String clip = validAnimation(legacy.animation(), "curious_lean");
+                result = withChannel(legacy, "BODY_GESTURE", "", clip, legacy.emotion(), "silent_tsukkomi",
+                        "PHASE17_QUIET_OBSERVATION", false, usedMemoryIds, recalledLines);
                 replaced = true;
-                replacedDecisions++;
-                out = quiet;
             }
         }
-        if (out.channel() != SpeechArbitration.Channel.NORMAL_CONVERSATION || replaced) lastChannel = out.channel().name();
-        Phase17Flags.optInAction(replaced, legacyVetoed, out.channel().name());
-        String summary = "mode=opt_in memories=" + recordedMemories + " recalls=" + recalls.size()
+        if (replaced) replacedDecisions++;
+        if (!"none".equals(channel)) lastChannel = channel;
+        Phase17Flags.optInAction(replaced, legacyVetoed, channel);
+        lastSummary = "mode=opt_in memories=" + recordedMemories + " recalls=" + recalls.size()
                 + " pending=" + pendingEvidence + " reflections=" + reflectionPersisted + "/" + reflectionSpoken
                 + " jokes=" + jokesUsed + " inside=" + insideJokesUsed + " veto=" + legacyVetoed
-                + " generated=" + replaced + " channel=" + out.channel().name();
-        lastOutcome = new Outcome(Phase17Flags.Mode.EXPLICIT_OPT_IN, out.channel(), out.reason(), out.text(),
-                refText.isBlank() ? refTextCandidate : refText, refValue, jokeText, jokeValue,
-                insideJokeText, insideJokeValue, legacyVetoed, replaced, usedMemoryIds, vetoes, hypId);
-        lastSummary = summary;
+                + " generated=" + replaced + " channel=" + channel;
+        lastOutcome = new Outcome(Phase17Flags.Mode.EXPLICIT_OPT_IN, channel, cd == null ? "no_decision" : cd.reason(),
+                cd == null ? "" : cd.text(), reflectionText, reflectionValue,
+                hr.isJoke() && !jokeIsInside ? hr.text() : "", jokeValue,
+                jokeIsInside ? hr.text() : "", insideJokeValue, legacyVetoed, replaced,
+                usedMemoryIds, vetoes, reflectionTarget);
         return result;
     }
 
-    private String lastSummary = "";
-
-    private boolean shouldReplace(AutonomyTypes.Decision legacy, SpeechArbitration.Outcome out, boolean legacyEmits,
-                                  boolean suppressLegacy, boolean silentTsukkomi) {
-        if (out == null) return false;
-        if (out.channel() == SpeechArbitration.Channel.NORMAL_CONVERSATION) return false;
-        if (out.channel() == SpeechArbitration.Channel.QUIET_OBSERVATION || out.channel() == SpeechArbitration.Channel.SILENT_BODY_REACTION) {
-            if (!legacyEmits && !suppressLegacy) {
-                if (!out.animation().equals(legacy.animation()) && !"idle_alive".equals(out.animation())) return true;
-                if (out.channel() == SpeechArbitration.Channel.SILENT_BODY_REACTION && silentTsukkomi) return true;
-                return !out.animation().equals(legacy.animation()) && "emotional_silence".equals(out.animation());
-            }
-            return true;
-        }
-        return true; // reflection / joke / inside joke won arbitration
+    private static String channelOf(UnifiedExperienceController.Decision cd) {
+        if (cd == null) return "IGNORE";
+        if (cd.speaks()) return "reflection".equals(cd.classification()) ? "SPONTANEOUS_REFLECTION"
+                : ("inside_joke".equals(cd.classification()) ? "INSIDE_JOKE"
+                : ("joke".equals(cd.classification()) ? "JOKE_TSUKKOMI" : "NORMAL_CONVERSATION"));
+        if (cd.embodiedOnly()) return "SILENT_BODY_REACTION";
+        return "QUIET_OBSERVATION";
     }
 
-    private AutonomyTypes.Decision withChannel(AutonomyTypes.Decision d, SpeechArbitration.Outcome out,
+    private AutonomyTypes.Decision withChannel(AutonomyTypes.Decision d, String action, String text, String animation,
+                                              String emotion, String intent, String reasonCode, boolean voice,
                                               List<String> extraMemories, List<String> extraRecalled) {
-        String action = SpeechArbitration.actionFor(out, d.action());
-        boolean emits = SpeechArbitration.legacyEmits(action) && out.text() != null && !out.text().isBlank();
-        if (out.channel() == SpeechArbitration.Channel.SILENT_BODY_REACTION || out.channel() == SpeechArbitration.Channel.QUIET_OBSERVATION) {
-            action = "idle_alive".equals(out.animation()) ? "SILENCE" : "BODY_GESTURE";
-            emits = false;
-        }
-        boolean voice = emits && d.voiceAllowed();
-        String text = emits ? AutonomyBridge.speakable(out.text()) : "";
-        String emotion = switch (out.channel()) {
-            case JOKE_TSUKKOMI, INSIDE_JOKE -> "funny";
-            case SPONTANEOUS_REFLECTION -> "curious";
-            default -> d.emotion();
-        };
-        String intent = switch (out.channel()) {
-            case JOKE_TSUKKOMI -> "joke_tsukkomi";
-            case INSIDE_JOKE -> "inside_joke";
-            case SPONTANEOUS_REFLECTION -> "reflection";
-            case SILENT_BODY_REACTION -> "silent_tsukkomi";
-            default -> d.intent();
-        };
         List<String> used = new ArrayList<>(d.usedMemoryIds() == null ? List.of() : d.usedMemoryIds());
         for (String m : extraMemories) if (!used.contains(m)) used.add(m);
         List<String> recalled = new ArrayList<>(d.recalled() == null ? List.of() : d.recalled());
         for (String r : extraRecalled) if (!recalled.contains(r) && recalled.size() < 8) recalled.add(r);
-        if (emits && out.text() != null && !recalled.contains(out.text()) && recalled.size() < 8) recalled.add(out.text());
+        if (text != null && !text.isBlank() && !recalled.contains(text) && recalled.size() < 8) recalled.add(text);
         List<String> reasons = new ArrayList<>(d.reasons() == null ? List.of() : d.reasons());
-        reasons.add("phase17:" + out.channel().name() + ":" + out.reason());
+        reasons.add("phase17:" + reasonCode);
         if (reasons.size() > 8) reasons = new ArrayList<>(reasons.subList(reasons.size() - 8, reasons.size()));
-        String animation = out.animation() == null || out.animation().isBlank() ? d.animation() : out.animation();
-        return new AutonomyTypes.Decision(d.tickId(), d.tSec(), d.sessionId(), action, voice, "PHASE17_" + out.channel().name(),
+        return new AutonomyTypes.Decision(d.tickId(), d.tSec(), d.sessionId(), action, voice, reasonCode,
                 reasons, text, d.innerThought(), emotion, animation, intent, d.topicKey(), d.salience(), d.thinkStrength(),
                 d.thoughtScore(), d.momentum(), d.moodValence(), d.moodArousal(), d.stagedCount(), d.activeOpinions(),
                 d.reflected(), d.opinionRevised(), d.opinionTopicRevised(), used, d.surfacedTopicId(), d.llmCalls(),
@@ -703,61 +541,49 @@ final class Phase17Coordinator {
     private void handleUserTurn(boolean actualUserTurn, String userText, long userEntryId, String wk, long now) {
         if (!actualUserTurn || userEntryId <= 0) return;
         String ev = "entry:" + userEntryId;
-        // Explicit user preference statement -> user model only (never own preferences).
         Matcher pm = PREF_STATEMENT.matcher(userText);
         if (pm.find()) {
             String topic = pm.group(1).strip();
             double value = pm.group(2).contains("好き") || pm.group(2).contains("得意") ? 0.65 : -0.65;
             if (!topic.isBlank()) {
                 personality.observeUserStatement(topic, value, ev, now);
-                persistEvent(personality.lastEvent(), wk);
+                persistPersonalityEvent(personality.lastEvent(), userEntryId, wk, now);
             }
         }
-        // Relationship evidence only on explicit reaction; absence/quiet is never penalized.
         if (POSITIVE_REACTION.matcher(userText).find() && !NEGATIVE_REACTION.matcher(userText).find()
                 && !REJECT_CUE.matcher(userText).find()) {
             personality.recordRelationshipEvidence("conversationalCloseness", 0.02, ev, now);
-            persistEvent(personality.lastEvent(), wk);
+            persistPersonalityEvent(personality.lastEvent(), userEntryId, wk, now);
             personality.recordRelationshipEvidence("topicSharedness", 0.015, ev, now);
-            persistEvent(personality.lastEvent(), wk);
+            persistPersonalityEvent(personality.lastEvent(), userEntryId, wk, now);
         }
-        boolean reject = REJECT_CUE.matcher(userText).find() || JapaneseHumor.isExplicitReject(userText);
-        boolean positive = JapaneseHumor.isExplicitPositive(userText) && !reject;
-        boolean negative = JapaneseHumor.isExplicitNegative(userText) && !reject;
-        String ikTopic = !wk.isBlank() ? wk : lastJokeTopic;
+        boolean reject = REJECT_CUE.matcher(userText).find();
+        boolean positive = POSITIVE_REACTION.matcher(userText).find() && !NEGATIVE_REACTION.matcher(userText).find() && !reject;
+        boolean negative = NEGATIVE_REACTION.matcher(userText).find() && !reject;
+        String topic = !wk.isBlank() ? wk : lastJokeTopic;
         if (reject && (!lastJokeId.isBlank() || !lastJokeLabel.isBlank() || !lastJokeText.isBlank())) {
-            String label = !lastJokeLabel.isBlank() ? lastJokeLabel : clip(lastJokeText, 16);
-            List<String> src = new ArrayList<>();
-            InsideJokeStateMachine.Joke existing = lastJokeId.isBlank() ? null : insideJokes.joke(lastJokeId);
-            if (existing != null) src.addAll(existing.sourceMemoryIds);
-            if (src.isEmpty()) src.add(ev);
-            InsideJokeStateMachine.Rejection r = insideJokes.reject(lastJokeId, label, ikTopic, src, "explicit_reject_user", now);
-            persistRejection(r, now, wk, List.of(ev));
-            for (InsideJokeStateMachine.Joke j : insideJokes.jokes())
-                if (j.state == InsideJokeStateMachine.State.REJECTED && derivedRowIds.containsKey("ik:" + j.id))
-                    persistJokeState(j, now, wk);
-            negativeFeedback.add(new InsideJokeStateMachine.Rejection(lastJokeId, label, ikTopic, src, now, "explicit_reject"));
+            String tp = !lastJokeLabel.isBlank() ? lastJokeLabel : (!topic.isBlank() ? topic : clip(lastJokeText, 16));
+            List<String> aliases = new ArrayList<>();
+            if (!lastJokeLabel.isBlank()) aliases.add(lastJokeLabel);
+            if (!lastJokeText.isBlank() && lastJokeText.length() <= 24) aliases.add(lastJokeText);
+            HumorIntegration.onExplicitReject(store, lastJokeId, tp, aliases, now);
+            if (!topic.isBlank() && !topic.equals(tp)) HumorIntegration.onExplicitReject(store, "", topic, List.of(), now);
             lastJokeId = ""; lastJokeLabel = ""; lastJokeText = "";
-        } else if (!lastJokeId.isBlank() && insideJokes.joke(lastJokeId) != null) {
-            InsideJokeStateMachine.Feedback fb = positive ? InsideJokeStateMachine.Feedback.EXPLICIT_POSITIVE
-                    : negative ? InsideJokeStateMachine.Feedback.EXPLICIT_NEGATIVE
-                    : InsideJokeStateMachine.Feedback.NO_RESPONSE;
-            insideJokes.feedback(lastJokeId, fb, now);
-            InsideJokeStateMachine.Joke j = insideJokes.joke(lastJokeId);
-            persistJokeState(j, now, wk);
-            if (negative) negativeFeedback.add(new InsideJokeStateMachine.Rejection(lastJokeId,
-                    j == null ? "" : j.label, j == null ? "" : j.topicKey, List.of(), now, "explicit_negative"));
-            if (fb != InsideJokeStateMachine.Feedback.NO_RESPONSE) lastJokeId = "";
+        } else if (!lastJokeId.isBlank()) {
+            String signal = positive ? "positive" : negative ? "negative" : "unknown";
+            HumorIntegration.onFeedback(store, lastJokeId, topic, signal, now);
+            if (!"unknown".equals(signal)) lastJokeId = "";
         }
     }
 
     private static boolean isSerious(String obsText, String userText) {
         String all = safe(obsText) + " " + safe(userText);
-        return NEG_DISTRESS.matcher(all).find() || STUDY_RE.matcher(all).find() && all.contains("試験");
+        return DISTRESS_RE.matcher(all).find() || STUDY_RE.matcher(all).find();
     }
-    private static final Pattern NEG_DISTRESS = Pattern.compile("(死にたい|消えたい|つらい|辛い|苦しい|怖い|不安|助けて|"
-            + "泣きたい|絶望|もうだめ|もうダメ|しんどい)");
-    private static final Pattern STUDY_RE = Pattern.compile("(試験|勉強|宿題|レポート|論文|暗記|問題集)");
+
+    private static String obsText(SharedExperienceMemory.Experience obsExp, String userText, boolean userTurn) {
+        return obsExp != null ? obsExp.text() : (userTurn ? userText : "");
+    }
 
     private static boolean focused(String activity) {
         return "勉強".equals(activity) || "読書".equals(activity);
@@ -818,14 +644,64 @@ final class Phase17Coordinator {
         return t.length() > 14 ? t.substring(0, 14) : t;
     }
 
-    private static String quoteLabel(String text) {
-        Matcher m = QUOTE.matcher(safe(text));
-        return m.find() ? m.group(1) : "";
+    /** Phase 17 speech-value guard applied before a structured reflection may be spoken. */
+    static boolean reflectionSpeakable(String claim, String sceneText, long now) {
+        if (claim == null) return false;
+        String c = claim.strip();
+        if (c.length() < 6 || c.length() > 140) return false;
+        if (GENERIC_RE.matcher(c).matches()) return false;
+        if (FUTURE_ASSERT_RE.matcher(c).find()) return false;
+        if (!QUESTION_RE.matcher(c).find() && overlap(c, sceneText) >= 0.80) return false;
+        if (c.contains("見た") && c.contains("気がする") && !QUESTION_RE.matcher(c).find()) return false;
+        return true;
+    }
+
+    private static double overlap(String a, String b) {
+        Set<String> x = bigrams(a), y = bigrams(b);
+        if (x.isEmpty()) return 0;
+        int hit = 0;
+        for (String s : x) if (y.contains(s)) hit++;
+        return hit / (double) x.size();
+    }
+
+    private static Set<String> bigrams(String s) {
+        String clean = s == null ? "" : s.replaceAll("[\\s、。・「」『』（）()！!？?…:：/]", "");
+        Set<String> out = new LinkedHashSet<>();
+        for (int i = 0; i + 1 < clean.length(); i++) out.add(clean.substring(i, i + 2));
+        return out;
+    }
+
+    private static SpontaneousSpeechGate.Features features(AutonomyBridge.Observation o, boolean userSpeaking,
+                                                            boolean tense, boolean suppress, boolean mediaDialogue) {
+        String activity = safe(o.activity());
+        float visual = 0.85f;
+        float scene = o.packet() != null && o.packet().novelty() >= 0.5 ? 1f : 0.6f;
+        float occInt = 0.45f, occArousal = 0.45f, valenceAbs = 0.35f, expectation = 0.1f;
+        float payoff = suppress ? 0f : 1f; // narrative marker guarantees a SPEAK candidate unless a hard guard blocks
+        float userSpeak = userSpeaking ? 1f : 0f;
+        float tenseF = tense ? 0.9f : 0.05f;
+        float video = "動画".equals(activity) ? 1f : 0f;
+        float game = "ゲーム".equals(activity) ? 1f : 0f;
+        float reading = focused(activity) ? 1f : 0f;
+        float recency = 0.5f, load = 0.2f, embodied = 1f, duplicate = 0f;
+        float budget = suppress ? 0.05f : 1f;
+        return new SpontaneousSpeechGate.Features(visual, scene, 0f, 0f, mediaDialogue ? 1f : 0f,
+                occInt, occArousal, valenceAbs, expectation, payoff, 0f, 0f, userSpeak, tenseF,
+                video, game, reading, recency, load, embodied, duplicate, budget);
+    }
+
+    private static CompanionPolicy.Gate legacyGate(boolean legacySpeech) {
+        return new CompanionPolicy.Gate(legacySpeech, CompanionPolicy.Action.NONE, legacySpeech ? 80 : 20, 50,
+                List.of("legacy"));
+    }
+
+    private static String validAnimation(String clip, String fallback) {
+        if (clip != null && !clip.isBlank() && AutonomyPersona.ALL_ANIMATIONS.contains(clip)) return clip;
+        return AutonomyPersona.ALL_ANIMATIONS.contains(fallback) ? fallback : "idle_alive";
     }
 
     // ------------------------------------------------------------------ prompt context (no extra API calls)
 
-    /** Context appended to the existing single think/chat request only in explicit opt-in; empty in LEGACY/SHADOW. */
     String promptContext(AutonomyBridge.Observation o, String query, long nowMs) {
         if (store == null || !Phase17Flags.optIn(store) || stale()) return "";
         try {
@@ -837,30 +713,17 @@ final class Phase17Coordinator {
                 for (var r : recalls) sb.append("\n- [").append(r.type() == null ? "共有体験" : r.type().label)
                         .append("] ").append(clip(r.text(), 80));
             }
-            if (!reflectionHistory.isEmpty()) {
-                sb.append("\n直近の考察（未確認の仮説を含む）: ").append(clip(reflectionHistory.get(reflectionHistory.size() - 1), 80));
-            }
+            String derived = UnifiedMemoryIntegration.derivedContext(store.narrative(), query,
+                    o == null ? "" : o.work(), nowMs, 2);
+            if (derived != null && !derived.isBlank()) sb.append("\n").append(clip(derived, 240));
+            String refl = ReflectionIntegration.promptContext(store.narrative(), nowMs, 2);
+            if (refl != null && !refl.isBlank()) sb.append("\n直近の考察（未確認の仮説を含む）: ").append(clip(refl, 240));
             String ps = personality.promptFragment(nowMs);
             if (!ps.isBlank()) sb.append("\n").append(clip(ps, 220));
-            String ik = insideJokeSummary(nowMs);
-            if (!ik.isBlank()) sb.append("\n").append(ik);
             return sb.length() == 0 ? "" : clip(sb.toString(), 900);
         } catch (RuntimeException ignored) {
             return "";
         }
-    }
-
-    private String insideJokeSummary(long nowMs) {
-        StringBuilder sb = new StringBuilder();
-        for (InsideJokeStateMachine.Joke j : insideJokes.jokes()) {
-            if (j.state == InsideJokeStateMachine.State.REJECTED || j.state == InsideJokeStateMachine.State.DELETED) continue;
-            if (sb.length() == 0) sb.append("内輪ネタ（根拠記憶がある時だけ触れる）: ");
-            else sb.append("、");
-            sb.append("「").append(clip(j.label, 14)).append("」").append(j.state.key)
-                    .append(String.format(Locale.ROOT, "(%.2f)", insideJokes.freshness(j, nowMs)));
-            if (sb.length() > 160) break;
-        }
-        return sb.toString();
     }
 
     /** Static helper for ChatPanel (existing chat request); explicit opt-in only, returns empty otherwise. */
@@ -874,10 +737,15 @@ final class Phase17Coordinator {
                 for (var r : recalls) sb.append("- [").append(r.type() == null ? "共有体験" : r.type().label)
                         .append("] ").append(clip(r.text(), 90)).append("\n");
             }
+            String derived = UnifiedMemoryIntegration.derivedContext(store.narrative(), query, workKey, nowMs, 2);
+            if (derived != null && !derived.isBlank()) sb.append("[派生記憶]\n").append(clip(derived, 220)).append("\n");
+            String refl = ReflectionIntegration.promptContext(store.narrative(), nowMs, 2);
+            if (refl != null && !refl.isBlank()) sb.append("[考察]\n").append(clip(refl, 220)).append("\n");
             PersonalityEvolution p = new PersonalityEvolution();
             List<PersonalityEvolution.Event> events = new ArrayList<>();
-            for (JSONObject row : store.derivedMemories("character_event", null, "memory")) {
-                PersonalityEvolution.Event e = eventFromJson(row);
+            for (UnifiedMemoryLedger.Derived d : UnifiedMemoryLedger.liveDerived(store.narrative(), nowMs)) {
+                if (!"character_event".equals(d.kind())) continue;
+                PersonalityEvolution.Event e = eventFromJson(d.text(), "derived:" + d.id());
                 if (e != null) events.add(e);
             }
             p.loadEvents(events);
@@ -899,7 +767,6 @@ final class Phase17Coordinator {
             if (title != null && (lastJokeTopic.equals(MemoryKeys.workKey(title)) || lastJokeTopic.equals(title.strip()))) {
                 lastJokeId = ""; lastJokeLabel = ""; lastJokeText = "";
             }
-            // derived rows are cascaded by Store.deleteWorkEntries; reload the surviving records on next use
             lastGeneration = Long.MIN_VALUE;
             ensureFresh();
         } catch (RuntimeException ignored) {}
@@ -907,20 +774,20 @@ final class Phase17Coordinator {
 
     void forgetText(String deletedText) {
         if (store == null || deletedText == null || deletedText.isBlank()) return;
-        if (lastJokeText != null && !lastJokeText.isBlank() && (lastJokeText.contains(deletedText) || deletedText.contains(lastJokeText))) {
+        if (lastJokeText != null && !lastJokeText.isBlank()
+                && (lastJokeText.contains(deletedText) || deletedText.contains(lastJokeText))) {
             lastJokeId = ""; lastJokeLabel = ""; lastJokeText = "";
         }
         try {
-            reflection.forgetMemory(deletedText);
+            pendingEvidence = 0;
             lastGeneration = Long.MIN_VALUE;
             ensureFresh();
         } catch (RuntimeException ignored) {}
     }
 
     void resetSession() {
-        reflection.clear(); cognitive.clear(); reflectionTiming.reset(); reflectionPersistTiming.reset();
+        cognitive.clear(); reflectionTiming.reset(); reflectionPersistTiming.reset();
         pendingEvidence = 0; lastReflectAt = 0; sessionStartedAt = System.currentTimeMillis();
-        negativeFeedback.clear();
         lastGeneration = Long.MIN_VALUE;
         try { ensureFresh(); } catch (RuntimeException ignored) {}
     }

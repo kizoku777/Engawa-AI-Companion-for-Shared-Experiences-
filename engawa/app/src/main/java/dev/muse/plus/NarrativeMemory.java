@@ -24,6 +24,8 @@ final class NarrativeMemory {
         void write(String key, String value);
         void delete(String key);
         List<String> keys(String prefix);
+        /** Phase 16 schema v6: non-null when backed by the real Store (SQLite); pure-JVM fakes return null. */
+        default Store store() { return null; }
     }
 
     record WorkRef(String key, String title, int episode) {}
@@ -786,8 +788,12 @@ final class NarrativeMemory {
             if (!full && d.level < 3) continue;
             String key = g.key + "/d/" + d.level + "/" + d.from;
             String layer = d.level == 1 ? "digest:場面" : d.level == 2 ? "digest:話" : "digest:作品";
+            // Phase 16: keep the source links of every generated summary so deletion of a leaf makes the
+            // whole summary unretrievable (no dangling summary resurrection).
+            List<Long> sourceIds = new ArrayList<>();
+            for (long eventId : d.sources) sourceIds.add(id(g.key + "/e/" + eventId));
             recall.put(new NarrativeRecall.Item(id(key), layer, g.key, Set.of(), "「" + g.title + "」" + d.text, 50, 0, g.lastWall(),
-                    d.level == 3 ? d.from : d.to, 70, false, "", 0));
+                    d.level == 3 ? d.from : d.to, 70, false, "", 0, List.copyOf(sourceIds)));
             labels.put(id(key), layer.substring(7) + "の要約（元 " + d.sources.size() + " 件）");
         }
     }
@@ -850,10 +856,46 @@ final class NarrativeMemory {
         if (store == null || deletedText == null || deletedText.isBlank()) return;
         try {
             String raw = store.read("predictions");
-            if (raw == null || raw.isEmpty()) return;
-            Predictions p = Predictions.fromJson(raw);
-            if (p.forgetText(deletedText) > 0) store.write("predictions", p.toJson());
+            if (raw != null && !raw.isEmpty()) {
+                Predictions p = Predictions.fromJson(raw);
+                if (p.forgetText(deletedText) > 0) store.write("predictions", p.toJson());
+            }
         } catch (RuntimeException ignored) {}
+        // Phase 16: summaries/digests are persisted inside each work JSON; purge events/facts matching the
+        // deleted text and rebuild digests from the surviving leaves so a stale summary cannot resurrect it.
+        try {
+            String needle = deletedText.strip();
+            if (needle.length() > 60) needle = needle.substring(0, 60);
+            if (needle.isEmpty()) return;
+            for (String key : store.keys("work:")) {
+                String body = store.read(key);
+                if (body == null || body.isEmpty()) continue;
+                StoryGraph g = StoryGraph.fromJson(body);
+                boolean changed = false;
+                List<Long> forget = new ArrayList<>();
+                for (StoryGraph.Event e : g.events()) {
+                    if (e.disabled || e.text == null) continue;
+                    String t = e.text.strip();
+                    boolean hit = t.equals(needle) || t.contains(needle)
+                            || (t.length() >= 8 && needle.contains(t));
+                    if (hit) forget.add(e.id);
+                }
+                for (long id : forget) { g.forgetEvent(id); changed = true; }
+                for (StoryGraph.Fact f : g.facts()) {
+                    if (f.disabled) continue;
+                    String v = f.value == null ? "" : f.value;
+                    if (!v.isEmpty() && (v.contains(needle) || (v.length() >= 8 && needle.contains(v)))) {
+                        f.disabled = true;
+                        f.retracted = true;
+                        changed = true;
+                    }
+                }
+                if (changed) {
+                    g.rebuildDigests();
+                    store.write(key, g.toJson());
+                }
+            }
+        } catch (Exception ignored) {}
     }
 
     void clearAll() {
