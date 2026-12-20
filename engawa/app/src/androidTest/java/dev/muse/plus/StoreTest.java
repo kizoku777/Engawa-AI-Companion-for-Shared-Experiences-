@@ -1,8 +1,13 @@
 package dev.muse.plus;
 
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
+import dev.engawa.policy.PrivacySanitizer;
+import java.util.List;
 import org.json.JSONArray;
+import org.json.JSONObject;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import static org.junit.Assert.*;
@@ -105,6 +110,185 @@ public final class StoreTest {
             upgraded.close();
             context.deleteDatabase(name);
         }
+    }
+
+    /**
+     * P19-F03/P19-F05 tombstone-only consent recovery: the consent transaction already deleted the
+     * observation entry rows (and committed the marker/generation + entry tombstones) before the process died,
+     * so recovery sees no live observation entries. Diary/archive cleanup must still resolve the deleted entry
+     * ids from deletion_tombstones (never from the CREATE TABLE DDL constant) and remove only those sources.
+     */
+    @Test public void tombstoneOnlyConsentRecoveryCleansDiaryAndArchive() throws Exception {
+        var context = InstrumentationRegistry.getInstrumentation().getTargetContext().getApplicationContext();
+        String name = "tombstone-only-" + System.nanoTime() + ".db";
+        long now = 1_800_000_000_000L;
+        String deletedLine18 = "tombstone-only deleted diary alpha";
+        String deletedLine19 = "tombstone-only deleted diary beta";
+        String manualLine = "tombstone-only manual diary line kept";
+        String keptLine = "tombstone-only unrelated diary item kept";
+        String historyDiaryLine = "tombstone-only history conversation diary kept";
+        long obs18, obs19, normal, historyObs, markerGeneration;
+        String storedBody18, storedBody19;
+        Store seeded = new Store(context, name);
+        try {
+            // Initialize the archive before writing rows so every row is captured into archive:blob.
+            seeded.memoryArchive();
+            obs18 = seeded.addDetailed("memory", "tombstone-only observation secret lighthouse alpha", "ai", 3, 80,
+                    "tombstone-only work", "shared:web:obs_tombstone_only_18", List.of(), false);
+            obs19 = seeded.add("memory", "tombstone-only screen19 secret map beta", "screen19", 3);
+            normal = seeded.add("episode", "tombstone-only unrelated memory kept delta", "user", 4);
+            historyObs = seeded.addDetailed("episode", "tombstone-only history conversation kept gamma", "ai", 3, 85,
+                    "tombstone-only work", "shared:conversation:obs_tombstone_only_history", List.of(), false);
+            assertTrue(obs18 > 0 && obs19 > 0 && normal > 0 && historyObs > 0);
+            storedBody18 = seeded.memoryRow(obs18).optString("body");
+            storedBody19 = seeded.memoryRow(obs19).optString("body");
+            assertEquals("shared:web:obs_tombstone_only_18", seeded.memoryRow(obs18).optString("event_key"));
+            assertEquals("shared:conversation:obs_tombstone_only_history",
+                    seeded.memoryRow(historyObs).optString("event_key"));
+
+            Diary.Book book = new Diary.Book(seeded.narrative());
+            book.save(new Diary.Entry("2026-12-19",
+                    manualLine + "\n" + deletedLine18 + "\n" + deletedLine19 + "\n" + keptLine + "\n" + historyDiaryLine,
+                    List.of(new Diary.Item("memory", deletedLine18, "entry:" + obs18, 1L, deletedLine18),
+                            new Diary.Item("memory", deletedLine19, "entry:" + obs19, 1L, deletedLine19),
+                            new Diary.Item("memory", keptLine, "entry:" + normal, 1L, keptLine),
+                            new Diary.Item("memory", historyDiaryLine, "entry:" + historyObs, 1L, historyDiaryLine)),
+                    false, 1L, "device"));
+            book.save(new Diary.Entry("2026-12-18", deletedLine18 + "\n" + deletedLine19,
+                    List.of(new Diary.Item("memory", deletedLine18, "entry:" + obs18, 1L, deletedLine18),
+                            new Diary.Item("memory", deletedLine19, "entry:" + obs19, 1L, deletedLine19)),
+                    false, 1L, "device"));
+            book.save(new Diary.Entry("2026-12-20", keptLine,
+                    List.of(new Diary.Item("memory", keptLine, "entry:" + normal, 1L, keptLine)),
+                    false, 1L, "device"));
+            book.save(new Diary.Entry("2026-12-21", manualLine, List.of(), true, 1L, "user"));
+
+            MemoryArchive beforeCrash = new MemoryArchive(seeded.narrative());
+            assertNotNull("archive fixture contains obs18 before recovery", beforeCrash.get(obs18));
+            assertNotNull("archive fixture contains obs19 before recovery", beforeCrash.get(obs19));
+            assertNotNull("archive fixture contains unrelated entry before recovery", beforeCrash.get(normal));
+
+            // Emulate a crash after the durable consent transaction (generation + marker + entry tombstones +
+            // physical entry/index deletion) committed but before Diary/archive cleanup ran. The observation
+            // entry rows are already gone, so removedObservationIds is empty on recovery.
+            markerGeneration = seeded.deletionGeneration() + 1L;
+            SQLiteDatabase db = seeded.getWritableDatabase();
+            db.beginTransaction();
+            try {
+                db.execSQL("INSERT OR REPLACE INTO deletion_state(key,value) VALUES('generation',?)",
+                        new Object[]{Long.toString(markerGeneration)});
+                db.execSQL("INSERT OR REPLACE INTO deletion_state(key,value) VALUES(?,?)",
+                        new Object[]{"consent_withdraw:" + markerGeneration, "{\"scope\":\"narrativeMemory\"}"});
+                db.execSQL("INSERT INTO deletion_tombstones(generation,scope,target_id,text_hash16,deleted_at,reason) "
+                                + "VALUES(?,?,?,?,?,?)",
+                        new Object[]{markerGeneration, "entry", "entry:" + obs18,
+                                PrivacySanitizer.textHash16(storedBody18), now, "consent_withdraw"});
+                db.execSQL("INSERT INTO deletion_tombstones(generation,scope,target_id,text_hash16,deleted_at,reason) "
+                                + "VALUES(?,?,?,?,?,?)",
+                        new Object[]{markerGeneration, "entry", "entry:" + obs19,
+                                PrivacySanitizer.textHash16(storedBody19), now, "consent_withdraw"});
+                String[] gone = {Long.toString(obs18), Long.toString(obs19)};
+                db.delete("entries", "id IN (?,?)", gone);
+                db.delete(MemorySearchIndex.POSTINGS_TABLE, "entry_id IN (?,?)", gone);
+                db.delete(MemorySearchIndex.DOCS_TABLE, "entry_id IN (?,?)", gone);
+                db.setTransactionSuccessful();
+            } finally { db.endTransaction(); }
+
+            assertNull("obs18 entry already deleted in crash window", seeded.memoryRow(obs18));
+            assertNull("obs19 entry already deleted in crash window", seeded.memoryRow(obs19));
+            assertNotNull("unrelated entry remains in crash window", seeded.memoryRow(normal));
+            assertNotNull("history conversation remains in crash window", seeded.memoryRow(historyObs));
+            String mixedBefore = seeded.narrative().read("diary:2026-12-19");
+            assertNotNull(mixedBefore);
+            assertTrue(mixedBefore.contains("entry:" + obs18) && mixedBefore.contains("entry:" + obs19));
+            assertTrue(mixedBefore.contains(deletedLine18) && mixedBefore.contains(deletedLine19));
+            assertTrue(mixedBefore.contains(manualLine) && mixedBefore.contains(keptLine));
+            assertNotNull("persisted archive still holds obs18 in crash window",
+                    new MemoryArchive(seeded.narrative()).get(obs18));
+            assertNotNull("persisted archive still holds obs19 in crash window",
+                    new MemoryArchive(seeded.narrative()).get(obs19));
+        } finally { seeded.close(); }
+
+        Store recovered = new Store(context, name);
+        try {
+            assertNull("obs18 entry stays gone after recovery", recovered.memoryRow(obs18));
+            assertNull("obs19 entry stays gone after recovery", recovered.memoryRow(obs19));
+            assertNotNull("unrelated entry retained", recovered.memoryRow(normal));
+            assertNotNull("history conversation retained", recovered.memoryRow(historyObs));
+            assertTrue("deleted observation text not searchable",
+                    recovered.searchMemories("lighthouse alpha", SqliteMemorySearch.Filter.all(), 10, true).isEmpty());
+            assertTrue("deleted screen19 text not searchable",
+                    recovered.searchMemories("secret map beta", SqliteMemorySearch.Filter.all(), 10, true).isEmpty());
+            assertFalse("unrelated entry still searchable",
+                    recovered.searchMemories("kept delta", SqliteMemorySearch.Filter.all(), 10, true).isEmpty());
+            assertFalse("history conversation still searchable",
+                    recovered.searchMemories("kept gamma", SqliteMemorySearch.Filter.all(), 10, true).isEmpty());
+
+            assertEquals("consent marker completed by tombstone-only recovery", 0L,
+                    scalar(recovered, "SELECT COUNT(*) FROM deletion_state WHERE key LIKE 'consent_withdraw:%'"));
+            List<JSONObject> tombstones = recovered.deletionTombstones();
+            assertTrue(hasTombstone(tombstones, "entry:" + obs18, PrivacySanitizer.textHash16(storedBody18)));
+            assertTrue(hasTombstone(tombstones, "entry:" + obs19, PrivacySanitizer.textHash16(storedBody19)));
+            assertFalse("tombstones never contain raw deleted body text",
+                    tombstones.toString().contains("lighthouse alpha") || tombstones.toString().contains("secret map beta"));
+
+            // Diary cleanup must remove deleted-entry items/body lines while preserving manual/unrelated/history diary data.
+            Diary.Book recoveredBook = new Diary.Book(recovered.narrative());
+            String mixedRaw = recovered.narrative().read("diary:2026-12-19");
+            assertNotNull("mixed diary retained", mixedRaw);
+            assertFalse("obs18 ref removed from diary DB", mixedRaw.contains("entry:" + obs18));
+            assertFalse("obs19 ref removed from diary DB", mixedRaw.contains("entry:" + obs19));
+            assertFalse("obs18 diary line removed", mixedRaw.contains(deletedLine18));
+            assertFalse("obs19 diary line removed", mixedRaw.contains(deletedLine19));
+            assertTrue("manual diary line retained", mixedRaw.contains(manualLine));
+            assertTrue("unrelated diary item retained", mixedRaw.contains(keptLine));
+            assertTrue("unrelated entry ref retained in diary", mixedRaw.contains("entry:" + normal));
+            assertTrue("history diary item retained", mixedRaw.contains(historyDiaryLine));
+            assertTrue("history entry ref retained in diary", mixedRaw.contains("entry:" + historyObs));
+            Diary.Entry mixed = recoveredBook.get("2026-12-19");
+            assertNotNull("mixed diary readable", mixed);
+            assertEquals("only unrelated and history items remain", 2, mixed.items().size());
+            assertTrue(mixed.items().stream().anyMatch(it -> it.ref().equals("entry:" + normal)));
+            assertTrue(mixed.items().stream().anyMatch(it -> it.ref().equals("entry:" + historyObs)));
+            assertTrue(mixed.body().contains(manualLine));
+            assertFalse(mixed.body().contains(deletedLine18) || mixed.body().contains(deletedLine19));
+            assertNull("target-only diary entry deleted", recoveredBook.get("2026-12-18"));
+            String unrelatedDiaryRaw = recovered.narrative().read("diary:2026-12-20");
+            assertNotNull("unrelated-only diary retained", unrelatedDiaryRaw);
+            assertTrue(unrelatedDiaryRaw.contains("entry:" + normal) && unrelatedDiaryRaw.contains(keptLine));
+            String manualDiaryRaw = recovered.narrative().read("diary:2026-12-21");
+            assertNotNull("manual diary retained in DB", manualDiaryRaw);
+            assertTrue("manual diary body untouched", manualDiaryRaw.contains(manualLine));
+
+            // Archive cleanup must remove deleted items and flush the rewritten blob; unrelated/history stay.
+            MemoryArchive archive = new MemoryArchive(recovered.narrative());
+            assertNull("obs18 removed from persisted archive", archive.get(obs18));
+            assertNull("obs19 removed from persisted archive", archive.get(obs19));
+            assertNotNull("unrelated entry retained in archive", archive.get(normal));
+            assertNotNull("history conversation retained in archive", archive.get(historyObs));
+            assertTrue("archive search excludes deleted obs18 body",
+                    archive.search("lighthouse alpha", MemoryArchive.Filter.all(now + 10_000), 20).stream()
+                            .noneMatch(h -> h.item().id() == obs18 || h.item().body().contains("lighthouse alpha")));
+            assertTrue("archive search excludes deleted obs19 body",
+                    archive.search("secret map beta", MemoryArchive.Filter.all(now + 10_000), 20).stream()
+                            .noneMatch(h -> h.item().id() == obs19 || h.item().body().contains("secret map beta")));
+        } finally {
+            recovered.close();
+            context.deleteDatabase(name);
+        }
+    }
+
+    private static long scalar(Store store, String sql, String... args) {
+        try (Cursor c = store.getReadableDatabase().rawQuery(sql, args)) {
+            return c.moveToFirst() ? c.getLong(0) : -1L;
+        }
+    }
+
+    private static boolean hasTombstone(List<JSONObject> tombstones, String targetId, String hash16) {
+        for (JSONObject t : tombstones) {
+            if (targetId.equals(t.optString("target_id")) && hash16.equals(t.optString("text_hash16"))) return true;
+        }
+        return false;
     }
 
     private static boolean hasId(Store store, String query, long id) {

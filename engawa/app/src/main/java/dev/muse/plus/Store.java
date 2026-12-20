@@ -64,12 +64,14 @@ final class Store extends SQLiteOpenHelper {
             "CREATE TABLE IF NOT EXISTS derived_sources (source_id TEXT NOT NULL, derived_id INTEGER NOT NULL, "
                     + "PRIMARY KEY(source_id, derived_id)) WITHOUT ROWID";
     private static final String DERIVED_SOURCES_REVERSE = "CREATE INDEX IF NOT EXISTS idx_derived_sources_derived ON derived_sources(derived_id)";
+    /** Real table name for SQL queries; {@link #TOMBSTONE_TABLE} is the DDL script for execSQL only. */
+    private static final String TOMBSTONE_TABLE_NAME = "deletion_tombstones";
     private static final String TOMBSTONE_TABLE =
-            "CREATE TABLE IF NOT EXISTS deletion_tombstones (generation INTEGER NOT NULL, scope TEXT NOT NULL, "
+            "CREATE TABLE IF NOT EXISTS " + TOMBSTONE_TABLE_NAME + " (generation INTEGER NOT NULL, scope TEXT NOT NULL, "
                     + "target_id TEXT NOT NULL, text_hash16 TEXT NOT NULL DEFAULT '', deleted_at INTEGER NOT NULL, "
                     + "reason TEXT NOT NULL, PRIMARY KEY(generation, scope, target_id)) WITHOUT ROWID";
-    private static final String TOMBSTONE_TARGET = "CREATE INDEX IF NOT EXISTS idx_deletion_tombstones_target ON deletion_tombstones(scope, target_id)";
-    private static final String TOMBSTONE_HASH = "CREATE INDEX IF NOT EXISTS idx_deletion_tombstones_hash ON deletion_tombstones(text_hash16)";
+    private static final String TOMBSTONE_TARGET = "CREATE INDEX IF NOT EXISTS idx_deletion_tombstones_target ON " + TOMBSTONE_TABLE_NAME + "(scope, target_id)";
+    private static final String TOMBSTONE_HASH = "CREATE INDEX IF NOT EXISTS idx_deletion_tombstones_hash ON " + TOMBSTONE_TABLE_NAME + "(text_hash16)";
     private static final String V6_ENTRIES_COLUMNS =
             "work_key TEXT NOT NULL DEFAULT '', event_key TEXT NOT NULL DEFAULT '', source_ids TEXT NOT NULL DEFAULT '[]', "
                     + "pinned INTEGER NOT NULL DEFAULT 0, archived INTEGER NOT NULL DEFAULT 0, "
@@ -282,7 +284,7 @@ final class Store extends SQLiteOpenHelper {
         try {
             String hash = dev.engawa.policy.PrivacySanitizer.textHash16(text);
             if (hash.isEmpty()) return false;
-            try (Cursor c = db.rawQuery("SELECT 1 FROM deletion_tombstones WHERE text_hash16=? LIMIT 1", new String[]{hash})) {
+            try (Cursor c = db.rawQuery("SELECT 1 FROM " + TOMBSTONE_TABLE_NAME + " WHERE text_hash16=? LIMIT 1", new String[]{hash})) {
                 return c.moveToFirst();
             }
         } catch (RuntimeException ignored) { return false; }
@@ -767,11 +769,11 @@ final class Store extends SQLiteOpenHelper {
         v.put("text_hash16", textHash16 == null ? "" : textHash16);
         v.put("deleted_at", deletedAt);
         v.put("reason", reason == null ? "" : reason);
-        db.insertWithOnConflict("deletion_tombstones", null, v, SQLiteDatabase.CONFLICT_REPLACE);
+        db.insertWithOnConflict(TOMBSTONE_TABLE_NAME, null, v, SQLiteDatabase.CONFLICT_REPLACE);
     }
     synchronized List<JSONObject> deletionTombstones() {
         List<JSONObject> out = new ArrayList<>();
-        try (Cursor c = getReadableDatabase().query("deletion_tombstones",
+        try (Cursor c = getReadableDatabase().query(TOMBSTONE_TABLE_NAME,
                 new String[]{"generation", "scope", "target_id", "text_hash16", "deleted_at", "reason"},
                 null, null, null, null, "generation, scope, target_id")) {
             while (c.moveToNext()) {
@@ -815,7 +817,7 @@ final class Store extends SQLiteOpenHelper {
                 }
                 case "event": {
                     // EventTimeline lives in the shared narrative/event store; reject only when the event id is tombstoned.
-                    try (Cursor c = db.rawQuery("SELECT 1 FROM deletion_tombstones WHERE target_id=? LIMIT 1", new String[]{sourceId})) {
+                    try (Cursor c = db.rawQuery("SELECT 1 FROM " + TOMBSTONE_TABLE_NAME + " WHERE target_id=? LIMIT 1", new String[]{sourceId})) {
                         return !c.moveToFirst();
                     }
                 }
@@ -1029,7 +1031,7 @@ final class Store extends SQLiteOpenHelper {
         db.delete("api_usage", null, null);
         db.delete("derived_sources", null, null);
         db.delete("derived_memories", null, null);
-        db.delete("deletion_tombstones", null, null);
+        db.delete(TOMBSTONE_TABLE_NAME, null, null);
         try { searchIndex.clear(db); } catch (RuntimeException ignored) {}
         searchIndex.close();
         db.execSQL("VACUUM");
@@ -1132,7 +1134,10 @@ final class Store extends SQLiteOpenHelper {
             adaptation = null;
             NarrativeMemory.Persistence fresh = narrative();
             Set<Long> diaryDeletedIds = new LinkedHashSet<>(removedObservationIds);
-            try (Cursor c = db.query(TOMBSTONE_TABLE, new String[]{"target_id"},
+            // TOMBSTONE_TABLE is the CREATE TABLE DDL string (execSQL only); query the real table name here.
+            // This also resolves the tombstone-only recovery path where entry rows were already deleted before
+            // the crash and removedObservationIds is empty.
+            try (Cursor c = db.query(TOMBSTONE_TABLE_NAME, new String[]{"target_id"},
                     "generation=? AND scope='entry' AND reason='consent_withdraw' AND target_id LIKE 'entry:%'",
                     new String[]{Long.toString(generation)}, null, null, null)) {
                 while (c.moveToNext()) {
@@ -1582,7 +1587,7 @@ final class Store extends SQLiteOpenHelper {
 
     synchronized Set<String> tombstonedSources() {
         LinkedHashSet<String> out = new LinkedHashSet<>();
-        try (Cursor c = getReadableDatabase().rawQuery("SELECT DISTINCT target_id FROM deletion_tombstones WHERE target_id LIKE '%:%'", null)) {
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT DISTINCT target_id FROM " + TOMBSTONE_TABLE_NAME + " WHERE target_id LIKE '%:%'", null)) {
             while (c.moveToNext()) { String s = c.getString(0); if (s != null && !s.isBlank()) out.add(s); }
         } catch (RuntimeException ignored) {}
         return out;
@@ -1832,7 +1837,7 @@ final class Store extends SQLiteOpenHelper {
         db.delete("api_usage", null, null);
         db.delete("derived_sources", null, null);
         db.delete("derived_memories", null, null);
-        db.delete("deletion_tombstones", null, null);
+        db.delete(TOMBSTONE_TABLE_NAME, null, null);
         db.delete("memory_search_postings", null, null);
         db.delete("memory_search_docs", null, null);
         db.delete("memory_search_stats", null, null);
