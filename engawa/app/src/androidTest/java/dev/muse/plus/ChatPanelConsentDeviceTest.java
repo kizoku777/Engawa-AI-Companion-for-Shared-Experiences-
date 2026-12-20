@@ -35,6 +35,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
+import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.After;
 import org.junit.Before;
@@ -46,16 +47,20 @@ import static org.junit.Assert.*;
  * P0 consent matrix for the real ChatPanel -> MuseOverlay.userText -> AutonomyHost.userSaid -> CompanionMemory
  * path on Android: (local save OFF/ON) x (global history OFF/ON) with narrativeMemory=false.
  * Local save OFF must retain zero episodic memories/chat rows even when global history=true (and promptContext must
- * not leak the utterance); local save ON writes exactly once through ChatPanel's explicit APIs, so ON/ON matches
- * ON/OFF and never duplicates automatic+explicit writes. The global history flag is never changed by the local
- * switch. Synthetic text only; the chat reply comes from a local 127.0.0.1 loopback server, so zero external or
- * paid API calls are made.
+ * not leak the utterance), and must leave AdaptiveProfile root/journal unchanged even when adaptationEnabled=true;
+ * local save ON writes exactly once through ChatPanel's explicit APIs, so ON/ON matches ON/OFF and never duplicates
+ * automatic+explicit writes, and observes the adaptation signal once on that explicit path. Each combination uses a
+ * wholly unique utterance/topic so recall cannot cross-match earlier combinations' rows. The global history flag is
+ * never changed by the local switch. Synthetic text only; the chat reply comes from a local 127.0.0.1 loopback
+ * server, so zero external or paid API calls are made.
  */
 @RunWith(AndroidJUnit4.class)
 public class ChatPanelConsentDeviceTest {
     private Context context;
     private Map<String, ?> prefsBefore;
     private String autonomyStateBefore;
+    private String adaptationRootBefore;
+    private String adaptationJournalBefore;
     private Set<Long> chatRowsBefore;
     private final List<String> tokens = new ArrayList<>();
 
@@ -64,6 +69,8 @@ public class ChatPanelConsentDeviceTest {
         Store store = Store.get(context);
         prefsBefore = new HashMap<>(store.prefs.getAll());
         autonomyStateBefore = store.narrative().read(AutonomyHost.KEY);
+        adaptationRootBefore = store.narrative().read(AdaptiveProfile.KEY);
+        adaptationJournalBefore = store.narrative().read(AdaptiveProfile.KEY_JOURNAL);
         chatRowsBefore = ids(store.rows("chat", 2000));
     }
 
@@ -85,6 +92,12 @@ public class ChatPanelConsentDeviceTest {
             edit.commit();
             if (autonomyStateBefore == null) store2.narrative().delete(AutonomyHost.KEY);
             else store2.narrative().write(AutonomyHost.KEY, autonomyStateBefore);
+            if (adaptationRootBefore == null) store2.narrative().delete(AdaptiveProfile.KEY);
+            else store2.narrative().write(AdaptiveProfile.KEY, adaptationRootBefore);
+            if (adaptationJournalBefore == null) store2.narrative().delete(AdaptiveProfile.KEY_JOURNAL);
+            else store2.narrative().write(AdaptiveProfile.KEY_JOURNAL, adaptationJournalBefore);
+            // Drop this test's in-memory learned observations so later instrumentation classes start clean.
+            store2.adaptation().onStoreCleared();
         } catch (RuntimeException ignored) {}
     }
 
@@ -95,7 +108,6 @@ public class ChatPanelConsentDeviceTest {
         memory.awaitReady(5000);
         assertTrue("episodic engine ready: " + memory.lastError(), memory.isReady());
 
-        String suffix = letters(System.nanoTime());
         boolean wasAllowed = Settings.canDrawOverlays(context);
         Activity activity = ins.startActivitySync(new Intent(context, MainActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
@@ -116,6 +128,7 @@ public class ChatPanelConsentDeviceTest {
                     .putBoolean("extract", false)
                     .putBoolean("legacyCompanion", false)
                     .putBoolean("narrativeMemory", false)
+                    .putBoolean("adaptationEnabled", true)
                     .commit();
             ins.runOnMainSync(() -> activity.startForegroundService(new Intent(context, MuseOverlay.class)));
             long deadline = SystemClock.elapsedRealtime() + 30000;
@@ -132,11 +145,19 @@ public class ChatPanelConsentDeviceTest {
             original.discard();
             final MuseOverlay targetOverlay = overlay;
 
+            long seed = System.nanoTime();
+            String[] topics = {"音楽", "読書", "映画", "料理"};
+            int combo = 0;
             int[] onOffCounts = null;
             for (boolean localSave : new boolean[]{false, true}) {
                 for (boolean history : new boolean[]{false, true}) {
                     String label = (localSave ? "ON" : "OFF") + "/" + (history ? "ON" : "OFF");
-                    String token = "同意検証" + suffix + label.replace("/", "") + "入力";
+                    // Wholly unique utterance and topic per combination so recall/search for one token cannot
+                    // match a previous combination's memory (which would look like a duplicate write).
+                    String token = letters(seed + combo * 1_000_003L, 16);
+                    String topic = topics[combo] + letters(seed + combo * 1_000_003L + 99_991L, 8);
+                    String message = token + "\n" + topic + "が好きです";
+                    combo++;
                     tokens.add(token);
                     store.prefs.edit().putBoolean("history", history).putBoolean("narrativeMemory", false).commit();
 
@@ -161,9 +182,11 @@ public class ChatPanelConsentDeviceTest {
                             history, store.flag("history"));
 
                     Set<Long> chatBefore = ids(store.rows("chat", 2000));
+                    String adaptationBefore = store.narrative().read(AdaptiveProfile.KEY);
+                    String journalBefore = store.narrative().read(AdaptiveProfile.KEY_JOURNAL);
                     CountDownLatch replied = new CountDownLatch(1);
                     AtomicBoolean ok = new AtomicBoolean();
-                    ins.runOnMainSync(() -> chat.quick(token, (text, success) -> {
+                    ins.runOnMainSync(() -> chat.quick(message, (text, success) -> {
                         ok.set(success);
                         replied.countDown();
                     }));
@@ -182,6 +205,8 @@ public class ChatPanelConsentDeviceTest {
                     int dbRowCount = rowsInDb(context, AndroidSqliteStore.DEFAULT_DB, token);
                     int chatRowCount = newRows(store, chatBefore);
                     String prompt = promptFor(memory, token);
+                    String adaptationAfter = store.narrative().read(AdaptiveProfile.KEY);
+                    String journalAfter = store.narrative().read(AdaptiveProfile.KEY_JOURNAL);
 
                     if (!localSave) {
                         assertEquals("local save OFF (" + label + ") must keep zero episodic hits", 0, hitCount);
@@ -189,13 +214,23 @@ public class ChatPanelConsentDeviceTest {
                         assertEquals("local save OFF (" + label + ") must keep zero chat rows", 0, chatRowCount);
                         assertFalse("local save OFF (" + label + ") must not leak into promptContext: " + prompt,
                                 prompt.contains(token));
+                        assertEquals("local save OFF (" + label + ") must not persist adaptation observations",
+                                adaptationBefore, adaptationAfter);
+                        assertEquals("local save OFF (" + label + ") must not append adaptation journal events",
+                                journalBefore, journalAfter);
                     } else {
-                        assertTrue("local save ON (" + label + ") persists explicit user memory", hitCount > 0);
-                        assertTrue("local save ON (" + label + ") writes episodic DB rows", dbRowCount > 0);
+                        assertEquals("local save ON (" + label + ") persists exactly one explicit episodic hit",
+                                1, hitCount);
+                        assertEquals("local save ON (" + label + ") persists exactly one explicit episodic DB row",
+                                1, dbRowCount);
                         assertEquals("local save ON (" + label + ") writes user+assistant chat rows once",
                                 2, chatRowCount);
                         assertTrue("local save ON (" + label + ") promptContext recalls explicit memory: " + prompt,
                                 prompt.contains(token));
+                        assertEquals("local save ON (" + label + ") observes the adaptation signal exactly once",
+                                observationCount(adaptationBefore) + 1, observationCount(adaptationAfter));
+                        assertEquals("local save ON (" + label + ") appends exactly one user_message journal event",
+                                userMessageEvents(journalBefore) + 1, userMessageEvents(journalAfter));
                         if (!history) {
                             onOffCounts = new int[]{hitCount, dbRowCount, chatRowCount};
                         } else {
@@ -384,12 +419,40 @@ public class ChatPanelConsentDeviceTest {
         }
     }
 
-    private static String letters(long seed) {
+    private static int observationCount(String rootJson) {
+        if (rootJson == null || rootJson.isBlank()) return 0;
+        try {
+            JSONArray observations = new JSONObject(rootJson).optJSONArray("observations");
+            return observations == null ? 0 : observations.length();
+        } catch (Exception unreadable) {
+            return -1;
+        }
+    }
+
+    private static int userMessageEvents(String journalJson) {
+        if (journalJson == null || journalJson.isBlank()) return 0;
+        try {
+            JSONArray events = new JSONArray(journalJson);
+            int count = 0;
+            for (int i = 0; i < events.length(); i++) {
+                if ("user_message".equals(events.optJSONObject(i) == null ? "" : events.optJSONObject(i).optString("action"))) {
+                    count++;
+                }
+            }
+            return count;
+        } catch (Exception unreadable) {
+            return -1;
+        }
+    }
+
+    private static String letters(long seed, int length) {
+        long value = seed ^ 0x9E3779B97F4A7C15L;
         StringBuilder out = new StringBuilder();
-        long value = Math.abs(seed);
-        for (int i = 0; i < 12; i++) {
-            out.append((char) ('a' + (int) (value % 26)));
-            value = value / 26 + 11;
+        for (int i = 0; i < length; i++) {
+            value ^= value >>> 12;
+            value ^= value << 25;
+            value ^= value >>> 27;
+            out.append((char) ('a' + (int) Math.floorMod(value, 26L)));
         }
         return out.toString();
     }
