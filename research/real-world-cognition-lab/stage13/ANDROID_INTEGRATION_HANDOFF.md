@@ -8,7 +8,8 @@
 - **載せる（条件付き）**: 既存ベースラインの維持のみ。DINOv2-small 埋め込み変化（教師候補）は held-out AUROC **0.9269** と
   既存 frame-diff（0.7429）を上回ったが、モデルサイズ約 88MB（22.1M パラメータ）で **端末追加モデル ≤10MB 予算を超える**。
   かつ蒸留した小型線形学生（10KB）は AUROC 0.7433 で frame-diff と同等に留まり不採用。→ **現時点で新規モデルの製品採用なし**。
-- **載せない**: Qwen3-VL（GPU 教師・未実行）、Qwen3 LLM 教師、蒸留学生（不採用）、CLAP 5 秒窓系（Stage 11 で失敗済み・同条件禁止）。
+- **載せない**: Qwen3-VL-2B（実測の結果 held-out AUROC 0.544・F1 0.377 で既存ベースラインに大敗）、Qwen3-VL-4B/8B（未完了・未実行）、
+  Qwen3 LLM 教師、蒸留学生（不採用）、CLAP 5 秒窓系（Stage 11 で失敗済み・同条件禁止）。
 - **既存の維持**: `ScreenChangeAnalyzer`（B）と frame-diff（A）、ScreenAccess + ML Kit OCR（ゲーム以外の画面でも共通）は継続。
 
 ## 2. 教師（DINOv2-small）を使う場合の現実的な置き場所

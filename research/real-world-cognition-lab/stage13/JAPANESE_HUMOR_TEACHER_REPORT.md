@@ -2,9 +2,10 @@
 
 ## 0. 要約（最重要）
 
-- **教師モデル比較は未実行（`NOT_EXECUTED_GPU_BLOCKED`）**。Qwen3-4B/8B/14B/32B・Sarashina2.2-3B-instruct を Colab GPU で
-  実行する予定だったが、A100→L4→T4 すべて `Allocation refused (precondition failed)`（他セッションが active assignment を占有）で
-  自セッションを作成できなかった。**教師の数値は 1 つも存在しない。捏造しない。**
+- **教師モデル比較は未実行（`NOT_EXECUTED`）**。15:46〜17:10 JST は他セッションが GPU を占有して割当不可、17:24 JST に T4 を
+  取得できたが 17:56〜20:12 JST のホスト PC サスペンドでセッションが失効し、20:12 JST に再作成した残り時間は
+  ゲーム側の Qwen3-VL 教師（2B 完走・4B 未完了）に費やしたため、**日本語ユーモア教師（Qwen3-4B/8B/14B/32B・Sarashina-3B）は
+  1 件も実行できていない**。**教師の数値は存在せず、捏造しない。**
 - 代わりに、実行可能な形で以下を準備・固定した:
   1. 凍結 Stage 12 eval 360 件から、Stage 12 のプロンプトビルダーを無変更で適用した **教師プロンプト 360 件**
      （`data/humor_teacher_prompts_eval.jsonl`、SHA256 は `data/humor_teacher_prompts_eval_manifest.json`）。

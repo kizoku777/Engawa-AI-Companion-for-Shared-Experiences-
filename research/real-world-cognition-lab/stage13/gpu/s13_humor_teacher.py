@@ -87,7 +87,8 @@ def main() -> int:
         t_load = time.time()
         try:
             tok = AutoTokenizer.from_pretrained(repo, trust_remote_code=False)
-            kwargs = {"torch_dtype": torch.bfloat16 if dtype in ("bf16", "bnb4") else torch.float32,
+            _DT = {"bf16": torch.bfloat16, "fp16": torch.float16, "bnb4": torch.bfloat16}
+            kwargs = {"torch_dtype": _DT.get(dtype, torch.float32),
                       "low_cpu_mem_usage": True}
             if torch.cuda.is_available():
                 kwargs["device_map"] = "auto"

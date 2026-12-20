@@ -4,19 +4,19 @@
   "cases": [
     {
       "id": "FC-G01",
-      "category": "gpu_blocked",
-      "what": "All VLM teacher runs (Qwen3-VL-2B/4B/8B, 32B) on 377 game windows NOT executed",
-      "evidence": "NOT_EXECUTED: Colab GPU allocation blocked. 'colab new -s engawa-s13-lead --gpu A100/L4/T4' returned 'Allocation refused (precondition failed)' because other sessions held the active assignment(s) (engawa-s10.6-lead L4 BUSY, later engawa-sw-cpu CPU). Own GPU session never created; own CU used 0.00; paid API 0.",
-      "impact": "No VLM teacher comparison on game semantics; teacher rows are NOT_EXECUTED.",
-      "next": "gpu/s13_game_teacher.py on A100/L4 once a session is free."
+      "category": "gpu_time_and_expiry",
+      "what": "VLM teacher coverage incomplete: Qwen3-VL-2B completed (377 windows, held-out AUROC 0.544, P .769 / R .250 / F1 .377, event-type acc 6.25%, abstain 0%); Qwen3-VL-4B started on held-out 145 windows only and did not finish before deadline; 8B/32B not run (T4 15GB VRAM).",
+      "evidence": "First T4 session (17:24-17:56 JST) ran slow bf16 2B (34 s/win) then fast fp16 (2.0 s/win) until host PC suspended; session expired and VM predictions were lost. Session recreated 20:12 JST under time pressure. 2B concise-prompt results: results/game_teacher_scored.json.",
+      "impact": "Only one small VLM teacher (2B, concise prompt, 384px tiles) has full 377-window measurements; it underperforms DINOv2 (.927) and frame-diff (.743) on held-out windows. 4B/8B teacher comparisons and VLM-teacher distillation remain unmeasured.",
+      "next": "With uninterrupted GPU time: run gpu/s13_game_teacher_fast.py for 4B (all 377) and 8B (4-bit or L4/A100); also compare the original verbose Stage10.5 prompt on a subset to separate prompt-conciseness effects."
     },
     {
       "id": "FC-G02",
-      "category": "gpu_blocked",
+      "category": "gpu_time",
       "what": "All LLM humor teacher runs (Qwen3-4B/8B/14B/32B, Sarashina-3B) on frozen eval 360 NOT executed",
-      "evidence": "NOT_EXECUTED: Colab GPU allocation blocked. 'colab new -s engawa-s13-lead --gpu A100/L4/T4' returned 'Allocation refused (precondition failed)' because other sessions held the active assignment(s) (engawa-s10.6-lead L4 BUSY, later engawa-sw-cpu CPU). Own GPU session never created; own CU used 0.00; paid API 0.",
+      "evidence": "GPU time went to game teachers after the 2h host-sleep gap; T4 session ended at deadline",
       "impact": "JAPANESE_HUMOR_TEACHER_REPORT has no teacher measurements; only Stage12 authored-label references.",
-      "next": "gpu/s13_humor_teacher.py --prompts data/humor_teacher_prompts_eval.jsonl; then evaluate_humor_teacher_s13.py."
+      "next": "gpu/s13_humor_teacher.py (fp16 patched) --prompts data/humor_teacher_prompts_eval.jsonl; then evaluate_humor_teacher_s13.py."
     },
     {
       "id": "FC-G03",

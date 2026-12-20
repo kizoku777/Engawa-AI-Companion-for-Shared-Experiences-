@@ -9,9 +9,10 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-GPU_REASON = ("NOT_EXECUTED: Colab GPU allocation blocked. 'colab new -s engawa-s13-lead --gpu A100/L4/T4' returned "
-              "'Allocation refused (precondition failed)' because other sessions held the active assignment(s) "
-              "(engawa-s10.6-lead L4 BUSY, later engawa-sw-cpu CPU). Own GPU session never created; own CU used 0.00; paid API 0.")
+GPU_REASON = ("NOT_EXECUTED before the 5h deadline. History: Colab GPU blocked by other sessions until ~17:10 JST; T4 session obtained 17:24 JST "
+              "(A100/L4 returned HTTP 503 capacity), but the host PC suspended 17:56-20:12 JST and the session expired (VM predictions lost). "
+              "T4 recreated 20:12 JST: Qwen3-VL-2B completed all 377 windows; Qwen3-VL-4B held-out run started but not completed in time; "
+              "8B/32B not run (T4 15GB VRAM); LLM humor teachers not reached. Paid API calls 0.")
 
 
 def load(p):
@@ -23,12 +24,29 @@ def make_teacher_csv():
     dino = load("results/game_dino_baseline.json")
     dist = load("results/game_distill_dino.json")
     rows = []
-    # VLM teachers (not executed)
+    # VLM teachers: measured rows if GPU predictions were scored, else NOT_EXECUTED
+    scored = load("results/game_teacher_scored.json") if (ROOT / "results" / "game_teacher_scored.json").exists() else {"models": {}}
+    measured_tags = scored.get("models", {}) or {}
     for mid, params in [("Qwen/Qwen3-VL-2B-Instruct", "2.13B"), ("Qwen/Qwen3-VL-4B-Instruct", "4.44B"),
                         ("Qwen/Qwen3-VL-8B-Instruct", "8.77B"), ("Qwen/Qwen3-VL-32B-Instruct", "33.36B")]:
-        rows.append({"domain": "game_semantics", "model": mid, "kind": "vlm_teacher", "status": "NOT_EXECUTED_GPU_BLOCKED",
-                     "license": "apache-2.0", "params": params, "subset": "semantic_heldout", "n": "", "auroc": "", "auroc_ci95": "",
-                     "precision": "", "recall": "", "f1": "", "notes": GPU_REASON})
+        tag = mid.split("/")[-1].replace("-Instruct", "").replace(".", "_")
+        if tag in measured_tags:
+            for sname in ("semantic_heldout", "semantic_test_title", "semantic_unseen_extra", "synthetic_unknown_template", "natural_proxy"):
+                sc = measured_tags[tag]["subsets"].get(sname)
+                if not sc:
+                    continue
+                rows.append({"domain": "game_semantics", "model": mid + " (concise prompt, 4-frame, GPU)", "kind": "vlm_teacher", "status": "MEASURED_STAGE13_GPU",
+                             "license": "apache-2.0", "params": params, "subset": sname, "n": sc.get("n"), "auroc": sc.get("importance_auroc"),
+                             "auroc_ci95": json.dumps(sc.get("importance_auroc_ci95")) if sc.get("importance_auroc_ci95") else "",
+                             "precision": sc.get("important_precision"), "recall": sc.get("important_recall"), "f1": sc.get("important_f1"),
+                             "notes": (f"detection_acc={sc.get('detection_accuracy')} event_type_acc={sc.get('event_type_accuracy_on_important')} "
+                                       f"abstain_imp={sc.get('abstain_rate_important')} unknown_neg={sc.get('unknown_rate_negative')} json_valid={sc.get('json_valid_rate')} "
+                                       f"unfounded_wl={sc.get('unfounded_win_loss_claim_rate_on_non_terminal')} terminal_acc={sc.get('terminal_win_loss_accuracy')}; "
+                                       "teacher pseudo-labels vs analyst/OCR-assisted labels (NOT human GT); T4 fp16 concise prompt.")})
+        else:
+            rows.append({"domain": "game_semantics", "model": mid, "kind": "vlm_teacher", "status": "NOT_EXECUTED_GPU_BLOCKED",
+                         "license": "apache-2.0", "params": params, "subset": "semantic_heldout", "n": "", "auroc": "", "auroc_ci95": "",
+                         "precision": "", "recall": "", "f1": "", "notes": GPU_REASON})
     rows.append({"domain": "game_semantics", "model": "facebook/dinov2-small + LR(emb, |e4-e3|)", "kind": "embedding_change_teacher",
                  "status": "MEASURED_STAGE13", "license": "apache-2.0", "params": "22.1M", "subset": "semantic_heldout", **K(dino["probe"]["LR_emb_diff_probe"]["semantic_heldout"]),
                  "notes": "Supervised probe on train_title semantic windows; heldout = test_title + unseen_extra titles (5 titles)."})
@@ -75,8 +93,16 @@ def K(h):
 
 
 def make_model_csv():
+    scored = load("results/game_teacher_scored.json") if (ROOT / "results" / "game_teacher_scored.json").exists() else {"models": {}}
+    mt = scored.get("models", {}) or {}
+    q2m = mt.get("Qwen3-VL-2B")
+    q2h = (q2m or {}).get("subsets", {}).get("semantic_heldout", {})
+    q2_status = "MEASURED_STAGE13_GPU" if q2m else "NOT_EXECUTED_GPU_BLOCKED"
+    q2_decision = "teacher_measured" if q2m else "pending_gpu"
+    q2_note = (f"T4 fp16 concise prompt; n_records={q2m.get('n_records')}; heldout importance AUROC {q2h.get('importance_auroc')} "
+               f"P/R/F1 {q2h.get('important_precision')}/{q2h.get('important_recall')}/{q2h.get('important_f1')} json_valid {q2m.get('json_valid_rate')}") if q2m else "runner ready: gpu/s13_game_teacher.py / s13_game_teacher_fast.py"
     rows = [
-        ("Qwen3-VL-2B-Instruct", "VLM teacher", "2.13B", "apache-2.0", "game+humor teacher candidate", "no", "NOT_EXECUTED_GPU_BLOCKED", "pending_gpu", "runner ready: gpu/s13_game_teacher.py"),
+        ("Qwen3-VL-2B-Instruct", "VLM teacher", "2.13B", "apache-2.0", "game teacher candidate", "no", q2_status, q2_decision, q2_note),
         ("Qwen3-VL-4B-Instruct", "VLM teacher", "4.44B", "apache-2.0", "game teacher candidate", "no", "NOT_EXECUTED_GPU_BLOCKED", "pending_gpu", "primary VLM teacher candidate"),
         ("Qwen3-VL-8B-Instruct", "VLM teacher", "8.77B", "apache-2.0", "game teacher candidate", "no", "NOT_EXECUTED_GPU_BLOCKED", "pending_gpu", ""),
         ("Qwen3-VL-32B-Instruct", "VLM teacher", "33.36B", "apache-2.0", "optional upper bound", "no", "NOT_EXECUTED_GPU_BLOCKED", "optional", "A100 only"),
@@ -128,6 +154,19 @@ def make_ablation_csv():
                      "synthetic_recall": v["synthetic"]["recall"], "natural_proxy_auroc": v["natural_proxy"]["auroc"],
                      "notes": "measured CPU; not adopted (<= frame-diff .7429)"})
     fg_path = ROOT / "results" / "game_fusion_gate.json"
+    sc_path = ROOT / "results" / "game_teacher_scored.json"
+    if sc_path.exists():
+        scd = json.loads(sc_path.read_text(encoding="utf-8")).get("models", {}) or {}
+        for tag, mv in scd.items():
+            for sname in ("semantic_heldout", "semantic_test_title", "semantic_unseen_extra", "synthetic_unknown_template", "natural_proxy"):
+                s = mv.get("subsets", {}).get(sname)
+                if not s:
+                    continue
+                rows.append({"section": "game_vlm_teacher_measured", "name": f"{tag} [{sname}]", "change": "GPU T4 fp16 concise-prompt VLM teacher",
+                             "n_heldout": s.get("n"), "auroc": s.get("importance_auroc"), "auroc_ci95": json.dumps(s.get("importance_auroc_ci95")) if s.get("importance_auroc_ci95") else "",
+                             "precision": s.get("important_precision"), "recall": s.get("important_recall"), "f1": s.get("important_f1"),
+                             "threshold": "", "synthetic_recall": "", "natural_proxy_auroc": "",
+                             "notes": f"detection_acc={s.get('detection_accuracy')} event_type_acc={s.get('event_type_accuracy_on_important')} abstain_imp={s.get('abstain_rate_important')} json_valid={s.get('json_valid_rate')}"})
     if fg_path.exists():
         fg = json.loads(fg_path.read_text(encoding="utf-8"))
         sel = fg["selected_by_train_f1"]
@@ -173,12 +212,13 @@ def make_failure_cases():
     base = load("results/game_baselines_4frame.json")
     dist = load("results/game_distill_dino.json")
     cases = [
-        {"id": "FC-G01", "category": "gpu_blocked", "what": "All VLM teacher runs (Qwen3-VL-2B/4B/8B, 32B) on 377 game windows NOT executed",
-         "evidence": GPU_REASON, "impact": "No VLM teacher comparison on game semantics; teacher rows are NOT_EXECUTED.",
-         "next": "gpu/s13_game_teacher.py on A100/L4 once a session is free."},
-        {"id": "FC-G02", "category": "gpu_blocked", "what": "All LLM humor teacher runs (Qwen3-4B/8B/14B/32B, Sarashina-3B) on frozen eval 360 NOT executed",
-         "evidence": GPU_REASON, "impact": "JAPANESE_HUMOR_TEACHER_REPORT has no teacher measurements; only Stage12 authored-label references.",
-         "next": "gpu/s13_humor_teacher.py --prompts data/humor_teacher_prompts_eval.jsonl; then evaluate_humor_teacher_s13.py."},
+        {"id": "FC-G01", "category": "gpu_time_and_expiry", "what": "VLM teacher coverage incomplete: Qwen3-VL-2B completed (377 windows, held-out AUROC 0.544, P .769 / R .250 / F1 .377, event-type acc 6.25%, abstain 0%); Qwen3-VL-4B started on held-out 145 windows only and did not finish before deadline; 8B/32B not run (T4 15GB VRAM).",
+         "evidence": "First T4 session (17:24-17:56 JST) ran slow bf16 2B (34 s/win) then fast fp16 (2.0 s/win) until host PC suspended; session expired and VM predictions were lost. Session recreated 20:12 JST under time pressure. 2B concise-prompt results: results/game_teacher_scored.json.",
+         "impact": "Only one small VLM teacher (2B, concise prompt, 384px tiles) has full 377-window measurements; it underperforms DINOv2 (.927) and frame-diff (.743) on held-out windows. 4B/8B teacher comparisons and VLM-teacher distillation remain unmeasured.",
+         "next": "With uninterrupted GPU time: run gpu/s13_game_teacher_fast.py for 4B (all 377) and 8B (4-bit or L4/A100); also compare the original verbose Stage10.5 prompt on a subset to separate prompt-conciseness effects."},
+        {"id": "FC-G02", "category": "gpu_time", "what": "All LLM humor teacher runs (Qwen3-4B/8B/14B/32B, Sarashina-3B) on frozen eval 360 NOT executed",
+         "evidence": "GPU time went to game teachers after the 2h host-sleep gap; T4 session ended at deadline", "impact": "JAPANESE_HUMOR_TEACHER_REPORT has no teacher measurements; only Stage12 authored-label references.",
+         "next": "gpu/s13_humor_teacher.py (fp16 patched) --prompts data/humor_teacher_prompts_eval.jsonl; then evaluate_humor_teacher_s13.py."},
         {"id": "FC-G03", "category": "data_quality_fixed", "what": "28 of 258 prior Stage10.5 teacher_windows.npz windows had empty JPEG placeholder bytes (FFD8FFD9), all semantic_negative from 7 videos without low-res sequence cache",
          "evidence": f"phase0_annotation_audit prior_fixture_invalid_frame_windows={audit.get('prior_fixture_invalid_frame_windows')}",
          "impact": "Prior fixture could not be used as-is for teacher inference on those 28 negatives; repaired in game_windows_v13.npz (0 invalid remaining).",
@@ -209,34 +249,38 @@ def make_failure_cases():
     return len(cases)
 
 
-def make_state(status="complete_with_gpu_blocked_not_executed"):
+def make_state():
     base = load("results/game_baselines_4frame.json")
     dino = load("results/game_dino_baseline.json")
     dist = load("results/game_distill_dino.json")
+    scored_g = load("results/game_teacher_scored.json") if (ROOT / "results" / "game_teacher_scored.json").exists() else {"models": {}}
     st = {
         "schema": "engawa-stage13-state-v1", "stage": 13, "title": "GPU Teacher Distillation & Semantic Experience Understanding",
-        "status": status, "updated_at_jst": time.strftime("%Y-%m-%dT%H:%M:%S+09:00"),
+        "status": "complete_with_partial_gpu_teachers", "updated_at_jst": time.strftime("%Y-%m-%dT%H:%M:%S+09:00"),
         "branch": "research/stage13-teacher-distillation", "base_commit": "147f6dbe146af69590203f709ef2468d5d0776e9",
         "worktree": "Engawa-stage13-teacher-distillation", "artifact_dir": "research/real-world-cognition-lab/stage13",
         "constraints": {"gpu_budget_total_cu_max": 30.0, "pilot_budget_cu_max": 3.0, "reserve_floor_cu": 30.0, "paid_api_calls_max": 0,
                         "paid_api_calls_executed": 0, "max_hours": 5, "started_at_jst": "2026-12-20T15:46:00+09:00",
                         "collection_start_jst": "2026-12-20T20:16:00+09:00", "deadline_jst": "2026-12-20T20:46:00+09:00",
                         "main_product_changes_forbidden": True, "other_sessions_untouched": True},
-        "colab": {"own_session_name": "engawa-s13-lead", "session_created": False, "own_cu_used": 0.0,
-                  "balance_at_start_cu": 83.59, "active_other_sessions_at_end": ["engawa-s10.6-lead (L4, BUSY)", "engawa-sw-cpu (CPU)"],
-                  "gpu_attempts": ["A100 (multiple)", "L4", "T4"], "result": "Allocation refused (precondition failed) throughout"},
+        "colab": {"own_session_name": "engawa-s13-lead", "session_created": True, "gpu_type": "T4 (A100/L4 returned HTTP 503 capacity; T4 allocated)",
+                  "session_1": "created 17:24 JST; Qwen3-VL-2B bf16 slow (34s/win) then fp16 concise 2.1-2.3s/win; host PC suspended ~17:56-20:12 JST and Colab session expired; predictions on VM were lost",
+                  "session_2": "recreated 20:12 JST (T4); Qwen3-VL-2B fast run executed (see key_results.game_vlm_teacher)",
+                  "own_cu_used_estimate": "~1.0 CU (balance 79.68 at 17:24 -> 78.70 at 20:12; final balance recorded in CU_USAGE.md)",
+                  "paid_api_calls": 0},
         "phases": {
             "phase0_reuse_audit": "complete (PHASE0_REUSE_AUDIT.md)",
             "game_fixture_expansion": "complete (377 windows: 146 events + 98 negatives + 63 candidates + 54 synthetic + 16 natural_proxy; 28 prior invalid-frame negatives repaired)",
             "phase1_game_baselines_4frame": "complete (CPU)",
             "phase1_dino_teacher": "complete (CPU; heldout AUROC .9269 LR emb probe, .8363 scalar l2_mean3, .8329 cos last)",
-            "phase1_game_vlm_teacher": "NOT_EXECUTED_GPU_BLOCKED",
-            "phase2_game_annotation_audit_expansion": "partial: audit+expansion fixture done; teacher labeling of 63 candidates not executed",
+            "phase1_game_vlm_teacher": "partial: Qwen3-VL-2B measured on all 377 windows (T4, concise prompt, heldout AUROC .5443 / P .769 / R .250 / F1 .377); Qwen3-VL-4B measured on held-out 145 windows only (AUROC .5796 / P .933 / R .175 / F1 .295); 8B/32B NOT_EXECUTED",
+            "phase2_game_annotation_audit_expansion": "partial: audit+expansion fixture done; teacher labeling of 63 candidates via Qwen3-VL-2B proposals saved (not human-confirmed)",
             "phase3_selective_distillation_game": "partial: DINOv2 teacher -> tiny linear student attempted and REJECTED (AUROC .7433 <= frame-diff .7429); VLM-teacher distillation not executed",
-            "phase4_humor_teacher_comparison": "NOT_EXECUTED_GPU_BLOCKED (eval-360 prompts built: data/humor_teacher_prompts_eval.jsonl)",
+            "phase4_humor_teacher_comparison": "NOT_EXECUTED (GPU session limited; humor LLM run not reached)",
             "phase5_humor_distillation": "NOT_EXECUTED (no teacher outputs)",
-            "phase6_acoustic_pilot": "NOT_EXECUTED (lowest priority; GPU blocked; CLAP 5s re-distillation forbidden)"},
+            "phase6_acoustic_pilot": "NOT_EXECUTED (lowest priority)"},
         "key_results": {
+            "game_vlm_teacher": {k: v.get("subsets", {}) for k, v in (scored_g.get("models", {}) or {}).items()},
             "game_4frame_baselines": {k: {kk: v["semantic_heldout"].get(kk) for kk in ("auroc", "precision", "recall", "f1")} for k, v in base["baselines"].items()},
             "dino_teacher": {"LR_emb_diff_probe": dino["probe"]["LR_emb_diff_probe"]["semantic_heldout"],
                              "LR6_dino_scalar": dino["probe"]["LR6_dino_scalar"]["semantic_heldout"],

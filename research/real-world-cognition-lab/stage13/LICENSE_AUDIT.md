@@ -8,6 +8,8 @@
 
 | 対象 | 用途 | ライセンス（2026-12-20 確認） | 出典・確認方法 | リポジトリ保存物 |
 |---|---|---|---|---|
+| `Qwen/Qwen3-VL-4B-Instruct`（4.44B） | ゲーム held-out 145 窓の VLM 教師（T4 fp16、簡潔プロンプト、2026-12-20 20:27–20:34 JST 実行） | **apache-2.0** | HF API `cardData.license` | 予測 JSONL `results/teacher_pred_Qwen3-VL-4B.jsonl`（出力のみ。重みは保存せず） |
+| `Qwen/Qwen3-VL-2B-Instruct`（2.13B） | ゲーム 377 窓の VLM 教師（T4 fp16、簡潔プロンプト、2026-12-20 20:13–20:26 JST 実行） | **apache-2.0** | HF API `cardData.license` | 予測 JSONL `results/teacher_pred_Qwen3-VL-2B.jsonl`（出力のみ。重みは保存せず） |
 | `facebook/dinov2-small`（22.1M） | ゲーム 4 フレームの埋め込み変化教師（CPU 実行） | **apache-2.0** | HF API `cardData.license` | 埋め込み特徴 `results/game_dino_features.npz`（派生特徴）・評価 JSON |
 | `intfloat/multilingual-e5-small` | （social-web 側で使用。Stage 13 では未使用） | MIT | HF API | — |
 | Stage 10 S8-CNN / S9-CNN / GameUI-Net 重み | 4 フレーム上の比較ベースライン | プロジェクト内研究成果（Stage 9/10 由来の自前学習重み） | 元 worktree との SHA256 一致確認 | `inputs/prior/stage10/weights/*.pt`（331KB/1.96MB/1.97MB） |
@@ -32,7 +34,9 @@
 
 | モデル | ライセンス | 状態 | 備考 |
 |---|---|---|---|
-| Qwen/Qwen3-VL-2B/4B/8B/32B-Instruct | apache-2.0 | 未実行（GPU ブロック） | HF API 確認。ランナーのみ準備 |
+| Qwen/Qwen3-VL-2B-Instruct | apache-2.0 | **実行済み**（T4、377 窓） | HF API 確認。モデル重みはコミットせず出力のみ保存 |
+| Qwen/Qwen3-VL-4B-Instruct | apache-2.0 | **実行済み（held-out 145 窓）** | HF API 確認。train_title 含む全 377 窓は未実行 |
+| Qwen/Qwen3-VL-8B/32B-Instruct | apache-2.0 | 未実行 | HF API 確認 |
 | Qwen/Qwen3-4B/8B/14B/32B | apache-2.0 | 未実行（GPU ブロック） | 日本語ユーモア教師候補 |
 | sbintuitions/sarashina2.2-3b-instruct-v0.1 | MIT | 未実行（GPU ブロック） | HF API 確認 |
 | Qwen3-Embedding / Reranker | apache-2.0 | 未実行 | 参照 |

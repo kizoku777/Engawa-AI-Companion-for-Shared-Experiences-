@@ -2,7 +2,8 @@
 
 ## 0. 要約
 
-- **VLM 教師（Qwen3-VL-2B/4B/8B 等）は GPU 割当ブロックのため未実行**（`NOT_EXECUTED_GPU_BLOCKED`）。数値は捏造しない。
+- **VLM 教師は Qwen3-VL-2B のみ全 377 窓で実測**（簡潔プロンプト・fp16・T4、後述 §4）。結果は held-out AUROC 0.544 / P 0.769 / R 0.250 / F1 0.377 で、
+  既存 4 フレーム最高の frame-diff（.7429）や下記 DINOv2 教師（.9269）を大きく下回った。Qwen3-VL-4B は held-out 145 窓で開始したが期限までに未完了、8B/32B は未実行。数値は捏造しない。
 - 代わりに、教師と同じ 4 フレーム入力（`t-4, t-2, t-1, t`）上で既存 CPU ベースラインを再計算し、
   **DINOv2-small（自己教師あり視覚エンコーダ）のフレーム間埋め込み変化**を教師候補として実測した。
 - 結果: **DINOv2-small 埋め込み変化＋ロジスティック探針が held-out タイトルで AUROC 0.9269（95%CI 0.8816–0.9627）**、
@@ -93,20 +94,59 @@
 - natural_proxy（OCR 数値変化プロキシ）では ~.71–.85 と中程度。
 - 教師（DINOv2-small）は 22M パラメータ・約 88MB fp32 で、**≤10MB の端末予算にそのままは入らない** → 蒸留またはサーバ側教師が前提。
 
-## 4. VLM 教師比較（Qwen3-VL-2B/4B/8B）— 未実行
+## 4. VLM 教師比較（Qwen3-VL-2B 実測 / 4B 部分的 / 8B 未実行）
 
-- 状態: `NOT_EXECUTED_GPU_BLOCKED`。`colab new -s engawa-s13-lead --gpu A100/L4/T4` はすべて
-  `Allocation refused (precondition failed)`（他セッション `engawa-s10.6-lead` L4 BUSY、後に `engawa-sw-cpu` CPU が active）。
-- 準備済み: `gpu/s13_game_teacher.py`（`fixtures/game_windows_v13.npz` 377 窓・2×2 合成画像・OCR/HUD 文脈・JSON 出力・再開可能）、
-  `scripts/score_game_teacher.py`（部分集合別 AUROC/P/R/F1、イベントタイプ一致、abstain/unknown、win_loss 無根拠主張率、候補提案の保存）。
-- 追加アブレーション（文脈なしプロンプト、複数 VLM 比較）も同スクリプトの `--mode no_context` で実行可能。
+### 4.1 GPU セッションの経緯
+- 15:46〜17:10 JST: 他セッションが active assignment を占有し `Allocation refused (precondition failed)`。
+- 17:14〜: A100/L4 は **HTTP 503（capacity 不足）**、**T4 が 17:24 に READY**。
+- 第 1 セッション（17:24〜17:56 頃）: T4 15GB、torch 2.14.1+cu130、transformers 5.24.1（Qwen3VL クラスあり）。
+  最初の bf16 + 詳細プロンプト（Stage 10.5 準拠）は 34 秒/窓・260 トークンで JSON が途中で切れ valid 0% だった。
+  fp16 + 簡潔プロンプト + 384px タイル + バッチ 4 にすると **2.1 s/窓・valid 99%** まで高速化（140 窓超を処理）。
+  しかし **17:56〜20:12 JST にホスト PC がサスペンドし、Colab セッションが失効**（VM 上の予測は回収できず）。
+- 第 2 セッション（20:12 JST 再作成、T4）: **Qwen3-VL-2B を全 377 窓で完走**（757 秒、2.0 s/窓、json_valid 94.4%、VRAM ピーク 4.76GB）。
+  **Qwen3-VL-4B（fp16、VRAM 9.31GB）を held-out 145 窓で完走**（353 秒、2.43 s/窓、json_valid 100%）。8B/32B は T4 の 15GB VRAM に収まらず未実行。
+
+### 4.2 Qwen3-VL-2B-Instruct（簡潔プロンプト・4 フレーム合成・fp16、T4）の実測
+
+`results/game_teacher_scored.json` / `results/teacher_game_comparison.csv`（教師の疑似ラベルではなく、既存の analyst/OCR 支援ラベルに対する
+予測性能。閾値は教師自身の `is_important` 判断、AUROC は `importance` 連続値から計算）。
+
+| 部分集合 | n (正/負) | detection acc | precision | recall | F1 | importance AUROC | event-type acc (重要時) | non-important specificity | abstain (重要) | unknown (負) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| semantic_heldout | 145 (80/65) | 0.5448 | **0.7692** | **0.2500** | **0.3774** | **0.5443** | **0.0625** | 0.9077 | 0.000 | 0.000 |
+| ├ test_title | 117 (70/47) | 0.5385 | 0.8636 | 0.2714 | 0.4130 | 0.5837 | 0.0714 | 0.9362 | 0.000 | 0.000 |
+| └ unseen_extra | 28 (10/18) | 0.5714 | 0.2500 | 0.1000 | 0.1429 | 0.3889 | 0.0000 | 0.8333 | 0.000 | 0.000 |
+| semantic_all | 244 (146/98) | 0.5410 | 0.8696 | 0.2740 | 0.4167 | 0.5534 | 0.0685 | 0.9388 | 0.000 | 0.000 |
+| synthetic_unknown_template | 54 (42/12) | 0.5185 | 1.0000 | 0.3810 | 0.5517 | 0.5476 | 0.2857 | 1.0000 | 0.000 | 0.000 |
+| natural_proxy | 16 (12/4) | 0.3125 | 1.0000 | 0.0833 | 0.1538 | 0.5417 | 0.0000 | 1.0000 | 0.000 | 0.000 |
+
+### 4.2b Qwen3-VL-4B-Instruct（held-out 145 窓のみ、T4 fp16 簡潔プロンプト）
+
+| 部分集合 | n (正/負) | detection acc | precision | recall | F1 | importance AUROC (95%CI) | event-type acc | specificity | abstain | unknown (負) |
+|---|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|
+| semantic_heldout（全 145 窓） | 145 (80/65) | 0.5379 | **0.9333** | **0.1750** | **0.2947** | **0.5796** [0.5396, 0.6266] | 0.0375 | 0.9846 | 0.000 | 0.000 |
+| ├ test_title（117 窓） | 117 (70/47) | 0.5128 | 1.0000 | 0.1857 | 0.3133 | 0.5929 [0.5448, 0.6430] | 0.0286 | 1.0000 | 0.000 | 0.000 |
+| └ unseen_extra（28 窓） | 28 (10/18) | 0.6429 | 0.5000 | 0.1000 | 0.1667 | 0.5222 [0.4267, 0.6250] | 0.1000 | 0.9444 | 0.000 | 0.000 |
+
+- 4B は 2B より AUROC がわずかに高い（.5796 vs .5443）が、依然として chance に近く、DINOv2 教師（.9269）・frame-diff（.7429）を大きく下回る。
+- 極端に保守的（precision .933 / recall .175 / specificity .985）で、重要イベントの大半を見落とす。event-type 一致 3.75%、abstain 0%、terminal win_loss 精度 0%。
+- **注意**: held-out 145 窓のみの実行（train_title・候補・合成は未実行）。よって閾値学習や候補提案の比較は無く、上記は教師自身の is_important 判断に基づく held-out 指標である。
+
+- **結論: Qwen3-VL-2B/4B は既存ベースライン（frame-diff AUROC .7429、DINOv2 教師 .9269）を大きく下回った**。
+  held-out detection accuracy .545 は多数派（0.552）並み、event-type 一致率 6.25%（10 種の chance 10% 前後）、
+  win_loss 終端精度 0.0%、abstain 0%。「重要」と判定する窓が少なく recall 0.25 に留まる（precision は .77 と保守的）。
+- 63 候補窓への教師提案: 重要と判定したもの **0 件**（すべて normal_play 等）。**候補イベントの拡張には寄与しなかった**。
+- 5.6% の窓で JSON 不正（valid 0.9443）。unfounded win_loss 主張率（非終端）1.44% と安全側は低い。
+- 注意: この結果は **簡潔プロンプト・384px タイル・fp16・2B** での値であり、元の詳細プロンプト（Stage 10.5）や 4B/8B の性能を代表しない。
+  ただし「最小 VLM 教師をそのまま既存ルールの代わりに使うと精度が足りない」ことの実測証拠にはなる。
 - 参照値（別データ・別プロトコル）: Stage 9 の Qwen3-VL-4B は detection_accuracy 0.902 / important_recall 0.792 /
-  event_type_accuracy 0.375 / specificity 0。**Stage 13 の測定値として引用しない。**
+  event_type_accuracy 0.375 / specificity 0 — **Stage 13 の測定値として引用しない**。
 
 ## 5. やっていないこと
 
-- Qwen3-VL-2B/4B/8B（および他公開 VLM）のゲーム 377 窓推論。
-- 教師による 63 候補窓のラベル付け（候補イベントの確定）。
+- Qwen3-VL-4B の全 377 窓（train_title・候補・合成は未実行）、8B/32B、他公開 VLM の比較。
+- 元の詳細プロンプト（Stage 10.5 準拠）での VLM 評価（T4 では 34 s/窓・出力切れのため簡潔プロンプトへ変更）。
+- 教師による 63 候補窓のラベル確定（2B は 0 件提案）。
 - 文脈（OCR/HUD）あり/なしのアブレーション、フレーム数・FPS・解像度の追加比較。
 - 音響 pilot（Phase 6、低優先 10%）。
 
