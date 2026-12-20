@@ -1,0 +1,1081 @@
+{
+  "schema": "engawa-stage10-natural-genre-breakdown-v1",
+  "note": "natural proxy labels are OCR numeric-token-change (automatic, NOT human GT); per-genre AUROC pools frames of the listed labeled titles/genre; CIs are percentile bootstrap (1000 resamples) over frames; thresholds from synthetic val (A-G) or train-title natural frames (H_natural)",
+  "n_labeled": 1050,
+  "n_labeled_titles": 11,
+  "all_labeled": {
+    "fps": {
+      "n": 270,
+      "pos": 257,
+      "coarse_group": "fps",
+      "methods": {
+        "A_frame_diff": {
+          "auroc": 0.7734,
+          "auroc_ci95": [
+            0.5781,
+            0.935
+          ],
+          "average_precision": 0.9802
+        },
+        "B_screen_change_analyzer": {
+          "auroc": 0.449,
+          "auroc_ci95": [
+            0.2781,
+            0.6328
+          ],
+          "average_precision": 0.9478
+        },
+        "F_hud_region_tracking": {
+          "auroc": 0.6678,
+          "auroc_ci95": [
+            0.5492,
+            0.7759
+          ],
+          "average_precision": 0.9771
+        },
+        "E_ocr_rules": {
+          "auroc": 0.5117,
+          "auroc_ci95": [
+            0.5039,
+            0.5212
+          ],
+          "average_precision": 0.953
+        },
+        "C_s8_cnn": {
+          "auroc": 0.7749,
+          "auroc_ci95": [
+            0.5977,
+            0.9179
+          ],
+          "average_precision": 0.9825
+        },
+        "D_s9_cnn": {
+          "auroc": 0.6184,
+          "auroc_ci95": [
+            0.468,
+            0.7659
+          ],
+          "average_precision": 0.9698
+        },
+        "G_gameui_net": {
+          "auroc": 0.3041,
+          "auroc_ci95": [
+            0.1549,
+            0.4574
+          ],
+          "average_precision": 0.9107
+        },
+        "H_fusion": {
+          "auroc": 0.7351,
+          "auroc_ci95": [
+            0.5877,
+            0.8748
+          ],
+          "average_precision": 0.9802
+        }
+      }
+    },
+    "platformer_action": {
+      "n": 180,
+      "pos": 90,
+      "coarse_group": "action_platformer",
+      "methods": {
+        "A_frame_diff": {
+          "auroc": 0.6351,
+          "auroc_ci95": [
+            0.556,
+            0.7152
+          ],
+          "average_precision": 0.6404
+        },
+        "B_screen_change_analyzer": {
+          "auroc": 0.5521,
+          "auroc_ci95": [
+            0.4674,
+            0.6332
+          ],
+          "average_precision": 0.5418
+        },
+        "F_hud_region_tracking": {
+          "auroc": 0.4547,
+          "auroc_ci95": [
+            0.3719,
+            0.5451
+          ],
+          "average_precision": 0.4711
+        },
+        "E_ocr_rules": {
+          "auroc": 0.4889,
+          "auroc_ci95": [
+            0.472,
+            0.5
+          ],
+          "average_precision": 0.5
+        },
+        "C_s8_cnn": {
+          "auroc": 0.5598,
+          "auroc_ci95": [
+            0.4685,
+            0.6344
+          ],
+          "average_precision": 0.588
+        },
+        "D_s9_cnn": {
+          "auroc": 0.4577,
+          "auroc_ci95": [
+            0.3764,
+            0.5412
+          ],
+          "average_precision": 0.4543
+        },
+        "G_gameui_net": {
+          "auroc": 0.5072,
+          "auroc_ci95": [
+            0.4284,
+            0.5856
+          ],
+          "average_precision": 0.5243
+        },
+        "H_fusion": {
+          "auroc": 0.6295,
+          "auroc_ci95": [
+            0.5449,
+            0.7071
+          ],
+          "average_precision": 0.6467
+        }
+      }
+    },
+    "platformer_puzzle": {
+      "n": 90,
+      "pos": 27,
+      "coarse_group": "puzzle",
+      "methods": {
+        "A_frame_diff": {
+          "auroc": 0.7143,
+          "auroc_ci95": [
+            0.6151,
+            0.8123
+          ],
+          "average_precision": 0.4489
+        },
+        "B_screen_change_analyzer": {
+          "auroc": 0.642,
+          "auroc_ci95": [
+            0.5311,
+            0.7418
+          ],
+          "average_precision": 0.4012
+        },
+        "F_hud_region_tracking": {
+          "auroc": 0.4421,
+          "auroc_ci95": [
+            0.2966,
+            0.5981
+          ],
+          "average_precision": 0.4111
+        },
+        "E_ocr_rules": {
+          "auroc": 0.5,
+          "auroc_ci95": [
+            0.5,
+            0.5
+          ],
+          "average_precision": 0.3
+        },
+        "C_s8_cnn": {
+          "auroc": 0.6161,
+          "auroc_ci95": [
+            0.4816,
+            0.7324
+          ],
+          "average_precision": 0.5023
+        },
+        "D_s9_cnn": {
+          "auroc": 0.5273,
+          "auroc_ci95": [
+            0.4031,
+            0.6728
+          ],
+          "average_precision": 0.3866
+        },
+        "G_gameui_net": {
+          "auroc": 0.5168,
+          "auroc_ci95": [
+            0.3793,
+            0.6399
+          ],
+          "average_precision": 0.3482
+        },
+        "H_fusion": {
+          "auroc": 0.5991,
+          "auroc_ci95": [
+            0.4458,
+            0.7196
+          ],
+          "average_precision": 0.4299
+        }
+      }
+    },
+    "racing": {
+      "n": 199,
+      "pos": 139,
+      "coarse_group": "racing",
+      "methods": {
+        "A_frame_diff": {
+          "auroc": 0.5309,
+          "auroc_ci95": [
+            0.4407,
+            0.6233
+          ],
+          "average_precision": 0.702
+        },
+        "B_screen_change_analyzer": {
+          "auroc": 0.5132,
+          "auroc_ci95": [
+            0.4211,
+            0.5976
+          ],
+          "average_precision": 0.7146
+        },
+        "F_hud_region_tracking": {
+          "auroc": 0.5673,
+          "auroc_ci95": [
+            0.473,
+            0.6659
+          ],
+          "average_precision": 0.7108
+        },
+        "E_ocr_rules": {
+          "auroc": 0.473,
+          "auroc_ci95": [
+            0.4286,
+            0.5094
+          ],
+          "average_precision": 0.6928
+        },
+        "C_s8_cnn": {
+          "auroc": 0.6146,
+          "auroc_ci95": [
+            0.5307,
+            0.7038
+          ],
+          "average_precision": 0.7809
+        },
+        "D_s9_cnn": {
+          "auroc": 0.5053,
+          "auroc_ci95": [
+            0.4145,
+            0.5915
+          ],
+          "average_precision": 0.7312
+        },
+        "G_gameui_net": {
+          "auroc": 0.4297,
+          "auroc_ci95": [
+            0.3415,
+            0.5223
+          ],
+          "average_precision": 0.6567
+        },
+        "H_fusion": {
+          "auroc": 0.5248,
+          "auroc_ci95": [
+            0.4296,
+            0.6221
+          ],
+          "average_precision": 0.6986
+        }
+      }
+    },
+    "rts_strategy": {
+      "n": 180,
+      "pos": 135,
+      "coarse_group": "strategy",
+      "methods": {
+        "A_frame_diff": {
+          "auroc": 0.5409,
+          "auroc_ci95": [
+            0.4348,
+            0.6467
+          ],
+          "average_precision": 0.7675
+        },
+        "B_screen_change_analyzer": {
+          "auroc": 0.5111,
+          "auroc_ci95": [
+            0.4096,
+            0.5981
+          ],
+          "average_precision": 0.7665
+        },
+        "F_hud_region_tracking": {
+          "auroc": 0.4133,
+          "auroc_ci95": [
+            0.322,
+            0.5205
+          ],
+          "average_precision": 0.7018
+        },
+        "E_ocr_rules": {
+          "auroc": 0.4962,
+          "auroc_ci95": [
+            0.4687,
+            0.515
+          ],
+          "average_precision": 0.7475
+        },
+        "C_s8_cnn": {
+          "auroc": 0.4632,
+          "auroc_ci95": [
+            0.3599,
+            0.5701
+          ],
+          "average_precision": 0.7311
+        },
+        "D_s9_cnn": {
+          "auroc": 0.5412,
+          "auroc_ci95": [
+            0.455,
+            0.6357
+          ],
+          "average_precision": 0.8072
+        },
+        "G_gameui_net": {
+          "auroc": 0.5669,
+          "auroc_ci95": [
+            0.4752,
+            0.6562
+          ],
+          "average_precision": 0.8212
+        },
+        "H_fusion": {
+          "auroc": 0.5317,
+          "auroc_ci95": [
+            0.4192,
+            0.6307
+          ],
+          "average_precision": 0.7683
+        }
+      }
+    },
+    "sandbox_survival": {
+      "n": 41,
+      "pos": 5,
+      "coarse_group": "sandbox_survival",
+      "methods": {
+        "A_frame_diff": {
+          "auroc": 0.6722,
+          "auroc_ci95": [
+            0.2718,
+            1.0
+          ],
+          "average_precision": 0.509
+        },
+        "B_screen_change_analyzer": {
+          "auroc": 0.5944,
+          "auroc_ci95": [
+            0.1924,
+            1.0
+          ],
+          "average_precision": 0.4862
+        },
+        "F_hud_region_tracking": {
+          "auroc": 0.2278,
+          "auroc_ci95": [
+            0.0,
+            0.525
+          ],
+          "average_precision": 0.0931
+        },
+        "E_ocr_rules": {
+          "auroc": 0.5,
+          "auroc_ci95": [
+            0.5,
+            0.5
+          ],
+          "average_precision": 0.122
+        },
+        "C_s8_cnn": {
+          "auroc": 0.7278,
+          "auroc_ci95": [
+            0.4604,
+            1.0
+          ],
+          "average_precision": 0.5182
+        },
+        "D_s9_cnn": {
+          "auroc": 0.8,
+          "auroc_ci95": [
+            0.5526,
+            0.9878
+          ],
+          "average_precision": 0.5076
+        },
+        "G_gameui_net": {
+          "auroc": 0.4722,
+          "auroc_ci95": [
+            0.1496,
+            0.8116
+          ],
+          "average_precision": 0.3011
+        },
+        "H_fusion": {
+          "auroc": 0.6889,
+          "auroc_ci95": [
+            0.3421,
+            1.0
+          ],
+          "average_precision": 0.5067
+        }
+      }
+    },
+    "strategy_artillery": {
+      "n": 90,
+      "pos": 34,
+      "coarse_group": "strategy",
+      "methods": {
+        "A_frame_diff": {
+          "auroc": 0.5814,
+          "auroc_ci95": [
+            0.4507,
+            0.7115
+          ],
+          "average_precision": 0.4653
+        },
+        "B_screen_change_analyzer": {
+          "auroc": 0.5341,
+          "auroc_ci95": [
+            0.4211,
+            0.6528
+          ],
+          "average_precision": 0.4005
+        },
+        "F_hud_region_tracking": {
+          "auroc": 0.3965,
+          "auroc_ci95": [
+            0.2702,
+            0.5346
+          ],
+          "average_precision": 0.3602
+        },
+        "E_ocr_rules": {
+          "auroc": 0.5,
+          "auroc_ci95": [
+            0.5,
+            0.5
+          ],
+          "average_precision": 0.3778
+        },
+        "C_s8_cnn": {
+          "auroc": 0.6334,
+          "auroc_ci95": [
+            0.5213,
+            0.746
+          ],
+          "average_precision": 0.495
+        },
+        "D_s9_cnn": {
+          "auroc": 0.5189,
+          "auroc_ci95": [
+            0.384,
+            0.6432
+          ],
+          "average_precision": 0.4392
+        },
+        "G_gameui_net": {
+          "auroc": 0.6791,
+          "auroc_ci95": [
+            0.5619,
+            0.798
+          ],
+          "average_precision": 0.5678
+        },
+        "H_fusion": {
+          "auroc": 0.4958,
+          "auroc_ci95": [
+            0.3575,
+            0.6186
+          ],
+          "average_precision": 0.4314
+        }
+      }
+    }
+  },
+  "test_titles_only": {
+    "fps": {
+      "n": 90,
+      "pos": 80,
+      "coarse_group": "fps",
+      "methods": {
+        "A_frame_diff": {
+          "auroc": 0.7762,
+          "auroc_ci95": [
+            0.5994,
+            0.9602
+          ],
+          "average_precision": 0.9607
+        },
+        "B_screen_change_analyzer": {
+          "auroc": 0.4994,
+          "auroc_ci95": [
+            0.2682,
+            0.7484
+          ],
+          "average_precision": 0.8865
+        },
+        "F_hud_region_tracking": {
+          "auroc": 0.675,
+          "auroc_ci95": [
+            0.5328,
+            0.8071
+          ],
+          "average_precision": 0.95
+        },
+        "E_ocr_rules": {
+          "auroc": 0.5,
+          "auroc_ci95": [
+            0.5,
+            0.5
+          ],
+          "average_precision": 0.8889
+        },
+        "C_s8_cnn": {
+          "auroc": 0.7975,
+          "auroc_ci95": [
+            0.6649,
+            0.9146
+          ],
+          "average_precision": 0.971
+        },
+        "D_s9_cnn": {
+          "auroc": 0.4825,
+          "auroc_ci95": [
+            0.2879,
+            0.656
+          ],
+          "average_precision": 0.8885
+        },
+        "G_gameui_net": {
+          "auroc": 0.3975,
+          "auroc_ci95": [
+            0.1687,
+            0.6301
+          ],
+          "average_precision": 0.8443
+        },
+        "H_fusion": {
+          "auroc": 0.71,
+          "auroc_ci95": [
+            0.564,
+            0.8506
+          ],
+          "average_precision": 0.9544
+        }
+      }
+    },
+    "platformer_action": {
+      "n": 90,
+      "pos": 44,
+      "coarse_group": "action_platformer",
+      "methods": {
+        "A_frame_diff": {
+          "auroc": 0.7263,
+          "auroc_ci95": [
+            0.6167,
+            0.8304
+          ],
+          "average_precision": 0.6736
+        },
+        "B_screen_change_analyzer": {
+          "auroc": 0.5729,
+          "auroc_ci95": [
+            0.4567,
+            0.6828
+          ],
+          "average_precision": 0.5318
+        },
+        "F_hud_region_tracking": {
+          "auroc": 0.4684,
+          "auroc_ci95": [
+            0.346,
+            0.5893
+          ],
+          "average_precision": 0.4891
+        },
+        "E_ocr_rules": {
+          "auroc": 0.4783,
+          "auroc_ci95": [
+            0.4405,
+            0.5
+          ],
+          "average_precision": 0.4889
+        },
+        "C_s8_cnn": {
+          "auroc": 0.6087,
+          "auroc_ci95": [
+            0.4802,
+            0.7236
+          ],
+          "average_precision": 0.6294
+        },
+        "D_s9_cnn": {
+          "auroc": 0.415,
+          "auroc_ci95": [
+            0.2905,
+            0.526
+          ],
+          "average_precision": 0.4172
+        },
+        "G_gameui_net": {
+          "auroc": 0.5247,
+          "auroc_ci95": [
+            0.3918,
+            0.6514
+          ],
+          "average_precision": 0.5214
+        },
+        "H_fusion": {
+          "auroc": 0.71,
+          "auroc_ci95": [
+            0.604,
+            0.8166
+          ],
+          "average_precision": 0.6655
+        }
+      }
+    },
+    "platformer_puzzle": {
+      "n": 90,
+      "pos": 27,
+      "coarse_group": "puzzle",
+      "methods": {
+        "A_frame_diff": {
+          "auroc": 0.7143,
+          "auroc_ci95": [
+            0.6151,
+            0.8123
+          ],
+          "average_precision": 0.4489
+        },
+        "B_screen_change_analyzer": {
+          "auroc": 0.642,
+          "auroc_ci95": [
+            0.5311,
+            0.7418
+          ],
+          "average_precision": 0.4012
+        },
+        "F_hud_region_tracking": {
+          "auroc": 0.4421,
+          "auroc_ci95": [
+            0.2966,
+            0.5981
+          ],
+          "average_precision": 0.4111
+        },
+        "E_ocr_rules": {
+          "auroc": 0.5,
+          "auroc_ci95": [
+            0.5,
+            0.5
+          ],
+          "average_precision": 0.3
+        },
+        "C_s8_cnn": {
+          "auroc": 0.6161,
+          "auroc_ci95": [
+            0.4816,
+            0.7324
+          ],
+          "average_precision": 0.5023
+        },
+        "D_s9_cnn": {
+          "auroc": 0.5273,
+          "auroc_ci95": [
+            0.4031,
+            0.6728
+          ],
+          "average_precision": 0.3866
+        },
+        "G_gameui_net": {
+          "auroc": 0.5168,
+          "auroc_ci95": [
+            0.3793,
+            0.6399
+          ],
+          "average_precision": 0.3482
+        },
+        "H_fusion": {
+          "auroc": 0.5991,
+          "auroc_ci95": [
+            0.4458,
+            0.7196
+          ],
+          "average_precision": 0.4299
+        }
+      }
+    },
+    "racing": {
+      "n": 128,
+      "pos": 82,
+      "coarse_group": "racing",
+      "methods": {
+        "A_frame_diff": {
+          "auroc": 0.5292,
+          "auroc_ci95": [
+            0.4104,
+            0.6391
+          ],
+          "average_precision": 0.6517
+        },
+        "B_screen_change_analyzer": {
+          "auroc": 0.5012,
+          "auroc_ci95": [
+            0.3882,
+            0.6068
+          ],
+          "average_precision": 0.6567
+        },
+        "F_hud_region_tracking": {
+          "auroc": 0.5557,
+          "auroc_ci95": [
+            0.4398,
+            0.6634
+          ],
+          "average_precision": 0.6453
+        },
+        "E_ocr_rules": {
+          "auroc": 0.4706,
+          "auroc_ci95": [
+            0.41,
+            0.5205
+          ],
+          "average_precision": 0.6338
+        },
+        "C_s8_cnn": {
+          "auroc": 0.588,
+          "auroc_ci95": [
+            0.4739,
+            0.6945
+          ],
+          "average_precision": 0.7064
+        },
+        "D_s9_cnn": {
+          "auroc": 0.562,
+          "auroc_ci95": [
+            0.4482,
+            0.662
+          ],
+          "average_precision": 0.7074
+        },
+        "G_gameui_net": {
+          "auroc": 0.4557,
+          "auroc_ci95": [
+            0.3551,
+            0.5614
+          ],
+          "average_precision": 0.6064
+        },
+        "H_fusion": {
+          "auroc": 0.4981,
+          "auroc_ci95": [
+            0.4032,
+            0.6189
+          ],
+          "average_precision": 0.6368
+        }
+      }
+    },
+    "rts_strategy": {
+      "n": 180,
+      "pos": 135,
+      "coarse_group": "strategy",
+      "methods": {
+        "A_frame_diff": {
+          "auroc": 0.5409,
+          "auroc_ci95": [
+            0.4348,
+            0.6467
+          ],
+          "average_precision": 0.7675
+        },
+        "B_screen_change_analyzer": {
+          "auroc": 0.5111,
+          "auroc_ci95": [
+            0.4096,
+            0.5981
+          ],
+          "average_precision": 0.7665
+        },
+        "F_hud_region_tracking": {
+          "auroc": 0.4133,
+          "auroc_ci95": [
+            0.322,
+            0.5205
+          ],
+          "average_precision": 0.7018
+        },
+        "E_ocr_rules": {
+          "auroc": 0.4962,
+          "auroc_ci95": [
+            0.4687,
+            0.515
+          ],
+          "average_precision": 0.7475
+        },
+        "C_s8_cnn": {
+          "auroc": 0.4632,
+          "auroc_ci95": [
+            0.3599,
+            0.5701
+          ],
+          "average_precision": 0.7311
+        },
+        "D_s9_cnn": {
+          "auroc": 0.5412,
+          "auroc_ci95": [
+            0.455,
+            0.6357
+          ],
+          "average_precision": 0.8072
+        },
+        "G_gameui_net": {
+          "auroc": 0.5669,
+          "auroc_ci95": [
+            0.4752,
+            0.6562
+          ],
+          "average_precision": 0.8212
+        },
+        "H_fusion": {
+          "auroc": 0.5317,
+          "auroc_ci95": [
+            0.4192,
+            0.6307
+          ],
+          "average_precision": 0.7683
+        }
+      }
+    }
+  },
+  "models": {
+    "A_frame_diff": {
+      "threshold": 0.007,
+      "confusion_all_labeled": {
+        "tp": 612,
+        "fp": 228,
+        "fn": 75,
+        "tn": 135,
+        "precision": 0.7286,
+        "recall": 0.8908,
+        "f1": 0.8016,
+        "accuracy": 0.7114,
+        "specificity": 0.3719
+      },
+      "confusion_heldout_titles": {
+        "tp": 314,
+        "fp": 115,
+        "fn": 54,
+        "tn": 95,
+        "precision": 0.7319,
+        "recall": 0.8533,
+        "f1": 0.788,
+        "accuracy": 0.7076,
+        "specificity": 0.4524
+      },
+      "auroc_all_labeled": 0.7074,
+      "auroc_heldout_titles": 0.6846
+    },
+    "B_screen_change_analyzer": {
+      "threshold": 0.1913,
+      "confusion_all_labeled": {
+        "tp": 305,
+        "fp": 136,
+        "fn": 382,
+        "tn": 227,
+        "precision": 0.6916,
+        "recall": 0.444,
+        "f1": 0.5408,
+        "accuracy": 0.5067,
+        "specificity": 0.6253
+      },
+      "confusion_heldout_titles": {
+        "tp": 141,
+        "fp": 72,
+        "fn": 227,
+        "tn": 138,
+        "precision": 0.662,
+        "recall": 0.3832,
+        "f1": 0.4854,
+        "accuracy": 0.4827,
+        "specificity": 0.6571
+      },
+      "auroc_all_labeled": 0.5992,
+      "auroc_heldout_titles": 0.5856
+    },
+    "F_hud_region_tracking": {
+      "threshold": 0.0046,
+      "confusion_all_labeled": {
+        "tp": 443,
+        "fp": 168,
+        "fn": 244,
+        "tn": 195,
+        "precision": 0.725,
+        "recall": 0.6448,
+        "f1": 0.6826,
+        "accuracy": 0.6076,
+        "specificity": 0.5372
+      },
+      "confusion_heldout_titles": {
+        "tp": 253,
+        "fp": 108,
+        "fn": 115,
+        "tn": 102,
+        "precision": 0.7008,
+        "recall": 0.6875,
+        "f1": 0.6941,
+        "accuracy": 0.6142,
+        "specificity": 0.4857
+      },
+      "auroc_all_labeled": 0.5771,
+      "auroc_heldout_titles": 0.5567
+    },
+    "E_ocr_rules": {
+      "threshold": 0.0,
+      "confusion_all_labeled": {
+        "tp": 687,
+        "fp": 363,
+        "fn": 0,
+        "tn": 0,
+        "precision": 0.6543,
+        "recall": 1.0,
+        "f1": 0.791,
+        "accuracy": 0.6543,
+        "specificity": 0.0
+      },
+      "confusion_heldout_titles": {
+        "tp": 368,
+        "fp": 210,
+        "fn": 0,
+        "tn": 0,
+        "precision": 0.6367,
+        "recall": 1.0,
+        "f1": 0.778,
+        "accuracy": 0.6367,
+        "specificity": 0.0
+      },
+      "auroc_all_labeled": 0.4977,
+      "auroc_heldout_titles": 0.4891
+    },
+    "C_s8_cnn": {
+      "threshold": 0.0,
+      "confusion_all_labeled": {
+        "tp": 687,
+        "fp": 363,
+        "fn": 0,
+        "tn": 0,
+        "precision": 0.6543,
+        "recall": 1.0,
+        "f1": 0.791,
+        "accuracy": 0.6543,
+        "specificity": 0.0
+      },
+      "confusion_heldout_titles": {
+        "tp": 368,
+        "fp": 210,
+        "fn": 0,
+        "tn": 0,
+        "precision": 0.6367,
+        "recall": 1.0,
+        "f1": 0.778,
+        "accuracy": 0.6367,
+        "specificity": 0.0
+      },
+      "auroc_all_labeled": 0.6674,
+      "auroc_heldout_titles": 0.6228
+    },
+    "D_s9_cnn": {
+      "threshold": 0.0022,
+      "confusion_all_labeled": {
+        "tp": 549,
+        "fp": 293,
+        "fn": 138,
+        "tn": 70,
+        "precision": 0.652,
+        "recall": 0.7991,
+        "f1": 0.7181,
+        "accuracy": 0.5895,
+        "specificity": 0.1928
+      },
+      "confusion_heldout_titles": {
+        "tp": 279,
+        "fp": 181,
+        "fn": 89,
+        "tn": 29,
+        "precision": 0.6065,
+        "recall": 0.7582,
+        "f1": 0.6739,
+        "accuracy": 0.5329,
+        "specificity": 0.1381
+      },
+      "auroc_all_labeled": 0.5194,
+      "auroc_heldout_titles": 0.4496
+    },
+    "G_gameui_net": {
+      "threshold": 0.6252,
+      "confusion_all_labeled": {
+        "tp": 179,
+        "fp": 102,
+        "fn": 508,
+        "tn": 261,
+        "precision": 0.637,
+        "recall": 0.2606,
+        "f1": 0.3698,
+        "accuracy": 0.419,
+        "specificity": 0.719
+      },
+      "confusion_heldout_titles": {
+        "tp": 98,
+        "fp": 53,
+        "fn": 270,
+        "tn": 157,
+        "precision": 0.649,
+        "recall": 0.2663,
+        "f1": 0.3776,
+        "accuracy": 0.4412,
+        "specificity": 0.7476
+      },
+      "auroc_all_labeled": 0.4736,
+      "auroc_heldout_titles": 0.4606
+    },
+    "H_fusion": {
+      "threshold": 0.4358,
+      "confusion_all_labeled": {
+        "tp": 521,
+        "fp": 169,
+        "fn": 166,
+        "tn": 194,
+        "precision": 0.7551,
+        "recall": 0.7584,
+        "f1": 0.7567,
+        "accuracy": 0.681,
+        "specificity": 0.5344
+      },
+      "confusion_heldout_titles": {
+        "tp": 257,
+        "fp": 103,
+        "fn": 111,
+        "tn": 107,
+        "precision": 0.7139,
+        "recall": 0.6984,
+        "f1": 0.706,
+        "accuracy": 0.6298,
+        "specificity": 0.5095
+      },
+      "auroc_all_labeled": 0.6892,
+      "auroc_heldout_titles": 0.639
+    }
+  },
+  "elapsed_s": 24.9
+}

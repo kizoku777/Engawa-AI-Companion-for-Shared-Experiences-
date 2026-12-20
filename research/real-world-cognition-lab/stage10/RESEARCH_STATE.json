@@ -1,0 +1,874 @@
+{
+  "schema": "engawa-stage10-research-state-v1",
+  "generated": "2026-12-20 13:50:09",
+  "branch": "research/stage10-game-understanding",
+  "base_commit": "a30a2b817def9eb6842e1ba6017395c5aeff7b8b",
+  "base_branch": "fix/phase14-privacy-persistence",
+  "worktree": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\stage10-game-understanding",
+  "outputs_root": "research/real-world-cognition-lab/stage10",
+  "scope": "observe/react only; no game control; no product changes",
+  "compute": {
+    "own_gpu_sessions_created": 0,
+    "own_cu_used": 0.0,
+    "gpu_budget_cu": 24,
+    "reserve_cu": 20,
+    "active_other_session": "engawa-s11-lead (L4, not touched)",
+    "shared_balance_final_cu": 88.82,
+    "usage_rate_cu_per_hr": 2.73,
+    "paid_api_calls": 0,
+    "allocation_refusals": [
+      "A100",
+      "L4",
+      "T4"
+    ],
+    "local_cpu_only": true
+  },
+  "tests": {
+    "command": "python -X utf8 -m unittest discover -s tests -p \"test_stage10_*.py\" -v",
+    "count": 11,
+    "passed": 11,
+    "elapsed_s": 3.527
+  },
+  "deliverables": {
+    "FINAL_REPORT.md": true,
+    "OSS_TECHNOLOGY_SURVEY.md": true,
+    "DATASET_MANIFEST.json": true,
+    "GAME_UNDERSTANDING_REPORT.md": true,
+    "HUD_RECOGNITION_REPORT.md": true,
+    "TEMPORAL_REASONING_REPORT.md": true,
+    "TEACHER_COMPARISON.csv": true,
+    "MODEL_COMPARISON.csv": true,
+    "ABLATION_RESULTS.csv": true,
+    "FAILURE_ANALYSIS.md": true,
+    "ANDROID_INTEGRATION_HANDOFF.md": true,
+    "PHASE14_FEATURE_MAPPING.md": true,
+    "LICENSE_AUDIT.md": true,
+    "CU_USAGE.md": true,
+    "REPRODUCE.md": true,
+    "PROGRESS.md": true,
+    "SHA256SUMS.txt": true
+  },
+  "metrics": {
+    "real_corpus": {
+      "n_frames": 1245,
+      "n_videos": 16,
+      "n_titles": 14,
+      "genres": [
+        "action_runner",
+        "fps",
+        "platformer_action",
+        "platformer_puzzle",
+        "puzzle",
+        "puzzle_rhythm",
+        "racing",
+        "rts_strategy",
+        "sandbox_survival",
+        "strategy_artillery"
+      ],
+      "labeled_frames": 1050,
+      "unlabeled_frames": 195,
+      "positive_frames": 687,
+      "positive_rate": 0.6543,
+      "ocr_backend": "winocr",
+      "ocr_langs": "winocr-en",
+      "note": "y_proxy is OCR numeric-token-change proxy (automatic, NOT human GT). 13 Stage-8/9 videos (1,050 frames, 11 titles) have labels; 3 extra Commons videos (195 frames) are included in the 14-title corpus and used for teacher/unlabeled inspection. Natural proxy metrics are computed on labeled frames only.",
+      "labeled_titles": [
+        "0 A.D.",
+        "Anarch",
+        "Gigalomania",
+        "Hedgewars",
+        "Minetest/Luanti",
+        "OpenArena",
+        "Red Eclipse",
+        "SuperTux",
+        "SuperTuxKart",
+        "Tux Racer",
+        "Xonotic"
+      ],
+      "title_split": {
+        "train_titles": [
+          "Hedgewars",
+          "Minetest/Luanti",
+          "OpenArena",
+          "SuperTux",
+          "SuperTuxKart",
+          "Xonotic"
+        ],
+        "test_titles": [
+          "0 A.D.",
+          "Tux Racer",
+          "Red Eclipse",
+          "Anarch",
+          "Gigalomania"
+        ],
+        "split_unit": "game title (not recording/frame)"
+      }
+    },
+    "frame_methods": {
+      "A_frame_diff": {
+        "synthetic_all": {
+          "precision": 0.8291,
+          "recall": 0.9898,
+          "f1": 0.9023,
+          "auroc": 0.3943
+        },
+        "synthetic_known_f1": 0.9032,
+        "synthetic_unknown_f1": 0.9016,
+        "natural_proxy_all_auroc": 0.7074,
+        "natural_proxy_all_ci95": [
+          0.6746,
+          0.7397
+        ],
+        "natural_proxy_heldout_auroc": 0.6846,
+        "natural_proxy_heldout_ci95": [
+          0.6391,
+          0.7284
+        ]
+      },
+      "B_screen_change_analyzer": {
+        "synthetic_all": {
+          "precision": 0.8381,
+          "recall": 0.898,
+          "f1": 0.867,
+          "auroc": 0.8044
+        },
+        "synthetic_known_f1": 0.8471,
+        "synthetic_unknown_f1": 0.8814,
+        "natural_proxy_all_auroc": 0.5992,
+        "natural_proxy_all_ci95": [
+          0.5611,
+          0.6338
+        ],
+        "natural_proxy_heldout_auroc": 0.5856,
+        "natural_proxy_heldout_ci95": [
+          0.5273,
+          0.6317
+        ]
+      },
+      "F_hud_region_tracking": {
+        "synthetic_all": {
+          "precision": 0.8414,
+          "recall": 0.9745,
+          "f1": 0.9031,
+          "auroc": 0.7526
+        },
+        "synthetic_known_f1": 0.9121,
+        "synthetic_unknown_f1": 0.8963,
+        "natural_proxy_all_auroc": 0.5771,
+        "natural_proxy_all_ci95": [
+          0.5411,
+          0.609
+        ],
+        "natural_proxy_heldout_auroc": 0.5567,
+        "natural_proxy_heldout_ci95": [
+          0.5076,
+          0.6051
+        ]
+      },
+      "E_ocr_rules": {
+        "synthetic_all": {
+          "precision": 0.7778,
+          "recall": 1.0,
+          "f1": 0.875,
+          "auroc": 0.5405
+        },
+        "synthetic_known_f1": 0.875,
+        "synthetic_unknown_f1": 0.875,
+        "natural_proxy_all_auroc": 0.4977,
+        "natural_proxy_all_ci95": [
+          0.4897,
+          0.5073
+        ],
+        "natural_proxy_heldout_auroc": 0.4891,
+        "natural_proxy_heldout_ci95": [
+          0.4745,
+          0.5034
+        ]
+      },
+      "C_s8_cnn": {
+        "synthetic_all": {
+          "precision": 0.7742,
+          "recall": 0.9796,
+          "f1": 0.8649,
+          "auroc": 0.341
+        },
+        "synthetic_known_f1": 0.8632,
+        "synthetic_unknown_f1": 0.8661,
+        "natural_proxy_all_auroc": 0.6674,
+        "natural_proxy_all_ci95": [
+          0.6355,
+          0.6992
+        ],
+        "natural_proxy_heldout_auroc": 0.6228,
+        "natural_proxy_heldout_ci95": [
+          0.5762,
+          0.6647
+        ]
+      },
+      "D_s9_cnn": {
+        "synthetic_all": {
+          "precision": 0.7895,
+          "recall": 0.9949,
+          "f1": 0.8804,
+          "auroc": 0.7074
+        },
+        "synthetic_known_f1": 0.8783,
+        "synthetic_unknown_f1": 0.8819,
+        "natural_proxy_all_auroc": 0.5194,
+        "natural_proxy_all_ci95": [
+          0.4875,
+          0.5568
+        ],
+        "natural_proxy_heldout_auroc": 0.4496,
+        "natural_proxy_heldout_ci95": [
+          0.4082,
+          0.4943
+        ]
+      },
+      "G_gameui_net": {
+        "synthetic_all": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "auroc": 1.0
+        },
+        "synthetic_known_f1": 1.0,
+        "synthetic_unknown_f1": 1.0,
+        "natural_proxy_all_auroc": 0.4736,
+        "natural_proxy_all_ci95": [
+          0.4347,
+          0.5109
+        ],
+        "natural_proxy_heldout_auroc": 0.4606,
+        "natural_proxy_heldout_ci95": [
+          0.4193,
+          0.5093
+        ]
+      },
+      "H_fusion": {
+        "synthetic_all": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "auroc": 1.0
+        },
+        "synthetic_known_f1": 1.0,
+        "synthetic_unknown_f1": 1.0,
+        "natural_proxy_all_auroc": 0.6892,
+        "natural_proxy_all_ci95": [
+          0.6533,
+          0.7208
+        ],
+        "natural_proxy_heldout_auroc": 0.639,
+        "natural_proxy_heldout_ci95": [
+          0.5907,
+          0.686
+        ]
+      }
+    },
+    "model_g": {
+      "params": 484366,
+      "checkpoint": "weights/gameui_net_fp32.pt",
+      "epochs": 5
+    },
+    "synthetic_severe_state": {
+      "G": {
+        "terminal_events": 42,
+        "terminal_missed_rate": 0.0,
+        "terminal_opposite_flip_rate": 0.0,
+        "non_important_called_terminal": 0
+      },
+      "H": {
+        "terminal_events": 42,
+        "terminal_missed_rate": 0.0,
+        "terminal_opposite_flip_rate": 0.0,
+        "non_important_called_terminal": 0
+      }
+    },
+    "synthetic_event_type_G": {
+      "all": {
+        "accuracy": 0.9444,
+        "macro_f1": 0.9259,
+        "binary_important_precision": 1.0,
+        "binary_important_recall": 1.0,
+        "binary_important_f1": 1.0
+      },
+      "known": {
+        "accuracy": 0.9444,
+        "macro_f1": 0.9259,
+        "binary_important_precision": 1.0,
+        "binary_important_recall": 1.0,
+        "binary_important_f1": 1.0
+      },
+      "unknown": {
+        "accuracy": 0.9444,
+        "macro_f1": 0.9259,
+        "binary_important_precision": 1.0,
+        "binary_important_recall": 1.0,
+        "binary_important_f1": 1.0
+      }
+    },
+    "teacher_models_status": {
+      "Qwen/Qwen3-VL-4B-Instruct": "NOT_EXECUTED_GPU_BLOCKED",
+      "Qwen/Qwen3-VL-2B-Instruct": "NOT_EXECUTED_GPU_BLOCKED",
+      "G_gameui_net": "measured_stage10_subset",
+      "H_fusion": "measured_stage10_subset"
+    },
+    "export_bench": {
+      "schema": "engawa-stage10-export-bench-v1",
+      "n_params": 484366,
+      "models": {
+        "torch_cpu_fp32": {
+          "p50_ms": 5.346,
+          "p95_ms": 6.429,
+          "mean_ms": 5.498,
+          "threads": 1
+        },
+        "onnx_fp32": {
+          "bytes": 1937588
+        },
+        "onnx_fp16": {
+          "bytes": 972113
+        }
+      },
+      "onnx_check_fp32": "ok"
+    },
+    "ort_bench": {
+      "schema": "engawa-stage10-ort-bench-v1",
+      "ort_version": "1.32.0",
+      "threads": 1,
+      "runtime": "onnxruntime CPUExecutionProvider, Linux x86_64 (WSL2), 1 intra-op thread; CPU proxy, NOT Android device",
+      "models": {
+        "fp32": {
+          "p50_ms": 2.91,
+          "p95_ms": 3.284,
+          "mean_ms": 2.958,
+          "threads": 1,
+          "parity_cls_max_abs": 0.0,
+          "parity_imp_max_abs": 0.0,
+          "parity_aux_max_abs": 0.0,
+          "bytes": 1937588
+        },
+        "fp16": {
+          "p50_ms": 2.937,
+          "p95_ms": 3.245,
+          "mean_ms": 2.977,
+          "threads": 1,
+          "parity_cls_max_abs": 0.00396,
+          "parity_imp_max_abs": 0.00631,
+          "parity_aux_max_abs": 0.00613,
+          "bytes": 972113
+        },
+        "dynamic_int8": {
+          "path": "/mnt/c/Users/junca/AppData/Local/Temp/opencode/stage10-game-understanding/research/real-world-cognition-lab/stage10/weights/gameui_net_dyn_int8.onnx",
+          "bytes": 508154,
+          "p50_ms": 2.644,
+          "p95_ms": 3.221,
+          "mean_ms": 2.724,
+          "threads": 1,
+          "parity_cls_max_abs": 0.1462,
+          "parity_imp_max_abs": 0.26334,
+          "parity_aux_max_abs": 0.17503
+        },
+        "static_int8": {
+          "path": "/mnt/c/Users/junca/AppData/Local/Temp/opencode/stage10-game-understanding/research/real-world-cognition-lab/stage10/weights/gameui_net_static_int8.onnx",
+          "bytes": 521239,
+          "p50_ms": 2.404,
+          "p95_ms": 2.891,
+          "mean_ms": 2.478,
+          "threads": 1,
+          "parity_cls_max_abs": 0.12312,
+          "parity_imp_max_abs": 1.95352,
+          "parity_aux_max_abs": 0.48957
+        }
+      }
+    },
+    "temporal": {
+      "best_window": "5s",
+      "window_macro_f1": {
+        "0.5s": 0.59,
+        "2s": 0.6707,
+        "5s": 0.732,
+        "15s": 0.6096,
+        "60s": 0.5561
+      },
+      "model_macro_f1": {
+        "TCN": 0.6506,
+        "GRU": 0.5668,
+        "state_machine": 0.7362,
+        "HMM": 0.0
+      },
+      "TCN_severe_false_assertion_rate": 0.5552,
+      "GRU_severe_false_assertion_rate": 0.8992,
+      "TCN_ood_uncertain_rate": 0.0219,
+      "GRU_ood_uncertain_rate": 0.0,
+      "recommended": "state_machine",
+      "longrun": [
+        {
+          "minutes_virtual": 15,
+          "frames": 1800,
+          "duration_min": 15.0,
+          "truth_events": 98,
+          "tp": 64,
+          "fp": 4,
+          "fn": 34,
+          "precision": 0.9412,
+          "recall": 0.6531,
+          "f1": 0.7711,
+          "raw_onsets": 68,
+          "duplicate_firings": 0,
+          "duplicate_rate": 0.0,
+          "non_important_false_trigger_per_min": 0.2667,
+          "wall_ms": 12378.9,
+          "timing": "virtual time (synthetic stream); wall_ms includes rendering+inference on VM"
+        },
+        {
+          "minutes_virtual": 30,
+          "frames": 3600,
+          "duration_min": 30.0,
+          "truth_events": 190,
+          "tp": 124,
+          "fp": 6,
+          "fn": 66,
+          "precision": 0.9538,
+          "recall": 0.6526,
+          "f1": 0.775,
+          "raw_onsets": 130,
+          "duplicate_firings": 0,
+          "duplicate_rate": 0.0,
+          "non_important_false_trigger_per_min": 0.2,
+          "wall_ms": 25485.8,
+          "timing": "virtual time (synthetic stream); wall_ms includes rendering+inference on VM"
+        },
+        {
+          "minutes_virtual": 60,
+          "frames": 7200,
+          "duration_min": 60.0,
+          "truth_events": 380,
+          "tp": 247,
+          "fp": 16,
+          "fn": 133,
+          "precision": 0.9392,
+          "recall": 0.65,
+          "f1": 0.7683,
+          "raw_onsets": 263,
+          "duplicate_firings": 0,
+          "duplicate_rate": 0.0,
+          "non_important_false_trigger_per_min": 0.2667,
+          "wall_ms": 46435.8,
+          "timing": "virtual time (synthetic stream); wall_ms includes rendering+inference on VM"
+        }
+      ]
+    },
+    "async_policies_static_int8": {
+      "fixed_2fps_all_ocr": {
+        "frames_per_s": 2.0,
+        "gameui_calls_per_s": 2.0,
+        "ocr_calls_per_min": 30,
+        "compute_ms_per_60s": 1611.3,
+        "compute_fraction_of_wall": 0.0269,
+        "gameui_cpu_p95_ms_used": 2.891
+      },
+      "fixed_5fps_scaled": {
+        "frames_per_s": 5.0,
+        "gameui_calls_per_s": 5.0,
+        "ocr_calls_per_min": 60,
+        "compute_ms_per_60s": 3797.1,
+        "compute_fraction_of_wall": 0.0633,
+        "gameui_cpu_p95_ms_used": 2.891
+      },
+      "change_driven_2fps": {
+        "frames_per_s": 2.0,
+        "gameui_calls_per_s": 0.5,
+        "ocr_calls_per_min": 12,
+        "compute_ms_per_60s": 1073.7,
+        "compute_fraction_of_wall": 0.0179,
+        "gameui_cpu_p95_ms_used": 2.891
+      },
+      "change_driven_adaptive_roi_async_ocr": {
+        "frames_per_s": 2.0,
+        "gameui_calls_per_s": 0.25,
+        "ocr_calls_per_min": 4,
+        "compute_ms_per_60s": 907.1,
+        "compute_fraction_of_wall": 0.0151,
+        "gameui_cpu_p95_ms_used": 2.891
+      }
+    },
+    "async_policies_fp32": {
+      "fixed_2fps_all_ocr": {
+        "frames_per_s": 2.0,
+        "gameui_calls_per_s": 2.0,
+        "ocr_calls_per_min": 30,
+        "compute_ms_per_60s": 1658.5,
+        "compute_fraction_of_wall": 0.0276,
+        "gameui_cpu_p95_ms_used": 3.284
+      },
+      "fixed_5fps_scaled": {
+        "frames_per_s": 5.0,
+        "gameui_calls_per_s": 5.0,
+        "ocr_calls_per_min": 60,
+        "compute_ms_per_60s": 3915.0,
+        "compute_fraction_of_wall": 0.0653,
+        "gameui_cpu_p95_ms_used": 3.284
+      },
+      "change_driven_2fps": {
+        "frames_per_s": 2.0,
+        "gameui_calls_per_s": 0.5,
+        "ocr_calls_per_min": 12,
+        "compute_ms_per_60s": 1085.5,
+        "compute_fraction_of_wall": 0.0181,
+        "gameui_cpu_p95_ms_used": 3.284
+      },
+      "change_driven_adaptive_roi_async_ocr": {
+        "frames_per_s": 2.0,
+        "gameui_calls_per_s": 0.25,
+        "ocr_calls_per_min": 4,
+        "compute_ms_per_60s": 913.0,
+        "compute_fraction_of_wall": 0.0152,
+        "gameui_cpu_p95_ms_used": 3.284
+      }
+    },
+    "importance": {
+      "context_spearman": 0.9411,
+      "fixed_prior_spearman": 0.0,
+      "adapter_gate_dim_ok": true,
+      "adapter_all_in_0_1": true,
+      "unknown_hint": {
+        "activity": "game",
+        "hint": "NONE",
+        "intensity": 0.0,
+        "reason": "unknown_event_abstain"
+      }
+    },
+    "natural_genre_breakdown": {
+      "models": {
+        "A_frame_diff": {
+          "threshold": 0.007,
+          "confusion_all_labeled": {
+            "tp": 612,
+            "fp": 228,
+            "fn": 75,
+            "tn": 135,
+            "precision": 0.7286,
+            "recall": 0.8908,
+            "f1": 0.8016,
+            "accuracy": 0.7114,
+            "specificity": 0.3719
+          },
+          "confusion_heldout_titles": {
+            "tp": 314,
+            "fp": 115,
+            "fn": 54,
+            "tn": 95,
+            "precision": 0.7319,
+            "recall": 0.8533,
+            "f1": 0.788,
+            "accuracy": 0.7076,
+            "specificity": 0.4524
+          },
+          "auroc_all_labeled": 0.7074,
+          "auroc_heldout_titles": 0.6846
+        },
+        "B_screen_change_analyzer": {
+          "threshold": 0.1913,
+          "confusion_all_labeled": {
+            "tp": 305,
+            "fp": 136,
+            "fn": 382,
+            "tn": 227,
+            "precision": 0.6916,
+            "recall": 0.444,
+            "f1": 0.5408,
+            "accuracy": 0.5067,
+            "specificity": 0.6253
+          },
+          "confusion_heldout_titles": {
+            "tp": 141,
+            "fp": 72,
+            "fn": 227,
+            "tn": 138,
+            "precision": 0.662,
+            "recall": 0.3832,
+            "f1": 0.4854,
+            "accuracy": 0.4827,
+            "specificity": 0.6571
+          },
+          "auroc_all_labeled": 0.5992,
+          "auroc_heldout_titles": 0.5856
+        },
+        "F_hud_region_tracking": {
+          "threshold": 0.0046,
+          "confusion_all_labeled": {
+            "tp": 443,
+            "fp": 168,
+            "fn": 244,
+            "tn": 195,
+            "precision": 0.725,
+            "recall": 0.6448,
+            "f1": 0.6826,
+            "accuracy": 0.6076,
+            "specificity": 0.5372
+          },
+          "confusion_heldout_titles": {
+            "tp": 253,
+            "fp": 108,
+            "fn": 115,
+            "tn": 102,
+            "precision": 0.7008,
+            "recall": 0.6875,
+            "f1": 0.6941,
+            "accuracy": 0.6142,
+            "specificity": 0.4857
+          },
+          "auroc_all_labeled": 0.5771,
+          "auroc_heldout_titles": 0.5567
+        },
+        "E_ocr_rules": {
+          "threshold": 0.0,
+          "confusion_all_labeled": {
+            "tp": 687,
+            "fp": 363,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.6543,
+            "recall": 1.0,
+            "f1": 0.791,
+            "accuracy": 0.6543,
+            "specificity": 0.0
+          },
+          "confusion_heldout_titles": {
+            "tp": 368,
+            "fp": 210,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.6367,
+            "recall": 1.0,
+            "f1": 0.778,
+            "accuracy": 0.6367,
+            "specificity": 0.0
+          },
+          "auroc_all_labeled": 0.4977,
+          "auroc_heldout_titles": 0.4891
+        },
+        "C_s8_cnn": {
+          "threshold": 0.0,
+          "confusion_all_labeled": {
+            "tp": 687,
+            "fp": 363,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.6543,
+            "recall": 1.0,
+            "f1": 0.791,
+            "accuracy": 0.6543,
+            "specificity": 0.0
+          },
+          "confusion_heldout_titles": {
+            "tp": 368,
+            "fp": 210,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.6367,
+            "recall": 1.0,
+            "f1": 0.778,
+            "accuracy": 0.6367,
+            "specificity": 0.0
+          },
+          "auroc_all_labeled": 0.6674,
+          "auroc_heldout_titles": 0.6228
+        },
+        "D_s9_cnn": {
+          "threshold": 0.0022,
+          "confusion_all_labeled": {
+            "tp": 549,
+            "fp": 293,
+            "fn": 138,
+            "tn": 70,
+            "precision": 0.652,
+            "recall": 0.7991,
+            "f1": 0.7181,
+            "accuracy": 0.5895,
+            "specificity": 0.1928
+          },
+          "confusion_heldout_titles": {
+            "tp": 279,
+            "fp": 181,
+            "fn": 89,
+            "tn": 29,
+            "precision": 0.6065,
+            "recall": 0.7582,
+            "f1": 0.6739,
+            "accuracy": 0.5329,
+            "specificity": 0.1381
+          },
+          "auroc_all_labeled": 0.5194,
+          "auroc_heldout_titles": 0.4496
+        },
+        "G_gameui_net": {
+          "threshold": 0.6252,
+          "confusion_all_labeled": {
+            "tp": 179,
+            "fp": 102,
+            "fn": 508,
+            "tn": 261,
+            "precision": 0.637,
+            "recall": 0.2606,
+            "f1": 0.3698,
+            "accuracy": 0.419,
+            "specificity": 0.719
+          },
+          "confusion_heldout_titles": {
+            "tp": 98,
+            "fp": 53,
+            "fn": 270,
+            "tn": 157,
+            "precision": 0.649,
+            "recall": 0.2663,
+            "f1": 0.3776,
+            "accuracy": 0.4412,
+            "specificity": 0.7476
+          },
+          "auroc_all_labeled": 0.4736,
+          "auroc_heldout_titles": 0.4606
+        },
+        "H_fusion": {
+          "threshold": 0.4358,
+          "confusion_all_labeled": {
+            "tp": 521,
+            "fp": 169,
+            "fn": 166,
+            "tn": 194,
+            "precision": 0.7551,
+            "recall": 0.7584,
+            "f1": 0.7567,
+            "accuracy": 0.681,
+            "specificity": 0.5344
+          },
+          "confusion_heldout_titles": {
+            "tp": 257,
+            "fp": 103,
+            "fn": 111,
+            "tn": 107,
+            "precision": 0.7139,
+            "recall": 0.6984,
+            "f1": 0.706,
+            "accuracy": 0.6298,
+            "specificity": 0.5095
+          },
+          "auroc_all_labeled": 0.6892,
+          "auroc_heldout_titles": 0.639
+        }
+      }
+    },
+    "fusion_ablation": {
+      "G_only": {
+        "f1": 1.0,
+        "auroc": 1.0
+      },
+      "G+A_frame_diff": {
+        "f1": 1.0,
+        "auroc": 1.0
+      },
+      "G+B_screen_change": {
+        "f1": 1.0,
+        "auroc": 1.0
+      },
+      "G+F_hud_tracking": {
+        "f1": 1.0,
+        "auroc": 1.0
+      },
+      "G+E_ocr": {
+        "f1": 1.0,
+        "auroc": 1.0
+      },
+      "G+A+B+F": {
+        "f1": 1.0,
+        "auroc": 1.0
+      },
+      "G+A+B+F+E_full_H": {
+        "f1": 1.0,
+        "auroc": 1.0
+      },
+      "no_G_A+B+F+E": {
+        "f1": 0.9165,
+        "auroc": 0.6989
+      }
+    }
+  },
+  "targets": {
+    "unknown_game_auroc_ge_0.80": {
+      "met": false,
+      "best_heldout": 0.6846,
+      "method": "A_frame_diff",
+      "H_fusion_heldout": 0.639
+    },
+    "important_recall_precision_ge_0.85": {
+      "met": false,
+      "synthetic_met": true,
+      "natural_heldout_A": {
+        "precision": 0.7319,
+        "recall": 0.8533,
+        "f1": 0.788
+      },
+      "natural_heldout_H": {
+        "precision": 0.7139,
+        "recall": 0.6984,
+        "f1": 0.706
+      }
+    },
+    "duplicate_rate_lt_5pct": {
+      "met": "virtual_synthetic_only",
+      "value": 0.0
+    },
+    "non_important_false_trigger_lt_0.5_per_min": {
+      "met": "virtual_synthetic_only",
+      "range": [
+        0.2,
+        0.2667
+      ]
+    },
+    "device_cpu_proxy_p95_le_10ms": {
+      "met": "cpu_proxy_only",
+      "ort_static_int8_p95_ms": 2.891,
+      "ort_fp32_p95_ms": 3.284,
+      "android_measured": false
+    },
+    "severe_state_false_assertions": {
+      "synthetic_G_terminal_missed": 0.0,
+      "synthetic_G_opposite_flip": 0.0,
+      "temporal_TCN_severe_false_assertion_rate": 0.5552,
+      "natural_unvalidated": true
+    },
+    "longrun_15_30_60_virtual_min": {
+      "done_virtual": true,
+      "real_time_android": false,
+      "recall_range": [
+        0.65,
+        0.6531
+      ],
+      "precision_range": [
+        0.9392,
+        0.9538
+      ]
+    }
+  },
+  "blockers": [
+    "GPU allocation refused while concurrent session engawa-s11-lead active (teacher/DINOv2/8B not executed)",
+    "Tesseract binary unavailable locally (admin install failed); winocr English-only -> JP/ZH OCR unverified",
+    "no Android device/emulator; TFLite/LiteRT/NNAPI/pure-Java not benchmarked",
+    "no human-labelled real game events; real labels are OCR numeric-change proxies; 3 extra videos unlabeled"
+  ],
+  "next_steps": [
+    "Run Qwen3-VL-4B/2B(+8B) + DINOv2 on saved teacher fixture when GPU available; measure schema/accuracy/latency/VRAM; distill only if teacher beats A/C/H",
+    "Collect human event/severity labels on held-out titles across >=6 genres including 3 unlabeled extra genres",
+    "Integrate one multi-script OCR engine (existing ML Kit adapter or Apache-2.0 RapidOCR/PaddleOCR) with native-resolution HUD crops and per-title calibration",
+    "Add temporal abstention/calibration; evaluate state machine vs TCN on real sequences",
+    "Benchmark ONNX/TFLite on Motorola edge 40 (p95, thermal, battery) and wire opt-in Phase 14 adapter with evidence/unknown gating"
+  ],
+  "artifact_counts": {
+    "scripts": 18,
+    "tests": 2,
+    "result_json": 12,
+    "weights": 7
+  }
+}

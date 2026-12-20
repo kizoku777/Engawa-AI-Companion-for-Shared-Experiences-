@@ -1,0 +1,117 @@
+{
+  "schema": "engawa-stage10-async-v1",
+  "note": "simulation using measured per-stage latencies; virtual time, not Android real-time measurement",
+  "ocr_ms_per_frame": 15.41,
+  "measured_ms": {
+    "features_cpu_ms_per_frame": 6.684,
+    "ocr_winocr_ms_per_frame": 15.41,
+    "gameui_net_ort_cpu_p95_fp32": 3.284,
+    "gameui_net_ort_cpu_p95_fp16": 3.245,
+    "gameui_net_ort_cpu_p95_dynamic_int8": 3.221,
+    "gameui_net_ort_cpu_p95_static_int8": 2.891,
+    "note": "ORT = onnxruntime 1.32.0 CPUExecutionProvider on WSL2 x86_64, 1 thread; not Android; OCR = winocr English on synthetic frames; features = A/B/F numpy on real frames"
+  },
+  "policies_per_60s": {
+    "fixed_2fps_all_ocr": {
+      "frames_per_s": 2.0,
+      "gameui_calls_per_s": 2.0,
+      "ocr_calls_per_min": 30,
+      "compute_ms_per_60s": 1611.3,
+      "compute_fraction_of_wall": 0.0269,
+      "gameui_cpu_p95_ms_used": 2.891
+    },
+    "fixed_5fps_scaled": {
+      "frames_per_s": 5.0,
+      "gameui_calls_per_s": 5.0,
+      "ocr_calls_per_min": 60,
+      "compute_ms_per_60s": 3797.1,
+      "compute_fraction_of_wall": 0.0633,
+      "gameui_cpu_p95_ms_used": 2.891
+    },
+    "change_driven_2fps": {
+      "frames_per_s": 2.0,
+      "gameui_calls_per_s": 0.5,
+      "ocr_calls_per_min": 12,
+      "compute_ms_per_60s": 1073.7,
+      "compute_fraction_of_wall": 0.0179,
+      "gameui_cpu_p95_ms_used": 2.891
+    },
+    "change_driven_adaptive_roi_async_ocr": {
+      "frames_per_s": 2.0,
+      "gameui_calls_per_s": 0.25,
+      "ocr_calls_per_min": 4,
+      "compute_ms_per_60s": 907.1,
+      "compute_fraction_of_wall": 0.0151,
+      "gameui_cpu_p95_ms_used": 2.891
+    }
+  },
+  "interpretation": "Using measured local CPU proxies (NOT Android real-time): change-driven/adaptive ROI/async OCR cuts simulated compute from 1611.3 ms/min (fixed 2 fps all-OCR) to 907.1 ms/min. Product must use ONE OCR engine (existing ML Kit or an Apache-2.0 engine), never both at constant cadence.",
+  "policies_per_60s_static_int8": {
+    "fixed_2fps_all_ocr": {
+      "frames_per_s": 2.0,
+      "gameui_calls_per_s": 2.0,
+      "ocr_calls_per_min": 30,
+      "compute_ms_per_60s": 1611.3,
+      "compute_fraction_of_wall": 0.0269,
+      "gameui_cpu_p95_ms_used": 2.891
+    },
+    "fixed_5fps_scaled": {
+      "frames_per_s": 5.0,
+      "gameui_calls_per_s": 5.0,
+      "ocr_calls_per_min": 60,
+      "compute_ms_per_60s": 3797.1,
+      "compute_fraction_of_wall": 0.0633,
+      "gameui_cpu_p95_ms_used": 2.891
+    },
+    "change_driven_2fps": {
+      "frames_per_s": 2.0,
+      "gameui_calls_per_s": 0.5,
+      "ocr_calls_per_min": 12,
+      "compute_ms_per_60s": 1073.7,
+      "compute_fraction_of_wall": 0.0179,
+      "gameui_cpu_p95_ms_used": 2.891
+    },
+    "change_driven_adaptive_roi_async_ocr": {
+      "frames_per_s": 2.0,
+      "gameui_calls_per_s": 0.25,
+      "ocr_calls_per_min": 4,
+      "compute_ms_per_60s": 907.1,
+      "compute_fraction_of_wall": 0.0151,
+      "gameui_cpu_p95_ms_used": 2.891
+    }
+  },
+  "policies_per_60s_fp32": {
+    "fixed_2fps_all_ocr": {
+      "frames_per_s": 2.0,
+      "gameui_calls_per_s": 2.0,
+      "ocr_calls_per_min": 30,
+      "compute_ms_per_60s": 1658.5,
+      "compute_fraction_of_wall": 0.0276,
+      "gameui_cpu_p95_ms_used": 3.284
+    },
+    "fixed_5fps_scaled": {
+      "frames_per_s": 5.0,
+      "gameui_calls_per_s": 5.0,
+      "ocr_calls_per_min": 60,
+      "compute_ms_per_60s": 3915.0,
+      "compute_fraction_of_wall": 0.0653,
+      "gameui_cpu_p95_ms_used": 3.284
+    },
+    "change_driven_2fps": {
+      "frames_per_s": 2.0,
+      "gameui_calls_per_s": 0.5,
+      "ocr_calls_per_min": 12,
+      "compute_ms_per_60s": 1085.5,
+      "compute_fraction_of_wall": 0.0181,
+      "gameui_cpu_p95_ms_used": 3.284
+    },
+    "change_driven_adaptive_roi_async_ocr": {
+      "frames_per_s": 2.0,
+      "gameui_calls_per_s": 0.25,
+      "ocr_calls_per_min": 4,
+      "compute_ms_per_60s": 913.0,
+      "compute_fraction_of_wall": 0.0152,
+      "gameui_cpu_p95_ms_used": 3.284
+    }
+  }
+}

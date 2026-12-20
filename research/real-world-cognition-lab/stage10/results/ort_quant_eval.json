@@ -1,0 +1,128 @@
+{
+  "schema": "engawa-stage10-ort-quant-eval-v1",
+  "ort_version": "1.32.0",
+  "n_windows": 54,
+  "protocol": "synthetic unknown-template teacher fixture; frames t=7 (pre) and t=8 (event onset); exact frame-pair input; imp_head logit threshold 0.5; t=10 skipped (frame t=9 not stored)",
+  "models": {
+    "fp32": {
+      "bytes": 1937588,
+      "pre_t7": {
+        "event_accuracy": 0.0556,
+        "event_macro_f1": 0.0058,
+        "important_from_argmax_precision": 0.0,
+        "important_from_argmax_recall": 0.0,
+        "imp_head_accuracy_thr0.5": 0.2222,
+        "imp_head_precision": 0.0,
+        "imp_head_recall": 0.0,
+        "imp_head_auroc": 0.4921
+      },
+      "post_t8": {
+        "event_accuracy": 0.9444,
+        "event_macro_f1": 0.9259,
+        "important_from_argmax_precision": 1.0,
+        "important_from_argmax_recall": 1.0,
+        "imp_head_accuracy_thr0.5": 1.0,
+        "imp_head_precision": 1.0,
+        "imp_head_recall": 1.0,
+        "imp_head_auroc": 1.0
+      },
+      "pre_imp_head_positive_rate": 0.0,
+      "pre_argmax_important_rate": 0.0,
+      "vs_fp32_argmax_agreement_post": 1.0,
+      "vs_fp32_prob_mean_abs_post": 0.0,
+      "vs_fp32_prob_max_abs_post": 0.0,
+      "vs_fp32_imp_prob_mean_abs_post": 0.0,
+      "vs_fp32_imp_prob_max_abs_post": 0.0
+    },
+    "fp16": {
+      "bytes": 972113,
+      "pre_t7": {
+        "event_accuracy": 0.0556,
+        "event_macro_f1": 0.0058,
+        "important_from_argmax_precision": 0.0,
+        "important_from_argmax_recall": 0.0,
+        "imp_head_accuracy_thr0.5": 0.2222,
+        "imp_head_precision": 0.0,
+        "imp_head_recall": 0.0,
+        "imp_head_auroc": 0.4921
+      },
+      "post_t8": {
+        "event_accuracy": 0.9444,
+        "event_macro_f1": 0.9259,
+        "important_from_argmax_precision": 1.0,
+        "important_from_argmax_recall": 1.0,
+        "imp_head_accuracy_thr0.5": 1.0,
+        "imp_head_precision": 1.0,
+        "imp_head_recall": 1.0,
+        "imp_head_auroc": 1.0
+      },
+      "pre_imp_head_positive_rate": 0.0,
+      "pre_argmax_important_rate": 0.0,
+      "vs_fp32_argmax_agreement_post": 1.0,
+      "vs_fp32_prob_mean_abs_post": 8e-05,
+      "vs_fp32_prob_max_abs_post": 0.00073,
+      "vs_fp32_imp_prob_mean_abs_post": 0.0,
+      "vs_fp32_imp_prob_max_abs_post": 1e-05
+    },
+    "dynamic_int8": {
+      "bytes": 508154,
+      "pre_t7": {
+        "event_accuracy": 0.0556,
+        "event_macro_f1": 0.0058,
+        "important_from_argmax_precision": 0.0,
+        "important_from_argmax_recall": 0.0,
+        "imp_head_accuracy_thr0.5": 0.2222,
+        "imp_head_precision": 0.0,
+        "imp_head_recall": 0.0,
+        "imp_head_auroc": 0.4921
+      },
+      "post_t8": {
+        "event_accuracy": 0.9444,
+        "event_macro_f1": 0.9259,
+        "important_from_argmax_precision": 1.0,
+        "important_from_argmax_recall": 1.0,
+        "imp_head_accuracy_thr0.5": 1.0,
+        "imp_head_precision": 1.0,
+        "imp_head_recall": 1.0,
+        "imp_head_auroc": 1.0
+      },
+      "pre_imp_head_positive_rate": 0.0,
+      "pre_argmax_important_rate": 0.0,
+      "vs_fp32_argmax_agreement_post": 1.0,
+      "vs_fp32_prob_mean_abs_post": 0.00333,
+      "vs_fp32_prob_max_abs_post": 0.02464,
+      "vs_fp32_imp_prob_mean_abs_post": 4e-05,
+      "vs_fp32_imp_prob_max_abs_post": 0.00077
+    },
+    "static_int8": {
+      "bytes": 521239,
+      "pre_t7": {
+        "event_accuracy": 0.0556,
+        "event_macro_f1": 0.0058,
+        "important_from_argmax_precision": 0.0,
+        "important_from_argmax_recall": 0.0,
+        "imp_head_accuracy_thr0.5": 0.2222,
+        "imp_head_precision": 0.0,
+        "imp_head_recall": 0.0,
+        "imp_head_auroc": 0.495
+      },
+      "post_t8": {
+        "event_accuracy": 0.9444,
+        "event_macro_f1": 0.9259,
+        "important_from_argmax_precision": 1.0,
+        "important_from_argmax_recall": 1.0,
+        "imp_head_accuracy_thr0.5": 1.0,
+        "imp_head_precision": 1.0,
+        "imp_head_recall": 1.0,
+        "imp_head_auroc": 1.0
+      },
+      "pre_imp_head_positive_rate": 0.0,
+      "pre_argmax_important_rate": 0.0,
+      "vs_fp32_argmax_agreement_post": 1.0,
+      "vs_fp32_prob_mean_abs_post": 0.00325,
+      "vs_fp32_prob_max_abs_post": 0.02703,
+      "vs_fp32_imp_prob_mean_abs_post": 3e-05,
+      "vs_fp32_imp_prob_max_abs_post": 0.00054
+    }
+  }
+}

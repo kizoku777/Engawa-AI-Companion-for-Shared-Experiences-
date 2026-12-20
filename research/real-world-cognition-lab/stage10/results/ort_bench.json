@@ -1,0 +1,50 @@
+{
+  "schema": "engawa-stage10-ort-bench-v1",
+  "ort_version": "1.32.0",
+  "threads": 1,
+  "runtime": "onnxruntime CPUExecutionProvider, Linux x86_64 (WSL2), 1 intra-op thread; CPU proxy, NOT Android device",
+  "models": {
+    "fp32": {
+      "p50_ms": 2.91,
+      "p95_ms": 3.284,
+      "mean_ms": 2.958,
+      "threads": 1,
+      "parity_cls_max_abs": 0.0,
+      "parity_imp_max_abs": 0.0,
+      "parity_aux_max_abs": 0.0,
+      "bytes": 1937588
+    },
+    "fp16": {
+      "p50_ms": 2.937,
+      "p95_ms": 3.245,
+      "mean_ms": 2.977,
+      "threads": 1,
+      "parity_cls_max_abs": 0.00396,
+      "parity_imp_max_abs": 0.00631,
+      "parity_aux_max_abs": 0.00613,
+      "bytes": 972113
+    },
+    "dynamic_int8": {
+      "path": "/mnt/c/Users/junca/AppData/Local/Temp/opencode/stage10-game-understanding/research/real-world-cognition-lab/stage10/weights/gameui_net_dyn_int8.onnx",
+      "bytes": 508154,
+      "p50_ms": 2.644,
+      "p95_ms": 3.221,
+      "mean_ms": 2.724,
+      "threads": 1,
+      "parity_cls_max_abs": 0.1462,
+      "parity_imp_max_abs": 0.26334,
+      "parity_aux_max_abs": 0.17503
+    },
+    "static_int8": {
+      "path": "/mnt/c/Users/junca/AppData/Local/Temp/opencode/stage10-game-understanding/research/real-world-cognition-lab/stage10/weights/gameui_net_static_int8.onnx",
+      "bytes": 521239,
+      "p50_ms": 2.404,
+      "p95_ms": 2.891,
+      "mean_ms": 2.478,
+      "threads": 1,
+      "parity_cls_max_abs": 0.12312,
+      "parity_imp_max_abs": 1.95352,
+      "parity_aux_max_abs": 0.48957
+    }
+  }
+}

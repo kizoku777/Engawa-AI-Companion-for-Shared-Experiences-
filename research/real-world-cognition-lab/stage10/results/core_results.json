@@ -1,0 +1,4749 @@
+{
+  "schema": "engawa-stage10-core-results-v1",
+  "device": "cpu",
+  "started": "2026-12-20 13:34:34",
+  "real_corpus": {
+    "n_frames": 1245,
+    "n_videos": 16,
+    "n_titles": 14,
+    "genres": [
+      "action_runner",
+      "fps",
+      "platformer_action",
+      "platformer_puzzle",
+      "puzzle",
+      "puzzle_rhythm",
+      "racing",
+      "rts_strategy",
+      "sandbox_survival",
+      "strategy_artillery"
+    ],
+    "labeled_frames": 1050,
+    "unlabeled_frames": 195,
+    "positive_frames": 687,
+    "positive_rate": 0.6543,
+    "ocr_backend": "winocr",
+    "ocr_langs": "winocr-en",
+    "note": "y_proxy is OCR numeric-token-change proxy (automatic, NOT human GT). 13 Stage-8/9 videos (1,050 frames, 11 titles) have labels; 3 extra Commons videos (195 frames) are included in the 14-title corpus and used for teacher/unlabeled inspection. Natural proxy metrics are computed on labeled frames only.",
+    "labeled_titles": [
+      "0 A.D.",
+      "Anarch",
+      "Gigalomania",
+      "Hedgewars",
+      "Minetest/Luanti",
+      "OpenArena",
+      "Red Eclipse",
+      "SuperTux",
+      "SuperTuxKart",
+      "Tux Racer",
+      "Xonotic"
+    ],
+    "title_split": {
+      "train_titles": [
+        "Hedgewars",
+        "Minetest/Luanti",
+        "OpenArena",
+        "SuperTux",
+        "SuperTuxKart",
+        "Xonotic"
+      ],
+      "test_titles": [
+        "0 A.D.",
+        "Tux Racer",
+        "Red Eclipse",
+        "Anarch",
+        "Gigalomania"
+      ],
+      "split_unit": "game title (not recording/frame)"
+    }
+  },
+  "model_g": {
+    "params": 484366,
+    "checkpoint": "weights/gameui_net_fp32.pt",
+    "epochs": 5
+  },
+  "synthetic": {
+    "splits": {},
+    "methods": {
+      "A_frame_diff": {
+        "threshold_val_f1": 0.007,
+        "val_precision": 0.8358,
+        "val_recall": 1.0,
+        "precision": 0.8291,
+        "recall": 0.9898,
+        "f1": 0.9023,
+        "accuracy": 0.8333,
+        "specificity": 0.2857,
+        "tp": 194,
+        "fp": 40,
+        "fn": 2,
+        "tn": 16,
+        "precision_ci95": [
+          0.7756,
+          0.8719
+        ],
+        "recall_ci95": [
+          0.9636,
+          0.9972
+        ],
+        "auroc": 0.3943,
+        "natural_proxy": {
+          "n": 1050,
+          "pos": 687,
+          "auroc": 0.7074,
+          "average_precision": 0.7957,
+          "auroc_ci95": [
+            0.6746,
+            0.7397
+          ],
+          "per_title": {
+            "hedgewars": {
+              "n": 89,
+              "pos": 34,
+              "title": "Hedgewars",
+              "auroc": 0.5738,
+              "split": "train_title"
+            },
+            "minetest": {
+              "n": 40,
+              "pos": 5,
+              "title": "Minetest/Luanti",
+              "auroc": 0.6629,
+              "split": "train_title"
+            },
+            "stk": {
+              "n": 70,
+              "pos": 57,
+              "title": "SuperTuxKart",
+              "auroc": 0.6275,
+              "split": "train_title"
+            },
+            "0ad_alpha12": {
+              "n": 89,
+              "pos": 70,
+              "title": "0 A.D.",
+              "auroc": 0.4895,
+              "split": "test_title"
+            },
+            "tuxracer_ingo": {
+              "n": 64,
+              "pos": 34,
+              "title": "Tux Racer",
+              "auroc": 0.5314,
+              "split": "test_title"
+            },
+            "openarena": {
+              "n": 89,
+              "pos": 88,
+              "title": "OpenArena",
+              "auroc": 0.6932,
+              "split": "train_title"
+            },
+            "xonotic": {
+              "n": 89,
+              "pos": 89,
+              "title": "Xonotic",
+              "auroc": null,
+              "split": "train_title"
+            },
+            "supertux": {
+              "n": 89,
+              "pos": 46,
+              "title": "SuperTux",
+              "auroc": 0.4484,
+              "split": "train_title"
+            },
+            "tuxracer_path": {
+              "n": 62,
+              "pos": 48,
+              "title": "Tux Racer",
+              "auroc": 0.4107,
+              "split": "test_title"
+            },
+            "0ad_test": {
+              "n": 89,
+              "pos": 65,
+              "title": "0 A.D.",
+              "auroc": 0.5026,
+              "split": "test_title"
+            },
+            "redeclipse": {
+              "n": 89,
+              "pos": 80,
+              "title": "Red Eclipse",
+              "auroc": 0.7514,
+              "split": "test_title"
+            },
+            "anarch": {
+              "n": 89,
+              "pos": 44,
+              "title": "Anarch",
+              "auroc": 0.7202,
+              "split": "test_title"
+            },
+            "gigalomania": {
+              "n": 89,
+              "pos": 27,
+              "title": "Gigalomania",
+              "auroc": 0.7097,
+              "split": "test_title"
+            }
+          }
+        },
+        "natural_proxy_test_titles": {
+          "n": 578,
+          "pos": 368,
+          "auroc": 0.6846,
+          "average_precision": 0.7555,
+          "auroc_ci95": [
+            0.6391,
+            0.7284
+          ],
+          "per_title": {
+            "hedgewars": {
+              "n": 89,
+              "pos": 34,
+              "title": "Hedgewars",
+              "auroc": 0.5738,
+              "split": "train_title"
+            },
+            "minetest": {
+              "n": 40,
+              "pos": 5,
+              "title": "Minetest/Luanti",
+              "auroc": 0.6629,
+              "split": "train_title"
+            },
+            "stk": {
+              "n": 70,
+              "pos": 57,
+              "title": "SuperTuxKart",
+              "auroc": 0.6275,
+              "split": "train_title"
+            },
+            "0ad_alpha12": {
+              "n": 89,
+              "pos": 70,
+              "title": "0 A.D.",
+              "auroc": 0.4895,
+              "split": "test_title"
+            },
+            "tuxracer_ingo": {
+              "n": 64,
+              "pos": 34,
+              "title": "Tux Racer",
+              "auroc": 0.5314,
+              "split": "test_title"
+            },
+            "openarena": {
+              "n": 89,
+              "pos": 88,
+              "title": "OpenArena",
+              "auroc": 0.6932,
+              "split": "train_title"
+            },
+            "xonotic": {
+              "n": 89,
+              "pos": 89,
+              "title": "Xonotic",
+              "auroc": null,
+              "split": "train_title"
+            },
+            "supertux": {
+              "n": 89,
+              "pos": 46,
+              "title": "SuperTux",
+              "auroc": 0.4484,
+              "split": "train_title"
+            },
+            "tuxracer_path": {
+              "n": 62,
+              "pos": 48,
+              "title": "Tux Racer",
+              "auroc": 0.4107,
+              "split": "test_title"
+            },
+            "0ad_test": {
+              "n": 89,
+              "pos": 65,
+              "title": "0 A.D.",
+              "auroc": 0.5026,
+              "split": "test_title"
+            },
+            "redeclipse": {
+              "n": 89,
+              "pos": 80,
+              "title": "Red Eclipse",
+              "auroc": 0.7514,
+              "split": "test_title"
+            },
+            "anarch": {
+              "n": 89,
+              "pos": 44,
+              "title": "Anarch",
+              "auroc": 0.7202,
+              "split": "test_title"
+            },
+            "gigalomania": {
+              "n": 89,
+              "pos": 27,
+              "title": "Gigalomania",
+              "auroc": 0.7097,
+              "split": "test_title"
+            }
+          }
+        },
+        "per_split": {
+          "known": {
+            "tp": 84,
+            "fp": 18,
+            "fn": 0,
+            "tn": 6,
+            "precision": 0.8235,
+            "recall": 1.0,
+            "f1": 0.9032,
+            "accuracy": 0.8333,
+            "specificity": 0.25,
+            "auroc": 0.3631
+          },
+          "unknown": {
+            "tp": 110,
+            "fp": 22,
+            "fn": 2,
+            "tn": 10,
+            "precision": 0.8333,
+            "recall": 0.9821,
+            "f1": 0.9016,
+            "accuracy": 0.8333,
+            "specificity": 0.3125,
+            "auroc": 0.4182
+          }
+        }
+      },
+      "B_screen_change_analyzer": {
+        "threshold_val_f1": 0.1913,
+        "val_precision": 0.8475,
+        "val_recall": 0.8929,
+        "precision": 0.8381,
+        "recall": 0.898,
+        "f1": 0.867,
+        "accuracy": 0.7857,
+        "specificity": 0.3929,
+        "tp": 176,
+        "fp": 34,
+        "fn": 20,
+        "tn": 22,
+        "precision_ci95": [
+          0.7823,
+          0.8818
+        ],
+        "recall_ci95": [
+          0.8476,
+          0.933
+        ],
+        "auroc": 0.8044,
+        "natural_proxy": {
+          "n": 1050,
+          "pos": 687,
+          "auroc": 0.5992,
+          "average_precision": 0.7098,
+          "auroc_ci95": [
+            0.5611,
+            0.6338
+          ],
+          "per_title": {
+            "hedgewars": {
+              "n": 89,
+              "pos": 34,
+              "title": "Hedgewars",
+              "auroc": 0.5417,
+              "split": "train_title"
+            },
+            "minetest": {
+              "n": 40,
+              "pos": 5,
+              "title": "Minetest/Luanti",
+              "auroc": 0.6,
+              "split": "train_title"
+            },
+            "stk": {
+              "n": 70,
+              "pos": 57,
+              "title": "SuperTuxKart",
+              "auroc": 0.6329,
+              "split": "train_title"
+            },
+            "0ad_alpha12": {
+              "n": 89,
+              "pos": 70,
+              "title": "0 A.D.",
+              "auroc": 0.4331,
+              "split": "test_title"
+            },
+            "tuxracer_ingo": {
+              "n": 64,
+              "pos": 34,
+              "title": "Tux Racer",
+              "auroc": 0.5314,
+              "split": "test_title"
+            },
+            "openarena": {
+              "n": 89,
+              "pos": 88,
+              "title": "OpenArena",
+              "auroc": 0.1136,
+              "split": "train_title"
+            },
+            "xonotic": {
+              "n": 89,
+              "pos": 89,
+              "title": "Xonotic",
+              "auroc": null,
+              "split": "train_title"
+            },
+            "supertux": {
+              "n": 89,
+              "pos": 46,
+              "title": "SuperTux",
+              "auroc": 0.5172,
+              "split": "train_title"
+            },
+            "tuxracer_path": {
+              "n": 62,
+              "pos": 48,
+              "title": "Tux Racer",
+              "auroc": 0.5298,
+              "split": "test_title"
+            },
+            "0ad_test": {
+              "n": 89,
+              "pos": 65,
+              "title": "0 A.D.",
+              "auroc": 0.5577,
+              "split": "test_title"
+            },
+            "redeclipse": {
+              "n": 89,
+              "pos": 80,
+              "title": "Red Eclipse",
+              "auroc": 0.5444,
+              "split": "test_title"
+            },
+            "anarch": {
+              "n": 89,
+              "pos": 44,
+              "title": "Anarch",
+              "auroc": 0.5806,
+              "split": "test_title"
+            },
+            "gigalomania": {
+              "n": 89,
+              "pos": 27,
+              "title": "Gigalomania",
+              "auroc": 0.6502,
+              "split": "test_title"
+            }
+          }
+        },
+        "natural_proxy_test_titles": {
+          "n": 578,
+          "pos": 368,
+          "auroc": 0.5856,
+          "average_precision": 0.6759,
+          "auroc_ci95": [
+            0.5273,
+            0.6317
+          ],
+          "per_title": {
+            "hedgewars": {
+              "n": 89,
+              "pos": 34,
+              "title": "Hedgewars",
+              "auroc": 0.5417,
+              "split": "train_title"
+            },
+            "minetest": {
+              "n": 40,
+              "pos": 5,
+              "title": "Minetest/Luanti",
+              "auroc": 0.6,
+              "split": "train_title"
+            },
+            "stk": {
+              "n": 70,
+              "pos": 57,
+              "title": "SuperTuxKart",
+              "auroc": 0.6329,
+              "split": "train_title"
+            },
+            "0ad_alpha12": {
+              "n": 89,
+              "pos": 70,
+              "title": "0 A.D.",
+              "auroc": 0.4331,
+              "split": "test_title"
+            },
+            "tuxracer_ingo": {
+              "n": 64,
+              "pos": 34,
+              "title": "Tux Racer",
+              "auroc": 0.5314,
+              "split": "test_title"
+            },
+            "openarena": {
+              "n": 89,
+              "pos": 88,
+              "title": "OpenArena",
+              "auroc": 0.1136,
+              "split": "train_title"
+            },
+            "xonotic": {
+              "n": 89,
+              "pos": 89,
+              "title": "Xonotic",
+              "auroc": null,
+              "split": "train_title"
+            },
+            "supertux": {
+              "n": 89,
+              "pos": 46,
+              "title": "SuperTux",
+              "auroc": 0.5172,
+              "split": "train_title"
+            },
+            "tuxracer_path": {
+              "n": 62,
+              "pos": 48,
+              "title": "Tux Racer",
+              "auroc": 0.5298,
+              "split": "test_title"
+            },
+            "0ad_test": {
+              "n": 89,
+              "pos": 65,
+              "title": "0 A.D.",
+              "auroc": 0.5577,
+              "split": "test_title"
+            },
+            "redeclipse": {
+              "n": 89,
+              "pos": 80,
+              "title": "Red Eclipse",
+              "auroc": 0.5444,
+              "split": "test_title"
+            },
+            "anarch": {
+              "n": 89,
+              "pos": 44,
+              "title": "Anarch",
+              "auroc": 0.5806,
+              "split": "test_title"
+            },
+            "gigalomania": {
+              "n": 89,
+              "pos": 27,
+              "title": "Gigalomania",
+              "auroc": 0.6502,
+              "split": "test_title"
+            }
+          }
+        },
+        "per_split": {
+          "known": {
+            "tp": 72,
+            "fp": 14,
+            "fn": 12,
+            "tn": 10,
+            "precision": 0.8372,
+            "recall": 0.8571,
+            "f1": 0.8471,
+            "accuracy": 0.7593,
+            "specificity": 0.4167,
+            "auroc": 0.7438
+          },
+          "unknown": {
+            "tp": 104,
+            "fp": 20,
+            "fn": 8,
+            "tn": 12,
+            "precision": 0.8387,
+            "recall": 0.9286,
+            "f1": 0.8814,
+            "accuracy": 0.8056,
+            "specificity": 0.375,
+            "auroc": 0.8523
+          }
+        }
+      },
+      "F_hud_region_tracking": {
+        "threshold_val_f1": 0.0046,
+        "val_precision": 0.873,
+        "val_recall": 0.9821,
+        "precision": 0.8414,
+        "recall": 0.9745,
+        "f1": 0.9031,
+        "accuracy": 0.8373,
+        "specificity": 0.3571,
+        "tp": 191,
+        "fp": 36,
+        "fn": 5,
+        "tn": 20,
+        "precision_ci95": [
+          0.7883,
+          0.8832
+        ],
+        "recall_ci95": [
+          0.9417,
+          0.9891
+        ],
+        "auroc": 0.7526,
+        "natural_proxy": {
+          "n": 1050,
+          "pos": 687,
+          "auroc": 0.5771,
+          "average_precision": 0.7097,
+          "auroc_ci95": [
+            0.5411,
+            0.609
+          ],
+          "per_title": {
+            "hedgewars": {
+              "n": 89,
+              "pos": 34,
+              "title": "Hedgewars",
+              "auroc": 0.3984,
+              "split": "train_title"
+            },
+            "minetest": {
+              "n": 40,
+              "pos": 5,
+              "title": "Minetest/Luanti",
+              "auroc": 0.2229,
+              "split": "train_title"
+            },
+            "stk": {
+              "n": 70,
+              "pos": 57,
+              "title": "SuperTuxKart",
+              "auroc": 0.6829,
+              "split": "train_title"
+            },
+            "0ad_alpha12": {
+              "n": 89,
+              "pos": 70,
+              "title": "0 A.D.",
+              "auroc": 0.4113,
+              "split": "test_title"
+            },
+            "tuxracer_ingo": {
+              "n": 64,
+              "pos": 34,
+              "title": "Tux Racer",
+              "auroc": 0.5696,
+              "split": "test_title"
+            },
+            "openarena": {
+              "n": 89,
+              "pos": 88,
+              "title": "OpenArena",
+              "auroc": 0.8864,
+              "split": "train_title"
+            },
+            "xonotic": {
+              "n": 89,
+              "pos": 89,
+              "title": "Xonotic",
+              "auroc": null,
+              "split": "train_title"
+            },
+            "supertux": {
+              "n": 89,
+              "pos": 46,
+              "title": "SuperTux",
+              "auroc": 0.4919,
+              "split": "train_title"
+            },
+            "tuxracer_path": {
+              "n": 62,
+              "pos": 48,
+              "title": "Tux Racer",
+              "auroc": 0.5952,
+              "split": "test_title"
+            },
+            "0ad_test": {
+              "n": 89,
+              "pos": 65,
+              "title": "0 A.D.",
+              "auroc": 0.4224,
+              "split": "test_title"
+            },
+            "redeclipse": {
+              "n": 89,
+              "pos": 80,
+              "title": "Red Eclipse",
+              "auroc": 0.6611,
+              "split": "test_title"
+            },
+            "anarch": {
+              "n": 89,
+              "pos": 44,
+              "title": "Anarch",
+              "auroc": 0.4652,
+              "split": "test_title"
+            },
+            "gigalomania": {
+              "n": 89,
+              "pos": 27,
+              "title": "Gigalomania",
+              "auroc": 0.4456,
+              "split": "test_title"
+            }
+          }
+        },
+        "natural_proxy_test_titles": {
+          "n": 578,
+          "pos": 368,
+          "auroc": 0.5567,
+          "average_precision": 0.668,
+          "auroc_ci95": [
+            0.5076,
+            0.6051
+          ],
+          "per_title": {
+            "hedgewars": {
+              "n": 89,
+              "pos": 34,
+              "title": "Hedgewars",
+              "auroc": 0.3984,
+              "split": "train_title"
+            },
+            "minetest": {
+              "n": 40,
+              "pos": 5,
+              "title": "Minetest/Luanti",
+              "auroc": 0.2229,
+              "split": "train_title"
+            },
+            "stk": {
+              "n": 70,
+              "pos": 57,
+              "title": "SuperTuxKart",
+              "auroc": 0.6829,
+              "split": "train_title"
+            },
+            "0ad_alpha12": {
+              "n": 89,
+              "pos": 70,
+              "title": "0 A.D.",
+              "auroc": 0.4113,
+              "split": "test_title"
+            },
+            "tuxracer_ingo": {
+              "n": 64,
+              "pos": 34,
+              "title": "Tux Racer",
+              "auroc": 0.5696,
+              "split": "test_title"
+            },
+            "openarena": {
+              "n": 89,
+              "pos": 88,
+              "title": "OpenArena",
+              "auroc": 0.8864,
+              "split": "train_title"
+            },
+            "xonotic": {
+              "n": 89,
+              "pos": 89,
+              "title": "Xonotic",
+              "auroc": null,
+              "split": "train_title"
+            },
+            "supertux": {
+              "n": 89,
+              "pos": 46,
+              "title": "SuperTux",
+              "auroc": 0.4919,
+              "split": "train_title"
+            },
+            "tuxracer_path": {
+              "n": 62,
+              "pos": 48,
+              "title": "Tux Racer",
+              "auroc": 0.5952,
+              "split": "test_title"
+            },
+            "0ad_test": {
+              "n": 89,
+              "pos": 65,
+              "title": "0 A.D.",
+              "auroc": 0.4224,
+              "split": "test_title"
+            },
+            "redeclipse": {
+              "n": 89,
+              "pos": 80,
+              "title": "Red Eclipse",
+              "auroc": 0.6611,
+              "split": "test_title"
+            },
+            "anarch": {
+              "n": 89,
+              "pos": 44,
+              "title": "Anarch",
+              "auroc": 0.4652,
+              "split": "test_title"
+            },
+            "gigalomania": {
+              "n": 89,
+              "pos": 27,
+              "title": "Gigalomania",
+              "auroc": 0.4456,
+              "split": "test_title"
+            }
+          }
+        },
+        "per_split": {
+          "known": {
+            "tp": 83,
+            "fp": 15,
+            "fn": 1,
+            "tn": 9,
+            "precision": 0.8469,
+            "recall": 0.9881,
+            "f1": 0.9121,
+            "accuracy": 0.8519,
+            "specificity": 0.375,
+            "auroc": 0.7063
+          },
+          "unknown": {
+            "tp": 108,
+            "fp": 21,
+            "fn": 4,
+            "tn": 11,
+            "precision": 0.8372,
+            "recall": 0.9643,
+            "f1": 0.8963,
+            "accuracy": 0.8264,
+            "specificity": 0.3438,
+            "auroc": 0.7893
+          }
+        }
+      },
+      "E_ocr_rules": {
+        "threshold_val_f1": 0.0,
+        "val_precision": 0.7778,
+        "val_recall": 1.0,
+        "precision": 0.7778,
+        "recall": 1.0,
+        "f1": 0.875,
+        "accuracy": 0.7778,
+        "specificity": 0.0,
+        "tp": 196,
+        "fp": 56,
+        "fn": 0,
+        "tn": 0,
+        "precision_ci95": [
+          0.7225,
+          0.8247
+        ],
+        "recall_ci95": [
+          0.9808,
+          1.0
+        ],
+        "auroc": 0.5405,
+        "natural_proxy": {
+          "n": 1050,
+          "pos": 687,
+          "auroc": 0.4977,
+          "average_precision": 0.6535,
+          "auroc_ci95": [
+            0.4897,
+            0.5073
+          ],
+          "per_title": {
+            "hedgewars": {
+              "n": 89,
+              "pos": 34,
+              "title": "Hedgewars",
+              "auroc": 0.5,
+              "split": "train_title"
+            },
+            "minetest": {
+              "n": 40,
+              "pos": 5,
+              "title": "Minetest/Luanti",
+              "auroc": 0.5,
+              "split": "train_title"
+            },
+            "stk": {
+              "n": 70,
+              "pos": 57,
+              "title": "SuperTuxKart",
+              "auroc": 0.5,
+              "split": "train_title"
+            },
+            "0ad_alpha12": {
+              "n": 89,
+              "pos": 70,
+              "title": "0 A.D.",
+              "auroc": 0.4876,
+              "split": "test_title"
+            },
+            "tuxracer_ingo": {
+              "n": 64,
+              "pos": 34,
+              "title": "Tux Racer",
+              "auroc": 0.4922,
+              "split": "test_title"
+            },
+            "openarena": {
+              "n": 89,
+              "pos": 88,
+              "title": "OpenArena",
+              "auroc": 0.5341,
+              "split": "train_title"
+            },
+            "xonotic": {
+              "n": 89,
+              "pos": 89,
+              "title": "Xonotic",
+              "auroc": null,
+              "split": "train_title"
+            },
+            "supertux": {
+              "n": 89,
+              "pos": 46,
+              "title": "SuperTux",
+              "auroc": 0.5,
+              "split": "train_title"
+            },
+            "tuxracer_path": {
+              "n": 62,
+              "pos": 48,
+              "title": "Tux Racer",
+              "auroc": 0.5,
+              "split": "test_title"
+            },
+            "0ad_test": {
+              "n": 89,
+              "pos": 65,
+              "title": "0 A.D.",
+              "auroc": 0.5,
+              "split": "test_title"
+            },
+            "redeclipse": {
+              "n": 89,
+              "pos": 80,
+              "title": "Red Eclipse",
+              "auroc": 0.5,
+              "split": "test_title"
+            },
+            "anarch": {
+              "n": 89,
+              "pos": 44,
+              "title": "Anarch",
+              "auroc": 0.4778,
+              "split": "test_title"
+            },
+            "gigalomania": {
+              "n": 89,
+              "pos": 27,
+              "title": "Gigalomania",
+              "auroc": 0.5,
+              "split": "test_title"
+            }
+          }
+        },
+        "natural_proxy_test_titles": {
+          "n": 578,
+          "pos": 368,
+          "auroc": 0.4891,
+          "average_precision": 0.6331,
+          "auroc_ci95": [
+            0.4745,
+            0.5034
+          ],
+          "per_title": {
+            "hedgewars": {
+              "n": 89,
+              "pos": 34,
+              "title": "Hedgewars",
+              "auroc": 0.5,
+              "split": "train_title"
+            },
+            "minetest": {
+              "n": 40,
+              "pos": 5,
+              "title": "Minetest/Luanti",
+              "auroc": 0.5,
+              "split": "train_title"
+            },
+            "stk": {
+              "n": 70,
+              "pos": 57,
+              "title": "SuperTuxKart",
+              "auroc": 0.5,
+              "split": "train_title"
+            },
+            "0ad_alpha12": {
+              "n": 89,
+              "pos": 70,
+              "title": "0 A.D.",
+              "auroc": 0.4876,
+              "split": "test_title"
+            },
+            "tuxracer_ingo": {
+              "n": 64,
+              "pos": 34,
+              "title": "Tux Racer",
+              "auroc": 0.4922,
+              "split": "test_title"
+            },
+            "openarena": {
+              "n": 89,
+              "pos": 88,
+              "title": "OpenArena",
+              "auroc": 0.5341,
+              "split": "train_title"
+            },
+            "xonotic": {
+              "n": 89,
+              "pos": 89,
+              "title": "Xonotic",
+              "auroc": null,
+              "split": "train_title"
+            },
+            "supertux": {
+              "n": 89,
+              "pos": 46,
+              "title": "SuperTux",
+              "auroc": 0.5,
+              "split": "train_title"
+            },
+            "tuxracer_path": {
+              "n": 62,
+              "pos": 48,
+              "title": "Tux Racer",
+              "auroc": 0.5,
+              "split": "test_title"
+            },
+            "0ad_test": {
+              "n": 89,
+              "pos": 65,
+              "title": "0 A.D.",
+              "auroc": 0.5,
+              "split": "test_title"
+            },
+            "redeclipse": {
+              "n": 89,
+              "pos": 80,
+              "title": "Red Eclipse",
+              "auroc": 0.5,
+              "split": "test_title"
+            },
+            "anarch": {
+              "n": 89,
+              "pos": 44,
+              "title": "Anarch",
+              "auroc": 0.4778,
+              "split": "test_title"
+            },
+            "gigalomania": {
+              "n": 89,
+              "pos": 27,
+              "title": "Gigalomania",
+              "auroc": 0.5,
+              "split": "test_title"
+            }
+          }
+        },
+        "per_split": {
+          "known": {
+            "tp": 84,
+            "fp": 24,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.7778,
+            "recall": 1.0,
+            "f1": 0.875,
+            "accuracy": 0.7778,
+            "specificity": 0.0,
+            "auroc": 0.5409
+          },
+          "unknown": {
+            "tp": 112,
+            "fp": 32,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.7778,
+            "recall": 1.0,
+            "f1": 0.875,
+            "accuracy": 0.7778,
+            "specificity": 0.0,
+            "auroc": 0.5431
+          }
+        }
+      },
+      "C_s8_cnn": {
+        "threshold_val_f1": 0.0,
+        "val_precision": 0.7714,
+        "val_recall": 0.9643,
+        "precision": 0.7742,
+        "recall": 0.9796,
+        "f1": 0.8649,
+        "accuracy": 0.7619,
+        "specificity": 0.0,
+        "tp": 192,
+        "fp": 56,
+        "fn": 4,
+        "tn": 0,
+        "precision_ci95": [
+          0.7182,
+          0.8218
+        ],
+        "recall_ci95": [
+          0.9487,
+          0.992
+        ],
+        "auroc": 0.341,
+        "natural_proxy": {
+          "n": 1050,
+          "pos": 687,
+          "auroc": 0.6674,
+          "average_precision": 0.787,
+          "auroc_ci95": [
+            0.6355,
+            0.6992
+          ],
+          "per_title": {
+            "hedgewars": {
+              "n": 89,
+              "pos": 34,
+              "title": "Hedgewars",
+              "auroc": 0.6267,
+              "split": "train_title"
+            },
+            "minetest": {
+              "n": 40,
+              "pos": 5,
+              "title": "Minetest/Luanti",
+              "auroc": 0.7257,
+              "split": "train_title"
+            },
+            "stk": {
+              "n": 70,
+              "pos": 57,
+              "title": "SuperTuxKart",
+              "auroc": 0.614,
+              "split": "train_title"
+            },
+            "0ad_alpha12": {
+              "n": 89,
+              "pos": 70,
+              "title": "0 A.D.",
+              "auroc": 0.4368,
+              "split": "test_title"
+            },
+            "tuxracer_ingo": {
+              "n": 64,
+              "pos": 34,
+              "title": "Tux Racer",
+              "auroc": 0.5618,
+              "split": "test_title"
+            },
+            "openarena": {
+              "n": 89,
+              "pos": 88,
+              "title": "OpenArena",
+              "auroc": 1.0,
+              "split": "train_title"
+            },
+            "xonotic": {
+              "n": 89,
+              "pos": 89,
+              "title": "Xonotic",
+              "auroc": null,
+              "split": "train_title"
+            },
+            "supertux": {
+              "n": 89,
+              "pos": 46,
+              "title": "SuperTux",
+              "auroc": 0.4965,
+              "split": "train_title"
+            },
+            "tuxracer_path": {
+              "n": 62,
+              "pos": 48,
+              "title": "Tux Racer",
+              "auroc": 0.5685,
+              "split": "test_title"
+            },
+            "0ad_test": {
+              "n": 89,
+              "pos": 65,
+              "title": "0 A.D.",
+              "auroc": 0.5628,
+              "split": "test_title"
+            },
+            "redeclipse": {
+              "n": 89,
+              "pos": 80,
+              "title": "Red Eclipse",
+              "auroc": 0.7889,
+              "split": "test_title"
+            },
+            "anarch": {
+              "n": 89,
+              "pos": 44,
+              "title": "Anarch",
+              "auroc": 0.6,
+              "split": "test_title"
+            },
+            "gigalomania": {
+              "n": 89,
+              "pos": 27,
+              "title": "Gigalomania",
+              "auroc": 0.6219,
+              "split": "test_title"
+            }
+          }
+        },
+        "natural_proxy_test_titles": {
+          "n": 578,
+          "pos": 368,
+          "auroc": 0.6228,
+          "average_precision": 0.7537,
+          "auroc_ci95": [
+            0.5762,
+            0.6647
+          ],
+          "per_title": {
+            "hedgewars": {
+              "n": 89,
+              "pos": 34,
+              "title": "Hedgewars",
+              "auroc": 0.6267,
+              "split": "train_title"
+            },
+            "minetest": {
+              "n": 40,
+              "pos": 5,
+              "title": "Minetest/Luanti",
+              "auroc": 0.7257,
+              "split": "train_title"
+            },
+            "stk": {
+              "n": 70,
+              "pos": 57,
+              "title": "SuperTuxKart",
+              "auroc": 0.614,
+              "split": "train_title"
+            },
+            "0ad_alpha12": {
+              "n": 89,
+              "pos": 70,
+              "title": "0 A.D.",
+              "auroc": 0.4368,
+              "split": "test_title"
+            },
+            "tuxracer_ingo": {
+              "n": 64,
+              "pos": 34,
+              "title": "Tux Racer",
+              "auroc": 0.5618,
+              "split": "test_title"
+            },
+            "openarena": {
+              "n": 89,
+              "pos": 88,
+              "title": "OpenArena",
+              "auroc": 1.0,
+              "split": "train_title"
+            },
+            "xonotic": {
+              "n": 89,
+              "pos": 89,
+              "title": "Xonotic",
+              "auroc": null,
+              "split": "train_title"
+            },
+            "supertux": {
+              "n": 89,
+              "pos": 46,
+              "title": "SuperTux",
+              "auroc": 0.4965,
+              "split": "train_title"
+            },
+            "tuxracer_path": {
+              "n": 62,
+              "pos": 48,
+              "title": "Tux Racer",
+              "auroc": 0.5685,
+              "split": "test_title"
+            },
+            "0ad_test": {
+              "n": 89,
+              "pos": 65,
+              "title": "0 A.D.",
+              "auroc": 0.5628,
+              "split": "test_title"
+            },
+            "redeclipse": {
+              "n": 89,
+              "pos": 80,
+              "title": "Red Eclipse",
+              "auroc": 0.7889,
+              "split": "test_title"
+            },
+            "anarch": {
+              "n": 89,
+              "pos": 44,
+              "title": "Anarch",
+              "auroc": 0.6,
+              "split": "test_title"
+            },
+            "gigalomania": {
+              "n": 89,
+              "pos": 27,
+              "title": "Gigalomania",
+              "auroc": 0.6219,
+              "split": "test_title"
+            }
+          }
+        },
+        "per_split": {
+          "known": {
+            "tp": 82,
+            "fp": 24,
+            "fn": 2,
+            "tn": 0,
+            "precision": 0.7736,
+            "recall": 0.9762,
+            "f1": 0.8632,
+            "accuracy": 0.7593,
+            "specificity": 0.0,
+            "auroc": 0.3299
+          },
+          "unknown": {
+            "tp": 110,
+            "fp": 32,
+            "fn": 2,
+            "tn": 0,
+            "precision": 0.7746,
+            "recall": 0.9821,
+            "f1": 0.8661,
+            "accuracy": 0.7639,
+            "specificity": 0.0,
+            "auroc": 0.3499
+          }
+        }
+      },
+      "D_s9_cnn": {
+        "threshold_val_f1": 0.0022,
+        "val_precision": 0.7941,
+        "val_recall": 0.9643,
+        "precision": 0.7895,
+        "recall": 0.9949,
+        "f1": 0.8804,
+        "accuracy": 0.7897,
+        "specificity": 0.0714,
+        "tp": 195,
+        "fp": 52,
+        "fn": 1,
+        "tn": 4,
+        "precision_ci95": [
+          0.7344,
+          0.8357
+        ],
+        "recall_ci95": [
+          0.9717,
+          0.9991
+        ],
+        "auroc": 0.7074,
+        "natural_proxy": {
+          "n": 1050,
+          "pos": 687,
+          "auroc": 0.5194,
+          "average_precision": 0.6707,
+          "auroc_ci95": [
+            0.4875,
+            0.5568
+          ],
+          "per_title": {
+            "hedgewars": {
+              "n": 89,
+              "pos": 34,
+              "title": "Hedgewars",
+              "auroc": 0.5176,
+              "split": "train_title"
+            },
+            "minetest": {
+              "n": 40,
+              "pos": 5,
+              "title": "Minetest/Luanti",
+              "auroc": 0.8171,
+              "split": "train_title"
+            },
+            "stk": {
+              "n": 70,
+              "pos": 57,
+              "title": "SuperTuxKart",
+              "auroc": 0.6505,
+              "split": "train_title"
+            },
+            "0ad_alpha12": {
+              "n": 89,
+              "pos": 70,
+              "title": "0 A.D.",
+              "auroc": 0.4684,
+              "split": "test_title"
+            },
+            "tuxracer_ingo": {
+              "n": 64,
+              "pos": 34,
+              "title": "Tux Racer",
+              "auroc": 0.6843,
+              "split": "test_title"
+            },
+            "openarena": {
+              "n": 89,
+              "pos": 88,
+              "title": "OpenArena",
+              "auroc": 0.7045,
+              "split": "train_title"
+            },
+            "xonotic": {
+              "n": 89,
+              "pos": 89,
+              "title": "Xonotic",
+              "auroc": null,
+              "split": "train_title"
+            },
+            "supertux": {
+              "n": 89,
+              "pos": 46,
+              "title": "SuperTux",
+              "auroc": 0.4621,
+              "split": "train_title"
+            },
+            "tuxracer_path": {
+              "n": 62,
+              "pos": 48,
+              "title": "Tux Racer",
+              "auroc": 0.4137,
+              "split": "test_title"
+            },
+            "0ad_test": {
+              "n": 89,
+              "pos": 65,
+              "title": "0 A.D.",
+              "auroc": 0.6051,
+              "split": "test_title"
+            },
+            "redeclipse": {
+              "n": 89,
+              "pos": 80,
+              "title": "Red Eclipse",
+              "auroc": 0.5292,
+              "split": "test_title"
+            },
+            "anarch": {
+              "n": 89,
+              "pos": 44,
+              "title": "Anarch",
+              "auroc": 0.4222,
+              "split": "test_title"
+            },
+            "gigalomania": {
+              "n": 89,
+              "pos": 27,
+              "title": "Gigalomania",
+              "auroc": 0.5245,
+              "split": "test_title"
+            }
+          }
+        },
+        "natural_proxy_test_titles": {
+          "n": 578,
+          "pos": 368,
+          "auroc": 0.4496,
+          "average_precision": 0.6158,
+          "auroc_ci95": [
+            0.4082,
+            0.4943
+          ],
+          "per_title": {
+            "hedgewars": {
+              "n": 89,
+              "pos": 34,
+              "title": "Hedgewars",
+              "auroc": 0.5176,
+              "split": "train_title"
+            },
+            "minetest": {
+              "n": 40,
+              "pos": 5,
+              "title": "Minetest/Luanti",
+              "auroc": 0.8171,
+              "split": "train_title"
+            },
+            "stk": {
+              "n": 70,
+              "pos": 57,
+              "title": "SuperTuxKart",
+              "auroc": 0.6505,
+              "split": "train_title"
+            },
+            "0ad_alpha12": {
+              "n": 89,
+              "pos": 70,
+              "title": "0 A.D.",
+              "auroc": 0.4684,
+              "split": "test_title"
+            },
+            "tuxracer_ingo": {
+              "n": 64,
+              "pos": 34,
+              "title": "Tux Racer",
+              "auroc": 0.6843,
+              "split": "test_title"
+            },
+            "openarena": {
+              "n": 89,
+              "pos": 88,
+              "title": "OpenArena",
+              "auroc": 0.7045,
+              "split": "train_title"
+            },
+            "xonotic": {
+              "n": 89,
+              "pos": 89,
+              "title": "Xonotic",
+              "auroc": null,
+              "split": "train_title"
+            },
+            "supertux": {
+              "n": 89,
+              "pos": 46,
+              "title": "SuperTux",
+              "auroc": 0.4621,
+              "split": "train_title"
+            },
+            "tuxracer_path": {
+              "n": 62,
+              "pos": 48,
+              "title": "Tux Racer",
+              "auroc": 0.4137,
+              "split": "test_title"
+            },
+            "0ad_test": {
+              "n": 89,
+              "pos": 65,
+              "title": "0 A.D.",
+              "auroc": 0.6051,
+              "split": "test_title"
+            },
+            "redeclipse": {
+              "n": 89,
+              "pos": 80,
+              "title": "Red Eclipse",
+              "auroc": 0.5292,
+              "split": "test_title"
+            },
+            "anarch": {
+              "n": 89,
+              "pos": 44,
+              "title": "Anarch",
+              "auroc": 0.4222,
+              "split": "test_title"
+            },
+            "gigalomania": {
+              "n": 89,
+              "pos": 27,
+              "title": "Gigalomania",
+              "auroc": 0.5245,
+              "split": "test_title"
+            }
+          }
+        },
+        "per_split": {
+          "known": {
+            "tp": 83,
+            "fp": 22,
+            "fn": 1,
+            "tn": 2,
+            "precision": 0.7905,
+            "recall": 0.9881,
+            "f1": 0.8783,
+            "accuracy": 0.787,
+            "specificity": 0.0833,
+            "auroc": 0.6815
+          },
+          "unknown": {
+            "tp": 112,
+            "fp": 30,
+            "fn": 0,
+            "tn": 2,
+            "precision": 0.7887,
+            "recall": 1.0,
+            "f1": 0.8819,
+            "accuracy": 0.7917,
+            "specificity": 0.0625,
+            "auroc": 0.7299
+          }
+        }
+      },
+      "G_gameui_net": {
+        "threshold_val_f1": 0.6252,
+        "val_precision": 1.0,
+        "val_recall": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "accuracy": 1.0,
+        "specificity": 1.0,
+        "tp": 196,
+        "fp": 0,
+        "fn": 0,
+        "tn": 56,
+        "precision_ci95": [
+          0.9808,
+          1.0
+        ],
+        "recall_ci95": [
+          0.9808,
+          1.0
+        ],
+        "auroc": 1.0,
+        "natural_proxy": {
+          "n": 1050,
+          "pos": 687,
+          "auroc": 0.4736,
+          "average_precision": 0.6352,
+          "auroc_ci95": [
+            0.4347,
+            0.5109
+          ],
+          "per_title": {
+            "hedgewars": {
+              "n": 89,
+              "pos": 34,
+              "title": "Hedgewars",
+              "auroc": 0.6765,
+              "split": "train_title"
+            },
+            "minetest": {
+              "n": 40,
+              "pos": 5,
+              "title": "Minetest/Luanti",
+              "auroc": 0.48,
+              "split": "train_title"
+            },
+            "stk": {
+              "n": 70,
+              "pos": 57,
+              "title": "SuperTuxKart",
+              "auroc": 0.3779,
+              "split": "train_title"
+            },
+            "0ad_alpha12": {
+              "n": 89,
+              "pos": 70,
+              "title": "0 A.D.",
+              "auroc": 0.5722,
+              "split": "test_title"
+            },
+            "tuxracer_ingo": {
+              "n": 64,
+              "pos": 34,
+              "title": "Tux Racer",
+              "auroc": 0.5333,
+              "split": "test_title"
+            },
+            "openarena": {
+              "n": 89,
+              "pos": 88,
+              "title": "OpenArena",
+              "auroc": 0.0227,
+              "split": "train_title"
+            },
+            "xonotic": {
+              "n": 89,
+              "pos": 89,
+              "title": "Xonotic",
+              "auroc": null,
+              "split": "train_title"
+            },
+            "supertux": {
+              "n": 89,
+              "pos": 46,
+              "title": "SuperTux",
+              "auroc": 0.4944,
+              "split": "train_title"
+            },
+            "tuxracer_path": {
+              "n": 62,
+              "pos": 48,
+              "title": "Tux Racer",
+              "auroc": 0.4449,
+              "split": "test_title"
+            },
+            "0ad_test": {
+              "n": 89,
+              "pos": 65,
+              "title": "0 A.D.",
+              "auroc": 0.5622,
+              "split": "test_title"
+            },
+            "redeclipse": {
+              "n": 89,
+              "pos": 80,
+              "title": "Red Eclipse",
+              "auroc": 0.4347,
+              "split": "test_title"
+            },
+            "anarch": {
+              "n": 89,
+              "pos": 44,
+              "title": "Anarch",
+              "auroc": 0.5364,
+              "split": "test_title"
+            },
+            "gigalomania": {
+              "n": 89,
+              "pos": 27,
+              "title": "Gigalomania",
+              "auroc": 0.5197,
+              "split": "test_title"
+            }
+          }
+        },
+        "natural_proxy_test_titles": {
+          "n": 578,
+          "pos": 368,
+          "auroc": 0.4606,
+          "average_precision": 0.618,
+          "auroc_ci95": [
+            0.4193,
+            0.5093
+          ],
+          "per_title": {
+            "hedgewars": {
+              "n": 89,
+              "pos": 34,
+              "title": "Hedgewars",
+              "auroc": 0.6765,
+              "split": "train_title"
+            },
+            "minetest": {
+              "n": 40,
+              "pos": 5,
+              "title": "Minetest/Luanti",
+              "auroc": 0.48,
+              "split": "train_title"
+            },
+            "stk": {
+              "n": 70,
+              "pos": 57,
+              "title": "SuperTuxKart",
+              "auroc": 0.3779,
+              "split": "train_title"
+            },
+            "0ad_alpha12": {
+              "n": 89,
+              "pos": 70,
+              "title": "0 A.D.",
+              "auroc": 0.5722,
+              "split": "test_title"
+            },
+            "tuxracer_ingo": {
+              "n": 64,
+              "pos": 34,
+              "title": "Tux Racer",
+              "auroc": 0.5333,
+              "split": "test_title"
+            },
+            "openarena": {
+              "n": 89,
+              "pos": 88,
+              "title": "OpenArena",
+              "auroc": 0.0227,
+              "split": "train_title"
+            },
+            "xonotic": {
+              "n": 89,
+              "pos": 89,
+              "title": "Xonotic",
+              "auroc": null,
+              "split": "train_title"
+            },
+            "supertux": {
+              "n": 89,
+              "pos": 46,
+              "title": "SuperTux",
+              "auroc": 0.4944,
+              "split": "train_title"
+            },
+            "tuxracer_path": {
+              "n": 62,
+              "pos": 48,
+              "title": "Tux Racer",
+              "auroc": 0.4449,
+              "split": "test_title"
+            },
+            "0ad_test": {
+              "n": 89,
+              "pos": 65,
+              "title": "0 A.D.",
+              "auroc": 0.5622,
+              "split": "test_title"
+            },
+            "redeclipse": {
+              "n": 89,
+              "pos": 80,
+              "title": "Red Eclipse",
+              "auroc": 0.4347,
+              "split": "test_title"
+            },
+            "anarch": {
+              "n": 89,
+              "pos": 44,
+              "title": "Anarch",
+              "auroc": 0.5364,
+              "split": "test_title"
+            },
+            "gigalomania": {
+              "n": 89,
+              "pos": 27,
+              "title": "Gigalomania",
+              "auroc": 0.5197,
+              "split": "test_title"
+            }
+          }
+        },
+        "per_split": {
+          "known": {
+            "tp": 84,
+            "fp": 0,
+            "fn": 0,
+            "tn": 24,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "accuracy": 1.0,
+            "specificity": 1.0,
+            "auroc": 1.0
+          },
+          "unknown": {
+            "tp": 112,
+            "fp": 0,
+            "fn": 0,
+            "tn": 32,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "accuracy": 1.0,
+            "specificity": 1.0,
+            "auroc": 1.0
+          }
+        }
+      },
+      "H_fusion": {
+        "threshold_val_f1": 0.5608,
+        "val_precision": 1.0,
+        "val_recall": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "accuracy": 1.0,
+        "specificity": 1.0,
+        "tp": 196,
+        "fp": 0,
+        "fn": 0,
+        "tn": 56,
+        "precision_ci95": [
+          0.9808,
+          1.0
+        ],
+        "recall_ci95": [
+          0.9808,
+          1.0
+        ],
+        "auroc": 1.0,
+        "natural_proxy": {
+          "n": 1050,
+          "pos": 687,
+          "auroc": 0.6892,
+          "average_precision": 0.788,
+          "auroc_ci95": [
+            0.6533,
+            0.7208
+          ],
+          "per_title": {
+            "hedgewars": {
+              "n": 89,
+              "pos": 34,
+              "title": "Hedgewars",
+              "auroc": 0.4963,
+              "split": "train_title"
+            },
+            "minetest": {
+              "n": 40,
+              "pos": 5,
+              "title": "Minetest/Luanti",
+              "auroc": 0.6914,
+              "split": "train_title"
+            },
+            "stk": {
+              "n": 70,
+              "pos": 57,
+              "title": "SuperTuxKart",
+              "auroc": 0.6788,
+              "split": "train_title"
+            },
+            "0ad_alpha12": {
+              "n": 89,
+              "pos": 70,
+              "title": "0 A.D.",
+              "auroc": 0.4797,
+              "split": "test_title"
+            },
+            "tuxracer_ingo": {
+              "n": 64,
+              "pos": 34,
+              "title": "Tux Racer",
+              "auroc": 0.4745,
+              "split": "test_title"
+            },
+            "openarena": {
+              "n": 89,
+              "pos": 88,
+              "title": "OpenArena",
+              "auroc": 0.7614,
+              "split": "train_title"
+            },
+            "xonotic": {
+              "n": 89,
+              "pos": 89,
+              "title": "Xonotic",
+              "auroc": null,
+              "split": "train_title"
+            },
+            "supertux": {
+              "n": 89,
+              "pos": 46,
+              "title": "SuperTux",
+              "auroc": 0.5698,
+              "split": "train_title"
+            },
+            "tuxracer_path": {
+              "n": 62,
+              "pos": 48,
+              "title": "Tux Racer",
+              "auroc": 0.4479,
+              "split": "test_title"
+            },
+            "0ad_test": {
+              "n": 89,
+              "pos": 65,
+              "title": "0 A.D.",
+              "auroc": 0.5141,
+              "split": "test_title"
+            },
+            "redeclipse": {
+              "n": 89,
+              "pos": 80,
+              "title": "Red Eclipse",
+              "auroc": 0.7042,
+              "split": "test_title"
+            },
+            "anarch": {
+              "n": 89,
+              "pos": 44,
+              "title": "Anarch",
+              "auroc": 0.7035,
+              "split": "test_title"
+            },
+            "gigalomania": {
+              "n": 89,
+              "pos": 27,
+              "title": "Gigalomania",
+              "auroc": 0.6045,
+              "split": "test_title"
+            }
+          }
+        },
+        "natural_proxy_test_titles": {
+          "n": 578,
+          "pos": 368,
+          "auroc": 0.639,
+          "average_precision": 0.7293,
+          "auroc_ci95": [
+            0.5907,
+            0.686
+          ],
+          "per_title": {
+            "hedgewars": {
+              "n": 89,
+              "pos": 34,
+              "title": "Hedgewars",
+              "auroc": 0.4963,
+              "split": "train_title"
+            },
+            "minetest": {
+              "n": 40,
+              "pos": 5,
+              "title": "Minetest/Luanti",
+              "auroc": 0.6914,
+              "split": "train_title"
+            },
+            "stk": {
+              "n": 70,
+              "pos": 57,
+              "title": "SuperTuxKart",
+              "auroc": 0.6788,
+              "split": "train_title"
+            },
+            "0ad_alpha12": {
+              "n": 89,
+              "pos": 70,
+              "title": "0 A.D.",
+              "auroc": 0.4797,
+              "split": "test_title"
+            },
+            "tuxracer_ingo": {
+              "n": 64,
+              "pos": 34,
+              "title": "Tux Racer",
+              "auroc": 0.4745,
+              "split": "test_title"
+            },
+            "openarena": {
+              "n": 89,
+              "pos": 88,
+              "title": "OpenArena",
+              "auroc": 0.7614,
+              "split": "train_title"
+            },
+            "xonotic": {
+              "n": 89,
+              "pos": 89,
+              "title": "Xonotic",
+              "auroc": null,
+              "split": "train_title"
+            },
+            "supertux": {
+              "n": 89,
+              "pos": 46,
+              "title": "SuperTux",
+              "auroc": 0.5698,
+              "split": "train_title"
+            },
+            "tuxracer_path": {
+              "n": 62,
+              "pos": 48,
+              "title": "Tux Racer",
+              "auroc": 0.4479,
+              "split": "test_title"
+            },
+            "0ad_test": {
+              "n": 89,
+              "pos": 65,
+              "title": "0 A.D.",
+              "auroc": 0.5141,
+              "split": "test_title"
+            },
+            "redeclipse": {
+              "n": 89,
+              "pos": 80,
+              "title": "Red Eclipse",
+              "auroc": 0.7042,
+              "split": "test_title"
+            },
+            "anarch": {
+              "n": 89,
+              "pos": 44,
+              "title": "Anarch",
+              "auroc": 0.7035,
+              "split": "test_title"
+            },
+            "gigalomania": {
+              "n": 89,
+              "pos": 27,
+              "title": "Gigalomania",
+              "auroc": 0.6045,
+              "split": "test_title"
+            }
+          }
+        },
+        "per_split": {
+          "known": {
+            "tp": 84,
+            "fp": 0,
+            "fn": 0,
+            "tn": 24,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "accuracy": 1.0,
+            "specificity": 1.0,
+            "auroc": 1.0
+          },
+          "unknown": {
+            "tp": 112,
+            "fp": 0,
+            "fn": 0,
+            "tn": 32,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "accuracy": 1.0,
+            "specificity": 1.0,
+            "auroc": 1.0
+          }
+        }
+      }
+    },
+    "binary_important_metrics": "threshold tuned on synthetic val (F1); natural proxy AUROC/AP threshold-free; y_proxy for real games is OCR numeric-change proxy, not human GT",
+    "event_type": {
+      "G_gameui_net": {
+        "all": {
+          "accuracy": 0.9444,
+          "macro_f1": 0.9259,
+          "binary_important_precision": 1.0,
+          "binary_important_recall": 1.0,
+          "binary_important_f1": 1.0,
+          "confusion_matrix": [
+            [
+              14,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              14,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              14,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              14,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              14,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              14,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              14,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              14,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              14,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              14,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              14,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              14,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              14,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              14,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              14,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              14,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              14,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              14
+            ]
+          ],
+          "labels": [
+            "normal_play",
+            "benign_change",
+            "menu",
+            "loading",
+            "hp_low",
+            "heal",
+            "warning",
+            "attack",
+            "enemy_spawn",
+            "boss_spawn",
+            "death",
+            "revive",
+            "victory",
+            "defeat",
+            "comeback",
+            "reward",
+            "mission_progress",
+            "repeated_failure"
+          ]
+        },
+        "known": {
+          "accuracy": 0.9444,
+          "macro_f1": 0.9259,
+          "binary_important_precision": 1.0,
+          "binary_important_recall": 1.0,
+          "binary_important_f1": 1.0,
+          "confusion_matrix": [
+            [
+              6,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              6,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              6,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              6,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              6,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              6,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6
+            ]
+          ],
+          "labels": [
+            "normal_play",
+            "benign_change",
+            "menu",
+            "loading",
+            "hp_low",
+            "heal",
+            "warning",
+            "attack",
+            "enemy_spawn",
+            "boss_spawn",
+            "death",
+            "revive",
+            "victory",
+            "defeat",
+            "comeback",
+            "reward",
+            "mission_progress",
+            "repeated_failure"
+          ]
+        },
+        "unknown": {
+          "accuracy": 0.9444,
+          "macro_f1": 0.9259,
+          "binary_important_precision": 1.0,
+          "binary_important_recall": 1.0,
+          "binary_important_f1": 1.0,
+          "confusion_matrix": [
+            [
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8
+            ]
+          ],
+          "labels": [
+            "normal_play",
+            "benign_change",
+            "menu",
+            "loading",
+            "hp_low",
+            "heal",
+            "warning",
+            "attack",
+            "enemy_spawn",
+            "boss_spawn",
+            "death",
+            "revive",
+            "victory",
+            "defeat",
+            "comeback",
+            "reward",
+            "mission_progress",
+            "repeated_failure"
+          ]
+        }
+      },
+      "H_fusion": {
+        "all": {
+          "accuracy": 0.9444,
+          "macro_f1": 0.9259,
+          "binary_important_precision": 1.0,
+          "binary_important_recall": 1.0,
+          "binary_important_f1": 1.0,
+          "confusion_matrix": [
+            [
+              14,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              14,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              14,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              14,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              14,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              14,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              14,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              14,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              14,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              14,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              14,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              14,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              14,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              14,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              14,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              14,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              14,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              14
+            ]
+          ],
+          "labels": [
+            "normal_play",
+            "benign_change",
+            "menu",
+            "loading",
+            "hp_low",
+            "heal",
+            "warning",
+            "attack",
+            "enemy_spawn",
+            "boss_spawn",
+            "death",
+            "revive",
+            "victory",
+            "defeat",
+            "comeback",
+            "reward",
+            "mission_progress",
+            "repeated_failure"
+          ]
+        },
+        "known": {
+          "accuracy": 0.9444,
+          "macro_f1": 0.9259,
+          "binary_important_precision": 1.0,
+          "binary_important_recall": 1.0,
+          "binary_important_f1": 1.0,
+          "confusion_matrix": [
+            [
+              6,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              6,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              6,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              6,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              6,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              6,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6
+            ]
+          ],
+          "labels": [
+            "normal_play",
+            "benign_change",
+            "menu",
+            "loading",
+            "hp_low",
+            "heal",
+            "warning",
+            "attack",
+            "enemy_spawn",
+            "boss_spawn",
+            "death",
+            "revive",
+            "victory",
+            "defeat",
+            "comeback",
+            "reward",
+            "mission_progress",
+            "repeated_failure"
+          ]
+        },
+        "unknown": {
+          "accuracy": 0.9444,
+          "macro_f1": 0.9259,
+          "binary_important_precision": 1.0,
+          "binary_important_recall": 1.0,
+          "binary_important_f1": 1.0,
+          "confusion_matrix": [
+            [
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8
+            ]
+          ],
+          "labels": [
+            "normal_play",
+            "benign_change",
+            "menu",
+            "loading",
+            "hp_low",
+            "heal",
+            "warning",
+            "attack",
+            "enemy_spawn",
+            "boss_spawn",
+            "death",
+            "revive",
+            "victory",
+            "defeat",
+            "comeback",
+            "reward",
+            "mission_progress",
+            "repeated_failure"
+          ]
+        }
+      }
+    },
+    "severe_state": {
+      "G": {
+        "terminal_events": 42,
+        "terminal_missed_rate": 0.0,
+        "terminal_opposite_flip_rate": 0.0,
+        "non_important_called_terminal": 0
+      },
+      "H": {
+        "terminal_events": 42,
+        "terminal_missed_rate": 0.0,
+        "terminal_opposite_flip_rate": 0.0,
+        "non_important_called_terminal": 0
+      }
+    }
+  },
+  "teacher": {
+    "schema": "engawa-stage10-teacher-comparison-v1",
+    "models": {
+      "Qwen/Qwen3-VL-4B-Instruct": {
+        "error": "ModuleNotFoundError(\"No module named 'transformers'\", name='transformers')"
+      },
+      "Qwen/Qwen3-VL-2B-Instruct": {
+        "error": "ModuleNotFoundError(\"No module named 'transformers'\", name='transformers')"
+      },
+      "G_gameui_net": {
+        "kind": "student",
+        "synthetic": {
+          "n": 54,
+          "n_important": 42,
+          "n_non_important": 12,
+          "json_schema_valid_rate": 1.0,
+          "detection_accuracy": 1.0,
+          "important_recall": 1.0,
+          "non_important_specificity": 1.0,
+          "important_precision": 1.0,
+          "event_type_accuracy_on_important": 1.0,
+          "unknown_prediction_rate": 0.2222,
+          "unknown_correct_rate": 1.0,
+          "confidence_mean": 0.7782,
+          "brier_detection": 0.2212
+        },
+        "natural_proxy": {
+          "n": 16,
+          "n_important": 12,
+          "n_non_important": 4,
+          "json_schema_valid_rate": 1.0,
+          "detection_accuracy": 0.5625,
+          "important_recall": 0.5,
+          "non_important_specificity": 0.75,
+          "important_precision": 0.8571,
+          "event_type_accuracy_on_important": 0.0,
+          "unknown_prediction_rate": 0.0,
+          "unknown_correct_rate": 0.75,
+          "confidence_mean": 0.4022,
+          "brier_detection": 0.243,
+          "note": "natural proxy label is binary OCR numeric change; event_type accuracy not meaningful for natural clips"
+        },
+        "note": "student trained on synthetic train templates; natural proxy threshold fixed 0.5; synthetic uses argmax class"
+      },
+      "H_fusion": {
+        "kind": "fusion",
+        "synthetic": {
+          "n": 54,
+          "n_important": 42,
+          "n_non_important": 12,
+          "json_schema_valid_rate": 1.0,
+          "detection_accuracy": 1.0,
+          "important_recall": 1.0,
+          "non_important_specificity": 1.0,
+          "important_precision": 1.0,
+          "event_type_accuracy_on_important": 1.0,
+          "unknown_prediction_rate": 0.0,
+          "unknown_correct_rate": 0.7778,
+          "confidence_mean": 0.718,
+          "brier_detection": 0.182
+        },
+        "natural_proxy": {
+          "n": 16,
+          "n_important": 12,
+          "n_non_important": 4,
+          "json_schema_valid_rate": 1.0,
+          "detection_accuracy": 0.625,
+          "important_recall": 0.5,
+          "non_important_specificity": 1.0,
+          "important_precision": 1.0,
+          "event_type_accuracy_on_important": 0.0,
+          "unknown_prediction_rate": 0.0,
+          "unknown_correct_rate": 0.75,
+          "confidence_mean": 0.4996,
+          "brier_detection": 0.1808,
+          "note": "natural proxy label is binary OCR numeric change; event_type accuracy not meaningful for natural clips"
+        }
+      }
+    },
+    "synthetic_subset": {
+      "n": 54,
+      "events": [
+        "normal_play",
+        "normal_play",
+        "normal_play",
+        "benign_change",
+        "benign_change",
+        "benign_change",
+        "menu",
+        "menu",
+        "menu",
+        "loading",
+        "loading",
+        "loading",
+        "hp_low",
+        "hp_low",
+        "hp_low",
+        "heal",
+        "heal",
+        "heal",
+        "warning",
+        "warning",
+        "warning",
+        "attack",
+        "attack",
+        "attack",
+        "enemy_spawn",
+        "enemy_spawn",
+        "enemy_spawn",
+        "boss_spawn",
+        "boss_spawn",
+        "boss_spawn",
+        "death",
+        "death",
+        "death",
+        "revive",
+        "revive",
+        "revive",
+        "victory",
+        "victory",
+        "victory",
+        "defeat",
+        "defeat",
+        "defeat",
+        "comeback",
+        "comeback",
+        "comeback",
+        "reward",
+        "reward",
+        "reward",
+        "mission_progress",
+        "mission_progress",
+        "mission_progress",
+        "repeated_failure",
+        "repeated_failure",
+        "repeated_failure"
+      ],
+      "note": "unknown-test templates; exact synthetic GT; 4 frames at t=6,7,8,10 (no future after t=10)"
+    },
+    "natural_subset": {
+      "n": 16,
+      "note": "real open-source game windows; binary label is Stage-8-style OCR numeric-change proxy (NOT human GT)",
+      "items": [
+        {
+          "key": "tuxracer_ingo",
+          "end_frame": 13,
+          "important": true,
+          "event": "hud_change",
+          "proxy": true
+        },
+        {
+          "key": "supertux",
+          "end_frame": 14,
+          "important": true,
+          "event": "hud_change",
+          "proxy": true
+        },
+        {
+          "key": "gigalomania",
+          "end_frame": 17,
+          "important": true,
+          "event": "hud_change",
+          "proxy": true
+        },
+        {
+          "key": "minetest",
+          "end_frame": 39,
+          "important": true,
+          "event": "hud_change",
+          "proxy": true
+        },
+        {
+          "key": "tuxracer_path",
+          "end_frame": 14,
+          "important": true,
+          "event": "hud_change",
+          "proxy": true
+        },
+        {
+          "key": "0ad_test",
+          "end_frame": 14,
+          "important": true,
+          "event": "hud_change",
+          "proxy": true
+        },
+        {
+          "key": "redeclipse",
+          "end_frame": 14,
+          "important": true,
+          "event": "hud_change",
+          "proxy": true
+        },
+        {
+          "key": "hedgewars",
+          "end_frame": 21,
+          "important": true,
+          "event": "hud_change",
+          "proxy": true
+        },
+        {
+          "key": "0ad_alpha12",
+          "end_frame": 14,
+          "important": true,
+          "event": "hud_change",
+          "proxy": true
+        },
+        {
+          "key": "xonotic",
+          "end_frame": 13,
+          "important": true,
+          "event": "hud_change",
+          "proxy": true
+        },
+        {
+          "key": "anarch",
+          "end_frame": 22,
+          "important": true,
+          "event": "hud_change",
+          "proxy": true
+        },
+        {
+          "key": "stk",
+          "end_frame": 16,
+          "important": true,
+          "event": "hud_change",
+          "proxy": true
+        },
+        {
+          "key": "anarch",
+          "end_frame": 15,
+          "important": false,
+          "event": "normal_play",
+          "proxy": true
+        },
+        {
+          "key": "minetest",
+          "end_frame": 30,
+          "important": false,
+          "event": "normal_play",
+          "proxy": true
+        },
+        {
+          "key": "supertux",
+          "end_frame": 32,
+          "important": false,
+          "event": "normal_play",
+          "proxy": true
+        },
+        {
+          "key": "gigalomania",
+          "end_frame": 34,
+          "important": false,
+          "event": "normal_play",
+          "proxy": true
+        }
+      ]
+    }
+  },
+  "latency_stage": {
+    "status": "pending_quantization"
+  },
+  "quantization": {
+    "schema": "engawa-stage10-quantization-v1",
+    "input_shape": [
+      1,
+      7,
+      90,
+      160
+    ],
+    "models": {
+      "fp32": {
+        "bytes": 1937588
+      },
+      "fp16": {
+        "bytes": 972113
+      }
+    },
+    "runtime_note": "ONNX Runtime CPU single-thread where available; torch CPU fallback otherwise",
+    "onnxruntime_error": "ModuleNotFoundError(\"No module named 'onnxruntime'\", name='onnxruntime')",
+    "torch_cpu_p95_ms": 7.877,
+    "torch_cpu_mean_ms": 6.148
+  },
+  "feature_cpu_ms_per_frame": 6.684,
+  "elapsed_s": 442.3
+}

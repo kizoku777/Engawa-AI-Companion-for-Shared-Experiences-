@@ -1,0 +1,729 @@
+{
+  "schema": "engawa-stage10-importance-v1",
+  "context_variants_same_attack": [
+    {
+      "name": "normal_small_damage",
+      "importance": 0.3953,
+      "expected_rank": 0
+    },
+    {
+      "name": "boss_damage",
+      "importance": 0.5016,
+      "expected_rank": 1
+    },
+    {
+      "name": "low_hp_damage",
+      "importance": 0.7714,
+      "expected_rank": 2
+    },
+    {
+      "name": "near_victory_crisis",
+      "importance": 1.0,
+      "expected_rank": 3
+    },
+    {
+      "name": "repeated_failure_hit",
+      "importance": 1.0,
+      "expected_rank": 4
+    },
+    {
+      "name": "fatal_hit",
+      "importance": 1.0,
+      "expected_rank": 5
+    }
+  ],
+  "context_spearman": 0.9411,
+  "fixed_prior_spearman": 0.0,
+  "synthetic_ground_truth": "designed context severity ranking (synthetic, not human label)",
+  "event_scores_default_context": {
+    "normal_play": {
+      "event": "normal_play",
+      "unknown": false,
+      "importance": 0.0336,
+      "novelty": 0.95,
+      "urgency": 0.011,
+      "surprise": 0.3325,
+      "uncertainty": 0.235,
+      "success": 0.0,
+      "failure": 0.0,
+      "comeback": 0.0,
+      "repeated_attempt": 0.0,
+      "evidence": [
+        "event=normal_play",
+        "confidence=0.90"
+      ],
+      "observed": 1,
+      "inferred": 0
+    },
+    "benign_change": {
+      "event": "benign_change",
+      "unknown": false,
+      "importance": 0.0641,
+      "novelty": 0.95,
+      "urgency": 0.0275,
+      "surprise": 0.3325,
+      "uncertainty": 0.235,
+      "success": 0.0,
+      "failure": 0.0,
+      "comeback": 0.0,
+      "repeated_attempt": 0.0,
+      "evidence": [
+        "event=benign_change",
+        "confidence=0.90"
+      ],
+      "observed": 1,
+      "inferred": 0
+    },
+    "menu": {
+      "event": "menu",
+      "unknown": false,
+      "importance": 0.2979,
+      "novelty": 0.95,
+      "urgency": 0.154,
+      "surprise": 0.3325,
+      "uncertainty": 0.235,
+      "success": 0.0,
+      "failure": 0.0,
+      "comeback": 0.0,
+      "repeated_attempt": 0.0,
+      "evidence": [
+        "event=menu",
+        "confidence=0.90"
+      ],
+      "observed": 1,
+      "inferred": 0
+    },
+    "loading": {
+      "event": "loading",
+      "unknown": false,
+      "importance": 0.1759,
+      "novelty": 0.95,
+      "urgency": 0.088,
+      "surprise": 0.3325,
+      "uncertainty": 0.235,
+      "success": 0.0,
+      "failure": 0.0,
+      "comeback": 0.0,
+      "repeated_attempt": 0.0,
+      "evidence": [
+        "event=loading",
+        "confidence=0.90"
+      ],
+      "observed": 1,
+      "inferred": 0
+    },
+    "hp_low": {
+      "event": "hp_low",
+      "unknown": false,
+      "importance": 0.8191,
+      "novelty": 0.95,
+      "urgency": 0.676,
+      "surprise": 0.47,
+      "uncertainty": 0.235,
+      "success": 0.0,
+      "failure": 1.0,
+      "comeback": 0.0,
+      "repeated_attempt": 0.0,
+      "evidence": [
+        "event=hp_low",
+        "confidence=0.90"
+      ],
+      "observed": 1,
+      "inferred": 0
+    },
+    "heal": {
+      "event": "heal",
+      "unknown": false,
+      "importance": 0.697,
+      "novelty": 0.95,
+      "urgency": 0.2723,
+      "surprise": 0.47,
+      "uncertainty": 0.235,
+      "success": 1.0,
+      "failure": 0.0,
+      "comeback": 0.0,
+      "repeated_attempt": 0.0,
+      "evidence": [
+        "event=heal",
+        "confidence=0.90",
+        "clutch_heal"
+      ],
+      "observed": 1,
+      "inferred": 0
+    },
+    "warning": {
+      "event": "warning",
+      "unknown": false,
+      "importance": 0.6897,
+      "novelty": 0.95,
+      "urgency": 0.363,
+      "surprise": 0.47,
+      "uncertainty": 0.235,
+      "success": 0.0,
+      "failure": 0.0,
+      "comeback": 0.0,
+      "repeated_attempt": 0.0,
+      "evidence": [
+        "event=warning",
+        "confidence=0.90"
+      ],
+      "observed": 1,
+      "inferred": 0
+    },
+    "attack": {
+      "event": "attack",
+      "unknown": false,
+      "importance": 0.3457,
+      "novelty": 0.95,
+      "urgency": 0.231,
+      "surprise": 0.47,
+      "uncertainty": 0.235,
+      "success": 0.0,
+      "failure": 0.0,
+      "comeback": 0.0,
+      "repeated_attempt": 0.0,
+      "evidence": [
+        "event=attack",
+        "confidence=0.90"
+      ],
+      "observed": 1,
+      "inferred": 0
+    },
+    "enemy_spawn": {
+      "event": "enemy_spawn",
+      "unknown": false,
+      "importance": 0.5271,
+      "novelty": 0.95,
+      "urgency": 0.275,
+      "surprise": 0.47,
+      "uncertainty": 0.235,
+      "success": 0.0,
+      "failure": 0.0,
+      "comeback": 0.0,
+      "repeated_attempt": 0.0,
+      "evidence": [
+        "event=enemy_spawn",
+        "confidence=0.90"
+      ],
+      "observed": 1,
+      "inferred": 0
+    },
+    "boss_spawn": {
+      "event": "boss_spawn",
+      "unknown": false,
+      "importance": 0.8598,
+      "novelty": 0.95,
+      "urgency": 0.701,
+      "surprise": 0.47,
+      "uncertainty": 0.235,
+      "success": 0.0,
+      "failure": 0.0,
+      "comeback": 0.0,
+      "repeated_attempt": 0.0,
+      "evidence": [
+        "event=boss_spawn",
+        "confidence=0.90"
+      ],
+      "observed": 1,
+      "inferred": 0
+    },
+    "death": {
+      "event": "death",
+      "unknown": false,
+      "importance": 0.9585,
+      "novelty": 0.95,
+      "urgency": 0.656,
+      "surprise": 0.47,
+      "uncertainty": 0.235,
+      "success": 0.0,
+      "failure": 1.0,
+      "comeback": 0.0,
+      "repeated_attempt": 0.0,
+      "evidence": [
+        "event=death",
+        "confidence=0.90"
+      ],
+      "observed": 1,
+      "inferred": 0
+    },
+    "revive": {
+      "event": "revive",
+      "unknown": false,
+      "importance": 0.7698,
+      "novelty": 0.95,
+      "urgency": 0.3663,
+      "surprise": 0.47,
+      "uncertainty": 0.235,
+      "success": 1.0,
+      "failure": 0.0,
+      "comeback": 0.0,
+      "repeated_attempt": 0.0,
+      "evidence": [
+        "event=revive",
+        "confidence=0.90"
+      ],
+      "observed": 1,
+      "inferred": 0
+    },
+    "victory": {
+      "event": "victory",
+      "unknown": false,
+      "importance": 1.0,
+      "novelty": 0.95,
+      "urgency": 0.4752,
+      "surprise": 0.47,
+      "uncertainty": 0.235,
+      "success": 1.0,
+      "failure": 0.0,
+      "comeback": 0.0,
+      "repeated_attempt": 0.0,
+      "evidence": [
+        "event=victory",
+        "confidence=0.90"
+      ],
+      "observed": 1,
+      "inferred": 0
+    },
+    "defeat": {
+      "event": "defeat",
+      "unknown": false,
+      "importance": 0.9585,
+      "novelty": 0.95,
+      "urgency": 0.656,
+      "surprise": 0.47,
+      "uncertainty": 0.235,
+      "success": 0.0,
+      "failure": 1.0,
+      "comeback": 0.0,
+      "repeated_attempt": 0.0,
+      "evidence": [
+        "event=defeat",
+        "confidence=0.90"
+      ],
+      "observed": 1,
+      "inferred": 0
+    },
+    "comeback": {
+      "event": "comeback",
+      "unknown": false,
+      "importance": 0.9797,
+      "novelty": 0.95,
+      "urgency": 0.695,
+      "surprise": 0.47,
+      "uncertainty": 0.235,
+      "success": 1.0,
+      "failure": 0.0,
+      "comeback": 0.85,
+      "repeated_attempt": 0.0,
+      "evidence": [
+        "event=comeback",
+        "confidence=0.90",
+        "comeback_evidence"
+      ],
+      "observed": 1,
+      "inferred": 1
+    },
+    "reward": {
+      "event": "reward",
+      "unknown": false,
+      "importance": 0.6074,
+      "novelty": 0.95,
+      "urgency": 0.2871,
+      "surprise": 0.47,
+      "uncertainty": 0.235,
+      "success": 1.0,
+      "failure": 0.0,
+      "comeback": 0.0,
+      "repeated_attempt": 0.0,
+      "evidence": [
+        "event=reward",
+        "confidence=0.90"
+      ],
+      "observed": 1,
+      "inferred": 0
+    },
+    "mission_progress": {
+      "event": "mission_progress",
+      "unknown": false,
+      "importance": 0.4856,
+      "novelty": 0.95,
+      "urgency": 0.2277,
+      "surprise": 0.47,
+      "uncertainty": 0.235,
+      "success": 1.0,
+      "failure": 0.0,
+      "comeback": 0.0,
+      "repeated_attempt": 0.0,
+      "evidence": [
+        "event=mission_progress",
+        "confidence=0.90"
+      ],
+      "observed": 1,
+      "inferred": 0
+    },
+    "repeated_failure": {
+      "event": "repeated_failure",
+      "unknown": false,
+      "importance": 0.9081,
+      "novelty": 0.95,
+      "urgency": 0.642,
+      "surprise": 0.47,
+      "uncertainty": 0.235,
+      "success": 0.0,
+      "failure": 1.0,
+      "comeback": 0.0,
+      "repeated_attempt": 0.0,
+      "evidence": [
+        "event=repeated_failure",
+        "confidence=0.90",
+        "streak=1"
+      ],
+      "observed": 1,
+      "inferred": 1
+    }
+  },
+  "unknown_event": {
+    "event": "portal_glitch",
+    "unknown": true,
+    "importance": 0.0,
+    "novelty": 0.0,
+    "urgency": 0.0,
+    "surprise": 0.0,
+    "uncertainty": 1.0,
+    "success": 0.0,
+    "failure": 0.0,
+    "comeback": 0.0,
+    "repeated_attempt": 0.0,
+    "evidence": [
+      "unknown_event"
+    ],
+    "observed": 0,
+    "inferred": 1
+  },
+  "low_evidence_comeback": {
+    "event": "comeback",
+    "unknown": false,
+    "importance": 0.5749,
+    "novelty": 0.95,
+    "urgency": 0.495,
+    "surprise": 0.25,
+    "uncertainty": 0.32,
+    "success": 0.0,
+    "failure": 0.0,
+    "comeback": 0.0,
+    "repeated_attempt": 0.0,
+    "evidence": [
+      "event=comeback",
+      "confidence=0.80",
+      "comeback_evidence_insufficient"
+    ],
+    "observed": 1,
+    "inferred": 0
+  },
+  "phase14_adapter_checks": {
+    "gate_dim_ok": true,
+    "all_finite": true,
+    "all_in_0_1": true,
+    "unknown_hint": {
+      "activity": "game",
+      "hint": "NONE",
+      "intensity": 0.0,
+      "reason": "unknown_event_abstain"
+    },
+    "low_comeback_evidence": {
+      "event": "comeback",
+      "unknown": false,
+      "importance": 0.5749,
+      "novelty": 0.95,
+      "urgency": 0.495,
+      "surprise": 0.25,
+      "uncertainty": 0.32,
+      "success": 0.0,
+      "failure": 0.0,
+      "comeback": 0.0,
+      "repeated_attempt": 0.0,
+      "evidence": [
+        "event=comeback",
+        "confidence=0.80",
+        "comeback_evidence_insufficient"
+      ],
+      "observed": 1,
+      "inferred": 0
+    }
+  },
+  "phase14_adapter_demo": {
+    "normal_play": {
+      "gate_features": [
+        0.0336,
+        0.21294000000000002,
+        0.0,
+        0.0,
+        0.0,
+        0.01344,
+        0.072205,
+        0.0,
+        0.64125,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.3093000000000001,
+        0.0,
+        1.0,
+        0.0,
+        0.2,
+        0.0,
+        1.0,
+        0.0,
+        1.0
+      ],
+      "embodied": {
+        "activity": "game",
+        "hint": "COOLDOWN_PRESENCE",
+        "intensity": 0.1132,
+        "reason": "low_importance_no_action"
+      },
+      "occ": {
+        "desirability": 0.0,
+        "expected": 0.0,
+        "certainty": 0.765,
+        "agency": -0.5,
+        "outcome_known": false
+      }
+    },
+    "benign_change": {
+      "gate_features": [
+        0.0641,
+        0.22514,
+        0.0,
+        0.0,
+        0.0,
+        0.025640000000000003,
+        0.094755,
+        0.0,
+        0.64125,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.31425000000000003,
+        0.0,
+        1.0,
+        0.0,
+        0.2,
+        0.0,
+        1.0,
+        0.0,
+        1.0
+      ],
+      "embodied": {
+        "activity": "game",
+        "hint": "COOLDOWN_PRESENCE",
+        "intensity": 0.1254,
+        "reason": "low_importance_no_action"
+      },
+      "occ": {
+        "desirability": 0.0,
+        "expected": 0.0,
+        "certainty": 0.765,
+        "agency": -0.5,
+        "outcome_known": false
+      }
+    },
+    "menu": {
+      "gate_features": [
+        0.2979,
+        0.31866,
+        0.0,
+        0.0,
+        0.0,
+        0.11916,
+        0.26762,
+        0.0,
+        0.64125,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.35220000000000007,
+        0.0,
+        1.0,
+        0.0,
+        0.2,
+        0.0,
+        1.0,
+        0.0,
+        1.0
+      ],
+      "embodied": {
+        "activity": "game",
+        "hint": "COOLDOWN_PRESENCE",
+        "intensity": 0.2189,
+        "reason": "low_importance_no_action"
+      },
+      "occ": {
+        "desirability": 0.0,
+        "expected": 0.0,
+        "certainty": 0.765,
+        "agency": -0.5,
+        "outcome_known": false
+      }
+    },
+    "loading": {
+      "gate_features": [
+        0.1759,
+        0.26986,
+        0.0,
+        0.0,
+        0.0,
+        0.07036,
+        0.17742000000000002,
+        0.0,
+        0.64125,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.33240000000000003,
+        0.0,
+        1.0,
+        0.0,
+        0.2,
+        0.0,
+        1.0,
+        0.0,
+        1.0
+      ],
+      "embodied": {
+        "activity": "game",
+        "hint": "COOLDOWN_PRESENCE",
+        "intensity": 0.1701,
+        "reason": "low_importance_no_action"
+      },
+      "occ": {
+        "desirability": 0.0,
+        "expected": 0.0,
+        "certainty": 0.765,
+        "agency": -0.5,
+        "outcome_known": false
+      }
+    },
+    "hp_low": {
+      "gate_features": [
+        0.8191,
+        0.60964,
+        0.0,
+        0.0,
+        0.0,
+        0.8676400000000001,
+        0.7576050000000001,
+        0.9,
+        0.71,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        0.2,
+        0.0,
+        1.0,
+        0.0,
+        1.0
+      ],
+      "embodied": {
+        "activity": "game",
+        "hint": "QUIET_EMPATHY",
+        "intensity": 0.7686,
+        "reason": "loss_or_low_hp"
+      },
+      "occ": {
+        "desirability": -1.0,
+        "expected": 0.0,
+        "certainty": 0.765,
+        "agency": -0.5,
+        "outcome_known": true
+      }
+    },
+    "heal": {
+      "gate_features": [
+        0.697,
+        0.5608,
+        0.0,
+        0.0,
+        0.0,
+        0.8788,
+        0.549155,
+        1.0,
+        0.71,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.38769000000000003,
+        0.0,
+        1.0,
+        0.0,
+        0.2,
+        0.0,
+        1.0,
+        0.0,
+        1.0
+      ],
+      "embodied": {
+        "activity": "game",
+        "hint": "SURPRISE_GLANCE",
+        "intensity": 0.4198,
+        "reason": "victory_or_comeback"
+      },
+      "occ": {
+        "desirability": 1.0,
+        "expected": 0.0,
+        "certainty": 0.765,
+        "agency": -0.5,
+        "outcome_known": true
+      }
+    },
+    "unknown": {
+      "gate_features": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.2,
+        0.0,
+        1.0,
+        0.0,
+        1.0
+      ],
+      "embodied": {
+        "activity": "game",
+        "hint": "NONE",
+        "intensity": 0.0,
+        "reason": "unknown_event_abstain"
+      },
+      "occ": {
+        "desirability": 0.0,
+        "expected": 0.0,
+        "certainty": 0.05,
+        "agency": -0.5,
+        "outcome_known": false
+      }
+    }
+  }
+}
