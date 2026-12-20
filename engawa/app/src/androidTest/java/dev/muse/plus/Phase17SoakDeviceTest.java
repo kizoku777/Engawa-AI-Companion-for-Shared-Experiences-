@@ -125,7 +125,9 @@ public class Phase17SoakDeviceTest {
         long entries = store.rows("memory", 1000).size();
         long derived = store.derivedMemories(null, null, null).size();
         int knownHits = store.searchMemories("星のスープ", SqliteMemorySearch.Filter.all(), 10, true).size();
-        int unknownHits = store.searchMemories("存在しない未知語ZZZ", SqliteMemorySearch.Filter.all(), 10, true).size();
+        // Truly out-of-vocabulary token (the earlier Japanese phrase shared the kanji "知" with a stored entry and
+        // therefore produced a legitimate partial lexical hit, not an abstention failure).
+        int unknownHits = store.searchMemories("zzqxvbnm987654321-no-such-term", SqliteMemorySearch.Filter.all(), 10, true).size();
         long dbKb = dbSizeKb(context);
         String finalLine = String.format(Locale.ROOT,
                 "device=%s sdk=%d minutes=%d elapsedMs=%d ticks=%d userTurns=%d deletions=%d entries=%d derived=%d dbKb=%d warmPssKb=%d finalPssKb=%d knownHits=%d unknownHits=%d recorded=%d reflPersisted=%d reflSpoken=%d jokes=%d inside=%d lastMinuteEntries=%d lastMinuteDerived=%d",
