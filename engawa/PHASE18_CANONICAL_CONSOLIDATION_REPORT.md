@@ -83,3 +83,12 @@ Phase 17 の観測分類（利用者発話・勉強/読書・ゲーム実況）�
 - #27 は本ブランチに取り込み済みのため、#28 と本ブランチのマージ順（#28 → 本ブランチ）で競合は生じない。
 - Phase 17 の文書（`AUTONOMOUS_REFLECTION_REPORT.md` 等）の一部数値は #25 ブランチ時点の実行結果であり、本統合ブランチでの
   再計測は JVM テスト範囲のみ。対外・リリース判断には実機再評価が必要。
+
+
+## 9. PR #29 P0 repair pass (2026-12-21)
+
+- Base/head: PR #29 `integration/phase18-canonical-memory`, before repair `f046236` (audit snapshot); repair code commit `233b0cc` + docs/evidence.
+- Audit P0 repairs completed on this PR line: MB-P0-01 (UnifiedExperienceController/SpontaneousSpeechIntegration moved into AutonomyHost, duplicate controller in MuseOverlay removed), MB-P0-02 (runtime canonical memory/reflection/humor/rejection writers connected), MB-P0-03 (PR #23 PrivacySanitizer phone?card rescan + regression test ported), MB-P0-04 (PersonalityEvolution preserved in Phase17Coordinator), MB-P0-05 (500-yen defaults: 303 cents, conservative 165 JPY/USD, DeepSeek guard always ON, live remainingFraction replacing hardcoded 0.8), MB-P0-07 (QUALITY_FREEZE updated; public release freeze retained), plus acoustic single-gate playback/VAD wiring and DUP-01..11 call-path cleanup (0-call test-only classes moved out of main sources).
+- MB-P0-06 (Method C / YouTube-X-Web 90% content understanding) is NOT ported here by scope: Phase 19 / separate owner; first milestone remains not achieved and public release remains NO-GO.
+- Verification: full JVM 150 suites / 805 tests / 0 failed / 0 skipped; lint 0 errors / 51 warnings; debug+androidTest assemble and release compile successful; Android 15 full connected suite 114 tests / 93 passed / 0 failed / 21 existing opt-in skips (includes `ScreenObservationTest` 4/4 and new `Phase18CanonicalRuntimeDeviceTest` 3/3 over device and cloud+deepseek offline modes). Evidence: `quality/phase18/p0-repair/`; full before/after matrix: `CORE_PRODUCT_INTEGRATION_REPORT.md`; residual limitations: `FAILURE_CASES.json` `P29-F01..F04`.
+- Still pending: PR #29 CI (debug-apk, android-tests, upgrade-from-051), physical Motorola edge 40 evaluation, approved live paid API billing reconciliation, release signing/publication (owner gates; no keys/tags/releases touched).

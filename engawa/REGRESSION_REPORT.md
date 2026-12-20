@@ -211,3 +211,47 @@ deterministic structural/rule metrics, not naturalness/funniness judgments.
   edge 40 validation, live DeepSeek billing, release signing/publication; kanji↔kana reading limitation;
   synthetic-tuned abstention floor; legacy opaque `derived:d_*` records not migrated; automatic
   retention keeps <~35-day memories (so no archive at day 30). Full list: `FAILURE_CASES.json`.
+
+
+## 8. PR #29 P0 repair addendum (2026-12-21)
+
+Branch `integration/phase18-canonical-memory` (PR #29), base `main` `11cde2a`, before-repair head `f046236`,
+code repair commit `233b0cc`. Full before/after P0 matrix: `CORE_PRODUCT_INTEGRATION_REPORT.md`; evidence files:
+`quality/phase18/p0-repair/`.
+
+### 8.1 Environment and commands (offline, no paid API, no GPU)
+
+- Windows worktree `p29-repairs`, JDK 17 (`C:\Program Files\Microsoft\jdk-17.0.20.101-hotspot`), Android SDK 35,
+  Gradle wrapper offline (`--offline`), dedicated emulator `emulator-5580` (`Phase15QA`, Android 15 / API 35 x86_64).
+- JVM: `cd engawa && gradlew.bat --offline testDebugUnitTest`
+- Build/lint: `gradlew.bat --offline lintDebug assembleDebug assembleDebugAndroidTest compileReleaseJavaWithJavac`
+- Android 15 full suite (fixture `MuseFixture-debug.apk` installed, CI-equivalent exclusions):
+  `ANDROID_SERIAL=emulator-5580 gradlew.bat --offline :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.notClass=dev.muse.plus.UpgradeFrom051Test -Pandroid.testInstrumentationRunnerArguments.rebindFixtureService=true`
+
+### 8.2 Results (after P0 repair)
+
+- **JVM full suite:** **150 suites / 805 tests / 0 failed / 0 errors / 0 skipped** (baseline PR #29 before repair:
+  149 suites / 801 tests; added `PrivacySanitizerTest.phoneFollowedByCardStillRedactsCardNumber` + new
+  `CoreProductP0RepairTest` 3 tests; no existing test deleted, skipped or relaxed).
+- **Lint/build:** `lintDebug` **0 errors / 51 warnings** (warnings are pre-existing UI accessibility/locale/text
+  items in `MuseOverlay`/UI code; none in the new repair files); `assembleDebug`, `assembleDebugAndroidTest`,
+  `compileReleaseJavaWithJavac` **BUILD SUCCESSFUL**. Debug APK 113,683,757 bytes, SHA-256
+  `32e54a24b6551799cdb5b0e325741c7a655ce60fdfa423658ff6a96f496e9baa`.
+- **Android 15 full device suite:** **114 tests / 93 passed / 0 failed / 21 skipped** (XML
+  `full-android-results.xml`; Gradle console summary "Finished 135 tests" is the runner progress counter, XML
+  totals are authoritative). The 21 skips are the pre-existing opt-in soak/benchmark/evaluation and two-stage
+  deletion-restart tests that require explicit runner arguments; no test was deleted or newly skipped.
+  - `ScreenObservationTest`: 4/4 pass, including `autonomousEngineReactsOnTheDeviceWithoutAModel` (default
+    retention keeps no screen text) and fixture observation.
+  - New `Phase18CanonicalRuntimeDeviceTest`: 3/3 pass ? default-off inertness and opt-in unified controller +
+    canonical memory/reflection/humor/rejection writes, each looped over normal `device` and `cloud`+`deepseek`
+    (offline, zero paid calls).
+  - `Phase17DeviceTest` 6/6, `Phase18SharedMemoryDeviceTest` 6/6, `Phase16UnifiedDeviceTest` 4/4, `StoreTest` 4/4,
+    `Phase16MemorySchemaDeviceTest` 8/8 pass.
+- **Focused P0 tests:** `CoreProductP0RepairTest` 3/3 (budget defaults/FX, live remaining fraction including
+  held/unknown reservations, runtime call paths and absence of hardcoded 0.8), `PrivacySanitizerTest` all pass
+  including phone?card regression.
+- **Not run in this local repair pass / pending:** PR #29 CI jobs (debug-apk, android-tests, upgrade-from-051),
+  `UpgradeFrom051Test` (requires published 0.5.1-preview artifacts via `ci/prepare-upgrade.sh`), physical Motorola
+  edge 40 evaluation, live paid DeepSeek billing reconciliation, release signing/publication. Public-release
+  freeze remains; see `QUALITY_FREEZE.md` and `FAILURE_CASES.json` `P29-F01..F04`.

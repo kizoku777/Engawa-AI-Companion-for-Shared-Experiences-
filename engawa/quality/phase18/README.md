@@ -1,8 +1,9 @@
 # Phase 18 Evidence Index
 
-Branch: `integration/phase18-memory-intelligence` (base `integration/phase16-unified-experience` `745e355`).
+Branch: `integration/phase18-canonical-memory` (PR #29; base `main` `11cde2a`, before-repair head `f046236`, P0 repair code commit `233b0cc`).
 All data is synthetic; no paid API, GPU, human participant, LLM judge or physical device was used.
 Dedicated Android 15 emulator: `Phase15QA` (API 35 x86_64, port 5580, isolated AVD home).
+P0 repair evidence (independent audit `87a2fd0` before/after): `p0-repair/` and `../../CORE_PRODUCT_INTEGRATION_REPORT.md`.
 
 | File | Produced by | Contents |
 | --- | --- | --- |
@@ -22,5 +23,6 @@ Dedicated Android 15 emulator: `Phase15QA` (API 35 x86_64, port 5580, isolated A
 | `emulator-Phase18-info.txt`, `full-android-run.txt` | Full Android script | Emulator properties and full-suite run output |
 | `summary.json` | Rollup from the above | Machine-readable summary of verification/evaluation metrics |
 | `apk-audit.txt` | `app-debug.apk` | Size / SHA-256 of verified debug APK (copy kept outside repo) |
+| `p0-repair/` | PR #29 P0 repair pass (2026-12-21) | Full JVM 150 suites/805 tests; lint/build/APK; Android 15 full suite 114 tests (93 pass/21 existing skips/0 fail); new `Phase18CanonicalRuntimeDeviceTest` (device + cloud/deepseek offline); before/after report in `CORE_PRODUCT_INTEGRATION_REPORT.md` |
 
 Known limitations and failure cases are listed in `../../FAILURE_CASES.json` and the Phase 18 reports.

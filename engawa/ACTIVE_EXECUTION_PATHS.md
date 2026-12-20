@@ -1,101 +1,97 @@
-# Phase 16 Active Execution Paths
+# Phase 16/18 Active Execution Paths (updated for PR #29 P0 repairs)
 
-This document proves that Phase 16 is not a set of unreferenced classes: every capability has one real entry point, input contract, decision module, output, next step, user-visible result, activation condition, fallback, and deletion-eligibility rule. All Phase 16 activation flags default **OFF** and are debug-only; with flags OFF the pre-existing LEGACY paths run unchanged.
+This document is the source-of-truth call-path map after the core-product P0 repairs. All experimental
+Phase 16/17/18 features default **OFF** and are debug-only. With every flag OFF, the existing LEGACY/product
+paths run unchanged.
 
 ## 1. Observation / unified experience path (`phase16Experience`)
 
 ```
-MuseOverlay.evaluate(frame, attempt)
-  ├─ (flags OFF default) -> existing CompanionPolicy.Gate/SpontaneousSpeechIntegration/Ai path unchanged
-  └─ (phase16Experience=true, debug only)
-       -> unifiedExperienceStep(frame, situation, gateSignals, gate, gateBudget, gateQuiet, gateAt, wallNow)
-            StepInput {
-              perception: UnifiedPerceptionRouter.Input (frame.app/activity/title/text/image, consent, tier)
-              embodied:   SpontaneousEmbodiedRouter.Input.of(gateAt, features, gate, activity).busy(...)
-              humor:      UnifiedHumorPolicy.Input (scene/work title, frame text, userSpeaking, tense signals)
-              escalation: UnifiedEscalationRouter.Input (importance, novelty, tier, consent, offline, device mode)
-              flags:      perception/humor/escalation sub-flags
-            }
-       -> UnifiedExperienceController.step(StepInput)
-            1. UnifiedPerceptionRouter.plan:
-                 platform detect (X/YouTube/Web/ReadingStudy/Anime/Game/Unknown)
-                 role extraction (heading/body/subtitle/dialogue; filters nav/ad/comment)
-                 PII redaction + @handle -> [user]; 64-bit simhash near-dup suppression
-                 local-only duplicate of last 5 s content -> lines=[] + duplicate_suppressed
-                 audio gate: Stage11AcousticGate (no audio alone reactions; ASR only after >=0.6 s gap)
-                 cloud consent/tier flags for text/image/multi-frame
-            2. SpontaneousEmbodiedRouter.route(input, mode=UNIFIED):
-                 hard guards: consent/stop/deletion/busy; duplicate evidence; user speaking;
-                              budget_ok<0.15; tense >0.55 without narrative cue
-                 HybridSpontaneousSpeechPolicy.infer(features) -> candidate decision
-                 SPEAK/SILENT_EMBODIED/IGNORE mapping
-                 SILENT_EMBODIED -> BodyEvidenceGate duplicate check
-                                   -> EmbodiedReactionScheduler.offer -> existing EmbodiedBody clip id
-            3. If perception duplicate + SPEAK -> IGNORE (duplicate_screen)
-            4. If IGNORE -> output IGNORE, classification silence
-            5. If SILENT_EMBODIED -> Decision(SILENT_EMBODIED, nonverbal, clip, evidenceKey)
-            6. If SPEAK:
-                 a. reflectionFirst && ReflectionIntegration.Outcome.speakEligible -> classification reflection, text=promptLine
-                 b. else UnifiedHumorPolicy.decide(humorInput) [optional TinyHumorModel advisory]
-                      joke/normal with local text -> classification joke/inside_joke/normal/reflection
-                      silent/refrain -> SILENT_EMBODIED (known body id) or IGNORE
-                 c. UnifiedEscalationRouter.plan(escalationInput) -> level LOCAL_ONLY/TEXT_ONLY/IMAGE_TEXT/
-                                                                      MULTI_FRAME_TEXT/NO_SEND
-                 d. apiCall = no local text AND escalation.shouldCallApi()
-                    no local text AND !apiCall -> IGNORE (silence)
-            7. Decision output contract:
-                 SPEAK | SILENT_EMBODIED | IGNORE
-                 + classification normal|reflection|joke|inside_joke|nonverbal|silence
-                 + text/bodyClip/reason/deletionEligibility/trace
-       -> back in MuseOverlay.evaluate (after legacy gate observation / storeRefs):
-            Decision.speaks && !apiCall && text nonblank:
-                 sayFromMemory(text, frame.app, "統合経験") -> user-visible bubble/TTS
-                 decisions.add(DecisionTrace.Entry("統合経験", text, "SPEAK・端末内判断（追加 API なし）"))
-                 scheduleReplay(...) ; return
-            Decision.embodiedOnly:
-                 express(bodyClip, .7) -> existing WebP/EmbodiedBody animation
-                 confirmDisplayed(decision) -> BodyEvidenceGate.commit(evidenceKey)
-                 DecisionTrace "SILENT_EMBODIED・clip / reason" ; return
-            Decision.ignored:
-                 no bubble/body/API; DecisionTrace "IGNORE・reason" ; return
-            Decision.speaks && apiCall:
-                 continues to existing single-flight/Ai path below (gate.consult authoritative)
-  └─ exception or null -> unifiedExperienceStep returns null -> untouched legacy path continues
+MuseOverlay frame observation (autonomous() true in device and cloud+deepseek modes)
+  -> autonomy.observe(obs.withPacket(...), frame.image(), storyNote)   // AutonomyHost
+       -> AutonomyHost.step (single worker thread)
+            1. recordObservationMemory(o)               // existing CompanionMemory mirror, unchanged
+            2. base decision from engine.step(...)       // v3 engine, existing model cost gate
+            3. (not unified, Phase17 explicit opt-in only)
+                 phase17.process(...)                    // compatibility path; mutually exclusive with EXPERIENCE
+            4. canonical runtime memory writer (debug opt-in phase18SharedMemory):
+                 SharedExperienceMemory.record(...) -> schema v6 entries + SqliteMemorySearch index
+                 optional SharedExperienceMemory.consolidate(...) when phase18Retention is on
+            5. canonical reflection writer (debug opt-in phase16Reflection / phase18ReflectionMemory):
+                 MemoryCognitionBridge.reflect -> ReflectionIntegration.reflect
+                 (fallback: direct ReflectionIntegration.reflect cited to entry:<id>)
+                 one changed observation signature per 60 s; persistent ReflectionTiming
+            6. canonical unified arbitration (debug opt-in phase16Experience):
+                 UnifiedExperienceController(new UnifiedPerceptionRouter(stage.acousticGate()),
+                                             new SpontaneousEmbodiedRouter())
+                 buildUnifiedBundle:
+                   perception: UnifiedPerceptionRouter.Input (app/activity/title/screen/image/consent/tier,
+                               audio consent + real playback availability + VAD speech, shared Stage11AcousticGate)
+                   embodied:   SpontaneousEmbodiedRouter.Input.of(now, features, legacyGate, activity).busy(...)
+                               features from SpontaneousSpeechIntegration.features (real remaining budget fraction,
+                               OCC reading from stage.worldModelForPhase17)
+                   humor:      MemoryCognitionBridge.runtimeHumor -> UnifiedHumorPolicy.Input + HumorIntegration.decide
+                   escalation: UnifiedEscalationRouter.Input (importance/novelty/tier/consent/offline/deviceOnly,
+                               real UnifiedBudgetGuard.remainingFraction)
+                   flags:      phase16Perception / phase16Humor / phase16Escalation sub-flags
+                 SpontaneousSpeechIntegration.observe(...)   // numeric/diagnostic gate observation
+                 unified.step(StepInput) -> SPEAK | SILENT_EMBODIED | IGNORE
+                   - UnifiedPerceptionRouter.plan (platform/role/redaction/dedupe/audio gate/consent)
+                   - SpontaneousEmbodiedRouter.route(UNIFIED)
+                   - reflectionFirst && ReflectionIntegration.Outcome.speakEligible -> reflection local text
+                   - else UnifiedHumorPolicy.Result from HumorIntegration ->-joke/normal local text
+                   - UnifiedEscalationRouter.plan -> NO_SEND/LOCAL_ONLY/TEXT_ONLY/IMAGE_TEXT/MULTI_FRAME
+                   - no local text and no API -> IGNORE; local text -> SPEAK without API call
+                 if SPEAK && humor joke was actually delivered:
+                   HumorIntegration.recordUse(...) -> HumorStateStore (phase16:humor:state)
+                 if SILENT_EMBODIED: unified.confirmDisplayed(d) -> BodyEvidenceGate commit
+                 user-typed turns are never overridden by this proactive path
+                 applyUnifiedDecision maps SPEAK/SILENT_EMBODIED/IGNORE onto AutonomyTypes.Decision
+                 (reasonCode PHASE16_UNIFIED) and hands it to Stage.perform on the main thread
+            7. canonical feedback writer (debug opt-in phase16Humor / phase18HumorMemory):
+                 JapaneseHumor explicit positive/negative/reject detection on user turns
+                 -> HumorIntegration.onFeedback(...) / HumorIntegration.onExplicitReject(...)
+                 -> HumorStateStore (use history, feedback, rejected topics/jokes)
+            8. Stage.perform -> MuseOverlay.performDecision (existing bubble/voice/body/mood path)
+            9. save() throttled narrative state
 ```
 
-- **Activation condition:** `Phase16Flags.enabled(store, "phase16Experience")` (debug build + pref) in `MuseOverlay.unifiedExperienceStep`; fallback on any RuntimeException/null is legacy. All new flags default OFF (`Phase16Flags`), verified by `Phase16UnifiedDeviceTest.flagsAreOffByDefaultAndRolloutModesAreLegacy`.
-- **Output user-visible result:** `sayFromMemory` spoken/bubble text, `express` existing clip, or silence; `DebugReport`/`DecisionTrace` numeric/classification trace only.
-- **Deletion eligibility:** `Decision.deletionEligibility` is `none_generated` when no grounded memory is cited, otherwise `derived:sources=<ids>` taken from humor `memoryIds` or reflection `record.sourceIds`; the derived record is stored through `UnifiedMemoryLedger` with those `source_ids`, so Store deletion removes it transitively.
-- **Trace proof:** `UnifiedExperienceController.Decision.trace` contains `activation:unifiedExperience=true`, `perception:...`, `embodied:mode=...`, `humor:decision=...`, `escalation:level=...`, `output:SPEAK|SILENT_EMBODIED|IGNORE...` (asserted in `Phase16UnifiedExperienceTest`, `Phase16EvaluationTest`).
+- **Activation condition:** `Phase16Flags.enabled(store, "phase16Experience")` (debug build + preference) for
+  unified arbitration; each writer has its own debug-only default-OFF flag above. With flags OFF none of steps
+  4-7 run; the v3 base decision is delivered unchanged.
+- **Single owner:** `MuseOverlay.evaluate()` still early-returns for the autonomous v3 path; unified orchestration
+  now runs inside `AutonomyHost`. The former duplicate `MuseOverlay.unifiedExperienceStep()` and its second
+  `UnifiedExperienceController` instance were removed. Mock/legacy companion modes keep their existing path.
+- **Acoustic sharing:** `MuseOverlay.vad()` and `MuseOverlay.acoustic()` feed playback availability
+  (`store.flag("audioContext") && PlaybackService.active != null`) and Silero VAD speech state into one
+  `Stage11AcousticGate`, which is also injected into the `UnifiedPerceptionRouter` owned by `AutonomyHost`
+  (`Stage.acousticGate()`). `AcousticEventStateMachine` moved to unit-test sources only.
+- **Deletion eligibility:** `Decision.deletionEligibility` is `none_generated` when no grounded memory is cited,
+  otherwise `derived:sources=<ids>` from humor `memoryIds` or reflection `record.sourceIds`; derived rows are
+  written through `UnifiedMemoryLedger.putDerived` with those `source_ids` so Store deletion cascades.
+- **Evidence:** `CoreProductP0RepairTest.p0RuntimeCallPathsAndRemovedHardcodedBudgetAreWired` and
+  `Phase18CanonicalRuntimeDeviceTest` (device + cloud/deepseek offline modes; opt-in writes and default-off inertness).
 
 ## 2. Prompt/context path (memory, reflection, humor)
 
 ```
 MuseOverlay autonomous observation (worldModel context)
-  ├─ (phase16Humor=true) HumorIntegration.contextHint(...)
-  │       -> UnifiedHumorPolicy.decide -> local only; returns short safe joke candidate or ""
-  ├─ (phase16Reflection=true) ReflectionIntegration.promptContext(store.narrative(), now, 2)
-  │       -> StructuredReflectionLedger.live (availableAt<=now, live sources) -> formatted cited lines
-  └─ autonomy.observe(obs.withPacket(...), frame.image(), storyNote)
+  |-- (phase16Humor=true) HumorIntegration.contextHint(...) -> unified policy local hint (canonical stack)
+  |-- (phase16Reflection=true) ReflectionIntegration.promptContext(narrative, now, 2)
+  |-- autonomy.observe(...)
 
-CompanionMemory.promptContext(query, work, personId, now, limit, legacyFallback)  [legacy backend default]
-  ├─ promptContextBase(...) -> legacy path unchanged by default
-  └─ (phase16Memory=true) append UnifiedMemoryIntegration.derivedContext -> UnifiedMemoryLedger.liveDerived
-       lines: [kind][出典: source_ids] text (Rules.redact; max 3; work-filtered; live only)
-
-ReflectionIntegration.reflect(persistence, input, TruthMaintenanceLayer, NarrativeUnderstanding,
-                              WorldModelSession, OccAppraisal, AdaptiveProfile, ReflectionTiming)
-  -> classifyKind (fact only observed+confirmed+for; inference for-only; else hypothesis)
-  -> narrative.openMysteries(now) -> relatedQuestions
-  -> OccAppraisal.appraise/peek -> bounded emotion (clamped)
-  -> AdaptiveProfile.resolvedValue(freq/focus) -> preference metadata + timing scale
-  -> truth.derive(record.id,...evidenceFor...), truth.derive(id+".counter",...,evidenceAgainst...),
-     truth.retract(correctionOf); truth.truthOf/ holdsAt -> contested clamp <=0.49
-  -> world.recordFact (confirmed fact) / world.recordPrediction (prediction)
-  -> StructuredReflectionLedger.upsert + UnifiedMemoryLedger.putDerived("reflection", claim, sources)
-  -> ReflectionTiming.blockReason(...) -> speakEligible; markSpoken optional
-  -> no network/API anywhere
+CompanionMemory.promptContext(query, work, personId, now, limit, legacyFallback)
+  |-- promptContextBase(...) -> legacy/episodic backend unchanged by default
+  |-- (phase18MemoryContext=true, debug only) SharedExperienceMemory.context -> schema v6 cited context
+  |     (takes precedence; Phase 16 JSON-ledger derived context is NOT concatenated)
+  |-- else (phase16Memory=true) UnifiedMemoryIntegration.derivedContext -> UnifiedMemoryLedger.liveDerived
 ```
+
+Canonical reflection writes (`ReflectionIntegration.reflect`) still run classifyKind, mystery/questions,
+OccAppraisal, AdaptiveProfile, TruthMaintenanceLayer truth derive/retract, WorldModel fact/prediction log,
+StructuredReflectionLedger.upsert, UnifiedMemoryLedger.putDerived("reflection", ...), and ReflectionTiming.
+When Phase 16/18 canonical reflection flags are on, the legacy Phase 11 `worldModelReflect` spontaneous speech
+is suppressed so reflection speech is not emitted twice; the structured record remains single-sourced.
 
 ## 3. Deletion / privacy path (always active, independent of feature flags)
 
@@ -104,81 +100,79 @@ Store.delete(id)
   -> SQLite row deleted
   -> UnifiedMemoryLedger.onEntryDeleted(narrative, id, deletedBody, now)
        generation++, tombstone entry:<id> + 16-hex text hash (never raw text)
-       transitive remove derived records (summary/reflection/joke/preference...) by source_ids/derived ids
-       add removed derived text hashes as tombstones
+       transitive remove derived records by source_ids/derived ids + add removed text hashes
   -> Phase16DeletionHooks.onEntryDeleted(narrative, id, deletedBody, now)
-       HumorStateStore.onMemoryDeleted -> source/label topics mark inside joke deleted (state deleted)
-       StructuredReflectionLedger.onSourceDeleted -> reflection records evidence/source removed
-  -> MemoryArchive/Diary/NarrativeMemory.forgetStoredText/WorldModel/Adaptation/Autonomy/EventTimeline unchanged
+       HumorStateStore.onMemoryDeleted; StructuredReflectionLedger.onSourceDeleted
+  -> MemoryArchive/Diary/NarrativeMemory/WorldModel/Adaptation/Autonomy/EventTimeline unchanged
   -> MemorySink removes episodic mirror (existing)
-Store.deleteWorkEntries(title, workKey)
-  -> per-row ledger/hook deletion + onWorkDeleted(workKey,title) for ledger/humor/reflection derived
-Store.importMemories / write(source=import)
-  -> UnifiedMemoryLedger.isTextDeleted(narrative, body) -> skip/return -1 (no backup resurrection)
-Store.clearAll / recoverPendingFullWipe
-  -> existing durable wipe markers + narrative/api_usage/entries drop; Phase 16 ledgers live only in
-     narrative table so they are erased with it (device test budgetLedger... full wipe asserts empty)
-Store.related(query)
-  -> relatedCandidates: SQL LIKE prefilter (up to 2 words, weight/updated/id order, limit 2000)
-     then newest-row fill up to 2000 -> MemoryRank score -> top RECALL_LIMIT; 501st+ reachable
-NarrativeMemory digest summaries
-  -> NarrativeRecall.Item.sources = source event item ids; NarrativeRecall.allowed rejects missing sources;
-     NarrativeMemory.forgetStoredText purges matching events/facts + rebuildDigests
-EpisodicMemoryEngine.loadState
-  -> loadChunkVectorsValidated: finite/dimension check (expected text embeddingDim 256 or dominant stored dim
-     for external provider); invalid vectors deleted via deleteChunkVector + invalidVectorsDropped counter
+Store.deleteWorkEntries(title, workKey) -> per-row cascade + onWorkDeleted
+Store.importMemories / write(source=import) -> tombstoned text skipped/rejected (no resurrection)
+Store.clearAll / recoverPendingFullWipe -> durable wipe markers; v6 derived/Ledger erased
+EpisodicMemoryEngine.loadState -> finite/dimension-validated vectors only
 ```
+
+`PrivacySanitizer.addCardFindings` rescans from `m.start() + 1` after a rejected candidate so a phone number
+immediately followed by a card number still redacts the PAN (`PrivacySanitizerTest.phoneFollowedByCardStillRedactsCardNumber`).
 
 ## 4. Acoustic path (`phase16Perception`)
 
 ```
-MuseOverlay.acoustic(app, at, hits)
-  -> (phase16Perception=true) hits = Stage11AcousticGate.accept(at, hits)
-       audio_available=false -> empty output; weak < high(.56)/min duration(160ms) dropped;
-       refractory 1500ms suppresses duplicates; same-category merge gap 400ms;
-       speechReactionAllowed() always false (audio alone never triggers speech/body)
-  -> existing stage8GateSignals.acceptYamnet(at, hits) and downstream unchanged
+PlaybackService.active + store.flag("audioContext") --\
+SileroVadGate.State (available && speech) -------------> single Stage11AcousticGate
+MuseOverlay.acoustic(app, at, hits) -------------------/   (shared via AutonomyHost.Stage.acousticGate())
+  |-- audioAvailable(playbackAudioAvailable()) / vadFrame(uptime, vadSpeech)
+  |-- (phase16Perception=true) hits = gate.accept(at, hits)
+  |     audio_available=false -> empty output; weak < .56 / <160ms dropped; refractory 1500ms;
+  |     same-category merge 400ms; audio alone never triggers speech/body
+  |-- existing stage8GateSignals.acceptYamnet + downstream unchanged
+
+UnifiedPerceptionRouter.plan (canonical unified path)
+  |-- audio(consent, playbackAudioAvailable(), vadSpeechNow()) -> shared Stage11AcousticGate
+  |-- asrGateOpen only when audio consent + real availability + VAD speech + >=0.6 s phrase gap
 ```
 
-## 5. API / budget path (`phase16Escalation`, `phase16Budget`)
+## 5. API / budget path (`phase16Escalation`, unified budget)
 
 ```
-Ai.online(...) [deepseek]
-  if phase16Budget=true:
-    UnifiedBudgetGuard.reserve(store.narrative(), callId, bucket, model, estTokens, maxTokens, images, at, FX)
-      -> reject before cap (bucket or monthly 500 JPY) -> IllegalArgumentException (no request opened)
-    UsageBudget.reserve(...) legacy unchanged; failure releases guard hold
-  ... HTTP request (single-flight existing Ai.current serial executor) ...
-  response parsing:
-    reportedDetail = UnifiedBudgetGuard.parseUsage(response, imageCount)
+Ai.online(...) [DeepSeek]
+  guardOn = deepseek (always enforced for DeepSeek; no debug flag required)
+  UnifiedBudgetGuard.reserve(narrative, callId, bucket, model, estTokens+image, maxOutput, images, at, 165 JPY/USD)
+    -> reject before cap (bucket or monthly 500 JPY incl. held/unsettled) -> exception before connection
+  UsageBudget.reserve(...) legacy monthly default 303 cents (~$3.03 = <=500 JPY at 165); daily 100 cents
+  ... HTTP request ...
   finally:
-    UsageBudget.settle(...) legacy unchanged
-    UnifiedBudgetGuard.settle(...): reported -> actual price/FX/cache/reasoning/image tokens;
-      rejected/not-sent -> release; unreported -> keep conservative hold; atomic cap clamp
-  no actual network was called by tests (mock/estimate verification only)
+    UsageBudget.settle(...)
+    UnifiedBudgetGuard.settle(..., 165 JPY/USD): reported -> peak/off-peak price + max(output,reasoning) +
+      image/cache tokens; rejected/not-sent -> release; unreported post-send -> keep conservative hold;
+      provider overflow clamped to remaining cap and recorded
 
-UnifiedEscalationRouter.plan(Input)
-  NO_SEND if localOnly/offline/deviceOnly/!consented/!shareContext/SEVERE/budget<=0
-  LOCAL_ONLY if not important and not ambiguous/novel
-  TEXT_ONLY default; IMAGE_TEXT only if image consent + observeVision + budget>=0.20 + ambiguous/important
-  MULTI_FRAME_TEXT only if multiFrame available+supported, video platform, importance>=0.85, ambiguity>=0.70,
-                   budget>=0.45, tier FULL
-  data wrapping: wrapUntrustedScreen sanitizes injection markers + PII and separates untrusted_screen_data;
-  stable system prefix = DeepSeekContextBridge.STABLE_SYSTEM_PREFIX (prefix-cache preserved)
+UnifiedBudgetGuard.remainingFraction(store, wallNow)
+  = min(guard remaining micro-yen / 500 JPY [includes holds/unknown spend],
+        UsageBudget remaining fraction from current month])
+  -> fed to UnifiedEscalationRouter.budgetRemainingFraction and SpontaneousSpeechIntegration/embodied features
+     in both AutonomyHost and legacy MuseOverlay paths (no hardcoded 0.8)
+
+Legacy compatibility: ApiUsage.JPY_PER_USD stays 150.0 for legacy usage rows/display compatibility;
+enforcement, reservation, settlement and planning use ApiUsage.BUDGET_JPY_PER_USD = 165.0.
+Phase17Budget compatibility planner uses 165.0 and also checks UnifiedBudgetGuard remaining balance.
 ```
 
 ## 6. Fallback chain summary
 
 | Failure / condition | Result | User-visible effect |
 | --- | --- | --- |
-| Any Phase 16 flag false (default) | Existing LEGACY / product code path | Unchanged legacy behavior |
-| `phase16Experience` step throws or returns null | `MuseOverlay` continues legacy path | Legacy output; no partial state written by controller |
-| `phase16Experience` controller returns IGNORE | No speech, no body | Silence (only trace row) |
+| Any experimental flag false (default) | Existing product/LEGACY path; no canonical writes | Unchanged behavior |
+| No flags / default device & DeepSeek mode | Base v3 decision delivered; no unified writes | Unchanged behavior |
+| `phase16Experience` step throws or returns null | Base v3 decision delivered | No partial controller output |
+| Unified controller returns IGNORE | No speech/body; reason PHASE16_UNIFIED silence | Silence |
 | User speaking / tense / busy / stop / consent / deletion pending / duplicate evidence | IGNORE or SILENT_EMBODIED (never SPEAK) | Silence or existing body clip |
+| User-typed turn | Conversation panel reply is authoritative; proactive unified path skipped | Existing chat response |
 | No local text and escalation NO_SEND | IGNORE | Silence, no API call |
 | Humor model missing/corrupt | Rules-only policy (model=null) | Safe rule result |
-| Ledger JSON corrupt | Creation fails closed; live derived empty; deletion hooks still write tombstones | No derived content shown; chain remains safe |
+| Deleted/rejected memory or topic | Deletion/rejection closure vetoes humor; tombstone cascade | No resurrection / no rejected joke |
+| Ledger JSON corrupt | Creation fails closed; live derived empty; tombstones still written | No derived content shown |
 | Budget reservation rejected | Exception before request in `Ai.online` | Existing Japanese budget error, no request bytes |
 | New invalid saved vector | Dropped + deleted from episodic store | Search uses remaining valid vectors/lexical |
 
-Deletion eligibility is always derived from `source_ids`; utterances without sources are marked `none_generated` (no memory citation claims). See `UNIFIED_ARCHITECTURE.md` for data contracts and `quality/phase16/` for runtime evidence.
+Deletion eligibility is always derived from `source_ids`; utterances without sources are marked `none_generated`.
+See `CORE_PRODUCT_INTEGRATION_REPORT.md` for P0 before/after evidence and `quality/phase18/p0-repair/` for logs.

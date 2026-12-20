@@ -190,13 +190,16 @@ Phase 12 embodied、Phase 13認知、Phase 14 SHADOW・特徴量処理、Phase 1
 
 ## Phase 18 — Long-Term Shared Memory Integration (review branch, debug flags OFF)
 
-Branch `integration/phase18-memory-intelligence` (base `integration/phase16-unified-experience` `745e355`).
-Schema v6 is the single memory ledger (`UnifiedMemoryLedger` delegates to Store v6; legacy narrative
-ledger migrated once); durable SQLite postings/BM25 search; structured shared-experience memory
+Branch `integration/phase18-canonical-memory` (PR #29; base `main` `11cde2a`, before-repair head `f046236`, P0 repair `233b0cc`).
+Schema v6 is the single memory ledger (`UnifiedMemoryLedger` delegates to Store v6; legacy narrative ledger
+migrated once); durable SQLite postings/BM25 search; structured shared-experience memory
 (`SharedExperienceMemory`); memory-grounded reflection/humor bridge (`MemoryCognitionBridge`); opt-in
-cited context ≤3 items / 240 tokens gated by debug-only default-OFF `Phase18Flags`. No paid API/GPU/
-human evaluation/physical device/release/main merge. Reports: [SCHEMA_MIGRATION_REPORT.md](SCHEMA_MIGRATION_REPORT.md),
-[SHARED_EXPERIENCE_MEMORY_REPORT.md](SHARED_EXPERIENCE_MEMORY_REPORT.md), [REFLECTION_AND_HUMOR_COMPARISON.md](REFLECTION_AND_HUMOR_COMPARISON.md),
-[MEMORY_INTEGRATION_REPORT.md](MEMORY_INTEGRATION_REPORT.md), [API_BUDGET_REPORT.md](API_BUDGET_REPORT.md),
-[MEMORY_SEARCH_BENCHMARK.csv](MEMORY_SEARCH_BENCHMARK.csv), [REGRESSION_REPORT.md](REGRESSION_REPORT.md),
-[FAILURE_CASES.json](FAILURE_CASES.json), [REPRODUCE.md](REPRODUCE.md), and `quality/phase18/`.
+cited context ≤3 items / 240 tokens gated by debug-only default-OFF `Phase18Flags`. P0 repair adds the canonical
+`AutonomyHost` runtime path (unified controller, memory/reflection/humor/rejection writers, shared acoustic gate),
+the PR #23 `PrivacySanitizer` phone→card rescan fix, 500-yen budget defaults (303 cents, 165 JPY/USD, always-on
+DeepSeek guard, live remaining fraction), preserved `PersonalityEvolution`, and updated `QUALITY_FREEZE.md`.
+No paid API/GPU/human evaluation/physical device/release/main merge. Reports: [CORE_PRODUCT_INTEGRATION_REPORT.md](CORE_PRODUCT_INTEGRATION_REPORT.md),
+[SCHEMA_MIGRATION_REPORT.md](SCHEMA_MIGRATION_REPORT.md), [SHARED_EXPERIENCE_MEMORY_REPORT.md](SHARED_EXPERIENCE_MEMORY_REPORT.md),
+[REFLECTION_AND_HUMOR_COMPARISON.md](REFLECTION_AND_HUMOR_COMPARISON.md), [MEMORY_INTEGRATION_REPORT.md](MEMORY_INTEGRATION_REPORT.md),
+[API_BUDGET_REPORT.md](API_BUDGET_REPORT.md), [REGRESSION_REPORT.md](REGRESSION_REPORT.md), [FAILURE_CASES.json](FAILURE_CASES.json),
+[REPRODUCE.md](REPRODUCE.md), and `quality/phase18/` (P0 evidence in `quality/phase18/p0-repair/`).
