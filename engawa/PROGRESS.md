@@ -714,3 +714,10 @@ ollbackTo(seq)・pause 永続化を追加。Phase 12 adaptation:v1 旧 JSON 互�
 - [x] `QUALITY_FREEZE.md` updated to current facts (Issue #21 fixed/merged via PR #22/#24; PR #29 single authorized integration candidate; public release/signing freeze remains).
 - [x] CI: GitHub Actions `Engawa APK` run [50650072881](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/50650072881) on commit `b102c7e`: **debug-apk success, android-tests success, upgrade-from-051 success**, release-signed-apk skipped (pull_request). (docs/evidence follow-up re-runs CI; final head tracked on PR #29).
 - [ ] Pending: physical Motorola edge 40 evaluation, approved live API billing reconciliation, owner review/merge. MB-P0-06 Method C / 90% content understanding remains Phase 19 / separate owner; public release remains NO-GO.
+
+## Cycle 1r — 承認済みブランチ統合候補（`t3/integrate-approved-engawa-work`, base `origin/main` `3a5ba66`, 2026-12-21）
+
+- [x] **統合:** 独立レビュー承認済みの `t3/memory-consent-gate`（`9ed13d5`）と `t3/phase19-screen-understanding`（`f769b0f`）を `origin/main` `3a5ba66` に `--no-ff` で統合。コンフリクトなし。モデルは `opencode-go/deepseek-v4.1-flash` 固定、有料 API 0、GPU なし、新規依存・新規外部サービス・音声出力新規開発なし。
+- [x] **検証（ローカル、`--offline --no-daemon`）:** 対象 JVM `Phase19SocialWebTest` 13 + `MemoryConsentRetentionTest` 9 = 22 tests / 0 failures；全 JVM **152 suites / 827 tests / 0 failures / 0 errors / 0 skipped**；`compileDebugAndroidTestJavaWithJavac` 成功（コンパイルのみ）、`compileReleaseJavaWithJavac` 成功、`assembleDebug` 成功。
+- [x] **文書・証跡:** `quality/autonomous/cycle-1/integration-r1/{verification.md,test-summary.json}` を新規追加し、`PROGRESS.md` / `DEVELOPMENT_STATUS.md` / `README.md` / `FAILURE_CASES.json` / `MASTER_INTEGRATION_MATRIX.csv` を今回分のみ追記。既存 `quality/phase*` は不変更。
+- [ ] **未実施・未達・承認待ち:** Android エミュレーター未使用のため `connectedDebugAndroidTest` 未実行（`Phase19SocialWebDeviceTest`・`ObservationRetentionDeviceTest` はコンパイルのみ）で QA 申し送り。実機・人間評価・実 API 0 件。Phase 19 の proxy 数値（X 0.9429 / YouTube 0.9424 / Web 0.9571、棄権 32/32、再訪抑制 84/84）は Issue #26 受入ではない。`Store.withdrawNarrativeConsent()` の `source=screen19` / `shared:<kind>:obs_*` 直接削除は未解決。Draft PR の main マージはオーナー承認待ち、公開は NO-GO。他オープン PR/ブランチは未変更。

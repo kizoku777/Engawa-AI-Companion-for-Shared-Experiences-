@@ -4,6 +4,22 @@
 
 > **品質修復フェーズ**：Issue #21の全回帰5件を最優先に修正。新機能・UI・研究成果統合・公開は凍結中。[品質ゲート](../QUALITY_FREEZE.md)。
 
+## Cycle 1r 統合候補（2026-12-21、Draft PR・main 未マージ・オーナー承認待ち）
+
+- ブランチ: `t3/integrate-approved-engawa-work`（基点 `origin/main` = `3a5ba662379c3416055045b61f1ace25aedaa0bc`）。
+- 統合内容: 独立レビュー承認済みの `t3/memory-consent-gate`（`9ed13d5`、ランタイム episodic 記憶書込みを同意フラグでゲート、`ChatPanel` の明示保存経路を分離）と `t3/phase19-screen-understanding`（`f769b0f`、Phase 19 Method C 画面理解を最新 main / `AutonomyHost` v3 / schema v6 へ前方移植）を `--no-ff` で統合。マージ時のコンフリクトなし。
+- 検証（ローカル、`--offline --no-daemon`、有料 API 0・GPU なし・新規依存 0）:
+  - 対象 JVM: `Phase19SocialWebTest` 13 + `MemoryConsentRetentionTest` 9 = **22 tests / 0 failures / 0 errors / 0 skipped**。
+  - 全 JVM 回帰: **152 suites / 827 tests / 0 failures / 0 errors / 0 skipped**。
+  - `compileDebugAndroidTestJavaWithJavac` 成功（コンパイルのみ）、`compileReleaseJavaWithJavac` 成功、`assembleDebug` 成功。
+- 未実施・未達・承認待ち:
+  - Android エミュレーター未使用、`connectedDebugAndroidTest` 未実行（`Phase19SocialWebDeviceTest`・`ObservationRetentionDeviceTest` はコンパイルのみ）。実機 Motorola edge 40・人間評価・実 DeepSeek API 請求突合は 0 件。
+  - Phase 19 の DOM-proxy 評価値（X 0.9429 / YouTube 0.9424 / Web 0.9571、棄権 32/32、再訪抑制 84/84）はプロキシ限定であり Issue #26 受入・公開可を意味しない。
+  - `Store.withdrawNarrativeConsent()` による `source=screen19` / `shared:<kind>:obs_*` 行の直接削除は未解決（`Store.java` は今回未変更）。
+  - フラグは `LEGACY` 既定・Phase 19 は debug 限定 opt-in のまま。main マージ・公開・タグ・リリースはオーナー承認待ちで、公開は NO-GO。
+  - 既存の他オープン PR（#32, #30, #25, #23, #3 等）およびブランチは変更・クローズ・削除していない。
+- 証跡: `quality/autonomous/cycle-1/integration-r1/verification.md`、`quality/autonomous/cycle-1/integration-r1/test-summary.json`。
+
 ## Phase 15.1 品質修復（2026-12-20、レビュー待ち・main 未マージ）
 
 - ブランチ: `fix/phase15-release-reliability`（基点 `origin/main` = `147f6db`、修正コミット `39e8cb0`）。

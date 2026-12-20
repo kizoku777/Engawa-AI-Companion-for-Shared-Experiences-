@@ -1,5 +1,7 @@
 # Engawa — Android 導入・開発ガイド
 
+> **Cycle 1r 統合候補（Draft PR、main 未マージ・オーナー承認待ち）**: 独立レビュー承認済みの `t3/memory-consent-gate`（ランタイム記憶書込みの同意ゲート）と `t3/phase19-screen-understanding`（Phase 19 画面理解の main 前方移植、`LEGACY` 既定・debug 限定 opt-in）を最新 `origin/main` `3a5ba66` 上に統合。ローカル JVM 152 suites / 827 tests 成功（失敗・エラー・スキップ 0）、Android 計装テストはコンパイルのみで未実行。Phase 19 の数値は固定 DOM-proxy fixture 上の評価であり、実機・人間評価・実 API は未実施。詳細は [PROGRESS.md](PROGRESS.md) と `quality/autonomous/cycle-1/integration-r1/`。
+
 > **Phase 16 統合（既定OFF・デバッグ限定・main未マージ）**: 記憶出典/削除伝播、構造化反省、統一ユーモア、身体/発話ルーター、画面音声ルーター、5段階エスカレーション、¥500/月予算ガードを接続。LEGACY・53動作・同意/削除/予算契約は維持。詳細は [INTEGRATED_FEATURES_REPORT.md](INTEGRATED_FEATURES_REPORT.md)、[UNIFIED_ARCHITECTURE.md](UNIFIED_ARCHITECTURE.md)、[REGRESSION_REPORT.md](REGRESSION_REPORT.md)。
 
 Android 14 以降で動く個人向け AI コンパニオンの開発版です。Engawa は独立した Android プロジェクトで、旧プロジェクトのバックエンドには依存しません。想定端末は Motorola edge 40（Android 15、arm64）です。
