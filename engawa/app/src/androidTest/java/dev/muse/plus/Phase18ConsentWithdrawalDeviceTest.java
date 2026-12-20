@@ -491,9 +491,11 @@ public class Phase18ConsentWithdrawalDeviceTest {
         String body18, body19;
         Store store = new Store(context, name);
         try {
+            // Deleted fixtures use the deletion-only marker 撤去テスト so the post-recovery search contract
+            // cannot collide with retained bodies (which intentionally keep the shared term 回復).
             obs18 = SharedExperienceMemory.record(store, SharedExperienceMemory.Kind.WEB_FINDING,
-                    "回復作品", "obs_recovery_secret", "回復テストの観測 灯台の秘密", "", 3, 80, false, now, List.of());
-            obs19 = store.add("memory", "[画面観測:web] 回復テストの画面理解 月の地図", "screen19", 3);
+                    "回復作品", "obs_recovery_secret", "撤去テストの観測 灯台の秘密", "", 3, 80, false, now, List.of());
+            obs19 = store.add("memory", "[画面観測:web] 撤去テストの画面理解 月の地図", "screen19", 3);
             normal = store.add("episode", "回復後も残る通常記憶 港の灯", "user", 4);
             historyObs = SharedExperienceMemory.record(store, SharedExperienceMemory.Kind.CONVERSATION,
                     "回復作品", "obs_recovery_history", "履歴会話の観測形式 残すべき会話記憶", "",
@@ -511,9 +513,9 @@ public class Phase18ConsentWithdrawalDeviceTest {
             seedAdaptationConsentFixture(store, body18, body19, now);
             long generation = store.deletionGeneration();
             derObs18 = store.addDerived(generation, "reflection", "memory", "回復作品",
-                    "回復テストの画面観測派生", List.of("entry:" + obs18));
+                    "撤去テストの画面観測派生", List.of("entry:" + obs18));
             derNarrative = store.addDerived(generation, "summary", "narrativeMemory", "回復作品",
-                    "回復テストの物語派生", List.of("entry:" + normal));
+                    "撤去テストの物語派生", List.of("entry:" + normal));
             derNormal = store.addDerived(generation, "inside_joke", "memory", "港", "回復後も残る派生",
                     List.of("entry:" + normal));
             derHistory = store.addDerived(generation, "reflection", "memory", "回復作品",
@@ -541,6 +543,11 @@ public class Phase18ConsentWithdrawalDeviceTest {
             assertNotNull(store.memoryRow(obs19));
             assertFalse(store.derivedMemories(null, null, null).isEmpty());
             assertDiaryConsentFixturePresent(store, obs18, obs19, normal, "recovery-crash-window");
+            List<SqliteMemorySearch.Hit> crashWindowHits =
+                    store.searchMemories("撤去テスト", SqliteMemorySearch.Filter.all(), 20, true);
+            assertTrue("deletion-only fixture marker hits the target observations in the crash window",
+                    crashWindowHits.stream().anyMatch(h -> h.doc().id == obs18)
+                            && crashWindowHits.stream().anyMatch(h -> h.doc().id == obs19));
         } finally { store.close(); }
 
         Store recovered = new Store(context, name);
@@ -556,9 +563,26 @@ public class Phase18ConsentWithdrawalDeviceTest {
                     recovered.derivedMemories("reflection", null, null).stream().anyMatch(o -> o.optLong("id") == derHistory));
             assertTrue("history-conversation derived joke survives consent recovery",
                     recovered.derivedMemories("inside_joke", null, null).stream().anyMatch(o -> o.optLong("id") == derHistoryJoke));
-            assertTrue(recovered.searchMemories("回復テスト", SqliteMemorySearch.Filter.all(), 10, true).isEmpty());
-            assertTrue(recovered.searchMemories("通常記憶", SqliteMemorySearch.Filter.all(), 10, true).stream()
-                    .anyMatch(h -> h.doc().id == normal));
+            List<SqliteMemorySearch.Hit> deletedMarkerHits =
+                    recovered.searchMemories("撤去テスト", SqliteMemorySearch.Filter.all(), 20, true);
+            assertTrue("deletion-only fixture marker returns no hits after recovery", deletedMarkerHits.isEmpty());
+            assertTrue("deleted obs18/obs19 ids are absent from deletion-marker search hits",
+                    deletedMarkerHits.stream().noneMatch(h -> h.doc().id == obs18 || h.doc().id == obs19));
+            for (String deletedPhrase : List.of("灯台の秘密", "月の地図")) {
+                List<SqliteMemorySearch.Hit> phraseHits =
+                        recovered.searchMemories(deletedPhrase, SqliteMemorySearch.Filter.all(), 20, true);
+                assertTrue("deleted observation ids are absent from search hits for " + deletedPhrase,
+                        phraseHits.stream().noneMatch(h -> h.doc().id == obs18 || h.doc().id == obs19));
+            }
+            assertTrue("retained normal memory is searchable after recovery",
+                    recovered.searchMemories("通常記憶", SqliteMemorySearch.Filter.all(), 10, true).stream()
+                            .anyMatch(h -> h.doc().id == normal));
+            List<SqliteMemorySearch.Hit> retainedRecoveryHits =
+                    recovered.searchMemories("回復", SqliteMemorySearch.Filter.all(), 20, true);
+            assertTrue("retained fixture keeps the shared term 回復 searchable",
+                    retainedRecoveryHits.stream().anyMatch(h -> h.doc().id == normal));
+            assertTrue("deleted observation ids are absent from shared-term search hits",
+                    retainedRecoveryHits.stream().noneMatch(h -> h.doc().id == obs18 || h.doc().id == obs19));
             assertEquals(0, searchRows(recovered, 2, Long.toString(obs18), Long.toString(obs19)));
             assertEquals(0, docRows(recovered, 2, Long.toString(obs18), Long.toString(obs19)));
             assertNull(recovered.narrative().read("work:回復作品"));
@@ -596,6 +620,23 @@ public class Phase18ConsentWithdrawalDeviceTest {
                 assertNull(replay.memoryRow(obs18));
                 assertNull(replay.memoryRow(obs19));
                 assertNotNull(replay.memoryRow(normal));
+                assertTrue("deletion-only fixture marker stays unsearchable after recovery replay",
+                        replay.searchMemories("撤去テスト", SqliteMemorySearch.Filter.all(), 20, true).isEmpty());
+                assertTrue("deleted observation ids stay absent from search hits after replay",
+                        replay.searchMemories("回復", SqliteMemorySearch.Filter.all(), 20, true).stream()
+                                .noneMatch(h -> h.doc().id == obs18 || h.doc().id == obs19));
+                assertTrue("retained normal memory stays searchable after recovery replay",
+                        replay.searchMemories("通常記憶", SqliteMemorySearch.Filter.all(), 10, true).stream()
+                                .anyMatch(h -> h.doc().id == normal));
+                assertTrue("history-conversation obs_* stays searchable after recovery replay",
+                        replay.searchMemories("残すべき会話記憶", SqliteMemorySearch.Filter.all(), 10, true).stream()
+                                .anyMatch(h -> h.doc().id == historyObs));
+                assertTrue("deleted derived summary stays gone after recovery replay",
+                        replay.derivedMemories("summary", null, null).stream().noneMatch(o -> o.optLong("id") == derNarrative));
+                assertTrue("deleted observation-derived reflection stays gone after recovery replay",
+                        replay.derivedMemories("reflection", null, null).stream().noneMatch(o -> o.optLong("id") == derObs18));
+                assertTrue("retained memory-scope derived survives recovery replay",
+                        replay.derivedMemories("inside_joke", null, null).stream().anyMatch(o -> o.optLong("id") == derNormal));
                 assertNotNull("history-conversation obs_* survives recovery replay", replay.memoryRow(historyObs));
                 assertTrue("history-conversation derived reflection survives recovery replay",
                         replay.derivedMemories("reflection", null, null).stream().anyMatch(o -> o.optLong("id") == derHistory));
