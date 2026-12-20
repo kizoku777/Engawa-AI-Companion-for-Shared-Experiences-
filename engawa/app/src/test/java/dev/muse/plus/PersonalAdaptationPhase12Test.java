@@ -383,6 +383,55 @@ public class PersonalAdaptationPhase12Test {
         assertNotNull("unrelated topic remains after rollback", item(restarted, "topic:音楽"));
     }
 
+    private static AdaptiveProfile genericValueFixture(MapEnv env) {
+        AdaptiveProfile p = new AdaptiveProfile(env);
+        assertEquals("unrelated like-topic observation recorded", 1, p.observeUserMessage("音楽が好きです", 1000));
+        p.setExplicit(AdaptiveProfile.DOMAIN_FREQ, "low", 1100);
+        p.setExplicit(AdaptiveProfile.DOMAIN_DETAIL, "brief", 1200);
+        p.observeSignal("topic:隠し湯", "like", "explicit", 0.9, "隠し湯の観測", "", 1300);
+        assertEquals("topic deletion records hidden value", 1, p.delete("topic:隠し湯", null, 1400));
+        assertGenericStateRetained(p);
+        return p;
+    }
+
+    private static void assertGenericStateRetained(AdaptiveProfile p) {
+        AdaptiveProfile.Item music = item(p, "topic:音楽");
+        assertNotNull("unrelated topic:音楽 observation retained", music);
+        assertEquals("like", music.value());
+        assertEquals("low", p.resolvedValue(AdaptiveProfile.DOMAIN_FREQ));
+        assertEquals("brief", p.resolvedValue(AdaptiveProfile.DOMAIN_DETAIL));
+        assertEquals(1.35, p.timingScale(), 0.0);
+        assertTrue("explicit brief detail hint retained", p.toneHint().contains("短く、結論から"));
+        Object hidden = p.inspect().get("hidden_values");
+        assertTrue("hidden values inspectable", hidden instanceof Map<?, ?>);
+        Object vals = ((Map<?, ?>) hidden).get("topic:隠し湯");
+        assertTrue("hidden state retained for unrelated domain", vals instanceof List<?> && ((List<?>) vals).contains("like"));
+    }
+
+    @Test public void forgetTextPreservesUnrelatedGenericShortValuesExplicitSettingsAndHiddenState() {
+        MapEnv env = new MapEnv(); env.enabled = true;
+        AdaptiveProfile p = genericValueFixture(env);
+        String body = "I like to follow a slow, brief note.";
+        assertEquals("unrelated deletion body does not purge generic enum values", 0, p.forgetText(body, 2000));
+        assertGenericStateRetained(p);
+        assertTrue("journal stays intact", p.journalHealthy());
+        AdaptiveProfile restarted = new AdaptiveProfile(env);
+        assertTrue("journal integrity valid after precision forget", restarted.journalHealthy());
+        assertGenericStateRetained(restarted);
+    }
+
+    @Test public void forgetWorkPreservesUnrelatedGenericShortValuesExplicitSettingsAndHiddenState() {
+        MapEnv env = new MapEnv(); env.enabled = true;
+        AdaptiveProfile p = genericValueFixture(env);
+        String work = "I like to follow a slow, brief note.";
+        assertEquals("unrelated deleted work does not purge generic enum values", 0, p.forgetWork(work, 2000));
+        assertGenericStateRetained(p);
+        assertTrue("journal stays intact", p.journalHealthy());
+        AdaptiveProfile restarted = new AdaptiveProfile(env);
+        assertTrue("journal integrity valid after precision work forget", restarted.journalHealthy());
+        assertGenericStateRetained(restarted);
+    }
+
     @Test public void clearAllEpochResetsAndBoundedObservationHistory() {
         MapEnv env = new MapEnv(); env.enabled = true;
         AdaptiveProfile profile = new AdaptiveProfile(env);

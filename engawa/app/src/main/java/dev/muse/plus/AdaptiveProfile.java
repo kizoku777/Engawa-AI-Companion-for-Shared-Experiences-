@@ -651,23 +651,32 @@ final class AdaptiveProfile implements PersonalAdaptationPort {
         return out;
     }
 
-    private static boolean anyVariantMatches(String c, String n) {
+    /**
+     * Matches a stored candidate against a deleted-text needle. Forward containment ({@code c.contains(n)})
+     * always applies so a stored value that contains the deleted text is purged. Reverse containment
+     * ({@code n.contains(c)}) is only valid for derived candidates (clipped/labeled notes and extracted
+     * topics) that are substrings of the deleted body; applying it to short generic enum values or keys
+     * such as {@code like}/{@code low}/{@code brief} would over-delete unrelated preferences when a
+     * deletion body merely contains those words as substrings.
+     */
+    private static boolean variantMatches(String c, String n, boolean allowReverse) {
         if (c == null || n == null || c.isEmpty() || n.isEmpty()) return false;
         if (c.contains(n)) return true;
-        return c.length() >= 2 && n.contains(c);
+        return allowReverse && c.length() >= 2 && n.contains(c);
     }
 
     /**
-     * True when a stored field contains the deleted text, a clause of it, or is a clipped prefix/topic
+     * True when a stored field contains the deleted text or a clause of it, or is a clipped prefix/topic
      * derived from it. Parser-created notes carry labels such as "指示: " / "発言: " / "興味: " and are
-     * clipped to 48 chars, so labels are stripped and clause-level matching is applied.
+     * clipped to 48 chars, so labels are stripped and clause-level matching is applied. Reverse
+     * containment is limited to the note candidates ({@code allowReverse}) and the extracted topic label.
      */
-    private static boolean textMatches(String candidate, String needle) {
+    private static boolean textMatches(String candidate, String needle, boolean allowReverse) {
         List<String> candidates = matchCandidates(candidate);
         List<String> needles = matchNeedles(needle);
         if (candidates.isEmpty() || needles.isEmpty()) return false;
         for (String c : candidates) {
-            for (String n : needles) if (anyVariantMatches(c, n)) return true;
+            for (String n : needles) if (variantMatches(c, n, allowReverse)) return true;
         }
         for (String c : candidates) {
             if (c.startsWith(TOPIC_PREFIX)) {
@@ -680,10 +689,14 @@ final class AdaptiveProfile implements PersonalAdaptationPort {
     }
 
     private static boolean anyTextMatches(Collection<String> needles, String... candidates) {
+        return anyTextMatches(needles, false, candidates);
+    }
+
+    private static boolean anyTextMatches(Collection<String> needles, boolean allowReverse, String... candidates) {
         if (needles == null || needles.isEmpty()) return false;
         for (String needle : needles) {
             if (needle == null || needle.isBlank()) continue;
-            for (String candidate : candidates) if (textMatches(candidate, needle)) return true;
+            for (String candidate : candidates) if (textMatches(candidate, needle, allowReverse)) return true;
         }
         return false;
     }
@@ -691,7 +704,7 @@ final class AdaptiveProfile implements PersonalAdaptationPort {
     private static boolean obsMatches(String domain, String value, String type, String note, String work,
                                       Collection<String> needles, String deletedWork) {
         if (deletedWork != null && !deletedWork.isBlank() && deletedWork.equals(normText(work))) return true;
-        return anyTextMatches(needles, note, value, domain);
+        return anyTextMatches(needles, true, note) || anyTextMatches(needles, value, domain);
     }
 
     private static boolean obsMatches(Obs o, Collection<String> needles, String deletedWork) {
