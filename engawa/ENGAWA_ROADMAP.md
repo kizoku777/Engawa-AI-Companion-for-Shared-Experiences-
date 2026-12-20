@@ -5,16 +5,18 @@
 **目的：ゲーム・アニメ・勉強・日常で一緒に見て、感じて、考えて、覚えている存在。** 認識精度と人間が感じる自然さを両立させる。設定を増やしすぎない。
 
 > **品質修復フェーズ：下記新機能・UI/UX・schema v6等の計画は保留。** Issue #21修正、全回帰、継続署名、main RC、実機30分の確認を先行する。詳細は[品質ゲート](../QUALITY_FREEZE.md)。既存の安全性を維持し、品質修復に必要な最小限の変更のみ行う。
+>
+> **Phase 15.1 進捗（2026-12-20）:** Issue #21 の5件は専用 fix ブランチで修正し、JVM 647/647、Android 15 全回帰 64 passed / 0 failed / 10既存skip、privacy 12/12、fault 25/25、kill/再起動、31分ソークを確認。**main 未マージ・署名鍵未登録・実機未実施・公開未実施のため凍結は継続**。詳細は [Phase 15.1 レポート](PHASE15_1_QUALITY_RECOVERY_REPORT.md)。
 
 | 優先 | 作業・受入条件 |
 | --- | --- |
-| P0 | [5件のAndroid回帰修正](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/21)、最新 Phase15 の全CI、Motorola edge40 30/60/120分、電池/発熱/FPS/PSS/録音許可/DRM/停止・削除・再起動・移行、継続署名と配布確認 |
+| P0 | [5件のAndroid回帰修正](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/21): `fix/phase15-release-reliability` で修正・専用エミュレーター/プローブ検証済み（**レビュー・main マージ待ち**）。残り: 継続署名鍵登録と署名 APK・同一鍵更新、main RC、Motorola edge40 30/60/120分（実機未実施）、電池/発熱/FPS/PSS/録音許可/DRM/停止・削除・再起動・移行の実機確認、配布確認 |
 | P0 | schema v6 source_ids/work_key・削除伝播、派生要約・内輪ネタ・検索キャッシュの復活防止、独立監査 |
 | P1 | ゲーム画面理解：実タイトル・ジャンル分割の独立ラベル、OCR多言語、状態機械とフレーム差分の強いbaseline、重大誤断定の保留。Stage9/10を無条件採用しない |
 | P1 | 環境音：Stage11最終報告の監査、実音でprecision/recall/誤発火/min、ASR/VADとの分離・欠損ゲート |
 | P1 | ユーモア：拒否・反復・文脈の安全ゲート、内輪ネタ、ツッコミのタイミング、無言表情。人間A/Bで面白さ・しつこさを検証 |
 | P1 | 共同体験記憶・忘却・自発考察：独立検索・棄権、出典付き仮説と反証、小型モデルと構造化保存。大型常駐LLMを避ける |
-| P1 | 表現：Animation V2 + Stage4 をAndroidへ段階移植、53 ID互換、口形優先、旧描画即時ロールバック。素材パック独立化 |
+| P1 | 表現：Animation V2 + Stage4 の製品統合は**品質修復終了まで凍結**（未統合ブランチ `feature/portable-character-animation` に保存）。再開時も 53 ID互換、口形優先、旧描画即時ロールバック、素材パック独立化を要件とする |
 | P1 | UX：縁側背景（朝昼夕夜・雨、同じ家の連続性）、時間色・昼の変化、簡潔な初回導線、観察と送信の同意、会話吹き出しの間・読みやすさ・邪魔にならない動作。承認方針 [Issue #5](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/5) を確認。未確認のUX実装は完成としない |
 | P2 | 22特徴の実分布校正、SHADOW・人手評価、必要なら再蒸留。十分な試験後のみDISTILLED段階解禁 |
 | P2 | RR-03共通prefixと既存Aiの予算・single-flight経路の統合、実API試験は予算承認後、運用費用再測定 |
