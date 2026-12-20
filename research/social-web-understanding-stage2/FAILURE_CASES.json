@@ -1,0 +1,126 @@
+{
+  "schema": "engawa_s2_failure_cases_v1",
+  "count": 12,
+  "cases": [
+    {
+      "id": "F01",
+      "severity": "high",
+      "category": "data_availability",
+      "title": "X app/feed screens unavailable without login; native Android app screens absent",
+      "observed": "X public embeds only 27; SNS supplemented with Mastodon 100. Unknown category = 39 mobile public websites, not native apps. zh-Hans SNS screens only 2.",
+      "evidence": "REAL_SCREEN_DATASET_MANIFEST.json; data/real_screens.json",
+      "impact": "X-specific UI findings are limited to embedded posts; Android AccessibilityService behaviour untested.",
+      "next_action": "Obtain consenting device captures/approved emulator dataset for X and native apps; balance zh-Hans SNS."
+    },
+    {
+      "id": "F02",
+      "severity": "high",
+      "category": "ocr_language",
+      "title": "OCR remains error-prone on real mobile screens, especially Japanese/Traditional Chinese and small UI text",
+      "observed": "Old RapidOCR 1.2.3 all-screen CER 0.42024939471901585, lineF1 0.616014755649154; modern RapidOCR 3.10 CER 0.4067409491647123, lineF1 0.6613625051154743 (n=302). See results/real_eval.json by_language for exact per-language numbers.",
+      "evidence": "results/real_eval.json ocr.by_language",
+      "impact": "OCR-only understanding and attribution depend on OCR quality; DOM/AX route avoids OCR errors but is unavailable in some native views.",
+      "next_action": "Investigate Japanese/Traditional-specific public OCR models and Qwen3-VL OCR; measure on-device ML Kit OCR."
+    },
+    {
+      "id": "F03",
+      "severity": "medium",
+      "category": "reference_noise",
+      "title": "DOM-derived reference lines are not perfect human transcription",
+      "observed": "DOM token-range grouping merges some navigation/banner fragments into lines (e.g., Wikipedia toolbar lines); reference attribution uses visible anchors/title/host, not human labels.",
+      "evidence": "src/stage2_ref.py; data/reference_screens.json",
+      "impact": "CER/line-F1 and grounding metrics have reference noise; they are proxy metrics.",
+      "next_action": "Add human-verified subset or cleaner line reconstruction; report confidence intervals."
+    },
+    {
+      "id": "F04",
+      "severity": "medium",
+      "category": "coverage",
+      "title": "Google ML Kit OCR not executed; PP-OCRv5 official pipeline not separately run",
+      "observed": "No Android device/emulator; RapidOCR ONNX models used as proxy. PP-OCRv5 lacks Japanese/Traditional-specific rec in available RapidOCR mapping, so japan/chinese_cht PP-OCRv4/v3 rec were used.",
+      "evidence": "results/real_eval.json; REPRODUCE.md",
+      "impact": "Existing product OCR performance on real screens is unverified; modern OCR improvement is proxy-only.",
+      "next_action": "Run ML Kit OCR on Motorola edge 40/emulator and official PaddleOCR pipelines separately."
+    },
+    {
+      "id": "F05",
+      "severity": "medium",
+      "category": "teacher_gpu",
+      "title": "GPU teacher experiments limited by T4 15.6GB and available time; 2B ran all 302 screens, 4B only a 20-screen test subset; larger/GUI-agent teachers not run",
+      "observed": "T4 allocated after A100/L4 allocation timeouts; raw teacher outputs present: ['teacher_qwen3vl_2b.json', 'teacher_qwen3vl_4b.json']; Qwen3-VL-2B all 302 screens (VRAM ~4.3GB), Qwen3-VL-4B 20 test screens (peak VRAM 9.03GB, 634.3s incl. 282.8s load); Qwen3-VL-8B, ShowUI, UI-TARS, OmniParser not run.",
+      "evidence": "results/teacher_qwen3vl_2b.json; results/teacher_qwen3vl_4b.json; results/teacher_4b_matched_comparison.json; TEACHER_COMPARISON.csv",
+      "impact": "Teacher comparison and distillation decisions only cover models actually run; unavailable models are not estimated. 4B/2B results use only 20 screens for 4B.",
+      "next_action": "Use A100/L4 slot for 8B/UI-TARS/ShowUI subset comparison and full 4B run if needed."
+    },
+    {
+      "id": "F06_category",
+      "severity": "medium",
+      "category": "distillation",
+      "title": "Distillation skipped for task category",
+      "observed": "Adopted=False; reason=teacher not superior >1pp on calib or distilled student did not beat existing rule; distillation skipped; calib={'teacher': {'accuracy': 0.6909090909090909, 'n': 55, 'pred_dist': {'youtube': 9, 'other': 4, 'web': 25, 'sns': 17}}, 'existing_rule': {'accuracy': 0.8545454545454545, 'n': 55, 'pred_dist': {'youtube': 11, 'web': 10, 'other': 10, 'sns': 24}}, 'distilled_student': {'accuracy': 0.7636363636363637, 'n': 55, 'pred_dist': {'youtube': 9, 'web': 27, 'sns': 19}}}; test={'teacher': {'accuracy': 0.6455696202531646, 'n': 79, 'pred_dist': {'youtube': 19, 'web': 35, 'other': 7, 'sns': 18}}, 'existing_rule': {'accuracy': 0.9240506329113924, 'n': 79, 'pred_dist': {'youtube': 19, 'web': 17, 'other': 13, 'sns': 30}}, 'distilled_student': {'accuracy': 0.7088607594936709, 'n': 79, 'pred_dist': {'youtube': 19, 'web': 40, 'sns': 20}}}",
+      "evidence": "results/distillation_real.json",
+      "impact": "No distilled student weight adopted for this task; real teacher-to-student gain unverified.",
+      "next_action": "Reassess with larger teacher-labeled train set/higher-capacity teacher or better features."
+    },
+    {
+      "id": "F06_consultation_need",
+      "severity": "medium",
+      "category": "distillation",
+      "title": "Distillation skipped for task consultation_need",
+      "observed": "Adopted=False; reason=student did not beat existing rule on calib; distillation skipped; calib={'n': 55, 'positive_rate': 0.07272727272727272, 'f1': 0.0, 'precision': 0.0, 'recall': 0.0, 'rule_f1': 0.0, 'rule_positive_rate': 0.18181818181818182}; test={'n': 79, 'positive_rate': 0.08860759493670886, 'f1': 0.0, 'precision': 0.0, 'recall': 0.0, 'rule_f1': 0.3, 'rule_positive_rate': 0.16455696202531644}",
+      "evidence": "results/distillation_real.json",
+      "impact": "No distilled student weight adopted for this task; real teacher-to-student gain unverified.",
+      "next_action": "Reassess with larger teacher-labeled train set/higher-capacity teacher or better features."
+    },
+    {
+      "id": "F11",
+      "severity": "high",
+      "category": "teacher_quality",
+      "title": "Public VLM teacher (Qwen3-VL-2B/4B) underperforms AX/OCR rules on real-screen category, attribution, title and lexical grounding",
+      "observed": "Qwen3-VL-2B on 79 test screens: cat 0.646, attr 0.633, title 0.532, impCov 0.247, grounded 0.250, unsupported 0.646; C rules: cat 0.975, attr 1.000, title 0.899, grounded 0.706, unsupported 0.254. On matched 20 screens, 4B attr 0.500/grounded 0.238 vs 2B 0.700/0.300 and C 1.000/0.738. Qwen3-VL-2B OCR tokF1 0.642 beats RapidOCR (0.621 hybrid) but CER 0.439/lineF1 0.574 are worse.",
+      "evidence": "results/real_eval.json; results/teacher_4b_matched_comparison.json; TEACHER_COMPARISON.csv",
+      "impact": "Teacher labels cannot be treated as ground truth; VLM teacher is not used as replacement and distillation was skipped because teacher did not beat rules on calib.",
+      "next_action": "Evaluate larger/grounded teachers (8B/ShowUI/UI-TARS/OmniParser) with strict visible-text grounding prompts or structured OCR+AX conditioning; keep AX/OCR rules as product core."
+    },
+    {
+      "id": "F07",
+      "severity": "medium",
+      "category": "youtube_reality",
+      "title": "YouTube real-data evaluation covers paused/watch pages, not 15-minute played video with audio/ASR",
+      "observed": "YouTube screens 63 are public mobile watch pages (poster/UI/description/comments); no audio/video stream capture or ASR.",
+      "evidence": "REAL_SCREEN_DATASET_MANIFEST.json",
+      "impact": "Phase 5 OCR-only/ASR/caption time-series comparison on real videos is not completed; Stage-1 synthetic results remain separate.",
+      "next_action": "Use licensed public video/transcript data and record multi-minute playback; respect platform terms/DRM."
+    },
+    {
+      "id": "F08",
+      "severity": "medium",
+      "category": "real_world",
+      "title": "No human evaluation, no native device run, no paid DeepSeek API",
+      "observed": "Human labels 0; Motorola edge 40/native Android not run; DeepSeek API calls 0; E consultation policy simulated.",
+      "evidence": "REAL_SCREEN_DATASET_MANIFEST.json; results/real_experience.json; API_COST_REPORT.md",
+      "impact": "Naturalness/funny/grounded judgments are proxy-only; API cost is estimate based on published prices.",
+      "next_action": "Separate approval for DeepSeek API; human evaluation protocol on real captures; device SHADOW testing."
+    },
+    {
+      "id": "F09",
+      "severity": "medium",
+      "category": "memory_retrieval",
+      "title": "Memory retrieval relevance uses curated/source labels, not human relevance; cross-lingual lexical retrieval weak",
+      "observed": "Lexical results={'bm25': 0.594, 'cos': 0.632, 'hybrid': 0.748, 'hybrid_rerank_tiny': 0.723}; Qwen3-Embedding-0.6B teacher Hit@5=0.8451612903225807, cross-language Hit@5=0.7692307692307693 (n=39); deletion after-filter returns=0 vs unfiltered=190.",
+      "evidence": "results/real_memory.json; results/real_memory_embed.json",
+      "impact": "Relevance is concept/source-group labels, not human judgments; embedding teacher is not Android-bundleable (>10MB) and would require on-device/offline model or cloud opt-in; lexical Hit@5 .748 is far below embedding .845 and is not comparable to Stage-1 synthetic .344.",
+      "next_action": "Add human relevance labels; evaluate a <10MB on-device embedding/reranker and DP/privacy for cloud embeddings."
+    },
+    {
+      "id": "F10",
+      "severity": "medium",
+      "category": "proxy_conversation",
+      "title": "Real-screen experience replay timelines are simulated, not recorded continuous human sessions",
+      "observed": "Visits: {'x_sns': 30, 'youtube': 30, 'web': 30, 'unknown_site': 20}; utterances are deterministic Japanese/English templates; no human naturalness/funny ratings.",
+      "evidence": "results/real_experience.json; fixtures/real_replay_*.json",
+      "impact": "Experience comparison is a proxy for grounding/gating behavior only.",
+      "next_action": "Record real 15-minute sessions with consent, then human evaluation."
+    }
+  ]
+}

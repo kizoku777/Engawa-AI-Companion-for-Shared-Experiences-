@@ -1,0 +1,97 @@
+{
+  "schema": "engawa_s2_real_important_retention_v1",
+  "definition": "Mean fraction of reference important lines (top visible DOM lines) covered (char-bigram containment>=0.5 or 30-char substring) by each method's retained text for unique timeline screens. Reference is DOM-derived, not human.",
+  "overall": {
+    "A_old_ocr_top3_gist": {
+      "retention": 0.13175675675675674,
+      "n_screens": 74
+    },
+    "B_modern_ocr_flat_all": {
+      "retention": 0.8445945945945946,
+      "n_screens": 74
+    },
+    "C_ax_plus_ocr_retained": {
+      "retention": 0.9290540540540541,
+      "n_screens": 74
+    },
+    "D_teacher_points": {
+      "retention": 0.44594594594594594,
+      "n_screens": 74
+    }
+  },
+  "by_domain": {
+    "x_sns": {
+      "A_old_ocr_top3_gist": {
+        "retention": 0.2375,
+        "n_screens": 20
+      },
+      "B_modern_ocr_flat_all": {
+        "retention": 0.9375,
+        "n_screens": 20
+      },
+      "C_ax_plus_ocr_retained": {
+        "retention": 1.0,
+        "n_screens": 20
+      },
+      "D_teacher_points": {
+        "retention": 0.5,
+        "n_screens": 20
+      }
+    },
+    "youtube": {
+      "A_old_ocr_top3_gist": {
+        "retention": 0.025,
+        "n_screens": 20
+      },
+      "B_modern_ocr_flat_all": {
+        "retention": 0.85,
+        "n_screens": 20
+      },
+      "C_ax_plus_ocr_retained": {
+        "retention": 0.9875,
+        "n_screens": 20
+      },
+      "D_teacher_points": {
+        "retention": 0.4625,
+        "n_screens": 20
+      }
+    },
+    "web": {
+      "A_old_ocr_top3_gist": {
+        "retention": 0.1875,
+        "n_screens": 20
+      },
+      "B_modern_ocr_flat_all": {
+        "retention": 0.775,
+        "n_screens": 20
+      },
+      "C_ax_plus_ocr_retained": {
+        "retention": 0.8375,
+        "n_screens": 20
+      },
+      "D_teacher_points": {
+        "retention": 0.475,
+        "n_screens": 20
+      }
+    },
+    "unknown_site": {
+      "A_old_ocr_top3_gist": {
+        "retention": 0.05357142857142857,
+        "n_screens": 14
+      },
+      "B_modern_ocr_flat_all": {
+        "retention": 0.8035714285714286,
+        "n_screens": 14
+      },
+      "C_ax_plus_ocr_retained": {
+        "retention": 0.875,
+        "n_screens": 14
+      },
+      "D_teacher_points": {
+        "retention": 0.30357142857142855,
+        "n_screens": 14
+      }
+    }
+  },
+  "note": "C uses AX+OCR retained observations; A/B/C retention reflects stored/observed text, not spoken snippet length. D evaluated only on screens with teacher outputs."
+}

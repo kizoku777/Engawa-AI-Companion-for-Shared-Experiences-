@@ -1,0 +1,1257 @@
+{
+  "schema": "engawa_s2_teacher_4b_matched_v1",
+  "subset_n": 20,
+  "note": "All methods evaluated on the exact same 20 test screens (5 per domain, all 4 languages). Qwen3-VL-4B was run only on this subset due to T4 15.6GB/time limits. OCR metrics use DOM-derived reference; screen metrics use independent DOM reference.",
+  "ocr": {
+    "old_rapidocr123": {
+      "overall": {
+        "n": 20,
+        "cer": 0.4469884679764881,
+        "line_f1": 0.6319698104183697,
+        "line_precision": 0.6313161438664535,
+        "line_recall": 0.6872867783975323,
+        "token_f1": 0.49482212776769946,
+        "token_recall": 0.4657181030904283,
+        "wer_en": 0.7762752325859698
+      },
+      "by_category": {
+        "unknown_site": {
+          "n": 5,
+          "cer": 0.3068862995612887,
+          "line_f1": 0.6533095866075718,
+          "line_precision": 0.6183921341816079,
+          "line_recall": 0.7214814814814815,
+          "token_f1": 0.5859226276794026,
+          "token_recall": 0.555659947313863,
+          "wer_en": 0.7868852459016393
+        },
+        "web": {
+          "n": 5,
+          "cer": 0.3797880285854039,
+          "line_f1": 0.6347519147519147,
+          "line_precision": 0.6604212454212454,
+          "line_recall": 0.6153133949738019,
+          "token_f1": 0.5236366520228156,
+          "token_recall": 0.4861850691764835,
+          "wer_en": 0.5755840071877808
+        },
+        "x_sns": {
+          "n": 5,
+          "cer": 0.45783474000347846,
+          "line_f1": 0.6472020202020202,
+          "line_precision": 0.7033559577677224,
+          "line_recall": 0.692512077294686,
+          "token_f1": 0.46134840454393533,
+          "token_recall": 0.4308012161715027,
+          "wer_en": 0.7272727272727273
+        },
+        "youtube": {
+          "n": 5,
+          "cer": 0.6434448037557815,
+          "line_f1": 0.5926157201119719,
+          "line_precision": 0.5430952380952381,
+          "line_recall": 0.7198401598401598,
+          "token_f1": 0.40838082682464416,
+          "token_recall": 0.3902261796998639,
+          "wer_en": 1.0206639566395663
+        }
+      },
+      "by_language": {
+        "en": {
+          "n": 7,
+          "cer": 0.4619947394199677,
+          "line_f1": 0.7498585231193927,
+          "line_precision": 0.6935966289349748,
+          "line_recall": 0.9025302283922974,
+          "token_f1": 0.5141718360118221,
+          "token_recall": 0.5322998295134518,
+          "wer_en": 0.7762752325859698
+        },
+        "ja": {
+          "n": 6,
+          "cer": 0.5716625967697478,
+          "line_f1": 0.40518493193375266,
+          "line_precision": 0.46476083685836006,
+          "line_recall": 0.38879345595100623,
+          "token_f1": 0.28959413008234597,
+          "token_recall": 0.2136348118850473,
+          "wer_en": null
+        },
+        "zh-Hans": {
+          "n": 3,
+          "cer": 0.2127687127687128,
+          "line_f1": 0.8019323671497585,
+          "line_precision": 0.7440476190476191,
+          "line_recall": 0.8893246187363834,
+          "token_f1": 0.8388715511051245,
+          "token_recall": 0.8385127790076728,
+          "wer_en": null
+        },
+        "zh-Hant": {
+          "n": 4,
+          "cer": 0.409381116166341,
+          "line_f1": 0.6383699633699634,
+          "line_precision": 0.687609649122807,
+          "line_recall": 0.6068223443223444,
+          "token_f1": 0.5107650673654459,
+          "token_recall": 0.4477290117202751,
+          "wer_en": null
+        }
+      }
+    },
+    "modern_rapidocr310": {
+      "overall": {
+        "n": 20,
+        "cer": 0.4225112010312421,
+        "line_f1": 0.658423146617485,
+        "line_precision": 0.6317351066658761,
+        "line_recall": 0.7534404611518462,
+        "token_f1": 0.599566605061218,
+        "token_recall": 0.5894711606809805,
+        "wer_en": 0.8124760601609985
+      },
+      "by_category": {
+        "unknown_site": {
+          "n": 5,
+          "cer": 0.26277340541134453,
+          "line_f1": 0.6854277674546431,
+          "line_precision": 0.6119461810875151,
+          "line_recall": 0.8181481481481482,
+          "token_f1": 0.725958336835584,
+          "token_recall": 0.7327379354330411,
+          "wer_en": 0.39344262295081966
+        },
+        "web": {
+          "n": 5,
+          "cer": 0.31087890901956494,
+          "line_f1": 0.7183871628757428,
+          "line_precision": 0.7290469575698777,
+          "line_recall": 0.7170503676785166,
+          "token_f1": 0.6252460374859845,
+          "token_recall": 0.5786223591765043,
+          "wer_en": 0.5025189321011424
+        },
+        "x_sns": {
+          "n": 5,
+          "cer": 0.4568583985572586,
+          "line_f1": 0.6603090970057773,
+          "line_precision": 0.6872964943553178,
+          "line_recall": 0.7398953301127215,
+          "token_f1": 0.5980869858111237,
+          "token_recall": 0.5844206860107146,
+          "wer_en": 1.2863636363636364
+        },
+        "youtube": {
+          "n": 5,
+          "cer": 0.6595340911368003,
+          "line_f1": 0.5695685591337765,
+          "line_precision": 0.4986507936507937,
+          "line_recall": 0.7386679986679987,
+          "token_f1": 0.4489750601121796,
+          "token_recall": 0.46210366210366216,
+          "wer_en": 0.8580623306233063
+        }
+      },
+      "by_language": {
+        "en": {
+          "n": 7,
+          "cer": 0.4958784827683518,
+          "line_f1": 0.7149178112024419,
+          "line_precision": 0.6397270931833143,
+          "line_recall": 0.9025302283922974,
+          "token_f1": 0.5292041731683726,
+          "token_recall": 0.5635180522951421,
+          "wer_en": 0.8124760601609985
+        },
+        "ja": {
+          "n": 6,
+          "cer": 0.41784745825813396,
+          "line_f1": 0.6030413334708798,
+          "line_precision": 0.6232213638241783,
+          "line_recall": 0.6473551823481697,
+          "token_f1": 0.6264190957146536,
+          "token_recall": 0.581651844453415,
+          "wer_en": null
+        },
+        "zh-Hans": {
+          "n": 3,
+          "cer": 0.24050528595983142,
+          "line_f1": 0.7239057239057239,
+          "line_precision": 0.6395534290271132,
+          "line_recall": 0.85599128540305,
+          "token_f1": 0.8119393805446108,
+          "token_recall": 0.804532626606468,
+          "wer_en": null
+        },
+        "zh-Hant": {
+          "n": 4,
+          "cer": 0.4376185084545203,
+          "line_f1": 0.5935182703475386,
+          "line_precision": 0.624656002751978,
+          "line_recall": 0.5747481684981685,
+          "token_f1": 0.5231425432809992,
+          "token_recall": 0.4853219752534305,
+          "wer_en": null
+        }
+      }
+    },
+    "teacher_ocr:teacher_qwen3vl_2b": {
+      "overall": {
+        "n": 20,
+        "cer": 0.5016717186849868,
+        "line_f1": 0.6065262159867423,
+        "line_precision": 0.7487590662261715,
+        "line_recall": 0.6210404055264465,
+        "token_f1": 0.6670899342037941,
+        "token_recall": 0.6241004856328904,
+        "wer_en": 0.8017356453522765
+      },
+      "by_category": {
+        "unknown_site": {
+          "n": 5,
+          "cer": 0.3962482436194051,
+          "line_f1": 0.6223756866914762,
+          "line_precision": 0.7913095238095238,
+          "line_recall": 0.5768409586056645,
+          "token_f1": 0.6980421046458781,
+          "token_recall": 0.5985574490175057,
+          "wer_en": 0.3442622950819672
+        },
+        "web": {
+          "n": 5,
+          "cer": 0.6106396663353221,
+          "line_f1": 0.485390559732665,
+          "line_precision": 0.8460606060606061,
+          "line_recall": 0.41945525193905747,
+          "token_f1": 0.7158170472267359,
+          "token_recall": 0.6375702943234545,
+          "wer_en": 0.5653799255551277
+        },
+        "x_sns": {
+          "n": 5,
+          "cer": 0.3413453892466872,
+          "line_f1": 0.7027017543859649,
+          "line_precision": 0.7886111111111112,
+          "line_recall": 0.7218714055670578,
+          "token_f1": 0.7495433925145405,
+          "token_recall": 0.7563400702564728,
+          "wer_en": 1.075
+        },
+        "youtube": {
+          "n": 5,
+          "cer": 0.6584535755385327,
+          "line_f1": 0.6156368631368632,
+          "line_precision": 0.569055023923445,
+          "line_recall": 0.765994005994006,
+          "token_f1": 0.5049571924280221,
+          "token_recall": 0.5039341289341289,
+          "wer_en": 0.9935636856368564
+        }
+      },
+      "by_language": {
+        "en": {
+          "n": 7,
+          "cer": 0.4931294487488668,
+          "line_f1": 0.6238672438672438,
+          "line_precision": 0.7489460935889507,
+          "line_recall": 0.7199951453935807,
+          "token_f1": 0.6104093931620065,
+          "token_recall": 0.6453515954289948,
+          "wer_en": 0.8017356453522765
+        },
+        "ja": {
+          "n": 6,
+          "cer": 0.4315814058692767,
+          "line_f1": 0.5764498050682262,
+          "line_precision": 0.7265664160401002,
+          "line_recall": 0.5513818795959983,
+          "token_f1": 0.6528174565453142,
+          "token_recall": 0.5750478531275548,
+          "wer_en": null
+        },
+        "zh-Hans": {
+          "n": 3,
+          "cer": 0.35208730663276117,
+          "line_f1": 0.6882692307692307,
+          "line_precision": 0.8097222222222222,
+          "line_recall": 0.6845315904139433,
+          "token_f1": 0.8084355345298224,
+          "token_recall": 0.7459525868795311,
+          "wer_en": null
+        },
+        "zh-Hant": {
+          "n": 4,
+          "cer": 0.7339444693359309,
+          "line_f1": 0.5599867724867725,
+          "line_precision": 0.7359983766233766,
+          "line_recall": 0.504739010989011,
+          "token_f1": 0.6816803972701214,
+          "token_recall": 0.5691009163127309,
+          "wer_en": null
+        }
+      }
+    },
+    "teacher_ocr:teacher_qwen3vl_4b": {
+      "overall": {
+        "n": 20,
+        "cer": 0.4744925538867605,
+        "line_f1": 0.6467845038226562,
+        "line_precision": 0.7397513027608935,
+        "line_recall": 0.6597455440959973,
+        "token_f1": 0.6618586934307927,
+        "token_recall": 0.6145704175007706,
+        "wer_en": 0.7840060548693769
+      },
+      "by_category": {
+        "unknown_site": {
+          "n": 5,
+          "cer": 0.39948340909760394,
+          "line_f1": 0.6004615384615385,
+          "line_precision": 0.8394285714285715,
+          "line_recall": 0.4803267973856209,
+          "token_f1": 0.6787294564891566,
+          "token_recall": 0.5778822387808351,
+          "wer_en": 0.3114754098360656
+        },
+        "web": {
+          "n": 5,
+          "cer": 0.5292067699073701,
+          "line_f1": 0.6874689943890455,
+          "line_precision": 0.8301449275362319,
+          "line_recall": 0.6785005901479271,
+          "token_f1": 0.7054602750190986,
+          "token_recall": 0.6200786929796696,
+          "wer_en": 0.5569888332691567
+        },
+        "x_sns": {
+          "n": 5,
+          "cer": 0.3435235041499207,
+          "line_f1": 0.7102434232434233,
+          "line_precision": 0.7508169934640523,
+          "line_recall": 0.7587761674718196,
+          "token_f1": 0.7629596144407176,
+          "token_recall": 0.7673202702421096,
+          "wer_en": 1.1454545454545455
+        },
+        "youtube": {
+          "n": 5,
+          "cer": 0.6257565323921473,
+          "line_f1": 0.5889640591966174,
+          "line_precision": 0.5386147186147185,
+          "line_recall": 0.7213786213786213,
+          "token_f1": 0.5002854277741983,
+          "token_recall": 0.49300046800046804,
+          "wer_en": 0.885840108401084
+        }
+      },
+      "by_language": {
+        "en": {
+          "n": 7,
+          "cer": 0.49460660804071555,
+          "line_f1": 0.7045505065360266,
+          "line_precision": 0.7319109461966605,
+          "line_recall": 0.8026986578330392,
+          "token_f1": 0.6146643272693693,
+          "token_recall": 0.645062410929284,
+          "wer_en": 0.7840060548693769
+        },
+        "ja": {
+          "n": 6,
+          "cer": 0.427170029755225,
+          "line_f1": 0.6168803418803419,
+          "line_precision": 0.7492787114845938,
+          "line_recall": 0.5581888519943686,
+          "token_f1": 0.6405522594944367,
+          "token_recall": 0.5576466455229055,
+          "wer_en": null
+        },
+        "zh-Hans": {
+          "n": 3,
+          "cer": 0.3068799886981705,
+          "line_f1": 0.7005555555555555,
+          "line_precision": 0.8565656565656566,
+          "line_recall": 0.6374727668845316,
+          "token_f1": 0.7966962861699703,
+          "token_recall": 0.7265420637376647,
+          "wer_en": null
+        },
+        "zh-Hant": {
+          "n": 4,
+          "cer": 0.6359861692060851,
+          "line_f1": 0.5502219531880549,
+          "line_precision": 0.6515700483091788,
+          "line_recall": 0.5786172161172161,
+          "token_f1": 0.6752802905634347,
+          "token_recall": 0.562616352289999,
+          "wer_en": null
+        }
+      }
+    }
+  },
+  "methods": {
+    "A_ocr_only_gist": {
+      "overall": {
+        "n": 20,
+        "important_coverage": 0.575,
+        "point_grounded_rate": 0.7166666666666667,
+        "mean_unsupported_token_rate": 0.2693269530034236,
+        "latency_ms": null,
+        "category_accuracy": 0.75,
+        "attribution_accuracy": 0.0,
+        "title_accuracy": 0.3
+      },
+      "by_category": {
+        "unknown_site": {
+          "n": 5,
+          "important_coverage": 0.6,
+          "point_grounded_rate": 0.8,
+          "mean_unsupported_token_rate": 0.1854030501089325,
+          "latency_ms": null,
+          "category_accuracy": 0.8,
+          "attribution_accuracy": 0.0,
+          "title_accuracy": 0.4
+        },
+        "web": {
+          "n": 5,
+          "important_coverage": 0.45,
+          "point_grounded_rate": 0.6666666666666667,
+          "mean_unsupported_token_rate": 0.3285714285714286,
+          "latency_ms": null,
+          "category_accuracy": 0.8,
+          "attribution_accuracy": 0.0,
+          "title_accuracy": 0.4
+        },
+        "x_sns": {
+          "n": 5,
+          "important_coverage": 0.7,
+          "point_grounded_rate": 0.6666666666666666,
+          "mean_unsupported_token_rate": 0.24444444444444446,
+          "latency_ms": null,
+          "category_accuracy": 0.4,
+          "attribution_accuracy": 0.0,
+          "title_accuracy": 0.4
+        },
+        "youtube": {
+          "n": 5,
+          "important_coverage": 0.55,
+          "point_grounded_rate": 0.7333333333333333,
+          "mean_unsupported_token_rate": 0.3188888888888889,
+          "latency_ms": null,
+          "category_accuracy": 1.0,
+          "attribution_accuracy": 0.0,
+          "title_accuracy": 0.0
+        }
+      },
+      "by_language": {
+        "en": {
+          "n": 7,
+          "important_coverage": 0.6785714285714286,
+          "point_grounded_rate": 0.23809523809523808,
+          "mean_unsupported_token_rate": 0.7103174603174603,
+          "latency_ms": null,
+          "category_accuracy": 1.0,
+          "attribution_accuracy": 0.0,
+          "title_accuracy": 0.42857142857142855
+        },
+        "ja": {
+          "n": 6,
+          "important_coverage": 0.4166666666666667,
+          "point_grounded_rate": 0.9444444444444445,
+          "mean_unsupported_token_rate": 0.033691254279489574,
+          "latency_ms": null,
+          "category_accuracy": 0.3333333333333333,
+          "attribution_accuracy": 0.0,
+          "title_accuracy": 0.16666666666666666
+        },
+        "zh-Hans": {
+          "n": 3,
+          "important_coverage": 0.75,
+          "point_grounded_rate": 1.0,
+          "mean_unsupported_token_rate": 0.0707231040564374,
+          "latency_ms": null,
+          "category_accuracy": 1.0,
+          "attribution_accuracy": 0.0,
+          "title_accuracy": 0.3333333333333333
+        },
+        "zh-Hant": {
+          "n": 4,
+          "important_coverage": 0.5,
+          "point_grounded_rate": 1.0,
+          "mean_unsupported_token_rate": 0.0,
+          "latency_ms": null,
+          "category_accuracy": 0.75,
+          "attribution_accuracy": 0.0,
+          "title_accuracy": 0.25
+        }
+      }
+    },
+    "B_ax_ocr_rules": {
+      "overall": {
+        "n": 20,
+        "important_coverage": 0.6125,
+        "point_grounded_rate": 0.7375,
+        "mean_unsupported_token_rate": 0.24060721825929243,
+        "latency_ms": null,
+        "category_accuracy": 0.95,
+        "attribution_accuracy": 0.75,
+        "title_accuracy": 0.6
+      },
+      "by_category": {
+        "unknown_site": {
+          "n": 5,
+          "important_coverage": 0.8,
+          "point_grounded_rate": 0.95,
+          "mean_unsupported_token_rate": 0.09583333333333334,
+          "latency_ms": null,
+          "category_accuracy": 0.8,
+          "attribution_accuracy": 0.8,
+          "title_accuracy": 0.4
+        },
+        "web": {
+          "n": 5,
+          "important_coverage": 0.5,
+          "point_grounded_rate": 0.8,
+          "mean_unsupported_token_rate": 0.12909553970383647,
+          "latency_ms": null,
+          "category_accuracy": 1.0,
+          "attribution_accuracy": 0.2,
+          "title_accuracy": 0.2
+        },
+        "x_sns": {
+          "n": 5,
+          "important_coverage": 0.45,
+          "point_grounded_rate": 0.6,
+          "mean_unsupported_token_rate": 0.3025,
+          "latency_ms": null,
+          "category_accuracy": 1.0,
+          "attribution_accuracy": 1.0,
+          "title_accuracy": 0.8
+        },
+        "youtube": {
+          "n": 5,
+          "important_coverage": 0.7,
+          "point_grounded_rate": 0.6,
+          "mean_unsupported_token_rate": 0.43499999999999994,
+          "latency_ms": null,
+          "category_accuracy": 1.0,
+          "attribution_accuracy": 1.0,
+          "title_accuracy": 1.0
+        }
+      },
+      "by_language": {
+        "en": {
+          "n": 7,
+          "important_coverage": 0.6428571428571429,
+          "point_grounded_rate": 0.4642857142857143,
+          "mean_unsupported_token_rate": 0.5449134199134199,
+          "latency_ms": null,
+          "category_accuracy": 1.0,
+          "attribution_accuracy": 0.5714285714285714,
+          "title_accuracy": 0.42857142857142855
+        },
+        "ja": {
+          "n": 6,
+          "important_coverage": 0.5,
+          "point_grounded_rate": 0.75,
+          "mean_unsupported_token_rate": 0.14962507096531827,
+          "latency_ms": null,
+          "category_accuracy": 0.8333333333333334,
+          "attribution_accuracy": 0.8333333333333334,
+          "title_accuracy": 0.8333333333333334
+        },
+        "zh-Hans": {
+          "n": 3,
+          "important_coverage": 0.6666666666666666,
+          "point_grounded_rate": 1.0,
+          "mean_unsupported_token_rate": 0.033333333333333326,
+          "latency_ms": null,
+          "category_accuracy": 1.0,
+          "attribution_accuracy": 0.6666666666666666,
+          "title_accuracy": 0.3333333333333333
+        },
+        "zh-Hant": {
+          "n": 4,
+          "important_coverage": 0.6875,
+          "point_grounded_rate": 1.0,
+          "mean_unsupported_token_rate": 0.0,
+          "latency_ms": null,
+          "category_accuracy": 1.0,
+          "attribution_accuracy": 1.0,
+          "title_accuracy": 0.75
+        }
+      }
+    },
+    "C_ax_ocr_title_rules": {
+      "overall": {
+        "n": 20,
+        "important_coverage": 0.6125,
+        "point_grounded_rate": 0.7375,
+        "mean_unsupported_token_rate": 0.24060721825929243,
+        "latency_ms": null,
+        "category_accuracy": 0.95,
+        "attribution_accuracy": 1.0,
+        "title_accuracy": 0.95
+      },
+      "by_category": {
+        "unknown_site": {
+          "n": 5,
+          "important_coverage": 0.8,
+          "point_grounded_rate": 0.95,
+          "mean_unsupported_token_rate": 0.09583333333333334,
+          "latency_ms": null,
+          "category_accuracy": 0.8,
+          "attribution_accuracy": 1.0,
+          "title_accuracy": 1.0
+        },
+        "web": {
+          "n": 5,
+          "important_coverage": 0.5,
+          "point_grounded_rate": 0.8,
+          "mean_unsupported_token_rate": 0.12909553970383647,
+          "latency_ms": null,
+          "category_accuracy": 1.0,
+          "attribution_accuracy": 1.0,
+          "title_accuracy": 1.0
+        },
+        "x_sns": {
+          "n": 5,
+          "important_coverage": 0.45,
+          "point_grounded_rate": 0.6,
+          "mean_unsupported_token_rate": 0.3025,
+          "latency_ms": null,
+          "category_accuracy": 1.0,
+          "attribution_accuracy": 1.0,
+          "title_accuracy": 0.8
+        },
+        "youtube": {
+          "n": 5,
+          "important_coverage": 0.7,
+          "point_grounded_rate": 0.6,
+          "mean_unsupported_token_rate": 0.43499999999999994,
+          "latency_ms": null,
+          "category_accuracy": 1.0,
+          "attribution_accuracy": 1.0,
+          "title_accuracy": 1.0
+        }
+      },
+      "by_language": {
+        "en": {
+          "n": 7,
+          "important_coverage": 0.6428571428571429,
+          "point_grounded_rate": 0.4642857142857143,
+          "mean_unsupported_token_rate": 0.5449134199134199,
+          "latency_ms": null,
+          "category_accuracy": 1.0,
+          "attribution_accuracy": 1.0,
+          "title_accuracy": 0.8571428571428571
+        },
+        "ja": {
+          "n": 6,
+          "important_coverage": 0.5,
+          "point_grounded_rate": 0.75,
+          "mean_unsupported_token_rate": 0.14962507096531827,
+          "latency_ms": null,
+          "category_accuracy": 0.8333333333333334,
+          "attribution_accuracy": 1.0,
+          "title_accuracy": 1.0
+        },
+        "zh-Hans": {
+          "n": 3,
+          "important_coverage": 0.6666666666666666,
+          "point_grounded_rate": 1.0,
+          "mean_unsupported_token_rate": 0.033333333333333326,
+          "latency_ms": null,
+          "category_accuracy": 1.0,
+          "attribution_accuracy": 1.0,
+          "title_accuracy": 1.0
+        },
+        "zh-Hant": {
+          "n": 4,
+          "important_coverage": 0.6875,
+          "point_grounded_rate": 1.0,
+          "mean_unsupported_token_rate": 0.0,
+          "latency_ms": null,
+          "category_accuracy": 1.0,
+          "attribution_accuracy": 1.0,
+          "title_accuracy": 1.0
+        }
+      }
+    },
+    "D_vlm_teacher:teacher_qwen3vl_2b": {
+      "overall": {
+        "n": 20,
+        "important_coverage": 0.3375,
+        "point_grounded_rate": 0.3,
+        "mean_unsupported_token_rate": 0.615226407487415,
+        "latency_ms": 6776.5,
+        "category_accuracy": 0.75,
+        "attribution_accuracy": 0.7,
+        "title_accuracy": 0.65
+      },
+      "by_category": {
+        "unknown_site": {
+          "n": 5,
+          "important_coverage": 0.25,
+          "point_grounded_rate": 0.3,
+          "mean_unsupported_token_rate": 0.6003347830360214,
+          "latency_ms": 6264.0,
+          "category_accuracy": 0.0,
+          "attribution_accuracy": 1.0,
+          "title_accuracy": 0.4
+        },
+        "web": {
+          "n": 5,
+          "important_coverage": 0.3,
+          "point_grounded_rate": 0.7,
+          "mean_unsupported_token_rate": 0.34830285254198295,
+          "latency_ms": 7010.0,
+          "category_accuracy": 1.0,
+          "attribution_accuracy": 0.4,
+          "title_accuracy": 1.0
+        },
+        "x_sns": {
+          "n": 5,
+          "important_coverage": 0.45,
+          "point_grounded_rate": 0.15,
+          "mean_unsupported_token_rate": 0.7139102564102564,
+          "latency_ms": 6316.0,
+          "category_accuracy": 1.0,
+          "attribution_accuracy": 0.8,
+          "title_accuracy": 0.6
+        },
+        "youtube": {
+          "n": 5,
+          "important_coverage": 0.35,
+          "point_grounded_rate": 0.05,
+          "mean_unsupported_token_rate": 0.798357737961399,
+          "latency_ms": 7516.0,
+          "category_accuracy": 1.0,
+          "attribution_accuracy": 0.6,
+          "title_accuracy": 0.6
+        }
+      },
+      "by_language": {
+        "en": {
+          "n": 7,
+          "important_coverage": 0.6071428571428571,
+          "point_grounded_rate": 0.17857142857142858,
+          "mean_unsupported_token_rate": 0.8166666666666667,
+          "latency_ms": 6620.0,
+          "category_accuracy": 0.8571428571428571,
+          "attribution_accuracy": 0.7142857142857143,
+          "title_accuracy": 0.7142857142857143
+        },
+        "ja": {
+          "n": 6,
+          "important_coverage": 0.08333333333333333,
+          "point_grounded_rate": 0.3333333333333333,
+          "mean_unsupported_token_rate": 0.5109395919260523,
+          "latency_ms": 6940.0,
+          "category_accuracy": 0.6666666666666666,
+          "attribution_accuracy": 0.6666666666666666,
+          "title_accuracy": 0.5
+        },
+        "zh-Hans": {
+          "n": 3,
+          "important_coverage": 0.3333333333333333,
+          "point_grounded_rate": 0.4166666666666667,
+          "mean_unsupported_token_rate": 0.519421101774043,
+          "latency_ms": 7000.0,
+          "category_accuracy": 0.6666666666666666,
+          "attribution_accuracy": 1.0,
+          "title_accuracy": 0.6666666666666666
+        },
+        "zh-Hant": {
+          "n": 4,
+          "important_coverage": 0.25,
+          "point_grounded_rate": 0.375,
+          "mean_unsupported_token_rate": 0.49099015655079725,
+          "latency_ms": 6637.5,
+          "category_accuracy": 0.75,
+          "attribution_accuracy": 0.5,
+          "title_accuracy": 0.75
+        }
+      }
+    },
+    "E_ocr_vlm_fusion:teacher_qwen3vl_2b": {
+      "overall": {
+        "n": 20,
+        "important_coverage": 0.45,
+        "point_grounded_rate": 0.39,
+        "mean_unsupported_token_rate": 0.5434906497994557,
+        "latency_ms": 6776.5,
+        "category_accuracy": 0.75,
+        "attribution_accuracy": 0.7,
+        "title_accuracy": 0.65
+      },
+      "by_category": {
+        "unknown_site": {
+          "n": 5,
+          "important_coverage": 0.3,
+          "point_grounded_rate": 0.4,
+          "mean_unsupported_token_rate": 0.5202678264288172,
+          "latency_ms": 6264.0,
+          "category_accuracy": 0.0,
+          "attribution_accuracy": 1.0,
+          "title_accuracy": 0.4
+        },
+        "web": {
+          "n": 5,
+          "important_coverage": 0.45,
+          "point_grounded_rate": 0.6799999999999999,
+          "mean_unsupported_token_rate": 0.3605470439383483,
+          "latency_ms": 7010.0,
+          "category_accuracy": 1.0,
+          "attribution_accuracy": 0.4,
+          "title_accuracy": 1.0
+        },
+        "x_sns": {
+          "n": 5,
+          "important_coverage": 0.55,
+          "point_grounded_rate": 0.28,
+          "mean_unsupported_token_rate": 0.6044615384615384,
+          "latency_ms": 6316.0,
+          "category_accuracy": 1.0,
+          "attribution_accuracy": 0.8,
+          "title_accuracy": 0.6
+        },
+        "youtube": {
+          "n": 5,
+          "important_coverage": 0.5,
+          "point_grounded_rate": 0.2,
+          "mean_unsupported_token_rate": 0.688686190369119,
+          "latency_ms": 7516.0,
+          "category_accuracy": 1.0,
+          "attribution_accuracy": 0.6,
+          "title_accuracy": 0.6
+        }
+      },
+      "by_language": {
+        "en": {
+          "n": 7,
+          "important_coverage": 0.75,
+          "point_grounded_rate": 0.2,
+          "mean_unsupported_token_rate": 0.7985714285714286,
+          "latency_ms": 6620.0,
+          "category_accuracy": 0.8571428571428571,
+          "attribution_accuracy": 0.7142857142857143,
+          "title_accuracy": 0.7142857142857143
+        },
+        "ja": {
+          "n": 6,
+          "important_coverage": 0.16666666666666666,
+          "point_grounded_rate": 0.46666666666666673,
+          "mean_unsupported_token_rate": 0.41033897512814344,
+          "latency_ms": 6940.0,
+          "category_accuracy": 0.6666666666666666,
+          "attribution_accuracy": 0.6666666666666666,
+          "title_accuracy": 0.5
+        },
+        "zh-Hans": {
+          "n": 3,
+          "important_coverage": 0.5,
+          "point_grounded_rate": 0.5333333333333333,
+          "mean_unsupported_token_rate": 0.41553688141923434,
+          "latency_ms": 7000.0,
+          "category_accuracy": 0.6666666666666666,
+          "attribution_accuracy": 1.0,
+          "title_accuracy": 0.6666666666666666
+        },
+        "zh-Hant": {
+          "n": 4,
+          "important_coverage": 0.3125,
+          "point_grounded_rate": 0.5,
+          "mean_unsupported_token_rate": 0.39279212524063783,
+          "latency_ms": 6637.5,
+          "category_accuracy": 0.75,
+          "attribution_accuracy": 0.5,
+          "title_accuracy": 0.75
+        }
+      }
+    },
+    "F_ax_ocr_vlm_fusion:teacher_qwen3vl_2b": {
+      "overall": {
+        "n": 20,
+        "important_coverage": 0.45,
+        "point_grounded_rate": 0.39,
+        "mean_unsupported_token_rate": 0.5434906497994557,
+        "latency_ms": 6776.5,
+        "category_accuracy": 0.75,
+        "attribution_accuracy": 0.7,
+        "title_accuracy": 0.65
+      },
+      "by_category": {
+        "unknown_site": {
+          "n": 5,
+          "important_coverage": 0.3,
+          "point_grounded_rate": 0.4,
+          "mean_unsupported_token_rate": 0.5202678264288172,
+          "latency_ms": 6264.0,
+          "category_accuracy": 0.0,
+          "attribution_accuracy": 1.0,
+          "title_accuracy": 0.4
+        },
+        "web": {
+          "n": 5,
+          "important_coverage": 0.45,
+          "point_grounded_rate": 0.6799999999999999,
+          "mean_unsupported_token_rate": 0.3605470439383483,
+          "latency_ms": 7010.0,
+          "category_accuracy": 1.0,
+          "attribution_accuracy": 0.4,
+          "title_accuracy": 1.0
+        },
+        "x_sns": {
+          "n": 5,
+          "important_coverage": 0.55,
+          "point_grounded_rate": 0.28,
+          "mean_unsupported_token_rate": 0.6044615384615384,
+          "latency_ms": 6316.0,
+          "category_accuracy": 1.0,
+          "attribution_accuracy": 0.8,
+          "title_accuracy": 0.6
+        },
+        "youtube": {
+          "n": 5,
+          "important_coverage": 0.5,
+          "point_grounded_rate": 0.2,
+          "mean_unsupported_token_rate": 0.688686190369119,
+          "latency_ms": 7516.0,
+          "category_accuracy": 1.0,
+          "attribution_accuracy": 0.6,
+          "title_accuracy": 0.6
+        }
+      },
+      "by_language": {
+        "en": {
+          "n": 7,
+          "important_coverage": 0.75,
+          "point_grounded_rate": 0.2,
+          "mean_unsupported_token_rate": 0.7985714285714286,
+          "latency_ms": 6620.0,
+          "category_accuracy": 0.8571428571428571,
+          "attribution_accuracy": 0.7142857142857143,
+          "title_accuracy": 0.7142857142857143
+        },
+        "ja": {
+          "n": 6,
+          "important_coverage": 0.16666666666666666,
+          "point_grounded_rate": 0.46666666666666673,
+          "mean_unsupported_token_rate": 0.41033897512814344,
+          "latency_ms": 6940.0,
+          "category_accuracy": 0.6666666666666666,
+          "attribution_accuracy": 0.6666666666666666,
+          "title_accuracy": 0.5
+        },
+        "zh-Hans": {
+          "n": 3,
+          "important_coverage": 0.5,
+          "point_grounded_rate": 0.5333333333333333,
+          "mean_unsupported_token_rate": 0.41553688141923434,
+          "latency_ms": 7000.0,
+          "category_accuracy": 0.6666666666666666,
+          "attribution_accuracy": 1.0,
+          "title_accuracy": 0.6666666666666666
+        },
+        "zh-Hant": {
+          "n": 4,
+          "important_coverage": 0.3125,
+          "point_grounded_rate": 0.5,
+          "mean_unsupported_token_rate": 0.39279212524063783,
+          "latency_ms": 6637.5,
+          "category_accuracy": 0.75,
+          "attribution_accuracy": 0.5,
+          "title_accuracy": 0.75
+        }
+      }
+    },
+    "D_vlm_teacher:teacher_qwen3vl_4b": {
+      "overall": {
+        "n": 20,
+        "important_coverage": 0.325,
+        "point_grounded_rate": 0.2375,
+        "mean_unsupported_token_rate": 0.6310117941120701,
+        "latency_ms": 8128.5,
+        "category_accuracy": 0.75,
+        "attribution_accuracy": 0.5,
+        "title_accuracy": 0.7
+      },
+      "by_category": {
+        "unknown_site": {
+          "n": 5,
+          "important_coverage": 0.2,
+          "point_grounded_rate": 0.2,
+          "mean_unsupported_token_rate": 0.6551122046168486,
+          "latency_ms": 8188.0,
+          "category_accuracy": 0.0,
+          "attribution_accuracy": 0.2,
+          "title_accuracy": 0.4
+        },
+        "web": {
+          "n": 5,
+          "important_coverage": 0.25,
+          "point_grounded_rate": 0.55,
+          "mean_unsupported_token_rate": 0.39535950729541436,
+          "latency_ms": 8010.0,
+          "category_accuracy": 1.0,
+          "attribution_accuracy": 0.0,
+          "title_accuracy": 1.0
+        },
+        "x_sns": {
+          "n": 5,
+          "important_coverage": 0.35,
+          "point_grounded_rate": 0.1,
+          "mean_unsupported_token_rate": 0.7595454545454545,
+          "latency_ms": 7888.0,
+          "category_accuracy": 1.0,
+          "attribution_accuracy": 1.0,
+          "title_accuracy": 0.4
+        },
+        "youtube": {
+          "n": 5,
+          "important_coverage": 0.5,
+          "point_grounded_rate": 0.1,
+          "mean_unsupported_token_rate": 0.714030009990563,
+          "latency_ms": 8428.0,
+          "category_accuracy": 1.0,
+          "attribution_accuracy": 0.8,
+          "title_accuracy": 1.0
+        }
+      },
+      "by_language": {
+        "en": {
+          "n": 7,
+          "important_coverage": 0.42857142857142855,
+          "point_grounded_rate": 0.14285714285714285,
+          "mean_unsupported_token_rate": 0.8008928571428572,
+          "latency_ms": 7844.285714285715,
+          "category_accuracy": 0.8571428571428571,
+          "attribution_accuracy": 0.5714285714285714,
+          "title_accuracy": 0.8571428571428571
+        },
+        "ja": {
+          "n": 6,
+          "important_coverage": 0.25,
+          "point_grounded_rate": 0.25,
+          "mean_unsupported_token_rate": 0.5601644949163624,
+          "latency_ms": 8946.666666666666,
+          "category_accuracy": 0.6666666666666666,
+          "attribution_accuracy": 0.6666666666666666,
+          "title_accuracy": 0.6666666666666666
+        },
+        "zh-Hans": {
+          "n": 3,
+          "important_coverage": 0.4166666666666667,
+          "point_grounded_rate": 0.3333333333333333,
+          "mean_unsupported_token_rate": 0.5192203840783963,
+          "latency_ms": 6780.0,
+          "category_accuracy": 0.6666666666666666,
+          "attribution_accuracy": 0.3333333333333333,
+          "title_accuracy": 0.6666666666666666
+        },
+        "zh-Hant": {
+          "n": 4,
+          "important_coverage": 0.1875,
+          "point_grounded_rate": 0.3125,
+          "mean_unsupported_token_rate": 0.5238344401270099,
+          "latency_ms": 8410.0,
+          "category_accuracy": 0.75,
+          "attribution_accuracy": 0.25,
+          "title_accuracy": 0.5
+        }
+      }
+    },
+    "E_ocr_vlm_fusion:teacher_qwen3vl_4b": {
+      "overall": {
+        "n": 20,
+        "important_coverage": 0.4125,
+        "point_grounded_rate": 0.34,
+        "mean_unsupported_token_rate": 0.55611895909918,
+        "latency_ms": 8128.5,
+        "category_accuracy": 0.75,
+        "attribution_accuracy": 0.5,
+        "title_accuracy": 0.7
+      },
+      "by_category": {
+        "unknown_site": {
+          "n": 5,
+          "important_coverage": 0.25,
+          "point_grounded_rate": 0.32,
+          "mean_unsupported_token_rate": 0.5640897636934789,
+          "latency_ms": 8188.0,
+          "category_accuracy": 0.0,
+          "attribution_accuracy": 0.2,
+          "title_accuracy": 0.4
+        },
+        "web": {
+          "n": 5,
+          "important_coverage": 0.4,
+          "point_grounded_rate": 0.56,
+          "mean_unsupported_token_rate": 0.3981923677410934,
+          "latency_ms": 8010.0,
+          "category_accuracy": 1.0,
+          "attribution_accuracy": 0.0,
+          "title_accuracy": 1.0
+        },
+        "x_sns": {
+          "n": 5,
+          "important_coverage": 0.4,
+          "point_grounded_rate": 0.24000000000000005,
+          "mean_unsupported_token_rate": 0.640969696969697,
+          "latency_ms": 7888.0,
+          "category_accuracy": 1.0,
+          "attribution_accuracy": 1.0,
+          "title_accuracy": 0.4
+        },
+        "youtube": {
+          "n": 5,
+          "important_coverage": 0.6,
+          "point_grounded_rate": 0.24000000000000005,
+          "mean_unsupported_token_rate": 0.6212240079924504,
+          "latency_ms": 8428.0,
+          "category_accuracy": 1.0,
+          "attribution_accuracy": 0.8,
+          "title_accuracy": 1.0
+        }
+      },
+      "by_language": {
+        "en": {
+          "n": 7,
+          "important_coverage": 0.5714285714285714,
+          "point_grounded_rate": 0.17142857142857146,
+          "mean_unsupported_token_rate": 0.785952380952381,
+          "latency_ms": 7844.285714285715,
+          "category_accuracy": 0.8571428571428571,
+          "attribution_accuracy": 0.5714285714285714,
+          "title_accuracy": 0.8571428571428571
+        },
+        "ja": {
+          "n": 6,
+          "important_coverage": 0.25,
+          "point_grounded_rate": 0.4000000000000001,
+          "mean_unsupported_token_rate": 0.44971889752039157,
+          "latency_ms": 8946.666666666666,
+          "category_accuracy": 0.6666666666666666,
+          "attribution_accuracy": 0.6666666666666666,
+          "title_accuracy": 0.6666666666666666
+        },
+        "zh-Hans": {
+          "n": 3,
+          "important_coverage": 0.5,
+          "point_grounded_rate": 0.4666666666666666,
+          "mean_unsupported_token_rate": 0.415376307262717,
+          "latency_ms": 6780.0,
+          "category_accuracy": 0.6666666666666666,
+          "attribution_accuracy": 0.3333333333333333,
+          "title_accuracy": 0.6666666666666666
+        },
+        "zh-Hant": {
+          "n": 4,
+          "important_coverage": 0.3125,
+          "point_grounded_rate": 0.45,
+          "mean_unsupported_token_rate": 0.41906755210160784,
+          "latency_ms": 8410.0,
+          "category_accuracy": 0.75,
+          "attribution_accuracy": 0.25,
+          "title_accuracy": 0.5
+        }
+      }
+    },
+    "F_ax_ocr_vlm_fusion:teacher_qwen3vl_4b": {
+      "overall": {
+        "n": 20,
+        "important_coverage": 0.4125,
+        "point_grounded_rate": 0.34,
+        "mean_unsupported_token_rate": 0.55611895909918,
+        "latency_ms": 8128.5,
+        "category_accuracy": 0.75,
+        "attribution_accuracy": 0.7,
+        "title_accuracy": 0.75
+      },
+      "by_category": {
+        "unknown_site": {
+          "n": 5,
+          "important_coverage": 0.25,
+          "point_grounded_rate": 0.32,
+          "mean_unsupported_token_rate": 0.5640897636934789,
+          "latency_ms": 8188.0,
+          "category_accuracy": 0.0,
+          "attribution_accuracy": 0.8,
+          "title_accuracy": 0.4
+        },
+        "web": {
+          "n": 5,
+          "important_coverage": 0.4,
+          "point_grounded_rate": 0.56,
+          "mean_unsupported_token_rate": 0.3981923677410934,
+          "latency_ms": 8010.0,
+          "category_accuracy": 1.0,
+          "attribution_accuracy": 0.2,
+          "title_accuracy": 1.0
+        },
+        "x_sns": {
+          "n": 5,
+          "important_coverage": 0.4,
+          "point_grounded_rate": 0.24000000000000005,
+          "mean_unsupported_token_rate": 0.640969696969697,
+          "latency_ms": 7888.0,
+          "category_accuracy": 1.0,
+          "attribution_accuracy": 1.0,
+          "title_accuracy": 0.6
+        },
+        "youtube": {
+          "n": 5,
+          "important_coverage": 0.6,
+          "point_grounded_rate": 0.24000000000000005,
+          "mean_unsupported_token_rate": 0.6212240079924504,
+          "latency_ms": 8428.0,
+          "category_accuracy": 1.0,
+          "attribution_accuracy": 0.8,
+          "title_accuracy": 1.0
+        }
+      },
+      "by_language": {
+        "en": {
+          "n": 7,
+          "important_coverage": 0.5714285714285714,
+          "point_grounded_rate": 0.17142857142857146,
+          "mean_unsupported_token_rate": 0.785952380952381,
+          "latency_ms": 7844.285714285715,
+          "category_accuracy": 0.8571428571428571,
+          "attribution_accuracy": 0.5714285714285714,
+          "title_accuracy": 0.8571428571428571
+        },
+        "ja": {
+          "n": 6,
+          "important_coverage": 0.25,
+          "point_grounded_rate": 0.4000000000000001,
+          "mean_unsupported_token_rate": 0.44971889752039157,
+          "latency_ms": 8946.666666666666,
+          "category_accuracy": 0.6666666666666666,
+          "attribution_accuracy": 0.8333333333333334,
+          "title_accuracy": 0.6666666666666666
+        },
+        "zh-Hans": {
+          "n": 3,
+          "important_coverage": 0.5,
+          "point_grounded_rate": 0.4666666666666666,
+          "mean_unsupported_token_rate": 0.415376307262717,
+          "latency_ms": 6780.0,
+          "category_accuracy": 0.6666666666666666,
+          "attribution_accuracy": 0.6666666666666666,
+          "title_accuracy": 0.6666666666666666
+        },
+        "zh-Hant": {
+          "n": 4,
+          "important_coverage": 0.3125,
+          "point_grounded_rate": 0.45,
+          "mean_unsupported_token_rate": 0.41906755210160784,
+          "latency_ms": 8410.0,
+          "category_accuracy": 0.75,
+          "attribution_accuracy": 0.75,
+          "title_accuracy": 0.75
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+OCR x_sns/mastodon n=100 old: CER=0.319 lineF1=0.646 tokF1=0.542
+OCR x_sns/mastodon n=100 new: CER=0.315 lineF1=0.661 tokF1=0.542
+OCR x_sns/x_embed n=27 old: CER=0.471 lineF1=0.685 tokF1=0.535
+OCR x_sns/x_embed n=27 new: CER=0.589 lineF1=0.664 tokF1=0.586
+OCR x_sns/ja n=32 old CER=0.424/line=0.534 new CER=0.306/line=0.719
+OCR x_sns/en n=75 old CER=0.318/line=0.713 new CER=0.403/line=0.655
+OCR x_sns/zh-Hant n=18 old CER=0.358/line=0.628 new CER=0.365/line=0.594
+OCR x_sns/zh-Hans n=2 old CER=0.380/line=0.616 new CER=0.428/line=0.602
+OCR youtube/youtube n=63 old: CER=0.653 lineF1=0.509 tokF1=0.448
+OCR youtube/youtube n=63 new: CER=0.678 lineF1=0.554 tokF1=0.516
+OCR youtube/ja n=16 old CER=0.664/line=0.254 new CER=0.543/line=0.588
+OCR youtube/en n=16 old CER=0.450/line=0.639 new CER=0.471/line=0.619
+OCR youtube/zh-Hant n=16 old CER=0.538/line=0.587 new CER=0.606/line=0.469
+OCR youtube/zh-Hans n=15 old CER=0.978/line=0.558 new CER=1.122/line=0.541
+OCR web/arxiv n=8 old: CER=0.135 lineF1=0.897 tokF1=0.796
+OCR web/arxiv n=8 new: CER=0.025 lineF1=0.943 tokF1=0.927
+OCR web/docs n=8 old: CER=0.211 lineF1=0.811 tokF1=0.617
+OCR web/docs n=8 new: CER=0.145 lineF1=0.887 tokF1=0.809
+OCR web/wikipedia n=57 old: CER=0.354 lineF1=0.622 tokF1=0.557
+OCR web/wikipedia n=57 new: CER=0.252 lineF1=0.747 tokF1=0.736
+OCR web/ja n=17 old CER=0.670/line=0.206 new CER=0.312/line=0.739
+OCR web/en n=25 old CER=0.198/line=0.843 new CER=0.162/line=0.832
+OCR web/zh-Hant n=14 old CER=0.320/line=0.708 new CER=0.312/line=0.724
+OCR web/zh-Hans n=17 old CER=0.126/line=0.860 new CER=0.118/line=0.807
+OCR unknown_site/unknown_site n=39 old: CER=0.467 lineF1=0.559 tokF1=0.474
+OCR unknown_site/unknown_site n=39 new: CER=0.433 lineF1=0.604 tokF1=0.582
+OCR unknown_site/ja n=11 old CER=0.557/line=0.420 new CER=0.438/line=0.566
+OCR unknown_site/en n=10 old CER=0.358/line=0.754 new CER=0.379/line=0.744
+OCR unknown_site/zh-Hant n=11 old CER=0.557/line=0.486 new CER=0.529/line=0.519
+OCR unknown_site/zh-Hans n=7 old CER=0.339/line=0.614 new CER=0.354/line=0.596
+METHOD A_ocr_only_gist x_sns/mastodon n=25 cat=0.560 attr=0.000 title=0.000 impCov=0.670 grounded=0.680
+METHOD A_ocr_only_gist x_sns/x_embed n=7 cat=1.000 attr=0.000 title=0.429 impCov=0.607 grounded=0.286
+METHOD A_ocr_only_gist youtube/youtube n=19 cat=1.000 attr=0.000 title=0.000 impCov=0.605 grounded=0.667
+METHOD A_ocr_only_gist web/arxiv n=4 cat=1.000 attr=0.000 title=0.000 impCov=0.750 grounded=0.500
+METHOD A_ocr_only_gist web/docs n=2 cat=0.000 attr=0.000 title=0.000 impCov=0.625 grounded=0.833
+METHOD A_ocr_only_gist web/wikipedia n=11 cat=0.818 attr=0.000 title=0.455 impCov=0.455 grounded=0.727
+METHOD A_ocr_only_gist unknown_site/unknown_site n=11 cat=0.909 attr=0.000 title=0.364 impCov=0.568 grounded=0.697
+METHOD B_ax_ocr_rules x_sns/mastodon n=25 cat=0.960 attr=1.000 title=0.960 impCov=0.650 grounded=0.730
+METHOD B_ax_ocr_rules x_sns/x_embed n=7 cat=1.000 attr=1.000 title=0.143 impCov=0.071 grounded=0.143
+METHOD B_ax_ocr_rules youtube/youtube n=19 cat=1.000 attr=1.000 title=1.000 impCov=0.697 grounded=0.618
+METHOD B_ax_ocr_rules web/arxiv n=4 cat=1.000 attr=0.000 title=0.000 impCov=0.312 grounded=0.500
+METHOD B_ax_ocr_rules web/docs n=2 cat=0.000 attr=0.500 title=0.500 impCov=0.750 grounded=0.750
+METHOD B_ax_ocr_rules web/wikipedia n=11 cat=1.000 attr=0.273 title=0.273 impCov=0.614 grounded=0.864
+METHOD B_ax_ocr_rules unknown_site/unknown_site n=11 cat=0.818 attr=0.545 title=0.364 impCov=0.727 grounded=0.750

@@ -1,0 +1,262 @@
+{
+  "schema": "engawa_s2_real_screen_dataset_manifest_v1",
+  "title": "Engawa Social & Web Understanding Stage 2 — Real Screen Dataset",
+  "captured_date_utc": "2026-12-20",
+  "capture_method": "Microsoft Edge headless (mobile viewport 412x915, DPR1, locale/UA per language) via playwright-core; public pages only; no login, no paywall/DM/DRM/ToS bypass, no private accounts or credentials.",
+  "total_valid_real_screens": 302,
+  "target_range": "200-500",
+  "category_counts": {
+    "youtube": 63,
+    "web": 73,
+    "unknown_site": 39,
+    "x_sns": 127
+  },
+  "language_counts": {
+    "ja": 76,
+    "en": 126,
+    "zh-Hant": 59,
+    "zh-Hans": 41
+  },
+  "split_counts": {
+    "train": 168,
+    "calib": 55,
+    "test": 79
+  },
+  "source_kind_counts": {
+    "unknown_site:unknown_site": 39,
+    "web:arxiv": 8,
+    "web:docs": 8,
+    "web:wikipedia": 57,
+    "x_sns:mastodon": 100,
+    "x_sns:x_embed": 27,
+    "youtube:youtube": 63
+  },
+  "category_language_split_counts": {
+    "unknown_site|en|calib": 2,
+    "unknown_site|en|test": 1,
+    "unknown_site|en|train": 7,
+    "unknown_site|ja|test": 4,
+    "unknown_site|ja|train": 7,
+    "unknown_site|zh-Hans|test": 3,
+    "unknown_site|zh-Hans|train": 4,
+    "unknown_site|zh-Hant|calib": 2,
+    "unknown_site|zh-Hant|test": 3,
+    "unknown_site|zh-Hant|train": 6,
+    "web|en|calib": 4,
+    "web|en|test": 8,
+    "web|en|train": 13,
+    "web|ja|calib": 1,
+    "web|ja|test": 4,
+    "web|ja|train": 12,
+    "web|zh-Hans|calib": 4,
+    "web|zh-Hans|test": 3,
+    "web|zh-Hans|train": 10,
+    "web|zh-Hant|calib": 5,
+    "web|zh-Hant|test": 2,
+    "web|zh-Hant|train": 7,
+    "x_sns|en|calib": 17,
+    "x_sns|en|test": 19,
+    "x_sns|en|train": 39,
+    "x_sns|ja|calib": 7,
+    "x_sns|ja|test": 7,
+    "x_sns|ja|train": 18,
+    "x_sns|zh-Hans|calib": 1,
+    "x_sns|zh-Hans|train": 1,
+    "x_sns|zh-Hant|calib": 3,
+    "x_sns|zh-Hant|test": 6,
+    "x_sns|zh-Hant|train": 9,
+    "youtube|en|test": 7,
+    "youtube|en|train": 9,
+    "youtube|ja|calib": 3,
+    "youtube|ja|test": 2,
+    "youtube|ja|train": 11,
+    "youtube|zh-Hans|calib": 3,
+    "youtube|zh-Hans|test": 5,
+    "youtube|zh-Hans|train": 7,
+    "youtube|zh-Hant|calib": 3,
+    "youtube|zh-Hant|test": 5,
+    "youtube|zh-Hant|train": 8
+  },
+  "storage_counts": {
+    "derived_only": 245,
+    "repo_committable": 57
+  },
+  "committable_screenshot_files": 57,
+  "committable_screenshot_bytes_estimate": 4454216,
+  "unique_urls": 302,
+  "duplicate_urls_among_valid": 0,
+  "cross_split_shared_url_count": 0,
+  "split_isolation": {
+    "method": "sha256(category|language|url) mod 100 -> train<55, calib<75, test>=75",
+    "cross_split_same_url": 0
+  },
+  "languages": [
+    "ja",
+    "en",
+    "zh-Hant",
+    "zh-Hans"
+  ],
+  "label_provenance": {
+    "human_labels": 0,
+    "teacher_vlm_labels_used_as_ground_truth": 0,
+    "independent_reference": "Browser DOM/accessibility-derived visible text lines, headings, image alt, regions and anchors captured at the same moment (stage2_ref.py).",
+    "reference_limitations": "DOM token-line reconstruction can merge UI fragments (seen in a few banners); it is independent of OCR/teacher but not a human transcription. Attribution references are extracted from visible DOM anchors/title/host.",
+    "ocr_ground_truth": "DOM-derived visible-text reference; real OCR outputs evaluated against it (RapidOCR 1.2.3, RapidOCR 3.10 lang-specific, Qwen3-VL OCR if run)."
+  },
+  "privacy_and_license": {
+    "private_accounts": 0,
+    "dms": 0,
+    "credentials": 0,
+    "paywalled_or_drm": 0,
+    "x_public_embeds": {
+      "count": 27,
+      "source": "official platform.twitter.com embed pages for public posts",
+      "screenshot_storage": "not committed (derived fixture only; URL/hash recorded)"
+    },
+    "mastodon_public_posts": {
+      "count": 100,
+      "source": "Mastodon public tag RSS feeds and public post pages (substitute for X feed; X login not used)",
+      "screenshot_storage": "not committed"
+    },
+    "youtube_public_watch_pages": {
+      "count": 63,
+      "source": "public mobile YouTube watch pages discovered via public search (no login; video media blocked)",
+      "screenshot_storage": "not committed"
+    },
+    "wikipedia": {
+      "count": 57,
+      "license": "CC BY-SA 4.0",
+      "screenshot_storage": "committed with attribution URL/title in fixtures/real_screens_allowed"
+    },
+    "arxiv_and_docs": {
+      "count": 16,
+      "screenshot_storage": "not committed (derived only)"
+    },
+    "unknown_public_sites": {
+      "count": 39,
+      "note": "public web apps/sites in mobile browser; native Android app screens not captured (no device/emulator).",
+      "screenshot_storage": "not committed"
+    }
+  },
+  "known_limitations": [
+    "X app feed requires login; only public X post embeds (27) captured; SNS category supplemented with Mastodon (100) as explicitly allowed substitution.",
+    "Native Android app screenshots / AccessibilityService trees were not available; browser DOM/accessibility-derived nodes are used as the accessibility route proxy. Unknown apps are actually unknown public mobile web apps/sites.",
+    "Chinese SNS (zh-Hans) coverage is thin (2 of 127 SNS screens); language distribution is imbalanced.",
+    "YouTube captures are public watch pages with paused/embedded video frames and UI, not recorded multi-minute playback with audio.",
+    "No human evaluation labels were collected; DOM-derived references are independent of OCR/teacher but imperfect.",
+    "Raw screenshots of X/Mastodon/YouTube/other non-CC pages are not committed; their URL/SHA-256/hash/reference/DOM/OCR fixtures are saved and re-capture script is provided."
+  ],
+  "capture_counts": {
+    "url_candidates": 263,
+    "youtube_candidates": 63,
+    "raw_attempts": 325,
+    "valid": 302,
+    "invalid": 23
+  },
+  "files": {
+    "data/real_screens.json": {
+      "bytes": 7956050,
+      "sha256": "0cd46bf24f391ab83d8d1b1ed147ef72fd5d4af5845b1fdda952f45e33b196cd"
+    },
+    "data/reference_screens.json": {
+      "bytes": 1148039,
+      "sha256": "76c4695beca7033d6220df5df99e057735d0d93c1628aff2c8a05180a9fb53cb"
+    },
+    "data/ocr_lang_map.json": {
+      "bytes": 9120,
+      "sha256": "d5c70d8877ad066f0013dc52b8e1d21bd76050848f71510ba1238b8bebc25779"
+    },
+    "data/url_candidates.json": {
+      "bytes": 100556,
+      "sha256": "a76a9df323373b3e7d20213ad766a28f760f7b121a87f926ca405a8c419fc985"
+    },
+    "data/youtube_urls.json": {
+      "bytes": 26047,
+      "sha256": "5be47a436a7211ef248d2b6f7e6489cf58489e3fe229f8f95ae3ea4ae38a4f6b"
+    },
+    "data/teacher_4b_subset.json": {
+      "bytes": 466,
+      "sha256": "14ae8633854fd46c77e316a88dcb4e7c217cd113f252dc98a90a7f24f400e411"
+    },
+    "results/api_cost_real.json": {
+      "bytes": 6551,
+      "sha256": "f2bbbd67e008fbea013801112a334bdfa6990cbc6b4a7070219150b1d527f014"
+    },
+    "results/distillation_real.json": {
+      "bytes": 2878,
+      "sha256": "c50ae15450522032f0dc13aa3364e0766ada09faeae42be3eaf20b9a125b1790"
+    },
+    "results/important_retention_real.json": {
+      "bytes": 2613,
+      "sha256": "b80c0b80b830bdb68c04750b091c8836349bab9037946bb8e70a11b5a04b8dad"
+    },
+    "results/ocr_hybrid.json": {
+      "bytes": 4128,
+      "sha256": "2737d3dc6848213153f6c74446143915fa0263ccafb2d519c844d18a8cf3b942"
+    },
+    "results/ocr_ja_upscale2x.json": {
+      "bytes": 173330,
+      "sha256": "19377e62c37cff1ab2779202b5fb66f344d37384d0aeaed0941d94155bcdfacd"
+    },
+    "results/ocr_modern_rapidocr310.json": {
+      "bytes": 647614,
+      "sha256": "c2a6ad6c020c46b8e0f0553e6888271bc71f22608d7bdd999ebb118fb14b0279"
+    },
+    "results/ocr_old_rapidocr123.json": {
+      "bytes": 644640,
+      "sha256": "ab2840190d8c99dc807388ed7f7c809ba0c2c98c61c5ad824a320d85fe7e1948"
+    },
+    "results/real_eval.json": {
+      "bytes": 1014709,
+      "sha256": "fb9362f4412c4f642ffd529070ecd8c628445618a5720c76c2e5ef21f43b0181"
+    },
+    "results/real_experience.json": {
+      "bytes": 38698,
+      "sha256": "2bc9e8aa41d1bc35a420969ec086a13c9221caa89c52343ae96a544faff7365a"
+    },
+    "results/real_memory.json": {
+      "bytes": 3365,
+      "sha256": "b83deb54d85fb3501e30676e25824520e2f07318763d557ae9645da9b993594c"
+    },
+    "results/real_memory_embed.json": {
+      "bytes": 709,
+      "sha256": "851c70f6f7943bfe466e5f9c3dcd5385174ebd4d8594fe82c73d8275e1eddd37"
+    },
+    "results/real_memory_embed_results.json": {
+      "bytes": 214270,
+      "sha256": "aebbe3f46afa66dfe0fee7e01ee374b9d19866fe7e734634b2be0678133d6161"
+    },
+    "results/teacher_4b_matched_comparison.json": {
+      "bytes": 42940,
+      "sha256": "e6d48ca5515d6fbdf35bdd37a7518f5c76203bc990e7b61ded4bab38ba1f91ce"
+    },
+    "results/teacher_qwen3vl_2b.json": {
+      "bytes": 533280,
+      "sha256": "8af5f18755c6fb4344fce6a139bf37988e2dd0240afb0fbd67208b9f5d72a529"
+    },
+    "results/teacher_qwen3vl_4b.json": {
+      "bytes": 34296,
+      "sha256": "6b1b3321edb16d89229efd0910fffa58bf2aef0eb68c98b10ff866aae084f777"
+    },
+    "fixtures/real_replay_unknown_site.json": {
+      "bytes": 47831,
+      "sha256": "2d161b32faf4901fef50e6075da0cb707bf3547987c5f4ffb9a4c78913c3d23b"
+    },
+    "fixtures/real_replay_web.json": {
+      "bytes": 94236,
+      "sha256": "ee0595663c173757bc9df85b0c33362957dddbb223c2c29c6345b56d501be198"
+    },
+    "fixtures/real_replay_x_sns.json": {
+      "bytes": 68051,
+      "sha256": "fa6292ae9a6ec29d7f9af6333e39212b182067c37335dc5ff8817cd6a04f3fcf"
+    },
+    "fixtures/real_replay_youtube.json": {
+      "bytes": 79374,
+      "sha256": "9c8514a1e8e92c50fe796feee3fb785e357b6bbc8c7db8118bae3b36e1b11611"
+    }
+  },
+  "reference_coverage": {
+    "screens_with_attribution": 297,
+    "screens_with_important_lines": 302
+  }
+}

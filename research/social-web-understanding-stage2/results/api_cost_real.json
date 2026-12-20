@@ -1,0 +1,157 @@
+{
+  "schema": "engawa_s2_api_cost_v1",
+  "real_api_calls": 0,
+  "pricing_source": "https://api-docs.deepseek.com/quick_start/pricing.md and /guides/vision.md fetched 2026-12-20",
+  "assumptions": {
+    "fx_jpy_per_usd": 161.5,
+    "fx_source": "Frankfurter/ECB snapshot 2026-12-18",
+    "monthly_usage": "60 hours = 2h/day x 30 days",
+    "prices_usd_per_mtok": {
+      "deepseek-flash": {
+        "in_peak": 0.3,
+        "in_off": 0.15,
+        "out_peak": 1.2,
+        "out_off": 0.6,
+        "vision": true
+      },
+      "deepseek-v4-pro": {
+        "in_peak": 1.32,
+        "in_off": 0.66,
+        "out_peak": 3.96,
+        "out_off": 1.98,
+        "vision": false
+      }
+    },
+    "text_input_tokens_per_consult": 300,
+    "output_tokens_per_consult": 120,
+    "image_tokens_per_image": 1024,
+    "image_token_note": "DeepSeek Vision guide: images resized, upper bound 1024 image tokens per image; low detail 512x512; exact token count depends on dimensions.",
+    "cache_assumption": "no cache hits assumed (cache-miss prices, conservative)",
+    "peak_hours_note": "official peak = 01:00-04:00 and 06:00-10:00 UTC Mon-Fri excluding Chinese holidays; off-peak is half price",
+    "no_vision_for_v4_pro": "DeepSeek pricing table lists Vision only for deepseek-flash; v4-pro image consults not assumed possible."
+  },
+  "observed_real_screen_policy": {
+    "timeline_seconds": 3300,
+    "consultations": 18,
+    "text_consults": 18,
+    "image_consults": 0,
+    "policy_token_estimate": 2160,
+    "scale_to_60h": 65.45454545454545,
+    "calls_per_hour": 19.636363636363637
+  },
+  "scenarios": [
+    {
+      "scenario": "E_real_replay_policy (scaled to 60h)",
+      "calls_per_hour": 19.636363636363637,
+      "calls": 1178.1818181818182,
+      "image_calls": 0,
+      "input_tokens": 353455,
+      "output_tokens": 141382,
+      "usd_peak": 0.2756945454545454,
+      "jpy_peak": 44.524669090909086,
+      "usd_off": 0.1378472727272727,
+      "jpy_off": 22.262334545454543,
+      "basis": "measured simulated policy over 3300s real-screen timeline: 18 consultations (18 text, 0 image); scale x65.45",
+      "within_500_flash_peak": true,
+      "within_500_flash_offpeak": true,
+      "contributions_usd": {
+        "text_input": 0.0
+      }
+    },
+    {
+      "scenario": "cap_120ph_1_per_30s",
+      "calls_per_hour": 120,
+      "calls": 7200.0,
+      "image_calls": 0,
+      "input_tokens": 2160000,
+      "output_tokens": 864000,
+      "usd_peak": 1.6848,
+      "jpy_peak": 272.09520000000003,
+      "usd_off": 0.8424,
+      "jpy_off": 136.04760000000002,
+      "basis": "cap/stress assumption image share 0.00%; text_in 300, out 120, image 1024 tok max (DeepSeek vision guide)",
+      "within_500_flash_peak": true,
+      "within_500_flash_offpeak": true,
+      "contributions_usd": {
+        "text_input": 0.0
+      }
+    },
+    {
+      "scenario": "cap_240ph_1_per_15s",
+      "calls_per_hour": 240,
+      "calls": 14400.0,
+      "image_calls": 0,
+      "input_tokens": 4320000,
+      "output_tokens": 1728000,
+      "usd_peak": 3.3696,
+      "jpy_peak": 544.1904000000001,
+      "usd_off": 1.6848,
+      "jpy_off": 272.09520000000003,
+      "basis": "cap/stress assumption image share 0.00%; text_in 300, out 120, image 1024 tok max (DeepSeek vision guide)",
+      "within_500_flash_peak": false,
+      "within_500_flash_offpeak": true,
+      "contributions_usd": {
+        "text_input": 0.0
+      }
+    },
+    {
+      "scenario": "stress_600ph_1_per_6s",
+      "calls_per_hour": 600,
+      "calls": 36000.0,
+      "image_calls": 0,
+      "input_tokens": 10800000,
+      "output_tokens": 4320000,
+      "usd_peak": 8.424,
+      "jpy_peak": 1360.4759999999999,
+      "usd_off": 4.212,
+      "jpy_off": 680.2379999999999,
+      "basis": "cap/stress assumption image share 0.00%; text_in 300, out 120, image 1024 tok max (DeepSeek vision guide)",
+      "within_500_flash_peak": false,
+      "within_500_flash_offpeak": false,
+      "contributions_usd": {
+        "text_input": 0.0
+      }
+    },
+    {
+      "scenario": "naive_360ph_every_10s",
+      "calls_per_hour": 360,
+      "calls": 21600.0,
+      "image_calls": 10800,
+      "input_tokens": 17539200,
+      "output_tokens": 2592000,
+      "usd_peak": 8.37216,
+      "jpy_peak": 1352.1038399999998,
+      "usd_off": 4.18608,
+      "jpy_off": 676.0519199999999,
+      "basis": "cap/stress assumption image share 50.00%; text_in 300, out 120, image 1024 tok max (DeepSeek vision guide)",
+      "within_500_flash_peak": false,
+      "within_500_flash_offpeak": false,
+      "contributions_usd": {
+        "text_input": 0.0
+      }
+    }
+  ],
+  "previous_stage1_comparison": {
+    "stage1_E_measured_scaled_flash_peak_jpy": 323.6,
+    "stage1_high_load_scaled_flash_peak_jpy": 976.8,
+    "analysis": "Stage1 counted mock calls per processed frame (528/40min = 792/h equivalent) leading to 323.6 JPY; its stress scenario (600/h, larger tokens) was 976.8 JPY. Stage2 gates consultations to uncertain/other/oversized cases (19.64/h in the 55-minute real-screen timeline, image share 0.0%), cutting calls ~40x vs Stage1; scenario cost is 44.5 JPY peak. At the observed image share, a 120/h cap costs 272.1 JPY peak (within 500 JPY) while 240/h costs 544.2 JPY (fails), so hard cap <=120/h with suppression at high load is required. If image share rises toward 20%, re-check the cap."
+  },
+  "recommended_guard": {
+    "model": "deepseek-flash only (Vision-capable); no v4-pro",
+    "max_calls_per_hour": 120,
+    "max_image_share": 0.2,
+    "max_text_input_tokens": 300,
+    "max_output_tokens": 120,
+    "monthly_hard_cap_jpy": 500,
+    "warn_threshold_jpy": 400,
+    "daily_soft_cap_jpy": 16.6,
+    "no_raw_video_or_audio_upload": true,
+    "no_upload_when_privacy_or_budget_blocks": true,
+    "suppression": "if projected month cost > 400 JPY or queue/backpressure high: downgrade image consults to text-only, then device-only/silent; never exceed 500 JPY"
+  },
+  "limitations": [
+    "No real DeepSeek API call or billing was measured; prices/FX can change; image token count is approximate.",
+    "The real-screen consultation frequency (19.64/h) comes from a 55-minute simulated timeline of real static screens, not a live 60-hour session; image share was 0.0% under the real-screen E policy.",
+    "Latency/quality of DeepSeek flash on these consults is unverified; public teacher outputs are not a substitute for DeepSeek."
+  ]
+}

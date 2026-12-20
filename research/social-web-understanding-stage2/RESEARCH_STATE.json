@@ -1,0 +1,181 @@
+{
+  "schema": "engawa_s2_research_state_v1",
+  "stage": "Social & Web Understanding Stage 2 (real screens, GPU teacher, selective distillation)",
+  "status": "see FINAL_REPORT.md",
+  "branch": "research/social-web-understanding-stage2",
+  "base_commit": "f01dc7c269b1e1bef03d98daa989728c4ecbe22e",
+  "real_data_items": 302,
+  "human_labels": 0,
+  "paid_api_calls": 0,
+  "teacher_models_run": [
+    "teacher_qwen3vl_2b.json",
+    "teacher_qwen3vl_4b.json"
+  ],
+  "embedding_teacher": {
+    "model": "Qwen3-Embedding-0.6B",
+    "file": "results/real_memory_embed.json",
+    "hit_at_5": 0.8451612903225807
+  },
+  "matched_4b_subset_file": "results/teacher_4b_matched_comparison.json",
+  "gpu": "T4 (sweb2-gpu), stopped; see CU_USAGE.md",
+  "total_cu_consumed_reported": 1.96,
+  "key_results": {
+    "real_screens_total": 302,
+    "category_counts": {
+      "youtube": 63,
+      "web": 73,
+      "unknown_site": 39,
+      "x_sns": 127
+    },
+    "test_screens": 79,
+    "ocr_old_cer": 0.42024939471901585,
+    "ocr_old_line_f1": 0.616014755649154,
+    "ocr_modern_cer": 0.4067409491647123,
+    "ocr_modern_line_f1": 0.6613625051154743,
+    "real_method_metrics": {
+      "A_ocr_only_gist": {
+        "n": 79,
+        "category_accuracy": 0.7974683544303798,
+        "attribution_accuracy": 0.0,
+        "title_accuracy": 0.1518987341772152,
+        "important_coverage": 0.6075949367088608,
+        "point_grounded_rate": 0.6455696202531646,
+        "mean_unsupported_token_rate": 0.3094933640447416,
+        "uncertain_rate": 1.0,
+        "abstention_ref_missing_cases": 3,
+        "latency_ms_mean": null
+      },
+      "B_ax_ocr_rules": {
+        "n": 79,
+        "category_accuracy": 0.9367088607594937,
+        "attribution_accuracy": 0.7721518987341772,
+        "title_accuracy": 0.6582278481012658,
+        "important_coverage": 0.6012658227848101,
+        "point_grounded_rate": 0.706081081081081,
+        "mean_unsupported_token_rate": 0.2541963181973115,
+        "uncertain_rate": 0.0,
+        "abstention_ref_missing_cases": 3,
+        "latency_ms_mean": null
+      },
+      "C_ax_ocr_title_rules": {
+        "n": 79,
+        "category_accuracy": 0.9746835443037974,
+        "attribution_accuracy": 1.0,
+        "title_accuracy": 0.8987341772151899,
+        "important_coverage": 0.6012658227848101,
+        "point_grounded_rate": 0.706081081081081,
+        "mean_unsupported_token_rate": 0.2541963181973115,
+        "uncertain_rate": 0.0,
+        "abstention_ref_missing_cases": 3,
+        "latency_ms_mean": null
+      },
+      "D_vlm_teacher:teacher_qwen3vl_2b": {
+        "n": 79,
+        "category_accuracy": 0.6455696202531646,
+        "attribution_accuracy": 0.6329113924050633,
+        "title_accuracy": 0.5316455696202531,
+        "important_coverage": 0.2468354430379747,
+        "point_grounded_rate": 0.25,
+        "mean_unsupported_token_rate": 0.6463922336090846,
+        "uncertain_rate": 0.08860759493670886,
+        "abstention_ref_missing_cases": 3,
+        "latency_ms_mean": 6645.06329113924
+      },
+      "E_ocr_vlm_fusion:teacher_qwen3vl_2b": {
+        "n": 79,
+        "category_accuracy": 0.6455696202531646,
+        "attribution_accuracy": 0.6329113924050633,
+        "title_accuracy": 0.5316455696202531,
+        "important_coverage": 0.4240506329113924,
+        "point_grounded_rate": 0.37848101265822787,
+        "mean_unsupported_token_rate": 0.5409153380190168,
+        "uncertain_rate": 0.08860759493670886,
+        "abstention_ref_missing_cases": 3,
+        "latency_ms_mean": 6645.06329113924
+      },
+      "F_ax_ocr_vlm_fusion:teacher_qwen3vl_2b": {
+        "n": 79,
+        "category_accuracy": 0.6455696202531646,
+        "attribution_accuracy": 0.6835443037974683,
+        "title_accuracy": 0.5822784810126582,
+        "important_coverage": 0.47468354430379744,
+        "point_grounded_rate": 0.3569620253164557,
+        "mean_unsupported_token_rate": 0.5521887828314385,
+        "uncertain_rate": 0.08860759493670886,
+        "abstention_ref_missing_cases": 3,
+        "latency_ms_mean": 6645.06329113924
+      },
+      "D_vlm_teacher:teacher_qwen3vl_4b": {
+        "n": 20,
+        "category_accuracy": 0.75,
+        "attribution_accuracy": 0.5,
+        "title_accuracy": 0.7,
+        "important_coverage": 0.325,
+        "point_grounded_rate": 0.2375,
+        "mean_unsupported_token_rate": 0.6310117941120701,
+        "uncertain_rate": 0.0,
+        "abstention_ref_missing_cases": 1,
+        "latency_ms_mean": 8128.5
+      },
+      "E_ocr_vlm_fusion:teacher_qwen3vl_4b": {
+        "n": 20,
+        "category_accuracy": 0.75,
+        "attribution_accuracy": 0.5,
+        "title_accuracy": 0.7,
+        "important_coverage": 0.4125,
+        "point_grounded_rate": 0.34,
+        "mean_unsupported_token_rate": 0.55611895909918,
+        "uncertain_rate": 0.0,
+        "abstention_ref_missing_cases": 1,
+        "latency_ms_mean": 8128.5
+      },
+      "F_ax_ocr_vlm_fusion:teacher_qwen3vl_4b": {
+        "n": 20,
+        "category_accuracy": 0.75,
+        "attribution_accuracy": 0.7,
+        "title_accuracy": 0.75,
+        "important_coverage": 0.4125,
+        "point_grounded_rate": 0.34,
+        "mean_unsupported_token_rate": 0.55611895909918,
+        "uncertain_rate": 0.0,
+        "abstention_ref_missing_cases": 1,
+        "latency_ms_mean": 8128.5
+      }
+    },
+    "memory_hit_at_5": {
+      "bm25": 0.5935483870967742,
+      "cos": 0.632258064516129,
+      "hybrid": 0.7483870967741936,
+      "hybrid_rerank_tiny": 0.7225806451612903
+    },
+    "distillation_adopted": {
+      "category": false,
+      "consultation_need": false
+    },
+    "real_deepseek_api_calls": 0
+  },
+  "artifacts_21_required": [
+    "FINAL_REPORT.md",
+    "REAL_SCREEN_DATASET_MANIFEST.json",
+    "JAPANESE_OCR_REPORT.md",
+    "MULTILINGUAL_OCR_REPORT.md",
+    "TEACHER_COMPARISON.csv",
+    "MODEL_COMPARISON.csv",
+    "X_REAL_SCREEN_REPORT.md",
+    "YOUTUBE_REAL_SCREEN_REPORT.md",
+    "WEB_REAL_SCREEN_REPORT.md",
+    "MEMORY_RETRIEVAL_REPORT.md",
+    "DISTILLATION_REPORT.md",
+    "EXPERIENCE_COMPARISON.md",
+    "JAPANESE_CONVERSATION_EXAMPLES.md",
+    "API_COST_REPORT.md",
+    "ANDROID_INTEGRATION_HANDOFF.md",
+    "FAILURE_CASES.json",
+    "PRIVACY_AND_LICENSE_AUDIT.md",
+    "CU_USAGE.md",
+    "REPRODUCE.md",
+    "RESEARCH_STATE.json",
+    "SHA256SUMS.txt"
+  ],
+  "next_research_auto_started": false
+}

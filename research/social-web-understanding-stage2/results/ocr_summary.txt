@@ -1,0 +1,36 @@
+== old_rapidocr123 n=302 CER=0.4202 lineP=0.6293 lineR=0.6417 lineF1=0.6160 tokF1=0.5327 WER_en=0.8815149840207598
+  lang en: n=126 CER=0.3143 lineF1=0.7325 tokF1=0.6063 WER=0.8815149840207598
+  lang ja: n=76 CER=0.5489 lineF1=0.3850 tokF1=0.2909 WER=None
+  lang zh-Hans: n=41 CER=0.4863 lineF1=0.6954 tokF1=0.7755 WER=None
+  lang zh-Hant: n=59 CER=0.4349 lineF1=0.6096 tokF1=0.5182 WER=None
+  cat unknown_site: n=39 CER=0.4670 lineF1=0.5593 tokF1=0.4744
+  cat web: n=73 CER=0.3144 lineF1=0.6725 tokF1=0.5900
+  cat x_sns: n=127 CER=0.3515 lineF1=0.6542 tokF1=0.5595
+  cat youtube: n=63 CER=0.6526 lineF1=0.5087 tokF1=0.4483
+== modern_rapidocr310 n=302 CER=0.4067 lineP=0.6471 lineR=0.7203 lineF1=0.6614 tokF1=0.6077 WER_en=0.7199245298541443
+  lang en: n=126 CER=0.3620 lineF1=0.6927 tokF1=0.5432 WER=0.7199245298541443
+  lang ja: n=76 CER=0.3762 lineF1=0.6737 tokF1=0.6731 WER=None
+  lang zh-Hans: n=41 CER=0.5408 lineF1=0.6635 tokF1=0.7624 WER=None
+  lang zh-Hant: n=59 CER=0.4484 lineF1=0.5771 tokF1=0.5536 WER=None
+  cat unknown_site: n=39 CER=0.4334 lineF1=0.6036 tokF1=0.5826
+  cat web: n=73 CER=0.2157 lineF1=0.7838 tokF1=0.7646
+  cat x_sns: n=127 CER=0.3736 lineF1=0.6618 tokF1=0.5704
+  cat youtube: n=63 CER=0.6784 lineF1=0.5545 tokF1=0.5163
+== teacher_ocr:teacher_qwen3vl_2b n=32 CER=0.4723 lineP=0.7194 lineR=0.5885 lineF1=0.5827 tokF1=0.6519 WER_en=0.7640186896832419
+  lang en: n=8 CER=0.4315 lineF1=0.6530 tokF1=0.6591 WER=0.7640186896832419
+  lang ja: n=10 CER=0.4212 lineF1=0.5965 tokF1=0.6737 WER=None
+  lang zh-Hans: n=6 CER=0.4920 lineF1=0.4951 tokF1=0.6286 WER=None
+  lang zh-Hant: n=8 CER=0.5624 lineF1=0.5608 tokF1=0.6351 WER=None
+  cat unknown_site: n=8 CER=0.4575 lineF1=0.5877 tokF1=0.5970
+  cat web: n=8 CER=0.5525 lineF1=0.4529 tokF1=0.7032
+  cat x_sns: n=8 CER=0.3462 lineF1=0.6519 tokF1=0.6972
+  cat youtube: n=8 CER=0.5331 lineF1=0.6383 tokF1=0.6103
+== matched delta (modern - old)
+  en: CER 0.3143->0.3620 (+0.0477); lineF1 0.7325->0.6927 (-0.0398); tokF1 0.6063->0.5432 (-0.0631)
+  ja: CER 0.5489->0.3762 (-0.1727); lineF1 0.3850->0.6737 (+0.2887); tokF1 0.2909->0.6731 (+0.3821)
+  zh-Hans: CER 0.4863->0.5408 (+0.0545); lineF1 0.6954->0.6635 (-0.0320); tokF1 0.7755->0.7624 (-0.0131)
+  zh-Hant: CER 0.4349->0.4484 (+0.0135); lineF1 0.6096->0.5771 (-0.0325); tokF1 0.5182->0.5536 (+0.0353)
+== test split only (n=79) via items
+  old_rapidocr123: n=79 CER=0.3963 lineF1=0.6418 tokF1=0.5427
+  modern_rapidocr310: n=79 CER=0.3841 lineF1=0.6760 tokF1=0.6067
+  teacher_ocr:teacher_qwen3vl_2b: n=32 CER=0.4723 lineF1=0.5827 tokF1=0.6519
