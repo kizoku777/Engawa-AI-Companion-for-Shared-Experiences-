@@ -157,6 +157,8 @@ public class Phase17ExperienceReplayTest {
         ctx.signal = new JapaneseHumor.Signal(v.userSpeaking(), false, v.serious() || v.focused(), 0.65, 0.0,
                 v.userSpeaking() ? 1.0 : 0.0, false, v.tense() ? "tense_scene" : "");
         ctx.situation = v.tense() ? "tense_scene" : "";
+        ctx.activity = sc.activity();
+        ctx.relationship = 0.3;
         return ctx;
     }
 

@@ -360,6 +360,31 @@ public class Phase17PureIntegrationTest {
         }
     }
 
+    @Test public void existingStage12TinyHumorJudgeIsUsedByStrategiesCAndD() throws Exception {
+        // Parity with Stage 12 linear_authored.json @481528d for the calm neutral context.
+        JapaneseHumor.Context calm = new JapaneseHumor.Context();
+        calm.scene = "静かな夜"; calm.observation = "静かな夜";
+        TinyHumorJudge.Prediction p = TinyHumorJudge.predict(calm);
+        assertEquals("joke", p.decision());
+        double[] expected = {0.984243329, 0.00747727, 0.006084165, 0.002195236};
+        for (int i = 0; i < expected.length; i++) assertEquals(expected[i], p.probabilities()[i], 1e-6);
+        double sum = 0; for (double v : p.probabilities()) sum += v;
+        assertEquals(1.0, sum, 1e-9);
+        JapaneseHumor.Context speaking = new JapaneseHumor.Context();
+        speaking.scene = "全滅"; speaking.observation = "全滅"; speaking.signal = JapaneseHumor.Signal.speaking();
+        assertEquals("silent", TinyHumorJudge.predict(speaking).decision());
+        assertEquals(48, TinyHumorJudge.FEATURES.length);
+        // The unified hard gate still runs before the tiny judge, and C/D call TinyHumorJudge.predict.
+        JapaneseHumor.Decision c = JapaneseHumor.decideWithStrategy(speaking, JapaneseHumor.STRATEGY_C_RULES_SMALL_JUDGE, 0, 40, false, List.of());
+        assertEquals("silent", c.decision);
+        assertEquals("user_speaking_wait", c.reason);
+        Path base = EvalLineEndingsTest.engawaDir().resolve("app/src/main/java/dev/muse/plus");
+        String humor = new String(Files.readAllBytes(base.resolve("JapaneseHumor.java")), StandardCharsets.UTF_8);
+        assertTrue("strategies C/D invoke the existing Stage 12 tiny judge", humor.contains("TinyHumorJudge.predict(ctx)"));
+        assertTrue("tiny judge is attributed to Stage 12 linear_authored",
+                new String(Files.readAllBytes(base.resolve("TinyHumorJudge.java")), StandardCharsets.UTF_8).contains("linear_authored@481528d"));
+    }
+
     // ---------------------------------------------------------------- inside joke lifecycle
 
     @Test public void insideJokeLifecycleFreshnessSaturationDormancyAndRediscovery() {

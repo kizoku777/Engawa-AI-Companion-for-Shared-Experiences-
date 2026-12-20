@@ -542,6 +542,8 @@ final class Phase17Coordinator {
                 0.0, o.userSpeaking() ? 1.0 : 0.0, humorAverse,
                 o.tense() ? "tense_scene" : distress ? "distress" : "");
         hc.situation = o.tense() ? "tense_scene" : distress ? "distress" : "";
+        hc.activity = activity;
+        hc.relationship = 0.3;
         boolean legacySpeech = legacy.emitsText() && !legacy.text().isBlank();
         List<JapaneseHumor.Candidate> external = new ArrayList<>();
         if (legacySpeech) {

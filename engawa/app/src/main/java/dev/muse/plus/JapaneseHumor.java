@@ -56,6 +56,8 @@ final class JapaneseHumor {
         String targetLabel = "";
         String targetTopic = "";
         String preferredLabel = "";
+        String activity = "";
+        double relationship = 0.0;
     }
 
     static final class Decision {
@@ -340,13 +342,35 @@ final class JapaneseHumor {
             }
             default -> pool.addAll(ruleGenerate(ctx, cap, variant));
         }
-        Decision d = decidePool(ctx, pool, variant, cap, st.equals(STRATEGY_A_LLM_ONLY) || st.equals(STRATEGY_C_RULES_SMALL_JUDGE)
-                || st.equals(STRATEGY_D_RULES_SMALL_DEEPSEEK));
+        Decision d;
+        if (st.equals(STRATEGY_C_RULES_SMALL_JUDGE) || st.equals(STRATEGY_D_RULES_SMALL_DEEPSEEK)) {
+            // Existing Stage 12 tiny linear judge model (linear_authored@481528d) gates strategies C/D.
+            TinyHumorJudge.Prediction judge = TinyHumorJudge.predict(ctx);
+            if (!"joke".equals(judge.decision())) d = judgeNonHumor(ctx, judge.decision(), variant);
+            else d = decidePool(ctx, pool, variant, cap, true);
+        } else {
+            d = decidePool(ctx, pool, variant, cap, st.equals(STRATEGY_A_LLM_ONLY));
+        }
         if (blockedExternal) d.guardBlockedExternal = true;
         if (!externalBlocked.isEmpty()) {
             List<Blocked> merged = new ArrayList<>(d.blocked == null ? List.of() : d.blocked);
             merged.addAll(externalBlocked);
             d.blocked = merged;
+        }
+        return d;
+    }
+
+    private static Decision judgeNonHumor(Context ctx, String decision, int variant) {
+        Decision d = new Decision();
+        d.decision = "silent".equals(decision) || "refrain".equals(decision) ? decision : "normal";
+        d.reason = "small_judge_" + decision;
+        if ("refrain".equals(d.decision)) {
+            d.text = "うん、その話は控えるね。"; d.bodyId = "nod";
+        } else if ("normal".equals(d.decision)) {
+            d.text = "うん、続きを見てみよう。";
+            d.bodyId = chooseBody(ctx, d, variant);
+        } else {
+            d.bodyId = chooseBody(ctx, d, variant);
         }
         return d;
     }
