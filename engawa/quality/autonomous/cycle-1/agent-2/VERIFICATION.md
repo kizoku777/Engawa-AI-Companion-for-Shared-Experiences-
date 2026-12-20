@@ -12,16 +12,22 @@
 
 1. Targeted Phase 19 JVM test (includes frozen fixture evaluation writer):
    - `.\gradlew.bat --offline --no-daemon :app:testDebugUnitTest --tests "dev.muse.plus.Phase19SocialWebTest"`
-   - Result: BUILD SUCCESSFUL; `Phase19SocialWebTest`: 11 tests / 0 failures / 0 errors / 0 skipped.
+   - Result: BUILD SUCCESSFUL; `Phase19SocialWebTest`: 13 tests / 0 failures / 0 errors / 0 skipped
+     (after round 1: added title PII/injection isolation and observe-consent fail-closed tests).
 2. Full JVM regression:
    - `.\gradlew.bat --offline --no-daemon :app:testDebugUnitTest`
-   - Result: BUILD SUCCESSFUL; 151 suites / 816 tests / 0 failures / 0 errors / 0 skipped.
+   - Result: BUILD SUCCESSFUL; 151 suites / 818 tests / 0 failures / 0 errors / 0 skipped.
 3. Android instrumentation test compilation (execution NOT performed; emulator prohibited this cycle):
    - `.\gradlew.bat --offline --no-daemon :app:compileDebugAndroidTestJavaWithJavac`
-   - Result: BUILD SUCCESSFUL (includes `Phase19SocialWebDeviceTest` compile).
+   - Result: BUILD SUCCESSFUL (includes `Phase19SocialWebDeviceTest` compile, observe=false memory block check).
 4. Release Java compilation (release flag fail-closed check):
    - `.\gradlew.bat --offline --no-daemon :app:compileReleaseJavaWithJavac`
    - Result: BUILD SUCCESSFUL.
+
+## Round 1 review fixes verified
+
+- Title path (`pageTitle`/`windowTitle`): ScreenAccess redacts window title; SocialWebScreenEngine applies `AutonomyPerception.sanitize` + `Rules.redact` + handle anonymization via `rawOf`, flags `injectionQuarantined=true`/`sw_injection_quarantined`, and `localReaction`/`promptHint`/`memorySummary` redact outputs. JVM test injects email/phone/card/@handle/prompt injection through pageTitle and windowTitle and verifies no raw values leak.
+- Observe consent fail-closed: `observe=false` yields blocked engine Observation (no title/url/content, SILENT, `sw_consent_denied`), router plan `socialWebActive=false`/`socialWeb=null`/`phase19_consent_required`/cloud flags false, bridge localReaction/promptHint/memorySummary empty, controller IGNORE with no API call; device-test also asserts memory write returns -1 with observe=false.
 
 ## Proxy evaluation (fixed DOM-proxy fixture; NOT device/human/real API)
 

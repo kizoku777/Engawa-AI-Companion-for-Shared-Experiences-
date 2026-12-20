@@ -673,7 +673,10 @@ public final class ScreenAccess extends AccessibilityService {
                 if (window.getId() != id) continue;
                 AccessibilityNodeInfo root = window.getRoot();
                 if (root == null) return new Layout(List.of(), ocrLines == null ? List.of() : List.copyOf(ocrLines), "", "", false, ocrReused);
-                String title = window.getTitle() == null ? "" : window.getTitle().toString().strip();
+                // Redact PII here; prompt-injection quarantine + handle anonymization happen in
+                // SocialWebScreenEngine.observe (rawOf) so its injected flag still sees title injections.
+                String rawWindowTitle = window.getTitle() == null ? "" : window.getTitle().toString();
+                String title = Rules.redact(rawWindowTitle).strip();
                 List<AxNode> nodes = new ArrayList<>();
                 String url = "";
                 ArrayDeque<AccessibilityNodeInfo> queue = new ArrayDeque<>();

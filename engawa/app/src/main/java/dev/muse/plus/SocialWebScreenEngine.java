@@ -209,8 +209,23 @@ final class SocialWebScreenEngine {
     Observation observe(Input in) {
         if (in == null) in = new Input(System.currentTimeMillis());
         long now = in.nowMs > 0 ? in.nowMs : System.currentTimeMillis();
-        String titleRaw = in.pageTitle.strip();
-        if (titleRaw.isEmpty() && !in.windowTitle.isBlank() && !genericWindowTitle(in.windowTitle)) titleRaw = in.windowTitle.strip();
+        // Observation consent is fail-closed: without explicit observe permission no title/URL/AX/OCR text is
+        // read, classified, remembered or emitted (no local reaction, no prompt hint, no memory summary).
+        if (!in.observe) return blockedObservation(in);
+        // Page/window titles are untrusted screen text just like AX/OCR lines: apply the same injection
+        // quarantine (AutonomyPerception.sanitize), PII redaction (Rules.redact) and handle anonymization
+        // before title/attribution/claims/memory/reaction ever see them.
+        boolean injectedAny = false;
+        RawLine pageTitleLine = rawOf(in.pageTitle, "TITLE", 0, 0, 0, 0, 1f, true, false, -2);
+        RawLine windowTitleLine = rawOf(in.windowTitle, "TITLE", 0, 0, 0, 0, 1f, true, false, -1);
+        if ((pageTitleLine != null && pageTitleLine.injected) || (windowTitleLine != null && windowTitleLine.injected)) {
+            injectedAny = true;
+        }
+        String titleRaw = pageTitleLine == null ? "" : pageTitleLine.text.strip();
+        if (titleRaw.isEmpty() && windowTitleLine != null && !windowTitleLine.text.isBlank()
+                && !genericWindowTitle(windowTitleLine.text)) {
+            titleRaw = windowTitleLine.text.strip();
+        }
         String cleanTitle = cleanSiteTitle(titleRaw);
         String url = canonicalUrl(in.url, in.visibleText);
         String host = hostOf(url);
@@ -220,7 +235,6 @@ final class SocialWebScreenEngine {
         String combinedText = "";
         List<String> axCompacts = new ArrayList<>();
         boolean anyLayout = in.layoutAvailable;
-        boolean injectedAny = false;
         int order = 0;
         if (!in.axNodes.isEmpty()) {
             for (AxNode n : in.axNodes) {
@@ -262,7 +276,11 @@ final class SocialWebScreenEngine {
         StringBuilder all = new StringBuilder();
         for (RawLine r : raws) all.append(r.text).append('\n');
         if (!titleRaw.isEmpty()) all.append(titleRaw).append('\n');
-        if (!in.visibleText.isBlank() && raws.isEmpty()) all.append(in.visibleText);
+        if (!in.visibleText.isBlank() && raws.isEmpty()) {
+            String[] sanVisible = AutonomyPerception.sanitize(in.visibleText);
+            if ("1".equals(sanVisible[1])) injectedAny = true;
+            all.append(Rules.redact(sanVisible[0] == null ? "" : sanVisible[0]));
+        }
         combinedText = all.toString();
 
         // Extract handles from raw AX/OCR text before redaction (only hashes leave this method).
@@ -274,7 +292,7 @@ final class SocialWebScreenEngine {
 
         // C rule category from AX+OCR text, with observable page title / URL overrides (Stage 2).
         String category = ruleCategory(combinedText);
-        String lowTitleUrl = normSpace(titleRaw + " " + in.url);
+        String lowTitleUrl = normSpace(titleRaw + " " + url);
         if (lowTitleUrl.contains("youtube")) category = "youtube";
         else if (lowTitleUrl.contains("twitter embed") || lowTitleUrl.contains("mastodon") || lowTitleUrl.contains("x.com/")
                 || lowTitleUrl.contains("twitter.com/")) category = "sns";
@@ -287,12 +305,12 @@ final class SocialWebScreenEngine {
         if (categoryHint == UnifiedPerceptionRouter.Platform.X) category = "sns";
         else if (categoryHint == UnifiedPerceptionRouter.Platform.YOUTUBE) category = "youtube";
         else if ("other".equals(category) && categoryHint == UnifiedPerceptionRouter.Platform.WEB) category = "web";
-        UnifiedPerceptionRouter.Platform platform = platform(in, category);
+        UnifiedPerceptionRouter.Platform platform = platform(in, category, titleRaw, url);
 
         // Title and attribution (C configuration: page title/URL for Web; handle for SNS/YouTube).
         // An observable profile/post URL is authoritative for the SNS handle when it carries one (e.g. Mastodon
         // /@user@host or x.com/<user>/status/...); otherwise the first visible handle is the fallback.
-        String urlHandle = platform(in, category) == UnifiedPerceptionRouter.Platform.X ? handleFromUrl(in.url) : "";
+        String urlHandle = platform == UnifiedPerceptionRouter.Platform.X ? handleFromUrl(in.url) : "";
         String firstHandle = !urlHandle.isEmpty() ? urlHandle : (handles.isEmpty() ? "" : handles.get(0));
         String attribution = "", attributionType = "missing", attributionHash = "";
         List<String> headings = new ArrayList<>();
@@ -309,13 +327,13 @@ final class SocialWebScreenEngine {
             if (!firstHandle.isEmpty() && !titleRaw.isEmpty() && (titleRaw.toLowerCase(Locale.ROOT).contains("twitter") || titleRaw.toLowerCase(Locale.ROOT).contains("x.com"))) {
                 // unlikely; keep web title
             }
-            if (titleRaw.toLowerCase(Locale.ROOT).contains("wikipedia") || in.url.toLowerCase(Locale.ROOT).contains("wikipedia.org")
+            if (titleRaw.toLowerCase(Locale.ROOT).contains("wikipedia") || url.toLowerCase(Locale.ROOT).contains("wikipedia.org")
                     || host.endsWith("wikipedia.org") || host.endsWith("wikibooks.org") || host.endsWith("wikinews.org")) {
                 attributionType = "wikipedia";
                 attribution = "wikipedia:" + title;
-            } else if (in.url.toLowerCase(Locale.ROOT).contains("arxiv.org") || titleRaw.toLowerCase(Locale.ROOT).contains("arxiv")) {
+            } else if (url.toLowerCase(Locale.ROOT).contains("arxiv.org") || titleRaw.toLowerCase(Locale.ROOT).contains("arxiv")) {
                 attributionType = "arxiv";
-                String aid = arxivId(titleRaw, in.url);
+                String aid = arxivId(titleRaw, url);
                 attribution = aid.isEmpty() ? title : "arxiv:" + aid;
             } else if (!host.isEmpty()) {
                 attributionType = "site_host";
@@ -481,7 +499,7 @@ final class SocialWebScreenEngine {
         // post as the first visible body lines (the page title is only "Twitter Embed"). Never use a generic
         // heading like "xxxさんの投稿" or a timestamp as the post title.
         if (platform == UnifiedPerceptionRouter.Platform.X) {
-            String masto = mastodonColonTitle(titleRaw, in.url);
+            String masto = mastodonColonTitle(titleRaw, url);
             if (!masto.isEmpty()) {
                 title = masto; titleSource = "page_title";
             } else {
@@ -876,9 +894,23 @@ final class SocialWebScreenEngine {
         return u.find() ? u.group(1) : "";
     }
 
-    static UnifiedPerceptionRouter.Platform platform(Input in, String category) {
+    /** Fail-closed observation returned when observation consent (Input.observe) is false. */
+    private static Observation blockedObservation(Input in) {
+        UnifiedPerceptionRouter.Platform p = in.platformHint == null ? UnifiedPerceptionRouter.Platform.UNKNOWN : in.platformHint;
+        return new Observation(p, "other", "unknown", "", "", "missing", "", "missing", "",
+                "", "", List.of(), List.of(), List.of(), List.of(),
+                new ReadRange(-1, -1, 0, 0, true, false),
+                new WatchedRange(-1, -1, false, true),
+                new ThreadContext(false, false, false, "", "", List.of(), ""),
+                false, "", 0L, false, List.of("consent_denied"), true,
+                Consult.SILENT, "consent_required_observe", false, List.of(),
+                in.userSpeaking, in.tense, List.of("sw_consent_denied"));
+    }
+
+    static UnifiedPerceptionRouter.Platform platform(Input in, String category, String sanitizedTitle, String sanitizedUrl) {
         UnifiedPerceptionRouter.Platform hint = in.platformHint == null ? UnifiedPerceptionRouter.Platform.UNKNOWN : in.platformHint;
-        String low = (in.pageTitle + " " + in.url + " " + in.appPackage).toLowerCase(Locale.ROOT);
+        String low = ((sanitizedTitle == null ? "" : sanitizedTitle) + " " + (sanitizedUrl == null ? "" : sanitizedUrl)
+                + " " + in.appPackage).toLowerCase(Locale.ROOT);
         if (hint == UnifiedPerceptionRouter.Platform.YOUTUBE || low.contains("youtube.com/") || low.contains("youtu.be/")
                 || low.contains(" - youtube")) return UnifiedPerceptionRouter.Platform.YOUTUBE;
         if (hint == UnifiedPerceptionRouter.Platform.X || low.contains("twitter.com/") || low.contains("x.com/")

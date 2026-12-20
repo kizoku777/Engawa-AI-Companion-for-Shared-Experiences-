@@ -38,6 +38,11 @@ PR #30（`origin/integration/phase19-social-web-understanding` / 基点 `11cde2a
   - `MuseOverlay.clearNarrativeConsent()` から `SocialWebExperienceBridge.forgetScreenMemories` を呼び、ライブ UI 経路では `Store.delete` 連鎖で削除する。
   - **未解決:** 編集対象外の `Store.java` の `withdrawNarrativeConsent()` 自体は本ブランチ時点で `shared:*` / `source=screen19` 行を削除しない（並行 Store 担当の契約待ち）。`Store.java` は変更していない。
 
+### 2.1 レビュー指摘（cycle 1 round 1）修正
+
+- **タイトル経路の PII/注入隔離:** `ScreenAccess.captureLayout` は window title を `Rules.redact` で PII 除去し、`SocialWebScreenEngine.observe` は pageTitle/windowTitle を AX/OCR 行と同じ `rawOf`（`AutonomyPerception.sanitize` + `Rules.redact` + handle 匿名化）に通してから title/attribution/claims/要約/発話へ使用する。タイトル由来の注入は `injectedAny` に反映され `injectionQuarantined=true` / `sw_injection_quarantined` になる。`localReaction` / `promptHint` / `memorySummary` の出力にも `Rules.redact` を適用し、生 PII・生 handle・注入文が発話/DecisionTrace/記憶に出ないことを JVM テストで確認した。
+- **画面観察同意ゲートの fail-closed:** `SocialWebScreenEngine.observe` は `Input.observe=false` で空の `blockedObservation`（content なし、`Consult.SILENT`、`sw_consent_denied`）を返し、title/URL も読まない。`UnifiedPerceptionRouter.plan` は `in.observeAllowed=false`（または構造化入力の `observe=false`）で Phase 19 を起動せず `socialWebActive=false` / `socialWeb=null` / `phase19_consent_required` / cloudText・cloudImage false とし、`SocialWebExperienceBridge` の promptHint/localReaction/memorySummary は同意拒否 Observation で空を返す。Controller も `screen_understanding` 発話・API 呼び出しを行わないことを JVM テストで確認した。
+
 ## 3. key_point 抽出改善
 
 `SocialWebScreenEngine` に決定的な重要行選択ルールを追加・調整した（捏造・補完なし、逐語行のみ、棄権床維持）。
@@ -75,8 +80,8 @@ PR #30（`origin/integration/phase19-social-web-understanding` / 基点 `11cde2a
 ## 5. 検証実行（正確な件数）
 
 - JVM 全回帰: `.\gradlew.bat --offline --no-daemon :app:testDebugUnitTest`
-  - **151 suites / 816 tests / 0 failures / 0 errors / 0 skipped**
-  - うち `Phase19SocialWebTest`: **11 tests / 0 failures**
+  - **151 suites / 818 tests / 0 failures / 0 errors / 0 skipped**
+  - うち `Phase19SocialWebTest`: **13 tests / 0 failures**（round 1 修正のタイトル PII/注入隔離・observe 同意 fail-closed テスト 2 件を含む）
 - `:app:compileDebugAndroidTestJavaWithJavac`: 成功（`Phase19SocialWebDeviceTest` の2テストを含む。コンパイルのみ）
 - `:app:compileReleaseJavaWithJavac`: 成功（release は Phase19Flags が常に LEGACY へ解決）
 - Android 計装テスト実行: **未実施**。サイクル指示「Android エミュレーターは使わない」に従い、専用 AVD / 実機での `connectedDebugAndroidTest` は実行していない（`unresolved` に申し送り）。

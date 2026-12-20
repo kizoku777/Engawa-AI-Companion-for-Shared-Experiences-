@@ -33,6 +33,7 @@
 
 - 評価種別: **JVM 製品エンジンを研究用 DOM-proxy fixture に適用したプロキシ評価**。ネイティブ Android の Accessibility/ML Kit 実測ではなく、人間 GT でもなく、実 API でもない。
 - 言語別・type 別の全数値と失敗例 22 件は `scorecard.json` に保持。残存失敗は weak-reference ノイズ（X タイムスタンプ、Mastodon の会話未追加行、YouTube 視聴回数/生 handle 参照、破損 OCR 参照）が中心で、捏造で補完せず失敗例として残した。
+- **round 1 修正:** タイトル経路の PII/注入隔離（pageTitle/windowTitle の sanitize/redact/handle 匿名化・注入フラグ反映・発話前 redact）と、observe 同意 OFF の fail-closed（エンジン/ルーター/ブリッジ/コントローラで画面理解・発話・API・記憶を発生させない）を実装し JVM テストで確認済み。プロキシスコアは修正前後で不変（X 0.9429 / YouTube 0.9424 / Web 0.9571）。
 
 ## 4. 90% を主張しないための明記
 本ブランチは **Issue #26 の 90% 目標に対する実装・プロキシ評価基盤を前進させたが、実機・人間評価・実 API 検証は未実施であり、受入完了や公開可とは主張しない**。`all_domains_90pct_each=true` はプロキシ評価に対する値であり、`scorecard.json` の `target_90pct_note` と `evaluation_kind` にプロキシ限定であることを明記している。

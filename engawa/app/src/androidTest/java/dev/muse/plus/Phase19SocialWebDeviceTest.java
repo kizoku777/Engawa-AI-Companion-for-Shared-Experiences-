@@ -88,6 +88,14 @@ public final class Phase19SocialWebDeviceTest {
             assertEquals("LEGACY is inert", -1L, SocialWebExperienceBridge.remember(store, legacyObs, "灯台の歴史", now));
             assertTrue("debug developer opt-in", Phase19Flags.setDeveloperMode(store, Phase19Flags.Mode.EXPLICIT_OPT_IN));
             assertEquals(Phase19Flags.Mode.EXPLICIT_OPT_IN, Phase19Flags.mode(store));
+            // Observation consent OFF blocks the canonical Phase 19 memory path even with Phase19 opt-in.
+            store.prefs.edit().putBoolean("observe", false).commit();
+            try {
+                assertEquals("observe=false never remembers Phase19 screen memory even with opt-in",
+                        -1L, SocialWebExperienceBridge.remember(store, webObservation("同意なし", "観察同意なしでは保存されない記事本文である。", now + 500), "同意なし", now + 500));
+            } finally {
+                store.prefs.edit().putBoolean("observe", true).commit();
+            }
             SocialWebScreenEngine.Observation ob = webObservation("灯台の歴史", "灯台は1890年に建設され、現在も保存活動が続いている。", now + 1000);
             long id = SocialWebExperienceBridge.remember(store, ob, "灯台の歴史", now + 1000);
             assertTrue("canonical schema v6 screen memory persisted", id > 0);

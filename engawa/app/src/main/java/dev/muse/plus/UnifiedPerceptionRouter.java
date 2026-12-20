@@ -246,10 +246,17 @@ final class UnifiedPerceptionRouter {
         if (duplicate) reasons.add("no_repeat_capture");
         // Phase 19 Method C (Social & Web screen understanding): LEGACY is untouched. SHADOW computes numeric
         // diagnostics only; EXPLICIT_OPT_IN replaces the contract-only handling with the structured observation.
+        // Observation consent is fail-closed at the shared planner boundary: without in.observeAllowed (and the
+        // structured input's own consent flag when supplied) no Observation is produced, no Phase19 active plan,
+        // no local reaction, no cloud text/image permission and no memory write can follow.
         Phase19Flags.Mode p19mode = in.phase19Mode == null ? Phase19Flags.Mode.LEGACY : in.phase19Mode;
         SocialWebScreenEngine.Observation sw = null;
         boolean swActive = false;
-        if (p19mode != Phase19Flags.Mode.LEGACY) {
+        boolean p19Consent = in.observeAllowed && (in.socialWeb == null || in.socialWeb.observe);
+        if (p19mode != Phase19Flags.Mode.LEGACY && !p19Consent) {
+            reasons.add("phase19_consent_required");
+        }
+        if (p19mode != Phase19Flags.Mode.LEGACY && p19Consent) {
             try {
                 SocialWebScreenEngine.Input si = in.socialWeb;
                 if (si == null) {
