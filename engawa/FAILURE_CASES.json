@@ -73,7 +73,7 @@
       "area": "scope_limits",
       "status": "not_executed",
       "case": "Physical Motorola edge 40 validation, release signing key registration, public release/RC publication, live API billing checks and human evaluation were not performed. PR #29 local Android 15 emulator verification covered 114 tests (93 passed / 21 existing opt-in skips / 0 failed); CI run 50650072881 passed debug-apk, android-tests and upgrade-from-051, while release gates and physical devices remain pending.",
-      "impact": "PR #29 is a reviewable debug-verified integration candidate only; quality freeze and public-release hold continue.",
+      "impact": "PR #29 merged at 3a5ba66; quality freeze and public-release hold continue.",
       "mitigation": "No direct main push, no release/tag/signing-key change, no default flag enablement; PR CI and owner review required."
     },
     {
@@ -209,8 +209,8 @@
       "area": "release",
       "status": "pending",
       "case": "Release signing keys not configured; release APK signing job skipped on pull requests. Issue #21/PR #22 and PR #24 (Phase 16) are merged to main. PR #29 (Phase 18/19 integration candidate with P0 repairs) has CI run 50650072881 passing debug-apk/android-tests/upgrade-from-051 but remains open Draft and unmerged; quality freeze for public release remains.",
-      "impact": "No signed release or publication; PR #29 is an integration candidate only.",
-      "mitigation": "Do not register keys or publish; wait for PR #29 CI success, owner review, credit/thermal physical-device review and explicit owner approval."
+      "impact": "No signed release or publication; PR #29 merged without publication.",
+      "mitigation": "Do not register keys or publish; wait for release authorization, credit/thermal physical-device review and explicit owner approval."
     },
     {
       "id": "P29-F01",
@@ -239,10 +239,10 @@
     {
       "id": "P29-F04",
       "area": "release_gate",
-      "status": "pending_ci_and_owner",
-      "case": "Local repair pass verified full JVM (150 suites / 805 tests) and CI-equivalent Android 15 suite (114 tests / 93 passed / 21 existing opt-in skips / 0 failed). PR #29 CI jobs (debug-apk, android-tests, upgrade-from-051), published 0.5.1-preview in-place update with release key, and owner review/merge have not yet completed.",
-      "impact": "Public release/tag/signing-key change remains blocked; PR #29 is not merged.",
-      "mitigation": "Push repair commit to PR #29, require all CI jobs green, review diff, keep release freeze until explicit owner decision."
+      "status": "pending_release_validation",
+      "case": "Local repair pass verified full JVM (150 suites / 805 tests) and CI-equivalent Android 15 suite (114 tests / 93 passed / 21 existing opt-in skips / 0 failed). PR #29 merged at 3a5ba66. Release-key upgrade verification remains pending.",
+      "impact": "Public release/tag/signing-key change remains blocked; owner approval is required.",
+      "mitigation": "Verify signing, update compatibility and physical-device behavior before release approval."
     }
   ]
 }

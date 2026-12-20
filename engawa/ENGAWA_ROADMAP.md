@@ -1,29 +1,23 @@
-# Engawa ロードマップ（2026-12-20）
+# Engawa ロードマップ（2026-12-21）
 
 [現在地](DEVELOPMENT_STATUS.md) · [研究一覧](REPOSITORY_INDEX.md)
 
 **目的：ゲーム・アニメ・勉強・日常で一緒に見て、感じて、考えて、覚えている存在。** 認識精度と人間が感じる自然さを両立させる。設定を増やしすぎない。
 
-> **品質修復フェーズ：下記新機能・UI/UX・schema v6等の計画は保留。** Issue #21修正、全回帰、継続署名、main RC、実機30分の確認を先行する。詳細は[品質ゲート](../QUALITY_FREEZE.md)。既存の安全性を維持し、品質修復に必要な最小限の変更のみ行う。
->
-> **Phase 15.1 進捗（2026-12-20）:** Issue #21 の5件は専用 fix ブランチで修正し、JVM 647/647、Android 15 全回帰 64 passed / 0 failed / 10既存skip、privacy 12/12、fault 25/25、kill/再起動、31分ソークを確認。**main 未マージ・署名鍵未登録・実機未実施・公開未実施のため凍結は継続**。詳細は [Phase 15.1 レポート](PHASE15_1_QUALITY_RECOVERY_REPORT.md)。
+## 次の作業
 
-| 優先 | 作業・受入条件 |
-| --- | --- |
-| P0 | [5件のAndroid回帰修正](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/21): `fix/phase15-release-reliability` で修正・専用エミュレーター/プローブ検証済み（**レビュー・main マージ待ち**）。残り: 継続署名鍵登録と署名 APK・同一鍵更新、main RC、Motorola edge40 30/60/120分（実機未実施）、電池/発熱/FPS/PSS/録音許可/DRM/停止・削除・再起動・移行の実機確認、配布確認 |
-| P0 | schema v6 source_ids/work_key・削除伝播、派生要約・内輪ネタ・検索キャッシュの復活防止、独立監査 |
-| P1 | ゲーム画面理解：実タイトル・ジャンル分割の独立ラベル、OCR多言語、状態機械とフレーム差分の強いbaseline、重大誤断定の保留。Stage9/10を無条件採用しない |
-| P1 | 環境音：Stage11最終報告の監査、実音でprecision/recall/誤発火/min、ASR/VADとの分離・欠損ゲート |
-| P1 | ユーモア：拒否・反復・文脈の安全ゲート、内輪ネタ、ツッコミのタイミング、無言表情。人間A/Bで面白さ・しつこさを検証 |
-| P1 | 共同体験記憶・忘却・自発考察：独立検索・棄権、出典付き仮説と反証、小型モデルと構造化保存。大型常駐LLMを避ける |
-| P1 | 表現：Animation V2 + Stage4 の製品統合は**品質修復終了まで凍結**（未統合ブランチ `feature/portable-character-animation` に保存）。再開時も 53 ID互換、口形優先、旧描画即時ロールバック、素材パック独立化を要件とする |
-| P1 | UX：縁側背景（朝昼夕夜・雨、同じ家の連続性）、時間色・昼の変化、簡潔な初回導線、観察と送信の同意、会話吹き出しの間・読みやすさ・邪魔にならない動作。承認方針 [Issue #5](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/5) を確認。未確認のUX実装は完成としない |
-| P2 | 22特徴の実分布校正、SHADOW・人手評価、必要なら再蒸留。十分な試験後のみDISTILLED段階解禁 |
-| P2 | RR-03共通prefixと既存Aiの予算・single-flight経路の統合、実API試験は予算承認後、運用費用再測定 |
+1. **統合** — [PR #30](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/30) の差分を最新 main と照合。既存の AutonomyHost と SQLite v6 を使い、二重保存・同意撤回後の再保存・予算判定の重複を検査する。
+2. **内容理解** — [Issue #26](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/26) を基準に、X の引用と投稿者、YouTube の字幕と過去区間、Web の本文と関連記事を区別する。正答率、要点の網羅率、誤断定、棄権を分けて報告する。
+3. **実機評価** — Motorola edge 40 で 30・60・120 分の連続利用を試す。電池、発熱、メモリ、描画、停止・削除・再起動と、反応の自然さを記録する。
+4. **費用と配布** — 承認後に実請求を月 60 時間・500 円の目標と照合。継続署名と更新互換性を検証し、[公開条件](../QUALITY_FREEZE.md)を確認する。
 
-### 素材交換性（次の実装要件）
+## 今後の設計候補
 
-キャラクターの絵・体型・耳/髪/尾などを描画コード、認知・感情・会話から分離する。安定した意味的な動作ID（既存53種）とバージョン付きmanifest、正規化座標、接地・関節・口形・レイヤー、任意部位、動作fallbackを持つ。PNG/WebP等の現行素材と将来の素材パックが互換または明示的な移行を持つこと。別素材へ変更しても認知・記憶を壊さず、素材なし/破損/不明スキーマでは既存表示に戻す。最終判断は [キャラクター仕様](CHARACTER_SPEC.md) と [動画引継ぎ](VIDEO_ANIMATION_HANDOFF.md) を参照。現時点では将来の設計要求であり、実装済みではない。
+[人物タブのカスタム指示・生活管理・学習管理](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/5) は設計段階。画面理解の受入とは分けて扱う。
+
+### 素材交換性の受入条件
+
+キャラクターの絵・体型・耳/髪/尾などを描画コード、認知・感情・会話から分離する。安定した意味的な動作ID（既存53種）とバージョン付きmanifest、正規化座標、接地・関節・口形・レイヤー、任意部位、動作fallbackを持つ。PNG/WebP等の現行素材と将来の素材パックが互換または明示的な移行を持つこと。別素材へ変更しても認知・記憶を壊さず、素材なし/破損/不明スキーマでは既存表示に戻す。最終判断は [キャラクター仕様](CHARACTER_SPEC.md) と [動画引継ぎ](VIDEO_ANIMATION_HANDOFF.md) を参照。パックの実装は #29 で統合済み。互換性と描画品質は実機で確認する。
 
 ### 統合ルール
 

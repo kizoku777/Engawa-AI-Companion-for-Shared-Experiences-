@@ -1,6 +1,9 @@
 # 開発進捗（履歴）
+## 2026-12-21 · Phase 18 統合
 
-## 最新統合基点（2026-12-20）
+PR #29 を main `3a5ba66` に統合。JVM 805 件成功、Android 15 エミュレーター 93 件成功・21 件スキップ。公開凍結は継続。[開発状況](DEVELOPMENT_STATUS.md) · [統合報告](CORE_PRODUCT_INTEGRATION_REPORT.md)
+
+## 過去の記録（2026-12-20 以前）
 
 Phase 15 `a30a2b8` を製品基準とし、JVM 645件・lint 0 errors、削除回復と独立プローブの結果を [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) に整理。最新研究は [REPOSITORY_INDEX.md](REPOSITORY_INDEX.md) 参照。以下は各時点の開発履歴であり、当時の未統合、旧版、価格・検証情報を保持する。旧mainの履歴も [4a61653](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/4a61653882805e7526fa840fd94554c04d16cf7c/engawa/PROGRESS.md) から参照可能。
 

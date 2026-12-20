@@ -1,10 +1,7 @@
 # Engawa — Android 導入・開発ガイド
-
-> **Phase 16 統合（既定OFF・デバッグ限定・main未マージ）**: 記憶出典/削除伝播、構造化反省、統一ユーモア、身体/発話ルーター、画面音声ルーター、5段階エスカレーション、¥500/月予算ガードを接続。LEGACY・53動作・同意/削除/予算契約は維持。詳細は [INTEGRATED_FEATURES_REPORT.md](INTEGRATED_FEATURES_REPORT.md)、[UNIFIED_ARCHITECTURE.md](UNIFIED_ARCHITECTURE.md)、[REGRESSION_REPORT.md](REGRESSION_REPORT.md)。
+> **0.6.0-dev / Phase 18** · PR #29 を main `3a5ba66` に統合。実験機能は既定 OFF。[開発状況](DEVELOPMENT_STATUS.md) · [技術一覧](TECHNOLOGY.md) · [統合報告](CORE_PRODUCT_INTEGRATION_REPORT.md)
 
 Android 14 以降で動く個人向け AI コンパニオンの開発版です。Engawa は独立した Android プロジェクトで、旧プロジェクトのバックエンドには依存しません。想定端末は Motorola edge 40（Android 15、arm64）です。
-
-> **0.6.0-dev / Phase 15**（基点 `a30a2b8`、2026-12-20）。[最新開発状況](DEVELOPMENT_STATUS.md)・[技術一覧](TECHNOLOGY.md)。以前の公開版・研究結果と区別します。
 
 ## 目次
 
@@ -122,7 +119,7 @@ APK の出力先は `app/build/outputs/apk/debug/app-debug.apk` です。GitHub 
 - 画面取得は Accessibility のウィンドウ撮影です。MediaProjection、画面動画、バックグラウンドでの永続キャプチャは未実装です。
 - 観察の判断概要は短い分類とスコアを記録します。`remember` の候補は設定で許可した場合にパネルに表示し、ユーザーが選んだ候補だけを AI 推測として保存します。
 - ボタン押下・対象欄へのテキスト入力や、送信・購入・削除・アカウント変更は実行対象外です。操作確認では Android のバックグラウンド起動制限や対象アプリ側の条件も適用されます。
-- 標準素材53動作は統合済み。連続メッシュ描画、追加研究の大規模記憶・音声・ユーモアの候補は未統合です。
+- 53 動作と交換式パックの描画基盤を統合。Android 実機での描画評価は未完了です。
 - 次の段階は Motorola 実機での長時間計測、v3 の反応と実 DeepSeek 応答の確認、継続利用する署名の決定、記憶候補のレビュー画面、ジェスチャー操作の対象検証強化です。
 
 
@@ -188,7 +185,7 @@ Phase 12 embodied、Phase 13認知、Phase 14 SHADOW・特徴量処理、Phase 1
 
 ---
 
-## Phase 18 — Long-Term Shared Memory Integration (review branch, debug flags OFF)
+## Phase 18 — Long-Term Shared Memory Integration (merged via #29, debug flags OFF)
 
 Branch `integration/phase18-canonical-memory` (PR #29; base `main` `11cde2a`, before-repair head `f046236`, P0 repair `233b0cc`).
 Schema v6 is the single memory ledger (`UnifiedMemoryLedger` delegates to Store v6; legacy narrative ledger

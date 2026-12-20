@@ -1,8 +1,43 @@
-# Engawa 開発状況（2026-12-20）
+# Engawa 開発状況
 
-[トップ](../README.md) · [技術](TECHNOLOGY.md) · [全ブランチ](REPOSITORY_INDEX.md) · [次の作業](ENGAWA_ROADMAP.md)
+**0.6.0-dev · Android 14+ · 2026-12-21**  
+[PR #29](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/29) を [main `3a5ba66`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/3a5ba662379c3416055045b61f1ace25aedaa0bc) に統合しました。公開版は引き続き **v0.5.1-preview** です。0.6 の公開は[凍結中](../QUALITY_FREEZE.md)です。
 
-> **品質修復フェーズ**：Issue #21の全回帰5件を最優先に修正。新機能・UI・研究成果統合・公開は凍結中。[品質ゲート](../QUALITY_FREEZE.md)。
+## 今できることと検証中の機能
+
+| 領域 | main の状態 |
+|---|---|
+| 画面と再生音 | 許可された画面の文字・字幕・画面変化を観察。再生音の取得可否と発話区間を Stage 11 の音響判定に反映 |
+| 共有記憶 | SQLite v6 に保存先を統一。BM25 検索、出典の追跡、元の記憶から派生したデータの削除に対応 |
+| 会話と身体反応 | AutonomyHost で発話・無言の反応・静観を調停。既定は LEGACY。振り返り、人格変化、内輪ネタなどの実験機能はデバッグ限定・既定 OFF |
+| 見た目 | 53 動作に加え、交換式キャラクターパック、Canvas 描画、縁側、初回案内の変更を統合。実機での見え方は評価待ち |
+| DeepSeek | 送信前に費用を予約し、応答後に精算。既定月額上限は 3.03 USD（165 円/USD 換算で約 500 円）。実請求との照合は未実施 |
+
+## 次の目標
+
+[PR #30](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/30) の画面理解は main 未統合です。[第一段階の目標](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/26)は YouTube・X・Web の内容理解を**各分野で 90% 以上**にすることです。実機と人手による評価は残っています。
+
+## 検証結果
+
+PR #29 の JVM テストは 805 件成功。Android 15 エミュレーターは 93 件成功・失敗 0 件・既存の任意試験 21 件スキップ。lint はエラー 0 件・警告 51 件です。
+
+[統合報告](CORE_PRODUCT_INTEGRATION_REPORT.md) · [実行経路](ACTIVE_EXECUTION_PATHS.md) · [予算](API_BUDGET_REPORT.md) · [統合後の CI](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/50651939410)
+
+### Phase 19 の比較用データ
+
+[初回提出版の集計](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/6708c257b6cf87ab6c0b1a36514e1d9e3122b54c/engawa/SCORECARD.csv) で、回答可能な設問に対する正答率を比較しました。
+
+| 分野 | 正答 | 正答率 | 同じ設問数で 90% に必要な追加正答 |
+|---|---:|---:|---:|
+| X / SNS | 117/140 | 83.57% | 9 |
+| YouTube | 125/139 | 89.93% | 1 |
+| Web | 130/140 | 92.86% | 0 |
+
+この集計は固定した代理データでの結果です。重要な情報をどれだけ拾えたか、根拠なく断定していないか、回答不能な場合に保留できるかも別々に確認します。
+
+[ロードマップ](ENGAWA_ROADMAP.md) · [検証記録](REGRESSION_REPORT.md) · [旧版からの移行](SIGNING.md)
+
+<details><summary>Phase 15〜15.1 当時の記録（以下の状態・課題は当時のもの）</summary>
 
 ## Phase 15.1 品質修復（2026-12-20、レビュー待ち・main 未マージ）
 
@@ -63,3 +98,5 @@
 ## 過去版と関連PR
 
 過去の個別PRは当時の差分証拠であり、順に再マージすべき作業リストではない。最新の製品統合に含まれる変更と、まだ別の研究候補を混ぜないこと。古いPR・タグ・研究ブランチを履歴として保持し、[索引](REPOSITORY_INDEX.md)を入口にする。旧mainの詳細なPR依存表は [旧文書](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/4a61653882805e7526fa840fd94554c04d16cf7c/engawa/DEVELOPMENT_STATUS.md) に保存されている。
+
+</details>
