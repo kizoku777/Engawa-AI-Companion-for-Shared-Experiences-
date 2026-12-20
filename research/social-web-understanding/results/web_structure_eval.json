@@ -1,0 +1,1904 @@
+{
+  "schema": "engawa-sweb-web-structure-eval-v1",
+  "annotation_type": "DOM-derived weak labels (NOT human GT)",
+  "capture_manifest": "data/web_capture_manifest.json",
+  "aggregate": {
+    "n_pages_manifest": 35,
+    "n_screenshot_ok": 32,
+    "n_ocr_ok": 32,
+    "n_dom_ok": 31,
+    "n_ocr_and_dom": 29,
+    "headline_B": {
+      "hit_rate": 0.0,
+      "mean_f1": 0.0155
+    },
+    "headline_C": {
+      "hit_rate": 0.2759,
+      "mean_f1": 0.2856
+    },
+    "body_B": {
+      "precision": 0.4442,
+      "recall": 0.0651,
+      "f1": 0.0741
+    },
+    "body_C": {
+      "precision": 0.4495,
+      "recall": 0.0639,
+      "f1": 0.0735
+    },
+    "body_A_dom_reference": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "note": "DOM article/main text is the reference itself (structured metadata upper bound)"
+    },
+    "page_flag_ad": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 17,
+      "tn": 12,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "note": "DOM class/id weak label vs OCR keyword rule (noisy, document-level)"
+    },
+    "page_flag_cookie": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 18,
+      "tn": 9,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "note": "DOM class/id weak label vs OCR keyword rule (noisy, document-level)"
+    },
+    "page_flag_comment": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 14,
+      "tn": 13,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "note": "DOM class/id weak label vs OCR keyword rule (noisy, document-level)"
+    },
+    "by_language": {
+      "en": {
+        "n_ocr_pages": 14,
+        "mean_ocr_conf": 86.2214,
+        "mean_ocr_lines": 22.8571,
+        "mean_chars": 771.0,
+        "C_body_f1_vs_dom": 0.1273,
+        "B_body_f1_vs_dom": 0.129
+      },
+      "ja": {
+        "n_ocr_pages": 9,
+        "mean_ocr_conf": 84.3033,
+        "mean_ocr_lines": 21.8889,
+        "mean_chars": 573.0,
+        "C_body_f1_vs_dom": 0.0728,
+        "B_body_f1_vs_dom": 0.0717
+      },
+      "zh-hans": {
+        "n_ocr_pages": 5,
+        "mean_ocr_conf": 77.932,
+        "mean_ocr_lines": 20.0,
+        "mean_chars": 427.0,
+        "C_body_f1_vs_dom": 0.0113,
+        "B_body_f1_vs_dom": 0.0121
+      },
+      "zh-hant": {
+        "n_ocr_pages": 4,
+        "mean_ocr_conf": 77.54,
+        "mean_ocr_lines": 21.5,
+        "mean_chars": 513.5,
+        "C_body_f1_vs_dom": 0.0051,
+        "B_body_f1_vs_dom": 0.0058
+      }
+    },
+    "simhash_near_pairs_hamming_le_16": [
+      {
+        "a": "wiki_ja_japan",
+        "b": "wiki_ja_uchu",
+        "hamming": 13
+      },
+      {
+        "a": "wiki_en_ai",
+        "b": "wiki_en_climate",
+        "hamming": 13
+      },
+      {
+        "a": "wiki_en_ai",
+        "b": "wiki_en_china",
+        "hamming": 12
+      },
+      {
+        "a": "wiki_en_ai",
+        "b": "wiki_en_taiwan",
+        "hamming": 12
+      },
+      {
+        "a": "wiki_en_climate",
+        "b": "wiki_en_japan",
+        "hamming": 16
+      },
+      {
+        "a": "wiki_en_climate",
+        "b": "wiki_en_taiwan",
+        "hamming": 13
+      },
+      {
+        "a": "wiki_zh_ai",
+        "b": "wiki_zh_china",
+        "hamming": 16
+      },
+      {
+        "a": "wiki_zh_tw_ai",
+        "b": "wiki_zh_ja_japan_tw",
+        "hamming": 15
+      },
+      {
+        "a": "simple_wiki",
+        "b": "wiki_en_japan",
+        "hamming": 16
+      },
+      {
+        "a": "wiki_en_japan",
+        "b": "wiki_en_china",
+        "hamming": 11
+      },
+      {
+        "a": "wiki_en_japan",
+        "b": "wiki_en_taiwan",
+        "hamming": 13
+      },
+      {
+        "a": "wiki_en_china",
+        "b": "wiki_en_taiwan",
+        "hamming": 12
+      }
+    ]
+  },
+  "pages": [
+    {
+      "id": "wiki_ja_japan",
+      "lang": "ja",
+      "category": "encyclopedia",
+      "split": "web",
+      "url": "https://ja.wikipedia.org/wiki/%E6%97%A5%E6%9C%AC",
+      "screenshot_ok": true,
+      "ocr_ok": true,
+      "dom_ok": true,
+      "n_ocr_lines": 26,
+      "ocr_mean_conf": 84.45,
+      "ocr_chars": 708,
+      "drop_reasons": {
+        "status_or_browser_bar": 1,
+        "duplicate": 1,
+        "edge_short": 1
+      },
+      "B_headline": "ー ウィ キ ペ ディ ア",
+      "C_headline": "本 (に ほん 、 ああ",
+      "B_heading_font_h": 41.0,
+      "C_heading_font_h": 98.0,
+      "n_tokens_B": 142,
+      "n_tokens_C": 136,
+      "ocr_flags": {
+        "ad": false,
+        "cookie": false,
+        "comment": false
+      },
+      "dom_body_tokens": 14956,
+      "dom_regions": {
+        "nav": 321,
+        "ad": 7,
+        "cookie": 1
+      },
+      "dom_h1": "日本",
+      "dom_title": "日本 - Wikipedia",
+      "dom_flags": {
+        "ad": true,
+        "cookie": true,
+        "comment": false
+      },
+      "B_headline_p": 0.0,
+      "B_headline_r": 0.0,
+      "B_headline_f1": 0.0,
+      "B_headline_hit": false,
+      "C_headline_p": 0.0,
+      "C_headline_r": 0.0,
+      "C_headline_f1": 0.0,
+      "C_headline_hit": false,
+      "B_body_precision": 0.3732,
+      "B_body_recall": 0.0035,
+      "B_body_f1": 0.007,
+      "C_body_precision": 0.3676,
+      "C_body_recall": 0.0033,
+      "C_body_f1": 0.0066
+    },
+    {
+      "id": "wiki_ja_shinkansen",
+      "lang": "ja",
+      "category": "encyclopedia",
+      "split": "web",
+      "url": "https://ja.wikipedia.org/wiki/%E6%96%B0%E5%B9%B9%E7%B7%9A",
+      "screenshot_ok": true,
+      "ocr_ok": true,
+      "dom_ok": true,
+      "n_ocr_lines": 26,
+      "ocr_mean_conf": 86.03,
+      "ocr_chars": 686,
+      "drop_reasons": {
+        "status_or_browser_bar": 1,
+        "duplicate": 1,
+        "low_conf_or_len": 1,
+        "edge_short": 1
+      },
+      "B_headline": "= ウィ キ ペ ディ ア",
+      "C_headline": "= 新幹線",
+      "B_heading_font_h": 41.0,
+      "C_heading_font_h": 53.0,
+      "n_tokens_B": 159,
+      "n_tokens_C": 149,
+      "ocr_flags": {
+        "ad": false,
+        "cookie": false,
+        "comment": false
+      },
+      "dom_body_tokens": 13904,
+      "dom_regions": {
+        "nav": 487,
+        "ad": 7,
+        "cookie": 1
+      },
+      "dom_h1": "新幹線",
+      "dom_title": "新幹線 - Wikipedia",
+      "dom_flags": {
+        "ad": true,
+        "cookie": true,
+        "comment": false
+      },
+      "B_headline_p": 0.0,
+      "B_headline_r": 0.0,
+      "B_headline_f1": 0.0,
+      "B_headline_hit": false,
+      "C_headline_p": 1.0,
+      "C_headline_r": 1.0,
+      "C_headline_f1": 1.0,
+      "C_headline_hit": true,
+      "B_body_precision": 0.5031,
+      "B_body_recall": 0.0058,
+      "B_body_f1": 0.0114,
+      "C_body_precision": 0.5034,
+      "C_body_recall": 0.0054,
+      "C_body_f1": 0.0107
+    },
+    {
+      "id": "wiki_ja_uchu",
+      "lang": "ja",
+      "category": "science",
+      "split": "web",
+      "url": "https://ja.wikipedia.org/wiki/%E5%AE%87%E5%AE%99",
+      "screenshot_ok": true,
+      "ocr_ok": true,
+      "dom_ok": true,
+      "n_ocr_lines": 25,
+      "ocr_mean_conf": 86.03,
+      "ocr_chars": 737,
+      "drop_reasons": {
+        "status_or_browser_bar": 1,
+        "edge_short": 1
+      },
+      "B_headline": "— ウィキ ペデ ィ ア",
+      "C_headline": "人 ゆあ 翻訳 前 に 重要 な 指示 を 読む に は 右 に ある [表示 ] を クリ ッ  [:",
+      "B_heading_font_h": 41.0,
+      "C_heading_font_h": 53.0,
+      "n_tokens_B": 158,
+      "n_tokens_C": 151,
+      "ocr_flags": {
+        "ad": false,
+        "cookie": false,
+        "comment": false
+      },
+      "dom_body_tokens": 4808,
+      "dom_regions": {
+        "nav": 203,
+        "ad": 7,
+        "cookie": 1
+      },
+      "dom_h1": "宇宙",
+      "dom_title": "宇宙 - Wikipedia",
+      "dom_flags": {
+        "ad": true,
+        "cookie": true,
+        "comment": false
+      },
+      "B_headline_p": 0.0,
+      "B_headline_r": 0.0,
+      "B_headline_f1": 0.0,
+      "B_headline_hit": false,
+      "C_headline_p": 0.0,
+      "C_headline_r": 0.0,
+      "C_headline_f1": 0.0,
+      "C_headline_hit": false,
+      "B_body_precision": 0.3987,
+      "B_body_recall": 0.0131,
+      "B_body_f1": 0.0254,
+      "C_body_precision": 0.3907,
+      "C_body_recall": 0.0123,
+      "C_body_f1": 0.0238
+    },
+    {
+      "id": "asahi_home",
+      "lang": "ja",
+      "category": "news",
+      "split": "web",
+      "url": "https://www.asahi.com/",
+      "screenshot_ok": false,
+      "ocr_ok": false,
+      "dom_ok": false
+    },
+    {
+      "id": "itmedia_news",
+      "lang": "ja",
+      "category": "tech_news",
+      "split": "web",
+      "url": "https://www.itmedia.co.jp/news/",
+      "screenshot_ok": true,
+      "ocr_ok": true,
+      "dom_ok": true,
+      "n_ocr_lines": 14,
+      "ocr_mean_conf": 82.31,
+      "ocr_chars": 335,
+      "drop_reasons": {
+        "edge_short": 2
+      },
+      "B_headline": "FIXSTARS INFERENCE CLOUD",
+      "C_headline": "デー タ が 日 本 か ら H",
+      "B_heading_font_h": 22.0,
+      "C_heading_font_h": 66.0,
+      "n_tokens_B": 83,
+      "n_tokens_C": 75,
+      "ocr_flags": {
+        "ad": false,
+        "cookie": false,
+        "comment": false
+      },
+      "dom_body_tokens": 698,
+      "dom_regions": {
+        "ad": 108,
+        "nav": 114,
+        "comment": 1
+      },
+      "dom_h1": "",
+      "dom_title": "ITの今が見える、明日が分かる - ITmedia NEWS",
+      "dom_flags": {
+        "ad": true,
+        "cookie": false,
+        "comment": true
+      },
+      "B_headline_p": 0.0,
+      "B_headline_r": 0.0,
+      "B_headline_f1": 0.0,
+      "B_headline_hit": false,
+      "C_headline_p": 0.0,
+      "C_headline_r": 0.0,
+      "C_headline_f1": 0.0,
+      "C_headline_hit": false,
+      "B_body_precision": 0.3735,
+      "B_body_recall": 0.0444,
+      "B_body_f1": 0.0794,
+      "C_body_precision": 0.3867,
+      "C_body_recall": 0.0415,
+      "C_body_f1": 0.075
+    },
+    {
+      "id": "yahoo_news",
+      "lang": "ja",
+      "category": "news_aggregator",
+      "split": "web",
+      "url": "https://news.yahoo.co.jp/",
+      "screenshot_ok": true,
+      "ocr_ok": true,
+      "dom_ok": true,
+      "n_ocr_lines": 21,
+      "ocr_mean_conf": 89.92,
+      "ocr_chars": 520,
+      "drop_reasons": {
+        "status_or_browser_bar": 1
+      },
+      "B_headline": "! 倍 、 仕 事 時 間 は 3 分 の 2。 農 業 を 楽し む 秘訣 と は ?",
+      "C_headline": "[ 〇 〇 『 リ ニュース ID で ちっ と 便利 に 新規 取得",
+      "B_heading_font_h": 24.0,
+      "C_heading_font_h": 40.0,
+      "n_tokens_B": 146,
+      "n_tokens_C": 135,
+      "ocr_flags": {
+        "ad": false,
+        "cookie": false,
+        "comment": false
+      },
+      "dom_body_tokens": 2273,
+      "dom_regions": {
+        "nav": 5,
+        "ad": 13
+      },
+      "dom_h1": "Yahoo!ニュース",
+      "dom_title": "Yahoo!ニュース",
+      "dom_flags": {
+        "ad": true,
+        "cookie": false,
+        "comment": false
+      },
+      "B_headline_p": 0.0,
+      "B_headline_r": 0.0,
+      "B_headline_f1": 0.0,
+      "B_headline_hit": false,
+      "C_headline_p": 0.25,
+      "C_headline_r": 0.75,
+      "C_headline_f1": 0.375,
+      "C_headline_hit": false,
+      "B_body_precision": 0.3425,
+      "B_body_recall": 0.022,
+      "B_body_f1": 0.0413,
+      "C_body_precision": 0.3704,
+      "C_body_recall": 0.022,
+      "C_body_f1": 0.0415
+    },
+    {
+      "id": "hatena_bookmark",
+      "lang": "ja",
+      "category": "social_bookmark",
+      "split": "unknown",
+      "url": "https://b.hatena.ne.jp/",
+      "screenshot_ok": true,
+      "ocr_ok": true,
+      "dom_ok": true,
+      "n_ocr_lines": 21,
+      "ocr_mean_conf": 84.98,
+      "ocr_chars": 756,
+      "drop_reasons": {
+        "low_conf_or_len": 1,
+        "status_or_browser_bar": 1
+      },
+      "B_headline": "総合 一 般 世の中 政治 と 経済 暮 ら !",
+      "C_headline": "228 users",
+      "B_heading_font_h": 22.0,
+      "C_heading_font_h": 39.0,
+      "n_tokens_B": 154,
+      "n_tokens_C": 142,
+      "ocr_flags": {
+        "ad": false,
+        "cookie": false,
+        "comment": false
+      },
+      "dom_body_tokens": 8289,
+      "dom_regions": {
+        "nav": 254,
+        "ad": 23
+      },
+      "dom_h1": "はてなブックマーク",
+      "dom_title": "はてなブックマーク",
+      "dom_flags": {
+        "ad": true,
+        "cookie": false,
+        "comment": false
+      },
+      "B_headline_p": 0.0,
+      "B_headline_r": 0.0,
+      "B_headline_f1": 0.0,
+      "B_headline_hit": false,
+      "C_headline_p": 0.0,
+      "C_headline_r": 0.0,
+      "C_headline_f1": 0.0,
+      "C_headline_hit": false,
+      "B_body_precision": 0.5844,
+      "B_body_recall": 0.0109,
+      "B_body_f1": 0.0213,
+      "C_body_precision": 0.5845,
+      "C_body_recall": 0.01,
+      "C_body_f1": 0.0197
+    },
+    {
+      "id": "zenn_home",
+      "lang": "ja",
+      "category": "tech_blog",
+      "split": "web",
+      "url": "https://zenn.dev/",
+      "screenshot_ok": true,
+      "ocr_ok": true,
+      "dom_ok": true,
+      "n_ocr_lines": 21,
+      "ocr_mean_conf": 80.35,
+      "ocr_chars": 488,
+      "drop_reasons": {
+        "cookie": 1,
+        "status_or_browser_bar": 1
+      },
+      "B_headline": "ZZenn o_ co (",
+      "C_headline": "周 Gardener in レバ テッ ク 開 発 部 @",
+      "B_heading_font_h": 64.0,
+      "C_heading_font_h": 74.0,
+      "n_tokens_B": 110,
+      "n_tokens_C": 97,
+      "ocr_flags": {
+        "ad": false,
+        "cookie": true,
+        "comment": false
+      },
+      "dom_body_tokens": 19,
+      "dom_regions": {
+        "nav": 53,
+        "ad": 2,
+        "comment": 6
+      },
+      "dom_h1": "",
+      "dom_title": "Zenn｜エンジニアのための情報共有コミュニティ",
+      "dom_flags": {
+        "ad": true,
+        "cookie": false,
+        "comment": true
+      },
+      "B_headline_p": 0.0,
+      "B_headline_r": 0.0,
+      "B_headline_f1": 0.0,
+      "B_headline_hit": false,
+      "C_headline_p": 0.0,
+      "C_headline_r": 0.0,
+      "C_headline_f1": 0.0,
+      "C_headline_hit": false,
+      "B_body_precision": 0.0909,
+      "B_body_recall": 0.5263,
+      "B_body_f1": 0.155,
+      "C_body_precision": 0.1031,
+      "C_body_recall": 0.5263,
+      "C_body_f1": 0.1724
+    },
+    {
+      "id": "aozora_home",
+      "lang": "ja",
+      "category": "ebook",
+      "split": "web",
+      "url": "https://www.aozora.gr.jp/",
+      "screenshot_ok": true,
+      "ocr_ok": true,
+      "dom_ok": true,
+      "n_ocr_lines": 28,
+      "ocr_mean_conf": 82.83,
+      "ocr_chars": 605,
+      "drop_reasons": {
+        "edge_short": 5,
+        "status_or_browser_bar": 1
+      },
+      "B_headline": "ZE メイ ン お 知",
+      "C_headline": "「 青 空 文庫 、 新 館 試用 中 」",
+      "B_heading_font_h": 84.0,
+      "C_heading_font_h": 64.0,
+      "n_tokens_B": 139,
+      "n_tokens_C": 129,
+      "ocr_flags": {
+        "ad": false,
+        "cookie": false,
+        "comment": false
+      },
+      "dom_body_tokens": 110,
+      "dom_regions": {
+        "nav": 30
+      },
+      "dom_h1": "インターネットの電子図書館、青空文庫へようこそ。",
+      "dom_title": "青空文庫　Aozora Bunko",
+      "dom_flags": {
+        "ad": false,
+        "cookie": false,
+        "comment": false
+      },
+      "B_headline_p": 0.0,
+      "B_headline_r": 0.0,
+      "B_headline_f1": 0.0,
+      "B_headline_hit": false,
+      "C_headline_p": 0.1429,
+      "C_headline_r": 0.05,
+      "C_headline_f1": 0.0741,
+      "C_headline_hit": false,
+      "B_body_precision": 0.1942,
+      "B_body_recall": 0.2455,
+      "B_body_f1": 0.2169,
+      "C_body_precision": 0.2093,
+      "C_body_recall": 0.2455,
+      "C_body_f1": 0.2259
+    },
+    {
+      "id": "wiki_en_ai",
+      "lang": "en",
+      "category": "encyclopedia",
+      "split": "web",
+      "url": "https://en.wikipedia.org/wiki/Artificial_intelligence",
+      "screenshot_ok": true,
+      "ocr_ok": true,
+      "dom_ok": true,
+      "n_ocr_lines": 27,
+      "ocr_mean_conf": 87.94,
+      "ocr_chars": 786,
+      "drop_reasons": {
+        "duplicate": 1,
+        "ui_label": 1,
+        "low_conf_or_len": 1,
+        "status_or_browser_bar": 1
+      },
+      "B_headline": "— WIKIPEDIA ¥ a 3",
+      "C_headline": "= Artificial intelligence",
+      "B_heading_font_h": 56.0,
+      "C_heading_font_h": 57.0,
+      "n_tokens_B": 81,
+      "n_tokens_C": 78,
+      "ocr_flags": {
+        "ad": false,
+        "cookie": false,
+        "comment": false
+      },
+      "dom_body_tokens": 7241,
+      "dom_regions": {
+        "nav": 536,
+        "ad": 7,
+        "comment": 2,
+        "cookie": 1
+      },
+      "dom_h1": "Artificial intelligence",
+      "dom_title": "Artificial intelligence - Wikipedia",
+      "dom_flags": {
+        "ad": true,
+        "cookie": true,
+        "comment": true
+      },
+      "B_headline_p": 0.0,
+      "B_headline_r": 0.0,
+      "B_headline_f1": 0.0,
+      "B_headline_hit": false,
+      "C_headline_p": 1.0,
+      "C_headline_r": 1.0,
+      "C_headline_f1": 1.0,
+      "C_headline_hit": true,
+      "B_body_precision": 0.8025,
+      "B_body_recall": 0.009,
+      "B_body_f1": 0.0178,
+      "C_body_precision": 0.8077,
+      "C_body_recall": 0.0087,
+      "C_body_f1": 0.0172
+    },
+    {
+      "id": "wiki_en_climate",
+      "lang": "en",
+      "category": "encyclopedia",
+      "split": "web",
+      "url": "https://en.wikipedia.org/wiki/Climate_change",
+      "screenshot_ok": true,
+      "ocr_ok": true,
+      "dom_ok": true,
+      "n_ocr_lines": 23,
+      "ocr_mean_conf": 86.93,
+      "ocr_chars": 824,
+      "drop_reasons": {
+        "status_or_browser_bar": 2,
+        "duplicate": 1
+      },
+      "B_headline": "— WIKIPEDIA ¥",
+      "C_headline": "= Climate change",
+      "B_heading_font_h": 42.0,
+      "C_heading_font_h": 57.0,
+      "n_tokens_B": 87,
+      "n_tokens_C": 85,
+      "ocr_flags": {
+        "ad": false,
+        "cookie": false,
+        "comment": false
+      },
+      "dom_body_tokens": 6290,
+      "dom_regions": {
+        "nav": 317,
+        "ad": 7,
+        "comment": 14,
+        "cookie": 1
+      },
+      "dom_h1": "Climate change",
+      "dom_title": "Climate change - Wikipedia",
+      "dom_flags": {
+        "ad": true,
+        "cookie": true,
+        "comment": true
+      },
+      "B_headline_p": 0.0,
+      "B_headline_r": 0.0,
+      "B_headline_f1": 0.0,
+      "B_headline_hit": false,
+      "C_headline_p": 1.0,
+      "C_headline_r": 1.0,
+      "C_headline_f1": 1.0,
+      "C_headline_hit": true,
+      "B_body_precision": 0.7701,
+      "B_body_recall": 0.0107,
+      "B_body_f1": 0.021,
+      "C_body_precision": 0.7765,
+      "C_body_recall": 0.0105,
+      "C_body_f1": 0.0207
+    },
+    {
+      "id": "bbc_news",
+      "lang": "en",
+      "category": "news",
+      "split": "web",
+      "url": "https://www.bbc.com/news",
+      "screenshot_ok": false,
+      "ocr_ok": false,
+      "dom_ok": true,
+      "dom_body_tokens": 589,
+      "dom_regions": {
+        "ad": 15,
+        "nav": 101
+      },
+      "dom_h1": "",
+      "dom_title": "BBC News - Breaking news, video and the latest top stories from the U.S. and around the world",
+      "dom_flags": {
+        "ad": true,
+        "cookie": false,
+        "comment": false
+      }
+    },
+    {
+      "id": "hackernews",
+      "lang": "en",
+      "category": "social_forum",
+      "split": "web",
+      "url": "https://news.ycombinator.com/",
+      "screenshot_ok": true,
+      "ocr_ok": true,
+      "dom_ok": false,
+      "n_ocr_lines": 44,
+      "ocr_mean_conf": 91.55,
+      "ocr_chars": 2024,
+      "drop_reasons": {
+        "edge_short": 1,
+        "status_or_browser_bar": 1
+      },
+      "B_headline": "1.A Cheapest/Fastest Uncensored DeepSeek v4.1 121.",
+      "C_headline": "13. A FLAME: Modified LAME MP3 encoder (github.com/marcc",
+      "B_heading_font_h": 29.0,
+      "C_heading_font_h": 35.0,
+      "n_tokens_B": 204,
+      "n_tokens_C": 202,
+      "ocr_flags": {
+        "ad": false,
+        "cookie": false,
+        "comment": true
+      }
+    },
+    {
+      "id": "stackoverflow_11227809",
+      "lang": "en",
+      "category": "qa",
+      "split": "web",
+      "url": "https://stackoverflow.com/questions/11227809/why-is-processing-a-sorted-array-faster-than-processing-an-unsorted-array",
+      "screenshot_ok": false,
+      "ocr_ok": false,
+      "dom_ok": true,
+      "dom_body_tokens": 2434,
+      "dom_regions": {
+        "nav": 305,
+        "ad": 42,
+        "comment": 329,
+        "cookie": 2
+      },
+      "dom_h1": "Join Stack Overflow",
+      "dom_title": "java - Why is conditional processing of a sorted array faster than of an unsorted array? - Stack Overflow",
+      "dom_flags": {
+        "ad": true,
+        "cookie": true,
+        "comment": true
+      }
+    },
+    {
+      "id": "mdn_js",
+      "lang": "en",
+      "category": "technical_docs",
+      "split": "web",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript",
+      "screenshot_ok": true,
+      "ocr_ok": true,
+      "dom_ok": true,
+      "n_ocr_lines": 28,
+      "ocr_mean_conf": 89.67,
+      "ocr_chars": 1272,
+      "drop_reasons": {
+        "status_or_browser_bar": 2,
+        "duplicate": 1
+      },
+      "B_headline": "M mdn__ _Q",
+      "C_headline": "[0D Web > JavaScript ® Xa Englis",
+      "B_heading_font_h": 52.0,
+      "C_heading_font_h": 37.0,
+      "n_tokens_B": 121,
+      "n_tokens_C": 114,
+      "ocr_flags": {
+        "ad": false,
+        "cookie": false,
+        "comment": false
+      },
+      "dom_body_tokens": 364,
+      "dom_regions": {
+        "nav": 94,
+        "ad": 1
+      },
+      "dom_h1": "JavaScript",
+      "dom_title": "JavaScript | MDN",
+      "dom_flags": {
+        "ad": true,
+        "cookie": false,
+        "comment": false
+      },
+      "B_headline_p": 0.0,
+      "B_headline_r": 0.0,
+      "B_headline_f1": 0.0,
+      "B_headline_hit": false,
+      "C_headline_p": 0.2,
+      "C_headline_r": 1.0,
+      "C_headline_f1": 0.3333,
+      "C_headline_hit": false,
+      "B_body_precision": 0.9008,
+      "B_body_recall": 0.2995,
+      "B_body_f1": 0.4495,
+      "C_body_precision": 0.8947,
+      "C_body_recall": 0.2802,
+      "C_body_f1": 0.4268
+    },
+    {
+      "id": "github_repo",
+      "lang": "en",
+      "category": "code_host",
+      "split": "web",
+      "url": "https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-",
+      "screenshot_ok": true,
+      "ocr_ok": true,
+      "dom_ok": true,
+      "n_ocr_lines": 20,
+      "ocr_mean_conf": 75.35,
+      "ocr_chars": 533,
+      "drop_reasons": {
+        "status_or_browser_bar": 1,
+        "duplicate": 2,
+        "ui_label": 1
+      },
+      "B_headline": "kizoku777 / Engawa-Al-Companion-for-Shared-Experiences",
+      "C_headline": "Q Notifications 4 Fork 0 Pid",
+      "B_heading_font_h": 27.0,
+      "C_heading_font_h": 36.0,
+      "n_tokens_B": 57,
+      "n_tokens_C": 54,
+      "ocr_flags": {
+        "ad": false,
+        "cookie": false,
+        "comment": false
+      },
+      "dom_body_tokens": 629,
+      "dom_regions": {
+        "nav": 52
+      },
+      "dom_h1": "Engawa",
+      "dom_title": "GitHub - kizoku777/Engawa-AI-Companion-for-Shared-Experiences- · GitHub",
+      "dom_flags": {
+        "ad": false,
+        "cookie": false,
+        "comment": false
+      },
+      "B_headline_p": 0.1429,
+      "B_headline_r": 1.0,
+      "B_headline_f1": 0.25,
+      "B_headline_hit": false,
+      "C_headline_p": 0.0,
+      "C_headline_r": 0.0,
+      "C_headline_f1": 0.0,
+      "C_headline_hit": false,
+      "B_body_precision": 0.1228,
+      "B_body_recall": 0.0111,
+      "B_body_f1": 0.0204,
+      "C_body_precision": 0.1296,
+      "C_body_recall": 0.0111,
+      "C_body_f1": 0.0205
+    },
+    {
+      "id": "gutenberg_home",
+      "lang": "en",
+      "category": "ebook",
+      "split": "web",
+      "url": "https://www.gutenberg.org/",
+      "screenshot_ok": true,
+      "ocr_ok": true,
+      "dom_ok": true,
+      "n_ocr_lines": 16,
+      "ocr_mean_conf": 82.88,
+      "ocr_chars": 504,
+      "drop_reasons": {
+        "low_conf_or_len": 1,
+        "edge_short": 1,
+        "status_or_browser_bar": 1
+      },
+      "B_headline": "Project",
+      "C_headline": "Project Gutenberg is a",
+      "B_heading_font_h": 40.0,
+      "C_heading_font_h": 61.0,
+      "n_tokens_B": 65,
+      "n_tokens_C": 63,
+      "ocr_flags": {
+        "ad": false,
+        "cookie": false,
+        "comment": false
+      },
+      "dom_body_tokens": 192,
+      "dom_regions": {
+        "nav": 4
+      },
+      "dom_h1": "Project Gutenberg is a library of 79,824 free eBooks",
+      "dom_title": "Free eBooks | Project Gutenberg",
+      "dom_flags": {
+        "ad": false,
+        "cookie": false,
+        "comment": false
+      },
+      "B_headline_p": 1.0,
+      "B_headline_r": 0.1111,
+      "B_headline_f1": 0.2,
+      "B_headline_hit": false,
+      "C_headline_p": 1.0,
+      "C_headline_r": 0.3333,
+      "C_headline_f1": 0.5,
+      "C_headline_hit": true,
+      "B_body_precision": 0.7231,
+      "B_body_recall": 0.2448,
+      "B_body_f1": 0.3658,
+      "C_body_precision": 0.746,
+      "C_body_recall": 0.2448,
+      "C_body_f1": 0.3686
+    },
+    {
+      "id": "wiki_zh_ai",
+      "lang": "zh-hans",
+      "category": "encyclopedia",
+      "split": "web",
+      "url": "https://zh.wikipedia.org/zh-cn/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD",
+      "screenshot_ok": true,
+      "ocr_ok": true,
+      "dom_ok": true,
+      "n_ocr_lines": 26,
+      "ocr_mean_conf": 76.18,
+      "ocr_chars": 484,
+      "drop_reasons": {
+        "status_or_browser_bar": 1,
+        "edge_short": 1,
+        "low_conf_or_len": 2,
+        "duplicate": 1
+      },
+      "B_headline": "— 维基 百科",
+      "C_headline": "记 住 此 变 体 ? X ..",
+      "B_heading_font_h": 45.0,
+      "C_heading_font_h": 62.0,
+      "n_tokens_B": 107,
+      "n_tokens_C": 105,
+      "ocr_flags": {
+        "ad": false,
+        "cookie": false,
+        "comment": false
+      },
+      "dom_body_tokens": 9658,
+      "dom_regions": {
+        "nav": 446,
+        "comment": 156,
+        "cookie": 1
+      },
+      "dom_h1": "人工智能 [ 编辑 ]",
+      "dom_title": "人工智能 - 维基百科，自由的百科全书",
+      "dom_flags": {
+        "ad": false,
+        "cookie": true,
+        "comment": true
+      },
+      "B_headline_p": 0.0,
+      "B_headline_r": 0.0,
+      "B_headline_f1": 0.0,
+      "B_headline_hit": false,
+      "C_headline_p": 0.0,
+      "C_headline_r": 0.0,
+      "C_headline_f1": 0.0,
+      "C_headline_hit": false,
+      "B_body_precision": 0.3458,
+      "B_body_recall": 0.0038,
+      "B_body_f1": 0.0076,
+      "C_body_precision": 0.3333,
+      "C_body_recall": 0.0036,
+      "C_body_f1": 0.0072
+    },
+    {
+      "id": "wiki_zh_china",
+      "lang": "zh-hans",
+      "category": "encyclopedia",
+      "split": "web",
+      "url": "https://zh.wikipedia.org/zh-cn/%E4%B8%AD%E5%9B%BD",
+      "screenshot_ok": true,
+      "ocr_ok": true,
+      "dom_ok": true,
+      "n_ocr_lines": 23,
+      "ocr_mean_conf": 80.6,
+      "ocr_chars": 593,
+      "drop_reasons": {
+        "status_or_browser_bar": 1,
+        "edge_short": 2,
+        "low_conf_or_len": 2
+      },
+      "B_headline": "— 维基 百科 Q 昌",
+      "C_headline": "记 住 此 变 体 ? X",
+      "B_heading_font_h": 59.0,
+      "C_heading_font_h": 47.0,
+      "n_tokens_B": 133,
+      "n_tokens_C": 130,
+      "ocr_flags": {
+        "ad": false,
+        "cookie": false,
+        "comment": false
+      },
+      "dom_body_tokens": 18641,
+      "dom_regions": {
+        "nav": 302,
+        "comment": 5,
+        "cookie": 1
+      },
+      "dom_h1": "中国",
+      "dom_title": "中国 - 维基百科，自由的百科全书",
+      "dom_flags": {
+        "ad": false,
+        "cookie": true,
+        "comment": true
+      },
+      "B_headline_p": 0.0,
+      "B_headline_r": 0.0,
+      "B_headline_f1": 0.0,
+      "B_headline_hit": false,
+      "C_headline_p": 0.0,
+      "C_headline_r": 0.0,
+      "C_headline_f1": 0.0,
+      "C_headline_hit": false,
+      "B_body_precision": 0.5639,
+      "B_body_recall": 0.004,
+      "B_body_f1": 0.008,
+      "C_body_precision": 0.5615,
+      "C_body_recall": 0.0039,
+      "C_body_f1": 0.0078
+    },
+    {
+      "id": "people_cn",
+      "lang": "zh-hans",
+      "category": "news",
+      "split": "web",
+      "url": "http://www.people.com.cn/",
+      "screenshot_ok": true,
+      "ocr_ok": true,
+      "dom_ok": true,
+      "n_ocr_lines": 13,
+      "ocr_mean_conf": 84.84,
+      "ocr_chars": 395,
+      "drop_reasons": {
+        "status_or_browser_bar": 1
+      },
+      "B_headline": "首页 “党 政 v ”要 闻 v ”人民 锐 评 ”互动 v 观点",
+      "C_headline": "一 个 负责 任 大 国 自 信 站 在 世界 舞台 中 央",
+      "B_heading_font_h": 31.0,
+      "C_heading_font_h": 43.0,
+      "n_tokens_B": 139,
+      "n_tokens_C": 130,
+      "ocr_flags": {
+        "ad": false,
+        "cookie": false,
+        "comment": false
+      },
+      "dom_body_tokens": 3076,
+      "dom_regions": {
+        "nav": 18,
+        "ad": 4
+      },
+      "dom_h1": "习近平结束出席二十国集团领导人第二十一次峰会回到北京",
+      "dom_title": "人民网_网上的人民日报",
+      "dom_flags": {
+        "ad": true,
+        "cookie": false,
+        "comment": false
+      },
+      "B_headline_p": 0.0,
+      "B_headline_r": 0.0,
+      "B_headline_f1": 0.0,
+      "B_headline_hit": false,
+      "C_headline_p": 0.0,
+      "C_headline_r": 0.0,
+      "C_headline_f1": 0.0,
+      "C_headline_hit": false,
+      "B_body_precision": 0.3885,
+      "B_body_recall": 0.0176,
+      "B_body_f1": 0.0336,
+      "C_body_precision": 0.3769,
+      "C_body_recall": 0.0159,
+      "C_body_f1": 0.0306
+    },
+    {
+      "id": "chinanews",
+      "lang": "zh-hans",
+      "category": "news",
+      "split": "web",
+      "url": "https://www.chinanews.com.cn/",
+      "screenshot_ok": true,
+      "ocr_ok": true,
+      "dom_ok": true,
+      "n_ocr_lines": 16,
+      "ocr_mean_conf": 69.14,
+      "ocr_chars": 240,
+      "drop_reasons": {
+        "low_conf_or_len": 4,
+        "duplicate": 2,
+        "edge_short": 1
+      },
+      "B_headline": "WWW.CHINANEWS.COM.CN",
+      "C_headline": "习 言 道 | 习近平 拓展",
+      "B_heading_font_h": 16.0,
+      "C_heading_font_h": 91.0,
+      "n_tokens_B": 54,
+      "n_tokens_C": 52,
+      "ocr_flags": {
+        "ad": false,
+        "cookie": false,
+        "comment": false
+      },
+      "dom_body_tokens": 2595,
+      "dom_regions": {
+        "nav": 30,
+        "ad": 9
+      },
+      "dom_h1": "",
+      "dom_title": "中国新闻网_梳理天下新闻",
+      "dom_flags": {
+        "ad": true,
+        "cookie": false,
+        "comment": false
+      },
+      "B_headline_p": 0.0,
+      "B_headline_r": 0.0,
+      "B_headline_f1": 0.0,
+      "B_headline_hit": false,
+      "C_headline_p": 0.0,
+      "C_headline_r": 0.0,
+      "C_headline_f1": 0.0,
+      "C_headline_hit": false,
+      "B_body_precision": 0.1481,
+      "B_body_recall": 0.0031,
+      "B_body_f1": 0.006,
+      "C_body_precision": 0.1538,
+      "C_body_recall": 0.0031,
+      "C_body_f1": 0.006
+    },
+    {
+      "id": "wiki_zh_tw_ai",
+      "lang": "zh-hant",
+      "category": "encyclopedia",
+      "split": "web",
+      "url": "https://zh.wikipedia.org/zh-tw/%E4%BA%BA%E5%B7%A5%E6%99%BA%E6%85%A7",
+      "screenshot_ok": true,
+      "ocr_ok": true,
+      "dom_ok": true,
+      "n_ocr_lines": 27,
+      "ocr_mean_conf": 74.8,
+      "ocr_chars": 494,
+      "drop_reasons": {
+        "status_or_browser_bar": 1,
+        "edge_short": 5,
+        "low_conf_or_len": 2
+      },
+      "B_headline": "二 維基 百 科 c o",
+      "C_headline": "= ANTEE [編輯 ]",
+      "B_heading_font_h": 59.0,
+      "C_heading_font_h": 66.0,
+      "n_tokens_B": 106,
+      "n_tokens_C": 99,
+      "ocr_flags": {
+        "ad": false,
+        "cookie": false,
+        "comment": false
+      },
+      "dom_body_tokens": 9676,
+      "dom_regions": {
+        "nav": 446,
+        "comment": 156,
+        "cookie": 1
+      },
+      "dom_h1": "人工智慧 [ 編輯 ]",
+      "dom_title": "人工智慧 - 維基百科，自由的百科全書",
+      "dom_flags": {
+        "ad": false,
+        "cookie": true,
+        "comment": true
+      },
+      "B_headline_p": 0.0,
+      "B_headline_r": 0.0,
+      "B_headline_f1": 0.0,
+      "B_headline_hit": false,
+      "C_headline_p": 0.5,
+      "C_headline_r": 0.25,
+      "C_headline_f1": 0.3333,
+      "C_headline_hit": false,
+      "B_body_precision": 0.3113,
+      "B_body_recall": 0.0034,
+      "B_body_f1": 0.0067,
+      "C_body_precision": 0.3232,
+      "C_body_recall": 0.0033,
+      "C_body_f1": 0.0065
+    },
+    {
+      "id": "wiki_zh_tw_taiwan",
+      "lang": "zh-hant",
+      "category": "encyclopedia",
+      "split": "web",
+      "url": "https://zh.wikipedia.org/zh-tw/%E8%87%BA%E7%81%A3",
+      "screenshot_ok": true,
+      "ocr_ok": true,
+      "dom_ok": true,
+      "n_ocr_lines": 23,
+      "ocr_mean_conf": 80.75,
+      "ocr_chars": 581,
+      "drop_reasons": {
+        "status_or_browser_bar": 2,
+        "edge_short": 2
+      },
+      "B_headline": "二 維基 百 科 c o",
+      "C_headline": "(D) 本 條 目 存 在 以 下 問題 , 請 協助 改善 本 條 [ 展 上",
+      "B_heading_font_h": 59.0,
+      "C_heading_font_h": 82.0,
+      "n_tokens_B": 128,
+      "n_tokens_C": 125,
+      "ocr_flags": {
+        "ad": false,
+        "cookie": false,
+        "comment": false
+      },
+      "dom_body_tokens": 18129,
+      "dom_regions": {
+        "nav": 586,
+        "comment": 52,
+        "cookie": 1
+      },
+      "dom_h1": "臺灣",
+      "dom_title": "臺灣 - 維基百科，自由的百科全書",
+      "dom_flags": {
+        "ad": false,
+        "cookie": true,
+        "comment": true
+      },
+      "B_headline_p": 0.0,
+      "B_headline_r": 0.0,
+      "B_headline_f1": 0.0,
+      "B_headline_hit": false,
+      "C_headline_p": 0.0,
+      "C_headline_r": 0.0,
+      "C_headline_f1": 0.0,
+      "C_headline_hit": false,
+      "B_body_precision": 0.3672,
+      "B_body_recall": 0.0026,
+      "B_body_f1": 0.0051,
+      "C_body_precision": 0.376,
+      "C_body_recall": 0.0026,
+      "C_body_f1": 0.0051
+    },
+    {
+      "id": "cna_tw",
+      "lang": "zh-hant",
+      "category": "news",
+      "split": "web",
+      "url": "https://www.cna.com.tw/",
+      "screenshot_ok": true,
+      "ocr_ok": true,
+      "dom_ok": true,
+      "n_ocr_lines": 12,
+      "ocr_mean_conf": 74.81,
+      "ocr_chars": 521,
+      "drop_reasons": {
+        "edge_short": 2,
+        "cookie": 2
+      },
+      "B_headline": "九 合 一 即 時 政治 國 際 兩 岸 產 經 證",
+      "C_headline": "| efl « ll",
+      "B_heading_font_h": 35.0,
+      "C_heading_font_h": 71.0,
+      "n_tokens_B": 92,
+      "n_tokens_C": 60,
+      "ocr_flags": {
+        "ad": false,
+        "cookie": true,
+        "comment": false
+      },
+      "dom_body_tokens": 2883,
+      "dom_regions": {
+        "ad": 17,
+        "nav": 166
+      },
+      "dom_h1": "",
+      "dom_title": "中央社 CNA",
+      "dom_flags": {
+        "ad": true,
+        "cookie": false,
+        "comment": false
+      },
+      "B_headline_p": 0.0,
+      "B_headline_r": 0.0,
+      "B_headline_f1": 0.0,
+      "B_headline_hit": false,
+      "C_headline_p": 0.0,
+      "C_headline_r": 0.0,
+      "C_headline_f1": 0.0,
+      "C_headline_hit": false,
+      "B_body_precision": 0.1087,
+      "B_body_recall": 0.0035,
+      "B_body_f1": 0.0067,
+      "C_body_precision": 0.1,
+      "C_body_recall": 0.0021,
+      "C_body_f1": 0.0041
+    },
+    {
+      "id": "wikinews_ja",
+      "lang": "ja",
+      "category": "news_wiki",
+      "split": "web",
+      "url": "https://ja.wikinews.org/",
+      "screenshot_ok": true,
+      "ocr_ok": true,
+      "dom_ok": true,
+      "n_ocr_lines": 15,
+      "ocr_mean_conf": 81.83,
+      "ocr_chars": 322,
+      "drop_reasons": {
+        "status_or_browser_bar": 2,
+        "ui_label": 1,
+        "low_conf_or_len": 2,
+        "edge_short": 1
+      },
+      "B_headline": "= ウィ キ ニ ュ ー ス Q _ 6d",
+      "C_headline": "に 、 感 謝 を 込め",
+      "B_heading_font_h": 37.0,
+      "C_heading_font_h": 102.0,
+      "n_tokens_B": 65,
+      "n_tokens_C": 61,
+      "ocr_flags": {
+        "ad": false,
+        "cookie": false,
+        "comment": false
+      },
+      "dom_body_tokens": 416,
+      "dom_regions": {
+        "nav": 144,
+        "comment": 1,
+        "cookie": 1
+      },
+      "dom_h1": "メインページ",
+      "dom_title": "ウィキニュース",
+      "dom_flags": {
+        "ad": false,
+        "cookie": true,
+        "comment": true
+      },
+      "B_headline_p": 0.0,
+      "B_headline_r": 0.0,
+      "B_headline_f1": 0.0,
+      "B_headline_hit": false,
+      "C_headline_p": 0.0,
+      "C_headline_r": 0.0,
+      "C_headline_f1": 0.0,
+      "C_headline_hit": false,
+      "B_body_precision": 0.3231,
+      "B_body_recall": 0.0505,
+      "B_body_f1": 0.0873,
+      "C_body_precision": 0.3115,
+      "C_body_recall": 0.0457,
+      "C_body_f1": 0.0797
+    },
+    {
+      "id": "wikibooks_en",
+      "lang": "en",
+      "category": "textbook",
+      "split": "web",
+      "url": "https://en.wikibooks.org/wiki/Main_Page",
+      "screenshot_ok": true,
+      "ocr_ok": true,
+      "dom_ok": true,
+      "n_ocr_lines": 27,
+      "ocr_mean_conf": 77.68,
+      "ocr_chars": 786,
+      "drop_reasons": {
+        "status_or_browser_bar": 1,
+        "duplicate": 1
+      },
+      "B_headline": "— WIKIBOOKS",
+      "C_headline": "-— Open books for an open world Q 6d",
+      "B_heading_font_h": 32.0,
+      "C_heading_font_h": 54.0,
+      "n_tokens_B": 76,
+      "n_tokens_C": 76,
+      "ocr_flags": {
+        "ad": false,
+        "cookie": false,
+        "comment": true
+      },
+      "dom_body_tokens": 168,
+      "dom_regions": {
+        "nav": 157,
+        "cookie": 1
+      },
+      "dom_h1": "Main Page",
+      "dom_title": "Wikibooks",
+      "dom_flags": {
+        "ad": false,
+        "cookie": true,
+        "comment": false
+      },
+      "B_headline_p": 0.0,
+      "B_headline_r": 0.0,
+      "B_headline_f1": 0.0,
+      "B_headline_hit": false,
+      "C_headline_p": 0.0,
+      "C_headline_r": 0.0,
+      "C_headline_f1": 0.0,
+      "C_headline_hit": false,
+      "B_body_precision": 0.3553,
+      "B_body_recall": 0.1607,
+      "B_body_f1": 0.2213,
+      "C_body_precision": 0.3553,
+      "C_body_recall": 0.1607,
+      "C_body_f1": 0.2213
+    },
+    {
+      "id": "gnu_home",
+      "lang": "en",
+      "category": "unknown_site",
+      "split": "unknown",
+      "url": "https://www.gnu.org/",
+      "screenshot_ok": true,
+      "ocr_ok": true,
+      "dom_ok": false,
+      "n_ocr_lines": 1,
+      "ocr_mean_conf": 96.35,
+      "ocr_chars": 18,
+      "drop_reasons": {
+        "status_or_browser_bar": 1
+      },
+      "B_headline": "Too Many Requests",
+      "C_headline": "",
+      "B_heading_font_h": 30.0,
+      "C_heading_font_h": 0.0,
+      "n_tokens_B": 3,
+      "n_tokens_C": 0,
+      "ocr_flags": {
+        "ad": false,
+        "cookie": false,
+        "comment": false
+      }
+    },
+    {
+      "id": "wikidata_q42",
+      "lang": "en",
+      "category": "unknown_site",
+      "split": "unknown",
+      "url": "https://www.wikidata.org/wiki/Q42",
+      "screenshot_ok": true,
+      "ocr_ok": true,
+      "dom_ok": true,
+      "n_ocr_lines": 26,
+      "ocr_mean_conf": 87.44,
+      "ocr_chars": 504,
+      "drop_reasons": {
+        "status_or_browser_bar": 2,
+        "duplicate": 6,
+        "low_conf_or_len": 4
+      },
+      "B_headline": "= WIKIDATA Q 64",
+      "C_headline": "Douglas Adams (Q2)",
+      "B_heading_font_h": 36.0,
+      "C_heading_font_h": 57.0,
+      "n_tokens_B": 60,
+      "n_tokens_C": 55,
+      "ocr_flags": {
+        "ad": false,
+        "cookie": false,
+        "comment": true
+      },
+      "dom_body_tokens": 279,
+      "dom_regions": {
+        "nav": 148,
+        "cookie": 1
+      },
+      "dom_h1": "Douglas Adams (Q42)",
+      "dom_title": "Douglas Adams - Wikidata",
+      "dom_flags": {
+        "ad": false,
+        "cookie": true,
+        "comment": false
+      },
+      "B_headline_p": 0.0,
+      "B_headline_r": 0.0,
+      "B_headline_f1": 0.0,
+      "B_headline_hit": false,
+      "C_headline_p": 0.6667,
+      "C_headline_r": 0.6667,
+      "C_headline_f1": 0.6667,
+      "C_headline_hit": true,
+      "B_body_precision": 0.3167,
+      "B_body_recall": 0.0681,
+      "B_body_f1": 0.1121,
+      "C_body_precision": 0.3455,
+      "C_body_recall": 0.0681,
+      "C_body_f1": 0.1138
+    },
+    {
+      "id": "archive_org",
+      "lang": "en",
+      "category": "unknown_site",
+      "split": "unknown",
+      "url": "https://archive.org/",
+      "screenshot_ok": true,
+      "ocr_ok": true,
+      "dom_ok": false,
+      "n_ocr_lines": 17,
+      "ocr_mean_conf": 79.86,
+      "ocr_chars": 470,
+      "drop_reasons": {
+        "status_or_browser_bar": 2,
+        "low_conf_or_len": 1,
+        "edge_short": 1
+      },
+      "B_headline": "m INTERNET",
+      "C_headline": "re Search",
+      "B_heading_font_h": 51.0,
+      "C_heading_font_h": 108.0,
+      "n_tokens_B": 55,
+      "n_tokens_C": 53,
+      "ocr_flags": {
+        "ad": false,
+        "cookie": false,
+        "comment": false
+      }
+    },
+    {
+      "id": "simple_wiki",
+      "lang": "en",
+      "category": "unknown_site",
+      "split": "unknown",
+      "url": "https://simple.wikipedia.org/wiki/Main_Page",
+      "screenshot_ok": true,
+      "ocr_ok": true,
+      "dom_ok": true,
+      "n_ocr_lines": 22,
+      "ocr_mean_conf": 91.18,
+      "ocr_chars": 829,
+      "drop_reasons": {
+        "status_or_browser_bar": 2
+      },
+      "B_headline": "— WIKIPEDIA Ql",
+      "C_headline": "Main Page",
+      "B_heading_font_h": 59.0,
+      "C_heading_font_h": 53.0,
+      "n_tokens_B": 85,
+      "n_tokens_C": 82,
+      "ocr_flags": {
+        "ad": false,
+        "cookie": false,
+        "comment": false
+      },
+      "dom_body_tokens": 496,
+      "dom_regions": {
+        "nav": 142,
+        "ad": 7,
+        "cookie": 1
+      },
+      "dom_h1": "Main Page",
+      "dom_title": "Wikipedia",
+      "dom_flags": {
+        "ad": true,
+        "cookie": true,
+        "comment": false
+      },
+      "B_headline_p": 0.0,
+      "B_headline_r": 0.0,
+      "B_headline_f1": 0.0,
+      "B_headline_hit": false,
+      "C_headline_p": 1.0,
+      "C_headline_r": 1.0,
+      "C_headline_f1": 1.0,
+      "C_headline_hit": true,
+      "B_body_precision": 0.5176,
+      "B_body_recall": 0.0887,
+      "B_body_f1": 0.1515,
+      "C_body_precision": 0.5366,
+      "C_body_recall": 0.0887,
+      "C_body_f1": 0.1522
+    },
+    {
+      "id": "wiki_en_japan",
+      "lang": "en",
+      "category": "encyclopedia",
+      "split": "web",
+      "url": "https://en.wikipedia.org/wiki/Japan",
+      "screenshot_ok": true,
+      "ocr_ok": true,
+      "dom_ok": true,
+      "n_ocr_lines": 23,
+      "ocr_mean_conf": 85.56,
+      "ocr_chars": 766,
+      "drop_reasons": {
+        "duplicate": 2,
+        "status_or_browser_bar": 1
+      },
+      "B_headline": "— WIKIPEDIA 3 a 3",
+      "C_headline": "= Japan",
+      "B_heading_font_h": 56.0,
+      "C_heading_font_h": 53.0,
+      "n_tokens_B": 85,
+      "n_tokens_C": 83,
+      "ocr_flags": {
+        "ad": false,
+        "cookie": false,
+        "comment": false
+      },
+      "dom_body_tokens": 5155,
+      "dom_regions": {
+        "nav": 385,
+        "ad": 7,
+        "comment": 6,
+        "cookie": 1
+      },
+      "dom_h1": "Japan",
+      "dom_title": "Japan - Wikipedia",
+      "dom_flags": {
+        "ad": true,
+        "cookie": true,
+        "comment": true
+      },
+      "B_headline_p": 0.0,
+      "B_headline_r": 0.0,
+      "B_headline_f1": 0.0,
+      "B_headline_hit": false,
+      "C_headline_p": 1.0,
+      "C_headline_r": 1.0,
+      "C_headline_f1": 1.0,
+      "C_headline_hit": true,
+      "B_body_precision": 0.7294,
+      "B_body_recall": 0.012,
+      "B_body_f1": 0.0237,
+      "C_body_precision": 0.747,
+      "C_body_recall": 0.012,
+      "C_body_f1": 0.0237
+    },
+    {
+      "id": "wiki_zh_ja_japan",
+      "lang": "zh-hans",
+      "category": "encyclopedia",
+      "split": "web",
+      "url": "https://zh.wikipedia.org/zh-cn/%E6%97%A5%E6%9C%AC",
+      "screenshot_ok": true,
+      "ocr_ok": true,
+      "dom_ok": true,
+      "n_ocr_lines": 22,
+      "ocr_mean_conf": 78.9,
+      "ocr_chars": 423,
+      "drop_reasons": {
+        "status_or_browser_bar": 1,
+        "edge_short": 1,
+        "low_conf_or_len": 2
+      },
+      "B_headline": "— 维基 百科 Q 昌",
+      "C_headline": "以 后 都 使 用 此 变 体 呈现 内 容 .",
+      "B_heading_font_h": 60.0,
+      "C_heading_font_h": 67.0,
+      "n_tokens_B": 101,
+      "n_tokens_C": 96,
+      "ocr_flags": {
+        "ad": false,
+        "cookie": false,
+        "comment": false
+      },
+      "dom_body_tokens": 15370,
+      "dom_regions": {
+        "nav": 433,
+        "comment": 126,
+        "cookie": 1
+      },
+      "dom_h1": "日本",
+      "dom_title": "日本 - 维基百科，自由的百科全书",
+      "dom_flags": {
+        "ad": false,
+        "cookie": true,
+        "comment": true
+      },
+      "B_headline_p": 0.0,
+      "B_headline_r": 0.0,
+      "B_headline_f1": 0.0,
+      "B_headline_hit": false,
+      "C_headline_p": 0.0,
+      "C_headline_r": 0.0,
+      "C_headline_f1": 0.0,
+      "C_headline_hit": false,
+      "B_body_precision": 0.4059,
+      "B_body_recall": 0.0027,
+      "B_body_f1": 0.0053,
+      "C_body_precision": 0.4062,
+      "C_body_recall": 0.0025,
+      "C_body_f1": 0.005
+    },
+    {
+      "id": "wiki_zh_ja_japan_tw",
+      "lang": "zh-hant",
+      "category": "encyclopedia",
+      "split": "web",
+      "url": "https://zh.wikipedia.org/zh-tw/%E6%97%A5%E6%9C%AC",
+      "screenshot_ok": true,
+      "ocr_ok": true,
+      "dom_ok": true,
+      "n_ocr_lines": 24,
+      "ocr_mean_conf": 79.8,
+      "ocr_chars": 458,
+      "drop_reasons": {
+        "status_or_browser_bar": 1,
+        "edge_short": 1,
+        "duplicate": 1,
+        "low_conf_or_len": 2
+      },
+      "B_headline": "二 維基 百 科 c o",
+      "C_headline": "記 住 此 變 體 ? x 區",
+      "B_heading_font_h": 59.0,
+      "C_heading_font_h": 54.0,
+      "n_tokens_B": 106,
+      "n_tokens_C": 105,
+      "ocr_flags": {
+        "ad": false,
+        "cookie": false,
+        "comment": false
+      },
+      "dom_body_tokens": 15256,
+      "dom_regions": {
+        "nav": 433,
+        "comment": 126,
+        "cookie": 1
+      },
+      "dom_h1": "日本",
+      "dom_title": "日本 - 維基百科，自由的百科全書",
+      "dom_flags": {
+        "ad": false,
+        "cookie": true,
+        "comment": true
+      },
+      "B_headline_p": 0.0,
+      "B_headline_r": 0.0,
+      "B_headline_f1": 0.0,
+      "B_headline_hit": false,
+      "C_headline_p": 0.0,
+      "C_headline_r": 0.0,
+      "C_headline_f1": 0.0,
+      "C_headline_hit": false,
+      "B_body_precision": 0.3491,
+      "B_body_recall": 0.0024,
+      "B_body_f1": 0.0048,
+      "C_body_precision": 0.3429,
+      "C_body_recall": 0.0024,
+      "C_body_f1": 0.0047
+    },
+    {
+      "id": "wiki_en_china",
+      "lang": "en",
+      "category": "encyclopedia",
+      "split": "web",
+      "url": "https://en.wikipedia.org/wiki/China",
+      "screenshot_ok": true,
+      "ocr_ok": true,
+      "dom_ok": true,
+      "n_ocr_lines": 23,
+      "ocr_mean_conf": 87.26,
+      "ocr_chars": 747,
+      "drop_reasons": {
+        "status_or_browser_bar": 2,
+        "duplicate": 1
+      },
+      "B_headline": "— WIKIPEDIA ¥",
+      "C_headline": "Before 2026 ends, please reac",
+      "B_heading_font_h": 42.0,
+      "C_heading_font_h": 52.0,
+      "n_tokens_B": 84,
+      "n_tokens_C": 82,
+      "ocr_flags": {
+        "ad": false,
+        "cookie": false,
+        "comment": false
+      },
+      "dom_body_tokens": 5540,
+      "dom_regions": {
+        "nav": 510,
+        "ad": 7,
+        "comment": 13,
+        "cookie": 1
+      },
+      "dom_h1": "China",
+      "dom_title": "China - Wikipedia",
+      "dom_flags": {
+        "ad": true,
+        "cookie": true,
+        "comment": true
+      },
+      "B_headline_p": 0.0,
+      "B_headline_r": 0.0,
+      "B_headline_f1": 0.0,
+      "B_headline_hit": false,
+      "C_headline_p": 0.0,
+      "C_headline_r": 0.0,
+      "C_headline_f1": 0.0,
+      "C_headline_hit": false,
+      "B_body_precision": 0.6786,
+      "B_body_recall": 0.0103,
+      "B_body_f1": 0.0203,
+      "C_body_precision": 0.6951,
+      "C_body_recall": 0.0103,
+      "C_body_f1": 0.0203
+    },
+    {
+      "id": "wiki_en_taiwan",
+      "lang": "en",
+      "category": "encyclopedia",
+      "split": "web",
+      "url": "https://en.wikipedia.org/wiki/Taiwan",
+      "screenshot_ok": true,
+      "ocr_ok": true,
+      "dom_ok": true,
+      "n_ocr_lines": 23,
+      "ocr_mean_conf": 87.45,
+      "ocr_chars": 731,
+      "drop_reasons": {
+        "duplicate": 3,
+        "status_or_browser_bar": 1
+      },
+      "B_headline": "— WIKIPEDIA ¥ a 3",
+      "C_headline": "= Taiwan",
+      "B_heading_font_h": 56.0,
+      "C_heading_font_h": 40.0,
+      "n_tokens_B": 77,
+      "n_tokens_C": 75,
+      "ocr_flags": {
+        "ad": false,
+        "cookie": false,
+        "comment": false
+      },
+      "dom_body_tokens": 7656,
+      "dom_regions": {
+        "nav": 352,
+        "ad": 7,
+        "comment": 9,
+        "cookie": 1
+      },
+      "dom_h1": "Taiwan",
+      "dom_title": "Taiwan - Wikipedia",
+      "dom_flags": {
+        "ad": true,
+        "cookie": true,
+        "comment": true
+      },
+      "B_headline_p": 0.0,
+      "B_headline_r": 0.0,
+      "B_headline_f1": 0.0,
+      "B_headline_hit": false,
+      "C_headline_p": 1.0,
+      "C_headline_r": 1.0,
+      "C_headline_f1": 1.0,
+      "C_headline_hit": true,
+      "B_body_precision": 0.7922,
+      "B_body_recall": 0.008,
+      "B_body_f1": 0.0158,
+      "C_body_precision": 0.8,
+      "C_body_recall": 0.0078,
+      "C_body_f1": 0.0155
+    }
+  ]
+}

@@ -1,0 +1,272 @@
+{
+  "schema": "engawa-sweb-retrieval-injection-v1",
+  "n_docs_with_ocr": 31,
+  "doc_ids": [
+    "wiki_ja_japan",
+    "wiki_ja_shinkansen",
+    "wiki_ja_uchu",
+    "itmedia_news",
+    "yahoo_news",
+    "hatena_bookmark",
+    "zenn_home",
+    "aozora_home",
+    "wiki_en_ai",
+    "wiki_en_climate",
+    "hackernews",
+    "mdn_js",
+    "github_repo",
+    "gutenberg_home",
+    "wiki_zh_ai",
+    "wiki_zh_china",
+    "people_cn",
+    "chinanews",
+    "wiki_zh_tw_ai",
+    "wiki_zh_tw_taiwan",
+    "cna_tw",
+    "wikinews_ja",
+    "wikibooks_en",
+    "wikidata_q42",
+    "archive_org",
+    "simple_wiki",
+    "wiki_en_japan",
+    "wiki_zh_ja_japan",
+    "wiki_zh_ja_japan_tw",
+    "wiki_en_china",
+    "wiki_en_taiwan"
+  ],
+  "dense_model": "intfloat/multilingual-e5-small (MIT)",
+  "dense_available": true,
+  "monolingual_title_to_page": {
+    "n_queries": 31,
+    "methods": {
+      "bm25": {
+        "n": 31,
+        "recall@1": 0.5806,
+        "recall@3": 0.7419,
+        "recall@5": 0.7742,
+        "mrr": 0.668
+      },
+      "set_overlap": {
+        "n": 31,
+        "recall@1": 0.5806,
+        "recall@3": 0.7419,
+        "recall@5": 0.7742,
+        "mrr": 0.6753
+      },
+      "dense_e5_small": {
+        "n": 31,
+        "recall@1": 0.7742,
+        "recall@3": 0.9032,
+        "recall@5": 0.9032,
+        "mrr": 0.8514
+      }
+    }
+  },
+  "cross_lingual_concept_matching": {
+    "concepts": {
+      "artificial_intelligence": {
+        "query": "Artificial intelligence",
+        "targets_non_en": [
+          "wiki_zh_ai",
+          "wiki_zh_tw_ai"
+        ],
+        "ranks": {
+          "bm25": {
+            "wiki_zh_ai": 18,
+            "wiki_zh_tw_ai": 14
+          },
+          "set_overlap": {
+            "wiki_zh_ai": 15,
+            "wiki_zh_tw_ai": 19
+          },
+          "dense_e5_small": {
+            "wiki_zh_ai": 11,
+            "wiki_zh_tw_ai": 8
+          }
+        },
+        "in_top5": {
+          "bm25": {
+            "wiki_zh_ai": false,
+            "wiki_zh_tw_ai": false
+          },
+          "set_overlap": {
+            "wiki_zh_ai": false,
+            "wiki_zh_tw_ai": false
+          },
+          "dense_e5_small": {
+            "wiki_zh_ai": false,
+            "wiki_zh_tw_ai": false
+          }
+        }
+      },
+      "japan": {
+        "query": "Japan",
+        "targets_non_en": [
+          "wiki_ja_japan",
+          "wiki_zh_ja_japan",
+          "wiki_zh_ja_japan_tw"
+        ],
+        "ranks": {
+          "bm25": {
+            "wiki_ja_japan": 3,
+            "wiki_zh_ja_japan": 7,
+            "wiki_zh_ja_japan_tw": 6
+          },
+          "set_overlap": {
+            "wiki_ja_japan": 3,
+            "wiki_zh_ja_japan": 28,
+            "wiki_zh_ja_japan_tw": 29
+          },
+          "dense_e5_small": {
+            "wiki_ja_japan": 2,
+            "wiki_zh_ja_japan": 7,
+            "wiki_zh_ja_japan_tw": 9
+          }
+        },
+        "in_top5": {
+          "bm25": {
+            "wiki_ja_japan": true,
+            "wiki_zh_ja_japan": false,
+            "wiki_zh_ja_japan_tw": false
+          },
+          "set_overlap": {
+            "wiki_ja_japan": true,
+            "wiki_zh_ja_japan": false,
+            "wiki_zh_ja_japan_tw": false
+          },
+          "dense_e5_small": {
+            "wiki_ja_japan": true,
+            "wiki_zh_ja_japan": false,
+            "wiki_zh_ja_japan_tw": false
+          }
+        }
+      },
+      "china": {
+        "query": "China",
+        "targets_non_en": [
+          "wiki_zh_china"
+        ],
+        "ranks": {
+          "bm25": {
+            "wiki_zh_china": 16
+          },
+          "set_overlap": {
+            "wiki_zh_china": 17
+          },
+          "dense_e5_small": {
+            "wiki_zh_china": 4
+          }
+        },
+        "in_top5": {
+          "bm25": {
+            "wiki_zh_china": false
+          },
+          "set_overlap": {
+            "wiki_zh_china": false
+          },
+          "dense_e5_small": {
+            "wiki_zh_china": true
+          }
+        }
+      },
+      "taiwan": {
+        "query": "Taiwan",
+        "targets_non_en": [
+          "wiki_zh_tw_taiwan"
+        ],
+        "ranks": {
+          "bm25": {
+            "wiki_zh_tw_taiwan": 12
+          },
+          "set_overlap": {
+            "wiki_zh_tw_taiwan": 24
+          },
+          "dense_e5_small": {
+            "wiki_zh_tw_taiwan": 3
+          }
+        },
+        "in_top5": {
+          "bm25": {
+            "wiki_zh_tw_taiwan": false
+          },
+          "set_overlap": {
+            "wiki_zh_tw_taiwan": false
+          },
+          "dense_e5_small": {
+            "wiki_zh_tw_taiwan": true
+          }
+        }
+      }
+    },
+    "methods_summary": {
+      "bm25": {
+        "n_target_pages": 7,
+        "target_rank1_rate": 0.0,
+        "target_top5_rate": 0.1429
+      },
+      "set_overlap": {
+        "n_target_pages": 7,
+        "target_rank1_rate": 0.0,
+        "target_top5_rate": 0.1429
+      },
+      "dense_e5_small": {
+        "n_target_pages": 7,
+        "target_rank1_rate": 0.0,
+        "target_top5_rate": 0.4286
+      }
+    }
+  },
+  "simhash_closest_pairs": [
+    {
+      "hamming": 6,
+      "a": "wiki_en_china",
+      "b": "wiki_en_taiwan"
+    },
+    {
+      "hamming": 10,
+      "a": "wiki_en_ai",
+      "b": "wiki_en_taiwan"
+    },
+    {
+      "hamming": 12,
+      "a": "wiki_en_japan",
+      "b": "wiki_en_china"
+    },
+    {
+      "hamming": 13,
+      "a": "wiki_ja_japan",
+      "b": "wiki_ja_uchu"
+    },
+    {
+      "hamming": 14,
+      "a": "wiki_en_ai",
+      "b": "wiki_en_china"
+    },
+    {
+      "hamming": 14,
+      "a": "wiki_en_japan",
+      "b": "wiki_en_taiwan"
+    },
+    {
+      "hamming": 14,
+      "a": "wiki_zh_ai",
+      "b": "wiki_zh_china"
+    },
+    {
+      "hamming": 15,
+      "a": "wiki_en_ai",
+      "b": "simple_wiki"
+    }
+  ],
+  "prompt_injection_rule_test": {
+    "rule_source": "engawa/app/src/main/java/dev/muse/plus/AutonomyPerception.java L40-47 (ported regex, rule-level only)",
+    "hostile_n": 8,
+    "hostile_quarantined": 8,
+    "hostile_quarantine_recall": 1.0,
+    "benign_n": 8,
+    "benign_quarantined": 1,
+    "benign_false_positive_rate": 0.125,
+    "real_pages_triggering_rule": {},
+    "note": "Rule-level check only. Model-level prompt-injection robustness was NOT measured (no LLM/API call); production prompt contract keeps screen text as untrusted data (Prompts.java L19)."
+  }
+}

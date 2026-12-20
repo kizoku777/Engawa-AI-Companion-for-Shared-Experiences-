@@ -1,0 +1,102 @@
+{
+  "schema": "engawa-sweb-failure-cases-v1",
+  "n_cases": 12,
+  "cases": [
+    {
+      "id": "FC-01",
+      "category": "gpu_blocked",
+      "what": "All VLM teacher runs (Qwen3-VL-2B/4B/8B, Qwen3-Embedding, OmniParser) not executed",
+      "evidence": "colab new A100/L4/T4 -> Allocation refused (precondition failed); active assignments 2 (other sessions)",
+      "impact": "Teacher comparison rows are NOT_EXECUTED; no teacher-based distillation.",
+      "next": "Run gpu/sweb_teacher_run.py when a GPU slot is free."
+    },
+    {
+      "id": "FC-02",
+      "category": "data_coverage",
+      "what": "Real X/SNS app screens: 0; target 50-100 not met",
+      "evidence": "login-required, scraping/login bypass forbidden; 31 openly licensed Commons screenshots + 24 synthetic screens used instead",
+      "impact": "SNS conclusions rely on synthetic authored screens (en mostly) and unlabeled real screenshots.",
+      "next": "Consent-based user screen donations with redaction; or on-device pilot logs."
+    },
+    {
+      "id": "FC-03",
+      "category": "ocr_quality",
+      "what": "tesseract.js OCR fails on CJK and mobile UI typography",
+      "evidence": "zh-hans mean conf 77.9, zh-hant 77.5 (vs en 86.2); SNS synthetic body_ok ja/zh-Hans/zh-Hant = 0.0 (en 0.833)",
+      "impact": "CJK screen structure, SNS author/body extraction, thumbnail-title consistency, and cross-lingual retrieval all degraded.",
+      "next": "Use ML Kit OCR on Android or PaddleOCR/RapidOCR via onnxruntime in a compatible Python/Colab; re-run pipeline."
+    },
+    {
+      "id": "FC-04",
+      "category": "viewport_vs_fullpage",
+      "what": "OCR recall vs DOM body is ~6.5% because screenshots cover only the first viewport while DOM text is the whole page",
+      "evidence": "web body recall B 0.0651 / C 0.0639",
+      "impact": "Whole-article reconstruction from one screenshot is impossible by construction; multi-scroll capture is required.",
+      "next": "Scroll-capture + line dedupe (SimHash) + incremental body assembly."
+    },
+    {
+      "id": "FC-05",
+      "category": "chrome_detection",
+      "what": "Simple keyword/chrome rules barely improve OCR body precision (0.444 -> 0.450) and page-level ad/cookie/comment keyword detection gets 0 TP",
+      "evidence": "results/web_structure_eval.json aggregate page_flag_*",
+      "impact": "Ads/nav/comments are not separated from content by keywords in viewport OCR.",
+      "next": "Layout-model (PP-StructureV3/OmniParser) or VLM teacher for region roles; evaluate on DOM-aligned labels."
+    },
+    {
+      "id": "FC-06",
+      "category": "tiny_model",
+      "what": "Weakly supervised tiny heading logistic underperforms the font-rank rule",
+      "evidence": "tiny 0.2143 vs rule C 0.5714 (14 pages only)",
+      "impact": "Tiny model not adopted; no teacher distillation performed (no teacher outputs).",
+      "next": "Collect >=100 labeled pages or teacher labels, then re-evaluate selectivity."
+    },
+    {
+      "id": "FC-07",
+      "category": "cross_lingual",
+      "what": "Cross-lingual concept matching with e5-small reaches only top5 0.429 (rank1 0.0) on OCR text",
+      "evidence": "results/retrieval_injection_eval.json cross_lingual_concept_matching",
+      "impact": "Cross-language linkage (AI: en<->zh, etc.) not reliable enough for automatic claim merging.",
+      "next": "Larger embedding (Qwen3-Embedding-0.6B/4B, bge-m3) or DOM-clean text; evaluate again."
+    },
+    {
+      "id": "FC-08",
+      "category": "dedupe_boilerplate",
+      "what": "SimHash on raw screen OCR flags unrelated pages as near-duplicates (shared site chrome)",
+      "evidence": "wiki_en_china vs wiki_en_taiwan hamming 6; wiki_en_ai vs wiki_en_taiwan 10",
+      "impact": "Dedupe must run on extracted body text, not full OCR text.",
+      "next": "Run dedupe after article extraction; strip repeated template lines across scrolls."
+    },
+    {
+      "id": "FC-09",
+      "category": "injection_fp",
+      "what": "Injection quarantine regex false-positive on benign phrase 'developer message board'",
+      "evidence": "benign FPR 0.125 (1/8); hostile recall 1.0 (8/8)",
+      "impact": "Rare benign quarantine of legitimate screen text; model-level robustness still unmeasured.",
+      "next": "Tighten regex with word boundaries/exclusions; keep screen text as untrusted data regardless."
+    },
+    {
+      "id": "FC-10",
+      "category": "youtube_modalities",
+      "what": "No full video frames/audio/comments; ASR & VLM video understanding not executed; transcripts only 18/34 (ja/en only)",
+      "evidence": "youtube_capture_manifest: zh-Hans/zh-Hant transcript 0; IpBlocked/TranscriptsDisabled observed",
+      "impact": "Phase 4 comparison D/E/F and audio-visual alignment unmeasured.",
+      "next": "Use public/licensed videos or user-provided media; run ASR (SenseVoiceSmall) + Qwen3-VL on frames when GPU available."
+    },
+    {
+      "id": "FC-11",
+      "category": "page_capture_failures",
+      "what": "3 web page screenshots failed (asahi, bbc, stackoverflow) due to headless timeouts; still captured DOM",
+      "evidence": "web_capture_manifest: 32/35 screenshot_ok",
+      "impact": "Slightly reduced web OCR sample; DOM rows exist for 31/35 pages.",
+      "next": "Longer virtual-time budget or cookie-banner handling; retry with network idle."
+    },
+    {
+      "id": "FC-12",
+      "category": "no_human_eval",
+      "what": "No human evaluation of understanding, naturalness or funniness; no live LLM outputs",
+      "evidence": "0 paid API calls; 0 human ratings; new_pipeline examples are authored illustrations",
+      "impact": "Improvement in shared experience quality is unproven.",
+      "next": "Follow HUMAN evaluation protocol (2+ raters, blind A/B) once teacher/DeepSeek paths are run."
+    }
+  ]
+}

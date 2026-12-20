@@ -1,0 +1,267 @@
+{
+  "schema": "engawa-sweb-api-cost-v1",
+  "fx_jpy_per_usd_assumption": 150.0,
+  "pricing_source": "https://api-docs.deepseek.com/quick_start/pricing (fetched 2026-12-20 JST)",
+  "model": "deepseek-flash (DeepSeek-V4.1-Flash-1214); vision supported",
+  "prices_usd_per_1m_tokens": {
+    "offpeak": {
+      "hit": 0.003,
+      "miss": 0.15,
+      "out": 0.6
+    },
+    "peak": {
+      "hit": 0.006,
+      "miss": 0.3,
+      "out": 1.2
+    }
+  },
+  "assumptions": {
+    "cached_system_prefix_tokens": 900,
+    "prefix_cache_hit_rate": 0.8,
+    "new_text_input_tokens": 300,
+    "image_tokens_per_screenshot_estimate": 1000,
+    "output_tokens_text": 150,
+    "output_tokens_vision": 180,
+    "output_tokens_multi3": 260,
+    "daily_hours": 2.0,
+    "days": 30,
+    "api_calls_made_actual": 0
+  },
+  "budget_jpy_per_month": 500,
+  "budget_usd_per_month_at_fx": 3.333,
+  "scenarios": [
+    {
+      "name": "light_6text_1img_per_hour",
+      "usage_per_hour": {
+        "text_calls": 6,
+        "single_image_calls": 1,
+        "multi_image_3_calls": 0
+      },
+      "hours_per_day": 2.0,
+      "days": 30,
+      "by_period": {
+        "offpeak": {
+          "usd_per_month": 0.079,
+          "jpy_per_month": 11.9,
+          "calls_per_month": {
+            "text": 360,
+            "image1": 60,
+            "image3": 0
+          },
+          "usd_per_call": {
+            "text": 0.000164,
+            "image1": 0.000332,
+            "image3": 0.00068
+          }
+        },
+        "peak": {
+          "usd_per_month": 0.1581,
+          "jpy_per_month": 23.7,
+          "calls_per_month": {
+            "text": 360,
+            "image1": 60,
+            "image3": 0
+          },
+          "usd_per_call": {
+            "text": 0.000328,
+            "image1": 0.000664,
+            "image3": 0.00136
+          }
+        },
+        "blend_70_30": {
+          "usd_per_month": 0.1027,
+          "jpy_per_month": 15.4,
+          "calls_per_month": {
+            "text": 360,
+            "image1": 60,
+            "image3": 0
+          },
+          "usd_per_call": {
+            "text": 0.000213,
+            "image1": 0.000432,
+            "image3": 0.000884
+          }
+        }
+      },
+      "no_cache_hit_sensitivity": {
+        "usd_per_month": 0.1605,
+        "jpy_per_month": 24.1
+      }
+    },
+    {
+      "name": "moderate_10text_3img_per_hour",
+      "usage_per_hour": {
+        "text_calls": 10,
+        "single_image_calls": 3,
+        "multi_image_3_calls": 0
+      },
+      "hours_per_day": 2.0,
+      "days": 30,
+      "by_period": {
+        "offpeak": {
+          "usd_per_month": 0.1583,
+          "jpy_per_month": 23.7,
+          "calls_per_month": {
+            "text": 600,
+            "image1": 180,
+            "image3": 0
+          },
+          "usd_per_call": {
+            "text": 0.000164,
+            "image1": 0.000332,
+            "image3": 0.00068
+          }
+        },
+        "peak": {
+          "usd_per_month": 0.3166,
+          "jpy_per_month": 47.5,
+          "calls_per_month": {
+            "text": 600,
+            "image1": 180,
+            "image3": 0
+          },
+          "usd_per_call": {
+            "text": 0.000328,
+            "image1": 0.000664,
+            "image3": 0.00136
+          }
+        },
+        "blend_70_30": {
+          "usd_per_month": 0.2058,
+          "jpy_per_month": 30.9,
+          "calls_per_month": {
+            "text": 600,
+            "image1": 180,
+            "image3": 0
+          },
+          "usd_per_call": {
+            "text": 0.000213,
+            "image1": 0.000432,
+            "image3": 0.000884
+          }
+        }
+      },
+      "no_cache_hit_sensitivity": {
+        "usd_per_month": 0.3131,
+        "jpy_per_month": 47.0
+      }
+    },
+    {
+      "name": "heavy_20text_6img_1multi3_per_hour",
+      "usage_per_hour": {
+        "text_calls": 20,
+        "single_image_calls": 6,
+        "multi_image_3_calls": 1
+      },
+      "hours_per_day": 2.0,
+      "days": 30,
+      "by_period": {
+        "offpeak": {
+          "usd_per_month": 0.3574,
+          "jpy_per_month": 53.6,
+          "calls_per_month": {
+            "text": 1200,
+            "image1": 360,
+            "image3": 60
+          },
+          "usd_per_call": {
+            "text": 0.000164,
+            "image1": 0.000332,
+            "image3": 0.00068
+          }
+        },
+        "peak": {
+          "usd_per_month": 0.7148,
+          "jpy_per_month": 107.2,
+          "calls_per_month": {
+            "text": 1200,
+            "image1": 360,
+            "image3": 60
+          },
+          "usd_per_call": {
+            "text": 0.000328,
+            "image1": 0.000664,
+            "image3": 0.00136
+          }
+        },
+        "blend_70_30": {
+          "usd_per_month": 0.4646,
+          "jpy_per_month": 69.7,
+          "calls_per_month": {
+            "text": 1200,
+            "image1": 360,
+            "image3": 60
+          },
+          "usd_per_call": {
+            "text": 0.000213,
+            "image1": 0.000432,
+            "image3": 0.000884
+          }
+        }
+      },
+      "no_cache_hit_sensitivity": {
+        "usd_per_month": 0.6875,
+        "jpy_per_month": 103.1
+      }
+    },
+    {
+      "name": "text_only_20_per_hour",
+      "usage_per_hour": {
+        "text_calls": 20,
+        "single_image_calls": 0,
+        "multi_image_3_calls": 0
+      },
+      "hours_per_day": 2.0,
+      "days": 30,
+      "by_period": {
+        "offpeak": {
+          "usd_per_month": 0.197,
+          "jpy_per_month": 29.5,
+          "calls_per_month": {
+            "text": 1200,
+            "image1": 0,
+            "image3": 0
+          },
+          "usd_per_call": {
+            "text": 0.000164,
+            "image1": 0.000332,
+            "image3": 0.00068
+          }
+        },
+        "peak": {
+          "usd_per_month": 0.394,
+          "jpy_per_month": 59.1,
+          "calls_per_month": {
+            "text": 1200,
+            "image1": 0,
+            "image3": 0
+          },
+          "usd_per_call": {
+            "text": 0.000328,
+            "image1": 0.000664,
+            "image3": 0.00136
+          }
+        },
+        "blend_70_30": {
+          "usd_per_month": 0.2561,
+          "jpy_per_month": 38.4,
+          "calls_per_month": {
+            "text": 1200,
+            "image1": 0,
+            "image3": 0
+          },
+          "usd_per_call": {
+            "text": 0.000213,
+            "image1": 0.000432,
+            "image3": 0.000884
+          }
+        }
+      },
+      "no_cache_hit_sensitivity": {
+        "usd_per_month": 0.4212,
+        "jpy_per_month": 63.2
+      }
+    }
+  ],
+  "max_text_only_calls_per_month_within_500jpy": 15619
+}

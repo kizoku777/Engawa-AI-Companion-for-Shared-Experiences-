@@ -1,0 +1,356 @@
+{
+  "schema": "engawa-sweb-research-state-v1",
+  "stage": "social-web-understanding",
+  "status": "in_progress",
+  "updated_at_jst": "2026-12-20T17:04:52+09:00",
+  "branch": "research/social-web-understanding-indep",
+  "base_commit": "9b9745e96f0a9539ba8987e569b0092eb11f888f",
+  "worktree": "Engawa-social-web-understanding",
+  "artifact_dir": "research/social-web-understanding",
+  "conflict_note": "canonical branch research/social-web-understanding was already checked out in another session's temp worktree (created 16:18 JST); per brief an independent worktree/branch was created from the same base commit.",
+  "constraints": {
+    "gpu_budget_total_cu_max": 20.0,
+    "pilot_budget_cu_max": 3.0,
+    "reserve_floor_cu": 30.0,
+    "paid_api_calls_max": 0,
+    "paid_api_calls_executed": 0,
+    "max_hours": 5,
+    "main_product_changes_forbidden": true,
+    "others_sessions_untouched": true
+  },
+  "colab": {
+    "own_session_name": "engawa-sw-lead (not created)",
+    "session_created": false,
+    "own_cu_used": 0.0,
+    "active_assignments": 2,
+    "other_sessions": [
+      "engawa-s10.6-lead (L4, BUSY)",
+      "engawa-sw-cpu (CPU, other)"
+    ],
+    "attempts": [
+      "A100",
+      "L4",
+      "T4"
+    ],
+    "all_refused_precondition_failed": true
+  },
+  "data": {
+    "web_pages_captured": 35,
+    "web_screenshot_ok": 32,
+    "web_dom_ok": 35,
+    "youtube_videos": 34,
+    "youtube_transcripts": 18,
+    "sns_real_commons": 31,
+    "sns_synthetic_authored": 24,
+    "targets": {
+      "X": "50-100 (not met: 0 real)",
+      "YouTube": "50-100 (34 real)",
+      "Web": "50-100 (35 real)",
+      "unknown_apps_sites": "30-50 (5 real + 2 authored examples)"
+    }
+  },
+  "phases": {
+    "phase1_oss_survey": "complete (26-row matrix, licenses verified 2026-12-20)",
+    "phase2_screen_structure": "partial_cpu (A/B/C measured; D/E/F not executed)",
+    "phase3_x_sns": "partial (synthetic labels + real Commons descriptive; no real X app screens)",
+    "phase4_youtube": "partial_cpu (metadata/thumbnail OCR/transcripts; no frames/audio/ASR/VLM)",
+    "phase5_web": "partial_cpu (structure/retrieval/dedupe/injection-rule measured; claim structure design only)",
+    "phase6_teacher_eval": "NOT_EXECUTED_GPU_BLOCKED",
+    "phase7_distillation": "NOT_EXECUTED (no teacher outputs; tiny weakly-supervised model tested and rejected)",
+    "phase8_api_cost": "complete (price-list based scenarios; 0 API calls)",
+    "phase9_experience_humor": "design + 36 authored examples (no live LLM/human eval)",
+    "phase10_continuous_sessions": "scripted sessions + 36 examples; measured components only"
+  },
+  "key_results": {
+    "web_structure": {
+      "n_pages_manifest": 35,
+      "n_screenshot_ok": 32,
+      "n_ocr_ok": 32,
+      "n_dom_ok": 31,
+      "n_ocr_and_dom": 29,
+      "headline_B": {
+        "hit_rate": 0.0,
+        "mean_f1": 0.0155
+      },
+      "headline_C": {
+        "hit_rate": 0.2759,
+        "mean_f1": 0.2856
+      },
+      "body_B": {
+        "precision": 0.4442,
+        "recall": 0.0651,
+        "f1": 0.0741
+      },
+      "body_C": {
+        "precision": 0.4495,
+        "recall": 0.0639,
+        "f1": 0.0735
+      },
+      "body_A_dom_reference": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "note": "DOM article/main text is the reference itself (structured metadata upper bound)"
+      },
+      "page_flag_ad": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 17,
+        "tn": 12,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "note": "DOM class/id weak label vs OCR keyword rule (noisy, document-level)"
+      },
+      "page_flag_cookie": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 18,
+        "tn": 9,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "note": "DOM class/id weak label vs OCR keyword rule (noisy, document-level)"
+      },
+      "page_flag_comment": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 14,
+        "tn": 13,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "note": "DOM class/id weak label vs OCR keyword rule (noisy, document-level)"
+      },
+      "by_language": {
+        "en": {
+          "n_ocr_pages": 14,
+          "mean_ocr_conf": 86.2214,
+          "mean_ocr_lines": 22.8571,
+          "mean_chars": 771.0,
+          "C_body_f1_vs_dom": 0.1273,
+          "B_body_f1_vs_dom": 0.129
+        },
+        "ja": {
+          "n_ocr_pages": 9,
+          "mean_ocr_conf": 84.3033,
+          "mean_ocr_lines": 21.8889,
+          "mean_chars": 573.0,
+          "C_body_f1_vs_dom": 0.0728,
+          "B_body_f1_vs_dom": 0.0717
+        },
+        "zh-hans": {
+          "n_ocr_pages": 5,
+          "mean_ocr_conf": 77.932,
+          "mean_ocr_lines": 20.0,
+          "mean_chars": 427.0,
+          "C_body_f1_vs_dom": 0.0113,
+          "B_body_f1_vs_dom": 0.0121
+        },
+        "zh-hant": {
+          "n_ocr_pages": 4,
+          "mean_ocr_conf": 77.54,
+          "mean_ocr_lines": 21.5,
+          "mean_chars": 513.5,
+          "C_body_f1_vs_dom": 0.0051,
+          "B_body_f1_vs_dom": 0.0058
+        }
+      },
+      "simhash_near_pairs_hamming_le_16": [
+        {
+          "a": "wiki_ja_japan",
+          "b": "wiki_ja_uchu",
+          "hamming": 13
+        },
+        {
+          "a": "wiki_en_ai",
+          "b": "wiki_en_climate",
+          "hamming": 13
+        },
+        {
+          "a": "wiki_en_ai",
+          "b": "wiki_en_china",
+          "hamming": 12
+        },
+        {
+          "a": "wiki_en_ai",
+          "b": "wiki_en_taiwan",
+          "hamming": 12
+        },
+        {
+          "a": "wiki_en_climate",
+          "b": "wiki_en_japan",
+          "hamming": 16
+        },
+        {
+          "a": "wiki_en_climate",
+          "b": "wiki_en_taiwan",
+          "hamming": 13
+        },
+        {
+          "a": "wiki_zh_ai",
+          "b": "wiki_zh_china",
+          "hamming": 16
+        },
+        {
+          "a": "wiki_zh_tw_ai",
+          "b": "wiki_zh_ja_japan_tw",
+          "hamming": 15
+        },
+        {
+          "a": "simple_wiki",
+          "b": "wiki_en_japan",
+          "hamming": 16
+        },
+        {
+          "a": "wiki_en_japan",
+          "b": "wiki_en_china",
+          "hamming": 11
+        },
+        {
+          "a": "wiki_en_japan",
+          "b": "wiki_en_taiwan",
+          "hamming": 13
+        },
+        {
+          "a": "wiki_en_china",
+          "b": "wiki_en_taiwan",
+          "hamming": 12
+        }
+      ]
+    },
+    "youtube_retrieval_transcript": {
+      "n_queries": 18,
+      "bm25": {
+        "recall@1": 0.5556,
+        "recall@3": 0.7222,
+        "recall@5": 0.7222,
+        "mrr": 0.6558,
+        "n": 18
+      },
+      "set_overlap": {
+        "recall@1": 0.5,
+        "recall@3": 0.6667,
+        "recall@5": 0.7222,
+        "mrr": 0.5987,
+        "n": 18
+      },
+      "dense_e5_small": {
+        "recall@1": 0.5,
+        "recall@3": 0.8333,
+        "recall@5": 0.9444,
+        "mrr": 0.6981,
+        "n": 18
+      },
+      "dense_minus_bm25_recall@1": -0.0556,
+      "dense_minus_overlap_recall@1": 0.0
+    },
+    "youtube_retrieval_ocr": {
+      "n_queries": 34,
+      "bm25": {
+        "recall@1": 0.2647,
+        "recall@3": 0.3824,
+        "recall@5": 0.4412,
+        "mrr": 0.3587,
+        "n": 34
+      },
+      "set_overlap": {
+        "recall@1": 0.2647,
+        "recall@3": 0.3235,
+        "recall@5": 0.3529,
+        "mrr": 0.3336,
+        "n": 34
+      },
+      "dense_e5_small": {
+        "recall@1": 0.2647,
+        "recall@3": 0.3235,
+        "recall@5": 0.4412,
+        "mrr": 0.3639,
+        "n": 34
+      },
+      "dense_minus_bm25_recall@1": 0.0,
+      "dense_minus_overlap_recall@1": 0.0
+    },
+    "youtube_title_thumbnail_f1": 0.0505,
+    "sns_synthetic": {
+      "author_ok_rate": 0.25,
+      "handle_ok_rate": 0.6667,
+      "body_ok_rate": 0.2083,
+      "ad_detection_recall": 0.5,
+      "ad_detection_fpr": 0.0
+    },
+    "sns_dedupe": 0.75,
+    "web_retrieval_mono": {
+      "bm25": {
+        "n": 31,
+        "recall@1": 0.5806,
+        "recall@3": 0.7419,
+        "recall@5": 0.7742,
+        "mrr": 0.668
+      },
+      "set_overlap": {
+        "n": 31,
+        "recall@1": 0.5806,
+        "recall@3": 0.7419,
+        "recall@5": 0.7742,
+        "mrr": 0.6753
+      },
+      "dense_e5_small": {
+        "n": 31,
+        "recall@1": 0.7742,
+        "recall@3": 0.9032,
+        "recall@5": 0.9032,
+        "mrr": 0.8514
+      }
+    },
+    "cross_lingual_summary": {
+      "bm25": {
+        "n_target_pages": 7,
+        "target_rank1_rate": 0.0,
+        "target_top5_rate": 0.1429
+      },
+      "set_overlap": {
+        "n_target_pages": 7,
+        "target_rank1_rate": 0.0,
+        "target_top5_rate": 0.1429
+      },
+      "dense_e5_small": {
+        "n_target_pages": 7,
+        "target_rank1_rate": 0.0,
+        "target_top5_rate": 0.4286
+      }
+    },
+    "injection_rule": {
+      "rule_source": "engawa/app/src/main/java/dev/muse/plus/AutonomyPerception.java L40-47 (ported regex, rule-level only)",
+      "hostile_n": 8,
+      "hostile_quarantined": 8,
+      "hostile_quarantine_recall": 1.0,
+      "benign_n": 8,
+      "benign_quarantined": 1,
+      "benign_false_positive_rate": 0.125,
+      "real_pages_triggering_rule": {},
+      "note": "Rule-level check only. Model-level prompt-injection robustness was NOT measured (no LLM/API call); production prompt contract keeps screen text as untrusted data (Prompts.java L19)."
+    }
+  },
+  "deliverables_present": [
+    "ANDROID_INTEGRATION_HANDOFF.md",
+    "API_COST_REPORT.md",
+    "CU_USAGE.md",
+    "DISTILLATION_REPORT.md",
+    "EXPERIENCE_COMPARISON.md",
+    "FAILURE_CASES.json",
+    "FINAL_REPORT.md",
+    "JAPANESE_CONVERSATION_EXAMPLES.md",
+    "MODEL_COMPARISON.csv",
+    "OSS_ADOPTION_MATRIX.csv",
+    "PRIVACY_AND_LICENSE_AUDIT.md",
+    "README.md",
+    "REPRODUCE.md",
+    "RESEARCH_STATE.json",
+    "SCREEN_STRUCTURE_REPORT.md",
+    "TEACHER_COMPARISON.csv",
+    "WEB_UNDERSTANDING_REPORT.md",
+    "X_UNDERSTANDING_REPORT.md",
+    "YOUTUBE_UNDERSTANDING_REPORT.md"
+  ]
+}
