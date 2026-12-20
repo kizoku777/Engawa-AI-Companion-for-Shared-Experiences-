@@ -174,7 +174,6 @@ final class ChatPanel {
         if (message.isEmpty()) return;
         if (message.length() > 4000) { status.setText("メッセージは4000文字までです"); return; }
         stop();
-        try { store.adaptation().observeUserMessage(message, System.currentTimeMillis()); } catch (RuntimeException ignored) {}
         if (MuseOverlay.active != null) {
             MuseOverlay.active.userSpeaking();
             MuseOverlay.active.userText(message, save.isChecked());
@@ -253,13 +252,17 @@ final class ChatPanel {
                 + (adaptationHint.isBlank() ? "" : "\n[接し方の好み（ユーザー設定・端末内学習）]\n" + adaptationHint)
                 + (phase17Context.isBlank() ? "" : "\n" + phase17Context);
         boolean remember = save.isChecked();
-        if (remember) try {
-            var memory = CompanionMemory.get(store.context());
-            String work = ViewingSession.clean(store.text("workTitle", ""));
-            memory.observeTurnExplicit("user", message, System.currentTimeMillis(), work, "");
-            memory.rememberExplicit("EPISODIC", message, dev.engawa.episodic.MemoryRecord.Provenance.USER_STATED, work, "", "",
-                    60, 100, "", "", 0, System.currentTimeMillis(), "chat:" + System.currentTimeMillis());
-        } catch (RuntimeException ignored) {}
+        if (remember) {
+            // Local save OFF must not persist adaptation signals either; ON observes once on this explicit path.
+            try { store.adaptation().observeUserMessage(message, System.currentTimeMillis()); } catch (RuntimeException ignored) {}
+            try {
+                var memory = CompanionMemory.get(store.context());
+                String work = ViewingSession.clean(store.text("workTitle", ""));
+                memory.observeTurnExplicit("user", message, System.currentTimeMillis(), work, "");
+                memory.rememberExplicit("EPISODIC", message, dev.engawa.episodic.MemoryRecord.Provenance.USER_STATED, work, "", "",
+                        60, 100, "", "", 0, System.currentTimeMillis(), "chat:" + System.currentTimeMillis());
+            } catch (RuntimeException ignored) {}
+        }
         setInput("");
         addLine("あなた", message);
         pending = addLine(name(), "考え中…");
