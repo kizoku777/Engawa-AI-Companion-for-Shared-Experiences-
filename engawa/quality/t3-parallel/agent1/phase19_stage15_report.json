@@ -1,0 +1,122 @@
+{
+  "schema": "engawa-agent1-phase19-stage15-report-v1",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "base_sha": "6708c257b6cf87ab6c0b1a36514e1d9e3122b54c",
+  "branch": "engawa/t3-backend",
+  "evaluation_kind": "JVM proxy only: product rules on Stage 2 real-screen DOM-proxy AX/OCR fixture; NOT native Android ML Kit/Accessibility, NOT human labels, NOT real API calls. Weak reference labels are DOM-derived.",
+  "fixture_sha256": "0ab0c487ead4ea93f3a312bb1db238df5c2567217114f8e9aa5b48e7864cd2f1",
+  "fixture_unchanged": true,
+  "before": {
+    "x_sns_answerable_accuracy": 0.8357,
+    "x_sns_unanswerable_abstain_accuracy": 1,
+    "youtube_answerable_accuracy": 0.8993,
+    "youtube_unanswerable_abstain_accuracy": 1,
+    "web_answerable_accuracy": 0.9286,
+    "web_unanswerable_abstain_accuracy": 1,
+    "all_domains_90pct_each": false,
+    "legacy_answerable": {
+      "x_sns": 0.4429,
+      "youtube": 0.482,
+      "web": 0.4357
+    }
+  },
+  "after": {
+    "x_sns_answerable_accuracy": 0.8357,
+    "x_sns_unanswerable_abstain_accuracy": 1,
+    "youtube_answerable_accuracy": 0.9137,
+    "youtube_unanswerable_abstain_accuracy": 1,
+    "web_answerable_accuracy": 0.9286,
+    "web_unanswerable_abstain_accuracy": 1,
+    "all_domains_90pct_each": false,
+    "legacy_answerable": {
+      "x_sns": 0.4429,
+      "youtube": 0.482,
+      "web": 0.4357
+    }
+  },
+  "before_by_type": {
+    "x_sns": {
+      "attribution": 1,
+      "category": 1,
+      "title": 0.9643,
+      "key_point": 0.6071
+    },
+    "youtube": {
+      "attribution": 1,
+      "category": 1,
+      "title": 1,
+      "key_point": 0.7455
+    },
+    "web": {
+      "attribution": 1,
+      "category": 1,
+      "title": 1,
+      "key_point": 0.8214
+    }
+  },
+  "after_by_type": {
+    "x_sns": {
+      "attribution": 1,
+      "category": 1,
+      "title": 0.9643,
+      "key_point": 0.6071
+    },
+    "youtube": {
+      "attribution": 1,
+      "category": 1,
+      "title": 1,
+      "key_point": 0.7818
+    },
+    "web": {
+      "attribution": 1,
+      "category": 1,
+      "title": 1,
+      "key_point": 0.8214
+    }
+  },
+  "before_consultation": {
+    "DEVICE_ONLY": 84
+  },
+  "after_consultation": {
+    "DEVICE_ONLY": 84
+  },
+  "revisit_suppression": {
+    "phase19_duplicate_suppressed": 84,
+    "screens": 84,
+    "rate": 1,
+    "phase16_legacy_suppressed": 0
+  },
+  "jdk_tests": {
+    "phase19_social_web_and_stage15_cognition_jdk21": {
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "phase19_social_web_and_stage15_cognition_jdk17": {
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "full_jvm_suite_jdk17": {
+      "suites": 133,
+      "tests": 703,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "ci_repro": {
+    "jdk": "Temurin JDK 21.0.7 vs Microsoft OpenJDK 17.0.20.1",
+    "before": "10 tests, 2 failures (Phase19SocialWebTest line 131 QUOTE / line 190 RELATED) only on JDK 21",
+    "root_cause": "JDK 19+ ASCII \\b word boundary after CJK tokens in SocialWebScreenEngine cue patterns",
+    "fix": "explicit CJK cue end lookahead + ASCII non-word lookahead for English cues; JDK 17 and 21 both pass"
+  },
+  "unresolved": [
+    "90% answerable target is not met (x_sns 0.8357, youtube 0.9137, web 0.9286); remaining key_point failures are dominated by DOM weak-reference labels containing metadata/UI/garbled OCR, not product content",
+    "No native Android accessibility/ML Kit/real device/emulator validation; no human labels; no real DeepSeek calls",
+    "PR #30 is CONFLICTING with main (3a5ba66); conflict resolution / Phase 20 integration left to integrator",
+    "v6 canonical memory is not present on this branch; Stage15 retrieval implemented over existing v5 Store rows + Phase16 ledger, v6 adapter contract proposed in handoff only"
+  ]
+}
