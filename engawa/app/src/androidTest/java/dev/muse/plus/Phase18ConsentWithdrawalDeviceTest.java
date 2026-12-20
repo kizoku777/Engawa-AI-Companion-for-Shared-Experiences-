@@ -869,15 +869,17 @@ public class Phase18ConsentWithdrawalDeviceTest {
         String name = db("adapt-cold");
         long now = 1_800_000_000_000L;
         String bodyA = "[画面観測:web] 冷起動削除テスト 秘密の鍵A";
+        String bodyC = "今日は長い話をした。もっと詳しく説明して";
         Store seeded = new Store(context, name);
-        long idA, idB;
+        long idA, idB, idC;
         String bodyB;
         try {
             seeded.prefs.edit().putBoolean(AdaptiveProfile.PREF_ENABLED, true).apply();
             idA = seeded.add("memory", bodyA, "screen19", 3);
             idB = SharedExperienceMemory.record(seeded, SharedExperienceMemory.Kind.WEB_FINDING,
                     "冷起動の作品", "obs_cold_adapt", "冷起動作品削除テスト 秘密の鍵B", "", 3, 80, false, now, List.of());
-            assertTrue(idA > 0 && idB > 0);
+            idC = seeded.add("memory", bodyC, "user", 3);
+            assertTrue(idA > 0 && idB > 0 && idC > 0);
             bodyB = seeded.memoryRow(idB).optString("body");
             AdaptiveProfile profile = seeded.adaptation();
             profile.observeSignal(AdaptiveProfile.TOPIC_PREFIX + "秘密の鍵A", "like", "direct", 0.9, bodyA, "冷起動の作品", now);
@@ -885,12 +887,20 @@ public class Phase18ConsentWithdrawalDeviceTest {
             String derivedDomain = AdaptiveProfile.TOPIC_PREFIX + adaptationNote(bodyA);
             profile.setExplicit(derivedDomain, "like", now);
             profile.delete(derivedDomain, "like", now);
+            // Real parser path: labeled/clipped style note and an unrelated topic note.
+            assertEquals("parser style observation fixture", 1, profile.observeUserMessage(bodyC, now));
+            assertEquals("parser unrelated topic fixture", 1, profile.observeUserMessage("音楽が好きです", now));
             String persisted = seeded.narrative().read(AdaptiveProfile.KEY);
             String journal = seeded.narrative().read(AdaptiveProfile.KEY_JOURNAL);
             assertTrue("cold-start fixture persisted both deleted bodies",
                     persisted != null && persisted.contains("秘密の鍵A") && persisted.contains("秘密の鍵B"));
             assertTrue("cold-start fixture journal persisted deleted bodies",
                     journal != null && journal.contains("秘密の鍵A") && journal.contains("秘密の鍵B"));
+            assertTrue("parser style fixture persisted labeled clipped note",
+                    persisted != null && persisted.contains("指示: もっと詳しく説明して")
+                            && journal != null && journal.contains("指示: もっと詳しく説明して"));
+            assertTrue("parser unrelated topic fixture persisted",
+                    persisted.contains("音楽が好きです") && journal.contains("音楽が好きです"));
         } finally { seeded.close(); }
 
         // Fresh Store: adaptation was never accessed in this process (cold start).
@@ -904,7 +914,8 @@ public class Phase18ConsentWithdrawalDeviceTest {
             assertTrue("cold-start delete purges persisted adaptation journal",
                     journal == null || !journal.contains("秘密の鍵A"));
             assertTrue("cold-start delete retains unrelated adaptation state",
-                    persisted != null && persisted.contains("秘密の鍵B"));
+                    persisted != null && persisted.contains("秘密の鍵B")
+                            && persisted.contains("もっと詳しく説明して") && persisted.contains("音楽が好きです"));
             assertTrue("cold-start delete retains unrelated adaptation topic",
                     cold.adaptation().items().stream().noneMatch(it -> it.domain().contains("秘密の鍵A")));
 
@@ -915,6 +926,20 @@ public class Phase18ConsentWithdrawalDeviceTest {
                     persisted == null || !persisted.contains("秘密の鍵B"));
             assertTrue("cold-start deleteWork purges persisted adaptation journal",
                     journal == null || !journal.contains("秘密の鍵B"));
+            assertTrue("deleteWork retains parser style and unrelated adaptation",
+                    persisted != null && persisted.contains("もっと詳しく説明して") && persisted.contains("音楽が好きです"));
+
+            // Store.delete on an entry whose parser-generated labeled style note must purge root/journal.
+            cold.delete(idC);
+            persisted = cold.narrative().read(AdaptiveProfile.KEY);
+            journal = cold.narrative().read(AdaptiveProfile.KEY_JOURNAL);
+            assertTrue("Store.delete purges parser labeled clipped style note from persisted root",
+                    persisted == null || !persisted.contains("もっと詳しく説明して"));
+            assertTrue("Store.delete purges parser labeled clipped style note from persisted journal",
+                    journal == null || !journal.contains("もっと詳しく説明して"));
+            assertTrue("Store.delete retains unrelated parser topic",
+                    persisted != null && persisted.contains("音楽が好きです")
+                            && journal != null && journal.contains("音楽が好きです"));
             assertTrue("adaptation journal remains valid after cold-start purges", cold.adaptation().journalHealthy());
         } finally {
             cold.close();

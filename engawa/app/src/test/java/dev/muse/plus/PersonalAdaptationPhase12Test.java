@@ -292,6 +292,41 @@ public class PersonalAdaptationPhase12Test {
         assertFalse("rollback journal excludes deleted work", env.extras.getOrDefault(AdaptiveProfile.KEY_JOURNAL, "").contains("灯台の秘密"));
     }
 
+    @Test public void parserStyleNoteWithPrefixAndMultipleClausesIsPurgedBySameBodyForget() {
+        MapEnv env = new MapEnv(); env.enabled = true;
+        AdaptiveProfile p = new AdaptiveProfile(env);
+        String body = "今日は長い話をした。もっと詳しく説明して";
+        assertEquals(1, p.observeUserMessage(body, 1000));
+        assertEquals(1, p.observeUserMessage("音楽が好きです", 1100));
+        assertTrue("parser style note uses label prefix", env.storage.contains("指示: もっと詳しく説明して"));
+        assertTrue("fixture journal records prefixed parser note",
+                env.extras.get(AdaptiveProfile.KEY_JOURNAL).contains("指示: もっと詳しく説明して"));
+        long seqBeforeForget = p.journalSeq();
+        assertEquals("same multi-clause body forget removes parser style observation",
+                1, p.forgetText(body, 1200));
+        assertFalse("prefixed clipped style note removed from persisted root",
+                env.storage.contains("もっと詳しく説明して"));
+        assertFalse("prefixed clipped style note removed from persisted journal",
+                env.extras.getOrDefault(AdaptiveProfile.KEY_JOURNAL, "").contains("もっと詳しく説明して"));
+        assertTrue("unrelated parser topic retained in root", env.storage.contains("音楽が好きです"));
+        assertTrue("unrelated parser topic retained in journal",
+                env.extras.getOrDefault(AdaptiveProfile.KEY_JOURNAL, "").contains("音楽が好きです"));
+        AdaptiveProfile restarted = new AdaptiveProfile(env);
+        assertTrue("journal stays integrity-valid after prefixed-note purge", restarted.journalHealthy());
+        assertNull("style correction no longer resolved after purge",
+                restarted.resolvedValue(AdaptiveProfile.DOMAIN_DETAIL));
+        String basis = String.valueOf(restarted.inspect().get("basis"));
+        assertFalse("inspect basis has no deleted parser note", basis.contains("もっと詳しく説明して"));
+        assertTrue("inspect basis keeps unrelated parser note", basis.contains("音楽が好きです"));
+        restarted.rollbackTo(seqBeforeForget, 1300);
+        assertNull("pre-forget rollback cannot restore parser style observation",
+                restarted.resolvedValue(AdaptiveProfile.DOMAIN_DETAIL));
+        assertFalse("post-rollback root/journal exclude prefixed note",
+                env.storage.contains("もっと詳しく説明して")
+                        || env.extras.getOrDefault(AdaptiveProfile.KEY_JOURNAL, "").contains("もっと詳しく説明して"));
+        assertNotNull("unrelated parser topic remains after rollback", item(restarted, "topic:音楽"));
+    }
+
     @Test public void clearAllEpochResetsAndBoundedObservationHistory() {
         MapEnv env = new MapEnv(); env.enabled = true;
         AdaptiveProfile profile = new AdaptiveProfile(env);
