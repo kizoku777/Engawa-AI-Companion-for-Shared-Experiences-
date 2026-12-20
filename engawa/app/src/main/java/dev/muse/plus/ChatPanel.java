@@ -253,8 +253,8 @@ final class ChatPanel {
         if (remember) try {
             var memory = CompanionMemory.get(store.context());
             String work = ViewingSession.clean(store.text("workTitle", ""));
-            memory.observeTurn("user", message, System.currentTimeMillis(), work, "");
-            memory.remember("EPISODIC", message, dev.engawa.episodic.MemoryRecord.Provenance.USER_STATED, work, "", "",
+            memory.observeTurnExplicit("user", message, System.currentTimeMillis(), work, "");
+            memory.rememberExplicit("EPISODIC", message, dev.engawa.episodic.MemoryRecord.Provenance.USER_STATED, work, "", "",
                     60, 100, "", "", 0, System.currentTimeMillis(), "chat:" + System.currentTimeMillis());
         } catch (RuntimeException ignored) {}
         setInput("");
@@ -276,19 +276,19 @@ final class ChatPanel {
                     lastAnswer = answer;
                     reply(answer, true);
                     if (MuseOverlay.active != null) MuseOverlay.active.assistantReplied(answer);
-                    if (remember) try {
-                        CompanionMemory.get(store.context()).observeTurn("assistant", answer,
+                    if (remember && save.isChecked()) try {
+                        CompanionMemory.get(store.context()).observeTurnExplicit("assistant", answer,
                                 System.currentTimeMillis(), ViewingSession.clean(store.text("workTitle", "")), "");
                     } catch (RuntimeException ignored) {}
                     rememberForSession("あなた", message);
                     rememberForSession(name(), answer);
                     status.setText(label());
-                    if (remember) {
+                    if (remember && save.isChecked()) {
                         if (view.getContext() instanceof MuseOverlay overlay) overlay.sharedComment(message);
                         store.add("chat", message, "user", 2);
                         store.add("chat", frame == null ? answer : "画面を参照した回答（本文は保存しません）", "assistant", 2);
                     }
-                    if (remember && frame == null && store.flag("extract") && !store.text("mode", Ai.DEFAULT_MODE).equals("mock") && Ai.generative(store)) {
+                    if (remember && save.isChecked() && frame == null && store.flag("extract") && !store.text("mode", Ai.DEFAULT_MODE).equals("mock") && Ai.generative(store)) {
                         extract(message, answer, attempt);
                     }
                 }, error -> {
