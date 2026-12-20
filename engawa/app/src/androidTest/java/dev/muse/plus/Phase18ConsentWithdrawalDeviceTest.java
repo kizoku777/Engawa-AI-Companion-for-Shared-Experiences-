@@ -120,8 +120,8 @@ public class Phase18ConsentWithdrawalDeviceTest {
     @Test public void withdrawDeletesScreenObservationsDerivedIndexAndKeepsUnrelatedData() throws Exception {
         String name = db("withdraw");
         long now = 1_800_000_000_000L;
-        long obs18, obs19, normal, history, nonObsShared;
-        long derObs18, derObs19, derNarrative, derNormal;
+        long obs18, obs19, normal, history, historyObs, nonObsShared;
+        long derObs18, derObs19, derNarrative, derNormal, derHistory, derHistoryJoke;
         String body18, body19;
         Store store = new Store(context, name);
         try {
@@ -143,9 +143,18 @@ public class Phase18ConsentWithdrawalDeviceTest {
             normal = store.add("episode", "通常のユーザー記憶 残すべき灯台の記録", "user", 4);
             history = store.addDetailed("episode", "[会話] 履歴スコープの会話 残すべき話し合い", "ai", 3, 85,
                     "星のスープの投稿", "shared:conversation:conv_phase18_keep", List.of(), false);
+            // Actual Phase17Coordinator.optIn -> draftObservation(userTurn=true) history-conversation shape:
+            // Kind.CONVERSATION + user source + eventId obs_* -> event_key shared:conversation:obs_*.
+            historyObs = SharedExperienceMemory.record(store, SharedExperienceMemory.Kind.CONVERSATION,
+                    "星のスープの投稿", "obs_phase17_history_keep", "履歴会話の観測形式 残すべき会話記憶", "",
+                    3, 90, true, now, List.of());
+            JSONObject historyObsRow = store.memoryRow(historyObs);
+            assertNotNull(historyObsRow);
+            assertEquals("episode", historyObsRow.optString("kind"));
+            assertEquals("shared:conversation:obs_phase17_history_keep", historyObsRow.optString("event_key"));
             nonObsShared = SharedExperienceMemory.recordWatchedVideo(store, "星のスープの投稿", "ep_keep",
                     "通常の共有体験 残す記憶", "", 3, 80, true, now, List.of());
-            assertTrue(normal > 0 && history > 0 && nonObsShared > 0);
+            assertTrue(normal > 0 && history > 0 && historyObs > 0 && nonObsShared > 0);
 
             store.narrative().write("work:星のスープの投稿", "{\"title\":\"星のスープの投稿\"}");
             store.narrative().write("bond", "{\"work\":\"星のスープの投稿\"}");
@@ -165,7 +174,12 @@ public class Phase18ConsentWithdrawalDeviceTest {
                     "物語スコープ要約 秘密の合図", List.of("entry:" + normal));
             derNormal = store.addDerived(gen, "inside_joke", "memory", "灯台", "通常記憶の派生 残すネタ",
                     List.of("entry:" + normal));
-            assertTrue(derObs18 > 0 && derObs19 > 0 && derNarrative > 0 && derNormal > 0);
+            derHistory = store.addDerived(gen, "reflection", "memory", "星のスープの投稿",
+                    "履歴会話の派生要約 残すべき会話派生", List.of("entry:" + historyObs));
+            derHistoryJoke = store.addDerived(gen, "inside_joke", "memory", "星のスープの投稿",
+                    "履歴会話の内輪ネタ 残すべき会話ネタ", List.of("entry:" + historyObs));
+            assertTrue(derObs18 > 0 && derObs19 > 0 && derNarrative > 0 && derNormal > 0
+                    && derHistory > 0 && derHistoryJoke > 0);
 
             // Before withdrawal, both observation forms are searchable and the Phase 18 form is recallable.
             assertFalse(store.searchMemories("秘密の合図", SqliteMemorySearch.Filter.all(), 10, true).isEmpty());
@@ -210,11 +224,20 @@ public class Phase18ConsentWithdrawalDeviceTest {
             // Unrelated entries (normal user, history conversation, non-observation shared) remain searchable.
             assertNotNull(store.memoryRow(normal));
             assertNotNull(store.memoryRow(history));
+            assertNotNull(store.memoryRow(historyObs));
             assertNotNull(store.memoryRow(nonObsShared));
+            assertEquals("shared:conversation:obs_phase17_history_keep",
+                    store.memoryRow(historyObs).optString("event_key"));
+            assertTrue("history-conversation obs_* derived reflection retained",
+                    store.derivedMemories("reflection", null, null).stream().anyMatch(o -> o.optLong("id") == derHistory));
+            assertTrue("history-conversation obs_* derived joke retained",
+                    store.derivedMemories("inside_joke", null, null).stream().anyMatch(o -> o.optLong("id") == derHistoryJoke));
             assertTrue(store.searchMemories("残すべき灯台", SqliteMemorySearch.Filter.all(), 10, true).stream()
                     .anyMatch(h -> h.doc().id == normal));
             assertTrue(store.searchMemories("履歴スコープ", SqliteMemorySearch.Filter.all(), 10, true).stream()
                     .anyMatch(h -> h.doc().id == history));
+            assertTrue(store.searchMemories("残すべき会話記憶", SqliteMemorySearch.Filter.all(), 10, true).stream()
+                    .anyMatch(h -> h.doc().id == historyObs));
             assertTrue(store.searchMemories("通常の共有体験", SqliteMemorySearch.Filter.all(), 10, true).stream()
                     .anyMatch(h -> h.doc().id == nonObsShared));
             assertTrue(store.memoryArchive().search("秘密の合図", MemoryArchive.Filter.all(now + 10_000), 5).isEmpty());
@@ -230,6 +253,7 @@ public class Phase18ConsentWithdrawalDeviceTest {
             assertFalse("no raw Phase 18 body in tombstones", tombText.contains("秘密の合図"));
             assertFalse("no raw Phase 19 body in tombstones", tombText.contains("月の地図"));
             assertFalse("no raw observation fragment in tombstones", tombText.contains("画面観測") || tombText.contains("画面理解"));
+            assertFalse("history conversation obs_* entry is not tombstoned", tombText.contains("entry:" + historyObs));
             for (JSONObject t : tombstones) {
                 String hash = t.optString("text_hash16", "");
                 if (hash.isEmpty()) continue;
@@ -253,6 +277,7 @@ public class Phase18ConsentWithdrawalDeviceTest {
                     Long.toString(obs18), Long.toString(obs19)));
             assertNotNull(store.memoryRow(normal));
             assertNotNull(store.memoryRow(history));
+            assertNotNull(store.memoryRow(historyObs));
             assertFalse(store.deletionTombstones().toString().contains("秘密の合図"));
             assertEquals("unrelated memory-scope derived still present",
                     1L, store.derivedMemories("inside_joke", null, null).stream()
@@ -270,6 +295,14 @@ public class Phase18ConsentWithdrawalDeviceTest {
                     reopened.searchMemories("残すべき灯台", SqliteMemorySearch.Filter.all(), 10, true).isEmpty());
             assertFalse("history conversation searchable after restart",
                     reopened.searchMemories("履歴スコープ", SqliteMemorySearch.Filter.all(), 10, true).isEmpty());
+            assertNotNull("history-conversation obs_* entry retained after restart", reopened.memoryRow(historyObs));
+            assertTrue("history-conversation obs_* searchable after restart",
+                    reopened.searchMemories("残すべき会話記憶", SqliteMemorySearch.Filter.all(), 10, true).stream()
+                            .anyMatch(h -> h.doc().id == historyObs));
+            assertTrue("history-conversation derived reflection retained after restart",
+                    reopened.derivedMemories("reflection", null, null).stream().anyMatch(o -> o.optLong("id") == derHistory));
+            assertTrue("history-conversation derived joke retained after restart",
+                    reopened.derivedMemories("inside_joke", null, null).stream().anyMatch(o -> o.optLong("id") == derHistoryJoke));
             assertEquals(0, searchRows(reopened, 2, Long.toString(obs18), Long.toString(obs19)));
             assertEquals(0, docRows(reopened, 2, Long.toString(obs18), Long.toString(obs19)));
             assertTrue(reopened.derivedMemories("reflection", null, null).stream().noneMatch(o -> o.optLong("id") == derObs18));
@@ -290,7 +323,7 @@ public class Phase18ConsentWithdrawalDeviceTest {
     @Test public void crashRecoveryMarkerCompletesSameDeletionIdempotently() throws Exception {
         String name = db("recovery");
         long now = 1_800_000_000_000L;
-        long obs18, obs19, normal, derObs18, derNarrative, derNormal, markerGeneration;
+        long obs18, obs19, normal, historyObs, derObs18, derNarrative, derNormal, derHistory, derHistoryJoke, markerGeneration;
         String body18, body19;
         Store store = new Store(context, name);
         try {
@@ -298,7 +331,13 @@ public class Phase18ConsentWithdrawalDeviceTest {
                     "回復作品", "obs_recovery_secret", "回復テストの観測 灯台の秘密", "", 3, 80, false, now, List.of());
             obs19 = store.add("memory", "[画面観測:web] 回復テストの画面理解 月の地図", "screen19", 3);
             normal = store.add("episode", "回復後も残る通常記憶 港の灯", "user", 4);
-            assertTrue(obs18 > 0 && obs19 > 0 && normal > 0);
+            historyObs = SharedExperienceMemory.record(store, SharedExperienceMemory.Kind.CONVERSATION,
+                    "回復作品", "obs_recovery_history", "履歴会話の観測形式 残すべき会話記憶", "",
+                    3, 90, true, now, List.of());
+            assertTrue(obs18 > 0 && obs19 > 0 && normal > 0 && historyObs > 0);
+            JSONObject historyRow = store.memoryRow(historyObs);
+            assertEquals("episode", historyRow.optString("kind"));
+            assertEquals("shared:conversation:obs_recovery_history", historyRow.optString("event_key"));
             body18 = store.memoryRow(obs18).optString("body");
             body19 = store.memoryRow(obs19).optString("body");
             store.narrative().write("work:回復作品", "{\"title\":\"回復作品\"}");
@@ -311,7 +350,11 @@ public class Phase18ConsentWithdrawalDeviceTest {
                     "回復テストの物語派生", List.of("entry:" + normal));
             derNormal = store.addDerived(generation, "inside_joke", "memory", "港", "回復後も残る派生",
                     List.of("entry:" + normal));
-            assertTrue(derObs18 > 0 && derNarrative > 0 && derNormal > 0);
+            derHistory = store.addDerived(generation, "reflection", "memory", "回復作品",
+                    "回復後の履歴会話派生要約", List.of("entry:" + historyObs));
+            derHistoryJoke = store.addDerived(generation, "inside_joke", "memory", "回復作品",
+                    "回復後の履歴会話内輪ネタ", List.of("entry:" + historyObs));
+            assertTrue(derObs18 > 0 && derNarrative > 0 && derNormal > 0 && derHistory > 0 && derHistoryJoke > 0);
 
             // Emulate the durable marker commit window: marker + generation + consent tombstone are committed,
             // then the process dies before applyConsentScope physically erases anything.
@@ -338,6 +381,14 @@ public class Phase18ConsentWithdrawalDeviceTest {
             assertNull("Phase 18 observation removed by startup recovery", recovered.memoryRow(obs18));
             assertNull("Phase 19 observation removed by startup recovery", recovered.memoryRow(obs19));
             assertNotNull("unrelated memory survives recovery", recovered.memoryRow(normal));
+            assertNotNull("history-conversation obs_* survives consent recovery", recovered.memoryRow(historyObs));
+            assertTrue("history-conversation obs_* searchable after consent recovery",
+                    recovered.searchMemories("残すべき会話記憶", SqliteMemorySearch.Filter.all(), 10, true).stream()
+                            .anyMatch(h -> h.doc().id == historyObs));
+            assertTrue("history-conversation derived reflection survives consent recovery",
+                    recovered.derivedMemories("reflection", null, null).stream().anyMatch(o -> o.optLong("id") == derHistory));
+            assertTrue("history-conversation derived joke survives consent recovery",
+                    recovered.derivedMemories("inside_joke", null, null).stream().anyMatch(o -> o.optLong("id") == derHistoryJoke));
             assertTrue(recovered.searchMemories("回復テスト", SqliteMemorySearch.Filter.all(), 10, true).isEmpty());
             assertTrue(recovered.searchMemories("通常記憶", SqliteMemorySearch.Filter.all(), 10, true).stream()
                     .anyMatch(h -> h.doc().id == normal));
@@ -353,6 +404,8 @@ public class Phase18ConsentWithdrawalDeviceTest {
             assertTrue(hasTombstone(tombstones, "entry:" + obs18, PrivacySanitizer.textHash16(body18)));
             assertTrue(hasTombstone(tombstones, "entry:" + obs19, PrivacySanitizer.textHash16(body19)));
             assertFalse(tombstones.toString().contains("灯台の秘密") || tombstones.toString().contains("月の地図"));
+            assertFalse("history-conversation obs_* entry has no tombstone",
+                    tombstones.toString().contains("entry:" + historyObs));
             assertEquals("marker completed by recovery", 0L,
                     scalar(recovered, "SELECT COUNT(*) FROM deletion_state WHERE key LIKE 'consent_withdraw:%'"));
             assertEquals("recovery does not advance generation", markerGeneration, recovered.deletionGeneration());
@@ -374,6 +427,11 @@ public class Phase18ConsentWithdrawalDeviceTest {
                 assertNull(replay.memoryRow(obs18));
                 assertNull(replay.memoryRow(obs19));
                 assertNotNull(replay.memoryRow(normal));
+                assertNotNull("history-conversation obs_* survives recovery replay", replay.memoryRow(historyObs));
+                assertTrue("history-conversation derived reflection survives recovery replay",
+                        replay.derivedMemories("reflection", null, null).stream().anyMatch(o -> o.optLong("id") == derHistory));
+                assertTrue("history-conversation derived joke survives recovery replay",
+                        replay.derivedMemories("inside_joke", null, null).stream().anyMatch(o -> o.optLong("id") == derHistoryJoke));
                 assertEquals("generation unchanged on replay", markerGeneration, replay.deletionGeneration());
                 assertEquals("tombstones unchanged on replay", beforeReplay.toString(), replay.deletionTombstones().toString());
                 assertEquals(0L, scalar(replay, "SELECT COUNT(*) FROM deletion_state WHERE key LIKE 'consent_withdraw:%'"));

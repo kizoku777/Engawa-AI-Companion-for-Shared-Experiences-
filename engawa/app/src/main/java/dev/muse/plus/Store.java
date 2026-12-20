@@ -1066,12 +1066,13 @@ final class Store extends SQLiteOpenHelper {
         List<Long> removedObservationIds = new ArrayList<>();
         List<String> removedObservationBodies = new ArrayList<>();
         if (narrative) {
-            // Phase 18 runtime screen observations use the stable event-key form shared:<kind>:obs_*;
-            // Phase 19 screen-understanding memories use source='screen19'. History conversations use
-            // shared:<kind>:conv_* and are intentionally outside this consent scope.
+            // Phase 18 runtime screen observations use the stable event-key form shared:<kind>:obs_* for
+            // non-conversation kinds; Phase 19 screen-understanding memories use source='screen19'. History
+            // conversations use shared:conversation:* (both conv_* runtime turns and obs_* userTurn drafts from
+            // Phase17Coordinator.draftObservation), so they are explicitly excluded from this consent scope.
             try (Cursor c = db.query("entries", new String[]{"id", "body"},
-                    "source=? OR event_key LIKE ? ESCAPE '\\'",
-                    new String[]{"screen19", "shared:%:obs\\_%"}, null, null, "id")) {
+                    "(source=? OR event_key LIKE ? ESCAPE '\\') AND event_key NOT LIKE ? ESCAPE '\\'",
+                    new String[]{"screen19", "shared:%:obs\\_%", "shared:conversation:%"}, null, null, "id")) {
                 while (c.moveToNext()) {
                     removedObservationIds.add(c.getLong(0));
                     removedObservationBodies.add(c.getString(1));
@@ -1099,7 +1100,7 @@ final class Store extends SQLiteOpenHelper {
                     // episodic mirror even if the process dies before the async sink callback runs. The marker
                     // key uses a collision-free internal token; logical tombstones keep the withdrawal generation.
                     JSONObject marker = new JSONObject();
-                    try { marker.put("entryId", id).put("textHash", hash); }
+                    try { marker.put("entryId", id).put("textHash", hash).put("generation", generation); }
                     catch (org.json.JSONException impossible) { throw new IllegalStateException(impossible); }
                     delWrite(db, DEL_ENTRY_PREFIX + entryMarkerToken(id), marker.toString());
                 }
@@ -1165,6 +1166,18 @@ final class Store extends SQLiteOpenHelper {
         return Long.MAX_VALUE - entryId;
     }
 
+    /** Logical deletion generation stored in the marker value (falls back to key generation for legacy markers). */
+    private static long entryDeleteLogicalGeneration(SQLiteDatabase db, EntryDelete marker) {
+        try (Cursor c = db.query(DELETION_TABLE, new String[]{"value"}, "key=?",
+                new String[]{DEL_ENTRY_PREFIX + marker.generation()}, null, null, null)) {
+            if (c.moveToFirst()) {
+                long logical = new JSONObject(c.getString(0)).optLong("generation", marker.generation());
+                if (logical > 0) return logical;
+            }
+        } catch (Exception ignored) {}
+        return marker.generation();
+    }
+
     private void removeSearchEntry(SQLiteDatabase db, long entryId) {
         try {
             searchIndex.remove(db, entryId);
@@ -1213,7 +1226,8 @@ final class Store extends SQLiteOpenHelper {
             long id = marker.entryId();
             db.delete("entries", "id=?", new String[]{Long.toString(id)});
             try { searchIndex.remove(db, id); } catch (RuntimeException ignored) {}
-            eraseDerivedRows(db, List.of(), List.of("entry:" + id), "", marker.generation(), "delete_recovery");
+            eraseDerivedRows(db, List.of(), List.of("entry:" + id), "",
+                    entryDeleteLogicalGeneration(db, marker), "delete_recovery");
         }
         for (WorkDelete marker : pendingWorkDeletes()) {
             String safeTitle = marker.title() == null ? "" : marker.title().strip();
