@@ -1,9 +1,89 @@
 {
-  "schema": "engawa-phase16-failure-cases-v1",
-  "branch": "integration/phase16-unified-experience",
-  "base": "650a21b",
-  "note": "Honest residual limitations and failure cases from Phase 16 integration. Synthetic/emulator evidence only; no physical device or human evaluation performed.",
+  "schema": "engawa-phase18-failure-cases-v1",
+  "branch": "integration/phase18-memory-intelligence",
+  "base": "745e355",
+  "note": "Honest residual limitations and failure cases from Phase 18 integration plus carried-forward Phase 16 cases. Synthetic/emulator evidence only; no physical device, paid API or human evaluation was performed.",
   "cases": [
+    {
+      "id": "P18-F01",
+      "area": "search_quality",
+      "status": "known_limitation",
+      "case": "Kanji <-> kana readings are not normalized: a query such as トウダイ/とうだい does not match a memory written 灯台 (same for 星降る vs ほしふる). The natural evaluation case kanji_kana_limitation expects abstention, not a hit.",
+      "impact": "Users asking with only a kana reading may need to repeat the kanji term; no hallucinated match is produced.",
+      "mitigation": "NFKC width folding and Katakana->Hiragana folding are implemented; Kanji readings require an offline dictionary and were intentionally not guessed. Keep abstention floor."
+    },
+    {
+      "id": "P18-F02",
+      "area": "search_quality",
+      "status": "residual_risk",
+      "case": "Abstention uses a weighted pure-Han/Latin/digit query coverage floor (MIN_COVERAGE=0.45) tuned on synthetic questions. A query sharing enough content terms with a memory despite an unknown modifier could still retrieve it; an observed pure-Han coverage false positive (未知の記事QQQ under 0.35) was fixed at 0.45.",
+      "impact": "Unknown-question abstention is not mathematically guaranteed; real-user relevance and false-grounding rates are unmeasured.",
+      "mitigation": "Natural evaluation covers 41 cases (34 expected + 7 abstain) with 100% top-1 and 100% abstention in the synthetic set; keep debug flag OFF and collect human relevance labels before any rollout."
+    },
+    {
+      "id": "P18-F03",
+      "area": "validation",
+      "status": "not_executed",
+      "case": "Human evaluation and LLM-judge evaluation of naturalness, reflection insight or humor funniness were not performed (0 participants, no judge model).",
+      "impact": "Structural/rule metrics in PHASE18 reports do not prove naturalness or funniness.",
+      "mitigation": "Reports explicitly label results as synthetic/structural; keep Phase18 flags debug-only OFF; future human evaluation protocol required."
+    },
+    {
+      "id": "P18-F04",
+      "area": "long_term_usage",
+      "status": "synthetic_only",
+      "case": "30/90/365/1095-day usage was simulated with synthetic timestamps and synthetic Japanese shared experiences, not real multi-year usage or physical-device storage/battery/thermal measurement. At the 30-day checkpoint adaptive retention archived 0 low-value shared rows (policy keeps memories younger than roughly 35 days).",
+      "impact": "Long-term policy thresholds and prompt token averages may differ on real usage; automatic forgetting is soft (archived=1, still visible/exportable), not physical deletion.",
+      "mitigation": "Explicit user delete remains physical/tombstoned; evaluation JSON includes all checkpoints and raw rows; re-evaluate on real device before enabling retention flag."
+    },
+    {
+      "id": "P18-F05",
+      "area": "migration",
+      "status": "known_limitation",
+      "case": "Legacy Phase 16 narrative ledger migration (phase16:memory:ledger -> schema v6) drops derived records that only cite opaque pre-v6 source ids such as derived:d_*, because MemoryKeys accepts only entry:<digits>, derived:<digits>, event:<nonempty>, work:<nonempty>. The legacy key is deleted after migration; a successfully migrated DB cannot roll back to the old narrative ledger (failed schema upgrade transactions still roll back).",
+      "impact": "Some opaque legacy derived rows are intentionally not carried forward; returning to a pre-v6 build after successful migration is not supported without backup export/reimport.",
+      "mitigation": "Fail-closed source validation and tombstone hash migration prevent resurrecting deleted data; legacy key is migrated once and removed to eliminate the double ledger; Phase18SharedMemoryDeviceTest verifies one-time migration and reopen idempotence."
+    },
+    {
+      "id": "P18-F06",
+      "area": "cost",
+      "status": "estimate_only",
+      "case": "No paid DeepSeek API request was made in Phase 18. Cost projections use the ApiUsage deepseek-flash price table checked 2026-12-16, assumed base prompt 1200 tokens / output 220 tokens, and a 60h (2h/day x 30d) schedule; UnifiedBudgetGuard simulation is local arithmetic/persistence only.",
+      "impact": "Real billing, cache-hit mix, provider token counts and latency are unverified.",
+      "mitigation": "Conservative peak-price upper bound is reported alongside simulation; monthly cap remains 500 yen in code; keeping Phase18 context flag OFF yields zero added cost."
+    },
+    {
+      "id": "P18-F07",
+      "area": "integration_scope",
+      "status": "by_design",
+      "case": "Phase 18 wires cited shared-experience context into CompanionMemory.promptContext behind default-OFF debug flag phase18MemoryContext. SharedExperienceMemory recording APIs, retention maintenance and MemoryCognitionBridge reflection/humor entry points are opt-in APIs/evaluation paths: no automatic background ingestion, scheduler, or UI/character/UX changes were added; other teams' code is untouched.",
+      "impact": "A developer or caller must explicitly record structured experiences and invoke consolidation/bridge; merely upgrading the app with flags OFF only performs structural schema v6 migration/indexing and tombstone safety.",
+      "mitigation": "Documented reproduction commands and default-OFF flags; schema migration is data-safety, not a user-facing feature."
+    },
+    {
+      "id": "P18-F08",
+      "area": "benchmark",
+      "status": "emulator_only",
+      "case": "Memory search benchmarks at 1k/10k/100k/300k memories ran on an Android 15 x86_64 emulator using synthetic data and framework SQLite/Java BM25, not a physical device; 300k rows create a large ~500MB database. Lexical retrieval cannot match pure semantic paraphrases with no shared terms.",
+      "impact": "Physical-device CPU/PSS/thermal/battery, real-world paraphrase recall and production database size remain unverified; no embedding model/GPU is used.",
+      "mitigation": "See MEMORY_SEARCH_BENCHMARK.csv and MEMORY_SEARCH_BENCHMARK_REPORT sections; natural Japanese evaluation includes paraphrases/title omission; keep opt-in flags OFF until real-device review."
+    },
+    {
+      "id": "P18-F09",
+      "area": "scope_limits",
+      "status": "not_executed",
+      "case": "Physical Motorola edge 40 validation, release signing key registration, main merge, release/RC publication and live API billing checks were not performed; Phase 16 limitations still apply.",
+      "impact": "This branch is a reviewable integration/debug-verified branch only; quality freeze and release hold continue.",
+      "mitigation": "No direct main push, no release, no default flag enablement; PR opened for review only."
+    },
+    {
+      "id": "P18-F10",
+      "area": "integration_scope",
+      "status": "by_design",
+      "case": "SharedExperienceMemory.recall only returns entries whose event_key starts with shared:. Plain legacy entries (episodic/Phase16/Phase10 rows without a shared event key) are still handled by the existing prompt/legacy paths, not by the Phase18 shared-memory context.",
+      "impact": "Phase18 cited context covers structured shared experiences recorded through SharedExperienceMemory, not the entire legacy memory store.",
+      "mitigation": "Keep existing legacy prompt path unchanged (safe fallback); future migration can map selected legacy rows into structured categories after review."
+    },
     {
       "id": "P16-F01",
       "area": "validation",

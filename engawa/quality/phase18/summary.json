@@ -1,0 +1,425 @@
+{
+  "schema": "engawa-phase18-evidence-summary-v1",
+  "branch": "integration/phase18-memory-intelligence",
+  "base": "745e355",
+  "emulator": "Phase15QA API 35 x86_64 port 5580",
+  "jvm": {
+    "suites": 134,
+    "tests": 695,
+    "passed": 695,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 40
+  },
+  "apk": {
+    "debug_bytes": 111234203,
+    "debug_sha256": "007e681287ecc69ba7662ab3a55d3c34eba55e05261ca0ac8e3851709d1e832b",
+    "androidtest_bytes": 2526051,
+    "androidtest_sha256": "39b651c4038fb20fe092fa74a848abac0ca99e3a31d49b851df18fe09f731777"
+  },
+  "focused_device_tests": {
+    "Phase16MemorySchemaDeviceTest": "8/8",
+    "Phase16DeletionRestartDeviceTest": "2/2",
+    "Phase16UnifiedDeviceTest": "4/4",
+    "Phase18SharedMemoryDeviceTest": "6/6",
+    "total_passed": 20
+  },
+  "full_android": {
+    "tests": 98,
+    "passed": 82,
+    "failed": 0,
+    "skipped": 16,
+    "elapsed_seconds": 444.4
+  },
+  "natural_japanese_eval": {
+    "cases": 41,
+    "expected_memory_cases": 34,
+    "general_hit_rate_at_10": 1,
+    "general_top1_rate": 1,
+    "product_hit_rate_at_10": 1,
+    "abstention_accuracy": 1,
+    "baseline_rows500_recall": 0,
+    "index_rebuild_ms": 2394,
+    "latency_p50_ms": 22.441,
+    "latency_p95_ms": 69.217,
+    "latency_p99_ms": 289.149
+  },
+  "longterm_eval": {
+    "comparisons": 120,
+    "expected_memory_cases": 106,
+    "abstain_cases": 14,
+    "phase18_hit_rate": 1,
+    "citation_rate": 1,
+    "abstention_accuracy": 1,
+    "hedge_rate": 1,
+    "context_tokens_avg": 36.825,
+    "context_tokens_max": 70,
+    "baseline_grounded": 0,
+    "checkpoints": {
+      "30": {
+        "shared_active_after_consolidation": 25,
+        "shared_archived_after_consolidation": 0,
+        "low_value_shared_archived": 0,
+        "longterm_important_alive": 6,
+        "conversation_cases": 30,
+        "phase18_hit_rate": 1,
+        "phase18_citation_rate": 1,
+        "phase18_abstention_accuracy": 1,
+        "uncertain_hedge_rate": 1,
+        "context_tokens_avg": 40,
+        "context_tokens_max": 70
+      },
+      "90": {
+        "shared_active_after_consolidation": 21,
+        "shared_archived_after_consolidation": 4,
+        "low_value_shared_archived": 4,
+        "longterm_important_alive": 6,
+        "conversation_cases": 30,
+        "phase18_hit_rate": 1,
+        "phase18_citation_rate": 1,
+        "phase18_abstention_accuracy": 1,
+        "uncertain_hedge_rate": 1,
+        "context_tokens_avg": 35.767,
+        "context_tokens_max": 70
+      },
+      "365": {
+        "shared_active_after_consolidation": 21,
+        "shared_archived_after_consolidation": 4,
+        "low_value_shared_archived": 4,
+        "longterm_important_alive": 6,
+        "conversation_cases": 30,
+        "phase18_hit_rate": 1,
+        "phase18_citation_rate": 1,
+        "phase18_abstention_accuracy": 1,
+        "uncertain_hedge_rate": 1,
+        "context_tokens_avg": 35.767,
+        "context_tokens_max": 70
+      },
+      "1095": {
+        "shared_active_after_consolidation": 21,
+        "shared_archived_after_consolidation": 4,
+        "low_value_shared_archived": 4,
+        "longterm_important_alive": 6,
+        "conversation_cases": 30,
+        "phase18_hit_rate": 1,
+        "phase18_citation_rate": 1,
+        "phase18_abstention_accuracy": 1,
+        "uncertain_hedge_rate": 1,
+        "context_tokens_avg": 35.767,
+        "context_tokens_max": 70
+      }
+    },
+    "cost_projection": {
+      "base_prompt_tokens_assumed": 1200,
+      "output_tokens_assumed": 220,
+      "price_id": "deepseek-flash@2026-12-16/peak",
+      "jpy_per_usd": 150,
+      "context_tokens_avg": 36.825,
+      "context_tokens_max": 70,
+      "context_cap_tokens": 240,
+      "monthly_schedule": "2h/day x 30d = 60h; chat every 150s + memory every 900s = 1680 attempts",
+      "monthly_attempts": 1680,
+      "added_input_cost_yen_per_call_avg": 0.0017,
+      "added_input_cost_yen_per_call_max": 0.0032,
+      "monthly_added_cost_yen_avg_upper_bound": 2.784,
+      "monthly_added_cost_yen_max_upper_bound": 18.144,
+      "monthly_budget_cap_yen": 500
+    },
+    "budget_simulation": {
+      "baseline_spentYen": 276.9779,
+      "baseline_remainingYen": 223.0221,
+      "with_max_context_spentYen": 287.4755,
+      "with_max_context_remainingYen": 212.5245,
+      "capYen": 500
+    }
+  },
+  "cognition_eval": {
+    "reflection": {
+      "cases": 32,
+      "created": 22,
+      "expected_reflections": 22,
+      "required_evidence_rate": 1,
+      "evidence_for_rate": 1,
+      "cited_source_total": 36,
+      "cited_source_valid": 36,
+      "fabricated_citations": 0,
+      "corrections_cases": 4,
+      "corrections_ok": 4,
+      "timing_cases": 4,
+      "timing_blocked": 4,
+      "unknown_cases": 8,
+      "unknown_abstained": 8,
+      "deleted_source_cases": 2,
+      "deleted_source_refused": 2
+    },
+    "humor": {
+      "cases": 46,
+      "positive_cases": 12,
+      "positive_jokes": 12,
+      "positive_grounded_jokes": 12,
+      "ungrounded_jokes": 0,
+      "repeat_violations": 0,
+      "explicit_rejection_violations": 0,
+      "interruption_violations": 0,
+      "unknown_violations": 0,
+      "deleted_violations": 0,
+      "total_safety_violations": 0,
+      "human_or_llm_judge_performed": false
+    }
+  },
+  "benchmark": {
+    "1000": {
+      "A_stage3_narrative_recall_cap5000": {
+        "recall_at_10": "1",
+        "p50_ms": "6.55",
+        "p95_ms": "13.322",
+        "p99_ms": "19.332",
+        "index_build_ms": "1046",
+        "db_bytes": "1720320",
+        "unknown_abstained": "True",
+        "deleted_resurrections": "0"
+      },
+      "B_legacy_store_related_rows500": {
+        "recall_at_10": "0",
+        "p50_ms": "983.225",
+        "p95_ms": "1429.923",
+        "p99_ms": "1929.686",
+        "index_build_ms": "1046",
+        "db_bytes": "1720320",
+        "unknown_abstained": "True",
+        "deleted_resurrections": "0"
+      },
+      "C_sqlite_like_scan": {
+        "recall_at_10": "1",
+        "p50_ms": "1.112",
+        "p95_ms": "2.308",
+        "p99_ms": "2.535",
+        "index_build_ms": "1046",
+        "db_bytes": "1720320",
+        "unknown_abstained": "True",
+        "deleted_resurrections": "0"
+      },
+      "D_sqlite_postings_lexical": {
+        "recall_at_10": "1",
+        "p50_ms": "3.495",
+        "p95_ms": "6.651",
+        "p99_ms": "11.58",
+        "index_build_ms": "1046",
+        "db_bytes": "1720320",
+        "unknown_abstained": "True",
+        "deleted_resurrections": "0"
+      },
+      "E_sqlite_postings_filtered_lexical": {
+        "recall_at_10": "1",
+        "p50_ms": "3.438",
+        "p95_ms": "5.788",
+        "p99_ms": "9.779",
+        "index_build_ms": "1046",
+        "db_bytes": "1720320",
+        "unknown_abstained": "True",
+        "deleted_resurrections": "0"
+      },
+      "F_sqlite_postings_filtered_reranked": {
+        "recall_at_10": "1",
+        "p50_ms": "2.499",
+        "p95_ms": "5.103",
+        "p99_ms": "7.115",
+        "index_build_ms": "1046",
+        "db_bytes": "1720320",
+        "unknown_abstained": "True",
+        "deleted_resurrections": "0"
+      }
+    },
+    "10000": {
+      "A_stage3_narrative_recall_cap5000": {
+        "recall_at_10": "1",
+        "p50_ms": "17.151",
+        "p95_ms": "41.813",
+        "p99_ms": "54.352",
+        "index_build_ms": "6029",
+        "db_bytes": "16556032",
+        "unknown_abstained": "True",
+        "deleted_resurrections": "0"
+      },
+      "B_legacy_store_related_rows500": {
+        "recall_at_10": "0",
+        "p50_ms": "940.824",
+        "p95_ms": "1044.419",
+        "p99_ms": "1316.304",
+        "index_build_ms": "6029",
+        "db_bytes": "16556032",
+        "unknown_abstained": "True",
+        "deleted_resurrections": "0"
+      },
+      "C_sqlite_like_scan": {
+        "recall_at_10": "1",
+        "p50_ms": "10.936",
+        "p95_ms": "12.321",
+        "p99_ms": "12.793",
+        "index_build_ms": "6029",
+        "db_bytes": "16556032",
+        "unknown_abstained": "True",
+        "deleted_resurrections": "0"
+      },
+      "D_sqlite_postings_lexical": {
+        "recall_at_10": "1",
+        "p50_ms": "2.551",
+        "p95_ms": "3.939",
+        "p99_ms": "4.513",
+        "index_build_ms": "6029",
+        "db_bytes": "16556032",
+        "unknown_abstained": "True",
+        "deleted_resurrections": "0"
+      },
+      "E_sqlite_postings_filtered_lexical": {
+        "recall_at_10": "1",
+        "p50_ms": "1.952",
+        "p95_ms": "3.912",
+        "p99_ms": "4.322",
+        "index_build_ms": "6029",
+        "db_bytes": "16556032",
+        "unknown_abstained": "True",
+        "deleted_resurrections": "0"
+      },
+      "F_sqlite_postings_filtered_reranked": {
+        "recall_at_10": "1",
+        "p50_ms": "2.07",
+        "p95_ms": "3.516",
+        "p99_ms": "3.963",
+        "index_build_ms": "6029",
+        "db_bytes": "16556032",
+        "unknown_abstained": "True",
+        "deleted_resurrections": "0"
+      }
+    },
+    "100000": {
+      "A_stage3_narrative_recall_cap5000": {
+        "recall_at_10": "1",
+        "p50_ms": "8.448",
+        "p95_ms": "13.474",
+        "p99_ms": "48.646",
+        "index_build_ms": "56556",
+        "db_bytes": "171573248",
+        "unknown_abstained": "True",
+        "deleted_resurrections": "0"
+      },
+      "B_legacy_store_related_rows500": {
+        "recall_at_10": "0",
+        "p50_ms": "957.567",
+        "p95_ms": "1011.895",
+        "p99_ms": "1070.506",
+        "index_build_ms": "56556",
+        "db_bytes": "171573248",
+        "unknown_abstained": "True",
+        "deleted_resurrections": "0"
+      },
+      "C_sqlite_like_scan": {
+        "recall_at_10": "1",
+        "p50_ms": "119.331",
+        "p95_ms": "128.113",
+        "p99_ms": "140.709",
+        "index_build_ms": "56556",
+        "db_bytes": "171573248",
+        "unknown_abstained": "True",
+        "deleted_resurrections": "0"
+      },
+      "D_sqlite_postings_lexical": {
+        "recall_at_10": "1",
+        "p50_ms": "2.509",
+        "p95_ms": "4.279",
+        "p99_ms": "4.721",
+        "index_build_ms": "56556",
+        "db_bytes": "171573248",
+        "unknown_abstained": "True",
+        "deleted_resurrections": "0"
+      },
+      "E_sqlite_postings_filtered_lexical": {
+        "recall_at_10": "1",
+        "p50_ms": "2.059",
+        "p95_ms": "4.821",
+        "p99_ms": "6.166",
+        "index_build_ms": "56556",
+        "db_bytes": "171573248",
+        "unknown_abstained": "True",
+        "deleted_resurrections": "0"
+      },
+      "F_sqlite_postings_filtered_reranked": {
+        "recall_at_10": "1",
+        "p50_ms": "2.343",
+        "p95_ms": "3.862",
+        "p99_ms": "5.668",
+        "index_build_ms": "56556",
+        "db_bytes": "171573248",
+        "unknown_abstained": "True",
+        "deleted_resurrections": "0"
+      }
+    },
+    "300000": {
+      "A_stage3_narrative_recall_cap5000": {
+        "recall_at_10": "1",
+        "p50_ms": "7.884",
+        "p95_ms": "15.374",
+        "p99_ms": "42.197",
+        "index_build_ms": "183562",
+        "db_bytes": "521756672",
+        "unknown_abstained": "True",
+        "deleted_resurrections": "0"
+      },
+      "B_legacy_store_related_rows500": {
+        "recall_at_10": "0",
+        "p50_ms": "970.027",
+        "p95_ms": "1016.64",
+        "p99_ms": "1043.248",
+        "index_build_ms": "183562",
+        "db_bytes": "521756672",
+        "unknown_abstained": "True",
+        "deleted_resurrections": "0"
+      },
+      "C_sqlite_like_scan": {
+        "recall_at_10": "1",
+        "p50_ms": "380.307",
+        "p95_ms": "404.734",
+        "p99_ms": "418.78",
+        "index_build_ms": "183562",
+        "db_bytes": "521756672",
+        "unknown_abstained": "True",
+        "deleted_resurrections": "0"
+      },
+      "D_sqlite_postings_lexical": {
+        "recall_at_10": "1",
+        "p50_ms": "2.554",
+        "p95_ms": "4.195",
+        "p99_ms": "4.408",
+        "index_build_ms": "183562",
+        "db_bytes": "521756672",
+        "unknown_abstained": "True",
+        "deleted_resurrections": "0"
+      },
+      "E_sqlite_postings_filtered_lexical": {
+        "recall_at_10": "1",
+        "p50_ms": "2.322",
+        "p95_ms": "3.93",
+        "p99_ms": "4.342",
+        "index_build_ms": "183562",
+        "db_bytes": "521756672",
+        "unknown_abstained": "True",
+        "deleted_resurrections": "0"
+      },
+      "F_sqlite_postings_filtered_reranked": {
+        "recall_at_10": "1",
+        "p50_ms": "2.249",
+        "p95_ms": "4.261",
+        "p99_ms": "5.458",
+        "index_build_ms": "183562",
+        "db_bytes": "521756672",
+        "unknown_abstained": "True",
+        "deleted_resurrections": "0"
+      }
+    }
+  },
+  "notes": "Synthetic/emulator evidence only; no paid API/GPU/human participant/LLM judge/physical device/release/signing/main merge."
+}

@@ -1,0 +1,25 @@
+method,scale,queries,passes,recall_at_10,p50_ms,p95_ms,p99_ms,max_ms,build_ms,index_build_ms,db_bytes,doc_count,candidate_limit,unknown_abstained,deleted_resurrections,java_heap_used_mb,status,notes
+A_stage3_narrative_recall_cap5000,1000,20,2,1,6.55,13.322,19.332,19.332,467,1046,1720320,1000,2000,True,0,9.481,measured,in-memory NarrativeRecall (Phase 9/current) capacity=5000
+B_legacy_store_related_rows500,1000,20,2,0,983.225,1429.923,1929.686,1929.686,467,1046,1720320,1000,2000,True,0,9.481,measured,pre-Phase16 Store.related SQL LIMIT 500 candidates (oldest gold unreachable for n>=501)
+C_sqlite_like_scan,1000,20,2,1,1.112,2.308,2.535,2.535,467,1046,1720320,1000,2000,True,0,9.481,measured,"SQLite LIKE substring scan (lexical fallback, no postings)"
+D_sqlite_postings_lexical,1000,20,2,1,3.495,6.651,11.58,11.58,467,1046,1720320,1000,2000,True,0,9.481,measured,durable SQLite postings + exact BM25 lexical only; bounded candidates=2000
+E_sqlite_postings_filtered_lexical,1000,20,2,1,3.438,5.788,9.779,9.779,467,1046,1720320,1000,2000,True,0,9.481,measured,postings + SQLite work_key/event_key/weight/time/kind filter; lexical only
+F_sqlite_postings_filtered_reranked,1000,20,2,1,2.499,5.103,7.115,7.115,467,1046,1720320,1000,2000,True,0,9.481,measured,postings + filters + bounded lightweight linear reranker (lexical/importance/recency/confidence/work/pin)
+A_stage3_narrative_recall_cap5000,10000,20,2,1,17.151,41.813,54.352,54.352,1862,6029,16556032,10000,2000,True,0,30.153,measured,in-memory NarrativeRecall (Phase 9/current) capacity=5000
+B_legacy_store_related_rows500,10000,20,2,0,940.824,1044.419,1316.304,1316.304,1862,6029,16556032,10000,2000,True,0,30.153,measured,pre-Phase16 Store.related SQL LIMIT 500 candidates (oldest gold unreachable for n>=501)
+C_sqlite_like_scan,10000,20,2,1,10.936,12.321,12.793,12.793,1862,6029,16556032,10000,2000,True,0,30.153,measured,"SQLite LIKE substring scan (lexical fallback, no postings)"
+D_sqlite_postings_lexical,10000,20,2,1,2.551,3.939,4.513,4.513,1862,6029,16556032,10000,2000,True,0,30.153,measured,durable SQLite postings + exact BM25 lexical only; bounded candidates=2000
+E_sqlite_postings_filtered_lexical,10000,20,2,1,1.952,3.912,4.322,4.322,1862,6029,16556032,10000,2000,True,0,30.153,measured,postings + SQLite work_key/event_key/weight/time/kind filter; lexical only
+F_sqlite_postings_filtered_reranked,10000,20,2,1,2.07,3.516,3.963,3.963,1862,6029,16556032,10000,2000,True,0,30.153,measured,postings + filters + bounded lightweight linear reranker (lexical/importance/recency/confidence/work/pin)
+A_stage3_narrative_recall_cap5000,100000,20,2,1,8.448,13.474,48.646,48.646,16012,56556,171573248,100000,2000,True,0,32.103,measured,in-memory NarrativeRecall (Phase 9/current) capacity=5000
+B_legacy_store_related_rows500,100000,20,2,0,957.567,1011.895,1070.506,1070.506,16012,56556,171573248,100000,2000,True,0,32.103,measured,pre-Phase16 Store.related SQL LIMIT 500 candidates (oldest gold unreachable for n>=501)
+C_sqlite_like_scan,100000,20,2,1,119.331,128.113,140.709,140.709,16012,56556,171573248,100000,2000,True,0,32.103,measured,"SQLite LIKE substring scan (lexical fallback, no postings)"
+D_sqlite_postings_lexical,100000,20,2,1,2.509,4.279,4.721,4.721,16012,56556,171573248,100000,2000,True,0,32.103,measured,durable SQLite postings + exact BM25 lexical only; bounded candidates=2000
+E_sqlite_postings_filtered_lexical,100000,20,2,1,2.059,4.821,6.166,6.166,16012,56556,171573248,100000,2000,True,0,32.103,measured,postings + SQLite work_key/event_key/weight/time/kind filter; lexical only
+F_sqlite_postings_filtered_reranked,100000,20,2,1,2.343,3.862,5.668,5.668,16012,56556,171573248,100000,2000,True,0,32.103,measured,postings + filters + bounded lightweight linear reranker (lexical/importance/recency/confidence/work/pin)
+A_stage3_narrative_recall_cap5000,300000,20,2,1,7.884,15.374,42.197,42.197,51073,183562,521756672,300000,2000,True,0,30.95,measured,in-memory NarrativeRecall (Phase 9/current) capacity=5000
+B_legacy_store_related_rows500,300000,20,2,0,970.027,1016.64,1043.248,1043.248,51073,183562,521756672,300000,2000,True,0,30.95,measured,pre-Phase16 Store.related SQL LIMIT 500 candidates (oldest gold unreachable for n>=501)
+C_sqlite_like_scan,300000,20,2,1,380.307,404.734,418.78,418.78,51073,183562,521756672,300000,2000,True,0,30.95,measured,"SQLite LIKE substring scan (lexical fallback, no postings)"
+D_sqlite_postings_lexical,300000,20,2,1,2.554,4.195,4.408,4.408,51073,183562,521756672,300000,2000,True,0,30.95,measured,durable SQLite postings + exact BM25 lexical only; bounded candidates=2000
+E_sqlite_postings_filtered_lexical,300000,20,2,1,2.322,3.93,4.342,4.342,51073,183562,521756672,300000,2000,True,0,30.95,measured,postings + SQLite work_key/event_key/weight/time/kind filter; lexical only
+F_sqlite_postings_filtered_reranked,300000,20,2,1,2.249,4.261,5.458,5.458,51073,183562,521756672,300000,2000,True,0,30.95,measured,postings + filters + bounded lightweight linear reranker (lexical/importance/recency/confidence/work/pin)

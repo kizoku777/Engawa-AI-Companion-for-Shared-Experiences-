@@ -610,11 +610,23 @@ final class CompanionMemory {
     /** Context string for prompts. Backend selectable (legacy default, episodic, shadow) with legacy fallback. */
     String promptContext(String query, String work, String personId, long now, int limit, String legacyFallback) {
         String base = promptContextBase(query, work, personId, now, limit, legacyFallback);
-        if (!Phase16Flags.enabled(store, Phase16Flags.MEMORY)) return base;
-        String derived = UnifiedMemoryIntegration.derivedContext(store, query, work, now);
-        if (derived == null || derived.isBlank()) return base;
-        String safeBase = base == null ? "" : base;
-        return safeBase.isBlank() ? derived : safeBase.stripTrailing() + "\n" + derived;
+        String result = base == null ? "" : base;
+        if (Phase16Flags.enabled(store, Phase16Flags.MEMORY)) {
+            String derived = UnifiedMemoryIntegration.derivedContext(store, query, work, now);
+            if (derived != null && !derived.isBlank()) {
+                result = result.isBlank() ? derived : result.stripTrailing() + "\n" + derived;
+            }
+        }
+        // Phase 18 (debug opt-in): small, relevant, cited shared-experience context only (bounded tokens).
+        if (Phase18Flags.enabled(store, Phase18Flags.MEMORY_CONTEXT) && !wipeBlocked()) {
+            try {
+                SharedExperienceMemory.PromptContext ctx = SharedExperienceMemory.context(store, query, work, now, 3, 240);
+                if (!ctx.text().isBlank()) {
+                    result = result.isBlank() ? ctx.text() : result.stripTrailing() + "\n" + ctx.text();
+                }
+            } catch (RuntimeException ignored) {}
+        }
+        return result;
     }
 
     private String promptContextBase(String query, String work, String personId, long now, int limit, String legacyFallback) {
@@ -642,16 +654,15 @@ final class CompanionMemory {
 
     private String legacyPrompt(String query, String work, long now, int limit) {
         try {
-            var archive = store.memoryArchive();
-            List<MemoryArchive.Hit> hits = archive.search(query == null ? "" : query,
-                    new MemoryArchive.Filter(work == null ? "" : work, "", now, Long.MAX_VALUE, false),
-                    Math.max(1, limit));
+            List<SqliteMemorySearch.Hit> hits = store.searchMemories(query == null ? "" : query,
+                    new SqliteMemorySearch.Filter(work == null ? "" : work, "", 0L, Long.MAX_VALUE, 0, ""),
+                    Math.max(1, limit), true);
             StringBuilder b = new StringBuilder();
             for (var h : hits) {
-                var item = h.item();
-                b.append('#').append("mem").append(item.id()).append(' ').append(item.kind()).append(" / ")
-                        .append("user".equals(item.source()) ? LEGACY_USER_LABEL : LEGACY_AI_LABEL).append(" / ")
-                        .append(item.source()).append(": ").append(clip(Rules.redact(item.body()), 450)).append('\n');
+                var item = h.doc();
+                b.append('#').append("mem").append(item.id).append(' ').append(item.kind).append(" / ")
+                        .append("user".equals(item.source) ? LEGACY_USER_LABEL : LEGACY_AI_LABEL).append(" / ")
+                        .append(item.source).append(": ").append(clip(Rules.redact(item.body), 450)).append('\n');
             }
             return b.toString();
         } catch (RuntimeException failed) {
@@ -740,9 +751,16 @@ final class CompanionMemory {
     /** Legacy archive hits for UI surfaces that still use the Phase 9 search path. */
     List<MemoryArchive.Hit> legacySearch(String query, String work, String person, long now, int limit) {
         try {
-            return store.memoryArchive().search(query == null ? "" : query,
-                    new MemoryArchive.Filter(work == null ? "" : work, person == null ? "" : person, now, Long.MAX_VALUE, false),
-                    Math.max(1, limit));
+            List<SqliteMemorySearch.Hit> hits = store.searchMemories(query == null ? "" : query,
+                    new SqliteMemorySearch.Filter(work == null ? "" : work, "", 0L, Long.MAX_VALUE, 0, ""),
+                    Math.max(1, limit), true);
+            List<MemoryArchive.Hit> out = new ArrayList<>();
+            for (var h : hits) {
+                var d = h.doc();
+                out.add(new MemoryArchive.Hit(new MemoryArchive.Item(d.id, d.kind, d.body, d.source, d.workKey, "",
+                        d.updated, d.weight, d.confidence, d.updated, d.weight * 20, false, 0), h.score(), false));
+            }
+            return out;
         } catch (RuntimeException failed) {
             return List.of();
         }
