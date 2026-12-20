@@ -77,8 +77,8 @@
 | A OCR のみ | 実測: サムネ OCR→動画検索 R@1 0.265、タイトル一致 F1 0.051 |
 | B ASR のみ | **未実施**（音声未取得） |
 | C OCR＋ASR | **未実施** |
-| D 画像・時系列画像 VLM | **未実施**（フレーム未取得・GPU 割当ブロック） |
-| E OCR＋ASR＋VLM | **未実施** |
+| D 画像・時系列画像 VLM | **サムネイルのみ一部実測**（Qwen3-VL-2B: タイトル F1 .318 vs OCR .051、§7）。フル動画フレーム・時系列は未実施 |
+| E OCR＋ASR＋VLM | **未実施**（VLM サムネイル部のみ §7 で実測） |
 | F 重要場面選択を加えた融合 | **未実施**。字幕の「文字起こしが取れたら画像送信を節約し、複雑な絵・場面だけ VLM に送る」設計は `ANDROID_INTEGRATION_HANDOFF.md` に記載 |
 
 ## 5. 限界
@@ -92,3 +92,11 @@
 - `data/youtube_capture_manifest.json`
 - `results/youtube_eval.json`, `results/youtube_retrieval.csv`
 - `scripts/collect_youtube_corpus.py`, `scripts/analyze_youtube.py`
+
+## 7. 追記: VLM 教師 Qwen3-VL-2B によるサムネイル理解（実サムネイル 34 枚、T4 fp16 簡潔 JSON プロンプト）
+
+- JSON valid 率 **0.9412**（32/34）
+- サムネイル上の大文字テキスト（`thumbnail_title_text`）と実動画タイトルの token F1 平均 **0.3181**
+  → tesseract.js OCR の参考値 **0.0505** を大きく上回る（約 6 倍）。F1 ≥ 0.3 の「タイトル手掛かり成功」率 **0.4375**
+- 場面説明（`thumbnail_scene_description`）の生成率 **1.0**、言語一致率 **0.5938**（スタイライズ文字・多言語混在で低め）、uncertain/abstain 0%。
+- 結論: **サムネイルからの文字・場面理解では VLM 教師が OCR を大きく上回る**（字幕なし動画の補助信号として有望）。一方、フル動画フレーム・音声・ASR・時系列 VLM は未実施のまま。

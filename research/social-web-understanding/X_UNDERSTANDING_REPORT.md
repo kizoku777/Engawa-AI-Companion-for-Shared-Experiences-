@@ -62,7 +62,7 @@ OCR: tesseract.js（jpn+eng / chi_sim+eng / chi_tra+eng / eng）、412×915@2x �
 
 - 実 X 画面は 0 枚（ログイン必須のため）。目標 50〜100 画面は未達。
 - 合成画面 24 枚は日本語・中国語では OCR がほとんど読めず、ラベル付き評価は英語 6 画面が中心。
-- VLM 教師による投稿画像・ミーム理解、皮肉判定は GPU 未割当のため未実施。
+- VLM 教師（Qwen3-VL-2B）は合成 24 画面で一部実測（§7）。投稿画像・ミーム理解、皮肉判定、4B 以上は未実施。
 - 人間による「理解できているか」の評価は 0 件。
 
 ## 6. 成果物
@@ -70,3 +70,11 @@ OCR: tesseract.js（jpn+eng / chi_sim+eng / chi_tra+eng / eng）、412×915@2x �
 - `data/sns_capture_manifest.json`, `data/synthetic_sns_manifest.json`
 - `results/sns_eval.json`
 - `scripts/collect_sns_corpus.py`, `scripts/make_synthetic_sns.py`, `scripts/analyze_sns.py`
+
+## 7. 追記: VLM 教師 Qwen3-VL-2B の実測（合成 SNS 24 画面、T4 fp16 簡潔 JSON プロンプト）
+
+- **JSON valid 率 0.2917（7/24）**と低い（17 画面で不正。中国語・日本語画面で出力が長くなり 220 トークン上限に達したケースを含む）。以下の指標は valid な 7 画面のみが対象で、統計的に不安定。
+- 有効画面での結果: 投稿者名カバレッジ **0.5714** / ハンドル **0.5714** / 本文 **0.5714**
+  （tesseract.js OCR ヒューリスティックの参考値: 0.25 / 0.667 / 0.208 と比較して本文・投稿者名は改善傾向）。
+- 広告（is_promoted / is_ad_present）recall **0.5** / 非広告 FPR **0.0**、引用フラグの正解率 **1.0**、言語一致率 **0.2857**（低い; 繁体字/簡体字や日本語の判定が不安定）。
+- 結論: 合成 SNS 24 画面では **JSON 安定性が主ボトルネック**で、教師の優位を断定できない。実 X 画面は 0 枚のまま。英語画面中心の再評価と 4B 等のより大きいモデルでの検証が必要。

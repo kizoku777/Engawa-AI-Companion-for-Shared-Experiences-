@@ -15,8 +15,8 @@
 | B OCR のみ | 画面 OCR の全テキスト | **実測**（tesseract.js、4言語） |
 | C OCR＋画面座標解析 | OCR 行の bbox・フォント高・y 位置・信頼度による見出し推定、chrome/ad/cookie 除去、重複除去 | **実測** |
 | D OmniParser 等の GUI 解析 | アイコン検出＋キャプション | **未実施（GPU 未割当・モバイル非現実的）**。OSSマトリクスで参照のみ |
-| E VLM | Qwen3-VL-2B/4B/8B | **未実施（GPU 割当ブロック）**。プロンプト・ランナーは `gpu/sweb_teacher_run.py` に準備済み |
-| F 融合 | Accessibility＋OCR＋軽量モデル＋必要時 VLM | **未実施**。設計と API 判断は `EXPERIENCE_COMPARISON.md` / `ANDROID_INTEGRATION_HANDOFF.md` |
+| E VLM | Qwen3-VL-2B（T4 fp16 簡潔 JSON プロンプト） | **一部実測**（§7）: web 見出し top-1 **0.594**（CPU OCR C 0.276 を上回る）、言語一致 1.000、広告/コメントフラグ 0。4B/8B/32B は未実行 |
+| F 融合 | Accessibility＋OCR＋軽量モデル＋必要時 VLM | **未実施**（部品は実測。VLM は見出し同定に優位 → 必要時のみ VLM に投げる設計の根拠）。設計は `EXPERIENCE_COMPARISON.md` / `ANDROID_INTEGRATION_HANDOFF.md` |
 
 ## 2. 実測結果（B vs C、DOM 弱ラベル参照、OCR+DOM が揃う 29 ページ）
 
@@ -79,3 +79,15 @@
 - 数値: `results/web_structure_eval.json` / `.csv`、`results/tiny_layout_model.json`
 - マニフェスト: `data/web_capture_manifest.json`
 - コード: `scripts/collect_web_corpus.py`, `scripts/collect_dom_text.py`, `scripts/ocr_batch.js`, `scripts/analyze_web.py`, `scripts/train_tiny_layout.py`
+
+## 7. 追記: VLM 教師 Qwen3-VL-2B の実測（T4 fp16、簡潔 JSON プロンプト、960px 長辺）
+
+- 実行: 2026-12-20 20:49–21:00 JST、Colab T4 15GB、`gpu/sweb_teacher_run.py`（出力のみ保存、重みは保存せず）。
+- Web 32 画面（DOM 弱ラベル参照、不正 JSON は失敗扱い）:
+  - JSON valid 率 **0.9143**（32/35）
+  - 見出し top-1 命中率（DOM h1/title と token F1 ≥ 0.5） **0.5938**（平均 F1 0.588）
+    → 既存 CPU ベースライン **OCR のみ 0.000 / OCR+レイアウト 0.276 を大きく上回る**。VLM 教師は「見出し同定」では優位。
+  - 言語一致率 **1.0**、要約＋key_facts の DOM 本文化グラウンディング代理 **0.5987**（要約 token のうち DOM 本文に含まれる割合）
+  - 広告フラグ precision/recall 0.0/0.0（TP 0 / FN 17）、コメントフラグ 0.0/0.0（TP 0 / FN 14）→ **ページ内の広告・コメント領域同定は依然として未達**（OCR キーワードと同様に 0）。
+  - prompt_injection_suspected 0%、uncertain 0%、abstain 0%（過信傾向）。app_or_site_type 内訳: encyclopedia 18 / news 6 / search_results 2 / ebook 2 / blog 1 / reddit_forum 1 / tech_docs 1 / other 1。
+- 4B/8B/32B・OmniParser・PP-StructureV3 は未実行（時間・VRAM 制約）。

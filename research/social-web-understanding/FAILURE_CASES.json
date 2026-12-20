@@ -4,11 +4,11 @@
   "cases": [
     {
       "id": "FC-01",
-      "category": "gpu_blocked",
-      "what": "All VLM teacher runs (Qwen3-VL-2B/4B/8B, Qwen3-Embedding, OmniParser) not executed",
-      "evidence": "colab new A100/L4/T4 -> Allocation refused (precondition failed); active assignments 2 (other sessions)",
-      "impact": "Teacher comparison rows are NOT_EXECUTED; no teacher-based distillation.",
-      "next": "Run gpu/sweb_teacher_run.py when a GPU slot is free."
+      "category": "gpu_partial",
+      "what": "Only Qwen3-VL-2B (fp16 concise prompt) was executed; Qwen3-VL-4B/8B/32B, Qwen3-Embedding, OmniParser not executed",
+      "evidence": "GPU blocked by other sessions until ~17:10 JST; T4 obtained 17:24 JST for Stage 13 (host PC sleep 17:56-20:12 lost that session), T4 recreated 20:39-21:00 JST for social-web Qwen3-VL-2B on 90 items (web 32 + synthetic SNS 24 + yt 34). Results in results/sweb_teacher_eval_Qwen3-VL-2B.json.",
+      "impact": "Teacher comparison has only one small VLM teacher; larger teachers, OmniParser and teacher-based distillation remain unmeasured.",
+      "next": "Run Qwen3-VL-4B/8B (and Qwen3-Embedding) on the 90 items + full 377-window game fixture; then re-check teacher advantage."
     },
     {
       "id": "FC-02",

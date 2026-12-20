@@ -9,9 +9,9 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-GPU_REASON = ("NOT_EXECUTED: Colab GPU allocation blocked by active assignments of other sessions "
-              "(engawa-s10.6-lead L4 BUSY, engawa-sw-cpu CPU); A100/L4/T4 attempts returned 'Allocation refused "
-              "(precondition failed)'. Own GPU session not created; own CU used 0.00; paid API calls 0.")
+GPU_REASON = ("NOT_EXECUTED in this run: GPU allocation was blocked by other sessions until ~17:10 JST (A100/L4 returned HTTP 503); "
+              "a T4 session (20:39-21:01 JST) was used only for Qwen3-VL-2B on 90 items (web 32 + synthetic SNS 24 + yt thumbnails 34). "
+              "Larger teachers (4B/8B/32B), OmniParser, Qwen3-Embedding and teacher-based distillation remained unexecuted; paid API 0.")
 
 
 def load(p):
@@ -47,6 +47,23 @@ def make_teacher_csv():
         ("sns", "SimHash near-duplicate detection", "cpu_baseline", "MEASURED_CPU", "algorithm", "64-bit", "synthetic 24 (4 positive pairs)", f"nearest-neighbor Recall@1 {s.get('part1_synthetic_authored', {}).get('near_duplicate_simhash', {}).get('nearest_neighbor_dedupe_recall_at_1')}, positive/negative hamming {s.get('part1_synthetic_authored', {}).get('near_duplicate_simhash', {}).get('mean_positive_hamming')}/{s.get('part1_synthetic_authored', {}).get('near_duplicate_simhash', {}).get('mean_negative_hamming')}", "Works when body OCR is readable."),
     ]
     fields = ["domain", "model_or_method", "role", "status", "license", "params_or_size", "measured_dataset", "main_metrics", "notes"]
+    for f in sorted((ROOT / "results").glob("sweb_teacher_eval_*.json")):
+        ev = json.loads(f.read_text(encoding="utf-8")); tag = ev.get("tag", "Qwen3-VL-2B")
+        wv = ev["domains"]["web"]; sv = ev["domains"]["sns_synthetic"]; yv = ev["domains"]["yt_thumbnails"]
+        rows.append(("web", f"{tag} (VLM teacher, T4 fp16 concise)", "vlm_teacher", "MEASURED_STAGE13_GPU", "apache-2.0", "2.13B",
+                     f"web {wv['n_returned_valid']}/{wv['n_expected']} screenshots (DOM weak labels)",
+                     f"json_valid {wv['json_valid_rate']}; headline_top1_vs_DOM {wv['headline_hit_rate_vs_dom']} (CPU OCR B 0.0 / C 0.276); lang_acc {wv['language_accuracy']}; ad P/R {wv['ad_flag']['precision']}/{wv['ad_flag']['recall']}; comment P/R {wv['comment_flag']['precision']}/{wv['comment_flag']['recall']}; summary_grounding_proxy {wv['summary_grounding_proxy_mean']}; uncertain {wv['uncertain_rate']}; abstain {wv['abstain_rate']}",
+                     "Teacher pseudo-labels vs DOM weak labels (NOT human GT)."))
+        rows.append(("sns", f"{tag} (VLM teacher, T4 fp16 concise)", "vlm_teacher", "MEASURED_STAGE13_GPU", "apache-2.0", "2.13B",
+                     f"synthetic SNS {sv['n_returned_valid']}/{sv['n_expected']} (authored labels)",
+                     f"json_valid {sv['json_valid_rate']}; author_ok {sv['author_ok_rate']}; handle_ok {sv['handle_ok_rate']}; body_ok {sv['body_ok_rate']}; ad_recall {sv['ad_detection_recall']} / fpr {sv['ad_detection_fpr']}; quote_flag_acc {sv['quote_flag_accuracy']}; quote_body_cov {sv['quote_body_cov_when_true']}; ocr_heur author_ok 0.25 / handle_ok 0.667 / body_ok 0.208",
+                     "SYNTHETIC authored screens (fictional accounts); not real X data."))
+        rows.append(("youtube", f"{tag} (VLM teacher, T4 fp16 concise)", "vlm_teacher", "MEASURED_STAGE13_GPU", "apache-2.0", "2.13B",
+                     f"yt thumbnails {yv['n_returned_valid']}/{yv['n_expected']} (real titles)",
+                     f"json_valid {yv['json_valid_rate']}; thumb_title_vs_real_title F1 {yv['thumb_title_text_vs_title_f1_mean']} (tesseract OCR F1 0.051); title_hit@0.3 {yv['title_hit_rate_f1_ge_0.3']}; lang_acc {yv['language_accuracy']}; scene_desc_present {yv['scene_description_present_rate']}; abstain {yv['abstain_rate']}",
+                     "Teacher pseudo-labels vs real public video titles."))
+        rows = [((r[0], r[1], r[2], "MEASURED_STAGE13_GPU (web+sns+yt)",) + r[4:]) if r[1] == "Qwen3-VL-2B-Instruct" else r for r in rows]
+        rows = [((r[0], r[1], r[2], r[3], r[4], r[5], r[6], "T4 fp16 concise JSON prompt; see measured rows below", r[8])) if r[1] == "Qwen3-VL-2B-Instruct" else r for r in rows]
     with (ROOT / "TEACHER_COMPARISON.csv").open("w", newline="", encoding="utf-8") as f:
         wr = csv.writer(f, lineterminator="\n"); wr.writerow(fields)
         for row in rows:
@@ -79,6 +96,13 @@ def make_model_csv():
         ("Existing Engawa rules/guards (AutonomyPerception, Prompts, Rules, ApiCostGate)", "rules/policy", "Java", "project code", "existing baseline & guard", "yes", "MEASURED_RULE_ONLY (injection regex)", "reuse", "Injection quarantine hostile recall 1.0 / benign FPR .125 on test strings."),
         ("DeepSeek V4.1 Flash (API)", "paid cloud LLM", "n/a", "commercial API", "downstream conversation/vision (not a teacher here)", "cloud (consented only)", "0 CALLS", "reference_only", "Price-list based cost scenarios in results/api_cost_scenarios.json."),
     ]
+    evs = sorted((ROOT / "results").glob("sweb_teacher_eval_*.json"))
+    if evs:
+        ev = json.loads(evs[0].read_text(encoding="utf-8"))
+        wv = ev["domains"]["web"]; sv = ev["domains"]["sns_synthetic"]; yv = ev["domains"]["yt_thumbnails"]
+        note = (f"T4 fp16 concise JSON teacher measured on {ev['n_records']} items (json_valid {ev['n_valid']}/{ev['n_records']}): web headline_hit_vs_DOM {wv['headline_hit_rate_vs_dom']} (lang_acc {wv['language_accuracy']}, ad P/R {wv['ad_flag']['precision']}/{wv['ad_flag']['recall']}, comment P/R {wv['comment_flag']['precision']}/{wv['comment_flag']['recall']}); "
+                f"sns authored author/handle/body ok {sv['author_ok_rate']}/{sv['handle_ok_rate']}/{sv['body_ok_rate']} (ad recall {sv['ad_detection_recall']}, fpr {sv['ad_detection_fpr']}, quote_flag_acc {sv['quote_flag_accuracy']}); yt thumb_title F1 {yv['thumb_title_text_vs_title_f1_mean']} (lang_acc {yv['language_accuracy']}, title_hit@0.3 {yv['title_hit_rate_f1_ge_0.3']})")
+        rows = [(r[0], r[1], r[2], r[3], "VLM teacher (measured: web/SNS/yt)", r[5], "MEASURED_STAGE13_GPU", "teacher_measured_see_reports", note) if r[0] == "Qwen3-VL-2B-Instruct" else r for r in rows]
     fields = ["model", "family", "params", "license", "role", "on_device_feasible", "measured_status", "decision", "notes"]
     with (ROOT / "MODEL_COMPARISON.csv").open("w", newline="", encoding="utf-8") as f:
         wr = csv.writer(f, lineterminator="\n"); wr.writerow(fields)
@@ -91,8 +115,8 @@ def make_failure_cases():
     s = load("results/sns_eval.json").get("part1_synthetic_authored", {})
     y = load("results/youtube_eval.json")
     cases = [
-        {"id": "FC-01", "category": "gpu_blocked", "what": "All VLM teacher runs (Qwen3-VL-2B/4B/8B, Qwen3-Embedding, OmniParser) not executed",
-         "evidence": "colab new A100/L4/T4 -> Allocation refused (precondition failed); active assignments 2 (other sessions)", "impact": "Teacher comparison rows are NOT_EXECUTED; no teacher-based distillation.", "next": "Run gpu/sweb_teacher_run.py when a GPU slot is free."},
+        {"id": "FC-01", "category": "gpu_partial", "what": "Only Qwen3-VL-2B (fp16 concise prompt) was executed; Qwen3-VL-4B/8B/32B, Qwen3-Embedding, OmniParser not executed",
+         "evidence": "GPU blocked by other sessions until ~17:10 JST; T4 obtained 17:24 JST for Stage 13 (host PC sleep 17:56-20:12 lost that session), T4 recreated 20:39-21:00 JST for social-web Qwen3-VL-2B on 90 items (web 32 + synthetic SNS 24 + yt 34). Results in results/sweb_teacher_eval_Qwen3-VL-2B.json.", "impact": "Teacher comparison has only one small VLM teacher; larger teachers, OmniParser and teacher-based distillation remain unmeasured.", "next": "Run Qwen3-VL-4B/8B (and Qwen3-Embedding) on the 90 items + full 377-window game fixture; then re-check teacher advantage."},
         {"id": "FC-02", "category": "data_coverage", "what": "Real X/SNS app screens: 0; target 50-100 not met",
          "evidence": "login-required, scraping/login bypass forbidden; 31 openly licensed Commons screenshots + 24 synthetic screens used instead", "impact": "SNS conclusions rely on synthetic authored screens (en mostly) and unlabeled real screenshots.", "next": "Consent-based user screen donations with redaction; or on-device pilot logs."},
         {"id": "FC-03", "category": "ocr_quality", "what": "tesseract.js OCR fails on CJK and mobile UI typography",
@@ -148,8 +172,8 @@ def make_state():
                    "phase3_x_sns": "partial (synthetic labels + real Commons descriptive; no real X app screens)",
                    "phase4_youtube": "partial_cpu (metadata/thumbnail OCR/transcripts; no frames/audio/ASR/VLM)",
                    "phase5_web": "partial_cpu (structure/retrieval/dedupe/injection-rule measured; claim structure design only)",
-                   "phase6_teacher_eval": "NOT_EXECUTED_GPU_BLOCKED",
-                   "phase7_distillation": "NOT_EXECUTED (no teacher outputs; tiny weakly-supervised model tested and rejected)",
+                   "phase6_teacher_eval": "partial (Qwen3-VL-2B fp16 concise prompt measured on 90 items: web 32, synthetic SNS 24, yt 34; results/sweb_teacher_eval_Qwen3-VL-2B.json; 4B/8B/32B not executed)",
+                   "phase7_distillation": "NOT_EXECUTED (no full teacher comparison yet; tiny weakly-supervised model tested and rejected; teacher beats OCR heuristics on web headline & yt thumbnail text -> future distillation candidate)",
                    "phase8_api_cost": "complete (price-list based scenarios; 0 API calls)",
                    "phase9_experience_humor": "design + 36 authored examples (no live LLM/human eval)",
                    "phase10_continuous_sessions": "scripted sessions + 36 examples; measured components only"},
@@ -161,7 +185,8 @@ def make_state():
                         "sns_dedupe": s.get("near_duplicate_simhash", {}).get("nearest_neighbor_dedupe_recall_at_1"),
                         "web_retrieval_mono": load("results/retrieval_injection_eval.json").get("monolingual_title_to_page", {}).get("methods", {}),
                         "cross_lingual_summary": load("results/retrieval_injection_eval.json").get("cross_lingual_concept_matching", {}).get("methods_summary", {}),
-                        "injection_rule": load("results/retrieval_injection_eval.json").get("prompt_injection_rule_test", {})},
+                        "injection_rule": load("results/retrieval_injection_eval.json").get("prompt_injection_rule_test", {}),
+                        "teacher_Qwen3-VL-2B": {k: {kk: vv for kk, vv in v.items() if kk != "items"} for k, v in (load("results/sweb_teacher_eval_Qwen3-VL-2B.json").get("domains", {}) if (ROOT / "results" / "sweb_teacher_eval_Qwen3-VL-2B.json").exists() else {}).items()}},
         "deliverables_present": sorted([p.name for p in ROOT.iterdir() if p.is_file()]),
     }
     (ROOT / "RESEARCH_STATE.json").write_text(json.dumps(st, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

@@ -58,6 +58,6 @@ SNS・動画・ウェブ閲覧に特化した汎用画面理解の独立研究�
 ## 実行環境
 
 - ローカル Windows CPU（Python 3.15, torch 2.16.0+cpu, transformers 5.27.1, bs4/lxml, node 26 + tesseract.js 5.1.1）
-- GPU: Colab セッション作成を複数回試行（A100→L4→T4）したが、他セッション（`engawa-s10.6-lead` L4、
-  `engawa-sw-cpu` CPU）が active assignments を占有し **Allocation refused (precondition failed)**。
-  自セッション未作成・自 GPU 消費 **0.00 CU**・有料 API **0 回**。
+- GPU: 16:23–16:47 は他セッションが GPU を占有し precondition failed。17:14 に枠が空き A100/L4 は HTTP 503、T4 を 17:24 に取得したが
+  ホスト PC サスペンド（17:56–20:12）でセッション失効。20:39 に社会/Web 用 T4 セッション `engawa-sweb-lead` を再作成し、
+  Qwen3-VL-2B を 90 項目で実行（21:01 停止）。社会/Web 分の追加 GPU 消費は約 0.5 CU（残高 78.23→77.74）。有料 API 0 回。

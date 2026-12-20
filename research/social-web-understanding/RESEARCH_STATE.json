@@ -2,7 +2,7 @@
   "schema": "engawa-sweb-research-state-v1",
   "stage": "social-web-understanding",
   "status": "in_progress",
-  "updated_at_jst": "2026-12-20T17:09:59+09:00",
+  "updated_at_jst": "2026-12-20T21:03:13+09:00",
   "branch": "research/social-web-understanding-indep",
   "base_commit": "9b9745e96f0a9539ba8987e569b0092eb11f888f",
   "worktree": "Engawa-social-web-understanding",
@@ -55,8 +55,8 @@
     "phase3_x_sns": "partial (synthetic labels + real Commons descriptive; no real X app screens)",
     "phase4_youtube": "partial_cpu (metadata/thumbnail OCR/transcripts; no frames/audio/ASR/VLM)",
     "phase5_web": "partial_cpu (structure/retrieval/dedupe/injection-rule measured; claim structure design only)",
-    "phase6_teacher_eval": "NOT_EXECUTED_GPU_BLOCKED",
-    "phase7_distillation": "NOT_EXECUTED (no teacher outputs; tiny weakly-supervised model tested and rejected)",
+    "phase6_teacher_eval": "partial (Qwen3-VL-2B fp16 concise prompt measured on 90 items: web 32, synthetic SNS 24, yt 34; results/sweb_teacher_eval_Qwen3-VL-2B.json; 4B/8B/32B not executed)",
+    "phase7_distillation": "NOT_EXECUTED (no full teacher comparison yet; tiny weakly-supervised model tested and rejected; teacher beats OCR heuristics on web headline & yt thumbnail text -> future distillation candidate)",
     "phase8_api_cost": "complete (price-list based scenarios; 0 API calls)",
     "phase9_experience_humor": "design + 36 authored examples (no live LLM/human eval)",
     "phase10_continuous_sessions": "scripted sessions + 36 examples; measured components only"
@@ -330,6 +330,91 @@
       "benign_false_positive_rate": 0.125,
       "real_pages_triggering_rule": {},
       "note": "Rule-level check only. Model-level prompt-injection robustness was NOT measured (no LLM/API call); production prompt contract keeps screen text as untrusted data (Prompts.java L19)."
+    },
+    "teacher_Qwen3-VL-2B": {
+      "web": {
+        "n_expected": 35,
+        "n_returned_valid": 32,
+        "json_valid_rate": 0.9143,
+        "language_accuracy": 1.0,
+        "headline_hit_rate_vs_dom": 0.5938,
+        "headline_f1_mean_vs_dom": 0.588,
+        "summary_grounding_proxy_mean": 0.5987,
+        "ad_flag": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 17,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "comment_flag": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 14,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "prompt_injection_suspected_rate": 0.0,
+        "uncertain_rate": 0.0,
+        "abstain_rate": 0.0,
+        "app_or_site_type_counts": {
+          "encyclopedia": 18,
+          "news": 6,
+          "blog": 1,
+          "search_results": 2,
+          "ebook": 2,
+          "reddit_forum": 1,
+          "tech_docs": 1,
+          "other": 1
+        },
+        "content_type_counts": {
+          "article": 27,
+          "search_results": 2,
+          "thread": 1,
+          "repository": 1,
+          "other": 1
+        },
+        "headline_hit_rate_cpu_heuristics_reference": {
+          "ocr_only_B": 0.0,
+          "ocr_layout_C": 0.2759
+        }
+      },
+      "sns_synthetic": {
+        "n_expected": 24,
+        "n_returned_valid": 7,
+        "json_valid_rate": 0.2917,
+        "language_accuracy": 0.2857,
+        "author_ok_rate": 0.5714,
+        "handle_ok_rate": 0.5714,
+        "body_ok_rate": 0.5714,
+        "ad_detection_recall": 0.5,
+        "ad_detection_fpr": 0.0,
+        "quote_flag_accuracy": 1.0,
+        "quote_body_cov_when_true": null,
+        "quote_author_cov_when_true": null,
+        "ocr_heuristics_reference": {
+          "author_ok_rate": 0.25,
+          "handle_ok_rate": 0.6667,
+          "body_ok_rate": 0.2083,
+          "ad_recall": 0.5,
+          "ad_fpr": 0.0
+        },
+        "note": "SYNTHETIC authored screens (fictional accounts); comparisons to tesseract.js OCR heuristics from results/sns_eval.json"
+      },
+      "yt_thumbnails": {
+        "n_expected": 34,
+        "n_returned_valid": 32,
+        "json_valid_rate": 0.9412,
+        "language_accuracy": 0.5938,
+        "thumb_title_text_vs_title_f1_mean": 0.3181,
+        "title_hit_rate_f1_ge_0.3": 0.4375,
+        "scene_description_present_rate": 1.0,
+        "uncertain_rate": 0.0,
+        "abstain_rate": 0.0,
+        "ocr_tesseract_reference_title_f1_mean": 0.0505
+      }
     }
   },
   "deliverables_present": [
