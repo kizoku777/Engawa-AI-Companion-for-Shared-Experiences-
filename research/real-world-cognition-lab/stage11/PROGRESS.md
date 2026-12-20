@@ -51,4 +51,5 @@
 - [x] ローカルテスト: `tests/test_stage11_common.py` 4/4、`tests/test_state_machine_parity.py` 2/2、`tests/test_suite_helpers.py` 2/2。
 - [x] `FINAL_REPORT.md`, `CONVERSATION_TIMING_REPORT.md`, `AUDIO_VISUAL_FUSION_REPORT.md`, `ANDROID_INTEGRATION_HANDOFF.md`, `LICENSE_AUDIT.md`（確定版）, `FAILURE_CASES.json`（22件）, `CU_USAGE.md`, `REPRODUCE.md`, `RESEARCH_STATE.json`, `SHA256SUMS.txt` 更新。
 - [x] `scripts/check_artifacts.py` で必須成果物・JSON/CSV・SHA256・生メディア非混入を検証。
-- [x] 最終commit/push → GPUセッション停止 → 最終残高確認。
+- [x] 最終commit `7cb938e` をpush（`research/stage11-acoustic-understanding`）→ **GPUセッション `engawa-s11-lead` を停止** → 最終残高 **83.82 CU**、usage rate 0.00/hr、Active 0、sessions空を確認（総消費 6.27 CU、予算内・予備20 CUを大幅に上回る）。
+- [x] 停止状態を `CU_USAGE.md` / `RESEARCH_STATE.json` に反映し、SHA256SUMS再生成・`scripts/check_artifacts.py` 再検証のうえ最終commit/push。

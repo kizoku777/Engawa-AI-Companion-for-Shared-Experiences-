@@ -2,12 +2,12 @@
   "schema": "engawa-stage11-state-v1",
   "stage": 11,
   "title": "Robust Acoustic Event Understanding",
-  "updated_at_jst": "2026-12-20T15:40:00+09:00",
+  "updated_at_jst": "2026-12-20T15:38:00+09:00",
   "branch": "research/stage11-acoustic-understanding",
   "base_commit": "4a61653",
   "worktree": "Engawa-stage11-acoustic-understanding",
   "artifact_dir": "research/real-world-cognition-lab/stage11",
-  "status": "complete_pending_final_push_and_gpu_stop",
+  "status": "complete",
   "constraints": {
     "gpu_budget_total_cu_max": 18.0,
     "pilot_budget_cu_max": 3.0,
@@ -28,7 +28,10 @@
     "spent_within_total_budget": true,
     "reserve_floor_respected": true,
     "pilot_note": "No mid-run approval gate; entire run consumed 6.27 CU (> 3 CU if whole run counted as pilot; Phase 2/3 subset ~1.7 CU). Total 18 CU and reserve 20 CU constraints satisfied; recorded transparently in CU_USAGE.md.",
-    "session_stopped": false
+    "balance_after_stop_cu": 83.82,
+    "usage_rate_after_stop_cu_per_hr": 0.0,
+    "active_assignments_after_stop": 0,
+    "session_stopped": true
   },
   "phases": {
     "phase1_survey_and_reuse": "complete",
@@ -39,7 +42,7 @@
     "phase6_conversation_timing": "complete",
     "phase7_mobile_distillation": "complete",
     "phase8_continuous_audio_eval": "complete",
-    "final_report_and_verification": "in_progress"
+    "final_report_and_verification": "complete"
   },
   "key_results": {
     "models_clean_esc_test_top1": {"clap": 0.9463, "ast": 0.8962, "yamnet_probe": 0.8275, "panns_probe": 0.8200, "student9_existing": 0.6875},
@@ -73,6 +76,6 @@
     "java": "scripts/java/AcousticEventStateMachine.java",
     "tests": ["tests/test_stage11_common.py", "tests/test_state_machine_parity.py", "tests/test_suite_helpers.py"]
   },
-  "next_action": "Export CSVs, generate SHA256SUMS, run check_artifacts, commit and push, stop Colab session, verify final balance and record.",
+  "next_action": "None. Stage 11 artifacts committed/pushed (final commit after this state update), GPU session stopped, final balance 83.82 CU recorded.",
   "blocked": []
 }
