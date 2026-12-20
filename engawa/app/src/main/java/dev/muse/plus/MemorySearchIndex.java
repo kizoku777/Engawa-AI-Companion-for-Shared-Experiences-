@@ -40,7 +40,7 @@ final class MemorySearchIndex {
     };
 
     private SQLiteDatabase bound;
-    private SQLiteStatement insPosting, insDoc, delPostings, delDoc, updMeta, insMeta, updStat, insStat, delStat;
+    private SQLiteStatement insDoc, delPostings, delDoc, updMeta, insMeta;
 
     static void ensureSchema(SQLiteDatabase db) {
         for (String ddl : DDL) db.execSQL(ddl);
@@ -53,22 +53,18 @@ final class MemorySearchIndex {
         close();
         bound = db;
         ensureSchema(db);
-        insPosting = db.compileStatement("INSERT OR REPLACE INTO " + POSTINGS_TABLE + "(term,entry_id,tf) VALUES(?,?,?)");
         insDoc = db.compileStatement("INSERT OR REPLACE INTO " + DOCS_TABLE + "(entry_id,length) VALUES(?,?)");
         delPostings = db.compileStatement("DELETE FROM " + POSTINGS_TABLE + " WHERE entry_id=?");
         delDoc = db.compileStatement("DELETE FROM " + DOCS_TABLE + " WHERE entry_id=?");
         updMeta = db.compileStatement("UPDATE " + META_TABLE + " SET value=CAST(value AS INTEGER)+? WHERE key=?");
         insMeta = db.compileStatement("INSERT OR REPLACE INTO " + META_TABLE + "(key,value) VALUES(?,?)");
-        updStat = db.compileStatement("UPDATE " + STATS_TABLE + " SET df=df+? WHERE term=?");
-        insStat = db.compileStatement("INSERT OR REPLACE INTO " + STATS_TABLE + "(term,df) VALUES(?,?)");
-        delStat = db.compileStatement("DELETE FROM " + STATS_TABLE + " WHERE term=? AND df<=0");
     }
 
     void close() {
-        for (SQLiteStatement s : new SQLiteStatement[]{insPosting, insDoc, delPostings, delDoc, updMeta, insMeta, updStat, insStat, delStat}) {
+        for (SQLiteStatement s : new SQLiteStatement[]{insDoc, delPostings, delDoc, updMeta, insMeta}) {
             if (s != null) try { s.close(); } catch (RuntimeException ignored) {}
         }
-        insPosting = insDoc = delPostings = delDoc = updMeta = insMeta = updStat = insStat = delStat = null;
+        insDoc = delPostings = delDoc = updMeta = insMeta = null;
         bound = null;
     }
 
@@ -349,25 +345,42 @@ final class MemorySearchIndex {
         return out;
     }
 
-    /** Candidate ids containing every bigram/word term of one query word (for long-tail exact prefilter). */
+    /** Rarest-term df for a single prefilter word (used to choose the selective word across query words). */
+    long wordDf(SQLiteDatabase db, String word) {
+        bind(db);
+        List<String> terms = new ArrayList<>(new LinkedHashSet<>(MemoryIndex.terms(word)));
+        if (terms.isEmpty()) return Long.MAX_VALUE;
+        Map<String, Long> counts = dfs(db, terms);
+        long best = Long.MAX_VALUE;
+        for (String t : terms) {
+            long d = counts.getOrDefault(t, 0L);
+            if (d > 0 && d < best) best = d;
+        }
+        return best;
+    }
+
+    /**
+     * Candidate ids for one prefilter word, driven by the rarest term in that word. Exact substring
+     * verification remains in {@link Store#like(String, int)}; this keeps long-tail lookups bounded
+     * instead of scanning every common bigram posting for every query word.
+     */
     List<Long> wordCandidateIds(SQLiteDatabase db, String word, int limit) {
         bind(db);
-        LinkedHashSet<String> terms = new LinkedHashSet<>(MemoryIndex.terms(word));
+        List<String> terms = new ArrayList<>(new LinkedHashSet<>(MemoryIndex.terms(word)));
         if (terms.isEmpty() || limit <= 0) return List.of();
-        List<String> q = new ArrayList<>(terms);
-        if (q.size() > MAX_QUERY_TERMS) q = new ArrayList<>(q.subList(0, MAX_QUERY_TERMS));
-        StringBuilder sql = new StringBuilder();
-        sql.append("SELECT p.entry_id FROM ").append(POSTINGS_TABLE).append(" p JOIN entries e ON e.id=p.entry_id ")
-                .append("WHERE p.term IN (");
-        for (int i = 0; i < q.size(); i++) { if (i > 0) sql.append(','); sql.append('?'); }
-        sql.append(") AND e.kind NOT IN ('chat','log','feedback') AND e.disabled=0 AND e.archived=0 ")
-                .append("GROUP BY p.entry_id HAVING COUNT(DISTINCT p.term)=? ")
-                .append("ORDER BY MAX(e.weight) DESC, MAX(e.id) DESC LIMIT ?");
-        List<String> args = new ArrayList<>(q);
-        args.add(Integer.toString(q.size()));
-        args.add(Integer.toString(limit));
+        Map<String, Long> counts = dfs(db, terms);
+        String best = null;
+        long bestDf = Long.MAX_VALUE;
+        for (String t : terms) {
+            long d = counts.getOrDefault(t, 0L);
+            if (d > 0 && d < bestDf) { bestDf = d; best = t; }
+        }
+        if (best == null) return List.of();
         List<Long> out = new ArrayList<>();
-        try (Cursor c = db.rawQuery(sql.toString(), args.toArray(new String[0]))) {
+        try (Cursor c = db.rawQuery("SELECT p.entry_id FROM " + POSTINGS_TABLE + " p JOIN entries e ON e.id=p.entry_id "
+                        + "WHERE p.term=? AND e.kind NOT IN ('chat','log','feedback') AND e.disabled=0 AND e.archived=0 "
+                        + "ORDER BY e.weight DESC, e.id DESC LIMIT ?",
+                new String[]{best, Integer.toString(limit)})) {
             while (c.moveToNext()) out.add(c.getLong(0));
         }
         return out;

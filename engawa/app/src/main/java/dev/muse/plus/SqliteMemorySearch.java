@@ -99,12 +99,6 @@ final class SqliteMemorySearch {
         return d;
     }
 
-    static Doc readDocWithoutLength(Cursor c) {
-        Doc d = readDoc(c);
-        d.length = 0;
-        return d;
-    }
-
     static List<Hit> browse(SQLiteDatabase db, Filter filter, int limit) {
         Filter f = filter == null ? Filter.all() : filter;
         StringBuilder sql = new StringBuilder(DOC_SELECT).append("WHERE e.kind NOT IN ('chat','log','feedback') ")

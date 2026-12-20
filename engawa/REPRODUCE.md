@@ -1,191 +1,196 @@
-# Phase 10 再現手順
+# Phase 16 再現手順
 
-ブランチ `feature/phase10-integrated-companion`、アプリコードの検証済みコミットは `10dacab`
-（端末トライアル・追加テストは `828cc70`、文書コミットはその後）。以下のコマンドは Windows + PowerShell で
-実行した実測手順に基づく。Linux/macOS（GitHub Actions）ではパス区切りと `gradlew` の `.bat` を除いて同じ。
+- ブランチ: `feature/phase16-memory-reliability`（基点 `main` @ `0aef4e9`）
+- 作業ディレクトリ: 任意の作業ツリー（以下 `<worktree>`、`engawa/` が製品モジュール）
+- すべて CPU・ローカル。有料 API 呼び出し 0、GPU 0、個人データ/Astra 封印データ 0。参照研究ブランチは読み取り専用。
 
 ## 0. 前提
 
-- JDK 17（`JAVA_HOME`）、Android SDK（`ANDROID_HOME=C:\Users\junca\AppData\Local\Android\Sdk`、API 35、
-  build-tools 35.0.0、platform-tools、emulator、system-image `system-images;android-35;default;x86_64`）。
-- リポジトリのパスに非 ASCII 文字が含まれるため、ASCII のジャンクションを作って実行した:
-  `cmd /c mklink /J C:\Users\junca\AppData\Local\Temp\opencode\engawa-phase10\engawa "<repo>\engawa"`。
-  `engawa/local.properties` に `sdk.dir=C\:\\Users\\junca\\AppData\\Local\\Android\\Sdk`、
-  `~/.gradle/gradle.properties` に `android.overridePathCheck=true`。
-- 依存はオフラインキャッシュ済みのため Gradle は `--offline` で実行した（`sherpa-onnx-1.12.14.aar` と
-  TFLite 2.16.1 AAR は Gradle キャッシュに固定 SHA-256 で検証済み）。
-- 以下の作業ディレクトリは特に断りがない限り `engawa/`（ジャンクション先）。
-
-## 1. JVM テスト（471 件）
+- Windows PowerShell 5.1 + JDK 17 + Python 3.10+ + オフライン Gradle キャッシュ + Android SDK（platform 35、専用エミュレーター AVD `EngawaP7` 等）。
+- `gradlew.bat --offline` が使えること。`ANDROID_HOME`/`ANDROID_SDK_ROOT` を Android SDK に向けるか `engawa/local.properties` を置く。
+- **端末テストは専用エミュレーターだけで実行する。** `connectedDebugAndroidTest` は接続中の全端末へインストールするため、他担当のエミュレーターが `adb devices` に見える場合は使わず、下記の `adb -s <serial> install` + `am instrument` を使う。
 
 ```powershell
-cd C:\Users\junca\AppData\Local\Temp\opencode\engawa-phase10\engawa
-$env:ANDROID_HOME = "C:\Users\junca\AppData\Local\Android\Sdk"
-.\gradlew.bat --stop
-Remove-Item -Recurse -Force app\build\test-results\testDebugUnitTest -ErrorAction SilentlyContinue
-.\gradlew.bat --offline :app:testDebugUnitTest --console=plain --no-daemon
-# 結果集計（TEST-*.xml の tests / failures / errors）
-Get-ChildItem app\build\test-results\testDebugUnitTest\TEST-*.xml | ForEach-Object {
-  [xml]$x = Get-Content -Raw -Encoding UTF8 $_.FullName
-  "{0}: tests={1} failures={2} errors={3}" -f $_.Name, $x.testsuite.tests, $x.testsuite.failures, $x.testsuite.errors
-}
+$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
+$env:ANDROID_SDK_ROOT = $env:ANDROID_HOME
+$adb = "$env:ANDROID_HOME\platform-tools\adb.exe"
 ```
 
-期待値: **93 スイート / 471 テスト / 失敗 0 / エラー 0**。Phase 10 追加分:
-`Phase10RegressionTest`(14), `EpisodicEngineJVMTest`(11), `MemoryMigrationTest`(4), `PersonalityGuardTest`(7),
-`Stage7JudgementHgbTest`(6), `TimelineProfileTest`(6), `Stage7AdoptionPolicyTest`(2), `RuntimeOptimizationTest`(4),
-`Phase10E2ETest`(11), `Phase10CoViewingDiagnosticsTest`(1), `Phase10LongHorizonTest`(3)。
-
-個別実行の例: `.\gradlew.bat --offline :app:testDebugUnitTest --tests dev.muse.plus.Phase10LongHorizonTest --console=plain --no-daemon`
-
-### 1.1 Phase 9 の 31 分発言 1 回の原因診断（仮想時間・JVM）
+## 1. JVM テスト・lint・ビルド
 
 ```powershell
-.\gradlew.bat --offline :app:testDebugUnitTest --tests dev.muse.plus.Phase10CoViewingDiagnosticsTest --console=plain --no-daemon
+Set-Location <worktree>\engawa
+.\gradlew.bat --offline --no-daemon --console=plain `
+  :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest :app:compileReleaseJavaWithJavac
 ```
 
-`app/build/test-results/testDebugUnitTest/TEST-dev.muse.plus.Phase10CoViewingDiagnosticsTest.xml` の
-`system-out` に `coving_diag frames=620 ... speechCandidates=1 spoken=1 adjusted=0 audioEchoGuardUses=0 ...` と
-唯一の発言フレーム（f=132 読書/第4章 灯台の秘密, `CHAT_DELIVERED`）が出力される。
+期待値（最終検証）:
 
-## 2. Android 15 エミュレーターの準備
+- `:app:testDebugUnitTest`: **125 classes / 650 tests / 0 failures / 0 errors / 0 skipped**（既存 645 + 新規 5）。
+- `Phase16MemoryFoundationTest`: 12 桁タイムスタンプ境界・abstention 文字列・保持スコア・安定キー/出典検証の 4 テスト。
+- `Phase16RetentionSimulationTest`: 30/90/365/1095 日 × 5 seed × A–E の合成忘却評価。`app/build/phase16/retention_results.json` を出力。
+- `PrivacySanitizerTest`: 陽性 46/46、陰性 30 件 0 false positive（日本語+12 桁の 2 件を追加）。
+- `lintDebug`: 0 errors。`assembleDebug` / `assembleDebugAndroidTest` / `compileReleaseJavaWithJavac`: 成功。
+- 既存の Phase 15 テスト（`Phase15PrivacyIntegrationTest`, `Phase15ApiReliabilityContractTest`, `AppWipeTest`, `ShadowEvaluationLogTest`, `Phase14LongRunTest` 等）も全件 PASS。
+
+CSV 再生成:
 
 ```powershell
-$sdk = "C:\Users\junca\AppData\Local\Android\Sdk"
-$adb = "$sdk\platform-tools\adb.exe"
-# 新規 AVD（CI と同じ system-image・既定デバイス。解像度 320x640 / density 160）
-"no" | & "$sdk\cmdline-tools\latest\bin\avdmanager.bat" create avd --name MuseCI10 `
-  --package "system-images;android-35;default;x86_64" --force
-& "$sdk\emulator\emulator.exe" -avd MuseCI10 -port 5556 -no-window -gpu swiftshader_indirect `
-  -no-snapshot -no-audio -no-boot-anim -memory 2560
-# 別シェルで起動待ち（sys.boot_completed=1）
-& $adb -s emulator-5556 shell "settings put system screen_off_timeout 2147483647; settings put global stay_on_while_plugged_in 1; input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard"
+Set-Location <worktree>\engawa
+python tools\phase16\build_model_comparison.py          # MODEL_COMPARISON.csv
+python tools\phase16\build_memory_search_benchmark.py   # MEMORY_SEARCH_BENCHMARK.csv
 ```
 
-> 既存の `EngawaP7` AVD（1080x2400）ではフィクスチャの `controls` 画面がタイトルバーに隠れるため、
-> CI と同じ新規 AVD（320x640）を使う。エミュレーターは x86_64（WHPX）。TFLite XNNPACK はエミュレーターで
-> 無効化される（`YamNet.interpreterOptions()`）。
+保持シミュレーションの生データは `phase16_evidence/retention_simulation_results.json`（JUnit が `app/build/phase16/retention_results.json` に書いたものを保存）。検索ベンチの生データは `phase16_evidence/memory_search_benchmark_{1k_10k,100k,300k}.json`。
 
-## 3. ビルド・インストール・端末テスト
+## 2. Android 15 専用エミュレーター
 
 ```powershell
-$base = "C:\Users\junca\AppData\Local\Temp\opencode\engawa-phase10\engawa"
-.\gradlew.bat --offline :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug --console=plain --no-daemon
-# フィクスチャ（Reader）をビルド
-.\gradlew.bat --offline -p tests\screen-fixture assembleDebug --console=plain --no-daemon
-$adb install -r -t "$base\app\build\outputs\apk\debug\app-debug.apk"
-$adb install -r -t "$base\app\build\outputs\apk\androidTest\debug\app-debug-androidTest.apk"
-$adb install -r -t "$base\tests\screen-fixture\build\outputs\apk\debug\MuseFixture-debug.apk"
-$adb shell settings put secure enabled_accessibility_services "dev.muse.plus/dev.muse.plus.ScreenAccess"
-$adb shell settings put secure accessibility_enabled 1
-# 全端末テスト（UpgradeFrom051Test は 0.5.1-preview APK が必要なため CI ジョブで実行）
-$adb shell am instrument -w -r -e rebindFixtureService true -e notClass dev.muse.plus.UpgradeFrom051Test `
+$emu = "$env:ANDROID_HOME\emulator\emulator.exe"
+Start-Process $emu -ArgumentList @("-avd","EngawaP7","-port","5554","-no-window","-no-audio","-no-boot-anim","-gpu","swiftshader_indirect","-no-snapshot-save")
+& $adb -s emulator-5554 wait-for-device
+& $adb -s emulator-5554 shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
+```
+
+### 2.1 APK インストールと全端末テスト
+
+```powershell
+Set-Location <worktree>\engawa
+& $adb -s emulator-5554 install -r -t app\build\outputs\apk\debug\app-debug.apk
+& $adb -s emulator-5554 install -r -t app\build\outputs\apk\androidTest\debug\app-debug-androidTest.apk
+& $adb -s emulator-5554 shell pm clear dev.muse.plus
+& $adb -s emulator-5554 shell am instrument -w dev.muse.plus.test/androidx.test.runner.AndroidJUnitRunner
+```
+
+`phase15Kill=1` / `phase16Kill=1` / `phase16Bench=1` が無い通常実行では、オプトイン試験（プロセス kill・300k ベンチ等）と CI 専用 `UpgradeFrom051Test` は `Assume` でスキップされる。既存 Phase 14/15・新規 Phase 16 の端末テストが実行される（最終実測 **OK (88 tests)**、266.220s）。
+
+### 2.2 回帰 5 件の確認（Issue #21）
+
+```powershell
+& $adb -s emulator-5554 shell am instrument -w `
+  -e class "dev.muse.plus.StoreTest,dev.muse.plus.NarrativeTest,dev.muse.plus.Phase11MemoryStage2DeviceTest" `
+  dev.muse.plus.test/androidx.test.runner.AndroidJUnitRunner
+# 期待: OK (12 tests)
+```
+
+修正前は `phase16_evidence/regression_before.log`（7 passed / 5 failed）、修正後は `regression_after.log`（12 passed）。
+
+### 2.3 schema v6 / 削除 / 検索の新規端末テスト
+
+```powershell
+& $adb -s emulator-5554 shell am instrument -w `
+  -e class dev.muse.plus.Phase16MemorySchemaDeviceTest `
+  dev.muse.plus.test/androidx.test.runner.AndroidJUnitRunner
+# 期待: OK (8 tests)（v3=0.5.1 相当 DB 移行・v5→v6 移行・失敗ロールバック・派生閉包・work 削除・同意/全削除・501+ 検索・保持）
+```
+
+### 2.4 プロセス kill/restart（専用エミュレーターのみ）
+
+```powershell
+# Phase 16: マーカーコミット後・物理削除前に halt
+& $adb -s emulator-5554 shell am instrument -w -e phase16Kill 1 `
+  -e class "dev.muse.plus.Phase16DeletionRestartDeviceTest#phase1_commitMarkersBeforePhysicalDeleteThenHalt" `
+  dev.muse.plus.test/androidx.test.runner.AndroidJUnitRunner
+# 期待: INSTRUMENTATION_RESULT: shortMsg=Process crashed. / pidof が空
+& $adb -s emulator-5554 shell am instrument -w -e phase16Kill 1 `
+  -e class "dev.muse.plus.Phase16DeletionRestartDeviceTest#phase2_restartRecoveryRemovesRowsDerivedAndIndexEntries" `
+  dev.muse.plus.test/androidx.test.runner.AndroidJUnitRunner
+# 期待: OK (1 test)
+
+# Phase 15 全削除 kill/restart の再確認
+& $adb -s emulator-5554 shell am instrument -w -e phase15Kill 1 `
+  -e class "dev.muse.plus.Phase15DeletionRestartDeviceTest#phase1_deleteAllThenAbruptProcessKill" `
+  dev.muse.plus.test/androidx.test.runner.AndroidJUnitRunner
+& $adb -s emulator-5554 shell am instrument -w -e phase15Kill 1 `
+  -e class "dev.muse.plus.Phase15DeletionRestartDeviceTest#phase2_restartRecoveryLeavesNoRecallableMemory" `
+  dev.muse.plus.test/androidx.test.runner.AndroidJUnitRunner
+# 期待: OK (1 test)
+```
+
+0.5.1 移行は 2 段階で確認した:
+
+1. **公式 CI 相当の実 0.5.1-preview 更新試験**（`UpgradeFrom051Test` は通常実行では `ci/check-upgrade.sh` 専用引数が無いためスキップされる）: 既存の `engawa-upgrade\Engawa-0.5.1-preview.apk`（SHA-256 `09940282…e8879`）と 0.5.1 ソースの `SeedFrom051` テスト APK を disposable キーで署名し、専用エミュレーター `emulator-5554` 上で公式 `ci/check-upgrade.sh` の 6 検査を実行した。結果は `phase16_evidence/upgrade_from_051_check.log`:
+   - 別キーでの更新拒否（published 0.5.1 → 0.6、および 0.5.1 データ作成後の別キー）
+   - 同一キー更新（データ・設定・権限・予算・device-only・retired-model 質問）
+   - force-stop 後の persona 状態一致
+   - アンインストール後の新規インストール + 0.5.1 JSON インポート（重複なし）
+   - すべて PASS（`UPGRADE_OK` 6 行）。
+2. **Phase 16 端末テスト内の v3 DB 移行**: `Phase16MemorySchemaDeviceTest.migratesVersion3DatabaseLikePublished051WithoutLosingData` が 0.5.1 相当の schema v3 DB（entries + narrative、v3 データ）を v6 へ移行し、本文・設定・narrative・検索索引・インポート重複なしを検証（8 tests の 1 つ）。
+
+`UpgradeFrom051Test` 単独実行（CI 用の `files/upgrade-051/*` が必要）:
+
+```powershell
+& $adb -s emulator-5554 shell am instrument -w -e upgradeStage updated `
+  -e class dev.muse.plus.UpgradeFrom051Test#updatedOver051 `
   dev.muse.plus.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
-期待値（新規 AVD・PCM なし）: **OK (54 tests)**（48 成功 + 引数/モデル依存 6 スキップ、失敗 0）。
-`Phase10EndToEndTrialDeviceTest` は `engawaTrial=true` が無いためスキップされる。
-
-Phase 10 だけを個別に回す例:
+### 2.5 検索ベンチマーク（任意・合成データ）
 
 ```powershell
-$adb shell am instrument -w -r -e rebindFixtureService true -e class `
-  "dev.muse.plus.Phase10LongHorizonDeviceTest,dev.muse.plus.Phase10MemoryDeviceTest,dev.muse.plus.Phase10PersonalityDeviceTest,dev.muse.plus.Phase10AutonomousDeviceTest" `
+# 1k + 10k
+& $adb -s emulator-5554 shell am instrument -w -e phase16Bench 1 -e phase16BenchScales "1000,10000" `
+  -e class dev.muse.plus.Phase16MemorySearchBenchmarkDeviceTest `
+  dev.muse.plus.test/androidx.test.runner.AndroidJUnitRunner
+# 100k（約 3 分）
+& $adb -s emulator-5554 shell am instrument -w -e phase16Bench 1 -e phase16BenchScales 100000 `
+  -e class dev.muse.plus.Phase16MemorySearchBenchmarkDeviceTest `
+  dev.muse.plus.test/androidx.test.runner.AndroidJUnitRunner
+# 300k（約 11 分、任意目標）
+& $adb -s emulator-5554 shell am instrument -w -e phase16Bench 1 -e phase16BenchScales 300000 `
+  -e class dev.muse.plus.Phase16MemorySearchBenchmarkDeviceTest `
   dev.muse.plus.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
-### 3.1 PCM / Silero VAD / SenseVoice / YAMNet モデルテスト
-
-`ci/pcm-fixture.sh` と同じ固定 URL・固定 SHA-256 のファイルをダウンロードし、`/data/local/tmp/engawa-pcm/` へ
-`tokens.txt`, `model.int8.onnx`, `ja.wav`, `yamnet.tflite`, `silero_vad.onnx` を push する。
+結果はアプリ外部ファイル `files/phase16_search_benchmark_<elapsed>.json` に書かれる:
 
 ```powershell
-$adb push <dir>\tokens.txt /data/local/tmp/engawa-pcm/tokens.txt   # 他の 4 ファイルも同様
-# SHA-256 期待値:
-# 4d8b4a53282dc83ef04e3e7dbc4fbc98082e34e44ed798e16c3a0cdd4c584faf  yamnet.tflite
-# c71f0ce00bec95b07744e116345e33d8cbbe08cef896382cf907bf4b51a2cd51  model.int8.onnx
-# f449eb28dc567533d7fa59be34e2abca8784f771850c78a47fb731a31429a1dc  tokens.txt
-# 460bd8dccb0d2a5f4e29c628f837be4082d13defc64c3fc21dd1b6bb0e119095  ja.wav
-# 9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6  silero_vad.onnx
-$adb shell pm clear dev.muse.plus   # PlaybackTest は SoundModel フォルダが無いことを前提にする
-$adb shell am instrument -w -r -e engawaPcm true -e engawaVad true -e engawaAsrReal true `
-  -e class "dev.muse.plus.PlaybackTest,dev.muse.plus.SileroVadDeviceTest,dev.muse.plus.AsrRealDecodeDeviceTest" `
-  dev.muse.plus.test/androidx.test.runner.AndroidJUnitRunner
+$f = (& $adb -s emulator-5554 shell ls -t /sdcard/Android/data/dev.muse.plus/files/ | Select-Object -First 1).Trim()
+& $adb -s emulator-5554 pull "/sdcard/Android/data/dev.muse.plus/files/$f" phase16_evidence\memory_search_benchmark.json
 ```
 
-期待値: 4 テスト成功（`jniLoads`, `japanesePcmWithoutMicrophone`, `realModelLoadsInfersAndSeparatesSpeechFromSilence`,
-`realSenseVoiceDecodeLatencyAndDrops`）。`PlaybackTest` は XNNPACK 無効のエミュレーターオプションで実行され
-SIGSEGV しない。
+## 3. 既存プライバシー監査プローブ（12 tests）とランタイム障害プローブ（25 tests）
 
-## 4. 実時間トライアル（15 / 31 / 61 分）と仮想長期試験
+参照ブランチは変更しない。一時ディレクトリへ `git archive` で展開し、適応版テストだけを差し替える。
 
 ```powershell
-# 実時間トライアル（分を変えて 15, 31, 61 を順に実行。各回の前に pm clear で分離）
-$adb shell pm clear dev.muse.plus
-$adb shell am instrument -w -r -e engawaTrial true -e engawaTrialMinutes 15 `
-  -e class "dev.muse.plus.Phase10EndToEndTrialDeviceTest" dev.muse.plus.test/androidx.test.runner.AndroidJUnitRunner
-# 結果は logcat（EngawaPhase10 trial_progress / trial_final）と
-# /sdcard/Download/engawa-phase7/trial_progress-*.txt, trial_final-*.txt に出力
-$adb pull /sdcard/Download/engawa-phase7 <保存先>
+$refs = "$env:TEMP\opencode\p16_probes"
+New-Item -ItemType Directory -Force $refs | Out-Null
+# 例: 監査プローブ
+git -C <worktree> archive --format=tar 505e3eb research/continuous-independent-audit/probes | tar -xf - -C $refs
+Copy-Item <worktree>\engawa\tools\phase15\AuditPrivacyProbeTest.java `
+  "$refs\research\continuous-independent-audit\probes\AuditPrivacyProbeTest.java" -Force
+python -X utf8 "$refs\research\continuous-independent-audit\probes\run_privacy_probes.py" `
+  --repo "<worktree>" --ref "fix=<implementation-sha>" --out "<out>\privacy" --require fix=pass `
+  --sdk "$env:LOCALAPPDATA\Android\Sdk"
+# 期待: 12 tests, 0 failures, 0 errors
 
-# 仮想 8 時間 + 365 日（端末 SQLite、数秒で完了）
-$adb shell am instrument -w -r -e class "dev.muse.plus.Phase10LongHorizonDeviceTest" `
-  dev.muse.plus.test/androidx.test.runner.AndroidJUnitRunner
+# ランタイム再現・障害プローブ
+git -C <worktree> archive --format=tar 23bd0be research/runtime-reliability-replay/runner | tar -xf - -C $refs
+git -C <worktree> archive --format=tar 23bd0be research/runtime-reliability-replay/evaluation | tar -xf - -C $refs
+git -C <worktree> archive --format=tar 23bd0be research/runtime-reliability-replay/fixtures | tar -xf - -C $refs
+python <worktree>\engawa\tools\phase15\apply_runtime_flip.py `
+  "$refs\research\runtime-reliability-replay\evaluation\java\dev\muse\plus\FaultInjectionTest.java"
+python -X utf8 "$refs\research\runtime-reliability-replay\runner\run_replay_suite.py" `
+  --repo "<worktree>" --ref <implementation-sha> --out "<out>\runtime" `
+  --sdk "$env:LOCALAPPDATA\Android\Sdk"
+# 期待: 28 tests / 0 failures、FAULT_INJECTION_RESULTS.json 25/25 pass、LONGRUN_RESULTS.json 24h/72h virtual pass
 ```
 
-- `Phase10EndToEndTrialDeviceTest` は v3 エンジン（`perception_hygiene=true` + `PersonalityLayer(true,true)`）、
-  `NarrativeMemory`/`NarrativeLink`、`CoViewingDirector`、`PerceptionPacket`、`CompanionMemory`（episodic 検索モード、
-  Android SQLite）、`EventTimeline`（gzip JSONL）、`AdaptiveTurbo`、`RuntimeBudget` を 3 秒ごとに実時間で回す。
-  モデルはオフライン計数モデルで API 0 回・$0。
-- 期待する最終行の形式（実測は `END_TO_END_TEST_REPORT.md`）:
-  `EngawaPhase10 trial_final device=... minutes=... elapsedMs=... frames=... memoryWrites=... recallHits=...
-  timelineEvents=... timelineReloaded=... actualApiCalls=0 actualCostUsd=0.0 ...`
+- 必要: オフライン Robolectric 4.14.1 と `%USERPROFILE%\.m2\repository\org\robolectric\android-all-instrumented\15-robolectric-12650502-i7\...jar`。
+- 実行記録: `phase16_evidence/privacy_probes_summary.json`、`phase16_evidence/runtime_replay_summary.json`。
+- 実装コミット `d539733` で 12/12・28/28（25/25 fault）を確認。その後の差分は未使用フィールド削除・文書・CSV・テスト証拠のみで、プローブ対象コードの挙動は同一。
 
-## 5. APK・署名・ハッシュ検証
+## 4. 24h / 72h 仮想連続運転・0.5.1 移行
+
+- JVM 全件に既存の 24h/72h 仮想連続運転テスト（`SpontaneousSpeechGateContractTest` の 24h 仮想、`Phase14LongRunTest`、ランタイム `LongRunStressTest` の 24h/72h）を含む。
+- Phase 16 独自の 30/90/365/1095 日忘却シミュレーションは `Phase16RetentionSimulationTest`。
+- `UpgradeFrom051Test` は端末全件実行に含まれる。
+
+## 5. 後片付け
 
 ```powershell
-# ローカルビルド
-.\gradlew.bat --offline :app:assembleDebug --console=plain --no-daemon
-(Get-Item app\build\outputs\apk\debug\app-debug.apk).Length
-(Get-FileHash app\build\outputs\apk\debug\app-debug.apk -Algorithm SHA256).Hash.ToLower()
-& "C:\Users\junca\AppData\Local\Android\Sdk\build-tools\35.0.0\apksigner.bat" verify --verbose --print-certs `
-  app\build\outputs\apk\debug\app-debug.apk
-
-# GitHub Actions の検証済み APK 取得（run ID / artifact 名は読み替え）
-gh run download <run-id> --repo kizoku777/Engawa-AI-Companion-for-Shared-Experiences- `
-  -n "Engawa-0.6.0-dev-<sha>-debug" -D <dir>
+& $adb -s emulator-5554 emu kill
 ```
 
-検証済み APK の記録は `PHASE10_ANDROID_REPORT.md` §5。`release-signed-apk` はリポジトリ secrets 未登録のため
-`SIGNING.md` の手順で継続署名鍵を登録するまでデバッグ署名（CI 実行ごとの一時鍵）のみ。
-
-## 6. 独立品質評価ラボの再実行
-
-`Engawa-quality-lab` リポジトリの作業ツリーを変更しないため、`independent-quality-lab` 一式を**同一 Git リポジトリの
-すぐ下**（例: `<Engawa-phase10>\quality-lab-copy\independent-quality-lab`）へコピーして実行し、終了後にコピーを削除した
-（ランナーは `independent-quality-lab` の 2 階層上を対象 Git リポジトリとみなすため）。
-
-```powershell
-# worktree を汚さないようコピーして実行（<repo> は feature/phase10-integrated-companion をチェックアウトしたリポジトリ）
-Copy-Item -Recurse "<Engawa-quality-lab>\research\independent-quality-lab" "<repo>\quality-lab-copy\independent-quality-lab"
-cd "<repo>\quality-lab-copy\independent-quality-lab"
-python BENCHMARK_RUNNER\run_benchmark.py --new-ref feature/phase10-integrated-companion `
-  --phase10-ref feature/phase10-integrated-companion --workdir "$env:TEMP\qlab-p10-work"
-# 自己テスト
-python BENCHMARK_RUNNER\tests\run_tests.py
-```
-
-出力（`results/evaluation_results.json`, `FAILURE_CASES.json`, `REGRESSION_REPORT.md`, `PRIVACY_TEST_REPORT.md`,
-`MODEL_COMPARISON.csv` 等）を確認後、`<repo>\quality-lab-copy` を削除する。結果の要約は
-`END_TO_END_TEST_REPORT.md`。
-
-## 7. CI（GitHub Actions）
-
-- `.github/workflows/engawa-android.yml` が `feature/**` への push で `debug-apk`（JVM テスト + lint + assemble）、
-  `android-tests`（Android 15 エミュレーター）、`upgrade-from-051`（0.5.1-preview からの上書き・アンインストール・
-  インポート）、`release-signed-apk` を実行する。
-- 検証済み実行: run `50445664649`（commit `10dacab`、2026-12-19T04:52:36Z〜04:58:12Z、全 4 ジョブ success）。
-  テスト結果: JVM 467 件成功、Android 48 成功 + 6 スキップ（失敗 0）。
-- workflow_dispatch（モデル付き全端末テスト）は `engawaPcm=true / engawaVad=true / engawaAsrReal=true` を付けて
-  `ci/run-android-tests.sh` を実行する（Phase 8 の run `50283897445` と同条件。Phase 10 ではローカルで
-  同等の PCM テストを実行済み）。
+他担当のエミュレーター・セッション・ブランチは停止・変更しない。有料 API は一度も呼ばない。

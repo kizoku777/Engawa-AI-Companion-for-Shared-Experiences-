@@ -8,6 +8,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import java.util.ArrayList;
 import java.util.List;
+import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.After;
 import org.junit.Before;
@@ -103,6 +104,50 @@ public class Phase16MemorySchemaDeviceTest {
                 }
             }
             assertEquals("7", store.getReadableDatabase().compileStatement("SELECT value FROM deletion_state WHERE key='generation'").simpleQueryForString());
+        } finally { store.close(); }
+    }
+
+    /** Published 0.5.1-preview used Store schema v3 (entries + narrative, no api_usage/deletion_state). */
+    @Test public void migratesVersion3DatabaseLikePublished051WithoutLosingData() throws Exception {
+        String name = db("migrate051");
+        java.io.File file = context.getDatabasePath(name);
+        file.getParentFile().mkdirs();
+        SQLiteDatabase old = SQLiteDatabase.openOrCreateDatabase(file, null);
+        try {
+            old.execSQL("CREATE TABLE entries (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, body TEXT NOT NULL, "
+                    + "source TEXT NOT NULL, weight INTEGER NOT NULL, updated INTEGER NOT NULL, confidence INTEGER NOT NULL DEFAULT 100, "
+                    + "disabled INTEGER NOT NULL DEFAULT 0, UNIQUE(kind,body,source))");
+            old.execSQL("CREATE TABLE narrative (key TEXT PRIMARY KEY, body TEXT NOT NULL, updated INTEGER NOT NULL)");
+            ContentValues row = new ContentValues();
+            row.put("kind", "episode"); row.put("body", "0.5.1の記憶 星降りの灯台 作品指定「星降るアニメ 第1話」 大切な約束");
+            row.put("source", "user"); row.put("weight", 4); row.put("updated", 1_700_000_000_000L);
+            row.put("confidence", 100); row.put("disabled", 0);
+            old.insertOrThrow("entries", null, row);
+            old.execSQL("INSERT INTO narrative(key,body,updated) VALUES('bond','{\"works\":{}}',1700000000000)");
+            old.execSQL("INSERT INTO narrative(key,body,updated) VALUES('diary:2026-01-01','{\"body\":\"日記\"}',1700000000000)");
+            old.setVersion(3);
+        } finally { old.close(); }
+        Store store = new Store(context, name);
+        try {
+            assertEquals(6, store.getReadableDatabase().getVersion());
+            JSONObject saved = store.rows("memory", 10).stream().findFirst().orElseThrow();
+            assertEquals("0.5.1 memory body preserved", "0.5.1の記憶 星降りの灯台 作品指定「星降るアニメ 第1話」 大切な約束", saved.optString("body"));
+            assertEquals("4", Integer.toString(saved.optInt("weight")));
+            assertEquals("星降るアニメ", saved.optString("work_key"));
+            assertEquals("v3 narrative rows preserved", "{\"works\":{}}", store.narrative().read("bond"));
+            assertNotNull(store.narrative().read("diary:2026-01-01"));
+            assertFalse("new SQLite index finds migrated 0.5.1 memory", store.searchMemories("星降りの灯台", SqliteMemorySearch.Filter.all(), 5, true).isEmpty());
+            for (String table : new String[]{"api_usage", "deletion_state", "derived_memories", "memory_search_postings"}) {
+                try (Cursor c = store.getReadableDatabase().rawQuery("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", new String[]{table})) {
+                    assertTrue("missing " + table, c.moveToFirst());
+                }
+            }
+            // 0.5.1 export-style JSON import remains idempotent and redacted at boundary.
+            String export = new JSONArray().put(new JSONObject().put("kind", "study").put("body", "0.5.1から復元した勉強メモ")
+                    .put("source", "user").put("weight", 3).put("updated", 1_700_000_000_000L)).toString();
+            store.importMemories(export);
+            store.importMemories(export);
+            assertTrue(store.searchMemories("勉強メモ", SqliteMemorySearch.Filter.all(), 5, true).stream().anyMatch(h -> h.doc().body.contains("復元した勉強メモ")));
         } finally { store.close(); }
     }
 
@@ -297,6 +342,7 @@ public class Phase16MemorySchemaDeviceTest {
         }
         assertTrue("legacy rows() cap hides the oldest row", store.rows("memory", 500).stream().noneMatch(r -> r.optLong("id") == oldest));
         assertTrue("related finds the 601st oldest candidate", store.related("星灯り 鍵 合図").stream().anyMatch(r -> r.optLong("id") == oldest));
+        assertTrue("long-tail prefilter finds oldest row beyond 500", store.like("星灯り 鍵 合図", 10).stream().anyMatch(r -> r.optLong("id") == oldest));
         List<SqliteMemorySearch.Hit> hits = store.searchMemories("最古 星灯り 鍵", SqliteMemorySearch.Filter.all(), 10, true);
         assertFalse(hits.isEmpty());
         assertEquals("oldest important memory ranks at top", oldest, hits.get(0).doc().id);

@@ -533,36 +533,46 @@ final class Store extends SQLiteOpenHelper {
         List<String> words = NarrativeMemory.prefilterWords(query);
         if (words.isEmpty()) return List.of();
         SQLiteDatabase db = getReadableDatabase();
-        for (String join : new String[]{" AND ", " OR "}) {
-            boolean and = join.contains("AND");
-            List<Long> candidateIds = null;
-            for (String word : words) {
-                List<Long> ids = searchIndex.wordCandidateIds(db, word, Math.max(8, limit * 4));
-                if (candidateIds == null) candidateIds = new ArrayList<>(ids);
-                else if (and) candidateIds.retainAll(ids);
-                else for (long id : ids) if (!candidateIds.contains(id)) candidateIds.add(id);
-                if (and && candidateIds.isEmpty()) break;
-            }
-            if (candidateIds == null || candidateIds.isEmpty()) continue;
-            ArrayList<JSONObject> out = new ArrayList<>();
-            for (SqliteMemorySearch.Doc doc : SqliteMemorySearch.fetchDocs(db, candidateIds)) {
-                if (doc.disabled != 0 || doc.archived != 0) continue;
-                boolean matchAll = true, matchAny = false;
-                for (String word : words) {
-                    boolean hit = doc.body.contains(word);
-                    if (!hit) matchAll = false; else matchAny = true;
-                }
-                if (!(and ? matchAll : matchAny)) continue;
-                out.add(doc.toJson());
-            }
-            out.sort((a, b) -> {
-                int c = Integer.compare(b.optInt("weight"), a.optInt("weight"));
-                return c != 0 ? c : Long.compare(b.optLong("id"), a.optLong("id"));
-            });
-            if (out.size() > limit) out = new ArrayList<>(out.subList(0, limit));
-            if (!out.isEmpty() || words.size() == 1) return out;
+        // Choose the rarest word (by rarest term df) to seed the candidate set; never cap a common
+        // word to its newest N rows before intersecting a selective word (that dropped older hits).
+        String seed = words.get(0);
+        long bestDf = Long.MAX_VALUE;
+        for (String word : words) {
+            long d = searchIndex.wordDf(db, word);
+            if (d < bestDf) { bestDf = d; seed = word; }
         }
-        return List.of();
+        int cap = Math.max(32, Math.min(4000, limit * 8));
+        List<Long> seedIds = searchIndex.wordCandidateIds(db, seed, cap);
+        // AND pass: candidate must contain the rarest word; verify all words as exact substrings.
+        if (!seedIds.isEmpty()) {
+            ArrayList<JSONObject> andOut = new ArrayList<>();
+            for (SqliteMemorySearch.Doc doc : SqliteMemorySearch.fetchDocs(db, seedIds)) {
+                if (doc.disabled != 0 || doc.archived != 0) continue;
+                boolean all = true;
+                for (String word : words) if (!doc.body.contains(word)) { all = false; break; }
+                if (all) andOut.add(doc.toJson());
+            }
+            sortLikeRows(andOut, limit);
+            if (!andOut.isEmpty() || words.size() == 1) return andOut;
+        }
+        // OR pass: union bounded candidates from each word, verify any word.
+        LinkedHashSet<Long> union = new LinkedHashSet<>();
+        for (String word : words) union.addAll(searchIndex.wordCandidateIds(db, word, Math.max(16, Math.min(2000, limit * 4))));
+        ArrayList<JSONObject> orOut = new ArrayList<>();
+        for (SqliteMemorySearch.Doc doc : SqliteMemorySearch.fetchDocs(db, new ArrayList<>(union))) {
+            if (doc.disabled != 0 || doc.archived != 0) continue;
+            for (String word : words) if (doc.body.contains(word)) { orOut.add(doc.toJson()); break; }
+        }
+        sortLikeRows(orOut, limit);
+        return orOut;
+    }
+
+    private static void sortLikeRows(List<JSONObject> rows, int limit) {
+        rows.sort((a, b) -> {
+            int c = Integer.compare(b.optInt("weight"), a.optInt("weight"));
+            return c != 0 ? c : Long.compare(b.optLong("id"), a.optLong("id"));
+        });
+        if (rows.size() > limit) rows.subList(limit, rows.size()).clear();
     }
 
     // ------------------------------------------------------------------ Phase 15 durable deletion state
