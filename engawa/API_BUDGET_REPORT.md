@@ -166,5 +166,6 @@ reservation and actual usage**:
 - **Evidence:** `CoreProductP0RepairTest.monthly500YenDefaultsAndConservativeFxAreUnified` and
   `remainingFractionUsesLiveGuardBalanceIncludingHeldAndUnknownCalls`; `Phase16EscalationBudgetTest`;
   `Phase17DeviceTest.budgetGateIsConservativeAndZeroPaidCallsWereMade`; full JVM 150 suites / 805 tests pass.
-  Local full Android 15 regression 93 passed / 0 failed / 21 existing opt-in skips. Still zero paid API calls;
-  real billing reconciliation requires an approved paid test and is recorded as residual risk `P29-F03`.
+  Local full Android 15 regression 93 passed / 0 failed / 21 existing opt-in skips. CI run 50650072881 on `b102c7e`
+  passed debug-apk / android-tests / upgrade-from-051. Still zero paid API calls; real billing reconciliation
+  requires an approved paid test and is recorded as residual risk `P29-F03`.

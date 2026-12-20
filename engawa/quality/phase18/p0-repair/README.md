@@ -20,5 +20,6 @@ Notes:
 - `Phase18CanonicalRuntimeDeviceTest` loops every assertion over normal `device` and `cloud`+`deepseek` (offline,
   no key/shareContext) modes: default-off inertness; opt-in `PHASE16_UNIFIED` execution with schema v6 memory +
   reflection writes; opt-in local humor use + explicit rejection feedback writes.
-- Upgrade-from-051 and CI job results are tracked on PR #29; local evidence does not claim a paid API billing
-  reconciliation or physical-device evaluation. See `FAILURE_CASES.json` `P29-F01..F04`.
+- CI: GitHub Actions `Engawa APK` run [50650072881](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/50650072881) on commit `b102c7e`: **debug-apk success, android-tests success, upgrade-from-051 success**, release-signed-apk skipped (pull_request). The `upgrade-from-051` job covers the published 0.5.1-preview update/import
+  checks. Local evidence does not claim a paid API billing reconciliation or physical-device evaluation. See
+  `FAILURE_CASES.json` `P29-F01..F04`.

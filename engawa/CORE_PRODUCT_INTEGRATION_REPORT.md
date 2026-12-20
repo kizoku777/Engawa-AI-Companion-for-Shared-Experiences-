@@ -54,7 +54,8 @@ All commands were run in the isolated worktree (`p29-repairs`) offline, no paid 
 | `ScreenObservationTest` (default retention privacy + autonomous engine on device) | 4/4 passed, including `autonomousEngineReactsOnTheDeviceWithoutAModel` default-retention "no screen text" assertion | `full-android-results.xml` |
 | New Android runtime integration `Phase18CanonicalRuntimeDeviceTest` | 3/3 passed on both `device` and `cloud`+`deepseek` (offline, zero paid calls): default-off inertness; opt-in `PHASE16_UNIFIED` execution + memory + reflection writes; humor use + explicit rejection writes | `full-android-results.xml`, `Phase18CanonicalRuntimeDeviceTest` logcat lines |
 | Debug APK | `app-debug.apk` 113,683,757 bytes, SHA-256 `32e54a24b6551799cdb5b0e325741c7a655ce60fdfa423658ff6a96f496e9baa` | `apk-audit.txt` |
-| CI / upgrade-from-051 / physical device / live billing | **Pending CI after push** (debug-apk, android-tests, upgrade-from-051); physical device/Motorola edge 40, live paid API reconciliation, release signing/publication not run | PR #29 checks; `FAILURE_CASES.json` `P29-F02..F04` |
+| CI / upgrade-from-051 | **SUCCESS** ? GitHub Actions `Engawa APK` run [50650072881](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/50650072881) on commit `b102c7e`: **debug-apk success, android-tests success, upgrade-from-051 success**, release-signed-apk skipped (pull_request). | PR #29 checks; `FAILURE_CASES.json` `P29-F04` |
+| Physical device / live paid API / release signing | Not run: Motorola edge 40 30/60/120-min thermal/battery/human review, approved live DeepSeek billing reconciliation, release key/publication remain owner/CI gates (public-release NO-GO) | `QUALITY_FREEZE.md`; `FAILURE_CASES.json` `P29-F02`, `P29-F03`, `P16-F16` |
 
 ## 4. Residual risks / honest limits
 

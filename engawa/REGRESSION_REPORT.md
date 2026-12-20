@@ -251,7 +251,9 @@ code repair commit `233b0cc`. Full before/after P0 matrix: `CORE_PRODUCT_INTEGRA
 - **Focused P0 tests:** `CoreProductP0RepairTest` 3/3 (budget defaults/FX, live remaining fraction including
   held/unknown reservations, runtime call paths and absence of hardcoded 0.8), `PrivacySanitizerTest` all pass
   including phone?card regression.
-- **Not run in this local repair pass / pending:** PR #29 CI jobs (debug-apk, android-tests, upgrade-from-051),
-  `UpgradeFrom051Test` (requires published 0.5.1-preview artifacts via `ci/prepare-upgrade.sh`), physical Motorola
-  edge 40 evaluation, live paid DeepSeek billing reconciliation, release signing/publication. Public-release
-  freeze remains; see `QUALITY_FREEZE.md` and `FAILURE_CASES.json` `P29-F01..F04`.
+- **CI (after push):** GitHub Actions `Engawa APK` run [50650072881](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/50650072881) on commit `b102c7e`: **debug-apk success, android-tests success, upgrade-from-051 success**, release-signed-apk skipped (pull_request). The `upgrade-from-051` job covers the published
+  0.5.1-preview data writer, same-key in-place update, force-stop, uninstall + JSON import checks in `ci/check-upgrade.sh`;
+  it was not run locally. A docs/evidence follow-up commit re-triggers CI; final head checks are tracked on PR #29.
+- **Not run in this repair pass:** physical Motorola edge 40 evaluation, approved live paid DeepSeek billing
+  reconciliation, release signing/publication. Public-release freeze remains; see `QUALITY_FREEZE.md` and
+  `FAILURE_CASES.json` `P29-F01..F04`.

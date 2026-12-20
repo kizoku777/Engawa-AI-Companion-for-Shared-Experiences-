@@ -26,8 +26,8 @@
 - [x] **MB-P0-07:** 本書の古い事実記載（Issue #21 未マージ、schema v6/UI 凍結の矛盾）を現状へ更新。公開リリース凍結は解除しない。
 - [x] **MB-P0-06:** 未解決のまま（Phase 19 / 別担当）。Method C 未移植、内容理解 90% 目標・実機人間評価・実 API 請求突合は未達であり、公開判定は **NO-GO 継続**。
 - [x] **PR #29 ローカル回帰（オフライン、専用 Android 15 エミュレーター）:** JVM **150 suites / 805 tests / 0 failed / 0 errors / 0 skipped**、lint **0 errors / 51 warnings**（既存 UI/ locale/accessibility 警告、新規修正ファイルに警告なし）、`assembleDebug` / `assembleDebugAndroidTest` / `compileReleaseJavaWithJavac` 成功。Android 15 full device suite（fixture、`UpgradeFrom051Test` 除外）**114 tests / 93 passed / 0 failed / 21 skipped**（skip は既存の opt-in soak/benchmark/eval/deletion-restart 仮定のみ。新規 skip・削除なし）。`ScreenObservationTest` 4/4 成功（既定保持の画面テキスト非保存を含む）。新規 `Phase18CanonicalRuntimeDeviceTest` 3/3 成功。証跡: `quality/phase18/p0-repair/`。
-- [ ] **CI 成功:** プッシュ後の PR #29 CI（debug-apk / android-tests / upgrade-from-051）の成功確認。`release-signed-apk` は対象外。
-- [ ] **0.5.1-preview → 0.6 実機インプレース更新:** CI `upgrade-from-051` の結果確認（ローカル未実行）。
+- [x] **CI 成功:** プッシュ後の PR #29 CI（run `50650072881`、commit `b102c7e`）で **debug-apk / android-tests / upgrade-from-051 がすべて success**（`release-signed-apk` は pull_request のため skipped）。証跡コミット追加後の再実行も PR #29 checks で確認する。
+- [x] **0.5.1-preview → 0.6 実機インプレース更新:** CI `upgrade-from-051`（公開 0.5.1-preview のデータ書込み、同一鍵インプレース更新、強制停止、アンインストール + JSON インポート）が success。ローカルでは未実行。
 - [ ] **署名鍵:** オーナーが安全に作成・保管し GitHub Actions Secrets に登録。署名 APK の証明書 SHA-256 / APK SHA-256 / 同一鍵上書き更新を検証。鍵やパスワードはリポジトリ・ログ・チャットに保存しない（[手順](SIGNING.md)）。
 - [ ] **Motorola edge 40 実機 30 分以上:** 発熱・電池、クラッシュ/ANR、画面アクセス・権限拒否/停止、記憶復旧、再起動、プライバシー、旧版移行を評価（エミュレーター数値とは区別）。
 - [ ] **有料 API 請求突合:** 承認された少額実 API テストで DeepSeek 実請求と保守的予算ガード（165 円/USD、月 500 円）を突合（本 PR では 0 回）。
