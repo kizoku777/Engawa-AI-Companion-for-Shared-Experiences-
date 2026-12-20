@@ -344,6 +344,7 @@ $env:ANDROID_SERIAL = "emulator-5596"
 & $adb -s emulator-5596 shell am instrument -w -e phase17Soak true -e phase17SoakMinutes 31 `
   -e class "dev.muse.plus.Phase17SoakDeviceTest" dev.muse.plus.test/androidx.test.runner.AndroidJUnitRunner
 # 期待: OK (1 test), elapsed >= 31 min, entries <= 400, derived <= 250, db <= 32MB, unknownHits=0
+# 実測（最終 APK `ec4b3ee`）: OK (1 test), 1862.1s, entries=9, derived=83, db=160KB, unknownHits=0
 ```
 
 - 本ブランチの最終 soak 結果は `REGRESSION_REPORT.md` / `phase17_evidence/phase17_soak.log` を参照。

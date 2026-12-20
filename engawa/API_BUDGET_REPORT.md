@@ -70,7 +70,7 @@ When flag is off (default), existing code executes unchanged except the now earl
 
 ## 7. Phase 17 budget plan (enforced by `UnifiedBudgetGuard`)
 
-Phase 17 does not carry a separate budget implementation. The removed `Phase17Budget` class was consolidated into the canonical PR #24 `UnifiedBudgetGuard` + `UnifiedEscalationRouter` (see ?2-?4 above); `Phase17Coordinator` makes **zero** DeepSeek/API calls and only appends reference context to existing single-flight prompts.
+Phase 17 does not carry a separate budget implementation. The removed `Phase17Budget` class was consolidated into the canonical PR #24 `UnifiedBudgetGuard` + `UnifiedEscalationRouter` (see §2-§4 above); `Phase17Coordinator` makes **zero** DeepSeek/API calls and only appends reference context to existing single-flight prompts.
 
 ### 7.1 Planning estimate (deepseek-flash, 2 h/day x 30 days = 60 h/month)
 
@@ -86,11 +86,11 @@ Phase 17 does not carry a separate budget implementation. The removed `Phase17Bu
 | Max affordable calls/month | **1,059 calls** |
 | Planned rate | 17 calls/hour = **1,020 calls/month** = **481.40 yen worst** (<= 500 yen) |
 
-The per-call figures are a planning estimate from the pinned price table (`ApiUsage.FLASH_PEAK/OFF_PEAK`, `JPY_PER_USD = 150.0`); the authoritative enforcement is `UnifiedBudgetGuard.reserve/settle` before/inside the existing `Ai.online` single-flight path, including bucket/monthly caps, conservative unreported holds, month rollover and corrupt-state fail-closed behavior (see ?3-?4).
+The per-call figures are a planning estimate from the pinned price table (`ApiUsage.FLASH_PEAK/OFF_PEAK`, `JPY_PER_USD = 150.0`); the authoritative enforcement is `UnifiedBudgetGuard.reserve/settle` before/inside the existing `Ai.online` single-flight path, including bucket/monthly caps, conservative unreported holds, month rollover and corrupt-state fail-closed behavior (see §3-§4).
 
 ### 7.2 Phase 17 policy
 
 - Memory recall, importance, reflection candidates, humor/inside-joke decisions, speech/silence and embodied selection are all local (rules / tiny model / structured hypotheses). No `Ai.run` call is added by Phase 17.
 - The existing `AutonomyHost.model().think` / `ChatPanel` paths keep their single request; Phase 17 only appends bounded reference context when explicitly opted in.
 - No paid DeepSeek evaluation was performed; `Phase17PureIntegrationTest.unifiedBudgetGuardKeeps500YenCapAndBuckets` verifies the 500-yen cap/bucket constants and reserve/settle summary, while `Phase16EscalationBudgetTest` and `Phase16UnifiedDeviceTest.budgetLedgerPersistsInNarrativeTableAndIsErasedByFullWipe` verify the guard's full behavior on real SQLite.
-- Limitations remain as in ?6: pinned FX/prices, fixed image-token estimate, no live invoice verification, and no paid API call was made.
+- Limitations remain as in §6: pinned FX/prices, fixed image-token estimate, no live invoice verification, and no paid API call was made.

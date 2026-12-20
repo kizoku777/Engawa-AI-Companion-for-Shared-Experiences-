@@ -259,7 +259,30 @@
       "phase16_kill_restart_rerun": "phase1 Process crashed -> phase2 OK (1 test)",
       "screen_observation_fixture_target": "PASS (included in targeted OK (20 tests))",
       "soak": {
-        "status": "running on final APK; result appended in follow-up evidence commit"
+        "result": "OK (1 test)",
+        "minutes": 31,
+        "elapsedMs": 1862062,
+        "seconds": 1862.1,
+        "ticks": 587,
+        "userTurns": 83,
+        "deletions": 25,
+        "entries": 9,
+        "derived": 83,
+        "dbKb": 160,
+        "warmPssKb": 38016,
+        "finalPssKb": 39003,
+        "knownHits": 1,
+        "unknownHits": 0,
+        "recorded": 587,
+        "reflectionPersisted": 11,
+        "reflectionSpoken": 3,
+        "jokes": 1,
+        "inside": 0,
+        "finalLine": "device=Android SDK built for x86_64 sdk=35 minutes=31 elapsedMs=1862062 ticks=587 userTurns=83 deletions=25 entries=9 derived=83 dbKb=160 warmPssKb=38016 finalPssKb=39003 knownHits=1 unknownHits=0 recorded=587 reflPersisted=11 reflSpoken=3 jokes=1 inside=0 lastMinuteEntries=10 lastMinuteDerived=83",
+        "evidence": [
+          "engawa/phase17_evidence/phase17_soak.log",
+          "engawa/phase17_evidence/soak_summary.json"
+        ]
       },
       "targeted_post_fix": {
         "tests": 20,
@@ -287,7 +310,12 @@
       "fault_probes": "25/25 pass",
       "commit": "ec4b3ee"
     },
-    "evidence_dir": "engawa/phase17_evidence/"
+    "evidence_dir": "engawa/phase17_evidence/",
+    "ci": {
+      "run": 50642309630,
+      "result": "debug-apk pass; android-tests pass; upgrade-from-051 pass (after rerun of transient Maven Central 429); release-signed-apk skipped as expected",
+      "commit": "ab6732b"
+    }
   },
   "deliverables": [
     "engawa/PHASE17_INTEGRATION_REPORT.md",
@@ -322,9 +350,7 @@
   ],
   "finalCommit": "ec4b3ee32207d0a435ef792468cb0f1f209469b5",
   "docsEvidenceCommits": [
-    "2db6af4129b6cd2a8139f979bc2f1a1bb2cb0c76",
-    "bd5c0a7ad6a1b894ce28ad776cebf886353a6175",
-    "a95d57a636da843e74c04dc5ccb7d673b342b8d8"
+    "ab6732b0c925033e772cef0de7370a585f5dd5ba"
   ],
   "previousPhases": {
     "phase16": {

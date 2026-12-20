@@ -141,7 +141,7 @@ PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
 | Phase 16 kill/restart rerun (`phase16Kill=1`) | Phase 1 `Process crashed` → Phase 2 **OK (1 test)** | `phase17_evidence/phase16_kill_phase1.log`, `phase16_kill_phase2.log` |
 | Privacy probes (Phase 15 adapted, 12 tests) | **12/12 PASS**（`ec4b3ee`。初回マージ `a760970` で double-delete の世代バンプを検出し `ec4b3ee` で修正） | `phase17_evidence/privacy/SUMMARY.json` |
 | Runtime replay + fault injection (28 tests / 25 fault probes) | **28 tests / 0 failures、25/25 fault probes PASS**（`ec4b3ee`） | `phase17_evidence/runtime/SUMMARY.json` |
-| Soak (`Phase17SoakDeviceTest`) | 最終 APK で 31 分 soak を実行中（結果は follow-up commit で `phase17_evidence/phase17_soak.log` に追記） | `phase17_evidence/phase17_soak.log`, `soak_summary.json` |
+| Soak (`Phase17SoakDeviceTest`) | **OK (1 test)**、31 分実時間（1862.1 秒、587 ticks、83 user turns、25 deletions）、entries=9（上限 400）・derived=83（上限 250）・DB=160 KB（上限 32 MB）、unknownHits=0 | `phase17_evidence/phase17_soak.log`, `soak_summary.json` |
 | Paid API / GPU / human evaluation | **0 calls / 0 GPU / 0 participants** | — |
 
 ## 2. What was verified for the consolidation
