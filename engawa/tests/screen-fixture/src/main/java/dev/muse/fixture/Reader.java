@@ -75,8 +75,12 @@ public class Reader extends Activity {
         if(getIntent().getBooleanExtra("controls",false)){
             android.widget.LinearLayout column=new android.widget.LinearLayout(this);
             column.setOrientation(android.widget.LinearLayout.VERTICAL);
+            column.setFitsSystemWindows(true);
+            int topPad=(int)(125*getResources().getDisplayMetrics().density);
+            column.setPadding(24,topPad,24,24);
             TextView lesson=new TextView(this);
             lesson.setText("ガウスの法則と電場の関係を勉強しよう。電気力線と閉曲面の問題です。");
+            lesson.setTextSize(20);
             column.addView(lesson);
             android.widget.Button next=new android.widget.Button(this);
             next.setText("次のページ");

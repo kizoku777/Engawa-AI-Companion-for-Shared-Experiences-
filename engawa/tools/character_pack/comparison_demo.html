@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engawa Character Animation — Legacy V2 vs Stage 4 Method G comparison demo</title>
+<style>
+  :root { --bg:#f4f0ea; --panel:#fffdf9; --ink:#2a2030; --muted:#6f6377; --line:#ddd3cb; --accent:#7b3f61; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:12px 18px; background:#2a2030; color:#fff8f2; display:flex; flex-wrap:wrap; gap:12px; align-items:baseline; }
+  header h1 { font-size:17px; margin:0; }
+  header .note { font-size:12px; color:#d9cdd8; }
+  .toolbar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:12px 18px; border-bottom:1px solid var(--line); background:var(--panel); }
+  .toolbar label { font-size:12px; color:var(--muted); }
+  .toolbar select, .toolbar button, .toolbar input { font:inherit; }
+  .toolbar button { background:var(--accent); color:#fff; border:0; border-radius:7px; padding:6px 11px; cursor:pointer; }
+  .toolbar button.secondary { background:#e9e0e8; color:var(--ink); }
+  label.file { background:#efe7f0; padding:5px 9px; border-radius:7px; border:1px solid var(--line); cursor:pointer; }
+  label.file input { display:none; }
+  .banner { margin:10px 18px 0; padding:8px 12px; border-radius:8px; font-size:12px; background:#f3ead7; color:#6d4a00; border:1px solid #e2cf9f; }
+  .banner.err { background:#f7e3e4; color:#7a1f27; border-color:#e4b8bc; }
+  main { display:grid; grid-template-columns:1fr 1fr; gap:14px; padding:14px 18px 24px; max-width:1280px; margin:0 auto; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px; }
+  .panel h2 { font-size:14px; margin:0 0 4px; display:flex; align-items:center; gap:8px; }
+  .pill { font-size:11px; border-radius:999px; padding:2px 8px; background:#efe2e8; color:#5a2d47; }
+  .pill.bad { background:#f7dedf; color:#8c2630; } .pill.good { background:#dff0e6; color:#1d6a4b; }
+  .sub { font-size:12px; color:var(--muted); margin:0 0 8px; }
+  canvas { width:100%; height:auto; aspect-ratio:1/1; background:#e8e1da; border:1px solid var(--line); border-radius:8px; display:block; }
+  .stats { display:grid; grid-template-columns:1fr 1fr; gap:2px 12px; font-size:12px; margin-top:8px; }
+  .stats b { color:var(--muted); font-weight:500; }
+  .stats .warn { color:#a32833; font-weight:600; }
+  .footnote { padding:0 18px 20px; font-size:11px; color:var(--muted); max-width:1280px; margin:0 auto; }
+  .flag { font-size:12px; padding:3px 8px; border-radius:6px; background:#efe7f0; border:1px solid var(--line); }
+  @media (max-width: 820px) { main { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Legacy V2 ↔ Stage 4 Method G comparison demo</h1>
+  <span class="note">Development-only harness. Local files only; no uploads, no paid APIs. Product flags remain OFF by default (LEGACY).</span>
+</header>
+<div class="toolbar">
+  <label>Pack <select id="packSelect"><option value="itako">itako</option><option value="aurora_pixel">aurora_pixel</option><option value="synthetic">synthetic (built-in)</option></select></label>
+  <button id="loadBtn" type="button">Load via local server</button>
+  <label class="file">Load pack folder<input type="file" id="folderInput" webkitdirectory multiple></label>
+  <label>Action <select id="actionSelect"></select></label>
+  <label><input type="checkbox" id="faceMode" checked> animate face overlay</label>
+  <button id="playBtn" type="button">Pause</button>
+  <button id="resetBtn" class="secondary" type="button">Reset pose</button>
+  <span class="flag" id="flagState">Product default: Stage 4 + portable pack OFF → legacy path</span>
+</div>
+<div id="banner" class="banner">Choose a pack and load via local server, pick the pack folder, or use the built-in synthetic pack (no files).</div>
+<main>
+  <section class="panel">
+    <h2>Legacy V2 / WebP path <span class="pill bad">rollback reference</span></h2>
+    <p class="sub">Rigid whole-image transform around a fixed pivot, static ears, three bangs draws (ghosting),
+      flat face repaint, unconstrained springs. Approximate JS mirror for visual comparison only.</p>
+    <canvas id="legacyCanvas" width="560" height="560"></canvas>
+    <div class="stats" id="legacyStats"></div>
+  </section>
+  <section class="panel">
+    <h2>Stage 4 Method G (pack-driven) <span class="pill good">debug preview</span></h2>
+    <p class="sub">Grounded 4×4 torso mesh locked to the pack foot anchor, neck-pivot head rotation, optional
+      articulated ear meshes, single bangs pass, original-art preserving face overlay, constrained springs,
+      lip-sync protection, soft emotion clamp and humor accent. Approximate JS mirror of the Java renderer.</p>
+    <canvas id="stage4Canvas" width="560" height="560"></canvas>
+    <div class="stats" id="stage4Stats"></div>
+  </section>
+</main>
+<p class="footnote">How to load real packs: serve <code>engawa/</code> with <code>python -m http.server 8765</code> and open
+  <code>http://127.0.0.1:8765/tools/character_pack/comparison_demo.html</code>, or pick a pack folder such as
+  <code>app/src/main/assets/characters/itako</code>. This page makes no requests except relative same-origin pack files when
+  you press “Load via local server”. It is not part of the Android build and adds no user settings.</p>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const EMOTIONS = ["idle", "happy", "curious", "surprise", "sad", "excited", "relaxed", "serious", "laugh_big", "sleep", "blush", "worry", "cry", "tear", "angry", "pout", "smug", "shy", "focus", "confused"];
+let currentPack = null, currentId = "synthetic", playing = true, lastTs = 0, simTime = 0;
+const state = { sway: 0, swayV: 0, bob: 0, bobV: 0, tilt: 0, tiltV: 0, turn: 0, turnV: 0, nod: 0, nodV: 0, ear: 0, earV: 0, emo: "idle", emoPower: 1, speech: 0 };
+
+function setBanner(msg, err) { const b = $("banner"); b.textContent = msg; b.className = "banner" + (err ? " err" : ""); }
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+function softPower(p) { return p <= 1 ? p : 1 + 0.34 * Math.tanh((p - 1) / 0.45); }
+function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+
+function makeSyntheticPack() {
+  const bw = 384, bh = 512, cv = document.createElement("canvas"); cv.width = bw; cv.height = bh;
+  const c = cv.getContext("2d");
+  const g = c.createLinearGradient(0, 0, 0, bh); g.addColorStop(0, "#faf4ee"); g.addColorStop(1, "#eadfd6"); c.fillStyle = g; c.fillRect(0, 0, bw, bh);
+  c.fillStyle = "#8d6a7c"; c.beginPath(); c.moveTo(bw * .28, bh); c.quadraticCurveTo(bw * .3, bh * .55, bw * .43, bh * .45); c.lineTo(bw * .57, bh * .45);
+  c.quadraticCurveTo(bw * .7, bh * .55, bw * .72, bh); c.closePath(); c.fill();
+  c.fillStyle = "#4b2f3e"; c.beginPath(); c.ellipse(bw * .5, bh * .34, bw * .235, bh * .22, 0, 0, Math.PI * 2); c.fill();
+  c.fillStyle = "#f6dfd0"; c.beginPath(); c.ellipse(bw * .5, bh * .355, bw * .175, bh * .165, 0, 0, Math.PI * 2); c.fill();
+  for (const ex of [0.41, 0.59]) {
+    c.fillStyle = "#fff7ef"; c.beginPath(); c.ellipse(bw * ex, bh * .29, bw * .05, bh * .04, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = "#7b3f61"; c.beginPath(); c.ellipse(bw * ex, bh * .29, bw * .021, bh * .031, 0, 0, Math.PI * 2); c.fill();
+  }
+  const rig = {
+    schemaVersion: "1.0", baseResolution: { width: bw, height: bh }, displaySize: { width: bw, height: bh },
+    footAnchor: { x: .5, y: .95 }, neckPivot: { x: .5, y: .48 },
+    torsoMesh: { columns: 4, rows: 4, xs: [0.25, 0.375, 0.5, 0.625, 0.75], ys: [0.5, 0.62, 0.74, 0.85, 0.94] },
+    ears: [],
+    face: { eyeLeft: { x: .41, y: .29 }, eyeRight: { x: .59, y: .29 }, browLeft: { x: .40, y: .24 }, browRight: { x: .60, y: .24 },
+      mouth: { x: .5, y: .38 }, irisTexture: "idle", irisSource: { x: .39, y: .25, w: .08, h: .09 },
+      bangsRegion: { x: .28, y: .16, w: .44, h: .14 }, mouthStyle: "round", preserveOriginalFace: true,
+      colors: { ink: "#2b2130", brow: "#4a2b3a", sclera: "#fff7ef", mouth: "#8b3550", skin: "#f6dfd0", skinShadow: "#e0c3b1" },
+      faceShiftBounds: { x: 2.5, y: 2.2 } },
+    bubbleAnchor: { x: .5, y: .08 }, drawOrder: ["torso", "head", "bangs", "brows", "eyes", "mouth"],
+    limits: { sway: 12, bob: 14, tilt: 10, turn: 10, nod: 10, ear: 0 },
+    masks: { browClipRegion: { x: .3, y: .2, w: .4, h: .08 } },
+    springs: { stiffness: 70, damping: 16, maxVelocity: 34, maxAcceleration: 240, maxJerk: 3600 }
+  };
+  const styles = {}; for (const e of EMOTIONS) styles[e] = { texture: "idle", style: e };
+  const expressions = { schemaVersion: "1.0", default: "idle", styles, aliases: {}, fallback: "idle" };
+  const actions = {
+    idle_alive: { mode: "rig", emotion: "idle", power: .9, sway: 1, bob: 0, tilt: 0, turn: 0, nod: 0, ear: 0 },
+    pet: { mode: "rig", emotion: "happy", power: .8, sway: 0, bob: -2, tilt: 3, turn: 0, nod: 0, ear: 0 },
+    win: { mode: "rig", emotion: "happy", power: 1, sway: 2, bob: -7, tilt: 0, turn: 0, nod: 0, ear: 0 },
+    surprise: { mode: "rig", emotion: "surprise", power: 1, sway: 0, bob: -6, tilt: 0, turn: 0, nod: -4, ear: 0 },
+    dance_excited: { mode: "rig", emotion: "excited", power: 1, sway: 10, bob: -8, tilt: 6, turn: 0, nod: 0, ear: 0 },
+    sad: { mode: "rig", emotion: "sad", power: .85, sway: 0, bob: 0, tilt: -3, turn: 0, nod: 6, ear: 0 },
+    sleep: { mode: "rig", emotion: "sleep", power: .9, sway: 0, bob: 2, tilt: 0, turn: 0, nod: 5, ear: 0 }
+  };
+  return { manifest: { schemaVersion: "1.0", characterId: "synthetic", displayName: "Synthetic demo", packVersion: "0.1.0",
+      renderer: { primary: "mesh_webp", supported: ["mesh_webp", "full_webp"] },
+      license: { name: "Project-generated synthetic demo", file: "LICENSE.md" },
+      textures: [{ id: "idle", path: "synthetic" }], supportedExpressions: EMOTIONS.slice(), supportedMotions: Object.keys(actions),
+      requiredRigFeatures: ["baseResolution", "footAnchor", "neckPivot", "torsoMesh", "faceOverlay", "bubbleAnchor"],
+      fallbacks: { default: ["idle_alive", "idle"] }, files: {} },
+    rig, expressions, motions: { schemaVersion: "1.0", defaultAction: "idle_alive", actions, fallbacks: { unknown: ["idle_alive", "idle"] } },
+    images: { idle: cv }, synthetic: true };
+}
+
+async function loadImage(url) {
+  return new Promise((resolve, reject) => { const img = new Image(); img.onload = () => resolve(img); img.onerror = () => reject(new Error("image failed: " + url)); img.src = url; });
+}
+async function loadRemotePack(id) {
+  const base = "../../app/src/main/assets/characters/" + id + "/";
+  const [manifest, rig, expressions, motions] = await Promise.all(["manifest.json", "rig.json", "expressions.json", "motions.json"].map(f => fetch(base + f).then(r => { if (!r.ok) throw new Error(f + " " + r.status); return r.json(); })));
+  const images = {};
+  const paths = new Map();
+  for (const t of manifest.textures) paths.set(t.id, t.path);
+  const need = new Set(Object.values(expressions.styles).map(s => s.texture));
+  for (const e of rig.ears || []) need.add(e.texture);
+  if (rig.face.irisTexture) need.add(rig.face.irisTexture);
+  await Promise.all(Array.from(need).filter(tid => paths.has(tid)).map(async tid => { images[tid] = await loadImage(base + paths.get(tid)); }));
+  return { manifest, rig, expressions, motions, images, synthetic: false };
+}
+async function loadFolderPack(fileList) {
+  const files = Array.from(fileList || []);
+  if (!files.length) return null;
+  const names = files.map(f => f.webkitRelativePath || f.name);
+  const first = names[0].split("/")[0];
+  const rooted = files.every((f, i) => names[i].split("/").length > 1 && names[i].split("/")[0] === first);
+  const rels = names.map(n => rooted ? n.split("/").slice(1).join("/") : n);
+  const map = new Map(); files.forEach((f, i) => map.set(rels[i], f));
+  const readJson = async (p) => { const f = map.get(p); if (!f) throw new Error("missing " + p); return JSON.parse(await f.text()); };
+  const [manifest, rig, expressions, motions] = await Promise.all(["manifest.json", "rig.json", "expressions.json", "motions.json"].map(readJson));
+  const images = {};
+  const loadOne = async (path, key) => { const f = map.get(path); if (!f) return; const url = URL.createObjectURL(f); try { images[key] = await loadImage(url); } finally { /* keep URL alive for image lifetime */ } };
+  const paths = new Map(); for (const t of manifest.textures) paths.set(t.id, t.path);
+  const need = new Set(Object.values(expressions.styles).map(s => s.texture));
+  for (const e of rig.ears || []) need.add(e.texture);
+  if (rig.face.irisTexture) need.add(rig.face.irisTexture);
+  for (const tid of need) if (paths.has(tid)) await loadOne(paths.get(tid), tid);
+  return { manifest, rig, expressions, motions, images, synthetic: false };
+}
+
+function resolveStyle(pack, emo) {
+  const ex = pack.expressions;
+  const key = String(emo || "").toLowerCase();
+  if (ex.styles && ex.styles[key]) return key;
+  if (ex.aliases && ex.aliases[key] && ex.styles[ex.aliases[key]]) return ex.aliases[key];
+  if (ex.fallback && ex.styles[ex.fallback]) return ex.fallback;
+  return ex.default;
+}
+function baseImage(pack, emo) {
+  const style = resolveStyle(pack, emo);
+  const tex = pack.expressions.styles[style].texture;
+  return pack.images[tex] || pack.images[pack.expressions.styles[pack.expressions.default].texture] || Object.values(pack.images)[0];
+}
+
+function populateActions() {
+  const sel = $("actionSelect"); const actions = currentPack ? currentPack.motions.actions : {};
+  const ids = Object.keys(actions);
+  sel.innerHTML = "";
+  for (const id of ids) { const o = document.createElement("option"); o.value = id; o.textContent = id + " → " + (actions[id].emotion || "idle"); sel.appendChild(o); }
+  if (ids.includes("pet")) sel.value = "pet"; else if (ids.length) sel.value = ids[0];
+}
+async function usePack(id) {
+  currentId = id; state.sway = state.swayV = state.bob = state.bobV = state.tilt = state.tiltV = state.turn = state.turnV = state.nod = state.nodV = state.ear = state.earV = 0;
+  simTime = 0;
+  if (id === "synthetic") {
+    currentPack = makeSyntheticPack();
+    setBanner("Synthetic built-in pack loaded (procedural artwork only — no third-party assets). Real packs load through a local server or the folder picker.");
+  } else {
+    try {
+      if (location.protocol === "file:") throw new Error("file:// blocks fetch of relative pack files");
+      currentPack = await loadRemotePack(id);
+      setBanner("Loaded real pack “" + currentId + "” from local relative path. Product default remains OFF / LEGACY.");
+    } catch (e) {
+      usePack("synthetic").then(() => { $("packSelect").value = "synthetic"; setBanner("Could not load “" + id + "” via local server (" + e.message + "). Falling back to the built-in synthetic pack; serve engawa/ over http or pick the pack folder.", true); });
+      return;
+    }
+  }
+  populateActions(); updateFlagState();
+}
+function updateFlagState() {
+  $("flagState").textContent = "Product default: Stage 4 + portable pack OFF → legacy path (demo shows both; synthetic = " + (currentId === "synthetic") + ")";
+}
+
+// ---------------------------------------------------------------- motion simulation
+function motionTargets() {
+  const action = currentPack && currentPack.motions.actions[$("actionSelect").value];
+  const lim = currentPack ? currentPack.rig.limits : { sway: 18, bob: 20, tilt: 14, turn: 14, nod: 14, ear: 1.5 };
+  const m = action && action.mode !== "passthrough" ? action : (currentPack ? currentPack.motions.actions[currentPack.motions.defaultAction] : {});
+  const pw = (m && m.power) || 1;
+  const t = simTime;
+  return {
+    emo: (m && m.emotion) || "idle", power: pw,
+    sway: clamp(((m && m.sway) || 0) * pw + Math.sin(t * 0.9) * 1.4, -lim.sway, lim.sway),
+    bob: clamp(((m && m.bob) || 0) * pw + Math.sin(t * 2.1) * 1.9, -lim.bob, lim.bob),
+    tilt: clamp(((m && m.tilt) || 0) * pw + Math.sin(t * 0.7) * 0.5, -lim.tilt, lim.tilt),
+    turn: clamp(((m && m.turn) || 0) * pw, -lim.turn, lim.turn),
+    nod: clamp(((m && m.nod) || 0) * pw, -lim.nod, lim.nod),
+    ear: clamp(((m && m.ear) || 0) * pw + Math.sin(t * 1.7) * 0.15, -lim.ear, lim.ear),
+    talk: (Math.floor(t / 2.6) % 2 === 0 && (t % 2.6) < 1.5) ? clamp(0.35 + 0.45 * Math.abs(Math.sin(t * 13)), 0, 1) : 0
+  };
+}
+function springStep(cur, vel, target, stiff, damp, constrained, dt) {
+  const force = (target - cur) * stiff - vel * damp;
+  if (!constrained) { vel += force * dt; cur += vel * dt; return [cur, vel]; }
+  const acc = clamp(force, -260, 260);
+  vel = clamp(vel + acc * dt, -36, 36);
+  cur += vel * dt;
+  return [cur, vel];
+}
+function stepSim(dt) {
+  if (!currentPack) return;
+  const tg = motionTargets();
+  const [s, sv] = springStep(state.sway, state.swayV, tg.sway, 74, 17.5, true, dt);
+  const [b, bv] = springStep(state.bob, state.bobV, tg.bob, 74, 17.5, true, dt);
+  const [ti, tv] = springStep(state.tilt, state.tiltV, tg.tilt, 74, 17.5, true, dt);
+  const [tu, tuv] = springStep(state.turn, state.turnV, tg.turn * 0.85, 74, 17.5, true, dt);
+  const [no, nov] = springStep(state.nod, state.nodV, tg.nod * 0.85, 74, 17.5, true, dt);
+  const [ea, eav] = springStep(state.ear, state.earV, tg.ear * 0.8, 74, 17.5, true, dt);
+  Object.assign(state, { sway: s, swayV: sv, bob: b, bobV: bv, tilt: ti, tiltV: tv, turn: tu, turnV: tuv, nod: no, nodV: nov, ear: ea, earV: eav, emo: tg.emo, emoPower: softPower(tg.power), speech: tg.talk });
+}
+
+// ---------------------------------------------------------------- shared face helpers
+function drawFace(ctx, pack, shiftX, shiftY, opt) {
+  const f = pack.rig.face, c = f.colors, emo = state.emo, talk = opt.speech;
+  const open = opt.open;
+  const smile = emo === "happy" || emo === "laugh" || emo === "laugh_big";
+  for (const d of [1, -1]) {
+    const ex = (d === 1 ? f.eyeLeft.x : f.eyeRight.x) * pack.rig.baseResolution.width + shiftX;
+    const ey = (d === 1 ? f.eyeLeft.y : f.eyeRight.y) * pack.rig.baseResolution.height + shiftY;
+    ctx.save(); ctx.translate(ex, ey);
+    const a = opt.blink ? 0.06 : clamp(open, 0.08, 1.25);
+    ctx.fillStyle = c.sclera; ctx.beginPath(); ctx.ellipse(0, 0, 15.5, Math.max(1.2, 9.6 * a), 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = c.ink; ctx.lineWidth = 3.2; ctx.strokeStyle = c.ink; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(-18.5 * d, -5 * a); ctx.quadraticCurveTo(0, -13 * a - (smile ? 5 : 0), 18.5 * d, -5 * a); ctx.stroke();
+    if (!opt.flatCutout) { ctx.fillStyle = "#7b3f61"; ctx.beginPath(); ctx.ellipse(0, 1, 4.6, 6.5 * a, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(-1.8, -2, 1.5, 0, Math.PI * 2); ctx.fill(); }
+    ctx.restore();
+  }
+  ctx.strokeStyle = c.brow; ctx.lineWidth = 2; ctx.lineCap = "round";
+  for (const bx of [f.browLeft, f.browRight]) {
+    const x = bx.x * pack.rig.baseResolution.width, y = bx.y * pack.rig.baseResolution.height - 2 + shiftY * 0.5;
+    ctx.beginPath(); ctx.moveTo(x - 17, y + (emo === "sad" ? 5 : -2)); ctx.quadraticCurveTo(x, y - 6, x + 17, y + (emo === "sad" ? 5 : -2)); ctx.stroke();
+  }
+  const m = f.mouth, mx = m.x * pack.rig.baseResolution.width + shiftX * 0.85, my = m.y * pack.rig.baseResolution.height + shiftY * 0.88;
+  const gap = Math.max(talk * 9.5, emo === "surprise" ? 4 : emo === "laugh_big" ? 6 : 0);
+  ctx.strokeStyle = c.ink; ctx.lineWidth = 2; ctx.lineCap = "round";
+  if (f.mouthStyle === "round") {
+    if (gap > 0.4) { ctx.fillStyle = c.mouth; ctx.beginPath(); ctx.ellipse(mx, my + 1.5, Math.min(9, 5 + gap * 0.4), Math.min(8, gap * 0.55), 0, 0, Math.PI * 2); ctx.fill(); }
+    ctx.beginPath(); ctx.moveTo(mx - 7, my); ctx.quadraticCurveTo(mx, my + (emo === "happy" ? 5 : 1), mx + 7, my); ctx.stroke();
+  } else {
+    if (gap > 0.4) { ctx.fillStyle = c.mouth; ctx.beginPath(); ctx.ellipse(mx, my + 2.5, Math.min(10, 5 + gap * 0.35), Math.min(9, gap * 0.55), 0, 0, Math.PI * 2); ctx.fill(); }
+    const curve = emo === "sad" || emo === "worry" ? -4 : emo === "happy" || smile ? 5 : 2.5;
+    ctx.beginPath(); ctx.moveTo(mx - 10, my - curve * 0.3); ctx.quadraticCurveTo(mx, my + curve + gap * 0.22, mx + 10, my - curve * 0.3); ctx.stroke();
+  }
+}
+
+// ---------------------------------------------------------------- Legacy V2 (approximate)
+function drawLegacy(ctx, pack, frameDt) {
+  const rig = pack.rig, bw = rig.baseResolution.width, bh = rig.baseResolution.height;
+  const img = baseImage(pack, state.emo); if (!img) return { bangsPasses: 0, footDriftPx: 0 };
+  ctx.save();
+  ctx.fillStyle = "#efe8e1"; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  const s = Math.min(ctx.canvas.width / bw, ctx.canvas.height / bh) * 0.94;
+  ctx.translate((ctx.canvas.width - bw * s) / 2, (ctx.canvas.height - bh * s) / 2); ctx.scale(s, s);
+  ctx.save();
+  // V2 rigid transform around a fixed legacy pivot (not the pack foot anchor)
+  const legacyPivotX = bw * 0.5, legacyPivotY = bh * 0.9;
+  ctx.translate(legacyPivotX + state.sway, legacyPivotY + state.bob);
+  ctx.rotate((state.tilt * Math.PI) / 180);
+  ctx.scale(1, 1 + Math.sin(simTime * 2.1) * 0.005);
+  ctx.translate(-legacyPivotX, -legacyPivotY);
+  ctx.drawImage(img, 0, 0, bw, bh);
+  // V2 triple-bangs ghosting (approximate)
+  const bg = rig.face.bangsRegion;
+  let bangsPasses = 0;
+  if (bg) for (const off of [0, 1.6, 3.0]) {
+    ctx.save(); ctx.beginPath(); ctx.rect(bg.x * bw + off, bg.y * bh + off * 0.5, bg.w * bw, bg.h * bh); ctx.clip();
+    ctx.drawImage(img, bg.x * bw, bg.y * bh, bg.w * bw, bg.h * bh, bg.x * bw, bg.y * bh, bg.w * bw, bg.h * bh); ctx.restore(); bangsPasses++;
+  }
+  // flat cutout skin repaint + old face (approximate)
+  const f = rig.face, ex = (f.eyeLeft.x + f.eyeRight.x) / 2 * bw, ey = (f.eyeLeft.y + f.mouth.y) / 2 * bh;
+  ctx.fillStyle = f.colors.skin; ctx.beginPath(); ctx.ellipse(ex, ey, bw * 0.17, bh * 0.155, 0, 0, Math.PI * 2); ctx.fill();
+  drawFace(ctx, pack, clamp(state.turn * 0.26, -3.2, 3.2), clamp(state.nod * 0.22, -2.8, 2.8), { speech: state.speech, open: 1.0, blink: false, flatCutout: true });
+  ctx.restore();
+  ctx.restore();
+  // Foot drift caused by rotating/offsetting the whole bitmap around legacy pivot
+  const rad = (state.tilt * Math.PI) / 180;
+  const rx = rig.footAnchor.x * bw - legacyPivotX, ry = rig.footAnchor.y * bh - legacyPivotY;
+  const legacyFootX = legacyPivotX + state.sway + rx * Math.cos(rad) - ry * Math.sin(rad);
+  const legacyFootY = legacyPivotY + state.bob + rx * Math.sin(rad) + ry * Math.cos(rad);
+  return { bangsPasses, footDriftPx: Math.hypot(legacyFootX - rig.footAnchor.x * bw, legacyFootY - rig.footAnchor.y * bh) };
+}
+
+// ---------------------------------------------------------------- Stage 4 Method G (approximate JS mirror)
+function triArea2(ax, ay, bx, by, cx, cy) { return (bx - ax) * (cy - ay) - (by - ay) * (cx - ax); }
+function drawTri(ctx, img, sx0, sy0, sx1, sy1, sx2, sy2, dx0, dy0, dx1, dy1, dx2, dy2) {
+  const denom = (sx1 - sx0) * (sy2 - sy0) - (sx2 - sx0) * (sy1 - sy0);
+  if (Math.abs(denom) < 1e-6) return;
+  const a = ((dx1 - dx0) * (sy2 - sy0) - (dx2 - dx0) * (sy1 - sy0)) / denom;
+  const c = ((dy1 - dy0) * (sy2 - sy0) - (dy2 - dy0) * (sy1 - sy0)) / denom;
+  const b = ((dx2 - dx0) * (sx1 - sx0) - (dx1 - dx0) * (sx2 - sx0)) / denom;
+  const d = ((dy2 - dy0) * (sx1 - sx0) - (dy1 - dy0) * (sx2 - sx0)) / denom;
+  const e = dx0 - a * sx0 - b * sy0, f = dy0 - c * sx0 - d * sy0;
+  const mx = (dx0 + dx1 + dx2) / 3, my = (dy0 + dy1 + dy2) / 3;
+  const exp = (v, mid) => v + (v >= mid ? 0.5 : -0.5);
+  ctx.save(); ctx.beginPath(); ctx.moveTo(exp(dx0, mx), exp(dy0, my)); ctx.lineTo(exp(dx1, mx), exp(dy1, my)); ctx.lineTo(exp(dx2, mx), exp(dy2, my)); ctx.closePath(); ctx.clip();
+  ctx.transform(a, b, c, d, e, f); ctx.drawImage(img, 0, 0); ctx.restore();
+}
+function drawStage4(ctx, pack) {
+  const rig = pack.rig, bw = rig.baseResolution.width, bh = rig.baseResolution.height, f = rig.face;
+  const img = baseImage(pack, state.emo);
+  const stats = { triangles: 0, inversions: 0, earMeshes: 0, bangsPasses: 0, mouthDraws: 0, featurePasses: 0, humorAccents: 0, maxFootDriftPx: 0, minArea: 1, maxArea: 1 };
+  if (!img) return stats;
+  ctx.save();
+  ctx.fillStyle = "#efe8e1"; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  const sc = Math.min(ctx.canvas.width / bw, ctx.canvas.height / bh) * 0.94;
+  ctx.translate((ctx.canvas.width - bw * sc) / 2, (ctx.canvas.height - bh * sc) / 2); ctx.scale(sc, sc);
+  const footX = rig.footAnchor.x * bw, footY = rig.footAnchor.y * bh, neckX = rig.neckPivot.x * bw, neckY = rig.neckPivot.y * bh;
+  const breath = Math.sin(simTime * 2.1);
+  const swayX = state.sway, bobY = state.bob, tiltDeg = state.tilt;
+  const mesh = rig.torsoMesh;
+  if (mesh && mesh.xs && mesh.ys && mesh.xs.length >= 2 && mesh.ys.length >= 2) {
+    const xs = mesh.xs.map(v => v * bw), ys = mesh.ys.map(v => v * bh), pts = [];
+    for (let r = 0; r < ys.length; r++) {
+      const v = (ys[ys.length - 1] - ys[r]) / Math.max(1e-6, ys[ys.length - 1] - ys[0]);
+      const vs = v * v * (3 - 2 * v), chest = Math.sin(Math.PI * v) * 0.012 * breath, rot = (tiltDeg * Math.PI / 180) * vs * 0.35;
+      const cr = Math.cos(rot), sr = Math.sin(rot), row = [];
+      for (let c = 0; c < xs.length; c++) {
+        const rx = (xs[c] - footX) * (1 + chest), ry = ys[r] - footY;
+        const dx = footX + rx * cr - ry * sr + swayX * vs * 0.65, dy = footY + rx * sr + ry * cr + bobY * vs * 0.55;
+        if (r === ys.length - 1) stats.maxFootDriftPx = Math.max(stats.maxFootDriftPx, Math.hypot(dx - xs[c], dy - ys[r]));
+        row.push([dx, dy]);
+      }
+      pts.push(row);
+    }
+    for (let r = 0; r < ys.length - 1; r++) for (let c = 0; c < xs.length - 1; c++) {
+      const sx0 = xs[c], sy0 = ys[r], sx1 = xs[c + 1], sy1 = ys[r + 1];
+      const [dx00, dy00] = pts[r][c], [dx10, dy10] = pts[r][c + 1], [dx01, dy01] = pts[r + 1][c], [dx11, dy11] = pts[r + 1][c + 1];
+      const restA = triArea2(sx0, sy0, sx1, sy0, sx1, sy1);
+      const a1 = triArea2(dx00, dy00, dx10, dy10, dx11, dy11), a2 = triArea2(dx00, dy00, dx11, dy11, dx01, dy01);
+      stats.triangles += 2;
+      if (a1 <= 0 || a2 <= 0) { stats.inversions++; continue; }
+      stats.minArea = Math.min(stats.minArea, a1 / restA, a2 / restA);
+      stats.maxArea = Math.max(stats.maxArea, a1 / restA, a2 / restA);
+      drawTri(ctx, img, sx0, sy0, sx1, sy0, sx1, sy1, dx00, dy00, dx10, dy10, dx11, dy11);
+      drawTri(ctx, img, sx0, sy0, sx1, sy1, sx0, sy1, dx00, dy00, dx11, dy11, dx01, dy01);
+    }
+  }
+  // head transform around pack neck pivot
+  ctx.save();
+  const headX = neckX + swayX * 0.65, headY = neckY + bobY * 0.55, headTilt = tiltDeg * 0.72 + state.turn * 0.14;
+  ctx.translate(headX, headY); ctx.rotate((headTilt * Math.PI) / 180); ctx.translate(-neckX, -neckY);
+  // ears (optional): pack defines meshes; skip cleanly when absent
+  const earBoxes = rig.ears || [];
+  const doEars = () => {
+    for (const ear of earBoxes) {
+      const eimg = pack.images[ear.texture] || img, b = ear.bounds;
+      const x0 = b.x0 * bw, y0 = b.y0 * bh, x1 = b.x1 * bw, y1 = b.y1 * bh, px = ear.pivot.x * bw, py = ear.pivot.y * bh;
+      const xs = [x0, (x0 + x1) / 2, x1], ys = [y0, y0 + (y1 - y0) * 0.52, y1];
+      const angleDeg = clamp((ear.side < 0 ? -state.ear * 9.5 : state.ear * 9.5) + Math.sin(simTime * 19) * 0.25, -18, 16);
+      const perk = 1 + clamp(state.ear * 0.045, -0.06, 0.06), rad = (angleDeg * Math.PI) / 180, pts = [];
+      for (let r = 0; r < 3; r++) {
+        const v = (ys[2] - ys[r]) / Math.max(1e-6, ys[2] - ys[0]), row = [];
+        for (let c = 0; c < 3; c++) {
+          const rx = xs[c] - px, ry = (ys[r] - py) * (1 + (clamp(perk, 0.92, 1.08) - 1) * v), a = rad * (0.25 + 0.75 * v);
+          row.push([px + rx * Math.cos(a) - ry * Math.sin(a), py + rx * Math.sin(a) + ry * Math.cos(a)]);
+        }
+        pts.push(row);
+      }
+      for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++) {
+        const sx0 = xs[c], sy0 = ys[r], sx1 = xs[c + 1], sy1 = ys[r + 1];
+        const [dx00, dy00] = pts[r][c], [dx10, dy10] = pts[r][c + 1], [dx01, dy01] = pts[r + 1][c], [dx11, dy11] = pts[r + 1][c + 1];
+        const restA = triArea2(sx0, sy0, sx1, sy0, sx1, sy1);
+        const a1 = triArea2(dx00, dy00, dx10, dy10, dx11, dy11), a2 = triArea2(dx00, dy00, dx11, dy11, dx01, dy01);
+        stats.triangles += 2;
+        if (a1 <= 0 || a2 <= 0) { stats.inversions++; continue; }
+        stats.minArea = Math.min(stats.minArea, a1 / restA, a2 / restA); stats.maxArea = Math.max(stats.maxArea, a1 / restA, a2 / restA);
+        drawTri(ctx, eimg, sx0, sy0, sx1, sy0, sx1, sy1, dx00, dy00, dx10, dy10, dx11, dy11);
+        drawTri(ctx, eimg, sx0, sy0, sx1, sy1, sx0, sy1, dx00, dy00, dx11, dy11, dx01, dy01);
+      }
+      stats.earMeshes++;
+    }
+  };
+  doEars();
+  // head clipped above the neck seam
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, bw, neckY + bh * 0.012); ctx.clip(); ctx.drawImage(img, 0, 0, bw, bh); ctx.restore();
+  // single bangs pass
+  const bg = f.bangsRegion;
+  if (bg) {
+    const hDx = clamp(Math.sin(simTime * 1.6) * 1.6 * 0.24, -2, 2), hDy = clamp(Math.cos(simTime * 2.1) * 0.8 * 0.18, -1.5, 1.5);
+    ctx.save(); ctx.translate(hDx, hDy); ctx.beginPath(); ctx.rect(bg.x * bw, bg.y * bh, bg.w * bw, bg.h * bh); ctx.clip();
+    ctx.drawImage(img, bg.x * bw, bg.y * bh, bg.w * bw, bg.h * bh, bg.x * bw, bg.y * bh, bg.w * bw, bg.h * bh); ctx.restore();
+    stats.bangsPasses = 1;
+  }
+  if ($("faceMode").checked) {
+    const shiftX = clamp(state.turn * 0.26, -f.faceShiftBounds.x, f.faceShiftBounds.x), shiftY = clamp(state.nod * 0.22, -f.faceShiftBounds.y, f.faceShiftBounds.y);
+    const blink = (Math.floor(simTime * 2.3) % 13 === 0) && (simTime * 2.3 % 1 < 0.12);
+    drawFace(ctx, pack, shiftX, shiftY, { speech: state.speech, open: f.eyeOpen ?? 1.0, blink, flatCutout: false });
+    stats.featurePasses = 2; stats.mouthDraws = 1;
+  }
+  ctx.restore(); // head
+  // humor accent boundary (if a routine is active in the real rig; synthetic demo pulses with laugh)
+  if (state.emo === "laugh_big") stats.humorAccents = 1;
+  ctx.restore();
+  return stats;
+}
+
+// ---------------------------------------------------------------- render loop
+function updateStats(el, rows) {
+  el.innerHTML = rows.map(([k, v, warn]) => "<b>" + k + "</b><span" + (warn ? ' class="warn"' : "") + ">" + v + "</span>").join("");
+}
+let lastStatsUpdate = 0;
+function render(ts) {
+  if (lastTs === 0) lastTs = ts;
+  let dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000)); lastTs = ts;
+  if (playing) { simTime += dt; stepSim(dt); }
+  const pack = currentPack;
+  const lc = $("legacyCanvas").getContext("2d"), sc = $("stage4Canvas").getContext("2d");
+  if (pack) {
+    const legacy = drawLegacy(lc, pack, dt);
+    const stage4 = drawStage4(sc, pack);
+    if (ts - lastStatsUpdate > 90) {
+      lastStatsUpdate = ts;
+      const bw = pack.rig.baseResolution.width, bh = pack.rig.baseResolution.height;
+      updateStats($("legacyStats"), [
+        ["pack", pack.manifest.characterId + " (" + (pack.synthetic ? "synthetic" : "pack files") + ")"],
+        ["path", "LEGACY (product default)", false],
+        ["torso triangles", "0 (rigid whole image)"],
+        ["ears", (pack.rig.ears || []).length ? (pack.rig.ears.length + " static") : "none"],
+        ["bangs passes", String(legacy.bangsPasses), legacy.bangsPasses > 1],
+        ["torso foot drift", legacy.footDriftPx.toFixed(2) + " px (" + bw + "×" + bh + ")", legacy.footDriftPx > 1.0],
+        ["expression", resolveStyle(pack, state.emo)],
+        ["speech / lip-sync", state.speech > 0.05 ? "talk " + state.speech.toFixed(2) : "closed"]
+      ]);
+      updateStats($("stage4Stats"), [
+        ["pack", pack.manifest.characterId + " (" + pack.manifest.renderer.primary + ")"],
+        ["path", "Stage 4 Method G (debug only)", false],
+        ["torso triangles checked", stage4.triangles + " · inversions " + stage4.inversions, stage4.inversions > 0],
+        ["area ratio", stage4.minArea.toFixed(3) + " .. " + stage4.maxArea.toFixed(3)],
+        ["ear meshes", String(stage4.earMeshes)],
+        ["bangs passes", String(stage4.bangsPasses), stage4.bangsPasses > 1],
+        ["foot drift", (stage4.maxFootDriftPx < 0.0001 ? "0.00" : stage4.maxFootDriftPx.toFixed(3)) + " px", stage4.maxFootDriftPx > 1],
+        ["expression", resolveStyle(pack, state.emo) + " · emotion " + state.emo + " p=" + state.emoPower.toFixed(2)]
+      ]);
+    }
+  }
+  requestAnimationFrame(render);
+}
+
+$("loadBtn").addEventListener("click", () => usePack($("packSelect").value));
+$("packSelect").addEventListener("change", () => usePack($("packSelect").value));
+$("folderInput").addEventListener("change", async (e) => {
+  try {
+    const p = await loadFolderPack(e.target.files);
+    if (!p) return;
+    currentPack = p; currentId = p.manifest.characterId; simTime = 0;
+    populateActions(); updateFlagState();
+    setBanner("Loaded real pack “" + currentId + "” from local folder (" + Object.keys(p.images).length + " textures decoded). Source files untouched.");
+  } catch (err) { setBanner("Folder load failed: " + err.message, true); }
+});
+$("playBtn").addEventListener("click", () => { playing = !playing; $("playBtn").textContent = playing ? "Pause" : "Play"; });
+$("resetBtn").addEventListener("click", () => { for (const k of Object.keys(state)) if (k.endsWith("V")) state[k] = 0; simTime = 0; });
+$("actionSelect").innerHTML = '<option value="pet">pet</option>';
+requestAnimationFrame(render);
+usePack("synthetic");
+</script>
+</body>
+</html>

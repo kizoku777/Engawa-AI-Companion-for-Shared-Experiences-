@@ -55,7 +55,16 @@ public final class MainActivity extends Activity {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private java.time.YearMonth usageMonth;
     private Veranda veranda;
+    private OnboardingView onboardingView;
     private WebpMascot profileArt;
+    private boolean brandNewBeforeMigration;
+    private TimeTheme.Slot lastThemeSlot;
+    private boolean clockRegistered;
+    private final android.content.BroadcastReceiver clockReceiver = new android.content.BroadcastReceiver() {
+        @Override public void onReceive(android.content.Context context, Intent intent) {
+            syncTimeTheme(false);
+        }
+    };
 
     private DiaryPort diary = new DiaryPort() {
         public List<Day> days(int limit) {
@@ -76,19 +85,115 @@ public final class MainActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         store = Store.get(this);
+        brandNewBeforeMigration = store.prefs.getAll().isEmpty();
         SettingsMigration.migrate(store.prefs);
         // Phase 10: start the shared memory store early (legacy archive + episodic DB migration run on its worker).
         CompanionMemory.get(this);
+        TimeTheme.Palette initialPalette = TimeTheme.sync(store.prefs);
+        lastThemeSlot = initialPalette.slot();
         getWindow().setDecorFitsSystemWindows(false);
         getWindow().setStatusBarColor(Color.TRANSPARENT);
         getWindow().setNavigationBarColor(Color.TRANSPARENT);
         getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0, () -> {
+            if (onboardingView != null) {
+                if (!onboardingView.handleBack()) moveTaskToBack(true);
+                return;
+            }
             if (veranda != null && veranda.back()) return;
             if ("home".equals(page)) moveTaskToBack(true); else home();
         });
         voice = new Voice(this);
         handle(getIntent());
+        applySystemBarAppearance(initialPalette.night());
     }
+
+    private void applySystemBarAppearance(boolean night) {
+        View decor = getWindow() == null ? null : getWindow().getDecorView();
+        if (decor == null) return;
+        var controller = decor.getWindowInsetsController();
+        if (controller == null) return;
+        int mask = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+        controller.setSystemBarsAppearance(night ? 0 : mask, mask);
+    }
+
+    private boolean hasExistingUserData() {
+        try {
+            return !store.rows("chat", 1).isEmpty() || !store.rows("memory", 1).isEmpty();
+        } catch (RuntimeException ignored) {
+            return false;
+        }
+    }
+
+    void syncTimeTheme(boolean force) {
+        if (store == null) return;
+        TimeTheme.Palette next = TimeTheme.resolve(java.time.ZonedDateTime.now(), store.prefs);
+        boolean changed = force || lastThemeSlot != next.slot() || TimeTheme.active().bg() != next.bg();
+        if (!changed) return;
+        lastThemeSlot = next.slot();
+        TimeTheme.setActive(next);
+        applySystemBarAppearance(next.night());
+        if (veranda != null) {
+            getWindow().getDecorView().setBackgroundColor(Ui.tabBar());
+            veranda.refreshTheme();
+        } else if (onboardingView != null) {
+            getWindow().getDecorView().setBackgroundColor(Ui.tabBar());
+            onboardingView.goToStep(onboardingView.currentStep());
+        } else {
+            getWindow().getDecorView().setBackgroundColor(Ui.bg());
+        }
+    }
+
+    void toggleQuickObservationPause() {
+        if (store.flag("observe")) {
+            store.prefs.edit().putBoolean("observe", false).putBoolean("audioContext", false).apply();
+            stopService(new Intent(this, PlaybackService.class));
+            Ai.cancelAll();
+            SpontaneousSpeechIntegration.resetSession();
+            ShadowEvaluationLog.bumpEpoch();
+            ShadowEvaluationLog.clearAll(ShadowEvaluationLog.dirFor(this));
+            refreshObservation();
+            if (veranda != null) veranda.onEmergencyStop();
+            toast("観察を一時停止しました（常駐や設定は維持されます）");
+        } else {
+            toast("観察の再開は設定の「プライバシーと記憶」から許可できます");
+            settings();
+        }
+    }
+
+    void onboarding(int initialStep) {
+        page = "onboarding";
+        if (veranda != null) veranda.running(false);
+        veranda = null;
+        if (chat != null) chat.stop();
+        chat = null;
+        profileArt = null;
+        TimeTheme.sync(store.prefs);
+        applySystemBarAppearance(Ui.isNight());
+        getWindow().getDecorView().setBackgroundColor(Ui.tabBar());
+        onboardingView = new OnboardingView(this, store, new OnboardingView.Host() {
+            @Override public void onOnboardingFinished() {
+                onboardingView = null;
+                home();
+            }
+            @Override public void onOpenExcludeApps() { excludeApps(); }
+            @Override public void onRequestOverlayPermission() {
+                if (Settings.canDrawOverlays(MainActivity.this)) {
+                    toast("すでに許可されています");
+                } else {
+                    startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                            Uri.parse("package:" + getPackageName())));
+                }
+            }
+            @Override public void onRequestAccessibilityPermission() {
+                startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+            }
+        }, initialStep);
+        setContentView(onboardingView);
+        onboardingView.running(foreground);
+    }
+
+    OnboardingView currentOnboarding() { return onboardingView; }
 
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
@@ -98,28 +203,52 @@ public final class MainActivity extends Activity {
 
     private void handle(Intent intent) {
         String action = intent == null ? null : intent.getAction();
-        if ("settings".equals(action)) settings();
+        boolean forceOnboarding = intent != null && intent.getBooleanExtra("forceOnboarding", false);
+        if ("settings".equals(action)) { onboardingView = null; settings(); }
         // Notifications of pre-0.6 model downloads may still open this action.
-        else if ("models".equals(action)) settings();
+        else if ("models".equals(action)) { onboardingView = null; settings(); }
         else if ("voice".equals(action) && MuseOverlay.consumeVoiceRequest(intent.getStringExtra("museVoiceRequest"))) {
+            onboardingView = null;
             home();
             overlayVoice = true;
             startSpeech();
-        } else home();
+        } else if (OnboardingState.shouldShow(store.prefs, brandNewBeforeMigration, hasExistingUserData(), forceOnboarding)) {
+            int startStep = forceOnboarding ? OnboardingState.STEP_WELCOME : OnboardingState.savedStep(store.prefs);
+            onboarding(startStep);
+        } else {
+            onboardingView = null;
+            home();
+        }
     }
 
     @Override protected void onResume() {
         super.onResume();
         foreground = true;
-        if(starting) ui.postDelayed(this::advanceStart, 400);
-        if(awaitingOverlay)ui.post(this::readyWhenBound);
+        if (!clockRegistered) {
+            var filter = new android.content.IntentFilter();
+            filter.addAction(Intent.ACTION_TIME_TICK);
+            filter.addAction(Intent.ACTION_TIME_CHANGED);
+            filter.addAction(Intent.ACTION_TIMEZONE_CHANGED);
+            filter.addAction(Intent.ACTION_DATE_CHANGED);
+            registerReceiver(clockReceiver, filter);
+            clockRegistered = true;
+        }
+        syncTimeTheme(false);
+        if (starting) ui.postDelayed(this::advanceStart, 400);
+        if (awaitingOverlay) ui.post(this::readyWhenBound);
         if (veranda != null) veranda.running(true);
+        if (onboardingView != null) onboardingView.running(true);
         offerRetiredModelCleanup();
     }
 
     @Override protected void onPause() {
         foreground = false;
+        if (clockRegistered) {
+            try { unregisterReceiver(clockReceiver); } catch (IllegalArgumentException ignored) {}
+            clockRegistered = false;
+        }
         if (veranda != null) veranda.running(false);
+        if (onboardingView != null) onboardingView.running(false);
         super.onPause();
     }
 
@@ -148,13 +277,17 @@ public final class MainActivity extends Activity {
     private void base(String title, boolean scroll) {
         if (veranda != null) veranda.running(false);
         veranda = null;
+        if (onboardingView != null) onboardingView.running(false);
+        onboardingView = null;
         profileArt = null;
         if (chat != null) chat.stop();
         chat = null;
 
+        TimeTheme.sync(store.prefs);
+        applySystemBarAppearance(Ui.isNight());
         LinearLayout outer = Ui.column(this);
-        outer.setBackgroundColor(Ui.BG);
-        getWindow().getDecorView().setBackgroundColor(Ui.BG);
+        outer.setBackgroundColor(Ui.bg());
+        getWindow().getDecorView().setBackgroundColor(Ui.bg());
 
         if (scroll) {
             ScrollView scroller = new ScrollView(this);
@@ -190,12 +323,12 @@ public final class MainActivity extends Activity {
 
     static final int TAB_HOME = 0, TAB_MEMORIES = 1, TAB_PROFILE = 2, TAB_API = 3, TAB_SETTINGS = 4;
 
-    /** Frosted warm ivory 5-tab bar with crisp vector icons and soft sakura active pill. */
+    /** Frosted TimeTheme-synced 5-tab bar with crisp vector icons and accessible active pill. */
     private LinearLayout tabs(int index) {
         LinearLayout wrapper = Ui.column(this);
-        wrapper.setBackgroundColor(Ui.TAB_BAR);
+        wrapper.setBackgroundColor(Ui.tabBar());
         View topBorder = new View(this);
-        topBorder.setBackgroundColor(Ui.BORDER);
+        topBorder.setBackgroundColor(Ui.border());
         wrapper.addView(topBorder, new LinearLayout.LayoutParams(-1, Math.max(1, Ui.dp(this, 1))));
 
         LinearLayout bar = Ui.row(this);
@@ -218,12 +351,12 @@ public final class MainActivity extends Activity {
             b.setTypeface(Typeface.DEFAULT, active ? Typeface.BOLD : Typeface.NORMAL);
             b.setSelected(active);
             b.setGravity(Gravity.CENTER);
-            b.setBackground(active ? Ui.background(this, Ui.ACCENT_SOFT, 20) : null);
-            b.setTextColor(active ? Ui.ACCENT : Ui.MUTED);
+            b.setBackground(active ? Ui.background(this, Ui.accentSoft(), 20) : null);
+            b.setTextColor(active ? Ui.accentInk() : Ui.muted());
             Drawable icon = getDrawable(icons[i]);
             if (icon != null) {
                 icon = icon.mutate();
-                icon.setTint(active ? Ui.ACCENT : Ui.MUTED);
+                icon.setTint(active ? Ui.accentInk() : Ui.muted());
                 int s = Ui.dp(this, 20);
                 icon.setBounds(0, 0, s, s);
                 b.setCompoundDrawables(null, icon, null, null);
@@ -316,7 +449,12 @@ public final class MainActivity extends Activity {
                 checks[i] = check;
                 box.addView(check);
             }
+            box.setPadding(Ui.dp(context, 20), Ui.dp(context, 10), Ui.dp(context, 20), Ui.dp(context, 28));
             dialogView = new ScrollView(context);
+            dialogView.setVerticalScrollBarEnabled(true);
+            dialogView.setScrollbarFadingEnabled(false);
+            dialogView.setVerticalFadingEdgeEnabled(true);
+            dialogView.setFadingEdgeLength(Ui.dp(context, 20));
             dialogView.addView(box);
         }
         String mode() {
@@ -391,18 +529,25 @@ public final class MainActivity extends Activity {
     void home() {
         page = "home";
         if (veranda != null) veranda.running(false);
+        if (onboardingView != null) onboardingView.running(false);
+        onboardingView = null;
         if (chat != null) chat.stop();
         profileArt = null;
+
+        TimeTheme.sync(store.prefs);
+        applySystemBarAppearance(Ui.isNight());
+        getWindow().getDecorView().setBackgroundColor(Ui.tabBar());
 
         LinearLayout controls = Ui.column(this);
         controls.setGravity(Gravity.CENTER_HORIZONTAL);
         boolean active = MuseOverlay.active != null;
         Button together = Ui.pillButton(this,
                 active ? "常駐を停止" : "一緒に過ごす",
-                active ? Ui.DANGER_SOFT : 0xF2FFFDF9,
-                active ? Ui.DANGER : Ui.WOOD,
-                active ? 0xFFE6B5BF : Ui.BORDER,
+                active ? Ui.dangerSoft() : Ui.bubbleBg(),
+                active ? Ui.danger() : Ui.wood(),
+                active ? Ui.danger() : Ui.border(),
                 () -> {
+                    VerandaTutorial.markDone(store.prefs, VerandaTutorial.Step.TOGETHER_START);
                     if (MuseOverlay.active != null) stopAll(); else startOverlay();
                     if (veranda != null) veranda.refreshControls();
                 });
@@ -412,8 +557,8 @@ public final class MainActivity extends Activity {
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-2, Ui.dp(this, 48));
         params.bottomMargin = Ui.dp(this, 10);
         controls.addView(together, params);
-        TextView guide=Ui.chip(this,"",0xF2FFFDF9,Ui.WOOD);
-        guide.setOnClickListener(v->settings());
+        TextView guide = Ui.chip(this, "", Ui.bubbleBg(), Ui.wood());
+        guide.setOnClickListener(v -> settings());
         guide.setVisibility(View.GONE);
         controls.addView(guide);
         controls.addView(tabs(TAB_HOME), new LinearLayout.LayoutParams(-1, -2));
@@ -431,6 +576,19 @@ public final class MainActivity extends Activity {
 
     void journal() {
         section("思い出", TAB_MEMORIES);
+
+        // Phase 4: one-time non-blocking tutorial hint on first Memories visit
+        var memHint = VerandaTutorial.nextMemoriesHint(store.prefs);
+        if (memHint != null) {
+            LinearLayout tipCard = Ui.card(this);
+            tipCard.setBackground(Ui.outlined(this, Ui.accentSoft(), Ui.accent(), 18));
+            tipCard.addView(Ui.text(this, memHint.message, 13, Ui.textColor()));
+            Ui.spaced(tipCard, Ui.pillButton(this, "わかりました", Ui.surface(), Ui.wood(), Ui.border(), () -> {
+                VerandaTutorial.markDone(store.prefs, memHint);
+                journal();
+            }), 8);
+            Ui.spaced(root, tipCard, 8);
+        }
 
         // 1. Stationery Diary Card (今日の日記・最近の日記)
         LinearLayout diaryCard = Ui.stationeryCard(this);
@@ -574,12 +732,12 @@ public final class MainActivity extends Activity {
         // 1. Hero Portrait Card
         LinearLayout hero = Ui.column(this);
         hero.setGravity(Gravity.CENTER_HORIZONTAL);
-        hero.setBackground(Ui.outlined(this, Ui.SURFACE, 0xFFF0C6D4, 24));
+        hero.setBackground(Ui.outlined(this, Ui.surface(), Ui.border(), 24));
         Ui.padding(hero, 20, 18);
 
         ImageView portrait = new ImageView(this);
         portrait.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        portrait.setBackground(Ui.outlined(this, Ui.ACCENT_SOFT, 0xFFF3D2DD, 22));
+        portrait.setBackground(Ui.outlined(this, Ui.accentSoft(), Ui.border(), 22));
         Ui.padding(portrait, 8, 8);
         LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(Ui.dp(this, 168), Ui.dp(this, 168));
         hero.addView(portrait, plp);
@@ -912,6 +1070,12 @@ public final class MainActivity extends Activity {
             sizeRow.addView(sb, lp);
         }
         Ui.spaced(togetherCard, sizeRow, 6);
+        togetherCard.addView(Ui.divider(this));
+        Ui.spaced(togetherCard, Ui.subtleRowButton(this, "初回ガイド・操作ヒントをもう一度見る", () -> {
+            VerandaTutorial.resetAll(store.prefs);
+            OnboardingState.resetForReplay(store.prefs);
+            onboarding(OnboardingState.STEP_WELCOME);
+        }), 4);
         Ui.spaced(root, togetherCard, 10);
 
         // ---- CARD 2: 生活サポート ----
@@ -1167,7 +1331,7 @@ public final class MainActivity extends Activity {
         Switch view = new Switch(this);
         view.setText(title);
         view.setTextSize(14);
-        view.setTextColor(Ui.TEXT);
+        view.setTextColor(Ui.textColor());
         view.setChecked(store.prefs.getBoolean(key, defaultOn));
         view.setMinHeight(Ui.dp(this, 44));
         view.setOnCheckedChangeListener((item, checked) -> {
@@ -1262,7 +1426,7 @@ public final class MainActivity extends Activity {
     private Switch consent(String label,boolean value){
         Switch option=new Switch(this);
         option.setText(label);
-        option.setTextColor(Ui.TEXT);
+        option.setTextColor(Ui.textColor());
         option.setChecked(value);
         return option;
     }
@@ -1282,15 +1446,20 @@ public final class MainActivity extends Activity {
         Switch pictures=consent("許可した画面の画像も DeepSeek へ送信",store.flag("deepseekImages"));
         box.addView(share);
         box.addView(pictures);
-        box.addView(Ui.text(this,"利用上限（米セント・0で停止）",13,Ui.MUTED));
-        EditText day=Ui.input(this,"日額",String.valueOf(store.number("dailyBudgetCents",100)));
-        EditText month=Ui.input(this,"月額",String.valueOf(store.number("monthlyBudgetCents",1000)));
+        box.addView(Ui.text(this,"利用上限（米セント・1日／1か月・0で停止）",13,Ui.MUTED));
+        EditText day=Ui.input(this,"日額（米セント）",String.valueOf(store.number("dailyBudgetCents",100)));
+        EditText month=Ui.input(this,"月額（米セント）",String.valueOf(store.number("monthlyBudgetCents",1000)));
         day.setInputType(InputType.TYPE_CLASS_NUMBER);
         month.setInputType(InputType.TYPE_CLASS_NUMBER);
-        box.addView(Ui.text(this,"1日",12,Ui.MUTED));box.addView(day);
-        box.addView(Ui.text(this,"1か月",12,Ui.MUTED));box.addView(month);
+        box.addView(Ui.text(this,"1日の上限（米セント：100 = 約150円）",12,Ui.MUTED));box.addView(day);
+        box.addView(Ui.text(this,"1か月の上限（米セント：1000 = 約1,500円）",12,Ui.MUTED));box.addView(month);
         box.addView(Ui.text(this,new UsageBudget(store).summary(),12,Ui.MUTED));
+        box.setPadding(box.getPaddingLeft(), box.getPaddingTop(), box.getPaddingRight(), Ui.dp(this, 24));
         ScrollView scroll=new ScrollView(this);
+        scroll.setVerticalScrollBarEnabled(true);
+        scroll.setScrollbarFadingEnabled(false);
+        scroll.setVerticalFadingEdgeEnabled(true);
+        scroll.setFadingEdgeLength(Ui.dp(this, 20));
         scroll.addView(box);
         var dialog=new AlertDialog.Builder(this).setTitle("DeepSeek Flash")
                 .setView(scroll).setNegativeButton("取消",null).setPositiveButton("保存",null);
@@ -1508,7 +1677,7 @@ public final class MainActivity extends Activity {
             boolean off = row.optLong("disabled") != 0;
             var disable = new android.widget.CheckBox(this);
             disable.setText("この記憶を AI に渡さない（削除せず無効化）");
-            disable.setTextColor(Ui.TEXT);
+            disable.setTextColor(Ui.textColor());
             disable.setChecked(off);
             disable.setOnCheckedChangeListener((view, value) -> store.setDisabled(row.optLong("id"), value));
             dialogView.addView(disable);
@@ -1926,7 +2095,7 @@ public final class MainActivity extends Activity {
             LinearLayout line = Ui.row(this);
             line.setGravity(Gravity.CENTER_VERTICAL);
             View dot = new View(this);
-            dot.setBackground(Ui.background(this, UsageChart.PURPOSE_COLORS[i], 5));
+            dot.setBackground(Ui.background(this, UsageChart.purposeColors()[i % 4], 5));
             line.addView(dot, new LinearLayout.LayoutParams(Ui.dp(this, 10), Ui.dp(this, 10)));
             TextView label = Ui.text(this, ApiUsage.label(ApiUsage.PURPOSES.get(i)), 13, Ui.TEXT);
             label.setPadding(Ui.dp(this, 8), 0, 0, 0);
@@ -2124,6 +2293,7 @@ public final class MainActivity extends Activity {
         starting=false; awaitingOverlay=false; waiting=0; stopService(new Intent(this, PlaybackService.class));
         stopService(new Intent(this, MuseOverlay.class));
         voice.stop();
+        if (veranda != null) veranda.onEmergencyStop();
         toast("常駐・観察・操作を停止しました");
     }
 
