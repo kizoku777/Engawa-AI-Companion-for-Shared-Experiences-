@@ -894,6 +894,11 @@ final class Store extends SQLiteOpenHelper {
         SQLiteDatabase db = getWritableDatabase();
         final String src = sourceId.strip();
         final String hash = hash16 == null ? "" : hash16.strip();
+        // Idempotent: a repeated delete of an already-tombstoned source must not bump the deletion generation.
+        if (ledgerSourceTombstoned(src)) {
+            return eraseDerivedRows(db, List.of(), List.of(src), "", deletionGeneration(),
+                    reason == null ? "source_delete" : reason);
+        }
         String prefix = src.contains(":") ? src.substring(0, src.indexOf(':')) : "source";
         long generation = beginDeletion(db, "ledgerSourceDelete", false,
                 gen -> new String[]{DEL_SOURCE_PREFIX + gen, src},
@@ -911,6 +916,15 @@ final class Store extends SQLiteOpenHelper {
         final String wk = MemoryKeys.normalizeKey(workKey == null ? "" : workKey);
         final String tt = title == null ? "" : title.strip();
         if (wk.isBlank() && tt.isBlank()) return 0;
+        boolean workTombstoned = wk.isBlank() || ledgerSourceTombstoned("work:" + wk);
+        boolean titleTombstoned = tt.isBlank() || tt.equals(wk) || ledgerSourceTombstoned("title:" + tt);
+        if (workTombstoned && titleTombstoned) {
+            List<String> roots = new ArrayList<>();
+            if (!wk.isBlank()) roots.add("work:" + wk);
+            if (!tt.isBlank()) roots.add("title:" + tt);
+            return eraseDerivedRows(db, List.of(), roots, wk, deletionGeneration(),
+                    reason == null ? "work_delete" : reason);
+        }
         long generation = beginDeletion(db, "ledgerWorkDelete", false,
                 gen -> new String[]{DEL_WORK_PREFIX + gen, "{\"workKey\":\"" + wk.replace("\"", "") + "\"}"},
                 (d, gen) -> {
