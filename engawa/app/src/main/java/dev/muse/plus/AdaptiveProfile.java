@@ -2,6 +2,7 @@ package dev.muse.plus;
 
 import dev.engawa.cognitive.adapt.PersonalAdaptation;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -592,7 +593,7 @@ final class AdaptiveProfile implements PersonalAdaptationPort {
 
     /** Purges observations/explicit values derived from a deleted memory text and recomputes learned state. */
     int forgetText(String deletedText, long now) {
-        if (!enabled() || deletedText == null || deletedText.isBlank()) return 0;
+        if (deletedText == null || deletedText.isBlank()) return 0;
         String needle = AdaptationSignalParser.clip(deletedText, 60);
         if (needle.length() < 2) return 0;
         return forgetMatching(needle, null, now);
@@ -600,43 +601,217 @@ final class AdaptiveProfile implements PersonalAdaptationPort {
 
     /** Purges observations/explicit values tied to a deleted work and recomputes learned state. */
     int forgetWork(String work, long now) {
-        if (!enabled() || work == null || work.isBlank()) return 0;
-        return forgetMatching(AdaptationSignalParser.clip(work, 40), work, now);
+        if (work == null || work.isBlank()) return 0;
+        String cleanWork = work.replaceAll("\\s+", " ").strip();
+        return forgetMatching(AdaptationSignalParser.clip(cleanWork, 40), cleanWork, now);
+    }
+
+    private static String normText(String raw) {
+        return raw == null ? "" : raw.replaceAll("\\s+", " ").strip();
+    }
+
+    /** True when a stored field contains the deleted text or is a clipped prefix/topic derived from it. */
+    private static boolean textMatches(String candidate, String needle) {
+        String c = normText(candidate);
+        String n = normText(needle);
+        if (c.isEmpty() || n.isEmpty()) return false;
+        if (c.contains(n)) return true;
+        if (c.length() >= 2 && n.contains(c)) return true; // persisted notes are clipped to 48 chars
+        if (c.startsWith(TOPIC_PREFIX)) {
+            String topic = c.substring(TOPIC_PREFIX.length()).strip();
+            if (topic.length() >= 2 && (n.contains(topic) || topic.contains(n))) return true;
+        }
+        return false;
+    }
+
+    private static boolean anyTextMatches(Collection<String> needles, String... candidates) {
+        if (needles == null || needles.isEmpty()) return false;
+        for (String needle : needles) {
+            if (needle == null || needle.isBlank()) continue;
+            for (String candidate : candidates) if (textMatches(candidate, needle)) return true;
+        }
+        return false;
+    }
+
+    private static boolean obsMatches(String domain, String value, String type, String note, String work,
+                                      Collection<String> needles, String deletedWork) {
+        if (deletedWork != null && !deletedWork.isBlank() && deletedWork.equals(normText(work))) return true;
+        return anyTextMatches(needles, note, value, domain);
+    }
+
+    private static boolean obsMatches(Obs o, Collection<String> needles, String deletedWork) {
+        return o != null && obsMatches(o.domain, o.value, o.type, o.note, o.work, needles, deletedWork);
+    }
+
+    private static boolean obsMatches(JSONObject o, Collection<String> needles, String deletedWork) {
+        if (o == null) return false;
+        return obsMatches(o.optString("domain", ""), o.optString("value", ""), o.optString("type", "direct"),
+                o.optString("note", ""), o.optString("work", ""), needles, deletedWork);
+    }
+
+    /** Removes matching explicit/hidden entries from a settings map in place. Returns true when changed. */
+    private static boolean stripSettingsMap(Map<String, Object> settings, Collection<String> needles, String deletedWork) {
+        if (settings == null || settings.isEmpty() || ((needles == null || needles.isEmpty())
+                && (deletedWork == null || deletedWork.isBlank()))) return false;
+        boolean changed = false;
+        if (settings.get("explicit") instanceof Map<?, ?> em) {
+            Map<String, Object> next = new LinkedHashMap<>();
+            for (Map.Entry<?, ?> e : em.entrySet()) {
+                String k = String.valueOf(e.getKey());
+                String v = e.getValue() == null ? "" : String.valueOf(e.getValue());
+                if (anyTextMatches(needles, k, v)) { changed = true; continue; }
+                next.put(k, e.getValue());
+            }
+            if (changed) settings.put("explicit", next);
+        }
+        boolean hiddenChanged = false;
+        if (settings.get("hidden") instanceof Map<?, ?> hm) {
+            Map<String, Object> next = new LinkedHashMap<>();
+            for (Map.Entry<?, ?> e : hm.entrySet()) {
+                String k = String.valueOf(e.getKey());
+                if (anyTextMatches(needles, k)) { hiddenChanged = true; continue; }
+                if (e.getValue() instanceof List<?> l) {
+                    List<Object> vals = new ArrayList<>();
+                    for (Object o : l) {
+                        String v = o == null ? "" : String.valueOf(o);
+                        if (anyTextMatches(needles, v)) { hiddenChanged = true; continue; }
+                        vals.add(o);
+                    }
+                    if (!vals.isEmpty()) next.put(k, vals);
+                } else if (e.getValue() != null) {
+                    if (anyTextMatches(needles, String.valueOf(e.getValue()))) { hiddenChanged = true; continue; }
+                    next.put(k, e.getValue());
+                }
+            }
+            if (hiddenChanged) {
+                settings.put("hidden", next);
+                changed = true;
+            }
+        }
+        return changed;
+    }
+
+    /** Strips observations/explicit/hidden values derived from deleted text/work from a persisted root JSON. */
+    private static boolean stripState(JSONObject root, Collection<String> needles, String deletedWork) {
+        if (root == null) return false;
+        boolean changed = false;
+        JSONArray obs = root.optJSONArray("observations");
+        if (obs != null) {
+            JSONArray keep = new JSONArray();
+            for (int i = 0; i < obs.length(); i++) {
+                JSONObject one = obs.optJSONObject(i);
+                if (one == null) { keep.put(obs.opt(i)); continue; }
+                if (obsMatches(one, needles, deletedWork)) { changed = true; continue; }
+                keep.put(one);
+            }
+            if (keep.length() != obs.length()) {
+                try { root.put("observations", keep); } catch (Exception ignored) {}
+                changed = true;
+            }
+        }
+        JSONObject settings = root.optJSONObject("settings");
+        if (settings != null) {
+            Map<String, Object> map = mapFromJson(settings);
+            if (stripSettingsMap(map, needles, deletedWork)) {
+                try { root.put("settings", settingsJson(map)); } catch (Exception ignored) {}
+                changed = true;
+            }
+        }
+        return changed;
+    }
+
+    /**
+     * Drops journal states that still contain deleted text/work and rebuilds the remaining hash chain.
+     * Returns a new array when changed, or null when nothing needed removal. Deleted states can then never
+     * be restored by rollbackTo.
+     */
+    static JSONArray purgeJournalArray(JSONArray source, Collection<String> needles, String deletedWork) {
+        if (source == null || source.length() == 0) return null;
+        boolean changed = false;
+        List<JSONObject> kept = new ArrayList<>();
+        for (int i = 0; i < source.length(); i++) {
+            JSONObject ev = source.optJSONObject(i);
+            if (ev == null) return null; // corrupt journal: leave for integrity fail-closed path
+            boolean hit = false;
+            try {
+                JSONObject state = new JSONObject(ev.optString("state", ""));
+                hit = stripState(state, needles, deletedWork);
+            } catch (Exception unreadable) { hit = false; }
+            if (hit) { changed = true; continue; }
+            kept.add(ev);
+        }
+        if (!changed) return null;
+        JSONArray out = new JSONArray();
+        String prev = "";
+        for (JSONObject ev : kept) {
+            long seq = ev.optLong("seq", 0);
+            String action = ev.optString("action", "change");
+            long at = ev.optLong("at", 0);
+            String state = ev.optString("state", "");
+            String hash = sha256(seq + "|" + action + "|" + at + "|" + state + "|" + prev);
+            try {
+                ev.put("prev", prev);
+                ev.put("hash", hash);
+            } catch (Exception ignored) {}
+            prev = hash;
+            out.put(ev);
+        }
+        return out;
+    }
+
+    /** Store-side helper: scrub a persisted adaptation root JSON with deleted text/work needles. */
+    static String purgePersistedRoot(String raw, Collection<String> needles, String deletedWork) {
+        if (raw == null || raw.isBlank()) return null;
+        try {
+            JSONObject root = new JSONObject(raw);
+            return stripState(root, needles, deletedWork) ? root.toString() : null;
+        } catch (Exception ignored) { return null; }
+    }
+
+    /** Store-side helper: scrub a persisted adaptation journal JSON (drops matching states and re-hashes). */
+    static String purgePersistedJournal(String raw, Collection<String> needles, String deletedWork) {
+        if (raw == null || raw.isBlank()) return null;
+        try {
+            JSONArray cleaned = purgeJournalArray(new JSONArray(raw), needles, deletedWork);
+            return cleaned == null ? null : cleaned.toString();
+        } catch (Exception ignored) { return null; }
     }
 
     private int forgetMatching(String needle, String work, long now) {
         ensureLoaded();
-        pendingAction = work != null ? "forget_work" : "forget_text";
+        List<String> needles = List.of(needle);
+        String action = work != null ? "forget_work" : "forget_text";
+        pendingAction = action;
+        boolean journalTouched = false;
+        if (!journalHealthy) {
+            // A corrupt journal is not trusted; delete it so deleted text cannot survive inside it.
+            try { env.deleteExtra(KEY_JOURNAL); } catch (Exception ignored) {}
+            journal = new JSONArray(); journalSeq = 0; journalPrev = ""; journalHealthy = true;
+            journalTouched = true;
+        }
         List<Obs> keep = new ArrayList<>();
         int removed = 0;
         for (Obs o : observations) {
-            boolean match = (o.note != null && o.note.contains(needle)) || (o.value != null && o.value.contains(needle))
-                    || (o.domain != null && o.domain.contains(needle)) || (work != null && work.equals(o.work));
-            if (match) removed++; else keep.add(o);
+            if (obsMatches(o, needles, work)) removed++; else keep.add(o);
         }
         Map<String, Object> settings = controller.exportUserSettings();
-        Map<String, Object> nextExplicit = new LinkedHashMap<>();
-        if (settings.get("explicit") instanceof Map<?, ?> em) {
-            for (Map.Entry<?, ?> e : em.entrySet()) {
-                String k = String.valueOf(e.getKey()), v = String.valueOf(e.getValue());
-                if (k.contains(needle) || v.contains(needle)) { removed++; continue; }
-                nextExplicit.put(k, e.getValue());
+        boolean settingsChanged = stripSettingsMap(settings, needles, work);
+        boolean stateChanged = removed > 0 || settingsChanged;
+        if (stateChanged) rebuildFrom(keep, settings, now);
+        JSONArray cleanedJournal = purgeJournalArray(journal, needles, work);
+        if (cleanedJournal != null) {
+            journal = cleanedJournal;
+            if (journal.length() == 0) journalPrev = "";
+            else {
+                JSONObject last = journal.optJSONObject(journal.length() - 1);
+                journalPrev = last == null ? "" : last.optString("hash", "");
             }
-            settings.put("explicit", nextExplicit);
+            try { env.writeExtra(KEY_JOURNAL, journal.toString()); } catch (Exception ignored) {}
         }
-        Map<String, Object> nextHidden = new LinkedHashMap<>();
-        if (settings.get("hidden") instanceof Map<?, ?> hm) {
-            for (Map.Entry<?, ?> e : hm.entrySet()) {
-                String k = String.valueOf(e.getKey());
-                List<Object> vals = new ArrayList<>();
-                if (e.getValue() instanceof List<?> l) for (Object o : l) if (!String.valueOf(o).contains(needle)) vals.add(o);
-                if (!k.contains(needle) && !vals.isEmpty()) nextHidden.put(k, vals);
-            }
-            settings.put("hidden", nextHidden);
-        }
-        if (removed > 0) {
-            rebuildFrom(keep, settings, now);
-            persist(pendingAction, now);
+        if (stateChanged || cleanedJournal != null || journalTouched) {
+            persist(action, now);
+        } else {
+            pendingAction = "change"; pendingAt = 0;
         }
         return removed;
     }

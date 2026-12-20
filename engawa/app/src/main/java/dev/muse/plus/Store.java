@@ -1080,6 +1080,8 @@ final class Store extends SQLiteOpenHelper {
             } catch (RuntimeException ignored) {}
         }
         long now = System.currentTimeMillis();
+        List<String> adaptationBodies = new ArrayList<>();
+        if (narrative) for (String body : removedObservationBodies) if (body != null && !body.isBlank()) adaptationBodies.add(body);
         db.beginTransaction();
         try {
             Set<Long> derivedIds = new LinkedHashSet<>();
@@ -1087,6 +1089,10 @@ final class Store extends SQLiteOpenHelper {
                 while (c.moveToNext()) derivedIds.add(c.getLong(0));
             }
             if (narrative) {
+                // Scrub persisted adaptation root/journal in the SAME transaction that deletes the screen
+                // observations. A crash after this commit cannot leave deleted observation text in the
+                // persisted profile/journal, and no raw body is written to tombstones (id/hash only).
+                try { purgePersistedAdaptation(db, adaptationBodies, ""); } catch (RuntimeException ignored) {}
                 db.delete("narrative", "key LIKE ? ESCAPE '\\' OR key IN ('bond','predictions','world:v1')",
                         new String[]{"work:%"});
                 List<String> roots = new ArrayList<>();
@@ -1121,6 +1127,9 @@ final class Store extends SQLiteOpenHelper {
             // Any archive loaded before withdrawal holds a handle from the previous consent epoch (its
             // writes fail closed now), so drop it; observation cleanup reloads through a fresh handle.
             archive = null;
+            // The persisted profile was scrubbed atomically above; drop any in-memory instance so the next
+            // access reloads the scrubbed state (and cannot write stale deleted text back).
+            adaptation = null;
             NarrativeMemory.Persistence fresh = narrative();
             Set<Long> diaryDeletedIds = new LinkedHashSet<>(removedObservationIds);
             try (Cursor c = db.query(TOMBSTONE_TABLE, new String[]{"target_id"},
@@ -1147,19 +1156,28 @@ final class Store extends SQLiteOpenHelper {
                         try { sink.onEntryDeleted(id); } catch (RuntimeException ignored) {}
                     }
                 }
-                MemoryArchive cleanup = null;
-                try {
-                    if (fresh.read(MemoryArchive.BLOB) != null || fresh.read(MemoryArchive.TOMBS) != null
-                            || fresh.read(MemoryArchive.META) != null) {
-                        cleanup = new MemoryArchive(fresh);
-                    }
-                } catch (RuntimeException ignored) { cleanup = null; }
+            }
+            // Archive cleanup also replays from generation tombstones, so a crash after the durable deletion
+            // transaction still removes observation bodies from the persisted archive on recovery.
+            MemoryArchive cleanup = null;
+            try {
+                if (fresh.read(MemoryArchive.BLOB) != null || fresh.read(MemoryArchive.TOMBS) != null
+                        || fresh.read(MemoryArchive.META) != null) {
+                    cleanup = new MemoryArchive(fresh);
+                }
+            } catch (RuntimeException ignored) { cleanup = null; }
+            if (cleanup != null) {
+                for (long id : diaryDeletedIds) {
+                    try { cleanup.delete(id); } catch (RuntimeException ignored) {}
+                }
+                if (cleanup.isDirty()) {
+                    try { cleanup.flush(); } catch (RuntimeException ignored) {}
+                }
+            }
+            if (!removedObservationIds.isEmpty()) {
                 for (int i = 0; i < removedObservationIds.size(); i++) {
                     long id = removedObservationIds.get(i);
                     String body = removedObservationBodies.get(i);
-                    if (cleanup != null) {
-                        try { cleanup.delete(id); } catch (RuntimeException ignored) {}
-                    }
                     try { Phase16DeletionHooks.onEntryDeleted(narrative(), id, body, now); } catch (RuntimeException ignored) {}
                     if (body != null && !body.isBlank()) {
                         // Same per-entry adaptation purge as Store.delete(id), including state not yet loaded here.
@@ -1172,11 +1190,35 @@ final class Store extends SQLiteOpenHelper {
                         }
                     }
                 }
-                if (cleanup != null && cleanup.isDirty()) {
-                    try { cleanup.flush(); } catch (RuntimeException ignored) {}
-                }
             }
         }
+    }
+
+    /** Scrubs persisted AdaptiveProfile root/journal rows directly in SQLite (no raw body enters tombstones). */
+    private static int purgePersistedAdaptation(SQLiteDatabase db, Collection<String> texts, String work) {
+        List<String> needles = new ArrayList<>();
+        if (texts != null) for (String t : texts) if (t != null && !t.isBlank()) needles.add(t);
+        boolean workPresent = work != null && !work.isBlank();
+        if (needles.isEmpty() && !workPresent) return 0;
+        int changed = 0;
+        long now = System.currentTimeMillis();
+        for (String key : new String[]{AdaptiveProfile.KEY, AdaptiveProfile.KEY_JOURNAL}) {
+            String raw = null;
+            try (Cursor c = db.query("narrative", new String[]{"body"}, "key=?", new String[]{key}, null, null, null)) {
+                if (c.moveToFirst()) raw = c.getString(0);
+            } catch (RuntimeException ignored) { continue; }
+            if (raw == null || raw.isBlank()) continue;
+            String cleaned = AdaptiveProfile.KEY_JOURNAL.equals(key)
+                    ? AdaptiveProfile.purgePersistedJournal(raw, needles, work)
+                    : AdaptiveProfile.purgePersistedRoot(raw, needles, work);
+            if (cleaned == null || cleaned.equals(raw)) continue;
+            ContentValues values = new ContentValues();
+            values.put("body", cleaned);
+            values.put("updated", now);
+            try { changed += db.update("narrative", values, "key=?", new String[]{key}); }
+            catch (RuntimeException ignored) {}
+        }
+        return changed;
     }
 
     /** Collision-free positive marker token for multi-entry consent deletion (never near the generation counter). */
@@ -1242,6 +1284,13 @@ final class Store extends SQLiteOpenHelper {
         SQLiteDatabase db = getWritableDatabase();
         for (EntryDelete marker : pendingEntryDeletes()) {
             long id = marker.entryId();
+            String body = null;
+            try (Cursor c = db.query("entries", new String[]{"body"}, "id=?", new String[]{Long.toString(id)}, null, null, null)) {
+                if (c.moveToFirst()) body = c.getString(0);
+            } catch (RuntimeException ignored) {}
+            if (body != null && !body.isBlank()) {
+                try { purgePersistedAdaptation(db, List.of(body), ""); } catch (RuntimeException ignored) {}
+            }
             db.delete("entries", "id=?", new String[]{Long.toString(id)});
             try { searchIndex.remove(db, id); } catch (RuntimeException ignored) {}
             eraseDerivedRows(db, List.of(), List.of("entry:" + id), "",
@@ -1254,7 +1303,16 @@ final class Store extends SQLiteOpenHelper {
             List<String> roots = new ArrayList<>();
             Set<Long> ids = new LinkedHashSet<>();
             for (long id : marker.entryIds()) ids.add(id);
-            for (JSONObject row : workEntryRows(db, safeTitle, safeWork)) ids.add(row.optLong("id"));
+            List<JSONObject> recoveredRows = workEntryRows(db, safeTitle, safeWork);
+            for (JSONObject row : recoveredRows) ids.add(row.optLong("id"));
+            List<String> recoveredBodies = new ArrayList<>();
+            if (!safeTitle.isBlank() || !recoveredRows.isEmpty()) {
+                for (JSONObject row : recoveredRows) {
+                    String b = row.optString("body", "");
+                    if (!b.isBlank()) recoveredBodies.add(b);
+                }
+                try { purgePersistedAdaptation(db, recoveredBodies, safeTitle); } catch (RuntimeException ignored) {}
+            }
             for (long id : ids) {
                 db.delete("entries", "id=?", new String[]{Long.toString(id)});
                 try { searchIndex.remove(db, id); } catch (RuntimeException ignored) {}
@@ -1422,6 +1480,14 @@ final class Store extends SQLiteOpenHelper {
         }
         java.util.Set<String> refs = new java.util.HashSet<>();
         List<String> cascadeRoots = new ArrayList<>();
+        List<String> deletedBodies = new ArrayList<>();
+        for (JSONObject row : tagged) {
+            String body = row.optString("body", "");
+            if (!body.isBlank()) deletedBodies.add(body);
+        }
+        if (!deletedBodies.isEmpty() || !safeTitle.isBlank()) {
+            try { purgePersistedAdaptation(db, deletedBodies, safeTitle); } catch (RuntimeException ignored) {}
+        }
         for (JSONObject row : tagged) {
             long rowId = row.optLong("id");
             db.delete("entries", "id=?", new String[]{Long.toString(rowId)});
@@ -1444,7 +1510,13 @@ final class Store extends SQLiteOpenHelper {
         java.util.Set<String> diaryRefs = new java.util.HashSet<>(refs);
         if (!safeWork.isEmpty()) diaryRefs.add("work:" + safeWork);
         if (!safeWork.isEmpty() || !refs.isEmpty()) new Diary.Book(narrative()).forgetSources(diaryRefs, safeWork.isEmpty() ? null : safeTitle);
-        if (adaptation != null) { try { adaptation.forgetWork(safeTitle, System.currentTimeMillis()); } catch (RuntimeException ignored) {} }
+        if (!safeTitle.isBlank() || !deletedBodies.isEmpty()) {
+            try {
+                AdaptiveProfile profile = adaptation();
+                if (!safeTitle.isBlank()) profile.forgetWork(safeTitle, System.currentTimeMillis());
+                for (String body : deletedBodies) profile.forgetText(body, System.currentTimeMillis());
+            } catch (RuntimeException ignored) {}
+        }
         try { knowledge().forgetWork(safeWork, safeTitle); } catch (RuntimeException ignored) {}
         try { WorldModelSession.forgetStored(this, safeTitle); } catch (RuntimeException ignored) {}
         if (!safeWork.isEmpty()) { try { WorldModelSession.forgetStored(this, safeWork); } catch (RuntimeException ignored) {} }
@@ -1557,6 +1629,9 @@ final class Store extends SQLiteOpenHelper {
         // Derived summaries/jokes/reflections/preferences/relationships sourced from this entry (or same
         // work) are physically removed with transitive reverse-edge closure; pinned rows are user-deletable.
         eraseDerivedRows(db, List.of(), roots, deletedWork, generation, "delete");
+        if (deletedBody != null && !deletedBody.isBlank()) {
+            try { purgePersistedAdaptation(db, List.of(deletedBody), ""); } catch (RuntimeException ignored) {}
+        }
         db.delete("entries", "id=?", new String[]{Long.toString(id)});
         try { searchIndex.remove(db, id); } catch (RuntimeException ignored) {}
         if (archive != null) archive.delete(id); else MemoryArchive.markDeleted(narrative(), id);
@@ -1566,10 +1641,9 @@ final class Store extends SQLiteOpenHelper {
         try { Phase16DeletionHooks.onEntryDeleted(narrative(), id, deletedBody, now); } catch (RuntimeException ignored) {}
         // Deleting a memory removes the diary sentence written from it.
         new Diary.Book(narrative()).forgetSource("entry:" + id, null);
-        if (adaptation != null && deletedBody != null && !deletedBody.isBlank()) {
-            try { adaptation.forgetText(deletedBody, System.currentTimeMillis()); } catch (RuntimeException ignored) {}
-        }
         if (deletedBody != null && !deletedBody.isBlank()) {
+            // Cold-start purge: instantiate/load the persisted profile even when it was never created here.
+            try { adaptation().forgetText(deletedBody, System.currentTimeMillis()); } catch (RuntimeException ignored) {}
             try { NarrativeMemory.forgetStoredText(narrative(), deletedBody); } catch (RuntimeException ignored) {}
             try { WorldModelSession.forgetStoredText(this, deletedBody); } catch (RuntimeException ignored) {}
             try { AutonomyHost.forgetStoredText(this, deletedBody); } catch (RuntimeException ignored) {}
