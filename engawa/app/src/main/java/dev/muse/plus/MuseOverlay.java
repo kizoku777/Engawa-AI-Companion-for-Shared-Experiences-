@@ -587,10 +587,17 @@ public final class MuseOverlay extends Service {
 
     /** Text the user typed to the companion; only its effect on life support is kept. */
     private long openQuestionAt = -1;
-    void userText(String message) {
+    /** Legacy callers without a local chat-save switch stay fail-closed for automatic memory writes. */
+    void userText(String message) { userText(message, false); }
+    /**
+     * {@code localSave} is the conversation panel's "会話を残す" switch. It is forwarded to the v3 host so that
+     * OFF never persists the utterance automatically (even with global history=true) and ON relies only on the
+     * panel's explicit save path, preventing an automatic duplicate.
+     */
+    void userText(String message, boolean localSave) {
         if (!canPersist()) return;
         openQuestionAt = -1;
-        if (autonomous()) autonomy.userSaid(observation(packageHint, "", "", 0, message, workRef()));
+        if (autonomous()) autonomy.userSaid(observation(packageHint, "", "", 0, message, workRef()), localSave);
         if (wellbeing != null) { wellbeing.userSaid(message, System.currentTimeMillis()); saveWellbeing(); }
     }
 
