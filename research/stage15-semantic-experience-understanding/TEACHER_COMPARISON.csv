@@ -1,0 +1,32 @@
+comparison,domain,task,split,n,teacher_top1_accuracy,existing_B_accuracy,existing_C_accuracy,dense_top1_accuracy,teacher_beats_C_on_calib,notes
+rerank_subset_pooled,all,evidence_selection,train,134,0.6119,0.806,0.9478,0.5224,False,"BAAI/bge-reranker-v2-m3 teacher top-1 vs Stage15 B/C on identical candidate pools (dense top20 + lexical top12, capped 20)"
+rerank_subset_pooled,all,evidence_selection,calib,94,0.5851,0.7979,0.9149,0.5213,False,"BAAI/bge-reranker-v2-m3 teacher top-1 vs Stage15 B/C on identical candidate pools (dense top20 + lexical top12, capped 20)"
+rerank_subset_pooled,all,evidence_selection,test,178,0.573,0.7247,0.9775,0.3708,False,"BAAI/bge-reranker-v2-m3 teacher top-1 vs Stage15 B/C on identical candidate pools (dense top20 + lexical top12, capped 20)"
+rerank_subset_by_task,sns,cross_post_memory,calib,15,0.0667,0.0,0.6667,,False,calib decision; test teacher/C=0.0556/1.0 (n=36)
+rerank_subset_by_task,video,claim_evidence,calib,12,0.9167,1.0,1.0,,False,calib decision; test teacher/C=0.9583/0.9583 (n=24)
+rerank_subset_by_task,video,past_connection,calib,8,0.875,1.0,1.0,,False,calib decision; test teacher/C=1.0/1.0 (n=13)
+rerank_subset_by_task,video,visual_frame,calib,6,0.1667,1.0,1.0,,False,calib decision; test teacher/C=0.44/1.0 (n=25)
+rerank_subset_by_task,web,claim_evidence,calib,20,0.25,0.9,0.85,,False,calib decision; test teacher/C=0.5227/0.9545 (n=44)
+rerank_subset_by_task,web,cloze_entity,calib,28,1.0,1.0,1.0,,False,calib decision; test teacher/C=0.9167/0.9583 (n=24)
+rerank_subset_by_task,web,cross_article_related,calib,5,0.4,0.6,1.0,,False,calib decision; test teacher/C=0.6667/1.0 (n=12)
+stage15_methods,video,full_proxy_benchmark,calib,59,,0.8936170212765957,0.8936170212765957,,,method=B_w5m; answer_acc=0.8936; abstention_recall=0.0000; over_abstention=0.0000
+stage15_methods,video,full_proxy_benchmark,calib,59,,0.8936170212765957,0.8936170212765957,,,method=C; answer_acc=0.8936; abstention_recall=0.0000; over_abstention=0.0000
+stage15_methods,video,full_proxy_benchmark,calib,59,,0.8936170212765957,0.8936170212765957,,,method=E; answer_acc=0.8936; abstention_recall=1.0000; over_abstention=0.0000
+stage15_methods,video,full_proxy_benchmark,test,141,,0.9504950495049505,0.9504950495049505,,,method=B_w5m; answer_acc=0.9505; abstention_recall=0.0000; over_abstention=0.0000
+stage15_methods,video,full_proxy_benchmark,test,141,,0.9504950495049505,0.9504950495049505,,,method=C; answer_acc=0.9505; abstention_recall=0.0000; over_abstention=0.0000
+stage15_methods,video,full_proxy_benchmark,test,141,,0.9504950495049505,0.9504950495049505,,,method=E; answer_acc=0.9505; abstention_recall=1.0000; over_abstention=0.0000
+stage15_methods,sns,full_proxy_benchmark,calib,127,,0.8529411764705882,0.9509803921568627,,,method=B; answer_acc=0.8529; abstention_recall=0.0000; over_abstention=0.0000
+stage15_methods,sns,full_proxy_benchmark,calib,127,,0.8529411764705882,0.9509803921568627,,,method=C; answer_acc=0.9510; abstention_recall=0.0000; over_abstention=0.0000
+stage15_methods,sns,full_proxy_benchmark,calib,127,,0.8529411764705882,0.9509803921568627,,,method=E; answer_acc=0.9510; abstention_recall=1.0000; over_abstention=0.0000
+stage15_methods,sns,full_proxy_benchmark,test,194,,0.7735849056603774,1.0,,,method=B; answer_acc=0.7736; abstention_recall=0.0000; over_abstention=0.0000
+stage15_methods,sns,full_proxy_benchmark,test,194,,0.7735849056603774,1.0,,,method=C; answer_acc=1.0000; abstention_recall=0.0000; over_abstention=0.0000
+stage15_methods,sns,full_proxy_benchmark,test,194,,0.7735849056603774,1.0,,,method=E; answer_acc=1.0000; abstention_recall=1.0000; over_abstention=0.0000
+stage15_methods,web,full_proxy_benchmark,calib,93,,0.8356164383561644,0.8493150684931506,,,method=B; answer_acc=0.8356; abstention_recall=0.0000; over_abstention=0.0000
+stage15_methods,web,full_proxy_benchmark,calib,93,,0.8356164383561644,0.8493150684931506,,,method=C; answer_acc=0.8493; abstention_recall=0.0000; over_abstention=0.0000
+stage15_methods,web,full_proxy_benchmark,calib,93,,0.8356164383561644,0.8493150684931506,,,method=E; answer_acc=0.8493; abstention_recall=1.0000; over_abstention=0.0000
+stage15_methods,web,full_proxy_benchmark,test,149,,0.8349514563106796,0.912621359223301,,,method=B; answer_acc=0.8350; abstention_recall=0.0000; over_abstention=0.0000
+stage15_methods,web,full_proxy_benchmark,test,149,,0.8349514563106796,0.912621359223301,,,method=C; answer_acc=0.9126; abstention_recall=0.0000; over_abstention=0.0000
+stage15_methods,web,full_proxy_benchmark,test,149,,0.8349514563106796,0.912621359223301,,,method=E; answer_acc=0.9126; abstention_recall=1.0000; over_abstention=0.0000
+embedding_retrieval,sns,cross_post_memory,test,36,,0.0,1.0,0.7222222222222222,,"Qwen3-Embedding-0.6B dense Hit@5=0.7222222222222222 MRR=0.3731060606060606 vs lexical=0.5555555555555556 and hybrid C=1.0; dense is a retrieval feature, not a superior standalone teacher"
+embedding_retrieval,web,cross_article_related,test,12,,0.08333333333333333,1.0,1.0,,"Qwen3-Embedding-0.6B dense Hit@5=1.0 MRR=0.75 vs lexical=1.0 and hybrid C=1.0; dense is a retrieval feature, not a superior standalone teacher"
+reused_stage2,all,screen_understanding_and_ocr,test,79,,0.9367,0.9747,,False,"Stage2 commit 57f0497: Qwen3-VL-2B teacher did not beat AX/OCR rules (cat .646 vs .975; grounded .250 vs .706); Qwen3-VL-4B 20-screen test subset (cat .75 vs C .95); reused as prior evidence, not rerun."

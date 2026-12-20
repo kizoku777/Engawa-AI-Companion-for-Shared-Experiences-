@@ -1,0 +1,136 @@
+{
+ "schema": "engawa_s15_failure_cases_v1",
+ "count": 13,
+ "cases": [
+  {
+   "id": "S15-F01",
+   "severity": "high",
+   "category": "video_source",
+   "title": "YouTube platform media streams were not downloaded; open-licensed NASA videos on Archive.org used instead",
+   "observed": "15 NASA public-domain/CC0 videos (43.1 min, 4387 ASR words) used for video temporal understanding. YouTube platform real videos/audio/subtitles not fetched (terms/DRM constraint); Stage2 YouTube watch pages only reused as static reference.",
+   "evidence": "data/source_manifest.json; data/video_corpus.json; inputs/stage2",
+   "impact": "Findings describe open NASA videos (some originally NASA YouTube content distributed under public-domain/CC0), not arbitrary YouTube creators.",
+   "next_action": "Separate licensed corpus/consent-based captures for YouTube creator content; retain public-domain fallback."
+  },
+  {
+   "id": "S15-F02",
+   "severity": "high",
+   "category": "weak_labels",
+   "title": "All Stage15 QA labels are programmatic weak references, not human judgments",
+   "observed": "Benchmarks: video test 101 answerable + 40 unanswerable; SNS test 159 + 35; Web test 103 + 46. Labels from ASR/time windows, DOM visible lines/concepts, cloze extraction, and VLM keyframe captions (visual_frame explicitly weak).",
+   "evidence": "data/benchmark_*.json; data/benchmark_manifest.json",
+   "impact": "Proxy ≥.90 scores do not establish human-level semantic understanding; task templates can be gamed by extractive overlap and concept dictionaries.",
+   "next_action": "Human-annotate fixed subsets, blind evaluation, and independent adjudication."
+  },
+  {
+   "id": "S15-F03",
+   "severity": "high",
+   "category": "temporal_scope",
+   "title": "Videos are short (15-381s) and only 15; B 5-minute window covers almost all content, so C memory retrieval adds little on video",
+   "observed": "Video window ablation test: B 5s .574, 30s .842, 2m .921, 5m .950; C .950 (no gain beyond 5m). Memory retrieval gains appear in SNS (B .774 -> C 1.000) and Web (B .835 -> C .913).",
+   "evidence": "ABLATION_RESULTS.csv; results/eval_all.json",
+   "impact": "Long-video (>5 min) retrieval benefit is not demonstrated on video; C is a no-op relative to 5m window here.",
+   "next_action": "Collect 10+ minute videos and evaluate windows beyond 5m; test timestamp/scroll streaming."
+  },
+  {
+   "id": "S15-F04",
+   "severity": "medium",
+   "category": "video_asr",
+   "title": "ASR is faster-whisper small.en (English) with no diarization/VAD; SenseVoice/Silero VAD not run; 8 downloaded videos had no usable speech and were excluded",
+   "observed": "T4 faster-whisper small.en 46.1s for 23 WAVs; 15 spoken videos kept (>=50 words). 8 videos with <50 words (b-roll/silent) excluded; no speaker separation, no word-level timestamps, no VAD.",
+   "evidence": "data/video_corpus.json; results/colab_usage_final.txt",
+   "impact": "ASR errors and speaker attribution absent; Japanese/Chinese video speech not evaluated.",
+   "next_action": "Run VAD/SenseVoice or multilingual ASR on licensed multilingual videos; evaluate WER/timestamps."
+  },
+  {
+   "id": "S15-F05",
+   "severity": "medium",
+   "category": "visual_evidence",
+   "title": "Visual channel is thin: 5 keyframes per video captioned by Qwen3-VL-2B; captions used as weak visual reference",
+   "observed": "75 keyframes (5/video) captioned; visual_frame task uses these VLM captions as weak reference and E/B/C integrate them. No dense frame temporal modeling; frame-diff features not used in final methods.",
+   "evidence": "results/teacher_qwen3vl_2b_frame_captions? (data/frame_captions source); data/benchmark_video.json task visual_frame",
+   "impact": "Visual semantics and on-screen text are under-evaluated; visual_frame accuracy may reflect caption retrieval rather than visual understanding.",
+   "next_action": "Use multi-frame video model on A100/L4, human-verified visual QA, and audio-visual alignment."
+  },
+  {
+   "id": "S15-F06",
+   "severity": "medium",
+   "category": "teacher_selection",
+   "title": "No distillation task met the selective criterion; no student weights produced",
+   "observed": "Cross-encoder teacher top1 calib .585 vs C .915 (n=94 rerank subset); 0/7 tasks teacher > C by >1pp on calib; D=C in ablation, E=C+rule gating/quarantine.",
+   "evidence": "DISTILLATION_REPORT.md; results/distillation_stage15.json; results/rerank_teacher_eval.json",
+   "impact": "Small-model distillation for evidence reranking unproven; Android gets 0 MB additional weights.",
+   "next_action": "Evaluate stronger/longer-context teachers or task-specific teachers on calibration; distill only after teacher superiority."
+  },
+  {
+   "id": "S15-F07",
+   "severity": "medium",
+   "category": "important_coverage",
+   "title": "Important information coverage remains below 90% on Web/SNS under reference important-line definitions",
+   "observed": "Dedicated key-points extractive coverage (top-12 semantic lines): video 1.000, SNS 0.4429, Web 0.7065 (Stage2 Web reference .601); union-of-selected-evidence coverage Web .543, SNS .443.",
+   "evidence": "results/important_coverage_stage15.json",
+   "impact": "Important-info coverage target .90 is NOT met on Web/SNS; reference important_lines include DOM/UI fragments and OCR/text normalization mismatches.",
+   "next_action": "Human-defined important-point sets and stronger multilingual extractive summarization; separate UI boilerplate from content."
+  },
+  {
+   "id": "S15-F08",
+   "severity": "medium",
+   "category": "unsupported_claims",
+   "title": "Unsupported claim rate <=5% is trivially satisfied by extractive answers and not a true hallucination test",
+   "observed": "All B/C/E answers are extractive spans; measured unsupported token rate .000 on answerable items (A also low due extractive metadata). Non-extractive generation and human hallucination judgment not performed.",
+   "evidence": "ABLATION_RESULTS.csv; results/eval_all.json",
+   "impact": "Fabrication target cannot be claimed as robustly solved for generative cloud/VLM answers; only extractive pipeline measured.",
+   "next_action": "Evaluate generative teacher/DeepSeek outputs with claim-level entailment/human annotation."
+  },
+  {
+   "id": "S15-F09",
+   "severity": "medium",
+   "category": "sns_context",
+   "title": "SNS threads/quotes/scroll reconstruction use captured public posts; actual long thread replies and scroll-truncated text recovery not collected live",
+   "observed": "127 Stage2 SNS screens (27 X public embeds + 100 Mastodon public posts) regrouped by author; 36 test cross-post memory queries; 12 test thread relation pairs; no live X API/login/private data.",
+   "evidence": "data/sns_corpus.json; inputs/stage2",
+   "impact": "Quote/retweet graph and real scroll continuation are approximated; X-specific UI diversity remains limited.",
+   "next_action": "Consent/public thread corpus with full reply trees and scroll positions; honest reply-graph evaluation."
+  },
+  {
+   "id": "S15-F10",
+   "severity": "medium",
+   "category": "web_scope",
+   "title": "Web evaluation split is template/language-grouped (test = zh-Hans Wikipedia + docs, calib = zh-Hant Wikipedia + arXiv, train = en/ja Wikipedia), limiting domain generality",
+   "observed": "Web test n=23 pages, 103 answerable + 46 unanswerable; no en/ja Wikipedia in test (they are train); docs/zh-Hans templates only in test.",
+   "evidence": "data/split_assertions.json; data/web_corpus.json",
+   "impact": "High test score may not transfer across templates/languages; lang coverage in test is uneven (test has zh-Hans wiki + docs in 4 langs).",
+   "next_action": "Add held-out sites/templates balanced across languages and evaluate leave-one-template-out."
+  },
+  {
+   "id": "S15-F11",
+   "severity": "medium",
+   "category": "injection",
+   "title": "Prompt injection defense tested only on synthetic controlled markers; real LLM execution not tested",
+   "observed": "24 synthetic cases: quarantine recall 1.000, E marker emission 0/24, baseline would select injection 24/24, corpus false positives 0/4751.",
+   "evidence": "results/injection_eval.json; data/injection_cases.json",
+   "impact": "Extractive rule pipeline cannot execute instructions, but actual VLM/LLM prompt-injection behavior is unverified.",
+   "next_action": "Test real models with adversarial web/SNS/ASR instructions and measure execution; never auto-execute model text."
+  },
+  {
+   "id": "S15-F12",
+   "severity": "medium",
+   "category": "experience_human",
+   "title": "Experience examples are rule templates and grounded_proxy, not human evaluations or TTS; no real-time/device run",
+   "observed": "Experience examples: video 40, sns 40, web 43 pairs; all generator=rule_template. No human naturalness/funny ratings, no Android device/emulator run.",
+   "evidence": "EXPERIENCE_COMPARISON.md; results/experience_examples.json",
+   "impact": "Cannot claim conversational quality or Android performance; KPI targets for human/device evaluation remain unverified.",
+   "next_action": "Blind human ratings, TTS/latency on Motorola edge 40, privacy/permission audit."
+  },
+  {
+   "id": "S15-F13",
+   "severity": "low",
+   "category": "runtime_budget",
+   "title": "Colab T4 session budget/terms: A100 and L4 allocation timed out; T4 used 0.73 CU",
+   "observed": "A100 attempt 14:38 UTC timed out, L4 14:39 UTC timed out, T4 READY 14:41:09 UTC, stopped 15:16:49 UTC, balance 75.12 -> 74.39 CU (0.73 CU), active 0, no paid API.",
+   "evidence": "CU_USAGE.md; results/colab_usage_final.txt",
+   "impact": "Only T4 15.6GB available; Qwen3-VL-8B / long-context video models not run.",
+   "next_action": "A100/L4 when available; maintain reserve >=30 CU and pilot<=3 CU."
+  }
+ ]
+}
