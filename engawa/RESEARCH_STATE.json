@@ -69,6 +69,11 @@
       "sha": "f627f6853a1f34ed347fe453aefaa214496e6e94",
       "short": "f627f68",
       "message": "Phase 17: use existing Stage 12 tiny linear humor judge model in strategies C/D"
+    },
+    {
+      "sha": "474acca99637d2485cd50de13e65c0f9718aae00",
+      "short": "474acca",
+      "message": "Phase 17: use truly out-of-vocabulary token for soak abstention assertion"
     }
   ],
   "flags": {
@@ -235,8 +240,8 @@
     "apk": {
       "debug_bytes": 111101594,
       "debug_sha256": "a6239edabbb2c2c8881c194b1c2e21c95326bea5476b34965685a36f0527f093",
-      "test_bytes": 2395030,
-      "test_sha256": "05a8a4bf44fa763d97d7966bffb0736870a419ee8630a7bea2c87a035e59540b"
+      "test_bytes": 2395034,
+      "test_sha256": "a0f60135a8faf1ff43f13c2a1afb9995608ab44285f2298f6b507fcd98686d97"
     },
     "device": {
       "avd": "EngawaP17",
@@ -259,7 +264,8 @@
       "soak": {
         "minutes": 31,
         "result": "see phase17_evidence/phase17_soak.log",
-        "evidence": "phase17_evidence/phase17_soak.log"
+        "evidence": "phase17_evidence/phase17_soak.log",
+        "attempt1_note": "first 31-min soak passed elapsed/bounds but assertion used Japanese phrase sharing kanji U+77E5 with a stored entry (partial lexical hit); fixed test query to truly out-of-vocabulary ASCII token in 474acca and reran; evidence phase17_evidence/phase17_soak_attempt1_failed_query.log"
       }
     },
     "privacy_probes": {

@@ -34,7 +34,7 @@ cd <worktree>\engawa
   - `:app:testDebugUnitTest`: **127 classes / 670 tests / 0 failures / 0 errors / 0 skipped**（既存 652 + Phase17 17）。
     - 新規: `Phase17PureIntegrationTest`（17 tests）、`Phase17ExperienceReplayTest`（1 test）。
   - `:app:lintDebug`: **0 errors / 40 warnings**（`app/build/reports/lint-results-debug.txt`）。
-  - APK: `app/build/outputs/apk/debug/app-debug.apk`（111,101,594 B / SHA-256 `a6239edabbb2c2c8881c194b1c2e21c95326bea5476b34965685a36f0527f093`）、`app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk`（2,395,030 B / SHA-256 `05a8a4bf44fa763d97d7966bffb0736870a419ee8630a7bea2c87a035e59540b`）。
+  - APK: `app/build/outputs/apk/debug/app-debug.apk`（111,101,594 B / SHA-256 `a6239edabbb2c2c8881c194b1c2e21c95326bea5476b34965685a36f0527f093`）、`app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk`（2,395,034 B / SHA-256 `a0f60135a8faf1ff43f13c2a1afb9995608ab44285f2298f6b507fcd98686d97`）。
 - 証跡: `phase17_evidence/jvm_lint_build.log`, `phase17_evidence/lint_debug.txt`。
 
 ### 2.1 経験比較・例・マトリクスの再生成

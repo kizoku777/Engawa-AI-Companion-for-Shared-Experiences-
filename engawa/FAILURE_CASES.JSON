@@ -267,6 +267,15 @@
       "observed": "Probabilities [0.984243329, 0.00747727, 0.006084165, 0.002195236] matched within 1e-6; speaking -> silent; C/D call TinyHumorJudge.predict(ctx)",
       "status": "pass",
       "test": "Phase17PureIntegrationTest.existingStage12TinyHumorJudgeIsUsedByStrategiesCAndD"
+    },
+    {
+      "id": "DEV-03",
+      "area": "resolved_during_development",
+      "scenario": "First 31-minute soak assertion used a Japanese query containing the kanji U+77E5 (chi), which also appeared in a stored user-turn entry, producing 2 legitimate partial lexical hits (unknownHits=2)",
+      "expected": "Unknown-term abstention assertion must use a truly out-of-vocabulary token; all storage/time/index bounds still validated",
+      "observed": "Elapsed 1,860.058s, entries=10, derived=57, DB=152KB, PSS 38MB all within bounds; fixed soak test query to zzqxvbnm987654321-no-such-term in commit 474acca (androidTest only; production APK unchanged) and reran 31-minute soak",
+      "status": "fixed",
+      "test": "Phase17SoakDeviceTest.continuousPhase17SharedExperienceSoak; phase17_evidence/phase17_soak_attempt1_failed_query.log"
     }
   ],
   "previousPhase16": {

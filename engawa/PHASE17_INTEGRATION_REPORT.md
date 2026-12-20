@@ -66,7 +66,7 @@
 | Privacy probes | **12/12 PASS**（`f627f68`） |
 | Runtime replay / fault probes | **28 tests / 0 failures、25/25 fault probes PASS**（`f627f68`） |
 | lintDebug | **0 errors / 40 warnings** |
-| APK | Debug 111,101,594 B / SHA-256 `a6239edabbb2c2c8881c194b1c2e21c95326bea5476b34965685a36f0527f093`。Test 2,395,030 B / SHA-256 `05a8a4bf44fa763d97d7966bffb0736870a419ee8630a7bea2c87a035e59540b` |
+| APK | Debug 111,101,594 B / SHA-256 `a6239edabbb2c2c8881c194b1c2e21c95326bea5476b34965685a36f0527f093`。Test 2,395,034 B / SHA-256 `a0f60135a8faf1ff43f13c2a1afb9995608ab44285f2298f6b507fcd98686d97` |
 | 31 分 soak | SOAK_SUMMARY_PLACEHOLDER |
 | 有料 API / GPU / 人間評価 | **0 回 / 0 CU / 0 名** |
 

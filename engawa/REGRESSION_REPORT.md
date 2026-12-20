@@ -14,7 +14,7 @@
 | `lintDebug` | **0 errors / 40 warnings**（既存警告のみ） | `phase17_evidence/lint_debug.txt` |
 | `assembleDebug` / `assembleDebugAndroidTest` / `compileReleaseJavaWithJavac` | 成功 | `phase17_evidence/jvm_lint_build.log` |
 | Debug APK | 111,101,594 B / SHA-256 `a6239edabbb2c2c8881c194b1c2e21c95326bea5476b34965685a36f0527f093` | `app/build/outputs/apk/debug/app-debug.apk` |
-| Test APK | 2,395,030 B / SHA-256 `05a8a4bf44fa763d97d7966bffb0736870a419ee8630a7bea2c87a035e59540b` | `app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk` |
+| Test APK | 2,395,034 B / SHA-256 `a0f60135a8faf1ff43f13c2a1afb9995608ab44285f2298f6b507fcd98686d97` | `app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk` |
 | Android 15 全端末テスト（専用 AVD） | **OK (97 tests)**、283.106s（既存オプトイン kill/bench/soak は `Assume` スキップ） | `phase17_evidence/full_device_suite.log` |
 | `Phase17DeviceTest`（実 SQLite v6 + coordinator 実経路） | **6/6 PASS**（LEGACY 不変、SHADOW 書込なし、8 型記録/関連想起/未知語棄権/想起カウンタ、反省+人格+派生削除、内輪ネタ拒否/削除/復活なし、予算ゲート） | `Phase17DeviceTest`（全端末スイートに含まれる） |
 | Phase16 schema/migration 端末テスト | **OK (8 tests)**（v3=0.5.1 相当 DB / v5→v6 移行、失敗ロールバック、派生閉包、work 削除、同意/全削除、501+ 検索、保持） | `phase17_evidence/phase16_schema_8tests.log` |
