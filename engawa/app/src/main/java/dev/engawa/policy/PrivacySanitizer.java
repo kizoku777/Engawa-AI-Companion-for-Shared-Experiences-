@@ -107,6 +107,11 @@ public final class PrivacySanitizer {
             "(?<![0-9A-Za-z])(?:\\d[ .\\-]?){12,18}\\d(?![0-9A-Za-z])");
     private static final Pattern MYNUMBER_CANDIDATE = Pattern.compile(
             "(?<![0-9A-Za-z])(?<!\\d[ \\-])\\d(?:[ \\-]?\\d){11}(?![0-9A-Za-z])(?![ \\-]\\d)");
+    // MyNumber context words allow a 12-digit run that is glued to surrounding Japanese text (e.g.
+    // "マイナンバーは123456789012です") to still be redacted, while ordinary IDs/markers glued to words
+    // (e.g. "検証ガウス123456789012 の法則") are not misclassified as MyNumber.
+    private static final Pattern MYNUMBER_CUE = Pattern.compile("(?iu)マイナンバー|個人番号|my[\\s_-]*number|mynumber");
+    private static final int MYNUMBER_CUE_WINDOW = 24;
 
     private static final String AUTH_KEYWORDS =
             "(?:otp|one[\\s-]?time(?:[\\s-]+(?:password|code))?|verification[\\s-]+code|"
@@ -287,8 +292,29 @@ public final class PrivacySanitizer {
         Matcher m = MYNUMBER_CANDIDATE.matcher(n.text);
         while (m.find()) {
             String digits = m.group().replaceAll("\\D", "");
-            if (digits.length() == 12) out.add(new Candidate(Kind.MY_NUMBER, 6, m.start(), m.end()));
+            if (digits.length() != 12) continue;
+            int start = m.start(), end = m.end();
+            // A 12-digit run glued directly to word characters (Unicode letters/digits, including Japanese
+            // words such as "検証ガウス" + timestamp, and _) is an identifier/marker, not a standalone
+            // MyNumber. Only accept glued runs when a nearby MyNumber label makes the intent explicit.
+            boolean glued = (start > 0 && isMyNumberWordChar(n.text.codePointBefore(start)))
+                    || (end < n.text.length() && isMyNumberWordChar(n.text.codePointAt(end)));
+            if (glued && !nearMyNumberCue(n.text, start, end)) continue;
+            out.add(new Candidate(Kind.MY_NUMBER, 6, start, end));
         }
+    }
+
+    private static boolean isMyNumberWordChar(int codePoint) {
+        return Character.isLetterOrDigit(codePoint) || codePoint == '_';
+    }
+
+    private static boolean nearMyNumberCue(String text, int start, int end) {
+        int lineStart = text.lastIndexOf('\n', start - 1) + 1;
+        int lineEnd = text.indexOf('\n', end);
+        if (lineEnd < 0) lineEnd = text.length();
+        int from = Math.max(lineStart, start - MYNUMBER_CUE_WINDOW);
+        int to = Math.min(lineEnd, end + MYNUMBER_CUE_WINDOW);
+        return MYNUMBER_CUE.matcher(text.substring(from, to)).find();
     }
 
     private static void addOtpFindings(Norm n, List<Candidate> out) {

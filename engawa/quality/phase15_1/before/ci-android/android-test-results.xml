@@ -1,0 +1,134 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuite name="dev.muse.plus.ActivityTest" tests="74" failures="5" errors="0" skipped="10" time="159.441" timestamp="2026-12-20T06:05:08" hostname="localhost">
+  <properties>
+    <property name="device" value="emulator-5556 - 15" />
+    <property name="flavor" value="" />
+    <property name="project" value=":app" />
+  </properties>
+  <testcase name="defaultChatWorksAndOverlayPermissionAbsenceKeepsSettingsUsable" classname="dev.muse.plus.ActivityTest" time="2.532" />
+  <testcase name="voiceActionWithoutAnOverlayRequestDoesNotArmTheMicrophone" classname="dev.muse.plus.ActivityTest" time="0.355" />
+  <testcase name="actualObservationIntervalsAndAudioBurst" classname="dev.muse.plus.AdaptiveTurboDeviceTest" time="36.643" />
+  <testcase name="observationImageUsesLocalMockWithoutCloud" classname="dev.muse.plus.AiTest" time="0.056" />
+  <testcase name="mockAndOfflineLoopbackStreamThenShowConnectionError" classname="dev.muse.plus.AiTest" time="0.035" />
+  <testcase name="versionThreeDatabaseUpgradesWithoutLosingMemoriesOrNarrative" classname="dev.muse.plus.ApiUsageStoreTest" time="0.13" />
+  <testcase name="concurrentAttemptsAndRacingSettlesNeverDuplicate" classname="dev.muse.plus.ApiUsageStoreTest" time="0.053" />
+  <testcase name="clearAllRemovesUsageRows" classname="dev.muse.plus.ApiUsageStoreTest" time="0.057" />
+  <testcase name="deviceOnlyAndOfflineFlashNeverAttemptAModelCall" classname="dev.muse.plus.ApiUsageStoreTest" time="0.0" />
+  <testcase name="earlierTotalsOfTheMonthAreFrozenOnceAndNotSpreadOverDays" classname="dev.muse.plus.ApiUsageStoreTest" time="0.002" />
+  <testcase name="eachAttemptIncludingFailuresIsItsOwnRow" classname="dev.muse.plus.ApiUsageStoreTest" time="0.056" />
+  <testcase name="repeatedSettleWritesOneRowAndCountsOnce" classname="dev.muse.plus.ApiUsageStoreTest" time="0.107" />
+  <testcase name="realSenseVoiceDecodeLatencyAndDrops" classname="dev.muse.plus.AsrRealDecodeDeviceTest" time="0.003">
+    <skipped />
+  </testcase>
+  <testcase name="allRecordedRunsMatchOnAndroid" classname="dev.muse.plus.AutonomyDeviceParityTest" time="3.695" />
+  <testcase name="validPackInstallsAndAnimationCanBeRead" classname="dev.muse.plus.CharacterPackTest" time="0.052" />
+  <testcase name="traversalAndMissingManifestCannotReplaceExistingSelection" classname="dev.muse.plus.CharacterPackTest" time="0.001" />
+  <testcase name="malformedAndOversizedPacksKeepExistingSelection" classname="dev.muse.plus.CharacterPackTest" time="0.033" />
+  <testcase name="overlaysBlinkAndMouthWithoutReplacingTheExpression" classname="dev.muse.plus.CharacterPackTest" time="0.028" />
+  <testcase name="thirtyMinuteCoViewingTrial" classname="dev.muse.plus.CoViewingProductDeviceTest" time="0.001">
+    <skipped />
+  </testcase>
+  <testcase name="researchConfigStaysPureAndConsentsAreFailClosed" classname="dev.muse.plus.ConsentDeviceTest" time="0.025" />
+  <testcase name="continuousPerceptionSoak" classname="dev.muse.plus.ContinuousSoakTest" time="0.001">
+    <skipped />
+  </testcase>
+  <testcase name="withoutUsageAccessNothingIsReadAndNothingIsSaid" classname="dev.muse.plus.DailyLifeTest" time="0.001" />
+  <testcase name="theUiDataInterfaceWorksWithoutTheOverlay" classname="dev.muse.plus.DailyLifeTest" time="0.0" />
+  <testcase name="diaryPersistsInSqliteAndDeletingAMemoryRemovesItsSentence" classname="dev.muse.plus.DailyLifeTest" time="0.001" />
+  <testcase name="developerSettingsExposeLegacyPreserveAndOptInEmbodiedFlags" classname="dev.muse.plus.EmbodiedBodyDeviceTest" time="0.435" />
+  <testcase name="realWebpAssetsRenderEmbodiedClipsAndPreserveLipSync" classname="dev.muse.plus.EmbodiedBodyDeviceTest" time="0.631" />
+  <testcase name="overlayHybridFlagDrivesRealWebpPathAndDebugSummary" classname="dev.muse.plus.EmbodiedBodyDeviceTest" time="0.985" />
+  <testcase name="thirtyMinuteEmbodiedRealtimeTrial" classname="dev.muse.plus.EmbodiedBodyDeviceTest" time="0.003">
+    <skipped />
+  </testcase>
+  <testcase name="visionRequiresSpecificOptInAndOnlineState" classname="dev.muse.plus.FlashPolicyTest" time="0.031" />
+  <testcase name="eightHoursOfViewingStayCheapAndBounded" classname="dev.muse.plus.LongRunTest" time="6.413" />
+  <testcase name="moodPersistsButShortEmotionDoesNotSurviveRestart" classname="dev.muse.plus.MoodTest" time="0.0" />
+  <testcase name="mockObservationIsStoredAsInferenceAndSurvivesRestart" classname="dev.muse.plus.NarrativeTest" time="0.027" />
+  <testcase name="deletingAWorkRemovesDerivedRecordsAndTaggedMemories" classname="dev.muse.plus.NarrativeTest" time="0.031">
+    <failure>java.lang.AssertionError: expected:&lt;1&gt; but was:&lt;0&gt;
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.failNotEquals(Assert.java:835)
+at org.junit.Assert.assertEquals(Assert.java:647)
+at org.junit.Assert.assertEquals(Assert.java:633)
+at dev.muse.plus.NarrativeTest.deletingAWorkRemovesDerivedRecordsAndTaggedMemories(NarrativeTest.java:62)
+</failure>
+  </testcase>
+  <testcase name="ftsCapabilitiesAndIndexLatency" classname="dev.muse.plus.NarrativeTest" time="2.006" />
+  <testcase name="versionTwoDatabaseGainsTheNarrativeTable" classname="dev.muse.plus.NarrativeTest" time="0.027" />
+  <testcase name="overlayBubbleOpensChatAndServiceStops" classname="dev.muse.plus.OverlayTest" time="1.991" />
+  <testcase name="multilingualCaptions" classname="dev.muse.plus.PerceptionTest" time="4.731" />
+  <testcase name="motionKeepsTouchTarget" classname="dev.muse.plus.PerceptionTest" time="0.001" />
+  <testcase name="parallelAudioLatencyDropsAndAvSkew" classname="dev.muse.plus.PerceptionTimingDeviceTest" time="35.339" />
+  <testcase name="v3AutonomousAudioCueReturnsFromBurstAndUsesSharedStores" classname="dev.muse.plus.Phase10AutonomousDeviceTest" time="22.544" />
+  <testcase name="integratedRealTimeTrial" classname="dev.muse.plus.Phase10EndToEndTrialDeviceTest" time="0.031">
+    <skipped />
+  </testcase>
+  <testcase name="virtual8HoursAnd365DaysOnDevice" classname="dev.muse.plus.Phase10LongHorizonDeviceTest" time="0.828" />
+  <testcase name="migrationRollbackRestartRetryAndCompletionOnAndroidSqlite" classname="dev.muse.plus.Phase10MemoryDeviceTest" time="0.052" />
+  <testcase name="companionMemoryMirrorSearchModesAndRelationshipSummary" classname="dev.muse.plus.Phase10MemoryDeviceTest" time="0.101" />
+  <testcase name="sqliteStoreHotColdRehydrationDeletionAndRestart" classname="dev.muse.plus.Phase10MemoryDeviceTest" time="0.483" />
+  <testcase name="promptLibraryAssemblesBaseAndModeModules" classname="dev.muse.plus.Phase10PersonalityDeviceTest" time="0.0" />
+  <testcase name="compactChunkIndexVectorsColdRecallReopenAndDeletion" classname="dev.muse.plus.Phase11MemoryStage2DeviceTest" time="0.374" />
+  <testcase name="companionMemoryGroundingAbstentionAndShadowMetrics" classname="dev.muse.plus.Phase11MemoryStage2DeviceTest" time="0.053">
+    <failure>java.lang.AssertionError: abstention is stated without fabrication
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at dev.muse.plus.Phase11MemoryStage2DeviceTest.companionMemoryGroundingAbstentionAndShadowMetrics(Phase11MemoryStage2DeviceTest.java:193)
+</failure>
+  </testcase>
+  <testcase name="worldModelSessionPersistsInNarrativeAndFailsClosedAfterClearAll" classname="dev.muse.plus.Phase11MemoryStage2DeviceTest" time="0.027" />
+  <testcase name="phase10Stage1DatabaseUpgradeRebuildsCompactIndex" classname="dev.muse.plus.Phase11MemoryStage2DeviceTest" time="0.054" />
+  <testcase name="profileTabAdaptationUiInspectsCorrectsPausesAndTurnsOffWithoutNewSettings" classname="dev.muse.plus.Phase12PersonalCompanionDeviceTest" time="0.659" />
+  <testcase name="adaptationPersistsAcrossRealRestartAndSupportsCorrectionDeletePauseAndClear" classname="dev.muse.plus.Phase12PersonalCompanionDeviceTest" time="0.152" />
+  <testcase name="opinionLedgerWorldModelPredictionsAndNarrativePersistThenPurgeThroughStoreDeletion" classname="dev.muse.plus.Phase12PersonalCompanionDeviceTest" time="0.077" />
+  <testcase name="sqliteKnowledgeIndexScopesProgressPersistsAndPurges" classname="dev.muse.plus.Phase13CognitiveCompanionDeviceTest" time="0.077" />
+  <testcase name="adaptiveJournalRollsBackAndPersistsAcrossRealSqliteRestart" classname="dev.muse.plus.Phase13CognitiveCompanionDeviceTest" time="0.052" />
+  <testcase name="shadowLogWritesMinimalRecordsCapsAtTwoThousandAndClears" classname="dev.muse.plus.Phase14DeviceTest" time="0.232" />
+  <testcase name="shadowModeWiresObserveAndNumericLogWhileLegacyStaysInert" classname="dev.muse.plus.Phase14DeviceTest" time="0.0" />
+  <testcase name="developerModeSwitchResetsCountersAndStoreWipeClearsShadowArtifacts" classname="dev.muse.plus.Phase14DeviceTest" time="0.025" />
+  <testcase name="phase2_restartRecoveryLeavesNoRecallableMemory" classname="dev.muse.plus.Phase15DeletionRestartDeviceTest" time="0.028">
+    <skipped />
+  </testcase>
+  <testcase name="phase1_deleteAllThenAbruptProcessKill" classname="dev.muse.plus.Phase15DeletionRestartDeviceTest" time="0.003">
+    <skipped />
+  </testcase>
+  <testcase name="phase9CognitivePipelineLoopOnAndroid" classname="dev.muse.plus.Phase9DeviceTest" time="0.357" />
+  <testcase name="jniLoads" classname="dev.muse.plus.PlaybackTest" time="0.0" />
+  <testcase name="japanesePcmWithoutMicrophone" classname="dev.muse.plus.PlaybackTest" time="0.0">
+    <skipped />
+  </testcase>
+  <testcase name="periodicViewingReadsBothQuietCaptionsWithoutAnExtraAiEvaluation" classname="dev.muse.plus.ScreenObservationTest" time="11.851" />
+  <testcase name="permittedReaderScreenReachesMockObservation" classname="dev.muse.plus.ScreenObservationTest" time="3.327" />
+  <testcase name="oneTapSeesReaderAndConversationOperatesIt" classname="dev.muse.plus.ScreenObservationTest" time="9.895" />
+  <testcase name="autonomousEngineReactsOnTheDeviceWithoutAModel" classname="dev.muse.plus.ScreenObservationTest" time="7.37" />
+  <testcase name="realModelLoadsInfersAndSeparatesSpeechFromSilence" classname="dev.muse.plus.SileroVadDeviceTest" time="0.002">
+    <skipped />
+  </testcase>
+  <testcase name="stopInvalidatesParallelWorkersImmediately" classname="dev.muse.plus.StopGateDeviceTest" time="0.053" />
+  <testcase name="savesMergesSearchesEditsExportsImportsAndDeletes" classname="dev.muse.plus.StoreTest" time="0.089">
+    <failure>java.util.NoSuchElementException: No value present
+at java.util.Optional.orElseThrow(Optional.java:377)
+at dev.muse.plus.StoreTest.savesMergesSearchesEditsExportsImportsAndDeletes(StoreTest.java:44)
+</failure>
+  </testcase>
+  <testcase name="sharedExperienceFromSameAppRanksFirst" classname="dev.muse.plus.StoreTest" time="0.001">
+    <failure>java.lang.AssertionError
+at org.junit.Assert.fail(Assert.java:87)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at org.junit.Assert.assertFalse(Assert.java:65)
+at org.junit.Assert.assertFalse(Assert.java:75)
+at dev.muse.plus.StoreTest.sharedExperienceFromSameAppRanksFirst(StoreTest.java:19)
+</failure>
+  </testcase>
+  <testcase name="disabledAndInferredMemoriesSurviveReopeningTheDatabase" classname="dev.muse.plus.StoreTest" time="0.054">
+    <failure>java.util.NoSuchElementException: No value present
+at java.util.Optional.orElseThrow(Optional.java:377)
+at dev.muse.plus.StoreTest.disabledAndInferredMemoriesSurviveReopeningTheDatabase(StoreTest.java:66)
+</failure>
+  </testcase>
+  <testcase name="versionOneDatabaseUpgradesWithoutLosingMemories" classname="dev.muse.plus.StoreTest" time="0.028" />
+  <testcase name="tenMinutes" classname="dev.muse.plus.WalkTest" time="0.004">
+    <skipped />
+  </testcase>
+</testsuite>
