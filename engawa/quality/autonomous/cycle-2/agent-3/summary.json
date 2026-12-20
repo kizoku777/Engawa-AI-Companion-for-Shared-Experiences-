@@ -1,0 +1,65 @@
+{
+  "cycle": 2,
+  "agent": 3,
+  "task": "recover origin/t3-frontend Phase18 memory prompt-context dedupe/token-bound/whole-line improvements on PR #33 baseline",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "base": {
+    "branch": "t3/phase18-memory-context",
+    "head": "7cb598cf6f54a153d35d82301f39be72567228a4",
+    "pr": 33,
+    "recovered_commit": "5f173a4077d0ce3d00e849080827301c65b9b081",
+    "source_branch": "origin/t3-frontend"
+  },
+  "before": {
+    "jvm_jdk21": {
+      "command": ".\\gradlew.bat --offline --no-daemon :app:testDebugUnitTest --rerun-tasks",
+      "suites": 152,
+      "tests": 830,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "log": "baseline-jvm-jdk21.log"
+    },
+    "behavior": {
+      "shared_experience_context": "recall only maxItems, no eventKey/body/citation dedupe, skip over-budget lines; over-budget first line yields empty context",
+      "phase17_prompt_context": "raw StringBuilder + clip(900/800) can duplicate lines and cut mid-line",
+      "Phase18MemoryPersonalityJvmTest": "absent"
+    }
+  },
+  "after": {
+    "jvm_jdk21_targeted": {
+      "command": ".\\gradlew.bat --offline --no-daemon :app:testDebugUnitTest --tests dev.muse.plus.Phase18MemoryPersonalityJvmTest --tests dev.muse.plus.Phase17PureIntegrationTest --tests dev.muse.plus.Phase17ExperienceReplayTest --tests dev.muse.plus.Phase16MemoryIntegrationTest --tests dev.muse.plus.MemoryConsentRetentionTest --tests dev.muse.plus.Phase18SearchLogicTest --tests dev.muse.plus.CoreProductP0RepairTest",
+      "suites": 7,
+      "tests": 52,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "Phase18MemoryPersonalityJvmTest": 12,
+      "log": "targeted-jvm-jdk21.log"
+    },
+    "jvm_jdk21_full": {
+      "command": ".\\gradlew.bat --offline --no-daemon :app:testDebugUnitTest",
+      "suites": 153,
+      "tests": 842,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "added_tests": 12,
+      "log": "after-jvm-jdk21.log"
+    },
+    "jvm_jdk17_targeted": {
+      "command": "same 7-class targeted command with JAVA_HOME=C:\\Program Files\\Microsoft\\jdk-17.0.20.101-hotspot",
+      "suites": 7,
+      "tests": 52,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "log": "targeted-jvm-jdk17.log"
+    }
+  },
+  "paid_api_calls": 0,
+  "gpu_used": false,
+  "new_dependencies": 0,
+  "new_external_services": 0,
+  "voice_output_development": false
+}
