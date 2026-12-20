@@ -348,22 +348,80 @@ final class SharedExperienceMemory {
     }
 
     static PromptContext context(Store store, String query, String workTitle, long now, int maxItems, int maxTokens) {
-        List<Recalled> recall = recall(store, query, workTitle, now, Math.max(1, maxItems));
+        int items = Math.max(1, maxItems);
+        // Fetch a wider window so near-duplicate hits can be collapsed without leaving the
+        // context short when distinct memories are available further down the ranked list.
+        List<Recalled> recall = recall(store, query, workTitle, now, Math.max(items * 3, items + 4));
+        return assembleContext(recall, items, maxTokens);
+    }
+
+    /**
+     * Pure prompt-context assembly (no store, no API): collapses near-duplicate memories by live
+     * event key or normalized body, keeps citations unique, and packs whole rendered lines while
+     * the token estimate stays inside the budget. If even the first line exceeds the budget, it is
+     * clipped to fit (never returned empty when recall had a usable hit, and never cut mid-line
+     * without an explicit ellipsis).
+     */
+    static PromptContext assembleContext(List<Recalled> recalled, int maxItems, int maxTokens) {
+        List<Recalled> source = recalled == null ? List.of() : recalled;
+        int items = Math.max(1, maxItems);
+        int limitTokens = Math.max(16, maxTokens);
         StringBuilder b = new StringBuilder();
         List<String> ids = new ArrayList<>();
         List<Recalled> used = new ArrayList<>();
-        int limitTokens = Math.max(16, maxTokens);
-        for (Recalled r : recall) {
+        LinkedHashSet<String> seenEvents = new LinkedHashSet<>();
+        LinkedHashSet<String> seenBodies = new LinkedHashSet<>();
+        LinkedHashSet<String> seenCitations = new LinkedHashSet<>();
+        Recalled firstUsable = null;
+        for (Recalled r : source) {
+            if (r == null || r.memory() == null) continue;
+            if (firstUsable == null) firstUsable = r;
+            if (used.size() >= items) break;
+            String eventKey = r.memory().eventKey() == null ? "" : r.memory().eventKey().strip();
+            if (!eventKey.isEmpty() && !seenEvents.add(eventKey)) continue;
+            String body = normalizeBody(r.memory().body());
+            if (!body.isEmpty() && !seenBodies.add(body)) continue;
+            if (!seenCitations.add(r.citation())) continue;
             String line = "- " + r.rendered();
             String candidate = b.length() == 0 ? line : b + "\n" + line;
-            int tokens = CallBudget.estimateTokens(candidate);
-            if (tokens > limitTokens) continue;
-            b.setLength(0); b.append(candidate);
+            if (CallBudget.estimateTokens(candidate) > limitTokens) continue;
+            b.setLength(0);
+            b.append(candidate);
             ids.add(r.citation());
             used.add(r);
         }
+        if (used.isEmpty() && firstUsable != null) {
+            String clipped = clipToTokens("- " + firstUsable.rendered(), limitTokens);
+            if (!clipped.isEmpty()) {
+                b.append(clipped);
+                ids.add(firstUsable.citation());
+                used.add(firstUsable);
+            }
+        }
         String text = b.toString();
         return new PromptContext(text, CallBudget.estimateTokens(text), List.copyOf(ids), List.copyOf(used));
+    }
+
+    private static String normalizeBody(String body) {
+        if (body == null) return "";
+        return Rules.redact(body).toLowerCase(Locale.ROOT)
+                .replaceAll("[\\s\\p{Punct}、。，．・！？「」『』（）【】…]+", "");
+    }
+
+    private static String clipToTokens(String line, int limitTokens) {
+        if (line == null || line.isEmpty()) return "";
+        if (CallBudget.estimateTokens(line) <= limitTokens) return line;
+        int lo = 0, hi = line.length();
+        while (lo < hi) {
+            int mid = (lo + hi + 1) >>> 1;
+            if (CallBudget.estimateTokens(line.substring(0, mid)) <= limitTokens) lo = mid;
+            else hi = mid - 1;
+        }
+        String cut = line.substring(0, lo);
+        while (!cut.isEmpty() && CallBudget.estimateTokens(cut + "…") > limitTokens) {
+            cut = cut.substring(0, cut.length() - 1);
+        }
+        return cut.isEmpty() ? "" : cut + "…";
     }
 
     static PromptContext context(Store store, String query, String workTitle, long now) {
