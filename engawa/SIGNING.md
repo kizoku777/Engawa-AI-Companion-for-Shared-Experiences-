@@ -2,6 +2,8 @@
 
 更新：2026-12-16（Phase 8）
 
+> **Phase 15.1 時点（2026-12-20）:** 継続署名鍵は GitHub Actions Secrets に未登録で、`release-signed-apk` は署名 APK を生成しない。専用 Android 15 エミュレーター上で一時試験鍵による 0.5.1-preview → 0.6.0-dev の上書き更新、強制停止後の再起動、0.5.1 JSON インポート（記憶6件）を確認済み（[Phase 15.1 レポート](PHASE15_1_QUALITY_RECOVERY_REPORT.md)、`quality/phase15_1/after/upgrade-check.log`）。リリース用継続鍵での署名 APK・同一鍵更新の確認は、オーナーが Secrets を登録し `release-signing-cert.sha256` を記録した後に実施する。
+
 ## 方針
 
 - 0.6.0-dev 以降の開発 APK は、Engawa 専用の**継続署名鍵**（PKCS12、RSA 4096 bit、alias `engawa`）で署名します。同じ鍵で署名した版どうしは、アンインストールせずに上書き更新できます。

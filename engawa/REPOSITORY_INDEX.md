@@ -1,6 +1,8 @@
 # リポジトリ・研究索引（2026-12-20）
 
-[現行README](../README.md) · [技術ガイド](TECHNOLOGY.md) · [開発状況](DEVELOPMENT_STATUS.md)
+[現行README](../README.md) · [技術ガイド](TECHNOLOGY.md) · [開発状況](DEVELOPMENT_STATUS.md) · [Phase 15.1 品質回復](PHASE15_1_QUALITY_RECOVERY_REPORT.md)
+
+> **2026-12-20 品質修復:** Issue #21 の Android 15 回帰5件は `fix/phase15-release-reliability` で修正・検証済み（main 未マージ）。研究・新機能・UI・アニメーション候補は引き続き凍結・非統合。全研究成果の索引は下記のまま保持し、製品採用とは区別する。
 
 ## ブランチ運用
 
@@ -14,6 +16,7 @@
 | 状態 | ブランチ・固定成果 | 要点 |
 | --- | --- | --- |
 | 製品基準 | [fix/phase14-privacy-persistence](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/a30a2b817def9eb6842e1ba6017395c5aeff7b8b) (`a30a2b8`) | Phase15：645 JVM、12 privacy/25 fault、kill/restart。既定LEGACY。 |
+| 品質修復（レビュー待ち・main未マージ） | [fix/phase15-release-reliability](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/39e8cb0) (`39e8cb0`、基点 `147f6db`) | Issue #21 の5件根本修正。JVM 647、Android 15 全回帰64成功/0失敗/10既存skip、privacy 12/12、fault 25/25、kill/restart、31分ソーク。署名・実機・mainマージ・公開は未実施（[レポート](PHASE15_1_QUALITY_RECOVERY_REPORT.md)）。 |
 | 先行統合 | [integration/phase14-unified-companion](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/9b9745e) (`9b9745e`) | 623 JVM、24 emulator、Hybrid候補・SHADOW |
 | 研究・移植済みの一部 | [feature/spontaneous-speech-policy-distillation](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/5f7cd87) (`5f7cd87`) | 独立合成F1 .8325、SHADOW契約、候補は未解禁 |
 | 研究・仕様 | [feature/stage8-android-integration-spec](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/71f58df) (`71f58df`) | 33モデル変換物等の採否・22特徴写像 |
@@ -29,6 +32,7 @@
 | 候補・合成研究 | [research/stage12-japanese-humor](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/481528d) (`481528d`) | 日本語ユーモアの候補・拒否/反復ガード、人間評価なし |
 | 連続描画候補 | [feature/character-animation-engine-v2](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/90c312c) (`90c312c`) | 664 JVM報告、ブラウザ試作、基点はPhase14。Phase15未統合 |
 | 連続描画候補 | [research/character-visual-consistency-stage4](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/4b6988a) (`4b6988a`) | 4,508実描画フレーム、7問題修正、Android未移植 |
+| 未統合・凍結 | [feature/portable-character-animation](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/5b66cfe) (`5b66cfe`) | Stage4 Method G + V2 パック描画の研究候補。品質修復中は製品非統合・凍結保持（パック素材/ツールはAPK非同梱） |
 
 参考：Phase12 `b7cb0f6`（553 JVM、身体性と30分エミュレータ）、Phase13 `7058105`（認知初版）、`4e84057` / `eb378c5`（並列統合）、Phase14は後者から重複排除・校正、Phase15はその後のプライバシー修正。旧評価タグを改変しない。
 

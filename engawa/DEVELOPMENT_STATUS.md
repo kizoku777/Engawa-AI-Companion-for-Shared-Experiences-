@@ -4,6 +4,24 @@
 
 > **品質修復フェーズ**：Issue #21の全回帰5件を最優先に修正。新機能・UI・研究成果統合・公開は凍結中。[品質ゲート](../QUALITY_FREEZE.md)。
 
+## Phase 15.1 品質修復（2026-12-20、レビュー待ち・main 未マージ）
+
+- ブランチ: `fix/phase15-release-reliability`（基点 `origin/main` = `147f6db`、修正コミット `39e8cb0`）。
+- 原因: **QR-01** `PrivacySanitizer` の 12 桁 MyNumber 検出が、日本語語に連結した通常の 12 桁 ID（起動直後のエミュレーターでは `System.nanoTime()` が 12 桁）を誤爆し、AI 記憶の保存拒否・インポート本文の伏字化を起こした。**QR-02** Phase 15 の編集で `CompanionMemory.java` の棄権文・legacy ラベルが `?` に文字化けした。
+- 修正: `PrivacySanitizer.addMyNumberFindings` に Unicode 語境界＋MyNumber ラベル文脈ルールを追加（単独/区切り/明示ラベル付き 12 桁は引き続き検出）。`CompanionMemory` の日本語文字列を定数として復元。回帰テスト 2 件追加（既存テストの削除・skip・期待値緩和なし）。
+- 検証（ローカル / 専用 Android 15 エミュレーター `Phase15QA` = `emulator-5580`）:
+  - Issue #21 の5件すべて成功（個別実行: NarrativeTest 1/1、Phase11MemoryStage2DeviceTest 1/1、StoreTest 4/4）。
+  - 全 Android 15 回帰 **74 tests / 64 passed / 0 failed / 10 skipped（既存のオプトイン試験スキップ）**、`Time: 255.017`、`OK (74 tests)`。CI の 59 passed / 5 failed / 10 skipped から失敗5件を解消。
+  - JVM **123 suites / 647 tests / 0 failures / 0 errors / 0 skipped**（既存645 + 新規2）。`lintDebug` **0 errors / 40 warnings**。`assembleDebug`・`assembleDebugAndroidTest`・`compileReleaseJavaWithJavac` 成功。debug APK 108,903,301 bytes、SHA-256 `086cd46b2e720b9da4f7dc66a263f5ca94426a2621a01e73c719584a1e7b8ea4`。
+  - 独立プライバシープローブ **12/12**、runtime replay **28/28**・fault プローブ **25/25**（MEM-02/03 PASS）・24h/72h 仮想時間違反 0・有料/外部 API 0。
+  - `Phase15DeletionRestartDeviceTest`: phase1 `Process crashed.`（pid 消滅）、phase2 再起動後 `OK (1 test)`。
+  - 31分連続稼働（`CoViewingProductDeviceTest`、31分設定・オフライン計数モデル）: 実時間 1,860.529 秒、620 frames / decisions、engineMeanMs 3.737、modelRequests 44、actualApiCalls 0、PSS 35,539→37,342 kB、Java 2,776→3,720 kB、native 6,213→6,751 kB、`OK (1 test)`（`quality/phase15_1/after/soak-coving-31min-*`）。
+  - 0.5.1-preview 移行・同一鍵更新経路（一時試験鍵、`ci/prepare-upgrade.sh` 相当）: 公開 v0.5.1-preview APK（SHA-256 一致）を一時試験鍵で `SeedFrom051` により実行し旧データ6件を JSON 書き出し、別鍵 0.6 の上書き拒否、同一試験鍵での上書き更新・初回起動移行（`updatedOver051` OK）、強制停止後の再起動（`restartedAfterForceStop` OK）、新規インストール + 0.5.1 JSON インポート（6件復元・重複なし、`reinstalledAndImported051Export` OK）を確認（`quality/phase15_1/after/upgrade-check.log`, `upgrade-051-seed/`）。試験鍵は一時ディレクトリのみで使用・削除。継続署名鍵は未登録のため、リリース署名 APK・リリース鍵での上書き更新は未実施。
+  - APK 監査: `research` / `portable` / `character-animation` / `stage4` / `fixture` / `androidTest` / `qwen` / `llama` / `gguf` / `yamnet` / `pcm` 等の不要・研究物エントリは 0。新規アセット・テスト APK・証跡は非同梱。
+- **未完了・保留**: 継続署名鍵の Actions Secrets 登録、署名 APK とリリース鍵での同一署名更新、main へのレビュー後マージ、main のみからの RC、Motorola edge 40 実機 30/60/120 分（[実機チェックリスト](PHASE15_1_REAL_DEVICE_CHECKLIST.md)）、0.6.0-preview の公開・タグ・品質凍結解除。すべてオーナー判断待ち。
+- 証跡・詳細: [Phase 15.1 品質回復レポート](PHASE15_1_QUALITY_RECOVERY_REPORT.md)、[再現手順](REPRODUCE_PHASE15_1.md)、[失敗事例](FAILURE_CASES_PHASE15_1.json)、[回復マトリクス](QUALITY_RECOVERY_MATRIX.csv)、`quality/phase15_1/`。
+
+
 ## 製品の基準と配布
 
 | 区分 | 固定コミット・状態 |

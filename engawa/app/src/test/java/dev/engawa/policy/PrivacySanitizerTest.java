@@ -189,6 +189,38 @@ public class PrivacySanitizerTest {
         assertTrue(DeepSeekContextBridge.redactAndClip("a".repeat(50), 10).length() <= 10);
     }
 
+    @Test public void twelveDigitIdsGluedToOrdinaryTextAreNotTreatedAsMyNumber() {
+        // QR-01 regression: emulator System.nanoTime() values can be 12 digits early after boot. Ordinary
+        // markers/IDs glued to words must survive Rules.redact and not make AI rows look "confidential".
+        String[] normal = {
+                "検証ガウス123456789012 の法則",
+                "検証ガウス123456789012 ベクトル",
+                "思い出123456789012 / com.fixture.game / 一緒に挑戦",
+                "削除試験123456789012 第1話",
+                "再起動確認123456789012 勝利画面が出た",
+                "作品指定「削除試験123456789012 第1話」",
+                "user_123456789012",
+                "説明書1234 5678 9012版"
+        };
+        for (String s : normal) {
+            assertFalse("ordinary 12-digit marker must not be confidential: " + s,
+                    PrivacySanitizer.containsSensitive(s));
+            assertEquals("ordinary 12-digit marker must survive redact: " + s, s, PrivacySanitizer.redact(s));
+        }
+        // Standalone and explicitly labelled 12-digit MyNumber-style values remain protected.
+        assertTrue(PrivacySanitizer.containsSensitive("123456789012"));
+        assertTrue(PrivacySanitizer.containsSensitive("1234 5678 9012"));
+        assertTrue(PrivacySanitizer.containsSensitive("１２３４－５６７８－９０１２"));
+        assertTrue(PrivacySanitizer.containsSensitive("マイナンバーは123456789012です"));
+        assertTrue(PrivacySanitizer.containsSensitive("個人番号 123456789012"));
+        String labelled = PrivacySanitizer.redact("マイナンバーは123456789012です");
+        assertTrue(labelled.contains("[REDACTED_ID]"));
+        assertFalse(labelled.contains("123456789012"));
+        // Longer digit runs stay ordinary timestamps/IDs, as before.
+        assertEquals("turn:1734567890123456789", PrivacySanitizer.redact("turn:1734567890123456789"));
+        assertEquals("1234 5678 9012 3456", PrivacySanitizer.redact("1234 5678 9012 3456"));
+    }
+
     @Test public void nullBlankAndTinyInputsAreSafe() {
         assertEquals("", PrivacySanitizer.redact(null));
         assertEquals("", PrivacySanitizer.redact("   "));

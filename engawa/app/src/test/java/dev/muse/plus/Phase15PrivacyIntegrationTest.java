@@ -154,6 +154,24 @@ public class Phase15PrivacyIntegrationTest {
         assertFalse(device.items().get(0).text().contains(PHONE));
     }
 
+    @Test public void normalTwelveDigitMarkersSurviveAndAbstentionMessagesStayEncoded() {
+        // QR-01/QR-02 regression: generated markers with 12-digit System.nanoTime() on a fresh emulator are
+        // ordinary data, while labelled MyNumber-style values remain redacted.
+        String body = "検証ガウス123456789012 の法則";
+        assertFalse("ordinary 12-digit marker must not be confidential", Rules.confidential(body));
+        assertEquals("ordinary 12-digit marker must survive redaction", body, Rules.redact(body));
+        assertFalse(Rules.confidential("共同体験（AI の推測）\n作品指定「削除試験123456789012 第1話」\n鍵を見つけた"));
+        assertTrue("labelled MyNumber stays confidential", Rules.confidential("マイナンバーは123456789012です"));
+        assertTrue(Rules.redact("マイナンバーは123456789012です").contains("[REDACTED_ID]"));
+
+        // QR-02 regression: Phase 15 encoding loss replaced these UI/prompt strings with '?'. They are
+        // compile-time constants, so this pure-JVM test catches mojibake without needing Android SQLite.
+        assertEquals("関連する記憶は見つからなかった（推測で補わない）", CompanionMemory.ABSTAIN_MESSAGE);
+        assertEquals("利用者の記憶", CompanionMemory.LEGACY_USER_LABEL);
+        assertEquals("Engawaの推測（未確認）", CompanionMemory.LEGACY_AI_LABEL);
+        assertTrue(CompanionMemory.ABSTAIN_MESSAGE.contains("見つからなかった"));
+    }
+
     @Test public void eventTimelinePromptContextRedactsStoredText() {
         MemoryPersistence mem = new MemoryPersistence();
         EventTimeline timeline = new EventTimeline(mem);

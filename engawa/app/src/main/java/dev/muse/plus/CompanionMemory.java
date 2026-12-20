@@ -39,6 +39,10 @@ import org.json.JSONObject;
 final class CompanionMemory {
     static final String PREF_MODE = "memorySearchMode";
     static final String MODE_LEGACY = "legacy", MODE_EPISODIC = "episodic", MODE_SHADOW = "shadow";
+    // Keep user-facing Japanese messages as single UTF-8 constants so encoding regressions are caught by JVM tests.
+    static final String ABSTAIN_MESSAGE = "関連する記憶は見つからなかった（推測で補わない）";
+    static final String LEGACY_USER_LABEL = "利用者の記憶";
+    static final String LEGACY_AI_LABEL = "Engawaの推測（未確認）";
 
     private static CompanionMemory instance;
 
@@ -622,7 +626,7 @@ final class CompanionMemory {
         if (eng == null) return legacy;
         if (res.abstained) {
             lastAbstainReason = res.abstainReason == null ? "" : res.abstainReason;
-            return "????????????????????????";
+            return ABSTAIN_MESSAGE;
         }
         return Rules.redact(eng.renderForPrompt(res));
     }
@@ -637,7 +641,7 @@ final class CompanionMemory {
             for (var h : hits) {
                 var item = h.item();
                 b.append('#').append("mem").append(item.id()).append(' ').append(item.kind()).append(" / ")
-                        .append("user".equals(item.source()) ? "??????" : "Engawa????????").append(" / ")
+                        .append("user".equals(item.source()) ? LEGACY_USER_LABEL : LEGACY_AI_LABEL).append(" / ")
                         .append(item.source()).append(": ").append(clip(Rules.redact(item.body()), 450)).append('\n');
             }
             return b.toString();
