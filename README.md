@@ -11,9 +11,11 @@ Engawa（縁側）は、スマートフォンで毎日の体験を共有する A
 > **開発中 / 0.6.0-dev（Phase 15）** · Android 14+ · 非公式・非商用・無料の個人開発  
 > 2026-12-20 更新。開発コードの検証済み基点は [`a30a2b8`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/a30a2b817def9eb6842e1ba6017395c5aeff7b8b)。製品に未統合の研究は以下の表で明示しています。一般利用向け安定版・実機検証済み版ではありません。
 
-> **品質修復（Phase 15.1、PR #22 として main にマージ済み `2c83d36`）:** `fix/phase15-release-reliability`（基点 `147f6db`、修正 `39e8cb0`）で [Issue #21](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/21) の Android 15 回帰5件を根本修正しました。専用 Android 15 エミュレーター全回帰 **64 passed / 0 failed / 10 skipped（既存スキップ）**、JVM **647/647**、lint **0 errors / 40 warnings**、privacy probes **12/12**、fault probes **25/25**、プロセス kill/再起動成功、31分連続稼働成功（実時間1,860.529秒・620 frames・API 0回）（[Phase 15.1 品質回復レポート](engawa/PHASE15_1_QUALITY_RECOVERY_REPORT.md)）。継続署名鍵は未登録、実機未実施、main へのマージ・RC・公開は未実施のため、**品質凍結と公開保留は継続**しています。
+> **Phase 20 統合準備（2026-12-21、Agent 3 独立QA）:** PR #29 は main にマージ済み（`3a5ba662379c3416055045b61f1ace25aedaa0bc`）。PR #30（Phase 19 Social & Web 画面理解）は未マージの Draft（`6708c25`）で、main とコンフリクトし `debug-apk` CI が失敗中（原因は CI の JDK 21 とローカル JDK 17 での日本語直後 `\b` 境界差）。Phase 20 の単一統合計画は [T3並行開発・統合計画](engawa/T3_PARALLEL_DEVELOPMENT.md)、監査・QA証跡は [Agent 3 handoff](engawa/quality/t3-parallel/AGENT3_INTEGRATION_QA_HANDOFF.md) を参照。公開リリース・署名鍵・既定フラグは引き続き凍結/未変更です。
 
-> **品質修復フェーズ（新機能・UI開発凍結）**：[Issue #21](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/21) の回帰5件は品質修復ブランチで修正・検証済みですが **main 未マージ**です。品質ゲート通過・オーナーの判断まで、新機能・UI・研究成果の製品統合と公開を停止します。[品質修復・リリースゲート](QUALITY_FREEZE.md)。
+> **品質修復（Phase 15.1、PR #22 として main にマージ済み `2c83d36`）:** `fix/phase15-release-reliability`（基点 `147f6db`、修正 `39e8cb0`）で [Issue #21](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/21) の Android 15 回帰5件を根本修正しました。専用 Android 15 エミュレーター全回帰 **64 passed / 0 failed / 10 skipped（既存スキップ）**、JVM **647/647**、lint **0 errors / 40 warnings**、privacy probes **12/12**、fault probes **25/25**、プロセス kill/再起動成功、31分連続稼働成功（実時間1,860.529秒・620 frames・API 0回）（[Phase 15.1 品質回復レポート](engawa/PHASE15_1_QUALITY_RECOVERY_REPORT.md)）。継続署名鍵は未登録、実機未実施、RC・公開は未実施のため、**品質凍結と公開保留は継続**しています。
+
+> **品質修復フェーズ（新機能・UI開発凍結）:** [Issue #21](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/21) の回帰5件は PR #22 / #24 で main にマージ済みです。ただし公開リリース・署名鍵・既定フラグの解除はオーナー判断まで停止し、Phase 20 統合は main への直接 push を行わずレビュー用ブランチで準備します。[品質修復・リリースゲート](QUALITY_FREEZE.md)。
 
 ## どんなアプリ？
 
@@ -35,7 +37,7 @@ Engawa（縁側）は、スマートフォンで毎日の体験を共有する A
 | Stage 8–10 ゲーム・動画理解 | **研究のみ／一部契約実装**。Stage 9 CNN の制御映像評価は改善、未知ゲームへの転移未達。モデル重み未同梱 |
 | Stage 11 環境音理解 | **研究中**。最終成果未確認 |
 | Stage 12 日本語ユーモア | **研究のみ**。合成評価、拒否・反復管理の候補。人間評価なし |
-| 長期共有記憶・忘却・考察・人格進化 | **研究のみ／一部既存認知基盤**。将来の派生データ削除契約あり、全面統合は未実施 |
+| 長期共有記憶・忘却・考察・人格進化 | **Phase 18 長期共有記憶は PR #29 として main に統合済み**（schema v6、デバッグ限定オプトイン・既定 OFF）。Phase 19 の SNS/Web 画面理解は PR #30（Draft、未統合・CI失敗・競合あり） |
 | 連続アニメーション・素材交換 | **研究・設計段階（凍結保持）**。Stage 4 のメッシュ描画改善・V2・パック化は未統合ブランチ `feature/portable-character-animation`（`5b66cfe`）に保存し、製品には未統合 |
 
 詳しい技術と実測値は [技術ガイド](engawa/TECHNOLOGY.md)、[開発状況](engawa/DEVELOPMENT_STATUS.md)、[研究一覧](engawa/REPOSITORY_INDEX.md) へ。
@@ -44,7 +46,7 @@ Engawa（縁側）は、スマートフォンで毎日の体験を共有する A
 
 Phase 15 基点 `a30a2b8` の報告：**JVM 645/645**、lint 0 errors / 40 warnings、独立回帰25/25 fault probes、修正後プライバシープローブ12/12、専用 Android 15 エミュレーターのプロセス終了・再起動回復試験成功。実機の長時間計測・一般利用者による品質評価は未実施です。研究の合成評価値は実利用精度を保証しません。
 
-品質修復ブランチ `fix/phase15-release-reliability`（main 未マージ）の実測：**JVM 647/647**（既存645 + 新規回帰2）、lint **0 errors / 40 warnings**、専用 Android 15 エミュレーター（AVD `Phase15QA` / `emulator-5580`）全回帰 **74 tests / 64 passed / 0 failed / 10 skipped（既存スキップ）**、privacy probes **12/12**、fault probes **25/25**、kill/再起動成功、31分連続稼働成功（実時間1,860.529秒・620 frames・API 0回）、0.5.1移行・同一試験鍵更新経路は成功（リリース署名鍵は未登録）。継続署名鍵未登録・実機未実施のため公開ゲートは未完了です。
+品質修復ブランチ `fix/phase15-release-reliability`（PR #22 として main にマージ済み `2c83d36`）の実測：**JVM 647/647**（既存645 + 新規回帰2）、lint **0 errors / 40 warnings**、専用 Android 15 エミュレーター（AVD `Phase15QA` / `emulator-5580`）全回帰 **74 tests / 64 passed / 0 failed / 10 skipped（既存スキップ）**、privacy probes **12/12**、fault probes **25/25**、kill/再起動成功、31分連続稼働成功（実時間1,860.529秒・620 frames・API 0回）、0.5.1移行・同一試験鍵更新経路は成功（リリース署名鍵は未登録）。継続署名鍵未登録・実機未実施のため公開ゲートは未完了です。
 
 ## 試す・開発する
 

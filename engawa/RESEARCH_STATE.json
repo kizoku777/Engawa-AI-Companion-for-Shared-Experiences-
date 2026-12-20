@@ -980,5 +980,47 @@
       "engawa/PROGRESS.md",
       "engawa/RESEARCH_STATE.json"
     ]
+  },
+  "t3_parallel_phase0_audit": {
+    "date": "2026-12-21",
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "branch": "engawa/t3-qa",
+    "base_commit": "8e91f740b222adb25b561f1c641f361881f0f099",
+    "main_commit": "3a5ba662379c3416055045b61f1ace25aedaa0bc",
+    "pr29": {
+      "state": "MERGED",
+      "merge_commit": "3a5ba662379c3416055045b61f1ace25aedaa0bc",
+      "merged_at": "2026-12-20T16:42:42Z",
+      "ci_run": 50651086860,
+      "debug_apk": "pass",
+      "android_tests": "pass",
+      "upgrade_from_051": "pass",
+      "release_signed_apk": "skipping"
+    },
+    "pr30": {
+      "state": "OPEN_DRAFT",
+      "head": "6708c257b6cf87ab6c0b1a36514e1d9e3122b54c",
+      "mergeable": "CONFLICTING",
+      "conflict_files": 9,
+      "ci_run": 50649858489,
+      "debug_apk": "fail (Phase19SocialWebTest 2 failures under JDK 21; Japanese-text boundary \\b difference vs JDK 17)",
+      "android_tests": "pass",
+      "upgrade_from_051": "pass",
+      "release_signed_apk": "skipping"
+    },
+    "phase20": {
+      "branch": null,
+      "plan": "engawa/T3_PARALLEL_DEVELOPMENT.md",
+      "handoff": "engawa/quality/t3-parallel/AGENT3_INTEGRATION_QA_HANDOFF.md"
+    },
+    "constraints_observed": {
+      "paid_api_calls": 0,
+      "gpu_used": false,
+      "new_models_downloaded": 0,
+      "main_pushed_or_merged": false,
+      "force_push": false,
+      "default_flags_changed": false,
+      "existing_evidence_modified": false
+    }
   }
 }

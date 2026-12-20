@@ -1,10 +1,19 @@
-# Engawa 開発状況（2026-12-20）
+# Engawa 開発状況（2026-12-21）
 
 [トップ](../README.md) · [技術](TECHNOLOGY.md) · [全ブランチ](REPOSITORY_INDEX.md) · [次の作業](ENGAWA_ROADMAP.md)
 
-> **品質修復フェーズ**：Issue #21の全回帰5件を最優先に修正。新機能・UI・研究成果統合・公開は凍結中。[品質ゲート](../QUALITY_FREEZE.md)。
+> **品質修復フェーズ**：Issue #21 の全回帰5件は PR #22 / #24 で main にマージ済み。公開リリース・署名鍵・既定フラグ・研究の無審査統合は引き続き凍結中。[品質ゲート](../QUALITY_FREEZE.md)。
 
-## Phase 15.1 品質修復（2026-12-20、レビュー待ち・main 未マージ）
+## Phase 18/19・Phase 20 統合準備（2026-12-21）
+
+- **main の現在地:** PR #29（`integration/phase18-canonical-memory`、head `8e91f74`）が `3a5ba662379c3416055045b61f1ace25aedaa0bc` として main にマージ済み（2026-12-20T16:42:42Z）。main のツリーは `8e91f74` と同一。schema v6・Phase 18 長期共有記憶・P0 修正・キャラクター UX は main に含まれる（すべてデバッグ限定オプトイン、既定 OFF）。
+- **PR #30（Phase 19 Social & Web 画面理解）:** `integration/phase19-social-web-understanding` head `6708c25`。OPEN の Draft、main と **CONFLICTING**（`merge-tree` で 9 ファイル競合）。CI run `50649858489` は `android-tests` / `upgrade-from-051` pass、**`debug-apk` fail**（`Phase19SocialWebTest` 2 件）。原因は JDK 21 と JDK 17 の日本語直後 `\b` 境界差。旧基点 `11cde2a` のため、そのままマージすると PR #29 の v6 Store・`AutonomyHost` 単一経路・共有音響ゲート・テスト専用ソース分離が後退する。
+- **Phase 20:** ブランチ・PR は未作成。PR #30 を最新 main へ選択的に再適用し、JDK 21 修正・重複記憶経路整理・競合解消を行う計画を [T3 並行開発・統合計画](T3_PARALLEL_DEVELOPMENT.md) に記録。監査・QA は [Agent 3 handoff](quality/t3-parallel/AGENT3_INTEGRATION_QA_HANDOFF.md)。
+- **Agent 3 ローカル QA（オフライン、main 相当の `8e91f74`、専用隔離 Android 15 AVD）:** JVM **150 suites / 805 tests / 0 failures / 0 errors / 0 skipped**、lint **0 errors / 51 warnings**、`assembleDebug` / `assembleDebugAndroidTest` / `compileReleaseJavaWithJavac` 成功。Android 15 計装テスト結果は handoff に記載。有料 API 0 回、GPU なし、main へ未 push。
+- **予算契約:** `UsageBudget.DEFAULT_MONTHLY_BUDGET_CENTS=303`（303 cents × 165 JPY/USD = ¥499.95 ≤ ¥500）、`UnifiedBudgetGuard.MONTHLY_CAP_MICRO_YEN=500×10^6`、`Ai.online` の DeepSeek ガード常時 ON、`remainingFraction` は実残高（保留・未申告を含む）を参照。月60時間（2h/日×30日）は計画上の仮定で、実行時の時間上限ではない。実 API 請求突合は未実施。
+- **未実施:** 物理 Motorola edge 40 実機評価、有料 API による実請求突合、人間評価、GPU 研究、リリース署名鍵登録・RC・公開。品質凍結と公開保留は継続。
+
+## Phase 15.1 品質修復（2026-12-20、main マージ済み PR #22）
 
 - ブランチ: `fix/phase15-release-reliability`（基点 `origin/main` = `147f6db`、修正コミット `39e8cb0`）。
 - 原因: **QR-01** `PrivacySanitizer` の 12 桁 MyNumber 検出が、日本語語に連結した通常の 12 桁 ID（起動直後のエミュレーターでは `System.nanoTime()` が 12 桁）を誤爆し、AI 記憶の保存拒否・インポート本文の伏字化を起こした。**QR-02** Phase 15 の編集で `CompanionMemory.java` の棄権文・legacy ラベルが `?` に文字化けした。
@@ -53,7 +62,7 @@
 ## 重要事項
 
 - PS-01/02/03：代表的なPII検出、削除マーカーの永続化と世代ガードで独立プローブの残存不具合を修正。PS-05/06ほかにも対処。ただし非JPローカル電話形式・曖昧な数字・画像等の取りこぼし、ユーザー入力の生保存/エクスポート、フラッシュの完全消去は保証しない。
-- schema v5。将来の安定 work_key/source_ids、派生記憶・内輪ネタ・埋め込み・嗜好への削除伝播は [契約](PHASE15_MEMORY_DELETION_CONTRACT.md) の段階。schema v6 未実装。
+- schema v6 は PR #29 で main に統合済み（stable work_key/source_ids、派生記憶・削除トゥームストーン）。`SharedExperienceMemory` 系はデバッグ限定オプトイン既定 OFF。Phase 19 の `screen19` 記憶は PR #30 側の未統合実装で、`UnifiedMemoryLedger` と v6 `derived_memories` の重複整理は Phase 20 の課題。
 - 既定 LEGACY、SHADOW は開発者設定（比較のみ）、DISTILLED 未解禁。研究候補のAPI削減率を現在の請求額に適用しない。
 - Stage 8/9 CNN、HGB8、GameUI-Net、Stage12ユーモア候補、階層記憶モデル、Stage4連続メッシュ描画は非同梱/未統合。既存画面変化・OCR・ASR/音響で動く。
 - RR-03：DeepSeekContextBridge は実送信未接続。既存 Ai のペルソナprefix、single-flight、予算予約・精算の経路を維持する。

@@ -169,3 +169,37 @@ reservation and actual usage**:
   Local full Android 15 regression 93 passed / 0 failed / 21 existing opt-in skips. CI run 50650072881 on `b102c7e`
   passed debug-apk / android-tests / upgrade-from-051. Still zero paid API calls; real billing reconciliation
   requires an approved paid test and is recorded as residual risk `P29-F03`.
+
+## 8. T3 independent QA addendum (2026-12-21, `engawa/t3-qa`)
+
+- **Reviewed code contract (main `3a5ba66`, same tree as `8e91f74`):**
+  - `UsageBudget.DEFAULT_MONTHLY_BUDGET_CENTS = 303`, `DEFAULT_DAILY_BUDGET_CENTS = 100`.
+    303 cents × 165 JPY/USD = ¥499.95 (≤ ¥500). 165 JPY/USD is `ApiUsage.BUDGET_JPY_PER_USD`,
+    `UnifiedBudgetGuard.DEFAULT_JPY_PER_USD`, `Phase17Budget.FX_JPY_PER_USD`; legacy
+    `ApiUsage.JPY_PER_USD = 150.0` remains only for legacy rows/display.
+  - `UnifiedBudgetGuard.MONTHLY_CAP_MICRO_YEN = 500 × 1,000,000` micro-yen (¥500/month cap).
+    `UnifiedBudgetGuard` is always enabled for DeepSeek in `Ai.online` (`boolean guardOn = deepseek;`),
+    including images (`IMAGE_TOKENS = 1024`), max output, reasoning and cache-hit dimensions; settlement
+    is in the existing `finally` path alongside legacy `UsageBudget`.
+  - Live `UnifiedBudgetGuard.remainingFraction(NarrativeMemory.Persistence, at)` and
+    `remainingFraction(Store, at)` take the stricter of the guard balance (including held/unsettled
+    calls and legacy monthly usage) and feed escalation/embodied gating; the old hardcoded `0.8` is gone.
+  - **60 h/month is a planning assumption**, not a runtime metered limit: 2 h/day × 30 days is used to
+    derive the ¥500/month ceiling (image ¥250, chat ¥120, memory ¥80, reserve ¥50; total cap ¥500).
+    The guard enforces yen caps, not hours.
+  - **Phase 19 `MAX_CONSULTS_PER_HOUR = 120`** exists only in the unmerged PR #30 (`6708c25`)
+    `SocialWebScreenEngine` as a session-local in-memory ring (`consultTimes`) that downgrades further
+    TEXT/IMAGE consultations to `SILENT`. It is **not** an actual API call counter, is not persisted
+    across restart, and is not present on main.
+- **Executed verification (offline, JDK 17, zero paid API calls):**
+  - Full `:app:testDebugUnitTest`: 150 suites / 805 tests / 0 failures / 0 errors / 0 skipped.
+  - Targeted `CoreProductP0RepairTest`, `Phase16EscalationBudgetTest`, `UsageBudgetTest`,
+    `ApiCostGateTest`: BUILD SUCCESSFUL (log `quality/t3-parallel/agent3/logs/budget-tests.log`).
+    These cover the 500-yen defaults/FX, live remainingFraction including held/unknown calls and month
+    rollover, 5-level escalation hard gates, bucket reject/settle, and the 60 h planning simulation.
+- **Not verified / unmeasured:** actual DeepSeek billing reconciliation, provider invoice/card FX/fees,
+  real cache-hit mix, and real token accounting. All local results are JVM contract tests and emulator
+  tests; no live paid API call was made (0). PR #30's 120/h cap was reviewed by source reading only and
+  was not executed as part of the main-branch QA; any Phase 20 integration must re-test it explicitly.
+  Status remains NO-GO for public release until owner gates (signing, physical device, live billing
+  reconciliation) are satisfied.
