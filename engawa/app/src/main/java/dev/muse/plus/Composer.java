@@ -12,29 +12,31 @@ import android.widget.LinearLayout;
 import java.util.function.Consumer;
 
 /**
- * Compact, warm ivory-and-sakura IME chat bar shared between Veranda and the non-modal overlay.
+ * Compact, TimeTheme-harmonized IME chat bar shared between Veranda and the non-modal overlay.
  * Child 0 remains the close button for existing instrumentation test compatibility.
  */
 final class Composer extends LinearLayout {
     final EditText field;
+    private final Button closeBtn;
+    private final Button sendBtn;
     private boolean seenIme;
 
     Composer(Context c, Consumer<String> send, Runnable close) {
         super(c);
         setGravity(Gravity.CENTER_VERTICAL);
-        setBackground(Ui.outlined(c, 0xFAFFFDF9, Ui.BORDER, 0));
         setElevation(Ui.dp(c, 8));
         Ui.padding(this, 10, 8);
 
-        // Child 0: compact soft close button
-        Button closeBtn = Ui.pillButton(c, "閉じる", Ui.SURFACE_TINT, Ui.MUTED, 0, close);
+        // Child 0: compact soft close button (must remain child 0 for OverlayTest compatibility)
+        closeBtn = Ui.pillButton(c, "閉じる", Ui.surfaceTint(), Ui.muted(), 0, close);
         closeBtn.setTextSize(13);
+        closeBtn.setContentDescription("入力欄を閉じる");
         Ui.padding(closeBtn, 12, 8);
-        LayoutParams closeLp = new LayoutParams(-2, Ui.dp(c, 42));
+        LayoutParams closeLp = new LayoutParams(-2, Ui.dp(c, 44));
         closeLp.rightMargin = Ui.dp(c, 8);
         addView(closeBtn, closeLp);
 
-        // Child 1: rounded warm cream text pill
+        // Child 1: rounded text pill
         field = new EditText(c);
         field.setOnKeyListener((v, code, event) -> {
             if (code != KeyEvent.KEYCODE_BACK) return false;
@@ -43,11 +45,8 @@ final class Composer extends LinearLayout {
         });
         field.setHint("話しかける…");
         field.setTextSize(15);
-        field.setTextColor(Ui.TEXT);
-        field.setHintTextColor(Ui.MUTED);
         field.setSingleLine();
         field.setImeOptions(EditorInfo.IME_ACTION_SEND | EditorInfo.IME_FLAG_NO_EXTRACT_UI | EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
-        field.setBackground(Ui.outlined(c, Ui.BG, Ui.BORDER, 22));
         Ui.padding(field, 16, 10);
 
         Runnable submit = () -> {
@@ -70,11 +69,14 @@ final class Composer extends LinearLayout {
         fieldLp.rightMargin = Ui.dp(c, 8);
         addView(field, fieldLp);
 
-        // Child 2: warm sakura-rose send pill
-        Button sendBtn = Ui.pillButton(c, "送信", Ui.ACCENT, 0xFFFFFDF9, 0, submit);
+        // Child 2: primary accent send pill
+        sendBtn = Ui.pillButton(c, "送信", Ui.accent(), Ui.accentOnFill(), 0, submit);
         sendBtn.setTextSize(14);
+        sendBtn.setContentDescription("メッセージを送信");
         Ui.padding(sendBtn, 16, 8);
-        addView(sendBtn, new LayoutParams(-2, Ui.dp(c, 42)));
+        addView(sendBtn, new LayoutParams(-2, Ui.dp(c, 44)));
+
+        refreshTheme();
 
         setOnApplyWindowInsetsListener((v, insets) -> {
             if (insets.isVisible(WindowInsets.Type.ime())) seenIme = true;
@@ -84,6 +86,19 @@ final class Composer extends LinearLayout {
             }
             return insets;
         });
+    }
+
+    /** Updates composer colors smoothly without resetting drafted text or IME focus. */
+    void refreshTheme() {
+        Context c = getContext();
+        setBackground(Ui.outlined(c, Ui.tabBar(), Ui.border(), 0));
+        closeBtn.setBackground(Ui.background(c, Ui.surfaceTint(), 24));
+        closeBtn.setTextColor(Ui.muted());
+        field.setTextColor(Ui.textColor());
+        field.setHintTextColor(Ui.muted());
+        field.setBackground(Ui.outlined(c, Ui.bg(), Ui.border(), 22));
+        sendBtn.setBackground(Ui.background(c, Ui.accent(), 24));
+        sendBtn.setTextColor(Ui.accentOnFill());
     }
 
     void focus() {

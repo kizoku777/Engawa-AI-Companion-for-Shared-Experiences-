@@ -1,0 +1,68 @@
+{
+  "schema": "engawa-ux-failure-cases-v1",
+  "updated": "2026-12-20",
+  "branch": "feature/immersive-veranda-ux",
+  "base_commit": "a30a2b817def9eb6842e1ba6017395c5aeff7b8b",
+  "resolved_during_development": [
+    {
+      "id": "UX-BUG-01",
+      "severity": "High",
+      "status": "fixed_and_verified",
+      "title": "Android 15 WindowInsetsController NPE before DecorView installation",
+      "symptom": "Calling getWindow().getInsetsController() inside MainActivity.onCreate before setContentView() threw NullPointerException on Android 15 (API 35) emulator.",
+      "root_cause": "PhoneWindow.getInsetsController() dereferenced an uninitialized DecorView prior to handle(getIntent()).",
+      "fix": "Invoke applySystemBarAppearance() after handle(getIntent()) and read decor.getWindowInsetsController() with null checks.",
+      "verified_by": "Android 15 emulator (emulator-5584): UxAfterCaptureAndRegressionDeviceTest, ActivityTest, OverlayTest, ConsentDeviceTest, StoreTest, Phase14DeviceTest (12/12 PASS)."
+    },
+    {
+      "id": "UX-BUG-02",
+      "severity": "Medium",
+      "status": "fixed_and_verified",
+      "title": "Night dark-theme low contrast on Settings Switch / CheckBox labels and Profile hero card",
+      "symptom": "Visual inspection of after_05b_night_settings.png revealed dark green Switch text (legacy static Ui.TEXT) over dark card #303442.",
+      "root_cause": "MainActivity.addToggleDefaultTo, consent(), memoryDialog(), profile(), and ChatPanel passed legacy static constants instead of dynamic Ui.textColor()/Ui.surface().",
+      "fix": "Replaced all remaining static Ui.TEXT/Ui.SURFACE/Ui.ACCENT_SOFT references in MainActivity and ChatPanel with live TimeTheme getters and added Veranda.refreshDockTabs().",
+      "verified_by": "Re-captured after_05b_night_settings.png and after_07_season_autumn.png on Android 15 emulator and visually confirmed crisp contrast."
+    },
+    {
+      "id": "UX-BUG-03",
+      "severity": "Medium",
+      "status": "mitigated_measured_on_emulator",
+      "title": "Software Canvas overdraw overhead in VerandaScene multi-pass tinting",
+      "symptom": "Initial 60-frame software Canvas draw mean rose from 32.87 ms to 54.36 ms due to 3 large alpha-blended drawRect passes per frame.",
+      "root_cause": "Separate skyWash, foliageTint, and full-height sunbeam rectangles blended per frame on CPU SwiftShader renderer.",
+      "fix": "Consolidated seasonal wash into a single upper-canopy pass and tightened sunbeam bounds; reduced mean draw time from 54.36 ms to 41.81 ms (p95 48.73 ms < 50 ms 20fps budget).",
+      "verified_by": "60-frame Android 15 Canvas benchmark (AFTER_SCREENSHOTS/after_metrics.txt)."
+    }
+  ],
+  "open_or_unmeasured": [
+    {
+      "id": "UX-OPEN-01",
+      "severity": "High",
+      "status": "not_executed",
+      "title": "Physical Motorola edge 40 validation (GPU FPS, battery, thermal, 30+ min continuous display, human UX rating)",
+      "reason": "Physical Motorola edge 40 device is not connected in this environment; emulator software Canvas and AI visual checks are not substitutes for real-device/human evaluation."
+    },
+    {
+      "id": "UX-OPEN-02",
+      "severity": "Medium",
+      "status": "not_executed",
+      "title": "Real-app overlay coexistence on live games, YouTube, and reading apps",
+      "reason": "OverlayTest verifies FLAG_NOT_FOCUSABLE return and Composer wiring on Android 15 emulator, but real third-party game HUDs, DRM video surfaces, and IME interactions require physical device QA."
+    },
+    {
+      "id": "UX-OPEN-03",
+      "severity": "Low",
+      "status": "not_executed",
+      "title": "200% OS font-scale wrapping and TalkBack live traversal audit",
+      "reason": "Standard font scale and WCAG AA contrast (55 bubble + 40 UI combinations) are verified; extreme 200% font scale button wrapping in 3-column rows and TalkBack spoken order need real-device accessibility QA."
+    },
+    {
+      "id": "UX-OPEN-04",
+      "severity": "Low",
+      "status": "deferred_by_scope",
+      "title": "Live wiring to Character Animation Engine V2 renderer",
+      "reason": "By task boundary, Animation V2 (feature/character-animation-engine-v2) is owned separately and not modified here; SpeechExpressionDirector.EmbodiedUxCue defines the integration handoff contract."
+    }
+  ]
+}

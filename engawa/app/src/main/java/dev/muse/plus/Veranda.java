@@ -22,17 +22,22 @@ import android.widget.TextView;
 
 /**
  * Full-bleed immersive Veranda (縁側) with independent painted scene, grounded character layer,
- * soft contact shadow, warm speech bubble, first-time hint, dock controls, and compact chat composer.
+ * soft contact shadow, emotion-aware speech bubble, progressive non-blocking tutorial hint,
+ * unobtrusive observation status badge, dock controls, and compact chat composer.
  * Child indices 0..4 stay [sky, actor, bubble, dock, editor] for layout & snapshot compatibility.
  */
 final class Veranda extends FrameLayout {
     private final Store store;
     final VerandaScene sky;
-    private final TextView actor, bubble, hint;
+    private final TextView actor;
+    final SpeechBubbleView bubble;
     private final LinearLayout dock;
     private final Composer editor;
+    private final TextView hint;
+    private final TextView statusPill;
     private final ChatPanel chat;
     private final Paint shadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final SpeechExpressionDirector director = new SpeechExpressionDirector();
 
     private final PowerManager power;
     private WebpMascot art;
@@ -41,8 +46,11 @@ final class Veranda extends FrameLayout {
     private int safeTop;
     private long blinkAt;
     private int appliedTint = Color.TRANSPARENT;
+    private float cachedShadowRx = -1f;
+    private Shader cachedShadowShader;
     private final BodyMotion motion = new BodyMotion();
     private final Runnable hide = this::hideBubble;
+    private VerandaTutorial.Step activeTutorialStep;
 
     Veranda(Context c, ChatPanel panel, LinearLayout controls) {
         super(c);
@@ -50,33 +58,40 @@ final class Veranda extends FrameLayout {
         dock = controls;
         store = Store.get(c);
         power = c.getSystemService(PowerManager.class);
+        setBackgroundColor(Ui.tabBar());
 
-        // Child 0: Painted time-of-day Veranda scene
+        // Child 0: Painted time-of-day / 4-season / weather Veranda scene
         sky = new VerandaScene(c, store.flag("verandaRain"));
         addView(sky, new LayoutParams(-1, -1));
 
         // Child 1: Character actor layer (grounded on veranda floor/zabuton)
-        actor = Ui.text(c, "• ᴗ •", 38, Ui.WOOD);
+        actor = Ui.text(c, "• ᴗ •", 38, Ui.wood());
         actor.setGravity(Gravity.CENTER);
-        actor.setBackground(Ui.outlined(c, 0xE8FFF8F2, Ui.BORDER, 999));
+        actor.setBackground(Ui.outlined(c, Ui.bubbleBg(), Ui.border(), 999));
         actor.setContentDescription("キャラクターに話しかける");
         actor.setOnClickListener(v -> compose());
         actor.setOnLongClickListener(v -> { react("pet"); return true; });
         addView(actor);
 
-        // Child 2: Warm cream translucent speech bubble
-        bubble = Ui.text(c, "", 15, Ui.TEXT);
-        bubble.setGravity(Gravity.CENTER);
-        bubble.setBackground(Ui.outlined(c, Ui.BUBBLE_BG, Ui.BORDER, 22));
-        bubble.setElevation(Ui.dp(c, 5));
-        Ui.padding(bubble, 18, 12);
-        bubble.setMaxLines(4);
-        bubble.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        bubble.setOnClickListener(v -> history());
+        // Child 2: Emotion-aware warm washi speech bubble (expandable, dismissible, history-linked)
+        bubble = new SpeechBubbleView(c);
+        bubble.setTextSizeSp(store.number("bubbleText", 15));
+        bubble.setActions(new SpeechBubbleView.Actions() {
+            @Override public void onDismiss() { hideBubble(); }
+            @Override public void onOpenHistory() { history(); }
+            @Override public void onExpandChanged(boolean expanded) {
+                removeCallbacks(hide);
+                if (!expanded && !thinking && bubble.getVisibility() == VISIBLE) {
+                    long ms = SpeechBubbleStyle.readingDurationMs(bubble.currentText(), bubble.currentEmotion(), false);
+                    if (ms > 0) postDelayed(hide, ms);
+                }
+                requestLayout();
+            }
+        });
         addView(bubble);
         bubble.setVisibility(GONE);
 
-        // Child 3: Bottom floating dock (together pill + frosted 4-tab bar)
+        // Child 3: Bottom floating dock (together pill + frosted 5-tab bar)
         addView(dock, new LayoutParams(-1, -2, Gravity.BOTTOM));
 
         // Child 4: Compact tap-to-chat Composer bar
@@ -84,11 +99,32 @@ final class Veranda extends FrameLayout {
         addView(editor, new LayoutParams(-1, -2, Gravity.BOTTOM));
         editor.setVisibility(GONE);
 
-        // Child 5: Gentle first-time-only tap hint (hides permanently after first interaction)
-        hint = Ui.chip(c, "タップしてお話しできます", 0xE8FFFBF6, Ui.WOOD);
-        hint.setBackground(Ui.outlined(c, 0xECFFFBF6, Ui.BORDER, 18));
-        hint.setVisibility(store.flag("seenVerandaHint") ? GONE : VISIBLE);
+        // Child 5: Progressive non-blocking interactive tutorial chip (1 hint at a time)
+        hint = Ui.chip(c, "", Ui.bubbleBg(), Ui.wood());
+        hint.setBackground(Ui.outlined(c, Ui.bubbleBg(), Ui.border(), 18));
+        hint.setOnClickListener(v -> {
+            if (activeTutorialStep != null) {
+                VerandaTutorial.markDone(store.prefs, activeTutorialStep);
+            }
+            refreshTutorialHint();
+        });
         addView(hint, new LayoutParams(-2, -2));
+
+        // Child 6: Small clear observation state pill (Issue #5 §8.1: never rely on acting alone)
+        statusPill = Ui.chip(c, "", Ui.bubbleBg(), Ui.muted());
+        statusPill.setTextSize(11);
+        statusPill.setBackground(Ui.outlined(c, Ui.bubbleBg(), Ui.border(), 16));
+        statusPill.setContentDescription("観察の状態を確認・切り替え");
+        statusPill.setOnClickListener(v -> {
+            if (getContext() instanceof MainActivity host) {
+                host.toggleQuickObservationPause();
+                refreshControls();
+            }
+        });
+        addView(statusPill, new LayoutParams(-2, -2));
+
+        refreshTutorialHint();
+        refreshStatusPill();
 
         setOnApplyWindowInsetsListener((v, insets) -> {
             var bars = insets.getInsets(WindowInsets.Type.systemBars()
@@ -117,6 +153,93 @@ final class Veranda extends FrameLayout {
         }
     }
 
+    /** Refreshes all UI chrome smoothly on live TimeTheme changes without losing input or conversation. */
+    void refreshTheme() {
+        Context c = getContext();
+        setBackgroundColor(Ui.tabBar());
+        bubble.refreshTheme();
+        editor.refreshTheme();
+        hint.setBackground(Ui.outlined(c, Ui.bubbleBg(), Ui.border(), 18));
+        hint.setTextColor(Ui.wood());
+        refreshStatusPill();
+        refreshControls();
+        refreshDockTabs();
+        sky.syncClock();
+        syncAmbientTint();
+        invalidate();
+    }
+
+    private void refreshDockTabs() {
+        if (dock.getChildCount() < 3 || !(dock.getChildAt(2) instanceof LinearLayout wrapper)) return;
+        wrapper.setBackgroundColor(Ui.tabBar());
+        if (wrapper.getChildCount() > 0) wrapper.getChildAt(0).setBackgroundColor(Ui.border());
+        if (wrapper.getChildCount() > 1 && wrapper.getChildAt(1) instanceof LinearLayout bar) {
+            Context c = getContext();
+            for (int i = 0; i < bar.getChildCount(); i++) {
+                if (bar.getChildAt(i) instanceof android.widget.Button b) {
+                    boolean active = b.isSelected();
+                    b.setBackground(active ? Ui.background(c, Ui.accentSoft(), 20) : null);
+                    int tint = active ? Ui.accentInk() : Ui.muted();
+                    b.setTextColor(tint);
+                    var drawables = b.getCompoundDrawables();
+                    if (drawables.length > 1 && drawables[1] != null) {
+                        drawables[1].mutate().setTint(tint);
+                    }
+                }
+            }
+        }
+    }
+
+    private void refreshTutorialHint() {
+        if (bubble.getVisibility() == VISIBLE || editing()) {
+            hint.setVisibility(GONE);
+            return;
+        }
+        activeTutorialStep = VerandaTutorial.nextHomeHint(store.prefs, MuseOverlay.active != null);
+        if (activeTutorialStep == null) {
+            hint.setVisibility(GONE);
+        } else {
+            hint.setText(activeTutorialStep.message + "  ×");
+            hint.setContentDescription(activeTutorialStep.message + "。タップで閉じる");
+            hint.setVisibility(VISIBLE);
+        }
+    }
+
+    private void refreshStatusPill() {
+        Context c = getContext();
+        boolean overlayOn = MuseOverlay.active != null;
+        boolean observing = store.flag("observe");
+        String label;
+        int fill;
+        int ink;
+        int stroke;
+        if (overlayOn && observing) {
+            label = "● 観察中";
+            fill = Ui.sageSoft();
+            ink = Ui.sageText();
+            stroke = Ui.sageText();
+        } else if (overlayOn) {
+            label = "⏸ 観察一時停止";
+            fill = Ui.woodSoft();
+            ink = Ui.wood();
+            stroke = Ui.border();
+        } else if (observing) {
+            label = "○ 観察待機中";
+            fill = Ui.bubbleBg();
+            ink = Ui.muted();
+            stroke = Ui.border();
+        } else {
+            label = "○ 観察オフ";
+            fill = Ui.bubbleBg();
+            ink = Ui.muted();
+            stroke = Ui.border();
+        }
+        statusPill.setText(label);
+        statusPill.setTextColor(ink);
+        statusPill.setBackground(Ui.outlined(c, fill, stroke, 16));
+        statusPill.setVisibility(editing() ? GONE : VISIBLE);
+    }
+
     /** Draw a soft grounded contact shadow ellipse right beneath the character's feet before drawing actor. */
     @Override protected boolean drawChild(Canvas canvas, View child, long drawingTime) {
         if (child == actor && actor.getWidth() > 0 && actor.getHeight() > 0 && art != null) {
@@ -124,10 +247,14 @@ final class Veranda extends FrameLayout {
             float footY = actor.getTop() + actor.getHeight() * (972f / 1024f);
             float rx = actor.getWidth() * 0.23f;
             float ry = rx * 0.24f;
+            if (cachedShadowShader == null || Math.abs(cachedShadowRx - rx) > 1f) {
+                cachedShadowRx = rx;
+                cachedShadowShader = new RadialGradient(0, 0, Math.max(1f, rx), 0x523A242E, 0x003A242E, Shader.TileMode.CLAMP);
+            }
             int saved = canvas.save();
             canvas.translate(cx, footY);
             canvas.scale(1f, ry / Math.max(1f, rx));
-            shadowPaint.setShader(new RadialGradient(0, 0, rx, 0x523A242E, 0x003A242E, Shader.TileMode.CLAMP));
+            shadowPaint.setShader(cachedShadowShader);
             canvas.drawCircle(0, 0, rx, shadowPaint);
             shadowPaint.setShader(null);
             canvas.restoreToCount(saved);
@@ -158,36 +285,68 @@ final class Veranda extends FrameLayout {
     }
 
     void showHistory() { history(); }
-    private void hideBubble() { bubble.setVisibility(GONE); }
+
+    void hideBubble() {
+        removeCallbacks(hide);
+        bubble.setVisibility(GONE);
+        refreshTutorialHint();
+    }
 
     void showPreviewBubble(String line) {
-        bubble.setText(line);
-        bubble.setVisibility(VISIBLE);
-        bubble.setAlpha(1f);
+        showPreviewBubble(line, SpeechBubbleStyle.classify("", LifeHost.mood(getContext()).expression(), line));
+    }
+
+    void showPreviewBubble(String line, SpeechBubbleStyle.Emotion emotion) {
+        removeCallbacks(hide);
         hint.setVisibility(GONE);
+        bubble.showMessage(line, emotion, true);
         requestLayout();
     }
 
-    private void say(String line) {
+    private void say(String line, SpeechBubbleStyle.Emotion emotion, boolean isUserReply) {
         removeCallbacks(hide);
         hint.setVisibility(GONE);
-        bubble.setText(line);
-        bubble.setVisibility(VISIBLE);
-        bubble.setAlpha(0f);
-        bubble.setTranslationY(Ui.dp(getContext(), 6));
-        bubble.animate().alpha(1f).translationY(0f).setDuration(180).start();
-        if (!thinking) postDelayed(hide, Math.min(24000, 6000 + line.length() * 130L));
+        SpeechExpressionDirector.Scenario scenario = SpeechExpressionDirector.inferScenario("待機", "", emotion);
+        SpeechExpressionDirector.EmbodiedUxCue cue = director.plan(scenario, emotion, false, Ui.reducedMotion(getContext()));
+        final long cueGen = cue.generation();
+
+        // Body reaction fires immediately at t = 0 ms without waiting for bubble beat
+        if (!thinking && !cue.immediateBodyClip().isEmpty()) {
+            react(cue.immediateBodyClip());
+        }
+        if (!thinking && !cue.followUpBodyClip().isEmpty() && cue.followUpBodyDelayMs() > 0) {
+            postDelayed(() -> {
+                if (!detached && director.canDeliver(cueGen, isUserReply)) react(cue.followUpBodyClip());
+            }, cue.followUpBodyDelayMs());
+        }
+
+        Runnable deliverBubble = () -> {
+            if (detached || editing() || !director.canDeliver(cueGen, isUserReply)) return;
+            bubble.showMessage(line, emotion, !thinking);
+            requestLayout();
+            if (!thinking) {
+                long duration = SpeechBubbleStyle.readingDurationMs(line, emotion, bubble.isExpanded());
+                if (duration > 0) postDelayed(hide, duration);
+            }
+        };
+
+        if (thinking || cue.bubbleLeadDelayMs() <= 0L) {
+            deliverBubble.run();
+        } else {
+            postDelayed(deliverBubble, cue.bubbleLeadDelayMs());
+        }
     }
 
     void compose() {
         if (editing()) return;
-        if (!store.flag("seenVerandaHint")) {
-            store.prefs.edit().putBoolean("seenVerandaHint", true).apply();
-        }
+        VerandaTutorial.markDone(store.prefs, VerandaTutorial.Step.TAP_CHARACTER);
+        director.onUserSpeaking(true);
         hint.setVisibility(GONE);
+        statusPill.setVisibility(GONE);
         hideBubble();
         dock.setVisibility(GONE);
         editor.setVisibility(VISIBLE);
+        editor.refreshTheme();
         editor.focus();
         if (MuseOverlay.active != null) MuseOverlay.active.userSpeaking();
     }
@@ -198,6 +357,9 @@ final class Veranda extends FrameLayout {
         editor.dismiss();
         editor.setVisibility(GONE);
         dock.setVisibility(VISIBLE);
+        director.onUserSpeaking(false);
+        refreshStatusPill();
+        refreshTutorialHint();
     }
 
     boolean back() {
@@ -206,14 +368,28 @@ final class Veranda extends FrameLayout {
         return true;
     }
 
+    void onEmergencyStop() {
+        director.onEmergencyStop();
+        thinking = false;
+        hideBubble();
+        refreshControls();
+    }
+
     private void send(String text) {
+        director.onResumeSession();
         thinking = true;
-        say("考え中…");
+        say("考え中…", SpeechBubbleStyle.Emotion.CONFUSED, true);
+        final long sendGen = director.currentGeneration();
         chat.quick(text, (answer, ok) -> {
             thinking = false;
             if (!ok && editor.field.length() == 0) editor.field.setText(text);
-            if (!editing()) say(answer);
-            if (ok) react(ChatPanel.reaction(answer));
+            if (!director.canDeliver(sendGen, true)) return;
+            String reactionEvent = ok ? ChatPanel.reaction(answer) : "worry";
+            SpeechBubbleStyle.Emotion emotion = ok
+                    ? SpeechBubbleStyle.classify("", reactionEvent, answer)
+                    : SpeechBubbleStyle.Emotion.CONFUSED;
+            if (!editing()) say(answer, emotion, true);
+            if (ok) react(reactionEvent);
         });
     }
 
@@ -231,22 +407,21 @@ final class Veranda extends FrameLayout {
 
     private boolean guideShown;
     void refreshControls() {
+        refreshStatusPill();
         if (dock.getChildAt(0) instanceof TextView label) {
             boolean active = MuseOverlay.active != null;
-            if(guideShown!=active && dock.getChildAt(1) instanceof TextView guide && getContext() instanceof MainActivity host){
-                guideShown=active;
-                String message=active?host.setupHint():"";
-                guide.setText(message.isEmpty()?"":message+" ›");
-                guide.setVisibility(message.isEmpty()?GONE:VISIBLE);
+            if (guideShown != active && dock.getChildAt(1) instanceof TextView guide && getContext() instanceof MainActivity host) {
+                guideShown = active;
+                String message = active ? host.setupHint() : "";
+                guide.setText(message.isEmpty() ? "" : message + " ›");
+                guide.setVisibility(message.isEmpty() ? GONE : VISIBLE);
             }
             String target = active ? "常駐を停止" : "一緒に過ごす";
-            if (!label.getText().toString().equals(target)) {
-                label.setText(target);
-                label.setBackground(Ui.outlined(getContext(),
-                        active ? Ui.DANGER_SOFT : 0xF2FFFDF9,
-                        active ? 0xFFE6B5BF : Ui.BORDER, 26));
-                label.setTextColor(active ? Ui.DANGER : Ui.WOOD);
-            }
+            label.setText(target);
+            label.setBackground(Ui.outlined(getContext(),
+                    active ? Ui.dangerSoft() : Ui.bubbleBg(),
+                    active ? Ui.danger() : Ui.border(), 26));
+            label.setTextColor(active ? Ui.danger() : Ui.wood());
         }
     }
 
@@ -261,6 +436,7 @@ final class Veranda extends FrameLayout {
             arriving = true;
             sky.setRain(store.flag("verandaRain"));
             refreshControls();
+            refreshTutorialHint();
             actor.post(tick);
         } else {
             LifeHost.welcome.leave(SystemClock.elapsedRealtime());
@@ -290,19 +466,18 @@ final class Veranda extends FrameLayout {
             refreshControls();
             var state = CompanionData.tickHome(getContext());
             String face = thinking ? "think" : state.expression();
-            // Never distort the veranda character with flat-card setRotationY; she naturally faces the user on the veranda.
             actor.setRotationY(0f);
             if (blinkAt == 0 || now > blinkAt + 140) blinkAt = now + 2800 + (long) (Math.random() * 3200);
             boolean blink = now >= blinkAt && !store.flag("disableBlink");
             if (art != null) {
                 if (arriving) {
                     arriving = false;
-                    boolean quiet = editing() || thinking || bubble.isShown() || store.number("gestureRate",75) <= 0
-                            || store.number("expressionStrength",60) <= 0 || store.number("gestureAmplitude",75) <= 0
-                            || store.number("lifeFrequency",45) <= 0 || power != null && power.isPowerSaveMode();
-                    String greeting = LifeHost.welcome.arrive(now,java.time.LocalTime.now().getHour(),quiet,
+                    boolean quiet = editing() || thinking || bubble.isShown() || store.number("gestureRate", 75) <= 0
+                            || store.number("expressionStrength", 60) <= 0 || store.number("gestureAmplitude", 75) <= 0
+                            || store.number("lifeFrequency", 45) <= 0 || power != null && power.isPowerSaveMode();
+                    String greeting = LifeHost.welcome.arrive(now, java.time.LocalTime.now().getHour(), quiet,
                             state.action().equals("idle") && state.interrupted().isEmpty() && face.equals("idle"));
-                    if (!greeting.isEmpty()) art.track.welcome(greeting,now);
+                    if (!greeting.isEmpty()) art.track.welcome(greeting, now);
                 }
                 syncAmbientTint();
                 art.setFacing("front", 0f);
@@ -334,10 +509,15 @@ final class Veranda extends FrameLayout {
         }
         actor.measure(MeasureSpec.makeMeasureSpec(size, MeasureSpec.EXACTLY),
                 MeasureSpec.makeMeasureSpec(size, MeasureSpec.EXACTLY));
-        bubble.measure(MeasureSpec.makeMeasureSpec((int) (w * 0.78f), MeasureSpec.AT_MOST),
-                MeasureSpec.makeMeasureSpec(Math.max(Ui.dp(getContext(), 48), (int) (room * 0.30f)), MeasureSpec.AT_MOST));
-        hint.measure(MeasureSpec.makeMeasureSpec((int) (w * 0.75f), MeasureSpec.AT_MOST),
-                MeasureSpec.makeMeasureSpec(Ui.dp(getContext(), 42), MeasureSpec.AT_MOST));
+        int maxBubbleH = bubble.isExpanded()
+                ? Math.max(Ui.dp(getContext(), 140), (int) (room * 0.52f))
+                : Math.max(Ui.dp(getContext(), 64), (int) (room * 0.34f));
+        bubble.measure(MeasureSpec.makeMeasureSpec((int) (w * 0.82f), MeasureSpec.AT_MOST),
+                MeasureSpec.makeMeasureSpec(maxBubbleH, MeasureSpec.AT_MOST));
+        hint.measure(MeasureSpec.makeMeasureSpec((int) (w * 0.80f), MeasureSpec.AT_MOST),
+                MeasureSpec.makeMeasureSpec(Ui.dp(getContext(), 48), MeasureSpec.AT_MOST));
+        statusPill.measure(MeasureSpec.makeMeasureSpec((int) (w * 0.50f), MeasureSpec.AT_MOST),
+                MeasureSpec.makeMeasureSpec(Ui.dp(getContext(), 36), MeasureSpec.AT_MOST));
     }
 
     @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
@@ -347,7 +527,6 @@ final class Veranda extends FrameLayout {
 
         int bottomUi = (editing() ? editor : dock).getMeasuredHeight();
         int maxBottom = h - getPaddingBottom() - bottomUi - Ui.dp(getContext(), editing() ? 6 : 2);
-        // Align character's feet (972/1024 of sprite height — matching [256, 486] on 512px canvas) onto the zabuton floor!
         int size = actor.getMeasuredWidth();
         int footInset = Math.round(size * (1f - 972f / 1024f));
         int desiredFootY = Math.round(sky.anchorFloorY());
@@ -359,6 +538,12 @@ final class Veranda extends FrameLayout {
         int left = Math.max(0, Math.min(w - size, cx - size / 2));
         actor.layout(left, Math.max(0, actorBottom - size), left + size, actorBottom);
 
+        // Unobtrusive observation status pill at top-right below status bar
+        int sw = statusPill.getMeasuredWidth(), sh = statusPill.getMeasuredHeight();
+        int sx = w - sw - Ui.dp(getContext(), 12);
+        int sy = safeTop + Ui.dp(getContext(), 10);
+        statusPill.layout(Math.max(Ui.dp(getContext(), 12), sx), sy, Math.max(Ui.dp(getContext(), 12) + sw, sx + sw), sy + sh);
+
         // Speech bubble floats gently above her head/ears in portrait, or softly beside her in tight landscape
         int headTop = actor.getTop() + Math.round(size * 0.08f);
         int bw = bubble.getMeasuredWidth(), bh = bubble.getMeasuredHeight();
@@ -368,14 +553,15 @@ final class Veranda extends FrameLayout {
             if (bx + bw > w - Ui.dp(getContext(), 12)) bx = Math.max(Ui.dp(getContext(), 16), actor.getLeft() - bw - Ui.dp(getContext(), 8));
             by = Math.max(safeTop + Ui.dp(getContext(), 16), actor.getTop() + Math.round(size * 0.14f));
         } else {
-            by = Math.max(safeTop + Ui.dp(getContext(), 10), headTop - bh - Ui.dp(getContext(), 8));
+            int minTop = sy + sh + Ui.dp(getContext(), 8);
+            by = Math.max(minTop, headTop - bh - Ui.dp(getContext(), 8));
             bx = Math.max(Ui.dp(getContext(), 16), Math.min(w - bw - Ui.dp(getContext(), 16), cx - bw / 2));
         }
         bubble.layout(bx, by, bx + bw, by + bh);
 
-        // First-time hint pill floats softly above her head when bubble is hidden
+        // Progressive tutorial hint pill floats softly above her head when bubble is hidden
         int hw = hint.getMeasuredWidth(), hh = hint.getMeasuredHeight();
-        int hy = Math.max(safeTop + Ui.dp(getContext(), 10), headTop - hh - Ui.dp(getContext(), 10));
+        int hy = Math.max(sy + sh + Ui.dp(getContext(), 8), headTop - hh - Ui.dp(getContext(), 10));
         int hx = (w - hw) / 2;
         hint.layout(hx, hy, hx + hw, hy + hh);
     }

@@ -33,7 +33,7 @@ final class ChatPanel {
         this.voice = voice;
         store = Store.get(context);
         view = Ui.column(context);
-        view.setBackgroundColor(Ui.BG);
+        view.setBackgroundColor(Ui.bg());
         Ui.padding(view, 12, 8);
 
         status = Ui.text(context, label(), 12, Ui.MUTED);
@@ -50,11 +50,11 @@ final class ChatPanel {
         screen = new Switch(context);
         screen.setText("画面を見る");
         screen.setTextSize(13);
-        screen.setTextColor(Ui.TEXT);
+        screen.setTextColor(Ui.textColor());
         save = new Switch(context);
         save.setText("会話を残す");
         save.setTextSize(13);
-        save.setTextColor(Ui.TEXT);
+        save.setTextColor(Ui.textColor());
         save.setChecked(store.flag("history"));
         LinearLayout toggles = Ui.row(context);
         Ui.padding(toggles, 4, 4);
@@ -136,8 +136,8 @@ final class ChatPanel {
         TextView line = Ui.text(c, speaker + "\n" + body, 14, Ui.TEXT);
         line.setTextIsSelectable(true);
         line.setBackground(isUser
-                ? Ui.outlined(c, Ui.ACCENT_SOFT, 0xFFF3CED9, 18)
-                : Ui.outlined(c, Ui.SURFACE, Ui.BORDER, 18));
+                ? Ui.outlined(c, Ui.accentSoft(), Ui.border(), 18)
+                : Ui.outlined(c, Ui.surface(), Ui.border(), 18));
         Ui.padding(line, 14, 10);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
         lp.topMargin = Ui.dp(c, 8);

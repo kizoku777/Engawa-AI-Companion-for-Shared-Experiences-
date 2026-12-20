@@ -189,3 +189,49 @@ python BENCHMARK_RUNNER\tests\run_tests.py
 - workflow_dispatch（モデル付き全端末テスト）は `engawaPcm=true / engawaVad=true / engawaAsrReal=true` を付けて
   `ci/run-android-tests.sh` を実行する（Phase 8 の run `50283897445` と同条件。Phase 10 ではローカルで
   同等の PCM テストを実行済み）。
+
+
+---
+
+## 8. Phase 15 Immersive Veranda UX 再現手順（`feature/immersive-veranda-ux`）
+
+基点コミット `a30a2b817def9eb6842e1ba6017395c5aeff7b8b` 上の独立 worktree で実行した手順。
+
+### 8.1 JVM 単体テスト・Lint・ビルド（有料 API 0 回・オフライン）
+
+```powershell
+cd <worktree>\engawa
+$env:ANDROID_HOME = "C:\Users\junca\AppData\Local\Android\Sdk"
+$env:ANDROID_SDK_ROOT = "C:\Users\junca\AppData\Local\Android\Sdk"
+.\gradlew.bat --offline --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest :app:compileReleaseJavaWithJavac
+```
+
+期待値:
+- JVM 単体テスト: **124 クラス / 660 テスト / 0 失敗 / 0 エラー / 0 スキップ**（既存 645 + 新規 `ImmersiveVerandaUxTest` 15）
+- `lintDebug`: **0 エラー**
+- `assembleDebug` / `assembleDebugAndroidTest` / `compileReleaseJavaWithJavac`: すべて成功
+
+### 8.2 専用 Android 15 エミュレーター検証・改善後スクリーンショット撮影
+
+```powershell
+$sdk = "C:\Users\junca\AppData\Local\Android\Sdk"
+$adb = "$sdk\platform-tools\adb.exe"
+& "$sdk\emulator\emulator.exe" -avd MuseCI10 -port 5584 -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot-save
+# 起動後（sys.boot_completed=1）
+& $adb -s emulator-5584 shell wm size 1080x2400
+& $adb -s emulator-5584 shell wm density 420
+& $adb -s emulator-5584 install -r app\build\outputs\apk\debug\app-debug.apk
+& $adb -s emulator-5584 install -r app\build\outputs\apk\androidTest\debug\app-debug-androidTest.apk
+
+# 新規 UX 検証・29 枚スクリーンショット＆動画フレーム撮影
+& $adb -s emulator-5584 shell am instrument -w -e class dev.muse.plus.UxAfterCaptureAndRegressionDeviceTest dev.muse.plus.test/androidx.test.runner.AndroidJUnitRunner
+
+# 既存回帰テスト（Activity / Overlay / Consent / Store / Phase14）
+& $adb -s emulator-5584 shell am instrument -w -e class "dev.muse.plus.ActivityTest,dev.muse.plus.OverlayTest,dev.muse.plus.ConsentDeviceTest,dev.muse.plus.StoreTest,dev.muse.plus.Phase14DeviceTest" dev.muse.plus.test/androidx.test.runner.AndroidJUnitRunner
+
+# 結果取得
+& $adb -s emulator-5584 pull /sdcard/Android/data/dev.muse.plus/files/ux_after/. AFTER_SCREENSHOTS\
+& $adb -s emulator-5584 emu kill
+```
+
+期待値: `UxAfterCaptureAndRegressionDeviceTest` **1/1 PASS**、既存回帰 **11/11 PASS**（計 **12/12 PASS**）。
