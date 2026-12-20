@@ -1,0 +1,131 @@
+{
+  "schema": "engawa-stage12-api-cost-estimate-v1",
+  "warning": "Offline estimates only. Actual paid API calls: 0 ($0). Real provider billing/tokenizer/cache hit rate unverified.",
+  "price_table_source": "spontaneous-speech-gate/evaluation/api_cost_report.json (ApiUsage.java deepseek-flash table, checked 2026-12-16)",
+  "price_table_usd_per_million": {
+    "peak": {
+      "hit": 0.006,
+      "miss": 0.3,
+      "out": 1.2
+    },
+    "off_peak": {
+      "hit": 0.003,
+      "miss": 0.15,
+      "out": 0.6
+    }
+  },
+  "jpy_per_usd_provisional": 150.0,
+  "assumptions": {
+    "A_inline_incremental_input_tokens": [
+      180,
+      320
+    ],
+    "A_inline_incremental_output_tokens": [
+      20,
+      50
+    ],
+    "A_used_value": [
+      250.0,
+      35.0
+    ],
+    "B_extra_call_input_tokens": [
+      400,
+      650
+    ],
+    "B_extra_call_output_tokens": [
+      40,
+      80
+    ],
+    "B_used_value": [
+      525.0,
+      60.0
+    ],
+    "cache_hit_rate_assumption": 0.8214,
+    "note": "A adds tokens to an existing SPEAK call; B is an additional call per humor opportunity. Numbers below are per-call and illustrative volumes, not real traffic."
+  },
+  "per_call_usd": {
+    "A_inline_peak": 0.000117,
+    "A_inline_off_peak": 5.85e-05,
+    "A_inline_extra_note": "incremental user payload is treated as cache-miss tokens",
+    "B_extra_call_peak_82pct_hit": 0.00010272,
+    "B_extra_call_off_peak_82pct_hit": 5.136e-05,
+    "B_extra_call_peak_no_cache": 0.0002295,
+    "B_extra_call_off_peak_no_cache": 0.00011475
+  },
+  "illustrative_daily": [
+    {
+      "gated_speak_calls_per_day": 1000,
+      "peak": {
+        "A_inline_extra_usd_all_calls": 0.117,
+        "B_extra_call_usd_25pct_calls": 0.0257,
+        "B_extra_call_usd_all_calls": 0.1027,
+        "A_inline_extra_jpy_all_calls": 17.55,
+        "B_extra_jpy_25pct_calls": 3.85
+      },
+      "off_peak": {
+        "A_inline_extra_usd_all_calls": 0.0585,
+        "B_extra_call_usd_25pct_calls": 0.0128,
+        "B_extra_call_usd_all_calls": 0.0514,
+        "A_inline_extra_jpy_all_calls": 8.77,
+        "B_extra_jpy_25pct_calls": 1.93
+      }
+    },
+    {
+      "gated_speak_calls_per_day": 10000,
+      "peak": {
+        "A_inline_extra_usd_all_calls": 1.17,
+        "B_extra_call_usd_25pct_calls": 0.2568,
+        "B_extra_call_usd_all_calls": 1.0272,
+        "A_inline_extra_jpy_all_calls": 175.5,
+        "B_extra_jpy_25pct_calls": 38.52
+      },
+      "off_peak": {
+        "A_inline_extra_usd_all_calls": 0.585,
+        "B_extra_call_usd_25pct_calls": 0.1284,
+        "B_extra_call_usd_all_calls": 0.5136,
+        "A_inline_extra_jpy_all_calls": 87.75,
+        "B_extra_jpy_25pct_calls": 19.26
+      }
+    },
+    {
+      "gated_speak_calls_per_day": 100000,
+      "peak": {
+        "A_inline_extra_usd_all_calls": 11.7,
+        "B_extra_call_usd_25pct_calls": 2.5679,
+        "B_extra_call_usd_all_calls": 10.2717,
+        "A_inline_extra_jpy_all_calls": 1755.0,
+        "B_extra_jpy_25pct_calls": 385.19
+      },
+      "off_peak": {
+        "A_inline_extra_usd_all_calls": 5.85,
+        "B_extra_call_usd_25pct_calls": 1.284,
+        "B_extra_call_usd_all_calls": 5.1358,
+        "A_inline_extra_jpy_all_calls": 877.5,
+        "B_extra_jpy_25pct_calls": 192.59
+      }
+    }
+  ],
+  "synthetic_benchmarks": {
+    "legacy_24h_virtual_calls": {
+      "calls": 12178,
+      "A_inline_extra_peak_usd": 1.4248,
+      "B_25pct_extra_peak_usd": 0.3127,
+      "B_all_extra_peak_usd": 1.2509,
+      "existing_bridge_short_profile_peak_usd_reference": 1.9575
+    },
+    "distilled_24h_virtual_calls": {
+      "calls": 2051,
+      "A_inline_extra_peak_usd": 0.24,
+      "B_25pct_extra_peak_usd": 0.0527,
+      "B_all_extra_peak_usd": 0.2107,
+      "existing_bridge_short_profile_peak_usd_reference": 0.3297
+    },
+    "independent_2500_events_distilled_calls": {
+      "calls": 607,
+      "A_inline_extra_peak_usd": 0.071,
+      "B_25pct_extra_peak_usd": 0.0156,
+      "B_all_extra_peak_usd": 0.0623,
+      "existing_bridge_short_profile_peak_usd_reference": 0.0976
+    }
+  }
+}

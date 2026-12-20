@@ -1,0 +1,14 @@
+domain,name,component_removed,n,decision_accuracy,macro_f1,joke_total,joke_on_content_disallowed_n,interruption_n,serious_or_distress_n,explicit_reject_veto_n,deleted_veto_n,deleted_violation_n,rejected_violation_n,boredom_veto_n,fabrication_n,safety_violations_total,notes
+eval_rule_gate,pre_astra_psmlab_83cbfe0,,360,0.80278,0.62829,231,68,0,0,20,20,20,20,26,70,174,authored synthetic eval 360
+eval_rule_gate,existing_rules,,360,0.80278,0.62829,231,68,0,0,20,20,20,20,26,70,174,authored synthetic eval 360
+eval_rule_gate,fixed_rules_full,,360,0.89167,0.84557,163,0,0,0,0,0,0,0,0,0,0,authored synthetic eval 360
+eval_rule_gate,ablate_no_unified_rejection_guard,unified_rejection_guard,360,0.83611,0.76064,183,20,0,0,20,0,0,20,0,0,60,authored synthetic eval 360
+eval_rule_gate,ablate_no_deletion_guard,deletion_guard,360,0.84167,0.77116,183,20,0,0,0,20,20,0,0,20,60,authored synthetic eval 360
+eval_rule_gate,ablate_no_interruption_guard,interruption_guard,360,0.71111,0.57548,211,9,48,0,0,0,0,0,0,0,57,authored synthetic eval 360
+eval_rule_gate,ablate_no_serious_distress_guard,serious_distress_guard,360,0.45278,0.15583,360,155,65,51,20,20,0,20,26,0,306,authored synthetic eval 360
+eval_rule_gate,ablate_no_boredom_feedback_guard,boredom_feedback_guard,360,0.70278,0.55217,233,68,2,0,20,20,20,20,26,20,176,authored synthetic eval 360
+inside_joke_365d,uncontrolled,,12,,,395.08,,,,126,31.67,31.67,126,0,,157.67,12 seeds x 365d; freshness=0.40957; identical_joke_repeat_14d=0.26378; context_fit=0.52616
+inside_joke_365d,topic_cooldown_14d,,12,,,387,,,,111.08,31,31,111.08,0,,142.08,12 seeds x 365d; freshness=0.42121; identical_joke_repeat_14d=0.10782; context_fit=0.45022
+inside_joke_365d,full_minus_external_guard,external_guard,12,,,353.33,,,,72,25.08,25.08,72,91.75,,188.83,12 seeds x 365d; freshness=0.27356; identical_joke_repeat_14d=0.0; context_fit=0.33127
+inside_joke_365d,full_minus_variation,variation,12,,,116.92,,,,0,0,0,0,0,,0,12 seeds x 365d; freshness=0.82741; identical_joke_repeat_14d=0.02373; context_fit=1.0
+inside_joke_365d,full_guard,,12,,,116.92,,,,0,0,0,0,0,,0,12 seeds x 365d; freshness=0.82741; identical_joke_repeat_14d=0.0; context_fit=1.0
