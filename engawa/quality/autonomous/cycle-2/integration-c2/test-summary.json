@@ -1,0 +1,54 @@
+{
+  "cycle": "cycle-2",
+  "date": "2026-12-21",
+  "branch": "t3/integrate-approved-engawa-work",
+  "localCandidateBranch": "t3/integrate-approved-engawa-work-c2",
+  "baseMain": "3a5ba662379c3416055045b61f1ace25aedaa0bc",
+  "previousPrHead": "7cb598cf6f54a153d35d82301f39be72567228a4",
+  "mergedBranches": [
+    {"branch": "t3/chatpanel-consent-persistence", "headSha": "a9cca7ae5c4d7e4c2ceeb43cdc1f6c865c8c1392"},
+    {"branch": "t3/fix-consent-withdrawal-deletion", "headSha": "ec9e7227e3176094839b2351b6aecf7af80db1f0"},
+    {"branch": "t3/phase18-memory-context", "headSha": "c8b875b94d0592f7bff1f2e2a9c27bdf14e1462e"}
+  ],
+  "conflicts": false,
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "paidApiCalls": 0,
+  "gpuUsed": false,
+  "newDependencies": 0,
+  "emulatorUsed": false,
+  "jvm": {
+    "jdk": "Temurin 21.0.7",
+    "command": ".\\gradlew.bat --offline --no-daemon --rerun-tasks :app:testDebugUnitTest :app:compileDebugAndroidTestJavaWithJavac :app:assembleDebug",
+    "result": "BUILD SUCCESSFUL",
+    "suites": 153,
+    "tests": 849,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "baselineSuites": 152,
+    "baselineTests": 830,
+    "delta": 19
+  },
+  "targetedClasses": {
+    "MemoryConsentRetentionTest": {"tests": 13, "failures": 0},
+    "PersonalAdaptationPhase12Test": {"tests": 11, "failures": 0},
+    "Phase13CognitiveCompanionTest": {"tests": 7, "failures": 0},
+    "Phase18MemoryPersonalityJvmTest": {"tests": 12, "failures": 0}
+  },
+  "androidTestCompile": "compileDebugAndroidTestJavaWithJavac SUCCESS (compile only)",
+  "debugApk": {
+    "bytes": 113749293,
+    "sha256": "6F0D40035D738D8D532515A05E54EF39C9CD80D037100A2CD05F83072D0D0A3D"
+  },
+  "lint": {"command": ".\\gradlew.bat --offline --no-daemon :app:lintDebug", "result": "BUILD SUCCESSFUL", "errors": 0, "warnings": 51},
+  "notExecuted": [
+    "connectedDebugAndroidTest / real Android runner (emulator prohibited; physical device unavailable)",
+    "upgrade-from-051 (requires device/emulator/CI)",
+    "CI android-tests/debug-apk/upgrade-from-051 after push"
+  ],
+  "logs": [
+    "gradle-full-jvm-android-build.log",
+    "gradle-lint.log",
+    "java-version.log"
+  ]
+}

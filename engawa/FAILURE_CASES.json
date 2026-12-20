@@ -2,7 +2,7 @@
   "schema": "engawa-phase18-failure-cases-v1",
   "branch": "integration/phase18-canonical-memory",
   "base": "11cde2a (PR #24 Phase16 merge; PR #29 candidate)",
-  "note": "Honest residual limitations and failure cases from Phase 18/Phase 29 integration, Phase 19 cycle-1 forward port (proxy-only evidence: no physical device, human labels, paid API or GPU), Cycle 1 integration candidate on PR #33 (approved memory consent gate + Phase 19 branch + cycle-1 CI/chat-consent/narrative-diary fixes merged cleanly; full JVM 152 suites / 830 tests pass; Android instrumentation compiled only and not executed; Store consent-withdrawal deletion of screen observations and entry-derived diary/adaptation implemented but device-unverified; owner merge approval pending), and carried-forward Phase 16 cases. See engawa/PHASE19_INTEGRATION_REPORT.md, engawa/SCREEN_UNDERSTANDING_ACCEPTANCE.md, engawa/SCORECARD.csv and engawa/quality/autonomous/cycle-1/.",
+  "note": "Honest residual limitations and failure cases from Phase 18/Phase 29 integration, Phase 19 cycle-1 forward port and Cycle 2 integration candidate on PR #33 (proxy-only evidence: no physical device, human labels, paid API or GPU). Cycle 2 merges approved branches t3/chatpanel-consent-persistence a9cca7a, t3/fix-consent-withdrawal-deletion ec9e722 and t3/phase18-memory-context c8b875b cleanly on top of Cycle 1; full JVM 153 suites / 849 tests pass, lintDebug 0 errors / 51 warnings, debug APK and Android instrumentation compile succeed; Android instrumentation and upgrade-from-051 were not executed locally, ChatPanel consent matrix and Phase18/19 device tests are compile-verified only with CI confirmation pending, and AdaptiveProfile reverse-containment over-deletion remains a non-blocker residual risk. Owner merge approval pending. See engawa/PHASE19_INTEGRATION_REPORT.md, engawa/SCREEN_UNDERSTANDING_ACCEPTANCE.md, engawa/SCORECARD.csv, engawa/quality/autonomous/cycle-1/ and engawa/quality/autonomous/cycle-2/.",
   "cases": [
     {
       "id": "P18-F01",
@@ -248,7 +248,7 @@
       "id": "P19-F01",
       "area": "validation",
       "status": "not_executed",
-      "case": "Physical Motorola edge 40, real Android Accessibility/ML Kit OCR capture, human-labeled evaluation and real DeepSeek API billing reconciliation were not executed in cycle 1 (0 device runs, 0 human evaluators, 0 paid calls).",
+      "case": "Physical Motorola edge 40, real Android Accessibility/ML Kit OCR capture, human-labeled evaluation and real DeepSeek API billing reconciliation were not executed in cycle 1 or cycle 2 (0 device runs, 0 human evaluators, 0 paid calls).",
       "impact": "Proxy >=90% cannot be treated as Issue #26 acceptance; native extraction quality and real API behaviour are unknown.",
       "mitigation": "Execute the compiled Phase19SocialWebDeviceTest on the dedicated AVD/device, then physical-device human evaluation with the frozen protocol; keep proxy and device claims separate."
     },
@@ -264,25 +264,49 @@
       "id": "P19-F03",
       "area": "integration_scope",
       "status": "implemented_device_unverified",
-      "case": "Cycle 1 integration candidate merges t3/narrative-diary-consent-cleanup (via origin/t3/narrative-consent-screen-memory): Store.applyConsentScope for narrativeMemory now deletes source=screen19 and shared:<kind>:obs_* screen-observation entries, derived closure, search index, episodic mirror markers, entry-derived diary items/bodies (Diary.Book.forgetSource(\"entry:<id>\")), and per-entry adaptation state, including recovery/replay via entry tombstones; manual diary entries and out-of-scope entries/history conversations are preserved by ref. Android instrumentation was not executed locally.",
-      "impact": "Direct Store.withdrawNarrativeConsent deletion semantics are covered by compiled instrumentation tests (Phase18ConsentWithdrawalDeviceTest, Phase19SocialWebDeviceTest) and JVM regression (152 suites / 830 tests) but not by an executed device run in this cycle; CI android-tests confirmation is pending.",
+      "case": "Cycle 2 updates the integration candidate with t3/fix-consent-withdrawal-deletion ec9e722: Store.applyConsentScope for narrativeMemory deletes source=screen19 and shared:<kind>:obs_* screen-observation entries, derived closure, search index, episodic mirror markers, entry-derived diary items/bodies (Diary.Book.forgetSource(\"entry:<id>\")), and per-entry adaptation state with NFKC-normalized matching, including recovery/replay via entry tombstones; manual diary entries and out-of-scope entries/history conversations are preserved by ref. Store.delete/deleteWork also purge persisted adaptation on cold start, and post-commit consent-withdrawal recovery completes adaptation removal. Android instrumentation was not executed locally.",
+      "impact": "Direct Store.withdrawNarrativeConsent deletion semantics are covered by compiled instrumentation tests (Phase18ConsentWithdrawalDeviceTest, Phase19SocialWebDeviceTest) and JVM regression (153 suites / 849 tests, including PersonalAdaptationPhase12Test 11/11 and Phase13CognitiveCompanionTest 7/7) but not by an executed device run in this cycle; CI android-tests confirmation is pending.",
       "mitigation": "After pushing the integration candidate, require CI android-tests (and upgrade-from-051) green with 0 failures and unchanged 21 existing skips; then run the device tests on dedicated AVD/physical device to confirm diary/adaptation removal and manual/out-of-scope retention."
     },
     {
       "id": "P19-F04",
       "area": "validation",
       "status": "emulator_not_run",
-      "case": "Phase19SocialWebDeviceTest, ObservationRetentionDeviceTest, Phase18ConsentWithdrawalDeviceTest and ChatPanelConsentDeviceTest compile via compileDebugAndroidTestJavaWithJavac but were not executed because this cycle instruction prohibits using the Android emulator; no dedicated AVD or CI device run occurred locally.",
-      "impact": "ON-mode real v3 overlay memory write, SHADOW zero-write, deletion cascades, consent-retention counts and the four ChatPanel local-save/global-history combinations are covered by JVM/product tests, source-level checks and compiled instrumentation, not by an executed Android instrumentation run in this cycle.",
-      "mitigation": "Push the integration candidate and confirm CI android-tests returns 0 failures (3 previously failing tests fixed, 21 existing skips unchanged); then run connectedDebugAndroidTest on the pre-existing dedicated isolated AVD or physical device."
+      "case": "Phase19SocialWebDeviceTest, ObservationRetentionDeviceTest, Phase18ConsentWithdrawalDeviceTest and ChatPanelConsentDeviceTest compile via compileDebugAndroidTestJavaWithJavac but were not executed because this cycle instruction prohibits using the Android emulator; no dedicated AVD or CI device run occurred locally. Cycle 2 strengthened ChatPanelConsentDeviceTest with unique tokens/topics per combination and strict OFF=0 / ON=1 assertions, but the 4-combination device result is still CI/device-pending.",
+      "impact": "ON-mode real v3 overlay memory write, SHADOW zero-write, deletion cascades, consent-retention counts and the four ChatPanel local-save/global-history combinations are covered by JVM/product tests, source-level checks and compiled instrumentation, not by an executed Android instrumentation run in this cycle (local JVM 153 suites / 849 tests pass; debug APK 113,749,293 bytes).",
+      "mitigation": "Push the integration candidate and confirm CI android-tests returns 0 failures (including the 4 previously failing Phase18/19 tests and the ChatPanel matrix, with 21 existing skips unchanged) plus upgrade-from-051 green; then run connectedDebugAndroidTest on the pre-existing dedicated isolated AVD or physical device."
     },
     {
       "id": "P19-F05",
       "area": "deletion_recovery",
+      "status": "implemented_device_unverified",
+      "case": "Cycle 2 adds NFKC-normalized AdaptiveProfile forgetText/forgetWork purge even when disabled, rewrites journal state so rollbackTo cannot resurrect deleted notes, purges persisted root/journal adaptation on Store.delete/deleteWork cold start, and completes adaptation purge during consent-withdrawal commit recovery. JVM regressions cover labeled parser notes, topics, derived explicit values and fullwidth/comma/kana normalization; full Android kill/restart recovery was not executed locally.",
+      "impact": "Crash-window residual risk is reduced in code and JVM contracts, but real-device process-kill/restart behavior and Phase18ConsentWithdrawalDeviceTest fixture replay remain device-unverified; CI confirmation is pending.",
+      "mitigation": "Confirm CI android-tests (0 failures / 21 skips) and run the Phase18 device recovery tests on a dedicated AVD/physical device; do not claim physical-device acceptance from JVM/compile evidence alone."
+    },
+    {
+      "id": "C2-F01",
+      "area": "deletion_precision",
       "status": "residual_risk",
-      "case": "In Store.applyConsentScope, entry tombstones and Diary.Book.forgetSource recovery cover the durable transaction window, but adaptation().forgetText for each removed body runs after the transaction commits. A process crash after commit and before adaptation purge completes could leave adaptation state until another cleanup; AdaptiveProfile.KEY_JOURNAL history is also not purged.",
-      "impact": "Narrow crash-window residual for adaptation state and past adaptation journal notes; normal withdrawal, restart, marker replay and startup-recovery paths are covered in code and compiled instrumentation but not yet device-executed.",
-      "mitigation": "Treat as optional hardening: move adaptation purge before/inside the deletion transaction or add body-independent recovery, and verify on device; do not claim physical-device acceptance from JVM/compile evidence."
+      "case": "AdaptiveProfile.textMatches / stripSettingsMap reverse containment (n.contains(c)) is also applied to generic short stored values or domains such as like, low, high, brief and detailed, so an unrelated deletion body containing one of those English words can over-delete another topic's observation or explicit setting.",
+      "impact": "JVM deletion regressions pass for the target cases, but unrelated-data retention is not exhaustively proven for every generic value; over-deletion risk remains a non-blocker follow-up from review round 3.",
+      "mitigation": "Restrict reverse containment to clipped labeled notes or only allow candidates that reached clip length, and add a JVM precision regression for unrelated memories containing generic words before enabling broader retention changes."
+    },
+    {
+      "id": "C2-F02",
+      "area": "context_budget",
+      "status": "contract_only",
+      "case": "Phase18 memory prompt-context dedupe, maxItems/maxTokens caps and line-level Phase17Coordinator assembly are verified by pure-JVM tests (Phase18MemoryPersonalityJvmTest 12/12, full JVM 153/849) and local CallBudget token estimation; no real Store end-to-end prompt or paid API call was exercised, and Phase17Coordinator.chatPromptContext workKey remains unused as before.",
+      "impact": "Actual API input-token reduction and provider billing savings are unmeasured; only the prompt-assembly and estimated-token contract is proven.",
+      "mitigation": "Keep the JVM contract regressions and later validate prompt assembly and token estimates with local mock/approved evaluation without paid calls; do not claim real billing reduction from this run."
+    },
+    {
+      "id": "C2-F03",
+      "area": "screen_understanding_heuristics",
+      "status": "known_limitation",
+      "case": "SocialWebScreenEngine BOILER/chrome detection treats short lines containing the word '同意' as chrome; Phase19SocialWebDeviceTest avoids the trigger word in its fixture, but product-side classification was left unchanged because it is outside the approved deletion/consent scope.",
+      "impact": "Some legitimate short consent-related screen lines could be classified as chrome on real screens; proxy/device accuracy for such content is not guaranteed.",
+      "mitigation": "Track as a follow-up heuristic refinement with targeted unit cases; keep fixture neutral wording and do not weaken contract assertions."
     }
   ]
 }

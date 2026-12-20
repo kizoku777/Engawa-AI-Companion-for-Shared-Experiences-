@@ -1,8 +1,26 @@
-# Engawa 開発状況（2026-12-20）
+# Engawa 開発状況（2026-12-21）
 
 [トップ](../README.md) · [技術](TECHNOLOGY.md) · [全ブランチ](REPOSITORY_INDEX.md) · [次の作業](ENGAWA_ROADMAP.md)
 
 > **品質修復フェーズ**：Issue #21の全回帰5件を最優先に修正。新機能・UI・研究成果統合・公開は凍結中。[品質ゲート](../QUALITY_FREEZE.md)。
+
+## Cycle 2 統合候補（2026-12-21、Draft PR #33 更新・main 未マージ・オーナー承認待ち）
+
+- ブランチ: `t3/integrate-approved-engawa-work`（Draft PR #33 を fast-forward 更新、基点 `origin/main` = `3a5ba662379c3416055045b61f1ace25aedaa0bc` を祖先に維持）。
+- 統合内容: 独立レビュー round 3 承認済みの3ブランチを `--no-ff` で統合、コンフリクトなし。
+  - `t3/chatpanel-consent-persistence`（`a9cca7a`）: `ChatPanel.send` の `AdaptiveProfile.observeUserMessage` を `save.isChecked()` の明示保存ブロック内へ移動し、ローカル保存OFF時は adaptation の root/journal とも書かず、ON時は明示経路で1回だけ観測。`ChatPanelConsentDeviceTest` は4組合せを固有 token/topic で隔離し、OFF時 hit/DB/chat=0、ON/ON=ON/OFF、ON時 adaptation 観測+1 を厳格検証（期待値緩和なし）。
+  - `t3/fix-consent-withdrawal-deletion`（`ec9e722`）: `AdaptiveProfile` の照合をパーサと同じ NFKC 正規化に統一し、disabled 時も含む `forgetText`/`forgetWork` で root/journal の削除本文一致観測・topic/domain・派生明示値を消去、`rollbackTo` での旧状態復活を防止。`Store.delete`/`deleteWork` の cold-start でも永続 adaptation を purge し、同意撤回 commit 後回復（`recoverPendingConsentWithdrawals`）でも adaptation 除去を完了。Phase18/19 計装 fixture を修正・回帰追加。
+  - `t3/phase18-memory-context`（`c8b875b`）: 未回収の `origin/t3-frontend` `5f173a4` を回収。`SharedExperienceMemory.context` は広め recall から eventKey/正規化本文/citation 重複を除去し `maxItems`/`maxTokens` と先頭超過時の明示省略を維持、`Phase17Coordinator` は `recallSection`/`joinSections` で重複除去・per-item 上限・行途中切断なしの組み立てへ変更、`Phase18MemoryPersonalityJvmTest` 12件を追加。
+- 検証（ローカル、JDK21 Temurin 21.0.7、`--offline --no-daemon --rerun-tasks`、有料 API 0・GPU なし・新規依存 0）:
+  - 全 JVM 回帰: **153 suites / 849 tests / 0 failures / 0 errors / 0 skipped**（Cycle 1 152/830 から +19 = ブランチ1 +2、ブランチ2 +5、ブランチ3 +12、既存テスト削除・skip追加なし）。
+  - 対象クラス: `MemoryConsentRetentionTest` 13/13、`PersonalAdaptationPhase12Test` 11/11、`Phase13CognitiveCompanionTest` 7/7、`Phase18MemoryPersonalityJvmTest` 12/12。
+  - `compileDebugAndroidTestJavaWithJavac` 成功（コンパイルのみ）、`assembleDebug` 成功（`app-debug.apk` 113,749,293 bytes、SHA-256 `6F0D40035D738D8D532515A05E54EF39C9CD80D037100A2CD05F83072D0D0A3D`）、`lintDebug` 成功（0 errors / 51 warnings）。
+- 未実施・未達・リスク・承認待ち:
+  - Android エミュレーター未使用・実機なしのため `connectedDebugAndroidTest` 未実行。`ChatPanelConsentDeviceTest` 4組合せと `Phase18ConsentWithdrawalDeviceTest`・`Phase19SocialWebDeviceTest`・`ObservationRetentionDeviceTest` はコンパイルのみで、push 後 CI `android-tests`（失敗0件・既存 skip 21件不変）の確認待ち。`upgrade-from-051` もローカル未実行で CI 確認待ち。`debug-apk` はローカルビルド成功も CI 未確認。
+  - 非ブロッカー残課題: `AdaptiveProfile.textMatches`/`stripSettingsMap` の逆包含 `n.contains(c)` は `like`/`low`/`high`/`brief`/`detailed` 等の汎用短語で無関係な観測・明示設定を過剰削除し得る（`FAILURE_CASES.json` C2-F01、将来の厳密化回帰を推奨）。`SocialWebScreenEngine` の BOILER 判定は `同意` を含む短行を chrome 扱いするため Phase19 fixture は中立語へ変更したが製品側改善は対象外。`Phase17Coordinator.chatPromptContext` の `workKey` は未使用のまま（既存仕様）。
+  - Phase18 記憶 context の token 上限は純 JVM・推定 token の契約検証であり、実 API 入力 token 削減額・請求削減は未計測。実機 Motorola edge 40・人間評価・実 DeepSeek API・有料サービス・研究 GPU は 0 件。
+  - 既定フラグは `LEGACY`・Phase 19 は debug 限定 opt-in のまま。main マージ・公開・タグ・リリース・force push は行わずオーナー承認待ち。既存オープン PR（#32, #30, #25, #23, #3 等）とブランチは変更・クローズ・削除していない。
+- 証跡: `quality/autonomous/cycle-2/integration-c2/verification.md`、`quality/autonomous/cycle-2/integration-c2/test-summary.json`、同ディレクトリの Gradle/Java ログ、各承認ブランチの `quality/autonomous/cycle-2/agent-*/`。Cycle 1 の記録は下記に履歴として保持。
 
 ## Cycle 1 統合候補（2026-12-21、Draft PR #33・main 未マージ・オーナー承認待ち）
 

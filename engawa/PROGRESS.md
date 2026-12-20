@@ -1,5 +1,13 @@
 # 開発進捗（履歴）
 
+## Cycle 2 統合候補（2026-12-21、Draft PR #33 更新・main 未マージ・オーナー承認待ち）
+
+- PR #33 `t3/integrate-approved-engawa-work` に承認済み3ブランチ（`t3/chatpanel-consent-persistence` a9cca7a、`t3/fix-consent-withdrawal-deletion` ec9e722、`t3/phase18-memory-context` c8b875b）を `--no-ff` で追加統合。最新 `origin/main` `3a5ba66` を祖先に維持、コンフリクトなし。
+- 改善: ChatPanel ローカル保存OFF時の AdaptiveProfile 観測・永続化を停止しON時は明示経路で1回観測。AdaptiveProfile は NFKC 正規化照合で disabled/journal/cold-start でも削除本文由来の観測・topic・派生明示値を消去し rollbackTo 復活を防止、Store.delete/deleteWork と同意撤回回復経路で永続 adaptation を purge。Phase18 記憶 context は重複除去・token 上限・行単位組み立てを回収。
+- 検証: JDK21 全 JVM **153 suites / 849 tests / 0 failures / 0 errors / 0 skipped**（Cycle 1 152/830 比 +19）、対象 `MemoryConsentRetentionTest` 13、`PersonalAdaptationPhase12Test` 11、`Phase13CognitiveCompanionTest` 7、`Phase18MemoryPersonalityJvmTest` 12 すべて成功。`lintDebug` 0 errors / 51 warnings、`compileDebugAndroidTestJavaWithJavac`・`assembleDebug` 成功（APK 113,749,293 bytes）。有料 API 0・GPU 0・新規依存 0、モデル固定 `opencode-go/deepseek-v4.1-flash`。
+- 未実施・未達・申し送り: Android エミュレーター未使用のため `connectedDebugAndroidTest`（ChatPanel 4組合せ・Phase18/19 計装）未実行、`upgrade-from-051` 未実行、push 後 CI の `android-tests`（失敗0・既存 skip 21 不変）と `upgrade-from-051` 確認待ち。`AdaptiveProfile.textMatches`/`stripSettingsMap` の逆包含 `n.contains(c)` は汎用短語で無関係な観測・設定を過剰削除し得る非ブロッカー残課題、`SocialWebScreenEngine` の `同意` BOILER 判定も残課題。実 API token 削減は未計測（JVM 契約のみ）。main マージ・公開・タグ・リリースはオーナー承認待ち。
+- 証跡: `quality/autonomous/cycle-2/integration-c2/`（`verification.md`、`test-summary.json`、Gradle ログ）、各承認ブランチの `quality/autonomous/cycle-2/agent-*/`。
+
 ## Cycle 1 統合候補（2026-12-21、main 未マージ・オーナー承認待ち）
 
 - PR #33 `t3/integrate-approved-engawa-work` に承認済み3ブランチ（`t3/fix-phase19-ci-regressions`、`t3/prevent-chat-memory-leaks`、`t3/narrative-diary-consent-cleanup`）を追加統合。基点 `origin/main` `3a5ba66`、コンフリクトなし。

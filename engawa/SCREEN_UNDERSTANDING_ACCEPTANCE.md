@@ -1,6 +1,10 @@
 # Screen Understanding Acceptance — Phase 19 (Issue #26 / Milestone 1 P0)
 
-更新: cycle 1 / 統合候補（PR #33）/ 対象ブランチ `t3/integrate-approved-engawa-work`（基点 main `3a5ba66`）
+更新: cycle 2 / 統合候補（PR #33 更新、2026-12-21）/ 対象ブランチ `t3/integrate-approved-engawa-work`（基点 main `3a5ba66`）
+
+> **Cycle 2 追記（2026-12-21）**: PR #33 に承認済み3ブランチ（`t3/chatpanel-consent-persistence` a9cca7a、`t3/fix-consent-withdrawal-deletion` ec9e722、`t3/phase18-memory-context` c8b875b）を統合。ローカル JDK21 全 JVM は **153 suites / 849 tests / 0 failures / 0 errors / 0 skipped**、`lintDebug` 0 errors / 51 warnings、`compileDebugAndroidTestJavaWithJavac`・`assembleDebug` 成功（コンパイルのみ）。Cycle 2 で追加された AdaptiveProfile の NFKC 正規化削除（disabled/journal/cold-start）と Store.delete/deleteWork・同意撤回回復経路の adaptation purge は JVM 回帰で検証済みだが、Android 計装テスト（`ChatPanelConsentDeviceTest` 4組合せ・`Phase18ConsentWithdrawalDeviceTest`・`Phase19SocialWebDeviceTest`）と `upgrade-from-051` はローカル未実行で CI 確認待ち。以下の Cycle 1 記録は履歴として保持する。
+
+
 
 この文書は Issue #26 の 90% 受入契約に対する**現在地を正直に記録**する。プロキシ評価・実機評価・人間評価を混同しない。
 
