@@ -87,3 +87,13 @@ Phase 16 は検証済み研究と既存製品モジュールを接続し、既�
 - 合成比較: X/YouTube/Web/アニメ/読書勉強 各15分・合計 **40 before/after pairs** を合成オフライン再生で保存（`engawa/quality/phase16/experience_comparison.csv`）。LEGACY 40発話/40 API 相当 → 統合 14ローカル発話/0 API/20無言身体/6沈黙、ユーザー発話中割込み0、緊張場面発話0。**合成データであり人間評価・実機評価ではありません。**
 - 未実施: 物理 Motorola edge 40 実機、人間による面白さ・自然さ評価、実 DeepSeek 課金検証、リリース署名・公開。品質凍結は継続します。
 - 詳細: `engawa/INTEGRATED_FEATURES_REPORT.md`、`engawa/UNIFIED_ARCHITECTURE.md`、`engawa/ACTIVE_EXECUTION_PATHS.md`、`engawa/MASTER_INTEGRATION_MATRIX.csv`、`engawa/REGRESSION_REPORT.md`、`engawa/REAL_DEVICE_CHECKLIST.md`。
+
+
+## Phase 18 キャラクター・UX 最終統合（2026-12-20、ブランチ `integration/phase18-character-experience`、main 未マージ）
+
+PR #24（`745e355`、`integration/phase16-unified-experience`）を知能系の正本とし、Phase 17 のキャラクター描画・素材交換パック・縁側/時間テーマ/吹き出し/オンボーディング UX のみを重複ゼロで選択統合しました。**新規実験フラグはすべて既定 OFF**、既存 WebP/PNG 原画無変更、有料 API 0 回・GPU なし・品質凍結継続です。
+
+- **Phase 1（CI 修復）:** `.gitattributes` でキャラクターパックの `.json`/`.md` を `text eol=lf`・画像を `binary` と明示し、`rehash_pack.py`/`build_packs.py` も LF 出力へ修正。Git 正規 LF バイト列から `itako/manifest.json`（`expressions.json` 2517 B）・`aurora_pixel/manifest.json`（`expressions.json` 516 B）を再生成し、Windows/Linux 新規チェックアウト一致および GitHub CI 合格を検証。
+- **Phase 2–3（重複ゼロ合流・素材交換性）:** PR #24 の記憶台帳・削除伝播・構造化反省・UnifiedHumorPolicy/TinyHumorModel・自発発話ゲート・知覚/音響/予算管理を 100% 保持したまま、共通エンジン座標/色ハードコード 0 件の `Stage4CharacterRenderer` + `AndroidCharacterCanvas`（Android 固有不具合 3 件修正済み）・`itako`/`aurora_pixel` パック交換・縁側 UX を統合。作成手順: [CHARACTER_PACK_AUTHORING_GUIDE.md](engawa/CHARACTER_PACK_AUTHORING_GUIDE.md)。
+- **Phase 4（検証）:** JVM **144 suites / 775 tests / 0 failures**、lint **0 errors / 51 warnings**、release Java コンパイル成功、専用 Android 15 エミュレーター（API 35, `emulator-5598`）全回帰 **`OK (82 tests)`・0 failures**（`Phase16UnifiedDeviceTest` 4/4、`ScreenObservationTest` 4/4、`Phase17AndroidCanvasVerificationDeviceTest` 3/3、`UxAfterCaptureAndRegressionDeviceTest` 1/1）、実 Android 15 `Canvas` `drawBitmapMesh` p50 **5.610 ms** / p99 **7.693 ms**、5 場面共同鑑賞デモ動画（MP4/GIF、モック会話明記）、検証済み Debug APK SHA-256 `59aa152834d72a2fd9a7ca82a597a0fc2e7f4aa491ea655495244dfa295b262d`。
+- **未実施:** 物理 Motorola edge 40 実機、人間による主観評価、実 DeepSeek API 検証、継続リリース署名・公開。詳細: [PHASE18_INTEGRATION_REPORT.md](engawa/PHASE18_INTEGRATION_REPORT.md)。

@@ -11,6 +11,10 @@ import java.util.List;
 final class UsageChart {
     static final int[] PURPOSE_COLORS = {Ui.ACCENT, Ui.LAVENDER_TEXT, Ui.SAGE_TEXT, Ui.WOOD};
 
+    static int[] purposeColors() {
+        return new int[]{Ui.accent(), Ui.lavenderText(), Ui.sageText(), Ui.wood()};
+    }
+
     /** One bar per day of the month; the highlighted day (today) uses the accent colour. Built in code only. */
     @android.annotation.SuppressLint("ViewConstructor")
     static final class Days extends View {
@@ -24,10 +28,10 @@ final class UsageChart {
             super(c);
             this.days = days;
             this.highlight = highlightIndex;
-            label.setColor(Ui.MUTED);
+            label.setColor(Ui.muted());
             label.setTextSize(Ui.dp(c, 10));
             label.setTextAlign(Paint.Align.CENTER);
-            axis.setColor(Ui.BORDER);
+            axis.setColor(Ui.border());
             axis.setStrokeWidth(Math.max(1, Ui.dp(c, 1)));
             double max = 0, total = 0;
             for (var d : days) { max = Math.max(max, d.yen()); total += d.yen(); }
@@ -39,15 +43,19 @@ final class UsageChart {
         @Override protected void onDraw(Canvas canvas) {
             int n = days.size();
             if (n == 0) return;
+            label.setColor(Ui.muted());
+            axis.setColor(Ui.border());
             float w = getWidth(), h = getHeight(), labelH = label.getTextSize() + Ui.dp(getContext(), 4);
             float base = h - labelH, slot = w / n, gap = Math.max(1, slot * .22f);
             canvas.drawLine(0, base, w, base, axis);
+            int highlightColor = Ui.accent();
+            int mutedBarColor = TimeTheme.mixArgb(Ui.surfaceTint(), Ui.accent(), Ui.isNight() ? 0.55f : 0.42f);
             for (int i = 0; i < n; i++) {
                 double v = days.get(i).yen();
                 if (v > 0 && max > 0) {
                     float top = base - (float) Math.max(Ui.dp(getContext(), 2), (base - Ui.dp(getContext(), 4)) * v / max);
                     rect.set(i * slot + gap / 2, top, (i + 1) * slot - gap / 2, base);
-                    bar.setColor(i == highlight ? Ui.ACCENT : 0xFFE3B3C1);
+                    bar.setColor(i == highlight ? highlightColor : mutedBarColor);
                     canvas.drawRoundRect(rect, Ui.dp(getContext(), 2), Ui.dp(getContext(), 2), bar);
                 }
                 int day = i + 1;
@@ -74,10 +82,11 @@ final class UsageChart {
             double total = 0;
             for (double p : parts) total += p;
             float w = getWidth(), h = getHeight(), r = h / 2;
-            paint.setColor(Ui.SURFACE_TINT);
+            paint.setColor(Ui.surfaceTint());
             rect.set(0, 0, w, h);
             canvas.drawRoundRect(rect, r, r, paint);
             if (total <= 0) return;
+            int[] colors = purposeColors();
             canvas.save();
             clip.reset();
             clip.addRoundRect(rect, r, r, android.graphics.Path.Direction.CW);
@@ -86,7 +95,7 @@ final class UsageChart {
             for (int i = 0; i < parts.length; i++) {
                 float width = (float) (w * parts[i] / total);
                 if (width <= 0) continue;
-                paint.setColor(PURPOSE_COLORS[i % PURPOSE_COLORS.length]);
+                paint.setColor(colors[i % colors.length]);
                 canvas.drawRect(x, 0, x + width, h, paint);
                 x += width;
             }

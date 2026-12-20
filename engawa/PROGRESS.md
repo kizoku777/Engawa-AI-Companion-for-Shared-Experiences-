@@ -697,3 +697,10 @@ ollbackTo(seq)・pause 永続化を追加。Phase 12 adaptation:v1 旧 JSON 互�
 - [x] **APK 監査・文書:** debug APK 108,903,301 bytes（CI 基準 108,900,969 bytes から +2,332 bytes）。エントリに research/portable/character-animation/stage4/fixture/androidTest/qwen/llama/gguf/yamnet/pcm は 0 件。`PHASE15_1_QUALITY_RECOVERY_REPORT.md`、`REPRODUCE_PHASE15_1.md`、`FAILURE_CASES_PHASE15_1.json`、`QUALITY_RECOVERY_MATRIX.csv`、`PHASE15_1_REAL_DEVICE_CHECKLIST.md`、`quality/phase15_1/` を追加し、README 日英・DEVELOPMENT_STATUS・ROADMAP・REPOSITORY_INDEX・DEVICE_TEST_REPORT・RESEARCH_STATE を更新。
 - [ ] **未実施・オーナー待ち:** 継続署名鍵の Secrets 登録、リリース署名 APK・同一鍵更新、main へのレビュー後マージと main のみからの RC、Motorola edge 40 実機 30/60/120 分、0.6.0-preview 公開・タグ・品質凍結解除。
 
+
+
+## Phase 18 キャラクター・UX 最終統合（`integration/phase18-character-experience`・2026-12-20）
+
+- [x] **Phase 1 CI 修復:** `.gitattributes` で `assets/characters/**/*.{json,md}` を `text eol=lf`・画像を `binary` と明示し、`rehash_pack.py`/`build_packs.py` も LF 出力へ修正。正規 LF バイト列から `itako`/`aurora_pixel` の `manifest.json` を再生成（`expressions.json` 2517 B / 516 B、`validate_pack.py` 両方 OK）。
+- [x] **Phase 2–3 PR #24 合流・素材交換性:** PR #24（`745e355`）を知能系正本として重複実装ゼロでキャラクター描画・素材パック・縁側/時間テーマ/吹き出し/オンボーディング UX・API 35 screen-fixture 修正を統合。既存 WebP/PNG 原画無変更、新規フラグ既定 OFF。
+- [x] **Phase 4 検証:** JVM **144 suites / 775 tests / 0 failures**、lint **0 errors / 51 warnings**、Android 15 全回帰 **`OK (82 tests)`・0 failures**（`Phase16UnifiedDeviceTest` 4/4、`ScreenObservationTest` 4/4、`Phase17AndroidCanvasVerificationDeviceTest` 3/3、`UxAfterCaptureAndRegressionDeviceTest` 1/1）、実 Android 15 `Canvas` ボード・5 場面デモ MP4/GIF 目視確認、候補 Debug APK SHA-256 `59aa152834d72a2fd9a7ca82a597a0fc2e7f4aa491ea655495244dfa295b262d`。
