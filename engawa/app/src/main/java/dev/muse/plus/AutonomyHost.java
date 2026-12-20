@@ -40,6 +40,8 @@ final class AutonomyHost {
         void perform(AutonomyTypes.Decision decision, AutonomyBridge.Observation observation);
         /** The raw think reply, for its optional prediction and checks (NarrativeLink.modelReply). Main thread. */
         default void thought(String raw, AutonomyBridge.Observation observation) {}
+        /** Phase 17: read-only access to the overlay's current world-model session (null when unavailable). */
+        default WorldModelSession worldModelForPhase17() { return null; }
     }
 
     private final Store store;
@@ -55,6 +57,8 @@ final class AutonomyHost {
     private final CoViewingDirector director = new CoViewingDirector();
     /** Phase 9 item 7: local-first API cost gate before a proactive DeepSeek thought call. */
     private final ApiCostGate costGate = new ApiCostGate();
+    /** Phase 17: shared-experience memory / reflection / personality / humor / arbitration (LEGACY default). */
+    private final Phase17Coordinator phase17;
     private AutonomyEngine engine;
     private int seq;
     private long lastSave;
@@ -62,7 +66,7 @@ final class AutonomyHost {
     /** E2E-003: deletion generation captured at start; a clearAll (or discard) makes every pending save fail closed. */
     private final long openedEpoch;
     private volatile boolean discarded;
-    private volatile String image = "", predictionNote = "";
+    private volatile String image = "", predictionNote = "", currentNote = "";
     private volatile AutonomyBridge.Observation current;
     private volatile boolean userTurn;
 
@@ -71,6 +75,7 @@ final class AutonomyHost {
         this.stage = stage;
         this.openedEpoch = store.clearEpoch();
         this.memory = CompanionMemory.get(context);
+        this.phase17 = new Phase17Coordinator(store);
         AutonomyConfig config = config(context);
         // Android-only perception hygiene (Phase 2). Applied only to the running host so the shipped research config
         // returned by config(Context) stays bit-identical to v3_optimized_config.json and the 1,676-tick parity fixture.
@@ -139,9 +144,10 @@ final class AutonomyHost {
                 if (stale()) return;
                 image = frameImage == null ? "" : frameImage;
                 predictionNote = note == null ? "" : note;
+                currentNote = predictionNote;
                 current = o;
                 step(o);
-            } finally { image = ""; predictionNote = ""; current = null; busy.set(false); }
+            } finally { image = ""; predictionNote = ""; currentNote = ""; current = null; busy.set(false); }
         });
     }
 
@@ -176,6 +182,7 @@ final class AutonomyHost {
                 if (engine.personality != null) engine.personality.forgetWork(title);
                 if (removed >= 0) save(false);
             }
+            try { phase17.forgetWork(title); } catch (RuntimeException ignored) {}
         });
     }
 
@@ -191,6 +198,7 @@ final class AutonomyHost {
             if (engine.personality != null) engine.personality.pending.purgeRelated(deletedText);
             int removed = AutonomyState.forgetText(engine, deletedText);
             if (removed > 0) save(false);
+            try { phase17.forgetText(deletedText); } catch (RuntimeException ignored) {}
         });
     }
 
@@ -247,7 +255,8 @@ final class AutonomyHost {
                     "自律人格 v3 · 会話 %s · 勢い %.2f · 気分 v%.2f a%.2f · 好奇心 %.2f · 疲れ %.2f · 意見 %d · 関心 %d · 保留話題 %d · 記憶 %d",
                     engine.conversation.s.arc, engine.conversation.s.momentum, s.moodValence, s.moodArousal, s.curiosity, s.fatigue,
                     engine.opinion.activeList().size(), engine.interest.interests.size(), engine.topicBuffer.activeCount(), engine.memory.nodes.size())
-                    + "\n" + costGate.summary();
+                    + "\n" + costGate.summary()
+                    + "\n" + phase17.summary();
             main.post(() -> out.accept(text));
         });
     }
@@ -332,7 +341,13 @@ final class AutonomyHost {
             }
         }
         final AutonomyTypes.Decision reviewed = coViewingReview(o, decision);
-        main.post(() -> { if (!closed && !stale()) stage.perform(reviewed, o); });
+        AutonomyTypes.Decision finalDecision = reviewed;
+        try {
+            finalDecision = phase17.process(o, reviewed, userTurn || (o.userText() != null && !o.userText().isBlank()),
+                    currentNote, stage.worldModelForPhase17(), System.currentTimeMillis());
+        } catch (RuntimeException ignored) { finalDecision = reviewed; }
+        final AutonomyTypes.Decision delivered = finalDecision;
+        main.post(() -> { if (!closed && !stale()) stage.perform(delivered, o); });
         long wall = System.currentTimeMillis();
         if (wall - lastSave >= SAVE_EVERY_MS) save(false);
     }
@@ -389,9 +404,20 @@ final class AutonomyHost {
                 try {
                     timelineNote = EventTimeline.get(store.context()).promptContext(android.os.SystemClock.uptimeMillis(), Long.MAX_VALUE, 6);
                 } catch (RuntimeException ignored) {}
+                String phase17Note = "";
+                try {
+                    var seen = current;
+                    if (seen != null && seen.permitted()) {
+                        String q = ((seen.userText() == null ? "" : seen.userText()) + " "
+                                + (seen.subtitle() == null ? "" : seen.subtitle()) + " "
+                                + clipMemory(seen.screenText(), 160)).strip();
+                        if (!q.isEmpty()) phase17Note = phase17.promptContext(seen, q, System.currentTimeMillis());
+                    }
+                } catch (RuntimeException ignored) {}
                 String prompt = AutonomyBridge.canonical(context) + predictionNote
                         + (memoryNote == null || memoryNote.isBlank() ? "" : "\n記憶（参考・推測は未確認）:\n" + memoryNote)
-                        + (timelineNote == null || timelineNote.isBlank() ? "" : "\n共通イベント（推測は未確認）:\n" + timelineNote);
+                        + (timelineNote == null || timelineNote.isBlank() ? "" : "\n共通イベント（推測は未確認）:\n" + timelineNote)
+                        + (phase17Note == null || phase17Note.isBlank() ? "" : "\n" + phase17Note);
                 String raw = call(new Ai.Request("think", prompt, "", "", picture,
                         picture.isEmpty() ? ApiUsage.SPONTANEOUS : ApiUsage.SCREEN));
                 var seen = current;
