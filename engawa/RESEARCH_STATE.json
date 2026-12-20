@@ -262,10 +262,23 @@
       "phase17_kill_restart": "phase1 Process crashed -> phase2 OK (1 test)",
       "phase16_kill_restart_rerun": "phase1 Process crashed -> phase2 OK (1 test)",
       "soak": {
+        "attempt1_note": "first 31-min soak passed elapsed/bounds but assertion used Japanese phrase sharing kanji U+77E5 with a stored entry (partial lexical hit); fixed test query to truly out-of-vocabulary ASCII token in 474acca and reran; evidence phase17_evidence/phase17_soak_attempt1_failed_query.log",
         "minutes": 31,
-        "result": "see phase17_evidence/phase17_soak.log",
-        "evidence": "phase17_evidence/phase17_soak.log",
-        "attempt1_note": "first 31-min soak passed elapsed/bounds but assertion used Japanese phrase sharing kanji U+77E5 with a stored entry (partial lexical hit); fixed test query to truly out-of-vocabulary ASCII token in 474acca and reran; evidence phase17_evidence/phase17_soak_attempt1_failed_query.log"
+        "elapsedMs": 1861897,
+        "result": "OK (1 test)",
+        "entries": 9,
+        "derived": 63,
+        "dbKb": 144,
+        "warmPssKb": 38118,
+        "finalPssKb": 39944,
+        "unknownHits": 0,
+        "ticks": 588,
+        "userTurns": 83,
+        "deletions": 25,
+        "evidence": [
+          "engawa/phase17_evidence/phase17_soak.log",
+          "engawa/phase17_evidence/soak_summary.json"
+        ]
       }
     },
     "privacy_probes": {

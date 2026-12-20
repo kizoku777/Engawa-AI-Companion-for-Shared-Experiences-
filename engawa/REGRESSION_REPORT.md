@@ -22,7 +22,7 @@
 | Phase16 kill/restart（`phase16Kill=1`）再実行 | Phase 1 crash → Phase 2 **OK (1 test)** | `phase17_evidence/phase16_kill_phase1.log` / `phase16_kill_phase2.log` |
 | 独立プライバシー監査プローブ（Phase15 適応版 12 tests） | **12/12 PASS**（実行コミット `f627f68`） | `phase17_evidence/privacy_probes_final.log`、`phase17_evidence/privacy/SUMMARY.json` |
 | ランタイム再現・障害プローブ（`RuntimeReplayTest`, `LongRunStressTest`, `ApiRouteEvalTest`, `FaultInjectionTest`） | **28 tests / 0 failures / 0 errors、25/25 fault probes PASS**（24h/72h 仮想含む、実行コミット `f627f68`） | `phase17_evidence/runtime_replay_final.log`、`phase17_evidence/runtime/SUMMARY.json` |
-| 31 分連続エミュレーター soak（`Phase17SoakDeviceTest`） | **SOAK_RESULT_PLACEHOLDER** | `phase17_evidence/phase17_soak.log` |
+| 31 分連続エミュレーター soak（`Phase17SoakDeviceTest`） | **OK (1 test)**、31 分実時間（1861.9 秒、588 ticks、利用者ターン 83、明示削除 25 回）。最終 entries=9（上限 400）、derived=63（上限 250）、DB=144 KB（上限 32 MB）、PSS warm 38118 KB → final 39944 KB、未知語ヒット 0（棄権）、recorded=588、reflection=6/5、jokes=4、inside=0。 | `phase17_evidence/phase17_soak.log` |
 | 有料 API / GPU / 人間評価 | **0 回 / 0 CU / 0 名** | — |
 
 ## 2. 検証コマンド（要約）
@@ -45,7 +45,12 @@ $adb = "$env:ANDROID_HOME\platform-tools\adb.exe"
 
 ## 3. 専用エミュレーター soak（31 分連続）
 
-SOAK_DETAIL_PLACEHOLDER
+- 実行: `Phase17SoakDeviceTest.continuousPhase17SharedExperienceSoak`（`phase17Soak=true`, `phase17SoakMinutes=31`）、専用 AVD `EngawaP17` / `emulator-5596`、最終 APK（コミット `f627f68`、Debug SHA-256 `a6239edabbb2c2c8881c194b1c2e21c95326bea5476b34965685a36f0527f093`）。
+- 3 秒ごとに 6 種の合成共有体験（アニメ/科学/ゲーム/台湾・中国語/技術記事/勉強）と定期利用者ターンを実 `Store` + `Phase17Coordinator.process` に投入し、23 tick ごとに最新記憶を明示削除して復活しないことを確認。
+- 結果: **OK (1 test)**、31 分実時間（1861.9 秒、588 ticks、利用者ターン 83、明示削除 25 回）。最終 entries=9（上限 400）、derived=63（上限 250）、DB=144 KB（上限 32 MB）、PSS warm 38118 KB → final 39944 KB、未知語ヒット 0（棄権）、recorded=588、reflection=6/5、jokes=4、inside=0。
+- 境界: entries ≤400、derived ≤250、DB ≤32 MB、未知語検索 0 件、実時間 ≥31 分をすべて満たした。 エミュレーター・合成データでの結果であり、実機の電池/発熱/実ユーザー長期データではない。
+- 最終行: `device=Android SDK built for x86_64 sdk=35 minutes=31 elapsedMs=1861897 ticks=588 userTurns=83 deletions=25 entries=9 derived=63 dbKb=144 warmPssKb=38118 finalPssKb=39944 knownHits=1 unknownHits=0 recorded=588 reflPersisted=6 reflSpoken=5 jokes=4 inside=0 lastMinuteEntries=10 lastMinuteDerived=63`
+- 詳細ログ: `phase17_evidence/phase17_soak.log`、`phase17_evidence/soak_summary.json`。
 
 ## 4. 既知の未検証・制限
 

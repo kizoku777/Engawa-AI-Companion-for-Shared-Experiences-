@@ -84,7 +84,7 @@
   - Privacy probes **12/12 PASS**、Runtime replay **28 tests / 25/25 fault probes PASS**（実行コミット `f627f68`）。
   - `lintDebug` **0 errors / 40 warnings**、`assembleDebug` / `assembleDebugAndroidTest` / `compileReleaseJavaWithJavac` 成功。
   - Debug APK 111,101,594 B / SHA-256 `a6239edabbb2c2c8881c194b1c2e21c95326bea5476b34965685a36f0527f093`、Test APK 2,395,034 B / SHA-256 `a0f60135a8faf1ff43f13c2a1afb9995608ab44285f2298f6b507fcd98686d97`。
-  - 31 分 soak は `phase17_evidence/phase17_soak.log` / `REGRESSION_REPORT.md` 参照（結果は最終更新時に確定）。
+  - 31 分 soak: **OK (1 test)**、1861.9 秒、entries=9・derived=63・DB=144 KB・unknownHits=0（`phase17_evidence/phase17_soak.log` / `soak_summary.json`）。
 - 制約: CPU のみ・GPU 0・有料 API 0・個人/Astra データ 0・新規通常設定 0・`main` 未変更・他ブランチ/worktree/他セッションのエミュレーター未変更。依存先（Colab Social & Web Understanding、Antigravity 修正）は未統合。
 - 成果物: `PHASE17_INTEGRATION_REPORT.md`, `MASTER_INTEGRATION_MATRIX.csv`, `ACTIVE_EXECUTION_PATHS.md`, `SHARED_MEMORY_REPORT.md`, `AUTONOMOUS_REFLECTION_REPORT.md`, `PERSONALITY_EVOLUTION_REPORT.md`, `HUMOR_INTEGRATION_REPORT.md`, `INSIDE_JOKE_REPORT.md`, `SPEECH_AND_EMBODIED_REPORT.md`, `EXPERIENCE_COMPARISON.md`, `JAPANESE_CONVERSATION_EXAMPLES.md`, `API_BUDGET_REPORT.md`, `REGRESSION_REPORT.md`, `FAILURE_CASES.JSON`, `REPRODUCE.md`, `PROGRESS.md`, `RESEARCH_STATE.json`, 日英 README 更新、`tools/phase17/build_phase17_reports.py`、`phase17_evidence/`。
 - コミット: `27e64b6`（実装）、`c991bae`（アービトレーション調整）、`f627f68`（Stage12 小型判定モデル統合）、`474acca`（soak 未知語クエリ修正・androidTest のみ）。文書・証跡コミットは git log 参照。未マージ・未公開・停止状態（追加研究は自動開始しない）。

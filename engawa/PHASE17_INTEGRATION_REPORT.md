@@ -67,7 +67,7 @@
 | Runtime replay / fault probes | **28 tests / 0 failures、25/25 fault probes PASS**（`f627f68`） |
 | lintDebug | **0 errors / 40 warnings** |
 | APK | Debug 111,101,594 B / SHA-256 `a6239edabbb2c2c8881c194b1c2e21c95326bea5476b34965685a36f0527f093`。Test 2,395,034 B / SHA-256 `a0f60135a8faf1ff43f13c2a1afb9995608ab44285f2298f6b507fcd98686d97` |
-| 31 分 soak | SOAK_SUMMARY_PLACEHOLDER |
+| 31 分 soak | **OK (1 test)**、31 分・1861.9 秒、entries=9 / derived=63 / DB=144 KB、unknownHits=0（`phase17_evidence/phase17_soak.log`） |
 | 有料 API / GPU / 人間評価 | **0 回 / 0 CU / 0 名** |
 
 ## 5. 未統合・未検証・拒否したもの
