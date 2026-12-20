@@ -5,9 +5,15 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
+import dev.engawa.episodic.EpisodicMemoryEngine;
+import dev.engawa.episodic.RecallResult;
 import dev.engawa.policy.PrivacySanitizer;
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.TimeUnit;
 import org.json.JSONObject;
 import org.junit.After;
 import org.junit.Before;
@@ -72,6 +78,43 @@ public class Phase18ConsentWithdrawalDeviceTest {
 
     private static String sqlString(String raw) {
         return raw.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n");
+    }
+
+    private static Object field(Object target, String name) throws Exception {
+        Field f = target.getClass().getDeclaredField(name);
+        f.setAccessible(true);
+        return f.get(target);
+    }
+
+    private static void closeCompanion(Store store, CompanionMemory memory, ExecutorService worker) {
+        if (store != null) try { store.memorySink(null); } catch (RuntimeException ignored) {}
+        if (memory != null) {
+            try { memory.awaitReady(5000); } catch (Exception ignored) {}
+            try { memory.close(); } catch (RuntimeException ignored) {}
+        }
+        if (worker != null) {
+            try { worker.awaitTermination(8, TimeUnit.SECONDS); }
+            catch (InterruptedException ignored) { Thread.currentThread().interrupt(); }
+        }
+    }
+
+    /** Reads the episodic SQLite file directly (after CompanionMemory closes its store) to verify persistence. */
+    private static boolean episodicRowExistsOnDisk(Context context, String dbName, long episodicId) {
+        java.io.File file = context.getDatabasePath(dbName);
+        if (!file.isFile()) return false;
+        SQLiteDatabase db = null;
+        try {
+            db = SQLiteDatabase.openDatabase(file.getAbsolutePath(), null, SQLiteDatabase.OPEN_READONLY);
+            try (Cursor c = db.rawQuery("SELECT (SELECT COUNT(*) FROM hot_memories WHERE id=?) "
+                    + "+ (SELECT COUNT(*) FROM cold_meta WHERE id=?)",
+                    new String[]{Long.toString(episodicId), Long.toString(episodicId)})) {
+                return c.moveToFirst() && c.getLong(0) > 0;
+            }
+        } catch (RuntimeException ignored) {
+            return false;
+        } finally {
+            if (db != null) try { db.close(); } catch (RuntimeException ignored) {}
+        }
     }
 
     @Test public void withdrawDeletesScreenObservationsDerivedIndexAndKeepsUnrelatedData() throws Exception {
@@ -338,6 +381,256 @@ public class Phase18ConsentWithdrawalDeviceTest {
             } finally { replay.close(); }
         } finally {
             try { recovered.close(); } catch (RuntimeException ignored) {}
+        }
+    }
+
+    @Test public void withdrawRemovesScreenObservationsFromEpisodicMirrorAndSearch() throws Exception {
+        String storeName = db("episodic-store");
+        String episodicName = db("episodic-db");
+        long now = 1_800_000_000_000L;
+        Store store = new Store(context, storeName);
+        CompanionMemory memory = new CompanionMemory(store, episodicName);
+        ExecutorService worker = (ExecutorService) field(memory, "worker");
+        try {
+            memory.awaitReady(8000);
+            assertTrue("companion memory ready: " + memory.lastError(), memory.isReady());
+            long obs18 = SharedExperienceMemory.record(store, SharedExperienceMemory.Kind.WEB_FINDING,
+                    "鏡像テストの作品", "obs_episodic_phase18", "鏡像テストの画面観測 星のスープ 秘密の鍵", "",
+                    3, 80, false, now, List.of());
+            long obs19 = store.add("memory", "[画面観測:web] 鏡像テストの画面理解 月の地図 忘却対象", "screen19", 3);
+            long normal = store.add("episode", "鏡像テストの通常記憶 残す港の灯", "user", 4);
+            assertTrue(obs18 > 0 && obs19 > 0 && normal > 0);
+            memory.awaitReady(8000);
+            EpisodicMemoryEngine engine = (EpisodicMemoryEngine) field(memory, "engine");
+            assertNotNull("episodic engine ready", engine);
+            Map<Long, Long> before = LegacyMemoryMigrator.loadMapping(engine.store());
+            assertTrue("phase18 observation mirrored to episodic DB", before.containsKey(obs18));
+            assertTrue("phase19 observation mirrored to episodic DB", before.containsKey(obs19));
+            assertTrue("unrelated memory mirrored to episodic DB", before.containsKey(normal));
+            long ep18 = before.get(obs18), ep19 = before.get(obs19), epNormal = before.get(normal);
+            assertTrue("phase18 mirrored row exists before withdrawal",
+                    engine.store().getHot(ep18) != null || engine.store().getColdMeta(ep18) != null);
+            RecallResult before18 = memory.search("秘密の鍵", "", "", now + 1000, 5);
+            assertNotNull(before18);
+            assertTrue("phase18 observation recallable through episodic search", before18.hits.stream()
+                    .anyMatch(h -> h.record.text.contains("秘密の鍵")));
+            RecallResult before19 = memory.search("月の地図", "", "", now + 1000, 5);
+            assertNotNull(before19);
+            assertTrue("phase19 observation recallable through episodic search", before19.hits.stream()
+                    .anyMatch(h -> h.record.text.contains("月の地図")));
+
+            store.withdrawNarrativeConsent();
+            memory.awaitReady(8000);
+
+            assertTrue("durable entry-delete markers completed by CompanionMemory",
+                    store.pendingEntryDeletes().isEmpty());
+            Map<Long, Long> after = LegacyMemoryMigrator.loadMapping(engine.store());
+            assertFalse("phase18 mapping removed", after.containsKey(obs18));
+            assertFalse("phase19 mapping removed", after.containsKey(obs19));
+            assertTrue("unrelated mapping retained", after.containsKey(normal));
+            assertNull("phase18 episodic hot row removed", engine.store().getHot(ep18));
+            assertNull("phase18 episodic cold meta removed", engine.store().getColdMeta(ep18));
+            assertNull("phase19 episodic hot row removed", engine.store().getHot(ep19));
+            assertNull("phase19 episodic cold meta removed", engine.store().getColdMeta(ep19));
+            assertTrue("unrelated episodic row retained",
+                    engine.store().getHot(epNormal) != null || engine.store().getColdMeta(epNormal) != null);
+            RecallResult after18 = memory.search("秘密の鍵", "", "", now + 2000, 5);
+            assertTrue("episodic search excludes deleted phase18 text", after18 == null
+                    || after18.hits.stream().noneMatch(h -> h.record.text.contains("秘密の鍵")));
+            RecallResult after19 = memory.search("月の地図", "", "", now + 2000, 5);
+            assertTrue("episodic search excludes deleted phase19 text", after19 == null
+                    || after19.hits.stream().noneMatch(h -> h.record.text.contains("月の地図")));
+            RecallResult keep = memory.search("残す港の灯", "", "", now + 2000, 5);
+            assertNotNull(keep);
+            assertFalse("unrelated memory remains recallable", keep.abstained);
+            assertTrue(keep.hits.stream().anyMatch(h -> h.record.text.contains("残す港の灯")));
+            assertFalse("relationship cache contains no deleted observation text",
+                    memory.relationshipSummary().contains("秘密の鍵")
+                            || memory.relationshipSummary().contains("月の地図"));
+            assertFalse("engine stats cache contains no deleted observation text",
+                    memory.engineStatsJson().contains("秘密の鍵") || memory.engineStatsJson().contains("月の地図"));
+        } finally {
+            closeCompanion(store, memory, worker);
+            store.close();
+        }
+    }
+
+    @Test public void durableEntryMarkersAfterWithdrawRemoveMirroredObservationsOnRestart() throws Exception {
+        String storeName = db("episodic-crash-store");
+        String episodicName = db("episodic-crash-db");
+        long now = 1_800_000_000_000L;
+        long obs18, obs19, normal, ep18, ep19, epNormal;
+        Store store = new Store(context, storeName);
+        CompanionMemory memory = new CompanionMemory(store, episodicName);
+        ExecutorService worker = (ExecutorService) field(memory, "worker");
+        try {
+            memory.awaitReady(8000);
+            assertTrue("companion memory ready: " + memory.lastError(), memory.isReady());
+            obs18 = SharedExperienceMemory.record(store, SharedExperienceMemory.Kind.WEB_FINDING,
+                    "クラッシュ鏡像テストの作品", "obs_crash_phase18", "クラッシュ鏡像テストの観測 珊瑚の鍵", "",
+                    3, 80, false, now, List.of());
+            obs19 = store.add("memory", "[画面観測:web] クラッシュ鏡像テストの画面理解 銀河の地図", "screen19", 3);
+            normal = store.add("episode", "クラッシュ鏡像テストの通常記憶 残す岬の灯", "user", 4);
+            assertTrue(obs18 > 0 && obs19 > 0 && normal > 0);
+            memory.awaitReady(8000);
+            EpisodicMemoryEngine engine = (EpisodicMemoryEngine) field(memory, "engine");
+            Map<Long, Long> before = LegacyMemoryMigrator.loadMapping(engine.store());
+            assertTrue(before.containsKey(obs18) && before.containsKey(obs19) && before.containsKey(normal));
+            ep18 = before.get(obs18);
+            ep19 = before.get(obs19);
+            epNormal = before.get(normal);
+            assertTrue("mirrored phase18 row exists before crash window",
+                    engine.store().getHot(ep18) != null || engine.store().getColdMeta(ep18) != null);
+        } finally {
+            store.memorySink(null);
+            memory.awaitReady(5000);
+            memory.close();
+            worker.awaitTermination(8, TimeUnit.SECONDS);
+        }
+        // Withdraw with no live CompanionMemory sink: Store must persist entry-delete markers, simulating a
+        // process death before the async mirror callback runs.
+        store.withdrawNarrativeConsent();
+        List<Long> pendingIds = new ArrayList<>();
+        for (Store.EntryDelete m : store.pendingEntryDeletes()) pendingIds.add(m.entryId());
+        assertTrue("phase18 durable entry marker recorded", pendingIds.contains(obs18));
+        assertTrue("phase19 durable entry marker recorded", pendingIds.contains(obs19));
+        assertFalse("unrelated entry has no delete marker", pendingIds.contains(normal));
+        assertTrue("episodic DB still holds the unobeyed mirror during the crash window",
+                episodicRowExistsOnDisk(context, episodicName, ep18));
+        store.close();
+
+        Store reopened = new Store(context, storeName);
+        CompanionMemory recovered = new CompanionMemory(reopened, episodicName);
+        ExecutorService recoveredWorker = (ExecutorService) field(recovered, "worker");
+        try {
+            recovered.awaitReady(8000);
+            assertTrue("recovered companion memory ready: " + recovered.lastError(), recovered.isReady());
+            assertTrue("durable entry-delete markers completed on restart",
+                    reopened.pendingEntryDeletes().isEmpty());
+            EpisodicMemoryEngine recoveredEngine = (EpisodicMemoryEngine) field(recovered, "engine");
+            Map<Long, Long> after = LegacyMemoryMigrator.loadMapping(recoveredEngine.store());
+            assertFalse("phase18 mapping removed after restart", after.containsKey(obs18));
+            assertFalse("phase19 mapping removed after restart", after.containsKey(obs19));
+            assertTrue("unrelated mapping retained after restart", after.containsKey(normal));
+            assertFalse("phase18 episodic DB row removed after restart",
+                    episodicRowExistsOnDisk(context, episodicName, ep18));
+            assertFalse("phase19 episodic DB row removed after restart",
+                    episodicRowExistsOnDisk(context, episodicName, ep19));
+            assertTrue("unrelated episodic DB row retained after restart",
+                    episodicRowExistsOnDisk(context, episodicName, epNormal));
+            RecallResult after18 = recovered.search("珊瑚の鍵", "", "", now + 2000, 5);
+            assertTrue("episodic search excludes restored phase18 text", after18 == null
+                    || after18.hits.stream().noneMatch(h -> h.record.text.contains("珊瑚の鍵")));
+            RecallResult after19 = recovered.search("銀河の地図", "", "", now + 2000, 5);
+            assertTrue("episodic search excludes restored phase19 text", after19 == null
+                    || after19.hits.stream().noneMatch(h -> h.record.text.contains("銀河の地図")));
+            RecallResult keep = recovered.search("岬の灯", "", "", now + 2000, 5);
+            assertNotNull(keep);
+            assertFalse("unrelated mirrored memory recallable after restart", keep.abstained);
+            assertTrue(keep.hits.stream().anyMatch(h -> h.record.text.contains("岬の灯")));
+            assertNull("phase18 Store row removed after restart", reopened.memoryRow(obs18));
+            assertNull("phase19 Store row removed after restart", reopened.memoryRow(obs19));
+            assertNotNull("unrelated Store row retained after restart", reopened.memoryRow(normal));
+        } finally {
+            closeCompanion(reopened, recovered, recoveredWorker);
+            reopened.close();
+        }
+    }
+
+    @Test public void consentMarkerRecoveryWithMirrorRemovesEpisodicObservationsAfterRestart() throws Exception {
+        String storeName = db("episodic-consent-crash-store");
+        String episodicName = db("episodic-consent-crash-db");
+        long now = 1_800_000_000_000L;
+        long obs18, obs19, normal, ep18, ep19, epNormal, markerGeneration;
+        Store store = new Store(context, storeName);
+        CompanionMemory memory = new CompanionMemory(store, episodicName);
+        ExecutorService worker = (ExecutorService) field(memory, "worker");
+        try {
+            memory.awaitReady(8000);
+            assertTrue("companion memory ready: " + memory.lastError(), memory.isReady());
+            obs18 = SharedExperienceMemory.record(store, SharedExperienceMemory.Kind.WEB_FINDING,
+                    "同意マーカー回復テストの作品", "obs_consent_recovery_phase18", "同意マーカー回復テストの観測 珊瑚の鍵", "",
+                    3, 80, false, now, List.of());
+            obs19 = store.add("memory", "[画面観測:web] 同意マーカー回復テストの画面理解 銀河の地図", "screen19", 3);
+            normal = store.add("episode", "同意マーカー回復テストの通常記憶 残す岬の灯", "user", 4);
+            assertTrue(obs18 > 0 && obs19 > 0 && normal > 0);
+            memory.awaitReady(8000);
+            EpisodicMemoryEngine engine = (EpisodicMemoryEngine) field(memory, "engine");
+            Map<Long, Long> before = LegacyMemoryMigrator.loadMapping(engine.store());
+            assertTrue(before.containsKey(obs18) && before.containsKey(obs19) && before.containsKey(normal));
+            ep18 = before.get(obs18);
+            ep19 = before.get(obs19);
+            epNormal = before.get(normal);
+            assertTrue("mirrored phase18 row exists before consent marker recovery",
+                    engine.store().getHot(ep18) != null || engine.store().getColdMeta(ep18) != null);
+        } finally {
+            store.memorySink(null);
+            memory.awaitReady(5000);
+            memory.close();
+            worker.awaitTermination(8, TimeUnit.SECONDS);
+        }
+        // Commit only the durable consent marker/generation and die before applyConsentScope runs.
+        long generation = store.deletionGeneration();
+        markerGeneration = generation + 1;
+        SQLiteDatabase db = store.getWritableDatabase();
+        db.beginTransaction();
+        try {
+            db.execSQL("UPDATE deletion_state SET value=? WHERE key='generation'",
+                    new Object[]{Long.toString(markerGeneration)});
+            db.execSQL("INSERT INTO deletion_state(key,value) VALUES(?,?)",
+                    new Object[]{"consent_withdraw:" + markerGeneration, "{\"scope\":\"narrativeMemory\"}"});
+            db.execSQL("INSERT INTO deletion_tombstones(generation,scope,target_id,text_hash16,deleted_at,reason) "
+                            + "VALUES(?,?,?,?,?,?)",
+                    new Object[]{markerGeneration, "consent", "narrativeMemory", "", now, "consent_withdraw"});
+            db.setTransactionSuccessful();
+        } finally { db.endTransaction(); }
+        assertNotNull("Store observation still present in crash window", store.memoryRow(obs18));
+        assertTrue("episodic mirror still present in crash window",
+                episodicRowExistsOnDisk(context, episodicName, ep18));
+        store.close();
+
+        Store reopened = new Store(context, storeName);
+        try {
+            assertNull("phase18 Store row deleted by consent recovery", reopened.memoryRow(obs18));
+            assertNull("phase19 Store row deleted by consent recovery", reopened.memoryRow(obs19));
+            assertNotNull("unrelated Store row retained by consent recovery", reopened.memoryRow(normal));
+            assertFalse("consent recovery creates durable entry-delete markers",
+                    reopened.pendingEntryDeletes().isEmpty());
+            assertTrue("old episodic mirror still present before CompanionMemory recovery",
+                    episodicRowExistsOnDisk(context, episodicName, ep18));
+            CompanionMemory recovered = new CompanionMemory(reopened, episodicName);
+            ExecutorService recoveredWorker = (ExecutorService) field(recovered, "worker");
+            try {
+                recovered.awaitReady(8000);
+                assertTrue("recovered companion memory ready: " + recovered.lastError(), recovered.isReady());
+                assertTrue("entry markers completed after mirror recovery",
+                        reopened.pendingEntryDeletes().isEmpty());
+                EpisodicMemoryEngine recoveredEngine = (EpisodicMemoryEngine) field(recovered, "engine");
+                Map<Long, Long> after = LegacyMemoryMigrator.loadMapping(recoveredEngine.store());
+                assertFalse("phase18 mapping removed after consent recovery", after.containsKey(obs18));
+                assertFalse("phase19 mapping removed after consent recovery", after.containsKey(obs19));
+                assertTrue("unrelated mapping retained after consent recovery", after.containsKey(normal));
+                assertFalse("phase18 episodic DB row removed after consent recovery",
+                        episodicRowExistsOnDisk(context, episodicName, ep18));
+                assertFalse("phase19 episodic DB row removed after consent recovery",
+                        episodicRowExistsOnDisk(context, episodicName, ep19));
+                assertTrue("unrelated episodic DB row retained after consent recovery",
+                        episodicRowExistsOnDisk(context, episodicName, epNormal));
+                RecallResult after18 = recovered.search("珊瑚の鍵", "", "", now + 2000, 5);
+                assertTrue("episodic search excludes consent-recovered phase18 text", after18 == null
+                        || after18.hits.stream().noneMatch(h -> h.record.text.contains("珊瑚の鍵")));
+                RecallResult after19 = recovered.search("銀河の地図", "", "", now + 2000, 5);
+                assertTrue("episodic search excludes consent-recovered phase19 text", after19 == null
+                        || after19.hits.stream().noneMatch(h -> h.record.text.contains("銀河の地図")));
+                RecallResult keep = recovered.search("岬の灯", "", "", now + 2000, 5);
+                assertNotNull(keep);
+                assertFalse("unrelated mirrored memory recallable after consent recovery", keep.abstained);
+                assertTrue(keep.hits.stream().anyMatch(h -> h.record.text.contains("岬の灯")));
+            } finally {
+                closeCompanion(reopened, recovered, recoveredWorker);
+            }
+        } finally {
+            reopened.close();
         }
     }
 }

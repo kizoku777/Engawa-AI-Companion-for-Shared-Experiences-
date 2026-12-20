@@ -1092,10 +1092,16 @@ final class Store extends SQLiteOpenHelper {
                 for (int i = 0; i < removedObservationIds.size(); i++) {
                     long id = removedObservationIds.get(i);
                     String body = removedObservationBodies.get(i);
+                    String hash = dev.engawa.policy.PrivacySanitizer.textHash16(body == null ? "" : body);
                     roots.add("entry:" + id);
-                    recordTombstone(db, generation, "entry", "entry:" + id,
-                            dev.engawa.policy.PrivacySanitizer.textHash16(body == null ? "" : body),
-                            now, "consent_withdraw");
+                    recordTombstone(db, generation, "entry", "entry:" + id, hash, now, "consent_withdraw");
+                    // Durable per-entry marker so CompanionMemory's existing entry-delete recovery removes the
+                    // episodic mirror even if the process dies before the async sink callback runs. The marker
+                    // key uses a collision-free internal token; logical tombstones keep the withdrawal generation.
+                    JSONObject marker = new JSONObject();
+                    try { marker.put("entryId", id).put("textHash", hash); }
+                    catch (org.json.JSONException impossible) { throw new IllegalStateException(impossible); }
+                    delWrite(db, DEL_ENTRY_PREFIX + entryMarkerToken(id), marker.toString());
                 }
                 // Removes both narrativeMemory-scoped derived rows and every derived row sourced from the
                 // deleted screen-observation entries (including Phase 18/19 summaries/reflections), in the
@@ -1115,6 +1121,14 @@ final class Store extends SQLiteOpenHelper {
             // writes fail closed now), so drop it; observation cleanup reloads through a fresh handle.
             archive = null;
             if (!removedObservationIds.isEmpty()) {
+                // Same-process mirror propagation (CompanionMemory.onEntryDeleted). Durable entry markers above
+                // cover a process kill between the Store commit and the async worker handling this callback.
+                MemorySink sink = memorySink;
+                if (sink != null) {
+                    for (long id : removedObservationIds) {
+                        try { sink.onEntryDeleted(id); } catch (RuntimeException ignored) {}
+                    }
+                }
                 NarrativeMemory.Persistence fresh = narrative();
                 MemoryArchive cleanup = null;
                 try {
@@ -1130,12 +1144,25 @@ final class Store extends SQLiteOpenHelper {
                         try { cleanup.delete(id); } catch (RuntimeException ignored) {}
                     }
                     try { Phase16DeletionHooks.onEntryDeleted(narrative(), id, body, now); } catch (RuntimeException ignored) {}
+                    if (body != null && !body.isBlank()) {
+                        try { NarrativeMemory.forgetStoredText(narrative(), body); } catch (RuntimeException ignored) {}
+                        try { WorldModelSession.forgetStoredText(Store.this, body); } catch (RuntimeException ignored) {}
+                        try { AutonomyHost.forgetStoredText(Store.this, body); } catch (RuntimeException ignored) {}
+                        if (knowledge != null) {
+                            try { knowledge.forgetText(body); } catch (RuntimeException ignored) {}
+                        }
+                    }
                 }
                 if (cleanup != null && cleanup.isDirty()) {
                     try { cleanup.flush(); } catch (RuntimeException ignored) {}
                 }
             }
         }
+    }
+
+    /** Collision-free positive marker token for multi-entry consent deletion (never near the generation counter). */
+    private static long entryMarkerToken(long entryId) {
+        return Long.MAX_VALUE - entryId;
     }
 
     private void removeSearchEntry(SQLiteDatabase db, long entryId) {
