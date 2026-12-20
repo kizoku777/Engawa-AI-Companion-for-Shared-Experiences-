@@ -869,7 +869,7 @@ public class Phase18ConsentWithdrawalDeviceTest {
         String name = db("adapt-cold");
         long now = 1_800_000_000_000L;
         String bodyA = "[画面観測:web] 冷起動削除テスト 秘密の鍵A";
-        String bodyC = "今日は長い話をした。もっと詳しく説明して";
+        String bodyC = "今日は長い，もっと詳しく説明して";
         Store seeded = new Store(context, name);
         long idA, idB, idC;
         String bodyB;
@@ -896,9 +896,9 @@ public class Phase18ConsentWithdrawalDeviceTest {
                     persisted != null && persisted.contains("秘密の鍵A") && persisted.contains("秘密の鍵B"));
             assertTrue("cold-start fixture journal persisted deleted bodies",
                     journal != null && journal.contains("秘密の鍵A") && journal.contains("秘密の鍵B"));
-            assertTrue("parser style fixture persisted labeled clipped note",
-                    persisted != null && persisted.contains("指示: もっと詳しく説明して")
-                            && journal != null && journal.contains("指示: もっと詳しく説明して"));
+            assertTrue("parser style fixture persisted labeled clipped note (NFKC comma)",
+                    persisted != null && persisted.contains("指示: 今日は長い,もっと詳しく説明して")
+                            && journal != null && journal.contains("指示: 今日は長い,もっと詳しく説明して"));
             assertTrue("parser unrelated topic fixture persisted",
                     persisted.contains("音楽が好きです") && journal.contains("音楽が好きです"));
         } finally { seeded.close(); }
@@ -934,9 +934,9 @@ public class Phase18ConsentWithdrawalDeviceTest {
             persisted = cold.narrative().read(AdaptiveProfile.KEY);
             journal = cold.narrative().read(AdaptiveProfile.KEY_JOURNAL);
             assertTrue("Store.delete purges parser labeled clipped style note from persisted root",
-                    persisted == null || !persisted.contains("もっと詳しく説明して"));
+                    persisted == null || (!persisted.contains("もっと詳しく説明して") && !persisted.contains("今日は長い")));
             assertTrue("Store.delete purges parser labeled clipped style note from persisted journal",
-                    journal == null || !journal.contains("もっと詳しく説明して"));
+                    journal == null || (!journal.contains("もっと詳しく説明して") && !journal.contains("今日は長い")));
             assertTrue("Store.delete retains unrelated parser topic",
                     persisted != null && persisted.contains("音楽が好きです")
                             && journal != null && journal.contains("音楽が好きです"));

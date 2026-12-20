@@ -1,6 +1,7 @@
 package dev.muse.plus;
 
 import dev.engawa.cognitive.adapt.PersonalAdaptation;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
@@ -594,8 +595,8 @@ final class AdaptiveProfile implements PersonalAdaptationPort {
     /** Purges observations/explicit values derived from a deleted memory text and recomputes learned state. */
     int forgetText(String deletedText, long now) {
         if (deletedText == null || deletedText.isBlank()) return 0;
-        // Parser inputs are capped at 500 chars; keep all clauses so a later style/topic clause still matches.
-        String needle = AdaptationSignalParser.clip(deletedText, 500);
+        // Normalize like AdaptationSignalParser (NFKC), then keep all clauses up to the 500-char parse cap.
+        String needle = AdaptationSignalParser.clip(normText(deletedText), 500);
         if (needle.length() < 2) return 0;
         return forgetMatching(needle, null, now);
     }
@@ -603,12 +604,15 @@ final class AdaptiveProfile implements PersonalAdaptationPort {
     /** Purges observations/explicit values tied to a deleted work and recomputes learned state. */
     int forgetWork(String work, long now) {
         if (work == null || work.isBlank()) return 0;
-        String cleanWork = work.replaceAll("\\s+", " ").strip();
+        String cleanWork = normText(work);
         return forgetMatching(AdaptationSignalParser.clip(cleanWork, 40), cleanWork, now);
     }
 
     private static String normText(String raw) {
-        return raw == null ? "" : raw.replaceAll("\\s+", " ").strip();
+        if (raw == null) return "";
+        // Match AdaptationSignalParser's NFKC step so full-width punctuation/alphanumerics and half-width kana
+        // compare equal to the normalized note/topic/explicit values persisted by the parser.
+        return Normalizer.normalize(raw, Normalizer.Form.NFKC).replaceAll("\\s+", " ").strip();
     }
 
     private static String stripNoteLabel(String text) {

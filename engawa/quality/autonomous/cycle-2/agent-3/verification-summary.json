@@ -21,7 +21,8 @@
     "Store.delete/deleteWorkEntries purge persisted adaptation root/journal on cold start and sync the profile even when it was not instantiated; store mutation recovery also scrubs adaptation from rows still present.",
     "Phase18 device test uses body-derived adaptation fixtures (observation/explicit/hidden/journal), archives assertions verifying deleted items/bodies, user-shared Phase18 observation fixture for recall eligibility, and adds cold-start delete/deleteWork regression coverage.",
     "Phase19 device test uses a neutral article fixture that the engine retains as content.",
-    "Round 1 review fix: AdaptiveProfile.textMatches strips parser note labels ('指示: ', '発言: ', '興味: ', '好み: ') and matches normalized multi-clause needles; forgetText keeps up to 500 parser input chars; removal of parser correction observations also drops their derived explicit setting. JVM regression covers observeUserMessage('今日は長い話をした。もっと詳しく説明して') same-body forget and Store.delete device regression covers parser style note purge from persisted root/journal."
+    "Round 1 review fix: AdaptiveProfile.textMatches strips parser note labels ('指示: ', '発言: ', '興味: ', '好み: ') and matches normalized multi-clause needles; forgetText keeps up to 500 parser input chars; removal of parser correction observations also drops their derived explicit setting. JVM regression covers observeUserMessage('今日は長い話をした。もっと詳しく説明して') same-body forget and Store.delete device regression covers parser style note purge from persisted root/journal.",
+    "Round 2 review fix: AdaptiveProfile.normText applies the same NFKC normalization as AdaptationSignalParser (and is used by forgetText/forgetWork/matchNeedles/candidate matching and Store purge helpers). Full-width comma/alphanumerics and half-width kana now match persisted normalized notes/topics/explicit settings. JVM regression added for full-width comma style, full-width ABC topic and half-width kana topic including root/journal/rollback checks; Store.delete device regression uses a full-width comma style body."
   ],
   "verification": {
     "baselineJvm": {
@@ -36,11 +37,11 @@
     "afterJvm": {
       "command": ".\\gradlew.bat --offline --no-daemon --rerun-tasks :app:testDebugUnitTest :app:compileDebugAndroidTestJavaWithJavac :app:assembleDebug",
       "suites": 152,
-      "tests": 834,
+      "tests": 835,
       "failures": 0,
       "errors": 0,
       "skipped": 0,
-      "log": "gradle-verify-after-round1-final.log",
+      "log": "gradle-verify-after-round2.log",
       "summary": "jvm-testDebugUnitTest-summary.json"
     },
     "androidInstrumentation": {

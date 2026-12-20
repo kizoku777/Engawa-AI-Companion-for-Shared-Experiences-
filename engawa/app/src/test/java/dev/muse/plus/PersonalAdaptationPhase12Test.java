@@ -327,6 +327,62 @@ public class PersonalAdaptationPhase12Test {
         assertNotNull("unrelated parser topic remains after rollback", item(restarted, "topic:音楽"));
     }
 
+    @Test public void nfkcParserNormalizationIsMatchedByForgetTextForStyleTopicAndExplicit() {
+        MapEnv env = new MapEnv(); env.enabled = true;
+        AdaptiveProfile p = new AdaptiveProfile(env);
+        String styleBody = "今日は長い，もっと詳しく説明して"; // full-width comma -> parser NFKC stores ASCII comma
+        String widthTopic = "ＡＢＣが好きです"; // full-width alphanumerics -> parser NFKC stores ABC
+        String halfKana = "ｺｰﾋｰが好きです"; // half-width kana -> parser NFKC stores コーヒー
+        assertEquals(1, p.observeUserMessage(styleBody, 1000));
+        assertEquals(1, p.observeUserMessage(widthTopic, 1100));
+        assertEquals(1, p.observeUserMessage(halfKana, 1200));
+        assertEquals(1, p.observeUserMessage("音楽が好きです", 1300));
+        assertTrue("parser NFKC stores ASCII comma in labeled style note",
+                env.storage.contains("指示: 今日は長い,もっと詳しく説明して"));
+        assertTrue("parser NFKC stores topic:ABC and labeled note",
+                env.storage.contains("topic:ABC") && env.storage.contains("発言: ABCが好きです"));
+        assertTrue("parser NFKC stores topic:コーヒー", env.storage.contains("topic:コーヒー"));
+        assertTrue("fixture journal has normalized notes",
+                env.extras.get(AdaptiveProfile.KEY_JOURNAL).contains("指示: 今日は長い,もっと詳しく説明して")
+                        && env.extras.get(AdaptiveProfile.KEY_JOURNAL).contains("topic:ABC"));
+        long seqBeforeForget = p.journalSeq();
+
+        assertEquals("full-width comma body forget removes style observation",
+                1, p.forgetText(styleBody, 1400));
+        assertFalse("NFKC style note removed from root", env.storage.contains("もっと詳しく説明して"));
+        assertFalse("NFKC style note removed from journal",
+                env.extras.getOrDefault(AdaptiveProfile.KEY_JOURNAL, "").contains("もっと詳しく説明して"));
+        AdaptiveProfile afterStyle = new AdaptiveProfile(env);
+        assertNull("derived explicit style setting removed after NFKC forget",
+                afterStyle.resolvedValue(AdaptiveProfile.DOMAIN_DETAIL));
+        assertEquals("full-width alphanumeric body forget removes topic observation",
+                1, p.forgetText(widthTopic, 1500));
+        assertFalse("topic:ABC removed from root", env.storage.contains("topic:ABC") || env.storage.contains("ABCが好きです"));
+        assertFalse("topic:ABC removed from journal",
+                env.extras.getOrDefault(AdaptiveProfile.KEY_JOURNAL, "").contains("topic:ABC")
+                        || env.extras.getOrDefault(AdaptiveProfile.KEY_JOURNAL, "").contains("ABCが好きです"));
+        assertEquals("half-width kana body forget removes topic observation",
+                1, p.forgetText(halfKana, 1600));
+        assertFalse("half-width kana topic removed from root/journal",
+                env.storage.contains("コーヒー")
+                        || env.extras.getOrDefault(AdaptiveProfile.KEY_JOURNAL, "").contains("コーヒー"));
+        assertTrue("unrelated topic retained in root", env.storage.contains("topic:音楽"));
+        assertTrue("unrelated topic retained in journal",
+                env.extras.getOrDefault(AdaptiveProfile.KEY_JOURNAL, "").contains("音楽が好きです"));
+
+        AdaptiveProfile restarted = new AdaptiveProfile(env);
+        assertTrue("journal integrity valid after NFKC purges", restarted.journalHealthy());
+        assertNull("removed topic:ABC stays gone", item(restarted, "topic:ABC"));
+        assertNotNull("unrelated topic remains after restart", item(restarted, "topic:音楽"));
+        restarted.rollbackTo(seqBeforeForget, 1700);
+        assertFalse("rollback cannot resurrect NFKC-normalized deleted notes",
+                env.storage.contains("もっと詳しく説明して") || env.storage.contains("ABCが好きです")
+                        || env.storage.contains("コーヒー")
+                        || env.extras.getOrDefault(AdaptiveProfile.KEY_JOURNAL, "").contains("もっと詳しく説明して")
+                        || env.extras.getOrDefault(AdaptiveProfile.KEY_JOURNAL, "").contains("ABCが好きです"));
+        assertNotNull("unrelated topic remains after rollback", item(restarted, "topic:音楽"));
+    }
+
     @Test public void clearAllEpochResetsAndBoundedObservationHistory() {
         MapEnv env = new MapEnv(); env.enabled = true;
         AdaptiveProfile profile = new AdaptiveProfile(env);
