@@ -2,75 +2,77 @@
   "schema": "engawa-stage11-state-v1",
   "stage": 11,
   "title": "Robust Acoustic Event Understanding",
-  "updated_at_jst": "2026-12-20T13:30:00+09:00",
+  "updated_at_jst": "2026-12-20T15:40:00+09:00",
   "branch": "research/stage11-acoustic-understanding",
   "base_commit": "4a61653",
   "worktree": "Engawa-stage11-acoustic-understanding",
   "artifact_dir": "research/real-world-cognition-lab/stage11",
+  "status": "complete_pending_final_push_and_gpu_stop",
   "constraints": {
     "gpu_budget_total_cu_max": 18.0,
     "pilot_budget_cu_max": 3.0,
     "reserve_floor_cu": 20.0,
     "paid_api_calls_max": 0,
+    "paid_api_calls_executed": 0,
     "raw_media_commit_forbidden": true,
     "main_product_changes_forbidden": true,
     "personal_data_forbidden": true
   },
   "colab": {
-    "balance_cu_last_checked": 90.09,
-    "usage_rate_cu_per_hr_last_checked": 0.0,
-    "active_assignments_last_checked": 0,
-    "checked_at_jst": "2026-12-20T12:59:00+09:00",
-    "session_name": null,
-    "session_active": false,
-    "gpu_type": null,
-    "spent_cu_total": 0.0,
-    "spent_cu_pilot": 0.0
+    "session_name": "engawa-s11-lead",
+    "gpu_type": "L4",
+    "balance_before_cu": 90.09,
+    "balance_at_1535_jst_cu": 83.82,
+    "spent_cu_total": 6.27,
+    "usage_rate_cu_per_hr": 2.73,
+    "spent_within_total_budget": true,
+    "reserve_floor_respected": true,
+    "pilot_note": "No mid-run approval gate; entire run consumed 6.27 CU (> 3 CU if whole run counted as pilot; Phase 2/3 subset ~1.7 CU). Total 18 CU and reserve 20 CU constraints satisfied; recorded transparently in CU_USAGE.md.",
+    "session_stopped": false
   },
   "phases": {
-    "phase1_survey_and_reuse": "in_progress",
-    "phase2_dataset_manifest": "in_progress",
-    "phase3_teacher_comparison": "pending",
-    "phase4_false_trigger_ablation": "pending",
-    "phase5_importance_and_fusion": "pending",
-    "phase6_conversation_timing": "pending",
-    "phase7_mobile_distillation": "pending",
-    "phase8_continuous_audio_eval": "pending",
-    "final_report_and_verification": "pending"
+    "phase1_survey_and_reuse": "complete",
+    "phase2_dataset_manifest": "complete",
+    "phase3_teacher_comparison": "complete",
+    "phase4_false_trigger_ablation": "complete",
+    "phase5_importance_and_fusion": "complete",
+    "phase6_conversation_timing": "complete",
+    "phase7_mobile_distillation": "complete",
+    "phase8_continuous_audio_eval": "complete",
+    "final_report_and_verification": "in_progress"
   },
-  "prior_research": {
-    "reuse_matrix": "PRIOR_RESEARCH_REUSE.md",
-    "key_reuse": [
-      "YAMNet TFLite baseline (Apache-2.0, MediaPipe) kept as strong on-device baseline",
-      "Silero VAD v5 (MIT) adopted as VAD/turn-gap gate candidate via existing sherpa-onnx AAR",
-      "Stage 8/9 Conformer-lite student (597,706 params) evaluated as existing distilled student; no same-condition retrain",
-      "perception-lab metrics reused as bounds/baselines; no duplicate experiments"
-    ],
-    "refuted_not_repeated": [
-      "Demucs htdemucs source separation before ASR (degraded SenseVoice under 0 dB BGM)",
-      "Stage 8 distilled TCN (same-condition repeat prohibited; not repeated)",
-      "Stage 9 DINOv2 partial distillation / CLIP-SigLIP-VideoMAE change detection (not repeated; visual, out of acoustic scope)",
-      "SenseVoice emotion tags as factual emotion (0.177 ID / 0.078 OOD) — never treated as fact"
-    ]
+  "key_results": {
+    "models_clean_esc_test_top1": {"clap": 0.9463, "ast": 0.8962, "yamnet_probe": 0.8275, "panns_probe": 0.8200, "student9_existing": 0.6875},
+    "unknown_auroc_max_conf": {"clap": 0.8230, "ast": 0.8126, "yamnet_probe": 0.6850, "student9_existing": 0.6412, "panns_probe": 0.6346},
+    "phase4_best_fusion_student9_clap": {"test_precision": 0.714, "test_recall": 0.610, "test_f1": 0.6578, "onset_mae_s": 1.231, "duplicate_rate": 0.0027, "fa_per_min": 2.22, "noevent_fa_per_min": 2.60, "background_only_fa_per_min": 1.375},
+    "phase4_single_student9_g_decoder": {"test_precision": 0.493, "test_recall": 0.349, "test_f1": 0.409, "onset_mae_s": 0.663, "duplicate_rate": 0.0184, "fa_per_min": 3.225},
+    "phase6_silero_vad_state_machine_overall": {"segment_f1_iou03": 0.8238, "frame_precision": 0.9688, "frame_recall": 0.8695, "onset_mae_s": 0.035, "short_gap_recall": 0.7593, "long_gap_recall": 0.9722},
+    "phase6_asr_sensevoice": {"clean_cer_wer": 0.1516, "bgm0db": 0.1689, "bgm_plus3db": 0.1801, "hallucination_novad": 1.0, "hallucination_vad_gate_full": 0.0417},
+    "phase7_tiny_student": {"trained": true, "params": 220578, "int8_onnx_bytes": 239841, "test_precision": 0.331, "test_recall": 0.274, "test_f1": 0.2996, "adopted": false, "reason": "below existing student9 (.409) and CLAP (.477)"},
+    "phase8_best_student9": {"30min": {"precision": 0.5652, "recall": 0.2653, "f1": 0.3611, "fa_per_min": 0.333}, "60min": {"precision": 0.2653, "recall": 0.1398, "f1": 0.1831, "fa_per_min": 0.567}, "120min": {"precision": 0.4155, "recall": 0.3073, "f1": 0.3533, "fa_per_min": 0.667}, "targets_all_passed": false}
   },
-  "datasets_planned": [
-    {"name": "ESC-50", "license": "CC-BY-NC-4.0", "use": "research only; 50-class sound events; fold split"},
-    {"name": "FSD50K selected subset", "license": "CC0-1.0 / CC-BY-3.0 only", "use": "200-class sound events; manifest SHA-256"},
-    {"name": "google/fleurs ja_jp/en_us/cmn_hans_cn", "license": "CC-BY-4.0", "use": "speech, conversation timing, ASR gate"},
-    {"name": "justin0711/taiwan-mandarin-tts-24k", "license": "CC-BY-SA-4.0", "use": "synthetic Taiwan Mandarin TTS sample, evaluation only"}
+  "recommendation": {
+    "immediate_android_safe": ["Silero VAD v5 ONNX (MIT, 2.2MB) as gate via existing sherpa-onnx AAR", "Pure-Java AcousticEventStateMachine + audio_available gate", "Keep YAMNet TFLite (Apache-2.0, 4.13MB) as on-device baseline"],
+    "research_only_until_data_relicense": ["Stage 9 student9 Conformer-lite (2.37MB, F1 .409 single; ESC-50-derived research only)", "Phase 7 TinyTCN INT8 (0.24MB, F1 .300; not adopted)", "Linear probes on frozen teacher features (ESC-50-derived research only)"],
+    "gpu_teachers_only": ["CLAP larger_clap_general (Apache-2.0)", "AST AudioSet (BSD-3-Clause)", "PANNs Cnn14 (MIT repo / official AudioSet weights)"],
+    "never_adopt": ["Demucs prefix separation (prior C1)", "SenseVoice emotion tags as facts", "uncalibrated per-class frame thresholds", "autonomous acoustic-only important-event reactions (targets unmet)"]
+  },
+  "not_verified": [
+    "Android real device (Motorola edge 40 etc.) latency/RAM/thermal/battery",
+    "Real gameplay/anime/film audio domain (all suites synthetic controlled mixtures)",
+    "AudioPlaybackCapture and DRM-protected apps",
+    "Real human Taiwan Mandarin speech (only 25 synthetic female TTS clips; traditional/simplified script mismatch)",
+    "Natural conversation overlap/backchannel (scripted turns only)",
+    "Win/lose jingle recognition (no real data)",
+    "English/Japanese/Chinese ASR quality on continuous sessions (Phase 8 ASR check invalidated by pipe bug; Phase 6 controlled results only)"
   ],
-  "planned_artifacts": [
-    "FINAL_REPORT.md", "OSS_AUDIO_SURVEY.md", "DATASET_MANIFEST.json",
-    "AUDIO_TEACHER_COMPARISON.csv", "MODEL_COMPARISON.csv", "ABLATION_RESULTS.csv",
-    "FALSE_TRIGGER_ANALYSIS.md", "CONTINUOUS_AUDIO_REPORT.md", "CONVERSATION_TIMING_REPORT.md",
-    "AUDIO_VISUAL_FUSION_REPORT.md", "ANDROID_INTEGRATION_HANDOFF.md", "LICENSE_AUDIT.md",
-    "FAILURE_CASES.json", "CU_USAGE.md", "REPRODUCE.md", "PROGRESS.md", "RESEARCH_STATE.json",
-    "SHA256SUMS.txt", "PRIOR_RESEARCH_REUSE.md", "RESEARCH_PLAN.md"
-  ],
-  "artifacts_written": [
-    "RESEARCH_PLAN.md", "PROGRESS.md", "CU_USAGE.md", "RESEARCH_STATE.json",
-    "PRIOR_RESEARCH_REUSE.md", "OSS_AUDIO_SURVEY.md", "LICENSE_AUDIT.md", "DATASET_MANIFEST.json", ".gitignore"
-  ],
-  "next_action": "Commit Phase 1 artifacts, start Colab L4 session (pilot <=3 CU), run s11_setup.py and Phase 2/3 evaluation.",
+  "artifacts": {
+    "required_all_present_expected": true,
+    "results_json": ["results/setup_status.json", "results/phase23_results_models.json", "results/phase4_results.json", "results/phase5_results.json", "results/phase6_results.json", "results/phase7_results.json", "results/phase8_results.json"],
+    "weights": ["weights/tiny_student_int8.onnx (research-only, not adopted)"],
+    "java": "scripts/java/AcousticEventStateMachine.java",
+    "tests": ["tests/test_stage11_common.py", "tests/test_state_machine_parity.py", "tests/test_suite_helpers.py"]
+  },
+  "next_action": "Export CSVs, generate SHA256SUMS, run check_artifacts, commit and push, stop Colab session, verify final balance and record.",
   "blocked": []
 }

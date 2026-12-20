@@ -1,0 +1,205 @@
+{
+  "schema": "engawa-stage11-failure-cases-v1",
+  "stage": 11,
+  "note": "Failure cases and unresolved limitations observed in Stage 11 measurements. All numbers are from results/*.json (synthetic controlled mixtures, L4/CPU host; Android real device untested).",
+  "cases": [
+    {
+      "id": "F01_teacher_window_onset_blur",
+      "phase": "3/4",
+      "category": "teacher_event_detection",
+      "failure": "Clip/window teachers (CLAP/AST, 5 s window, 1 s hop) are not temporal event detectors: high recall but low precision and large onset error.",
+      "evidence": "Std decode test: CLAP P .146 R .808 F1 .248 onset MAE 1.526 s FA 43.1/min; AST P .092 R .836 F1 .165 onset 1.583 s FA 75.9/min (Phase 3). With Phase 4 decoder: CLAP P .354 R .730 F1 .477 onset 1.390 s; AST P .168 R .810 F1 .279 onset 1.484 s. Fusion J onset MAE 1.231 s.",
+      "impact": "Cannot use window teachers directly for 0.40 s onset target; must use as fusion/KL teacher with frame-level student or retrain with temporal objective.",
+      "status": "confirmed_limitation"
+    },
+    {
+      "id": "F02_probe_temporal_jitter",
+      "phase": "3/4",
+      "category": "linear_probe",
+      "failure": "Frame-wise linear probes on frozen features produce temporally jittery scores; PANNs/YAMNet probes yield excessive false alarms under standard decode.",
+      "evidence": "Std decode test: PANNs P .043 R .698 F1 .080 FA 141.3/min (no-event FA 212/min); YAMNet probe P .116 R .598 F1 .194 FA 40.3/min. After Phase 4 G decoder: PANNs F1 .086 FA 131.3/min; YAMNet F1 .228 FA 33.0/min; PANNs duplicate rate 18.6%, YAMNet 10.9%.",
+      "impact": "Frozen big-model features do not automatically transfer to robust event detection; smoothing/state machine essential and even then insufficient for PANNs probe.",
+      "status": "confirmed_limitation"
+    },
+    {
+      "id": "F03_per_class_thresholds_frame_optimum",
+      "phase": "4",
+      "category": "false_trigger_reduction",
+      "failure": "Per-class thresholds tuned on frame-level F1 explode event-level false alarms and duplicates.",
+      "evidence": "B_per_class_thresholds test: P .014 R .392 F1 .027 duplicate_rate 54.0% FA 244.7/min (no-event 304.1/min), worse than single-frame threshold 0.5 (F1 .194, FA 20.1/min).",
+      "impact": "Do not use frame-level F1 for threshold calibration; must calibrate with event-level 1:1 metric + min-duration/merge.",
+      "status": "refuted_method"
+    },
+    {
+      "id": "F04_adaptive_threshold_recall_collapse",
+      "phase": "4",
+      "category": "false_trigger_reduction",
+      "failure": "Energy-adaptive thresholds reduced false alarms but collapsed recall.",
+      "evidence": "H_adaptive_threshold test: F1 .272, P .511, R .185, FA 1.59/min (vs G F1 .409, R .349). Val selection score .1985 vs .3903 for G.",
+      "impact": "Current loudness-adaptive threshold rule not adopted; needs joint calibration with speech/BGM detection.",
+      "status": "refuted_method"
+    },
+    {
+      "id": "F05_val_trained_tcn_fails_to_generalize",
+      "phase": "4",
+      "category": "temporal_model",
+      "failure": "Lightweight TraceTCN trained on val-split traces (310 clips) did not beat heuristic decoders.",
+      "evidence": "I_lightweight_TCN (56,690 params): val select F1 .0517; test P .158 R .602 F1 .250 duplicate 22.7% FA 27.8/min; vs G rule F1 .409.",
+      "impact": "Small val-only training is insufficient; if temporal neural post-processor is revisited, generate train-split teacher traces (2,200 clips) with event-level loss.",
+      "status": "failed_experiment"
+    },
+    {
+      "id": "F06_fusion_long_bgm_false_alarms",
+      "phase": "4/8",
+      "category": "background_music",
+      "failure": "Even best fusion (student9+CLAP + G decoder) still fires on long continuous BGM and noise.",
+      "evidence": "Phase 4 test J_fusion: overall FA 2.22/min; no-event FA 2.60/min; BGM-only 1.375/min (target <=0.5/min); silence/noise 6.0/min; speech BGM 2.92/min; dialogue proxy 3.0/min (total 20 min no-event, 66.7 min event suites).",
+      "impact": "Misses Phase 8 long-term false trigger target; requires stronger background/unknown model and session-level confirmation.",
+      "status": "unresolved"
+    },
+    {
+      "id": "F07_repeated_sound_recall",
+      "phase": "4",
+      "category": "same_sound_repetition",
+      "failure": "Repeated identical sound (3 repeats, 0.4-0.9 s gaps) is severely under-detected at event level; long merge gap absorbs repeats.",
+      "evidence": "stress_repeated recall: A .183 (22/120) -> J .225 (27/120); J F1 .327 with FA 2.25/min. J config merge_gap=0.9 s (chosen on val).",
+      "impact": "Same-event merging threshold must be bounded (<0.4 s) or repeated event counting needs separate pathway; duplication metric 0.3% hides missed repeats.",
+      "status": "unresolved"
+    },
+    {
+      "id": "F08_low_volume_and_compressed",
+      "phase": "4",
+      "category": "robustness",
+      "failure": "Low-volume (-25 dBFS peak, some with BGM -5 dB) still misses 14/50 events even with J fusion.",
+      "evidence": "stress_low_volume J hits 36/50 recall .720 FA 3.36/min; compressed improved to 39/50 (.780); sudden 34/50 (.680). A single-frame recall on low volume 18/50 (.360).",
+      "impact": "Quiet/soft game SFX remain hard; level-invariant feature or energy-normalized front-end needed.",
+      "status": "partially_mitigated"
+    },
+    {
+      "id": "F09_unknown_ood_rejection_insufficient",
+      "phase": "5",
+      "category": "unknown_abstention",
+      "failure": "Unknown OOD audio (FSD50K eval 600 clips) is accepted as known too often under 90%-coverage threshold.",
+      "evidence": "Abstention threshold at 90% val coverage: unknown rejection CLAP .560, AST .453, YAMNet .303, PANNs .212, student9 .138. Unknown AUROC max-conf: CLAP .823, AST .813, YAMNet .685, PANNs .635, student9 .641. Important-score threshold 0.5 for AST/CLAP linear probes saturates (precision .20, recall 1.0).",
+      "impact": "Cannot guarantee unknown-sound abstention in production; need calibrated per-class thresholds/energy-based OOD score.",
+      "status": "unresolved"
+    },
+    {
+      "id": "F10_win_loss_jingle_unverified",
+      "phase": "5",
+      "category": "dataset_gap",
+      "failure": "Win/loss jingle recognition is unverified because ESC-50/FSD50K have no real victory/defeat jingle classes.",
+      "evidence": "Taxonomy mapping has no real training/eval samples for win/lose jingles; only synthetic mapping possible, not measured.",
+      "impact": "Do not claim win/lose recognition; requires legally usable game jingle recordings.",
+      "status": "unverified"
+    },
+    {
+      "id": "F11_vad_short_gap_under_bgm",
+      "phase": "6",
+      "category": "conversation_timing",
+      "failure": "Short turn gaps (0.2-0.6 s) are missed 25-50% under BGM; energy gate collapses on BGM.",
+      "evidence": "Silero state machine short-gap recall clean .889 / BGM0dB .625 / BGM+3dB .750; long-gap .929-1.0. SoundWindow(-49dB) seg F1 clean .894 -> BGM0dB .281 -> BGM+3dB .523; short gap .313/.300; long gap .214/.500. Silero extra segments/min 2.2->5.66 under BGM.",
+      "impact": "Short gaps must not be treated as end-of-turn; use >=0.4 s silence + 0.2 s recheck and channel metadata.",
+      "status": "partially_mitigated"
+    },
+    {
+      "id": "F12_barge_in_vad_miss_false_trigger",
+      "phase": "6",
+      "category": "barge_in",
+      "failure": "Safe user-gap policy with Silero state machine still produced 6 triggers during GT speech and 6 on playback under BGM because VAD missed some speech activity.",
+      "evidence": "safe_user_gap/silero_state_machine: 26 triggers, unwanted_while_gt_speech 6, false_on_playback_turns 6, short_gap_triggers 0, responded 20/21 (.952), unwanted .63/min. Naive any-pause: 142 triggers, 48 during GT speech, 68 playback, 23 short-gap. SoundWindow safe: 0 unwanted but only 11/21 responded.",
+      "impact": "Acoustic VAD alone is not sufficient to guarantee no interruption; mic/playback channel separation and VAD-miss confidence handling required. Real-device AudioPlaybackCapture/DRM unverified.",
+      "status": "unresolved"
+    },
+    {
+      "id": "F13_acoustic_only_role_distinction_impossible",
+      "phase": "6",
+      "category": "role_distinction",
+      "failure": "User voice vs in-game dialogue vs character speech is not reliably distinguishable from acoustics alone.",
+      "evidence": "Design abstains (unknown) without channel metadata: user response coverage 0.0, playback false 0; with channel metadata coverage .952, playback false 0. Constructed timelines with scripted channels.",
+      "impact": "Must use AudioPlaybackCapture / input-source separation on Android; otherwise abstain.",
+      "status": "by_design_limitation"
+    },
+    {
+      "id": "F14_vad_segment_asr_degradation",
+      "phase": "6",
+      "category": "asr_coexistence",
+      "failure": "Decoding each Silero VAD segment separately degrades ASR CER/WER vs no-VAD full decode.",
+      "evidence": "Overall CER/WER clean: noVAD .1516 vs vad_segment .1693; BGM0dB .1689 vs .2374; BGM+3dB .1801 vs .2626. vad_gate_full equals noVAD (.1516/.1689/.1801) because VAD detected speech in 100% of clips and keeps full-clip context.",
+      "impact": "Use VAD as gate only (full-context decode); avoid segment-wise concatenation for SenseVoice.",
+      "status": "mitigated_by_gate_full"
+    },
+    {
+      "id": "F15_asr_hallucination_without_vad",
+      "phase": "6",
+      "category": "asr_coexistence",
+      "failure": "SenseVoice without VAD outputs non-empty text on 100% of non-speech clips (24/24); Silero gate still passes 1/8 ESC non-speech sound events.",
+      "evidence": "Non-speech stress: noVAD hallucination rate 1.000 -> VAD gate full .0417 (BGM 0/8, noise 0/8, ESC sounds 1/8). Clean/BGM3 no-speech acoustic events still can trigger VAD.",
+      "impact": "VAD gate reduces but does not eliminate hallucinations on speech-like sounds (e.g., crying baby/laughing).",
+      "status": "partially_mitigated"
+    },
+    {
+      "id": "F16_taiwan_mandarin_data_limitation",
+      "phase": "6",
+      "category": "dataset_gap",
+      "failure": "Taiwan Mandarin evaluation uses only 25 synthetic female TTS clips (male split unavailable; datasets-server API errors), and CER .378 conflates TTS + traditional/simplified script mismatch.",
+      "evidence": "justin0711/taiwan-mandarin-tts-24k female first 25 clips (CC-BY-SA-4.0 synthetic); zh_tw_tts CER .3784 (clean) while FLEURS zh CER .0649. No real Taiwan Mandarin speaker audio evaluated.",
+      "impact": "Taiwan Mandarin ASR coexistence remains unverified on real speech; require consented real Taiwan Mandarin data before deployment claims.",
+      "status": "unverified"
+    },
+    {
+      "id": "F17_teacher_advantage_but_kd_student_below_baseline",
+      "phase": "7",
+      "category": "distillation",
+      "failure": "Teacher event-F1 advantage (+.0679 CLAP vs existing student9) justified KD training, but the new TinyTCNStudent underperformed existing baselines even after 3,200 steps; initial 1,600-step run (test F1 .1847) and ONNX export failed because the onnx package was missing.",
+      "evidence": "Final 3,200-step TinyTCNStudent (220,578 params, fp32 882KB, INT8 ONNX 239,841 B): val event F1 .3179 / test F1 .2996 (P .331, R .274), onset MAE 1.398 s, duplicate 12.6%, no-event FA 7.25/min, BGM-only 9.63/min; vs CLAP .4767 and student9 .4088 (Phase 4). ONNX export later fixed (dynamic axes; INT8 parity max abs diff .0347 / mean .00175, host CPU 3.92 ms/clip) but model accuracy still below existing student9.",
+      "impact": "Three findings: (1) CLAP clip soft labels broadcast over time weak; (2) 2,200 clips/3,200 steps insufficient for a new CNN+TCN; (3) reuse of existing Stage-9 student is preferable on research path; TinyTCN not adopted for Android. KD advantage on event F1 was insufficient to guarantee student success.",
+      "status": "refuted_for_deployment"
+    },
+    {
+      "id": "F18_real_device_and_domain_gap",
+      "phase": "all",
+      "category": "validation_gap",
+      "failure": "No Android real-device validation (Motorola edge 40 etc.), no real gameplay/anime audio, no live AudioPlaybackCapture/DRM test, no battery/thermal/RTF study; all suites are synthetic mixtures/timelines from public recordings.",
+      "evidence": "Stage 11 runs on Colab L4 host only; datasets ESC-50/FSD50K/FLEURS/Taiwan TTS; no commercial gameplay/anime audio; role/channel scripted.",
+      "impact": "All metrics are controlled-lab measurements; real-device/domain performance is unknown. Do not report them as real-game/android performance.",
+      "status": "unverified"
+    },
+    {
+      "id": "F19_license_noncommercial_boundary",
+      "phase": "all",
+      "category": "license",
+      "failure": "Students/probes trained on ESC-50 (CC-BY-NC-4.0) derived audio are research/non-commercial only; SenseVoice OCR/ASR weights use FunASR MODEL_LICENSE ('other').",
+      "evidence": "LICENSE_AUDIT.md; ESC-50 CC-BY-NC-4.0; probe & TinyTCN training uses ESC-50 train mixtures; SenseVoice model card license other.",
+      "impact": "Commercial deployment requires retraining all ESC-50-derived weights on CC0/CC-BY/Apache-2.0/owned audio and legal review of SenseVoice; cannot bundle research checkpoints in production APK.",
+      "status": "constraint"
+    },
+    {
+      "id": "F20_teacher_window_soft_label_temporal_weakness",
+      "phase": "7",
+      "category": "distillation",
+      "failure": "CLAP teacher soft labels are single 5 s clip probability vectors broadcast to all 125 frames (no temporal structure), limiting KD temporal supervision.",
+      "evidence": "Phase 7 teacher soft labels built by embedding 5 s clips and broadcasting clip-level probe probability; CLAP is a window/clip model, not framewise detector.",
+      "impact": "KD signal for onset/offset largely comes from hard frame labels; a framewise teacher (e.g., better PANNs probe) would be needed for temporal KD.",
+      "status": "confirmed_limitation"
+    },
+    {
+      "id": "F21_phase8_asr_session_synthesis_bug",
+      "phase": "8",
+      "category": "asr_coexistence",
+      "failure": "Phase 8 session ASR check produced CER/WER .678 because synthesized session speech used untrimmed FLEURS leading audio clipped to the first 1.5-4.0 s, so the played audio only contained part of the reference sentence.",
+      "evidence": "asr_session_check n=12: mean CER/WER .6783 (ja .893 / zh .627 / en .597); follow-up asr_session_detail.json: noVAD .6743, vad_gate_full .6743, vad_segment .6783 -> high regardless of VAD, caused by truncated/leading-noise speech slices in synth_session (speech branch uses rec['wav'][:dur] without silence trimming).",
+      "impact": "Phase 8 ASR session numbers are invalid as ASR evidence; use Phase 6 controlled full-utterance results (clean .1516 -> BGM+3dB .1801, hallucination 100%->4.17%). Continuous-session ASR coexistence remains unverified.",
+      "status": "invalidated_pipeline_bug"
+    },
+    {
+      "id": "F22_phase8_targets_not_met",
+      "phase": "8",
+      "category": "continuous_evaluation",
+      "failure": "All models failed Phase 8 targets across 30/60/120-min sessions; event Recall/Precision, onset MAE, long-term BGM false triggers and unknown abstention remain unresolved.",
+      "evidence": "student9 30/60/120min F1 .361/.183/.353, R .265/.140/.307, P .565/.265/.416, FA .33/.57/.67 per min (targets met for overall FA only), long-term FA .067/.897/.869 (<=0.5 only at 30min), onset MAE .928/.426/.559 s (target <=0.40), duplicate 0/.133/.048. CLAP 30min F1 .396 but onset 2.457s, dup .321, speech FA 6.21/min, unknown all-class abstention 0%. Unknown event counts per session only 5/10/40; student9 all-class abstention 100%/50%/60%.",
+      "impact": "Acoustic-only autonomous important-event reactions are not safe. Use VAD speech gate, require visual/OCR agreement or high-confidence abstention policy, and report targets as unmet.",
+      "status": "unresolved"
+    }
+  ]
+}

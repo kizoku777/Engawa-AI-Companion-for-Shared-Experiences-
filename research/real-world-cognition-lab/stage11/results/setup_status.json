@@ -1,0 +1,122 @@
+{
+  "schema": "engawa-stage11-setup-v1",
+  "start": "2026-12-20 04:22:42",
+  "files": {
+    "yamnet.tflite": {
+      "status": "downloaded",
+      "bytes": 4126810,
+      "sha256": "4d8b4a53282dc83ef04e3e7dbc4fbc98082e34e44ed798e16c3a0cdd4c584faf"
+    },
+    "silero_vad.onnx": {
+      "status": "downloaded",
+      "bytes": 2204103,
+      "sha256": "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31"
+    },
+    "sensevoice_model.int8.onnx": {
+      "status": "downloaded",
+      "bytes": 239233841,
+      "sha256": "c71f0ce00bec95b07744e116345e33d8cbbe08cef896382cf907bf4b51a2cd51"
+    },
+    "sensevoice_tokens.txt": {
+      "status": "downloaded",
+      "bytes": 315894,
+      "sha256": "f449eb28dc567533d7fa59be34e2abca8784f771850c78a47fb731a31429a1dc"
+    },
+    "panns_code.zip": {
+      "status": "downloaded",
+      "bytes": 1720375,
+      "sha256": "0576cd0b282dc5223c39ceeea29e030018e18f2c3c0c05e41fd5555b2b8d44b1"
+    },
+    "panns_cnn14.pth": {
+      "status": "downloaded",
+      "bytes": 327428481,
+      "sha256": "0dc499e40e9761ef5ea061ffc77697697f277f6a960894903df3ada000e34b31"
+    },
+    "esc50.zip": {
+      "status": "downloaded",
+      "bytes": 645695005
+    }
+  },
+  "datasets": {
+    "esc50": {
+      "wavs": 2000,
+      "meta_ok": true,
+      "license": "CC-BY-NC-4.0",
+      "research_only": true
+    },
+    "fsd50k_subset": {
+      "manifest_rows": 5576,
+      "wavs": 5576,
+      "fails": 0,
+      "elapsed_s": 354.7,
+      "license": "CC0-1.0 (2789) / CC-BY-3.0 (2787)",
+      "retry_fails": 0,
+      "retry_missing_initial": 96
+    },
+    "fleurs": {
+      "ja_jp": {
+        "tsv_lines": 650,
+        "wavs": 650,
+        "tar": {
+          "status": "downloaded",
+          "bytes": 448762391
+        },
+        "license": "CC-BY-4.0",
+        "sample_wav": "9291057059247739770.wav"
+      },
+      "en_us": {
+        "tsv_lines": 647,
+        "wavs": 647,
+        "tar": {
+          "status": "downloaded",
+          "bytes": 289851356
+        },
+        "license": "CC-BY-4.0",
+        "sample_wav": "6873447881355850328.wav"
+      },
+      "cmn_hans_cn": {
+        "tsv_lines": 945,
+        "wavs": 945,
+        "tar": {
+          "status": "downloaded",
+          "bytes": 525346466
+        },
+        "license": "CC-BY-4.0",
+        "sample_wav": "13308557719050197251.wav"
+      }
+    },
+    "twtts": {
+      "clips": 25,
+      "error": "HTTPError('501 Server Error: Not Implemented for url: https://datasets-server.huggingface.co/first-rows?dataset=justin0711/taiwan-mandarin-tts-24k&config=default&split=male')"
+    }
+  },
+  "packages": {
+    "pip_rc": 0,
+    "versions": {
+      "torch": "2.14.1+cu130",
+      "torchaudio": "2.11.0+cu130",
+      "transformers": "5.24.1",
+      "librosa": "0.11.0",
+      "soundfile": "0.14.0",
+      "sklearn": "1.6.1",
+      "scipy": "1.16.3",
+      "sherpa_onnx": "2.0.4",
+      "silero_vad": "6.3",
+      "huggingface_hub": "1.33.0",
+      "onnxruntime": "1.32.0",
+      "pyarrow": "23.0.1"
+    }
+  },
+  "notes": {
+    "gpu": "NVIDIA L4, 23034 MiB",
+    "panns_repo_ready": true
+  },
+  "elapsed_s": 623.6,
+  "end": "2026-12-20 04:33:05",
+  "setup_fix": {
+    "time": "2026-12-20 04:34:41",
+    "fsd_wavs": 5576,
+    "fsd_fails": 0,
+    "twtts": 25
+  }
+}

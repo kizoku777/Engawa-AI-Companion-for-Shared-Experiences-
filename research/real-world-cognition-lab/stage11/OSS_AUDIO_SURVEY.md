@@ -184,3 +184,14 @@
 - DESED/DCASEデータはソース別ライセンス未確認のため未使用。
 - 実ゲーム・実アニメ音声は権利・取得制約のため未使用（合成混合での制御評価のみ、ドメインギャップは未検証）。
 - ここに記載した既存実測値はすべて既存研究の引用であり、Stage 11の新規実測ではない（Stage 11の数値はPhase 3以降の結果ファイルに記載）。
+
+---
+
+## 9. Stage 11 実測後の更新（2026-12-20）
+- **実行できたモデル**: YAMNet TFLite（MediaPipe、4,126,810 B）、AST (HF, 86,187,264 params)、CLAP (`laion/larger_clap_general`, 193,913,882 params, 512-d)、PANNs Cnn14 DecisionLevelMax（81,837,071 params、公式`Cnn14_mAP=0.431.pth`とmissing/unexpected 0で互換、framewise 100Hz）、Silero VAD v5 ONNX（2,204,103 B、`silero-vad 6.3 onnx=True`）、SenseVoiceSmall int8 ONNX（sherpa-onnx 2.0.4）。
+- **実行できなかったモデル（未測定）**: BEATs（`torchaudio 2.11.0` に `torchaudio.pipelines.BEATs` なし、公式HFチェックポイントも未確認）、PaSST（`passt_hear21`ライセンス不明・重み未確認）、AudioMAE（コードCC BY-NC 4.0）、EfficientAT（GitHub 404）、pyannote（HF gated）。DESED/DCASEはデータ条件未確認のため未使用。
+- **実測からの技術的示唆**:
+  - YAMNet TFLiteはホストCPUで5秒クリップ（0.96s窓×10）あたり14.9ms、L4でAST 36.1ms/clip・CLAP 55.0ms/clip（batch8）。軽量性ではYAMNetが圧倒的。
+  - 大規模教師はクリーン分類・校正・未知音AUROCで強い（CLAP top1 .946 / ECE .011 / unknown AUROC .823）が、5秒窓によるイベント検出はonset MAE 1.4–1.6s・Precision .09–.15に留まる。フレーム単位線形プローブ（PANNs/YAMNet）は時間ジッタで誤発火が多い。
+  - Silero VAD v5はBGM下でも安定（BGM+3dBでseg F1 .808、turn gap長 .972）し、ASR非音声幻覚を100%→4.17%に削減。既存SoundWindow(-49dB)はBGM0dBでseg F1 .281に崩壊。
+  - 音源分離（Demucs等）はPhase 1調査のみで再実験せず（C1）。今回の音響イベント・会話タイミング評価でも分離を前提としない構成で一定の改善を確認した。

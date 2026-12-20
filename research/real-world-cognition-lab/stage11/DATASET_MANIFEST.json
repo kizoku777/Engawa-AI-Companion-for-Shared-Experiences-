@@ -52,7 +52,11 @@
         "test": "language test split (used as held-out evaluation speech for conversation timing / ASR gate)",
         "dev": "language dev split (available for val; no overlap with test)"
       },
-      "languages": ["ja_jp", "en_us", "cmn_hans_cn"],
+      "languages": [
+        "ja_jp",
+        "en_us",
+        "cmn_hans_cn"
+      ],
       "usage": "Real speech source for speech/BGM mixtures, conversation timing, ASR coexistence. Not redistributed in git."
     },
     {
@@ -68,31 +72,251 @@
     }
   ],
   "planned_evaluation_suites": [
-    {"name": "clean_esc_test", "n": 800, "source": "ESC-50 test folds 4-5", "has_events": true, "purpose": "clean 50-class reference"},
-    {"name": "clean_fsd_test", "n": 2300, "source": "FSD50K eval", "has_events": true, "purpose": "clean 200-class reference / unknown pool"},
-    {"name": "bgm_sfx", "n_target": 400, "sources": "FSD/ESC test-pool BGM + ESC test SFX", "snrs_db": [-5, 0, 5, 10], "has_events": true, "purpose": "BGM+effect sound"},
-    {"name": "bgm_speech", "n_target": 180, "sources": "FLEURS test speech + FSD/ESC test-pool BGM", "snrs_db": [0, 3, 10], "has_events": true, "purpose": "BGM+conversation"},
-    {"name": "speech_ambient", "n_target": 120, "sources": "FLEURS test speech + ambient/noise background", "snrs_db": [0, 5], "has_events": true, "purpose": "conversation+ambient"},
-    {"name": "bgm_warning", "n_target": 200, "sources": "BGM + warning/danger classes (ESC siren/car_horn/clock_alarm/glass_breaking/fireworks/crying_baby + FSD Alarm/Siren/Explosion/Gunshot_and_gunfire/Fireworks/Screaming)", "snrs_db": [-5, 0, 5, 10], "has_events": true, "purpose": "BGM+warning/danger"},
-    {"name": "multi_overlap", "n_target": 300, "sources": "2-3 overlapping ESC/FSD test-pool events", "has_events": true, "purpose": "overlapping events"},
-    {"name": "low_volume", "n_target": 150, "sources": "ESC test events scaled to -20/-30 dBFS", "has_events": true, "purpose": "low volume"},
-    {"name": "sudden", "n_target": 150, "sources": "abrupt-onset events inside 5s stream", "has_events": true, "purpose": "sudden onset detection"},
-    {"name": "repeated", "n_target": 100, "sources": "same event repeated 2-4 times with 0.3-1.0s gaps", "has_events": true, "purpose": "same-event merging / duplicate rate"},
-    {"name": "long_bgm", "n_target": 60, "duration_s": 60, "sources": "continuous BGM/ambient only (no important events)", "has_events": false, "purpose": "long-duration false trigger rate"},
-    {"name": "silence_noise", "n_target": 80, "sources": "silence, white/pink noise, hum, low-level noise", "has_events": false, "purpose": "unknown/abstain & false alarm under non-events"},
-    {"name": "compressed", "n_target": 150, "sources": "ESC test events degraded (8 kHz resample + mu-law/low-pass)", "has_events": true, "purpose": "compression degradation"},
-    {"name": "volume_ramp", "n_target": 100, "sources": "gain ramp/step events", "has_events": true, "purpose": "volume change sensitivity"},
-    {"name": "dialogue_character_proxy", "n_target": 120, "sources": "FLEURS test speech + radio-style filter + BGM", "has_events": true, "purpose": "in-game/character dialogue proxy (NOT real gameplay audio)"}
+    {
+      "name": "clean_esc_test",
+      "n": 800,
+      "source": "ESC-50 test folds 4-5",
+      "has_events": true,
+      "purpose": "clean 50-class reference"
+    },
+    {
+      "name": "clean_fsd_test",
+      "n": 2300,
+      "source": "FSD50K eval",
+      "has_events": true,
+      "purpose": "clean 200-class reference / unknown pool"
+    },
+    {
+      "name": "bgm_sfx",
+      "n_target": 400,
+      "sources": "FSD/ESC test-pool BGM + ESC test SFX",
+      "snrs_db": [
+        -5,
+        0,
+        5,
+        10
+      ],
+      "has_events": true,
+      "purpose": "BGM+effect sound"
+    },
+    {
+      "name": "bgm_speech",
+      "n_target": 180,
+      "sources": "FLEURS test speech + FSD/ESC test-pool BGM",
+      "snrs_db": [
+        0,
+        3,
+        10
+      ],
+      "has_events": true,
+      "purpose": "BGM+conversation"
+    },
+    {
+      "name": "speech_ambient",
+      "n_target": 120,
+      "sources": "FLEURS test speech + ambient/noise background",
+      "snrs_db": [
+        0,
+        5
+      ],
+      "has_events": true,
+      "purpose": "conversation+ambient"
+    },
+    {
+      "name": "bgm_warning",
+      "n_target": 200,
+      "sources": "BGM + warning/danger classes (ESC siren/car_horn/clock_alarm/glass_breaking/fireworks/crying_baby + FSD Alarm/Siren/Explosion/Gunshot_and_gunfire/Fireworks/Screaming)",
+      "snrs_db": [
+        -5,
+        0,
+        5,
+        10
+      ],
+      "has_events": true,
+      "purpose": "BGM+warning/danger"
+    },
+    {
+      "name": "multi_overlap",
+      "n_target": 300,
+      "sources": "2-3 overlapping ESC/FSD test-pool events",
+      "has_events": true,
+      "purpose": "overlapping events"
+    },
+    {
+      "name": "low_volume",
+      "n_target": 150,
+      "sources": "ESC test events scaled to -20/-30 dBFS",
+      "has_events": true,
+      "purpose": "low volume"
+    },
+    {
+      "name": "sudden",
+      "n_target": 150,
+      "sources": "abrupt-onset events inside 5s stream",
+      "has_events": true,
+      "purpose": "sudden onset detection"
+    },
+    {
+      "name": "repeated",
+      "n_target": 100,
+      "sources": "same event repeated 2-4 times with 0.3-1.0s gaps",
+      "has_events": true,
+      "purpose": "same-event merging / duplicate rate"
+    },
+    {
+      "name": "long_bgm",
+      "n_target": 60,
+      "duration_s": 60,
+      "sources": "continuous BGM/ambient only (no important events)",
+      "has_events": false,
+      "purpose": "long-duration false trigger rate"
+    },
+    {
+      "name": "silence_noise",
+      "n_target": 80,
+      "sources": "silence, white/pink noise, hum, low-level noise",
+      "has_events": false,
+      "purpose": "unknown/abstain & false alarm under non-events"
+    },
+    {
+      "name": "compressed",
+      "n_target": 150,
+      "sources": "ESC test events degraded (8 kHz resample + mu-law/low-pass)",
+      "has_events": true,
+      "purpose": "compression degradation"
+    },
+    {
+      "name": "volume_ramp",
+      "n_target": 100,
+      "sources": "gain ramp/step events",
+      "has_events": true,
+      "purpose": "volume change sensitivity"
+    },
+    {
+      "name": "dialogue_character_proxy",
+      "n_target": 120,
+      "sources": "FLEURS test speech + radio-style filter + BGM",
+      "has_events": true,
+      "purpose": "in-game/character dialogue proxy (NOT real gameplay audio)"
+    }
   ],
   "continuous_eval_plan": {
-    "durations_min": [30, 60, 120],
+    "durations_min": [
+      30,
+      60,
+      120
+    ],
     "source_pools": "test splits only (ESC-50 test folds, FSD50K eval, FLEURS test, Taiwan TTS eval subset, synthetic noise)",
     "builder_seed": 1111,
     "contents": "BGM/ambient, speech turns (ja/en/zh), controlled important/distractor events, silence/noise, low-volume and compressed segments, gain changes",
     "ground_truth": "scripted event timeline (class, onset, offset, importance, source id)"
   },
   "download_verification": {
-    "status": "pending GPU setup run",
-    "recorded_at": "results/setup/setup_status.json"
+    "status": "verified on Colab L4 2026-12-20 (results/setup_status.json)",
+    "esc50": {
+      "wavs_extracted": 2000,
+      "wavs_expected": 2000,
+      "meta_ok": true
+    },
+    "fsd50k_subset": {
+      "manifest_rows": 5576,
+      "wavs_verified_with_sha256": 5576,
+      "initial_http429_fails_recovered": 96,
+      "remaining_fails": 0
+    },
+    "fleurs_test": {
+      "ja_jp": {
+        "wavs": 650,
+        "tsv_lines": 650
+      },
+      "en_us": {
+        "wavs": 647,
+        "tsv_lines": 647
+      },
+      "cmn_hans_cn": {
+        "wavs": 945,
+        "tsv_lines": 945
+      }
+    },
+    "twtts": {
+      "clips": 25,
+      "voice": "female",
+      "note": "datasets-server /rows returned 422 (scan limit); /first-rows female 25 clips used; male split not fetched. Synthetic TTS, evaluation only."
+    },
+    "gpu_env": {
+      "gpu": "NVIDIA L4 23034 MiB",
+      "torch": "2.14.1+cu130",
+      "transformers": "5.24.1",
+      "sherpa_onnx": "2.0.4",
+      "silero_vad": "6.3",
+      "onnxruntime": "1.32.0"
+    },
+    "models_sha256": {
+      "yamnet.tflite": {
+        "bytes": 4126810,
+        "sha256": "4d8b4a53282dc83ef04e3e7dbc4fbc98082e34e44ed798e16c3a0cdd4c584faf"
+      },
+      "silero_vad.onnx": {
+        "bytes": 2204103,
+        "sha256": "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31"
+      },
+      "sensevoice_model.int8.onnx": {
+        "bytes": 239233841,
+        "sha256": "c71f0ce00bec95b07744e116345e33d8cbbe08cef896382cf907bf4b51a2cd51"
+      },
+      "sensevoice_tokens.txt": {
+        "bytes": 315894,
+        "sha256": "f449eb28dc567533d7fa59be34e2abca8784f771850c78a47fb731a31429a1dc"
+      },
+      "panns_code.zip": {
+        "bytes": 1720375,
+        "sha256": "0576cd0b282dc5223c39cee29e030018e18f2c3c0c05e41fd5555b2b8d44b1"
+      },
+      "panns_cnn14.pth": {
+        "bytes": 327428481,
+        "sha256": "0dc499e40e9761ef5ea061ffc77697697f277f6a960894903df3ada000e34b31"
+      }
+    }
+  },
+  "actual_suites": {
+    "seed_test": 1111,
+    "seed_val": 611,
+    "test": {
+      "clean_esc_test": 800,
+      "clean_fsd_unk": 600,
+      "stress_bgm_sfx": 80,
+      "stress_bgm_warning": 60,
+      "stress_multi_overlap": 80,
+      "stress_low_volume": 50,
+      "stress_sudden": 50,
+      "stress_repeated": 40,
+      "stress_compressed": 50,
+      "stress_volume_ramp": 40,
+      "bgm_only_long": 16,
+      "stress_silence_noise": 24,
+      "stress_speech_bgm": 36,
+      "stress_dialogue_proxy": 24
+    },
+    "val": {
+      "val_mix": 300,
+      "stress_bgm_sfx": 24,
+      "stress_bgm_warning": 24,
+      "stress_multi_overlap": 24,
+      "stress_low_volume": 16,
+      "stress_sudden": 16,
+      "stress_repeated": 12,
+      "stress_compressed": 16,
+      "stress_volume_ramp": 12,
+      "bgm_only_long": 6,
+      "stress_silence_noise": 8,
+      "stress_speech_bgm": 12,
+      "stress_dialogue_proxy": 8
+    },
+    "train_mixes_for_probes": {
+      "n": 800,
+      "seed": 909,
+      "background_fsd_prob": 0.3
+    },
+    "labels": "All suites are synthetic mixtures/timelines with controlled scripted GT events (not human annotations of natural streams)."
   }
 }

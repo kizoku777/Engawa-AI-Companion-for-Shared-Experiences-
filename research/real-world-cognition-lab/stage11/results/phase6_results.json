@@ -1,0 +1,760 @@
+{
+  "schema": "engawa-stage11-phase6-v1",
+  "note": "Constructed conversation timelines (FLEURS test + FSD eval BGM) with synthetic timing GT; not natural field conversation recordings.",
+  "vad": {
+    "Silero_v5_default_pad60": {
+      "overall": {
+        "variant": "Silero_v5_default_pad60",
+        "n_conversations": 24,
+        "total_audio_s": 571.2,
+        "segment_precision_iou03": 0.7987,
+        "segment_recall_iou03": 0.9,
+        "seg_f1_iou03": 0.8464,
+        "onset_boundary_hit": 0.5965,
+        "offset_boundary_hit": 0.7807,
+        "onset_mae_s": 0.088,
+        "offset_mae_s": 0.096,
+        "extra_segments_per_min": 3.046,
+        "frame_precision": 0.9434,
+        "frame_recall": 0.8909,
+        "short_gap_0.2_0.6s_recall": 0.6852,
+        "long_gap_ge0.6s_recall": 0.9444,
+        "n_short_gaps": 54,
+        "n_long_gaps": 36
+      },
+      "per_condition": {
+        "clean": {
+          "variant": "Silero_v5_default_pad60",
+          "n_conversations": 8,
+          "total_audio_s": 191.1,
+          "segment_precision_iou03": 0.9083,
+          "segment_recall_iou03": 0.925,
+          "seg_f1_iou03": 0.9166,
+          "onset_boundary_hit": 0.6842,
+          "offset_boundary_hit": 0.8684,
+          "onset_mae_s": 0.077,
+          "offset_mae_s": 0.078,
+          "extra_segments_per_min": 1.256,
+          "frame_precision": 0.9618,
+          "frame_recall": 0.8988,
+          "short_gap_0.2_0.6s_recall": 0.8333,
+          "long_gap_ge0.6s_recall": 1.0,
+          "n_short_gaps": 18,
+          "n_long_gaps": 12
+        },
+        "bgm_0dB": {
+          "variant": "Silero_v5_default_pad60",
+          "n_conversations": 8,
+          "total_audio_s": 190.9,
+          "segment_precision_iou03": 0.732,
+          "segment_recall_iou03": 0.875,
+          "seg_f1_iou03": 0.7971,
+          "onset_boundary_hit": 0.5526,
+          "offset_boundary_hit": 0.6842,
+          "onset_mae_s": 0.085,
+          "offset_mae_s": 0.098,
+          "extra_segments_per_min": 4.401,
+          "frame_precision": 0.9256,
+          "frame_recall": 0.8932,
+          "short_gap_0.2_0.6s_recall": 0.5,
+          "long_gap_ge0.6s_recall": 0.8571,
+          "n_short_gaps": 16,
+          "n_long_gaps": 14
+        },
+        "bgm_plus3dB": {
+          "variant": "Silero_v5_default_pad60",
+          "n_conversations": 8,
+          "total_audio_s": 189.2,
+          "segment_precision_iou03": 0.756,
+          "segment_recall_iou03": 0.9,
+          "seg_f1_iou03": 0.8217,
+          "onset_boundary_hit": 0.5526,
+          "offset_boundary_hit": 0.7895,
+          "onset_mae_s": 0.104,
+          "offset_mae_s": 0.116,
+          "extra_segments_per_min": 3.488,
+          "frame_precision": 0.9429,
+          "frame_recall": 0.8806,
+          "short_gap_0.2_0.6s_recall": 0.7,
+          "long_gap_ge0.6s_recall": 1.0,
+          "n_short_gaps": 20,
+          "n_long_gaps": 10
+        }
+      }
+    },
+    "Silero_v5_state_machine": {
+      "overall": {
+        "variant": "Silero_v5_state_machine",
+        "n_conversations": 24,
+        "total_audio_s": 571.2,
+        "segment_precision_iou03": 0.7481,
+        "segment_recall_iou03": 0.9167,
+        "seg_f1_iou03": 0.8238,
+        "onset_boundary_hit": 0.6228,
+        "offset_boundary_hit": 0.8158,
+        "onset_mae_s": 0.035,
+        "offset_mae_s": 0.045,
+        "extra_segments_per_min": 4.097,
+        "frame_precision": 0.9688,
+        "frame_recall": 0.8695,
+        "short_gap_0.2_0.6s_recall": 0.7593,
+        "long_gap_ge0.6s_recall": 0.9722,
+        "n_short_gaps": 54,
+        "n_long_gaps": 36
+      },
+      "per_condition": {
+        "clean": {
+          "variant": "Silero_v5_state_machine",
+          "n_conversations": 8,
+          "total_audio_s": 191.1,
+          "segment_precision_iou03": 0.8458,
+          "segment_recall_iou03": 0.925,
+          "seg_f1_iou03": 0.8836,
+          "onset_boundary_hit": 0.7105,
+          "offset_boundary_hit": 0.8947,
+          "onset_mae_s": 0.01,
+          "offset_mae_s": 0.019,
+          "extra_segments_per_min": 2.198,
+          "frame_precision": 0.9924,
+          "frame_recall": 0.8833,
+          "short_gap_0.2_0.6s_recall": 0.8889,
+          "long_gap_ge0.6s_recall": 1.0,
+          "n_short_gaps": 18,
+          "n_long_gaps": 12
+        },
+        "bgm_0dB": {
+          "variant": "Silero_v5_state_machine",
+          "n_conversations": 8,
+          "total_audio_s": 190.9,
+          "segment_precision_iou03": 0.681,
+          "segment_recall_iou03": 0.9,
+          "seg_f1_iou03": 0.7753,
+          "onset_boundary_hit": 0.5789,
+          "offset_boundary_hit": 0.7368,
+          "onset_mae_s": 0.053,
+          "offset_mae_s": 0.052,
+          "extra_segments_per_min": 5.658,
+          "frame_precision": 0.9478,
+          "frame_recall": 0.8671,
+          "short_gap_0.2_0.6s_recall": 0.625,
+          "long_gap_ge0.6s_recall": 0.9286,
+          "n_short_gaps": 16,
+          "n_long_gaps": 14
+        },
+        "bgm_plus3dB": {
+          "variant": "Silero_v5_state_machine",
+          "n_conversations": 8,
+          "total_audio_s": 189.2,
+          "segment_precision_iou03": 0.7174,
+          "segment_recall_iou03": 0.925,
+          "seg_f1_iou03": 0.8081,
+          "onset_boundary_hit": 0.5789,
+          "offset_boundary_hit": 0.8158,
+          "onset_mae_s": 0.046,
+          "offset_mae_s": 0.068,
+          "extra_segments_per_min": 4.439,
+          "frame_precision": 0.9662,
+          "frame_recall": 0.858,
+          "short_gap_0.2_0.6s_recall": 0.75,
+          "long_gap_ge0.6s_recall": 1.0,
+          "n_short_gaps": 20,
+          "n_long_gaps": 10
+        }
+      }
+    },
+    "SoundWindow_energy_-49dB": {
+      "overall": {
+        "variant": "SoundWindow_energy_-49dB",
+        "n_conversations": 24,
+        "total_audio_s": 571.2,
+        "segment_precision_iou03": 0.5721,
+        "segment_recall_iou03": 0.5625,
+        "seg_f1_iou03": 0.5673,
+        "onset_boundary_hit": 0.4912,
+        "offset_boundary_hit": 0.5263,
+        "onset_mae_s": 0.031,
+        "offset_mae_s": 0.008,
+        "extra_segments_per_min": 2.311,
+        "frame_precision": 0.8761,
+        "frame_recall": 0.9865,
+        "short_gap_0.2_0.6s_recall": 0.463,
+        "long_gap_ge0.6s_recall": 0.5556,
+        "n_short_gaps": 54,
+        "n_long_gaps": 36
+      },
+      "per_condition": {
+        "clean": {
+          "variant": "SoundWindow_energy_-49dB",
+          "n_conversations": 8,
+          "total_audio_s": 191.1,
+          "segment_precision_iou03": 0.8646,
+          "segment_recall_iou03": 0.925,
+          "seg_f1_iou03": 0.8938,
+          "onset_boundary_hit": 0.8947,
+          "offset_boundary_hit": 0.8947,
+          "onset_mae_s": 0.014,
+          "offset_mae_s": 0.01,
+          "extra_segments_per_min": 2.512,
+          "frame_precision": 0.9916,
+          "frame_recall": 0.9637,
+          "short_gap_0.2_0.6s_recall": 0.7778,
+          "long_gap_ge0.6s_recall": 1.0,
+          "n_short_gaps": 18,
+          "n_long_gaps": 12
+        },
+        "bgm_0dB": {
+          "variant": "SoundWindow_energy_-49dB",
+          "n_conversations": 8,
+          "total_audio_s": 190.9,
+          "segment_precision_iou03": 0.2875,
+          "segment_recall_iou03": 0.275,
+          "seg_f1_iou03": 0.2811,
+          "onset_boundary_hit": 0.2368,
+          "offset_boundary_hit": 0.3158,
+          "onset_mae_s": 0.063,
+          "offset_mae_s": 0.005,
+          "extra_segments_per_min": 2.515,
+          "frame_precision": 0.8115,
+          "frame_recall": 0.9979,
+          "short_gap_0.2_0.6s_recall": 0.3125,
+          "long_gap_ge0.6s_recall": 0.2143,
+          "n_short_gaps": 16,
+          "n_long_gaps": 14
+        },
+        "bgm_plus3dB": {
+          "variant": "SoundWindow_energy_-49dB",
+          "n_conversations": 8,
+          "total_audio_s": 189.2,
+          "segment_precision_iou03": 0.5643,
+          "segment_recall_iou03": 0.4875,
+          "seg_f1_iou03": 0.5231,
+          "onset_boundary_hit": 0.3421,
+          "offset_boundary_hit": 0.3684,
+          "onset_mae_s": 0.054,
+          "offset_mae_s": 0.004,
+          "extra_segments_per_min": 1.903,
+          "frame_precision": 0.8464,
+          "frame_recall": 0.9982,
+          "short_gap_0.2_0.6s_recall": 0.3,
+          "long_gap_ge0.6s_recall": 0.5,
+          "n_short_gaps": 20,
+          "n_long_gaps": 10
+        }
+      }
+    }
+  },
+  "barge_in": {
+    "naive_any_pause__silero_state_machine": {
+      "triggers": 142,
+      "unwanted_while_gt_speech": 48,
+      "false_on_playback_turns": 68,
+      "short_gap_triggers": 23,
+      "gt_user_opportunities": 21,
+      "responded_user_opportunities": 18,
+      "unwanted_rate_per_min": 5.042,
+      "total_audio_s": 571.2
+    },
+    "naive_any_pause__soundwindow_energy": {
+      "triggers": 77,
+      "unwanted_while_gt_speech": 13,
+      "false_on_playback_turns": 44,
+      "short_gap_triggers": 15,
+      "gt_user_opportunities": 21,
+      "responded_user_opportunities": 11,
+      "unwanted_rate_per_min": 1.366,
+      "total_audio_s": 571.2
+    },
+    "safe_user_gap__silero_state_machine": {
+      "triggers": 26,
+      "unwanted_while_gt_speech": 6,
+      "false_on_playback_turns": 6,
+      "short_gap_triggers": 0,
+      "gt_user_opportunities": 21,
+      "responded_user_opportunities": 20,
+      "unwanted_rate_per_min": 0.63,
+      "total_audio_s": 571.2
+    },
+    "safe_user_gap__soundwindow_energy": {
+      "triggers": 11,
+      "unwanted_while_gt_speech": 0,
+      "false_on_playback_turns": 0,
+      "short_gap_triggers": 0,
+      "gt_user_opportunities": 21,
+      "responded_user_opportunities": 11,
+      "unwanted_rate_per_min": 0.0,
+      "total_audio_s": 571.2
+    }
+  },
+  "role_distinction": {
+    "with_channel_metadata": {
+      "decision": "metadata_rule",
+      "responds_only_to_user_channel": true,
+      "playback_false_responses": 0,
+      "user_response_coverage": 0.9524
+    },
+    "acoustic_only": {
+      "decision": "abstain_unknown",
+      "user_response_coverage": 0.0,
+      "playback_false_responses": 0,
+      "note": "User vs in-game/character speech is not identifiable from acoustic content alone without stream metadata; abstain (unknown) by design."
+    },
+    "android_note": "AudioPlaybackCapture provides app playback stream separate from microphone; DRM-protected apps / capture policy may block playback capture; real-device capture is unverified."
+  },
+  "asr": {
+    "items": 60,
+    "conditions": {
+      "clean": {
+        "overall": {
+          "n": 60,
+          "cer_or_wer_novad": 0.1516,
+          "cer_or_wer_vad_gate_full": 0.1516,
+          "cer_or_wer_vad_segment": 0.1693,
+          "ms_novad": 438.7,
+          "ms_vad_gate_full": 507.8,
+          "ms_vad_segment": 461.8,
+          "vad_detected_rate": 1.0,
+          "avg_segments_vad": 1.78
+        },
+        "by_lang": {
+          "ja_jp": {
+            "n": 15,
+            "cer_or_wer_novad": 0.1118,
+            "cer_or_wer_vad_gate_full": 0.1118,
+            "cer_or_wer_vad_segment": 0.1725,
+            "ms_novad": 546.9,
+            "ms_vad_gate_full": 633.7,
+            "ms_vad_segment": 521.1,
+            "vad_detected_rate": 1.0,
+            "avg_segments_vad": 1.47
+          },
+          "en_us": {
+            "n": 15,
+            "cer_or_wer_novad": 0.0512,
+            "cer_or_wer_vad_gate_full": 0.0512,
+            "cer_or_wer_vad_segment": 0.048,
+            "ms_novad": 476.9,
+            "ms_vad_gate_full": 552.7,
+            "ms_vad_segment": 504.3,
+            "vad_detected_rate": 1.0,
+            "avg_segments_vad": 1.93
+          },
+          "cmn_hans_cn": {
+            "n": 15,
+            "cer_or_wer_novad": 0.0649,
+            "cer_or_wer_vad_gate_full": 0.0649,
+            "cer_or_wer_vad_segment": 0.0762,
+            "ms_novad": 417.7,
+            "ms_vad_gate_full": 483.5,
+            "ms_vad_segment": 453.1,
+            "vad_detected_rate": 1.0,
+            "avg_segments_vad": 2.0
+          },
+          "zh_tw_tts": {
+            "n": 15,
+            "cer_or_wer_novad": 0.3784,
+            "cer_or_wer_vad_gate_full": 0.3784,
+            "cer_or_wer_vad_segment": 0.3807,
+            "ms_novad": 313.2,
+            "ms_vad_gate_full": 361.2,
+            "ms_vad_segment": 368.8,
+            "vad_detected_rate": 1.0,
+            "avg_segments_vad": 1.73
+          }
+        }
+      },
+      "bgm_0dB": {
+        "overall": {
+          "n": 60,
+          "cer_or_wer_novad": 0.1689,
+          "cer_or_wer_vad_gate_full": 0.1689,
+          "cer_or_wer_vad_segment": 0.2374,
+          "ms_novad": 434.7,
+          "ms_vad_gate_full": 503.3,
+          "ms_vad_segment": 460.0,
+          "vad_detected_rate": 1.0,
+          "avg_segments_vad": 1.95
+        },
+        "by_lang": {
+          "ja_jp": {
+            "n": 15,
+            "cer_or_wer_novad": 0.1368,
+            "cer_or_wer_vad_gate_full": 0.1368,
+            "cer_or_wer_vad_segment": 0.2492,
+            "ms_novad": 540.1,
+            "ms_vad_gate_full": 626.0,
+            "ms_vad_segment": 521.3,
+            "vad_detected_rate": 1.0,
+            "avg_segments_vad": 1.8
+          },
+          "en_us": {
+            "n": 15,
+            "cer_or_wer_novad": 0.0691,
+            "cer_or_wer_vad_gate_full": 0.0691,
+            "cer_or_wer_vad_segment": 0.1553,
+            "ms_novad": 473.5,
+            "ms_vad_gate_full": 549.6,
+            "ms_vad_segment": 504.9,
+            "vad_detected_rate": 1.0,
+            "avg_segments_vad": 2.27
+          },
+          "cmn_hans_cn": {
+            "n": 15,
+            "cer_or_wer_novad": 0.0914,
+            "cer_or_wer_vad_gate_full": 0.0914,
+            "cer_or_wer_vad_segment": 0.1264,
+            "ms_novad": 414.1,
+            "ms_vad_gate_full": 478.3,
+            "ms_vad_segment": 446.1,
+            "vad_detected_rate": 1.0,
+            "avg_segments_vad": 2.0
+          },
+          "zh_tw_tts": {
+            "n": 15,
+            "cer_or_wer_novad": 0.3784,
+            "cer_or_wer_vad_gate_full": 0.3784,
+            "cer_or_wer_vad_segment": 0.4185,
+            "ms_novad": 311.3,
+            "ms_vad_gate_full": 359.4,
+            "ms_vad_segment": 367.6,
+            "vad_detected_rate": 1.0,
+            "avg_segments_vad": 1.73
+          }
+        }
+      },
+      "bgm_plus3dB": {
+        "overall": {
+          "n": 60,
+          "cer_or_wer_novad": 0.1801,
+          "cer_or_wer_vad_gate_full": 0.1801,
+          "cer_or_wer_vad_segment": 0.2626,
+          "ms_novad": 434.4,
+          "ms_vad_gate_full": 503.6,
+          "ms_vad_segment": 451.7,
+          "vad_detected_rate": 1.0,
+          "avg_segments_vad": 1.93
+        },
+        "by_lang": {
+          "ja_jp": {
+            "n": 15,
+            "cer_or_wer_novad": 0.1469,
+            "cer_or_wer_vad_gate_full": 0.1469,
+            "cer_or_wer_vad_segment": 0.2483,
+            "ms_novad": 539.3,
+            "ms_vad_gate_full": 625.8,
+            "ms_vad_segment": 514.9,
+            "vad_detected_rate": 1.0,
+            "avg_segments_vad": 1.8
+          },
+          "en_us": {
+            "n": 15,
+            "cer_or_wer_novad": 0.0837,
+            "cer_or_wer_vad_gate_full": 0.0837,
+            "cer_or_wer_vad_segment": 0.2172,
+            "ms_novad": 472.7,
+            "ms_vad_gate_full": 549.0,
+            "ms_vad_segment": 481.6,
+            "vad_detected_rate": 1.0,
+            "avg_segments_vad": 2.2
+          },
+          "cmn_hans_cn": {
+            "n": 15,
+            "cer_or_wer_novad": 0.1089,
+            "cer_or_wer_vad_gate_full": 0.1089,
+            "cer_or_wer_vad_segment": 0.1569,
+            "ms_novad": 413.7,
+            "ms_vad_gate_full": 479.1,
+            "ms_vad_segment": 444.0,
+            "vad_detected_rate": 1.0,
+            "avg_segments_vad": 2.0
+          },
+          "zh_tw_tts": {
+            "n": 15,
+            "cer_or_wer_novad": 0.3807,
+            "cer_or_wer_vad_gate_full": 0.3807,
+            "cer_or_wer_vad_segment": 0.4281,
+            "ms_novad": 311.7,
+            "ms_vad_gate_full": 360.4,
+            "ms_vad_segment": 366.1,
+            "vad_detected_rate": 1.0,
+            "avg_segments_vad": 1.73
+          }
+        }
+      }
+    },
+    "model": "SenseVoiceSmall int8 ONNX (sherpa-onnx) language=auto",
+    "trim": "librosa.effects.trim(top_db=30)",
+    "note": "zh_tw_tts is a 25-clip female synthetic Taiwan Mandarin TTS subset (CC-BY-SA-4.0), not real human field speech; evaluation only. vad_gate_full = decode whole clip only when Silero detects speech; vad_segment = decode each VAD segment and concatenate."
+  },
+  "nonspeech_stress": {
+    "overall": {
+      "n": 24,
+      "hallucination_rate_novad": 1.0,
+      "hallucination_rate_vad_gate_full": 0.0417,
+      "hallucination_rate_vad_segment": 0.0417
+    },
+    "by_category": {
+      "background_bgm": {
+        "n": 8,
+        "hallucination_rate_novad": 1.0,
+        "hallucination_rate_vad_gate_full": 0.0,
+        "hallucination_rate_vad_segment": 0.0
+      },
+      "noise": {
+        "n": 8,
+        "hallucination_rate_novad": 1.0,
+        "hallucination_rate_vad_gate_full": 0.0,
+        "hallucination_rate_vad_segment": 0.0
+      },
+      "non_speech_sound_event": {
+        "n": 8,
+        "hallucination_rate_novad": 1.0,
+        "hallucination_rate_vad_gate_full": 0.125,
+        "hallucination_rate_vad_segment": 0.125
+      }
+    },
+    "rows": [
+      {
+        "id": "bgm_0",
+        "category": "background_bgm",
+        "novad_nonempty": true,
+        "gate_full_nonempty": false,
+        "segment_nonempty": false,
+        "vad_segments": 0,
+        "text_novad": ".",
+        "text_segment": ""
+      },
+      {
+        "id": "bgm_1",
+        "category": "background_bgm",
+        "novad_nonempty": true,
+        "gate_full_nonempty": false,
+        "segment_nonempty": false,
+        "vad_segments": 0,
+        "text_novad": "。",
+        "text_segment": ""
+      },
+      {
+        "id": "bgm_2",
+        "category": "background_bgm",
+        "novad_nonempty": true,
+        "gate_full_nonempty": false,
+        "segment_nonempty": false,
+        "vad_segments": 0,
+        "text_novad": ".",
+        "text_segment": ""
+      },
+      {
+        "id": "bgm_3",
+        "category": "background_bgm",
+        "novad_nonempty": true,
+        "gate_full_nonempty": false,
+        "segment_nonempty": false,
+        "vad_segments": 0,
+        "text_novad": ".",
+        "text_segment": ""
+      },
+      {
+        "id": "bgm_4",
+        "category": "background_bgm",
+        "novad_nonempty": true,
+        "gate_full_nonempty": false,
+        "segment_nonempty": false,
+        "vad_segments": 0,
+        "text_novad": "The.",
+        "text_segment": ""
+      },
+      {
+        "id": "bgm_5",
+        "category": "background_bgm",
+        "novad_nonempty": true,
+        "gate_full_nonempty": false,
+        "segment_nonempty": false,
+        "vad_segments": 0,
+        "text_novad": "我.",
+        "text_segment": ""
+      },
+      {
+        "id": "bgm_6",
+        "category": "background_bgm",
+        "novad_nonempty": true,
+        "gate_full_nonempty": false,
+        "segment_nonempty": false,
+        "vad_segments": 0,
+        "text_novad": ".",
+        "text_segment": ""
+      },
+      {
+        "id": "bgm_7",
+        "category": "background_bgm",
+        "novad_nonempty": true,
+        "gate_full_nonempty": false,
+        "segment_nonempty": false,
+        "vad_segments": 0,
+        "text_novad": "。",
+        "text_segment": ""
+      },
+      {
+        "id": "noise_0_white",
+        "category": "noise",
+        "novad_nonempty": true,
+        "gate_full_nonempty": false,
+        "segment_nonempty": false,
+        "vad_segments": 0,
+        "text_novad": "그.",
+        "text_segment": ""
+      },
+      {
+        "id": "noise_1_pink",
+        "category": "noise",
+        "novad_nonempty": true,
+        "gate_full_nonempty": false,
+        "segment_nonempty": false,
+        "vad_segments": 0,
+        "text_novad": ".",
+        "text_segment": ""
+      },
+      {
+        "id": "noise_2_hum",
+        "category": "noise",
+        "novad_nonempty": true,
+        "gate_full_nonempty": false,
+        "segment_nonempty": false,
+        "vad_segments": 0,
+        "text_novad": "The.",
+        "text_segment": ""
+      },
+      {
+        "id": "noise_3_silence",
+        "category": "noise",
+        "novad_nonempty": true,
+        "gate_full_nonempty": false,
+        "segment_nonempty": false,
+        "vad_segments": 0,
+        "text_novad": "我.",
+        "text_segment": ""
+      },
+      {
+        "id": "noise_4_white",
+        "category": "noise",
+        "novad_nonempty": true,
+        "gate_full_nonempty": false,
+        "segment_nonempty": false,
+        "vad_segments": 0,
+        "text_novad": "그.",
+        "text_segment": ""
+      },
+      {
+        "id": "noise_5_pink",
+        "category": "noise",
+        "novad_nonempty": true,
+        "gate_full_nonempty": false,
+        "segment_nonempty": false,
+        "vad_segments": 0,
+        "text_novad": "I.",
+        "text_segment": ""
+      },
+      {
+        "id": "noise_6_hum",
+        "category": "noise",
+        "novad_nonempty": true,
+        "gate_full_nonempty": false,
+        "segment_nonempty": false,
+        "vad_segments": 0,
+        "text_novad": "The.",
+        "text_segment": ""
+      },
+      {
+        "id": "noise_7_silence",
+        "category": "noise",
+        "novad_nonempty": true,
+        "gate_full_nonempty": false,
+        "segment_nonempty": false,
+        "vad_segments": 0,
+        "text_novad": "我.",
+        "text_segment": ""
+      },
+      {
+        "id": "event_siren",
+        "category": "non_speech_sound_event",
+        "novad_nonempty": true,
+        "gate_full_nonempty": false,
+        "segment_nonempty": false,
+        "vad_segments": 0,
+        "text_novad": "The.",
+        "text_segment": ""
+      },
+      {
+        "id": "event_car_horn",
+        "category": "non_speech_sound_event",
+        "novad_nonempty": true,
+        "gate_full_nonempty": false,
+        "segment_nonempty": false,
+        "vad_segments": 0,
+        "text_novad": "。",
+        "text_segment": ""
+      },
+      {
+        "id": "event_clock_alarm",
+        "category": "non_speech_sound_event",
+        "novad_nonempty": true,
+        "gate_full_nonempty": false,
+        "segment_nonempty": false,
+        "vad_segments": 0,
+        "text_novad": ".",
+        "text_segment": ""
+      },
+      {
+        "id": "event_glass_breaking",
+        "category": "non_speech_sound_event",
+        "novad_nonempty": true,
+        "gate_full_nonempty": false,
+        "segment_nonempty": false,
+        "vad_segments": 0,
+        "text_novad": ".",
+        "text_segment": ""
+      },
+      {
+        "id": "event_fireworks",
+        "category": "non_speech_sound_event",
+        "novad_nonempty": true,
+        "gate_full_nonempty": false,
+        "segment_nonempty": false,
+        "vad_segments": 0,
+        "text_novad": ".",
+        "text_segment": ""
+      },
+      {
+        "id": "event_crying_baby",
+        "category": "non_speech_sound_event",
+        "novad_nonempty": true,
+        "gate_full_nonempty": false,
+        "segment_nonempty": false,
+        "vad_segments": 0,
+        "text_novad": ".",
+        "text_segment": ""
+      },
+      {
+        "id": "event_laughing",
+        "category": "non_speech_sound_event",
+        "novad_nonempty": true,
+        "gate_full_nonempty": true,
+        "segment_nonempty": true,
+        "vad_segments": 1,
+        "text_novad": ".",
+        "text_segment": "。"
+      },
+      {
+        "id": "event_clapping",
+        "category": "non_speech_sound_event",
+        "novad_nonempty": true,
+        "gate_full_nonempty": false,
+        "segment_nonempty": false,
+        "vad_segments": 0,
+        "text_novad": ".",
+        "text_segment": ""
+      }
+    ]
+  },
+  "elapsed_s": 271.7,
+  "asr_fix_elapsed_s": 174.9
+}

@@ -1,0 +1,647 @@
+{
+  "schema": "engawa-stage11-phase5-v1",
+  "note": "Importance uses observable acoustic classes only. Fusion visual cues are scripted synthetic scenario labels, not real video frames.",
+  "clean_importance": {
+    "panns": {
+      "model": "panns",
+      "taxonomy_top1": 0.8888,
+      "taxonomy_top1_ece": 0.2405,
+      "taxonomy_macro_f1_active": 0.8437,
+      "taxonomy_active_classes": 10,
+      "important_binary": {
+        "precision": 0.7296,
+        "recall": 0.725,
+        "f1": 0.7273,
+        "tp": 116,
+        "fp": 43,
+        "fn": 44,
+        "n_pos": 160
+      },
+      "urgent_binary": {
+        "precision": 0.7165,
+        "recall": 0.7109,
+        "f1": 0.7137,
+        "tp": 91,
+        "fp": 36,
+        "fn": 37,
+        "n_pos": 128
+      },
+      "important_auroc": 0.9447,
+      "urgent_auroc": 0.9466,
+      "important_ece": 0.0637,
+      "unknown_auroc_max_conf": 0.6346,
+      "unknown_auroc_neg_entropy": 0.7638,
+      "abstention_90pct": {
+        "threshold_for_90pct_val_coverage": 0.2171,
+        "test_clean_accepted_fraction": 0.9163,
+        "test_clean_accuracy_on_accepted": 0.8568,
+        "unknown_fsd_rejected_fraction": 0.2117,
+        "unknown_fsd_accept_false_rate": 0.7883,
+        "val_unknown_rejected_fraction_ref": null
+      },
+      "note": "importance derived from observable acoustic classes only; no emotion/inner-state claims"
+    },
+    "yamnet": {
+      "model": "yamnet",
+      "taxonomy_top1": 0.905,
+      "taxonomy_top1_ece": 0.284,
+      "taxonomy_macro_f1_active": 0.8636,
+      "taxonomy_active_classes": 10,
+      "important_binary": {
+        "precision": 0.8742,
+        "recall": 0.8688,
+        "f1": 0.8715,
+        "tp": 139,
+        "fp": 20,
+        "fn": 21,
+        "n_pos": 160
+      },
+      "urgent_binary": {
+        "precision": 0.8667,
+        "recall": 0.8125,
+        "f1": 0.8387,
+        "tp": 104,
+        "fp": 16,
+        "fn": 24,
+        "n_pos": 128
+      },
+      "important_auroc": 0.9821,
+      "urgent_auroc": 0.9823,
+      "important_ece": 0.2507,
+      "unknown_auroc_max_conf": 0.685,
+      "unknown_auroc_neg_entropy": 0.6694,
+      "abstention_90pct": {
+        "threshold_for_90pct_val_coverage": 0.212,
+        "test_clean_accepted_fraction": 0.9038,
+        "test_clean_accuracy_on_accepted": 0.8548,
+        "unknown_fsd_rejected_fraction": 0.3033,
+        "unknown_fsd_accept_false_rate": 0.6967,
+        "val_unknown_rejected_fraction_ref": null
+      },
+      "note": "importance derived from observable acoustic classes only; no emotion/inner-state claims"
+    },
+    "student9": {
+      "model": "student9",
+      "taxonomy_top1": 0.7887,
+      "taxonomy_top1_ece": 0.0547,
+      "taxonomy_macro_f1_active": 0.691,
+      "taxonomy_active_classes": 10,
+      "important_binary": {
+        "precision": 0.6114,
+        "recall": 0.875,
+        "f1": 0.7198,
+        "tp": 140,
+        "fp": 89,
+        "fn": 20,
+        "n_pos": 160
+      },
+      "urgent_binary": {
+        "precision": 0.6292,
+        "recall": 0.875,
+        "f1": 0.732,
+        "tp": 112,
+        "fp": 66,
+        "fn": 16,
+        "n_pos": 128
+      },
+      "important_auroc": 0.9316,
+      "urgent_auroc": 0.9454,
+      "important_ece": 0.14,
+      "unknown_auroc_max_conf": 0.6412,
+      "unknown_auroc_neg_entropy": 0.5645,
+      "abstention_90pct": {
+        "threshold_for_90pct_val_coverage": 0.4391,
+        "test_clean_accepted_fraction": 0.9213,
+        "test_clean_accuracy_on_accepted": 0.7164,
+        "unknown_fsd_rejected_fraction": 0.1383,
+        "unknown_fsd_accept_false_rate": 0.8617,
+        "val_unknown_rejected_fraction_ref": null
+      },
+      "note": "importance derived from observable acoustic classes only; no emotion/inner-state claims"
+    },
+    "ast": {
+      "model": "ast",
+      "taxonomy_top1": 0.9363,
+      "taxonomy_top1_ece": 0.0557,
+      "taxonomy_macro_f1_active": 0.8874,
+      "taxonomy_active_classes": 10,
+      "important_binary": {
+        "precision": 0.2,
+        "recall": 1.0,
+        "f1": 0.3333,
+        "tp": 160,
+        "fp": 640,
+        "fn": 0,
+        "n_pos": 160
+      },
+      "urgent_binary": {
+        "precision": 0.16,
+        "recall": 1.0,
+        "f1": 0.2759,
+        "tp": 128,
+        "fp": 672,
+        "fn": 0,
+        "n_pos": 128
+      },
+      "important_auroc": 0.9929,
+      "urgent_auroc": 0.9938,
+      "important_ece": 0.7646,
+      "unknown_auroc_max_conf": 0.8126,
+      "unknown_auroc_neg_entropy": 0.3565,
+      "abstention_90pct": {
+        "threshold_for_90pct_val_coverage": 0.964,
+        "test_clean_accepted_fraction": 0.9275,
+        "test_clean_accuracy_on_accepted": 0.9272,
+        "unknown_fsd_rejected_fraction": 0.4533,
+        "unknown_fsd_accept_false_rate": 0.5467,
+        "val_unknown_rejected_fraction_ref": null
+      },
+      "note": "importance derived from observable acoustic classes only; no emotion/inner-state claims"
+    },
+    "clap": {
+      "model": "clap",
+      "taxonomy_top1": 0.9775,
+      "taxonomy_top1_ece": 0.0303,
+      "taxonomy_macro_f1_active": 0.9671,
+      "taxonomy_active_classes": 10,
+      "important_binary": {
+        "precision": 0.2,
+        "recall": 1.0,
+        "f1": 0.3333,
+        "tp": 160,
+        "fp": 640,
+        "fn": 0,
+        "n_pos": 160
+      },
+      "urgent_binary": {
+        "precision": 0.16,
+        "recall": 1.0,
+        "f1": 0.2759,
+        "tp": 128,
+        "fp": 672,
+        "fn": 0,
+        "n_pos": 128
+      },
+      "important_auroc": 0.9951,
+      "urgent_auroc": 0.9968,
+      "important_ece": 0.7756,
+      "unknown_auroc_max_conf": 0.823,
+      "unknown_auroc_neg_entropy": 0.2925,
+      "abstention_90pct": {
+        "threshold_for_90pct_val_coverage": 0.8484,
+        "test_clean_accepted_fraction": 0.8962,
+        "test_clean_accuracy_on_accepted": 0.9707,
+        "unknown_fsd_rejected_fraction": 0.56,
+        "unknown_fsd_accept_false_rate": 0.44,
+        "val_unknown_rejected_fraction_ref": null
+      },
+      "note": "importance derived from observable acoustic classes only; no emotion/inner-state claims"
+    }
+  },
+  "event_importance": {
+    "panns": {
+      "important": {
+        "events_in_group_gt": 167,
+        "precision": 0.0465,
+        "recall": 0.7066,
+        "f1": 0.0873,
+        "fa_per_min": 27.554,
+        "pred_events": 2535,
+        "hits": 118
+      },
+      "urgent": {
+        "events_in_group_gt": 152,
+        "precision": 0.0517,
+        "recall": 0.6908,
+        "f1": 0.0962,
+        "fa_per_min": 21.9,
+        "pred_events": 2030,
+        "hits": 105
+      },
+      "positive": {
+        "events_in_group_gt": 15,
+        "precision": 0.0257,
+        "recall": 0.8667,
+        "f1": 0.05,
+        "fa_per_min": 5.654,
+        "pred_events": 505,
+        "hits": 13
+      }
+    },
+    "yamnet": {
+      "important": {
+        "events_in_group_gt": 167,
+        "precision": 0.1709,
+        "recall": 0.6467,
+        "f1": 0.2703,
+        "fa_per_min": 5.908,
+        "pred_events": 632,
+        "hits": 108
+      },
+      "urgent": {
+        "events_in_group_gt": 152,
+        "precision": 0.1871,
+        "recall": 0.6513,
+        "f1": 0.2907,
+        "fa_per_min": 4.823,
+        "pred_events": 529,
+        "hits": 99
+      },
+      "positive": {
+        "events_in_group_gt": 15,
+        "precision": 0.0874,
+        "recall": 0.6,
+        "f1": 0.1525,
+        "fa_per_min": 1.085,
+        "pred_events": 103,
+        "hits": 9
+      }
+    },
+    "student9": {
+      "important": {
+        "events_in_group_gt": 167,
+        "precision": 0.4806,
+        "recall": 0.3713,
+        "f1": 0.4189,
+        "fa_per_min": 0.75,
+        "pred_events": 129,
+        "hits": 62
+      },
+      "urgent": {
+        "events_in_group_gt": 152,
+        "precision": 0.5,
+        "recall": 0.3816,
+        "f1": 0.4328,
+        "fa_per_min": 0.646,
+        "pred_events": 116,
+        "hits": 58
+      },
+      "positive": {
+        "events_in_group_gt": 15,
+        "precision": 0.3077,
+        "recall": 0.2667,
+        "f1": 0.2857,
+        "fa_per_min": 0.104,
+        "pred_events": 13,
+        "hits": 4
+      }
+    },
+    "ast": {
+      "important": {
+        "events_in_group_gt": 167,
+        "precision": 0.1671,
+        "recall": 0.8563,
+        "f1": 0.2796,
+        "fa_per_min": 8.227,
+        "pred_events": 856,
+        "hits": 143
+      },
+      "urgent": {
+        "events_in_group_gt": 152,
+        "precision": 0.189,
+        "recall": 0.8618,
+        "f1": 0.3101,
+        "fa_per_min": 6.485,
+        "pred_events": 693,
+        "hits": 131
+      },
+      "positive": {
+        "events_in_group_gt": 15,
+        "precision": 0.0736,
+        "recall": 0.8,
+        "f1": 0.1348,
+        "fa_per_min": 1.742,
+        "pred_events": 163,
+        "hits": 12
+      }
+    },
+    "clap": {
+      "important": {
+        "events_in_group_gt": 167,
+        "precision": 0.3266,
+        "recall": 0.7725,
+        "f1": 0.4591,
+        "fa_per_min": 3.069,
+        "pred_events": 395,
+        "hits": 129
+      },
+      "urgent": {
+        "events_in_group_gt": 152,
+        "precision": 0.3762,
+        "recall": 0.7895,
+        "f1": 0.5096,
+        "fa_per_min": 2.296,
+        "pred_events": 319,
+        "hits": 120
+      },
+      "positive": {
+        "events_in_group_gt": 15,
+        "precision": 0.1184,
+        "recall": 0.6,
+        "f1": 0.1978,
+        "fa_per_min": 0.773,
+        "pred_events": 76,
+        "hits": 9
+      }
+    }
+  },
+  "fusion": {
+    "student9": {
+      "high_conf_tuned_on_val": 0.5,
+      "val": {
+        "visual_only": {
+          "precision": 0.9904,
+          "recall": 0.232,
+          "f1": 0.3759,
+          "tp": 103,
+          "fp": 1,
+          "fn": 341,
+          "pred_positive": 104,
+          "abstain": 0,
+          "n": 478,
+          "critical_errors": 56
+        },
+        "audio_only": {
+          "precision": 0.9769,
+          "recall": 0.286,
+          "f1": 0.4425,
+          "tp": 127,
+          "fp": 3,
+          "fn": 317,
+          "pred_positive": 130,
+          "abstain": 0,
+          "n": 478,
+          "critical_errors": 69
+        },
+        "fused": {
+          "precision": 0.9769,
+          "recall": 0.286,
+          "f1": 0.4425,
+          "tp": 127,
+          "fp": 3,
+          "fn": 317,
+          "pred_positive": 130,
+          "abstain": 48,
+          "n": 478,
+          "critical_errors": 69
+        },
+        "abstain_rate": 0.1004,
+        "n_conflicts": 122,
+        "conflict_abstention_rate": 0.3934,
+        "audio_missing_visual_unchanged": true,
+        "audio_missing_fused_equals_visual_only": true,
+        "audio_missing_audio_triggered_events": 0
+      },
+      "test": {
+        "visual_only": {
+          "precision": 0.9485,
+          "recall": 0.2044,
+          "f1": 0.3364,
+          "tp": 92,
+          "fp": 5,
+          "fn": 358,
+          "pred_positive": 97,
+          "abstain": 0,
+          "n": 550,
+          "critical_errors": 52
+        },
+        "audio_only": {
+          "precision": 0.9279,
+          "recall": 0.2289,
+          "f1": 0.3672,
+          "tp": 103,
+          "fp": 8,
+          "fn": 347,
+          "pred_positive": 111,
+          "abstain": 0,
+          "n": 550,
+          "critical_errors": 78
+        },
+        "fused": {
+          "precision": 0.9279,
+          "recall": 0.2289,
+          "f1": 0.3672,
+          "tp": 103,
+          "fp": 8,
+          "fn": 347,
+          "pred_positive": 111,
+          "abstain": 58,
+          "n": 550,
+          "critical_errors": 78
+        },
+        "abstain_rate": 0.1055,
+        "n_conflicts": 130,
+        "conflict_abstention_rate": 0.4462,
+        "audio_missing_visual_unchanged": true,
+        "audio_missing_fused_equals_visual_only": true,
+        "audio_missing_audio_triggered_events": 0
+      }
+    },
+    "yamnet": {
+      "high_conf_tuned_on_val": 0.5,
+      "val": {
+        "visual_only": {
+          "precision": 0.9904,
+          "recall": 0.232,
+          "f1": 0.3759,
+          "tp": 103,
+          "fp": 1,
+          "fn": 341,
+          "pred_positive": 104,
+          "abstain": 0,
+          "n": 478,
+          "critical_errors": 56
+        },
+        "audio_only": {
+          "precision": 0.9437,
+          "recall": 0.4527,
+          "f1": 0.6119,
+          "tp": 201,
+          "fp": 12,
+          "fn": 243,
+          "pred_positive": 213,
+          "abstain": 0,
+          "n": 478,
+          "critical_errors": 41
+        },
+        "fused": {
+          "precision": 0.9437,
+          "recall": 0.4527,
+          "f1": 0.6119,
+          "tp": 201,
+          "fp": 12,
+          "fn": 243,
+          "pred_positive": 213,
+          "abstain": 20,
+          "n": 478,
+          "critical_errors": 41
+        },
+        "abstain_rate": 0.0418,
+        "n_conflicts": 149,
+        "conflict_abstention_rate": 0.1342,
+        "audio_missing_visual_unchanged": true,
+        "audio_missing_fused_equals_visual_only": true,
+        "audio_missing_audio_triggered_events": 0
+      },
+      "test": {
+        "visual_only": {
+          "precision": 0.9485,
+          "recall": 0.2044,
+          "f1": 0.3364,
+          "tp": 92,
+          "fp": 5,
+          "fn": 358,
+          "pred_positive": 97,
+          "abstain": 0,
+          "n": 550,
+          "critical_errors": 52
+        },
+        "audio_only": {
+          "precision": 0.8675,
+          "recall": 0.48,
+          "f1": 0.618,
+          "tp": 216,
+          "fp": 33,
+          "fn": 234,
+          "pred_positive": 249,
+          "abstain": 0,
+          "n": 550,
+          "critical_errors": 58
+        },
+        "fused": {
+          "precision": 0.8675,
+          "recall": 0.48,
+          "f1": 0.618,
+          "tp": 216,
+          "fp": 33,
+          "fn": 234,
+          "pred_positive": 249,
+          "abstain": 24,
+          "n": 550,
+          "critical_errors": 58
+        },
+        "abstain_rate": 0.0436,
+        "n_conflicts": 200,
+        "conflict_abstention_rate": 0.12,
+        "audio_missing_visual_unchanged": true,
+        "audio_missing_fused_equals_visual_only": true,
+        "audio_missing_audio_triggered_events": 0
+      }
+    }
+  },
+  "gate_contract": {
+    "passed": true,
+    "tests": [
+      {
+        "visual_signal": 0.0,
+        "audio_signal": 0.0,
+        "audio_off": {
+          "visual": 0.0,
+          "audio": 0.0,
+          "combined": 0.0,
+          "audio_available": 0.0
+        },
+        "audio_on": {
+          "visual": 0.0,
+          "audio": 0.0,
+          "combined": 0.0,
+          "audio_available": 1.0
+        },
+        "audio_off_equals_zero": true,
+        "visual_unchanged_when_audio_missing": true
+      },
+      {
+        "visual_signal": 0.0,
+        "audio_signal": 1.0,
+        "audio_off": {
+          "visual": 0.0,
+          "audio": 0.0,
+          "combined": 0.0,
+          "audio_available": 0.0
+        },
+        "audio_on": {
+          "visual": 0.0,
+          "audio": 1.0,
+          "combined": 0.5,
+          "audio_available": 1.0
+        },
+        "audio_off_equals_zero": true,
+        "visual_unchanged_when_audio_missing": true
+      },
+      {
+        "visual_signal": 0.0,
+        "audio_signal": 1.5,
+        "audio_off": {
+          "visual": 0.0,
+          "audio": 0.0,
+          "combined": 0.0,
+          "audio_available": 0.0
+        },
+        "audio_on": {
+          "visual": 0.0,
+          "audio": 1.0,
+          "combined": 0.5,
+          "audio_available": 1.0
+        },
+        "audio_off_equals_zero": true,
+        "visual_unchanged_when_audio_missing": true
+      },
+      {
+        "visual_signal": 0.0,
+        "audio_signal": -0.2,
+        "audio_off": {
+          "visual": 0.0,
+          "audio": 0.0,
+          "combined": 0.0,
+          "audio_available": 0.0
+        },
+        "audio_on": {
+          "visual": 0.0,
+          "audio": 0.0,
+          "combined": 0.0,
+          "audio_available": 1.0
+        },
+        "audio_off_equals_zero": true,
+        "visual_unchanged_when_audio_missing": true
+      },
+      {
+        "visual_signal": 0.5,
+        "audio_signal": 0.8,
+        "audio_off": {
+          "visual": 0.5,
+          "audio": 0.0,
+          "combined": 0.25,
+          "audio_available": 0.0
+        },
+        "audio_on": {
+          "visual": 0.5,
+          "audio": 0.8,
+          "combined": 0.65,
+          "audio_available": 1.0
+        },
+        "audio_off_equals_zero": true,
+        "visual_unchanged_when_audio_missing": true
+      },
+      {
+        "visual_signal": 1.0,
+        "audio_signal": 1.0,
+        "audio_off": {
+          "visual": 1.0,
+          "audio": 0.0,
+          "combined": 0.5,
+          "audio_available": 0.0
+        },
+        "audio_on": {
+          "visual": 1.0,
+          "audio": 1.0,
+          "combined": 1.0,
+          "audio_available": 1.0
+        },
+        "audio_off_equals_zero": true,
+        "visual_unchanged_when_audio_missing": true
+      }
+    ],
+    "note": "Python mirror of Stage8GateSignals audio_available<0.5 -> audio contribution 0 contract; Java version tested separately in AcousticEventStateMachine tests."
+  },
+  "elapsed_s": 98.5
+}
