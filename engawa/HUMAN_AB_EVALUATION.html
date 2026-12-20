@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Engawa Human A/B Evaluation — Character Experience &amp; Portable Animation</title>
+<style>
+  :root {
+    --bg: #F4F0E7;
+    --card: #FFFDF7;
+    --ink: #2A2C34;
+    --muted: #5F6472;
+    --accent: #829B7C;
+    --accent-dark: #587253;
+    --border: #DDD5C7;
+    --warn: #B48D58;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px;
+    font-family: "Yu Gothic UI", "Hiragino Sans", system-ui, sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.6;
+  }
+  .container { max-width: 1180px; margin: 0 auto; }
+  header {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 20px 24px; margin-bottom: 20px; box-shadow: 0 4px 16px rgba(42,44,52,0.06);
+  }
+  h1 { margin: 0 0 8px 0; font-size: 1.5rem; }
+  .notice {
+    background: #FFF7E6; border-left: 4px solid var(--warn);
+    padding: 10px 14px; border-radius: 8px; font-size: 0.92rem; margin: 12px 0;
+  }
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 14px;
+  }
+  .toolbar label { font-size: 0.92rem; display: flex; align-items: center; gap: 6px; }
+  input[type="text"], textarea, select {
+    border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px;
+    font-family: inherit; background: #fff; color: var(--ink);
+  }
+  button {
+    background: var(--accent); color: #fff; border: none; border-radius: 999px;
+    padding: 9px 18px; font-weight: 600; cursor: pointer; font-size: 0.92rem;
+  }
+  button:hover { background: var(--accent-dark); }
+  button.secondary { background: #fff; color: var(--ink); border: 1px solid var(--border); }
+  button.secondary:hover { background: #EFECE5; }
+  .pair-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 20px; margin-bottom: 24px; box-shadow: 0 4px 14px rgba(42,44,52,0.05);
+  }
+  .pair-header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .pair-title { font-size: 1.15rem; font-weight: 700; margin: 0; }
+  .pair-meta { font-size: 0.85rem; color: var(--muted); }
+  .images-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 16px; }
+  @media (max-width: 780px) { .images-grid { grid-template-columns: 1fr; } }
+  .side-box {
+    background: #F9F6EF; border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px; text-align: center;
+  }
+  .side-label { font-weight: 700; margin-bottom: 8px; font-size: 0.95rem; }
+  .side-box img {
+    max-width: 100%; max-height: 540px; border-radius: 10px;
+    border: 1px solid rgba(0,0,0,0.1); box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  }
+  .side-caption { font-size: 0.84rem; color: var(--muted); margin-top: 6px; }
+  .rubric { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .metric { background: #FAF8F2; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .metric-name { font-size: 0.86rem; font-weight: 600; margin-bottom: 4px; }
+  .metric-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.84rem; }
+  .pref-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; padding: 10px 0; border-top: 1px dashed var(--border); }
+  .gif-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .gif-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; text-align: center; }
+  .gif-card img { max-width: 100%; max-height: 460px; border-radius: 10px; }
+  .summary-box {
+    background: #222532; color: #F4F0E7; border-radius: 14px; padding: 18px 20px; margin-top: 20px;
+    font-family: Consolas, monospace; font-size: 0.84rem; white-space: pre-wrap; display: none;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Engawa 人間A/B視覚評価ページ（ローカル実行用）</h1>
+    <div class="pair-meta">
+      対象ブランチ: <code>feature/character-experience-and-portable-animation</code> / 実描画環境: Android 15 Emulator (1080×2400, 420dpi, SwiftShader)
+    </div>
+    <div class="notice">
+      <strong>重要（評価の分離）:</strong> 本ページは<strong>人間の評価者</strong>が実描画スクリーンショット・比較動画を観察して評価を記録するためのオフラインツールです。AI自身による技術検証・コード検査の結果とは厳密に分離されます。
+    </div>
+    <div class="toolbar">
+      <label>評価者ID: <input id="evaluatorId" type="text" placeholder="human-01" value="human-01"></label>
+      <label><input id="blindToggle" type="checkbox" checked> ブラインド表示（左右をランダム入替し、ラベルを隠す）</label>
+      <button type="button" class="secondary" onclick="renderPairs()">左右を再シャッフル</button>
+      <button type="button" onclick="exportResults()">評価結果をJSON出力</button>
+    </div>
+  </header>
+
+  <section id="pairsContainer"></section>
+
+  <section class="pair-card">
+    <div class="pair-header">
+      <h2 class="pair-title">参考: 実描画アニメーション比較GIF（Android 15 連続フレーム）</h2>
+      <span class="pair-meta">静止画比較の補助として、遷移・差し替え・環境変化を確認できます</span>
+    </div>
+    <div class="gif-grid">
+      <div class="gif-card">
+        <div class="side-label">1. 全10シナリオ連続デモ</div>
+        <img src="DEMO_MEDIA/demo1_ten_scenarios.gif" alt="10 Scenarios Demo GIF">
+      </div>
+      <div class="gif-card">
+        <div class="side-label">2. Stage 4 メッシュ &amp; ひかりCC0差し替え</div>
+        <img src="DEMO_MEDIA/demo2_portable_character_swap.gif" alt="Portable Character Swap GIF">
+      </div>
+      <div class="gif-card">
+        <div class="side-label">3. 縁側の時刻・天候・非言語ユーモア</div>
+        <img src="DEMO_MEDIA/demo3_veranda_and_humor.gif" alt="Veranda and Humor GIF">
+      </div>
+    </div>
+  </section>
+
+  <div id="summaryBox" class="summary-box"></div>
+</div>
+
+<script>
+const PAIRS = [
+  {
+    id: "pair1_veranda_morning",
+    title: "Pair 1: 縁側の第一印象と朝の環境演出",
+    task: "同じ縁側の構図を維持したまま、居心地の良さと操作の気付きやすさが改善したかを比較してください。",
+    variantA: {
+      id: "before_0aef4e9_veranda",
+      label: "Before (main 0aef4e9)",
+      src: "BEFORE_SCREENSHOTS/before_01_veranda_morning.png",
+      caption: "旧縁側画面（時間帯連動・環境レイヤー・初回コーチマーク導入前）"
+    },
+    variantB: {
+      id: "after_morning_veranda",
+      label: "After (Morning Veranda + Coachmark)",
+      src: "SCENARIO_SCREENSHOTS/sc02_morning_veranda.png",
+      caption: "若葉と生成りテーマ＋朝の環境演出＋初回1回のみの非遮蔽コーチマーク"
+    }
+  },
+  {
+    id: "pair2_night_readability",
+    title: "Pair 2: 夜間の居心地とテキスト可読性",
+    task: "夜間の眩しさ低減、月夜と藤色テーマの調和、吹き出しおよび下部タブの可読性を比較してください。",
+    variantA: {
+      id: "before_night_contrast",
+      label: "Before (Night Contrast)",
+      src: "BEFORE_SCREENSHOTS/before_04_veranda_night.png",
+      caption: "改善前の夜間表示（明暗コントラスト不整合あり）"
+    },
+    variantB: {
+      id: "after_night_rest",
+      label: "After (Night Rest — Tsukiyo)",
+      src: "SCENARIO_SCREENSHOTS/sc08_night_rest.png",
+      caption: "月夜と藤色（#222532 / #303442 / #AD9FCB）＋星空・読書・落ち着いた吹き出し"
+    }
+  },
+  {
+    id: "pair3_onboarding_experience",
+    title: "Pair 3: 初回体験の分かりやすさと安心感",
+    task: "初回起動時に説明過多にならず、キャラクターの出迎えと安心感があるかを比較してください。",
+    variantA: {
+      id: "before_settings_entry",
+      label: "Before (Direct Settings / No Guided Welcome)",
+      src: "BEFORE_SCREENSHOTS/before_11_settings_tab.png",
+      caption: "従来の設定画面ベースの利用準備"
+    },
+    variantB: {
+      id: "after_onboarding_step1",
+      label: "After (6-Step Companion Welcome)",
+      src: "SCENARIO_SCREENSHOTS/sc01a_onboarding_welcome.png",
+      caption: "初回6段階ガイド Step 1「はじめまして」（スキップ可・権限未強制）"
+    }
+  },
+  {
+    id: "pair4_stage4_mesh_humor",
+    title: "Pair 4: Stage 4 メッシュ描画と非言語ツッコミ演出",
+    task: "胴体メッシュ・独立した耳/髪/視線（半目・横目）とツッコミ吹き出しの表情の読み取りやすさを評価してください。",
+    variantA: {
+      id: "legacy_webp_itako",
+      label: "Legacy WebP Renderer (Default)",
+      src: "SCENARIO_SCREENSHOTS/sc02_morning_veranda.png",
+      caption: "既存WebPアニメーション（既定ON）"
+    },
+    variantB: {
+      id: "stage4_mesh_itako_tsukkomi",
+      label: "Stage 4 Portable Mesh Rig (Dev Opt-in)",
+      src: "SCENARIO_SCREENSHOTS/sc07_humor_stage4_mesh_itako.png",
+      caption: "Stage 4 メッシュリグ＋後ろ髪フェザー補正＋非言語ツッコミ吹き出し"
+    }
+  },
+  {
+    id: "pair5_portable_character_swap",
+    title: "Pair 5: キャラクター素材の差し替え互換性（東北イタコ ↔ ひかりCC0）",
+    task: "頭身・キャンバス寸法（640×800）・狐耳なしの別キャラクターへ差し替えた際、縁側と会話UIが破綻なく機能するか確認してください。",
+    variantA: {
+      id: "itako_stage4_mesh",
+      label: "Built-in Tohoku Itako (512×512, Fox Ears)",
+      src: "SCENARIO_SCREENSHOTS/sc07_humor_stage4_mesh_itako.png",
+      caption: "東北イタコ（512×512・狐耳あり・後ろ髪あり）"
+    },
+    variantB: {
+      id: "hikari_minimal_cc0",
+      label: "Swapped Hikari Minimal (640×800, CC0, No Ears)",
+      src: "SCENARIO_SCREENSHOTS/sc09_portable_swap_hikari.png",
+      caption: "差し替え検証用オリジナルキャラ「ひかり」（640×800・頭身1:3.2・狐耳なし・CC0）"
+    }
+  }
+];
+
+const AXES = [
+  { key: "visual_appeal", label: "視覚的な魅力" },
+  { key: "attachment", label: "キャラクターへの愛着" },
+  { key: "expression_readability", label: "表情の読み取りやすさ" },
+  { key: "motion_naturalness", label: "アニメーションの自然さ" },
+  { key: "non_intrusive", label: "会話の邪魔にならなさ" },
+  { key: "usability", label: "操作の分かりやすさ" }
+];
+
+let orderMap = {};
+
+function renderPairs() {
+  const blind = document.getElementById("blindToggle").checked;
+  const container = document.getElementById("pairsContainer");
+  container.innerHTML = "";
+
+  PAIRS.forEach((p) => {
+    const swapped = blind ? (Math.random() < 0.5) : false;
+    orderMap[p.id] = swapped ? { left: p.variantB, right: p.variantA } : { left: p.variantA, right: p.variantB };
+    const left = orderMap[p.id].left;
+    const right = orderMap[p.id].right;
+
+    const card = document.createElement("article");
+    card.className = "pair-card";
+    card.innerHTML = `
+      <div class="pair-header">
+        <h2 class="pair-title">${p.title}</h2>
+        <span class="pair-meta">${p.task}</span>
+      </div>
+      <div class="images-grid">
+        <div class="side-box">
+          <div class="side-label">${blind ? "案 Left (A)" : "Left: " + left.label}</div>
+          <img src="${left.src}" alt="${p.id} left">
+          <div class="side-caption">${blind ? "（ブラインド表示中）" : left.caption}</div>
+        </div>
+        <div class="side-box">
+          <div class="side-label">${blind ? "案 Right (B)" : "Right: " + right.label}</div>
+          <img src="${right.src}" alt="${p.id} right">
+          <div class="side-caption">${blind ? "（ブラインド表示中）" : right.caption}</div>
+        </div>
+      </div>
+      <div class="rubric">
+        ${AXES.map(ax => `
+          <div class="metric">
+            <div class="metric-name">${ax.label} (1=低 〜 5=高)</div>
+            <div class="metric-row">
+              <span>Left: <select id="${p.id}_${ax.key}_L">${[1,2,3,4,5].map(v => `<option value="${v}" ${v===3?'selected':''}>${v}</option>`).join("")}</select></span>
+              <span>Right: <select id="${p.id}_${ax.key}_R">${[1,2,3,4,5].map(v => `<option value="${v}" ${v===3?'selected':''}>${v}</option>`).join("")}</select></span>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+      <div class="pref-row">
+        <strong>総合選好:</strong>
+        <label><input type="radio" name="pref_${p.id}" value="left"> Leftが良い</label>
+        <label><input type="radio" name="pref_${p.id}" value="tie" checked> 同等</label>
+        <label><input type="radio" name="pref_${p.id}" value="right"> Rightが良い</label>
+        <input id="note_${p.id}" type="text" style="flex:1; min-width: 240px;" placeholder="気づいた点・違和感・改善提案（任意）">
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function exportResults() {
+  const blind = document.getElementById("blindToggle").checked;
+  const evaluatorId = (document.getElementById("evaluatorId").value || "anonymous").trim();
+  const records = PAIRS.map(p => {
+    const map = orderMap[p.id];
+    const scores = {};
+    AXES.forEach(ax => {
+      const l = Number(document.getElementById(`${p.id}_${ax.key}_L`).value);
+      const r = Number(document.getElementById(`${p.id}_${ax.key}_R`).value);
+      scores[ax.key] = {
+        [map.left.id]: l,
+        [map.right.id]: r
+      };
+    });
+    const prefEl = document.querySelector(`input[name="pref_${p.id}"]:checked`);
+    const prefRaw = prefEl ? prefEl.value : "tie";
+    const preferredVariant = prefRaw === "left" ? map.left.id : (prefRaw === "right" ? map.right.id : "tie");
+    return {
+      pairId: p.id,
+      leftVariant: map.left.id,
+      rightVariant: map.right.id,
+      preferredVariant,
+      scores,
+      notes: document.getElementById(`note_${p.id}`).value || ""
+    };
+  });
+
+  const payload = {
+    schema: "engawa-human-ab-v1",
+    evaluatorType: "human",
+    evaluatorId,
+    blindMode: blind,
+    evaluatedAtUtc: new Date().toISOString(),
+    branch: "feature/character-experience-and-portable-animation",
+    records
+  };
+
+  const json = JSON.stringify(payload, null, 2);
+  const box = document.getElementById("summaryBox");
+  box.style.display = "block";
+  box.textContent = json;
+
+  const blob = new Blob([json], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `engawa_human_ab_${evaluatorId}.json`;
+  a.click();
+}
+
+document.getElementById("blindToggle").addEventListener("change", renderPairs);
+renderPairs();
+</script>
+</body>
+</html>

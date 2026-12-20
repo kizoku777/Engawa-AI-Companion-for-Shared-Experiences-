@@ -1,5 +1,14 @@
 # 開発進捗（履歴）
 
+## Character Experience & Portable Animation（2026-12-20 / `feature/character-experience-and-portable-animation`）
+
+- `origin/main`（`0aef4e9`）から独立 worktree で作業し、`Store.java` / `NarrativeMemory.java` / `PrivacySanitizer.java` / `Ai.java` / 既存原画アセット（`assets/engawa/*`, `assets/veranda/*`）へ無改変で Phase 1〜8 を実装・検証。
+- **Phase 1（Stage 4 + V2 Android Canvas 移植）**: `ConstrainedSpring`（jerk `< 45,000`、`softClampPower`）、`MeshDeformer`（足元固定 4×4 胴体メッシュ・2×2 耳メッシュ・3×3 後ろ髪メッシュ・反転三角形 0）、`AndroidCanvasAdapter`（実 `Canvas.drawBitmapMesh` + 28px 縦フェザーマスクによる `S4-RES-01` 後ろ髪シーム対策）、`PortableCharacterHost` を実装。新エンジンは**既定 OFF・開発者設定限定**（Release ビルドでは常に `LEGACY` へフェイルクローズ）、即時ロールバック対応。
+- **Phase 2 & 8（交換可能なキャラクター素材基盤＋制作ガイド）**: `PortableCharacterPack`、`CharacterRig`、`AnimationResolver`（既存 53 動作＋10 ユーモア ID の 6 段フォールバック＋狐耳なしキャラの眉/頭リダイレクト）、`CharacterRenderer`（WebP / Layered PNG / Mesh Rig + 拡張 Factory）、`PackValidator` / `SwapManager`（パストラバーサル・拡張子偽装・破損 ZIP・25MB 超過・idle 欠損の拒否と原子的ロールバック）を実装。権利問題のないオリジナル CC0 検証キャラ「ひかり（640×800・頭身 1:3.2・狐耳なし・後ろ髪なし）」で Android 15 実描画差し替えを実証。`CHARACTER_PACK_SCHEMA.json`・`validate_character_pack.py`・`CHARACTER_PACK_CREATOR_GUIDE.md` を整備。
+- **Phase 3〜6（縁側環境・初回起動 6 段階・会話吹き出し・非言語ユーモア契約）**: Issue #5 §8.2 の 5 配色パレットと単一縁側の時刻/季節/天候連動、初回起動 6 段階ガイド（任意入力・オフライン利用可・個別同意・Step 3 ライブプレビュー・スキップ/再開）、11 感情吹き出しと読了時間消去、10 種の非言語ユーモア演出＋Stage 12 読み取り専用契約（新規原画が必要な 3 表情を明記）を統合。
+- **Phase 7（検証・性能・比較）**: JVM 単体テスト **708/708 PASS**（645 既存＋63 新規/統合）、`lintDebug` 0 errors、Debug/AndroidTest APK および Release コンパイル成功。Android 15 エミュレーター（1080×2400 / 420dpi / SwiftShader）で 10 シナリオ実描画テスト（Stage 4 メッシュ `6.486 ms` 平均 / `7.544 ms` p95、総 PSS `109,660 KB`）および主要回帰デバイステスト 18 件（計 **19/19 PASS**、新規回帰 0 件）を確認。比較画像・3 本のデモ GIF・ローカルブラインド評価用 `HUMAN_AB_EVALUATION.html` を保存。有料 API 0 回・Colab GPU 不使用。
+- **未測定・残課題の明記**: Motorola edge 40 実機計測は未実施、人間 A/B 評価（`HUMAN_AB_EVALUATION.html`）は未実施（AI 検査と分離）、非言語ユーモア 3 表情は新規原画待ち、既知の Android CI 回帰 5 件（Issue #21）は Phase 16 記憶修正担当の領域として分離。
+
 ## 最新統合基点（2026-12-20）
 
 Phase 15 `a30a2b8` を製品基準とし、JVM 645件・lint 0 errors、削除回復と独立プローブの結果を [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) に整理。最新研究は [REPOSITORY_INDEX.md](REPOSITORY_INDEX.md) 参照。以下は各時点の開発履歴であり、当時の未統合、旧版、価格・検証情報を保持する。旧mainの履歴も [4a61653](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/4a61653882805e7526fa840fd94554c04d16cf7c/engawa/PROGRESS.md) から参照可能。

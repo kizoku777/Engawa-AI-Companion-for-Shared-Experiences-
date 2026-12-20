@@ -105,26 +105,35 @@ public final class MuseOverlay extends Service {
     private String bubble = "";
     private TextView showingBubble;
     private String bubbleStyle="", bubbleStyleOverride="";
+    private SpeechBubbleStyle.Emotion bubbleEmotion = SpeechBubbleStyle.Emotion.NORMAL;
+    private final SpeechExpressionDirector uxDirector = new SpeechExpressionDirector();
     private void presentBubble(TextView view){
         showingBubble=view;
         String line=bubble;
-        view.setAlpha(0);
-        view.setTranslationY(Ui.dp(this,5));
-        view.animate().alpha(1).translationY(0).setDuration(180).start();
-        view.setContentDescription(bubbleStyle+" "+line);
-        view.setTextColor(store.flag("lightBubble") ? 0xff463458 : "思い出".equals(bubbleStyle) ? Ui.ACCENT : Ui.TEXT);
-        if("驚き".equals(bubbleStyle))view.setTranslationY(Ui.dp(this,12));
-        view.post(new Runnable(){
-            int shown;
-            @Override public void run(){
-                if(showingBubble!=view || !view.isAttachedToWindow() || !line.equals(bubble)
-                        || !getSystemService(PowerManager.class).isInteractive())return;
-                int left=line.codePointCount(shown,line.length());
-                shown=line.offsetByCodePoints(shown,Math.min(left,speaking?1:2));
-                view.setText(line.substring(0,shown));
-                if(shown<line.length())view.postDelayed(this,speaking?75:42);
-            }
-        });
+        TimeTheme.Palette palette = TimeTheme.sync(store.prefs);
+        boolean reduced = Ui.reducedMotion(this);
+        SpeechBubbleStyle.Emotion em = bubbleEmotion != null ? bubbleEmotion
+                : SpeechBubbleStyle.classify(bubbleStyle, mood != null ? mood.expression() : "", line);
+        SpeechBubbleStyle.Visual visual = SpeechBubbleStyle.visualFor(em, palette, reduced);
+        int fill = store.flag("lightBubble") ? (palette.night() ? 0xF537324A : Ui.BUBBLE_LAVENDER) : visual.fillArgb();
+        int border = visual.borderArgb();
+        int textColor = store.flag("lightBubble") ? (palette.night() ? 0xFFE6E1EF : 0xff463458) : visual.textArgb();
+        view.setBackground(Ui.outlined(this, fill, border, visual.cornerRadiusDp()));
+        view.setTextColor(textColor);
+        String prefix = (visual.cueTag() != null && !visual.cueTag().isEmpty()) ? visual.cueTag() + "\n" : "";
+        String display = prefix + line + (SpeechBubbleStyle.needsExpand(line) ? "\n〔タップで全文・履歴〕" : "");
+        view.setText(display);
+        view.setContentDescription(em.label + " " + bubbleStyle + " " + line);
+        view.animate().cancel();
+        if (reduced || visual.entranceMs() <= 0L) {
+            view.setAlpha(1f);
+            view.setTranslationY(0f);
+        } else {
+            view.setAlpha(0f);
+            float startDy = em == SpeechBubbleStyle.Emotion.SURPRISE ? Ui.dp(this, 10) : Ui.dp(this, 5);
+            view.setTranslationY(startDy);
+            view.animate().alpha(1f).translationY(0f).setDuration(visual.entranceMs()).start();
+        }
     }
     private void fadeBubble(){
         TextView current=showingBubble;
@@ -1328,12 +1337,14 @@ public final class MuseOverlay extends Service {
                     || !getSystemService(PowerManager.class).isInteractive())return;
             if(!ok)quickDraft=text;
             bubbleStyle="返答";
+            String reactionEvt = ok ? ChatPanel.reaction(answer) : "worry";
+            bubbleEmotion = SpeechBubbleStyle.classify(bubbleStyle, reactionEvt, answer);
             bubble=answer;
             bubbleSaved=true;
+            if(ok)previewExpression(reactionEvt);
             render(false);
-            if(ok)previewExpression(ChatPanel.reaction(answer));
             main.removeCallbacks(dismissBubble);
-            main.postDelayed(dismissBubble,Math.min(30000L,5500L+answer.length()*155L));
+            main.postDelayed(dismissBubble, SpeechBubbleStyle.readingDurationMs(answer, bubbleEmotion, false));
             state("待機中");
         });
     }
@@ -1351,7 +1362,7 @@ public final class MuseOverlay extends Service {
         // Opening the chat turns the character to the user; the posture returns after it closes.
         if (open) posture.tick(SystemClock.elapsedRealtime(), new ViewingPosture.Input(false, true, 0));
         surface = Ui.column(this);
-        if (open) surface.setBackground(Ui.outlined(this, Ui.BG, Ui.BORDER, 22));
+        if (open) surface.setBackground(Ui.outlined(this, Ui.bg(), Ui.border(), 22));
         Ui.padding(surface, open ? 14 : 2, open ? 7 : 2);
         int focus = open ? WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
                 : WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
@@ -1427,14 +1438,13 @@ public final class MuseOverlay extends Service {
             TextView suggestion = null;
             badgeOffset = 0;
             if (!bubble.isBlank()) {
-                suggestion = Ui.text(this,bubble,store.number("bubbleText",14),Ui.TEXT);
-                presentBubble(suggestion);
-                suggestion.setMaxWidth(Ui.dp(this, 200));
-                suggestion.setBackground(Ui.outlined(this, store.flag("lightBubble") ? Ui.BUBBLE_LAVENDER : Ui.BUBBLE_BG, Ui.BORDER, 20));
+                suggestion = Ui.text(this,bubble,store.number("bubbleText",14),Ui.textColor());
+                suggestion.setMaxWidth(Ui.dp(this, 210));
                 suggestion.setElevation(Ui.dp(this, 4));
                 Ui.padding(suggestion, 14, 10);
-                suggestion.setMaxLines(4);
+                suggestion.setMaxLines(SpeechBubbleStyle.needsExpand(bubble) ? 5 : 4);
                 suggestion.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                presentBubble(suggestion);
                 suggestion.setOnClickListener(v -> render(true));
                 suggestion.setOnTouchListener(new View.OnTouchListener() {
                     float start;
@@ -1448,8 +1458,11 @@ public final class MuseOverlay extends Service {
                         return true;
                     }
                 });
-                int bubbleWidth = Math.min(Ui.dp(this, 190), Math.max(Ui.dp(this, 90), maxOffset(true) - Ui.dp(this, 130)));
+                int bubbleWidth = Math.min(Ui.dp(this, 200), Math.max(Ui.dp(this, 96), maxOffset(true) - Ui.dp(this, 130)));
                 boolean bubbleOnLeft = anchorX > maxOffset(true) / 2;
+                // Avoid covering bottom subtitle/game control band (~bottom 22% of viewport) when showing a bubble
+                int subtitleSafeMaxY = Math.max(Ui.dp(this, 48), (int) (maxOffset(false) * 0.72f) - badgeSize());
+                if (params.y > subtitleSafeMaxY) params.y = subtitleSafeMaxY;
                 if (bubbleOnLeft) {
                     badgeOffset = bubbleWidth;
                     params.x = Math.max(0, anchorX - badgeOffset);
@@ -1572,6 +1585,7 @@ public final class MuseOverlay extends Service {
                     }
                     if(action==MotionEvent.ACTION_UP && nativePack() && mascot.track.expansion!=null)
                         gesture(params.x<startX?"walk_left":"lifted",true,.8f);
+                    VerandaTutorial.markDone(store.prefs, VerandaTutorial.Step.DRAG_OVERLAY);
                     store.prefs.edit().putInt("x", params.x + badgeOffset).putInt("y", params.y).apply();
                     return true;
                 }
@@ -1583,7 +1597,9 @@ public final class MuseOverlay extends Service {
 
     private void characterMenu(TextView anchor) {
         var menu = new android.widget.PopupMenu(this, anchor);
+        boolean observing = store.flag("observe");
         menu.getMenu().add(0, 6, 0, "会話履歴・画面参照");
+        menu.getMenu().add(0, 7, 0, observing ? "観察を一時停止" : "観察を再開（設定）");
         menu.getMenu().add(0, 1, 0, "なでる");
         menu.getMenu().add(0, 2, 0, "左端へ");
         menu.getMenu().add(0, 3, 0, "右端へ");
@@ -1593,20 +1609,39 @@ public final class MuseOverlay extends Service {
             if (badge != anchor) return false;
             switch (item.getItemId()) {
                 case 6 -> render(true);
+                case 7 -> {
+                    if (store.flag("observe")) {
+                        uxDirector.onEmergencyStop();
+                        store.prefs.edit().putBoolean("observe", false).putBoolean("audioContext", false).apply();
+                        stopService(new Intent(this, PlaybackService.class));
+                        cancelObservation();
+                        hideBubble();
+                        resetScene();
+                        VerandaTutorial.markDone(store.prefs, VerandaTutorial.Step.STOP_OBSERVATION);
+                        state("観察一時停止中");
+                        android.widget.Toast.makeText(this, "観察を一時停止しました（常駐は継続）", android.widget.Toast.LENGTH_SHORT).show();
+                    } else {
+                        openActivity("settings");
+                    }
+                }
                 case 1 -> previewExpression("pet");
                 case 2, 3 -> {
                     store.prefs.edit().putInt("x", item.getItemId() == 2 ? 0 : maxOffset(true)).apply();
                     render(false);
                 }
-                case 4 -> stopSelf();
+                case 4 -> {
+                    uxDirector.onEmergencyStop();
+                    stopSelf();
+                }
                 case 5 -> {
+                    uxDirector.onEmergencyStop();
                     voice.stop();
                     hideBubble();
                     cancelObservation();
                     resetScene();
                     life.pause(SystemClock.elapsedRealtime());
                     removeSurface();
-                    main.postDelayed(() -> { if (active == this && surface == null) render(false); }, 60000);
+                    main.postDelayed(() -> { if (active == this && surface == null) { uxDirector.onResumeSession(); render(false); } }, 60000);
                 }
                 default -> { return false; }
             }
@@ -2056,7 +2091,7 @@ public final class MuseOverlay extends Service {
         }
     }
     private void scheduleNarrativeSave() { main.removeCallbacks(saveNarrative); main.postDelayed(saveNarrative, 30000); }
-    void userSpeaking(){userAt=SystemClock.uptimeMillis();awareness.userSpeech(userAt);voice.stop();cancelObservation();PlaybackService.kick();if(embodiedEnabled())embodiedEvent("user","","user:"+(SystemClock.uptimeMillis()/400L),"",true);}
+    void userSpeaking(){uxDirector.onUserSpeaking(true);userAt=SystemClock.uptimeMillis();awareness.userSpeech(userAt);voice.stop();cancelObservation();PlaybackService.kick();if(embodiedEnabled())embodiedEvent("user","","user:"+(SystemClock.uptimeMillis()/400L),"",true);}
 
     // A transition can happen while the IME is still open or before the service binds.
     // Re-arm only a missing observation. Do not reset the debounce timer on static screens.
@@ -3276,16 +3311,28 @@ public final class MuseOverlay extends Service {
                         else mood.event(speechEmotion, decision.valence(), decision.arousal());
                         if (!speechEmotion.isEmpty()) playAnimation(speechEmotion);
                         bubbleStyle=!bubbleStyleOverride.isEmpty()?bubbleStyleOverride:verdict.action()==CompanionPolicy.Action.QUESTION?"質問":"surprise".equals(speechEmotion)?"驚き":decision.reason().equals("continued")?"思い出":verdict.action()==CompanionPolicy.Action.SHORT_REACTION?"相づち":"感想";
-                        if(store.flag("saveProactive"))recentScenes.point(SystemClock.uptimeMillis(),"キャラクターの感想「"+text+"」");
-                        bubble = text;
-                        bubbleSaved = store.flag("saveProactive") && store.add("chat", text, "assistant", 2) >= 0;
-                        render(false);
+                        bubbleEmotion = SpeechBubbleStyle.classify(bubbleStyle, speechEmotion, text);
+                        SpeechExpressionDirector.Scenario uxSc = SpeechExpressionDirector.inferScenario(actualMode, speechEmotion, bubbleEmotion);
+                        SpeechExpressionDirector.EmbodiedUxCue uxCue = uxDirector.plan(uxSc, bubbleEmotion, speaking, Ui.reducedMotion(this));
+                        final long uxGen = uxCue.generation();
                         if (!speechEmotion.isEmpty()) gesture(speechEmotion, false, storyFeeling.present() ? (float) storyFeeling.intensity() : score / 100f);
                         else if ("読書".equals(actualMode)) gesture("debate",false,.72f);
                         else if ("勉強".equals(actualMode)) gesture("explain",false,.72f);
-                        state("発言中");
-                        main.removeCallbacks(dismissBubble);
-                        main.postDelayed(dismissBubble,Math.min(1000L*store.number("bubbleSeconds",20),4000L+text.length()*160L));
+                        if(store.flag("saveProactive"))recentScenes.point(SystemClock.uptimeMillis(),"キャラクターの感想「"+text+"」");
+                        bubble = text;
+                        bubbleSaved = store.flag("saveProactive") && store.add("chat", text, "assistant", 2) >= 0;
+                        final String deliveredText = text;
+                        Runnable showNow = () -> {
+                            if (active != this || !store.flag("observe") || !uxDirector.canDeliver(uxGen, false)) return;
+                            render(false);
+                            state("発言中");
+                            main.removeCallbacks(dismissBubble);
+                            long readMs = SpeechBubbleStyle.readingDurationMs(deliveredText, bubbleEmotion, false);
+                            long capMs = Math.max(4500L, 1000L * store.number("bubbleSeconds", 20));
+                            main.postDelayed(dismissBubble, Math.min(capMs, readMs));
+                        };
+                        if (uxCue.bubbleLeadDelayMs() <= 0L) showNow.run();
+                        else main.postDelayed(showNow, uxCue.bubbleLeadDelayMs());
                         timeVoice(text,frame.app(),frame.capturedAt(),score,actualMode,attempt);
                     } catch (Exception error) {
                         decisions.add(new DecisionTrace.Entry(System.currentTimeMillis(), frame.app(), eventList(situation),

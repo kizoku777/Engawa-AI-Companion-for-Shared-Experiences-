@@ -1,0 +1,66 @@
+{
+  "schema": "engawa-character-experience-failure-cases-v1",
+  "branch": "feature/character-experience-and-portable-animation",
+  "base_commit": "0aef4e9a86efe85d05f08396be54f376dc359e9d",
+  "updated": "2026-12-20",
+  "resolved_issues": [
+    {
+      "id": "S4-RES-01",
+      "category": "stage4_visual_seam",
+      "severity": "medium",
+      "status": "mitigated_on_android",
+      "summary": "Stage 4 hard horizontal back-hair cut at y=280 created a visible step under tilt/sway.",
+      "resolution": "Replaced fixed pixel split with normalized rig bounds + 28px feathered vertical alpha mask in AndroidCanvasAdapter.slicePart and 3x3 behind-torso mesh deformation. Verified visually on Android 15 (SCENARIO_SCREENSHOTS/sc07_humor_stage4_mesh_itako.png). New packs should supply a dedicated layers/back_hair.png to avoid runtime slicing altogether."
+    },
+    {
+      "id": "SEC-PACK-01..05",
+      "category": "portable_pack_security",
+      "severity": "high",
+      "status": "fixed_and_tested",
+      "summary": "Untrusted character ZIPs could attempt path traversal, disallowed extensions, oversized zip bombs, corrupt streams, or missing idle assets.",
+      "resolution": "Enforced in PackValidator + SwapManager (atomic rollback preserves previous active pack) and verified in PortableCharacterAndStage4Test + validate_character_pack.py."
+    },
+    {
+      "id": "UX-NIGHT-CONTRAST",
+      "category": "accessibility_dark_mode",
+      "severity": "medium",
+      "status": "fixed_and_tested",
+      "summary": "Static light colors caused poor contrast in Settings/Profile and stale bottom dock tabs when switching to Night theme.",
+      "resolution": "Dynamic Ui.textColor()/Ui.surface()/Ui.accentSoft() + Veranda.refreshDockTabs(). Verified in SCENARIO_SCREENSHOTS/sc08_night_rest.png."
+    }
+  ],
+  "open_or_unmeasured_items": [
+    {
+      "id": "ART-HUMOR-01",
+      "category": "artwork_gap",
+      "severity": "low",
+      "status": "open_artwork_needed",
+      "summary": "Three non-verbal humor expressions (SMUG_PROUD, SILENT_TSUKKOMI, SHY_COVERUP) need dedicated original illustrations rather than exaggerated mesh distortion.",
+      "affected_file": "engawa/app/src/main/java/dev/engawa/character/NonverbalHumorContract.java"
+    },
+    {
+      "id": "EVAL-HUMAN-AB-01",
+      "category": "human_evaluation",
+      "severity": "medium",
+      "status": "pending_human_study",
+      "summary": "HUMAN_AB_EVALUATION.html is prepared for offline blind scoring across 5 pairs, but 0 human evaluators have completed it yet. AI inspection is not substituted for human preference.",
+      "affected_file": "engawa/HUMAN_AB_EVALUATION.html"
+    },
+    {
+      "id": "HW-EDGE40-01",
+      "category": "physical_device_validation",
+      "severity": "medium",
+      "status": "not_measured",
+      "summary": "Physical Motorola edge 40 GPU frame time, 30+ minute thermal/battery drain, and 3D game overlay contention are not measured in this workspace (Android 15 SwiftShader emulator only).",
+      "affected_file": "engawa/PERFORMANCE_REPORT.md"
+    },
+    {
+      "id": "CI-PREEXISTING-ISSUE21",
+      "category": "preexisting_upstream_regression",
+      "severity": "high",
+      "status": "separate_owner_phase16",
+      "summary": "5 pre-existing Android CI regressions documented on main 0aef4e9 (Issue #21: NarrativeTest 1, Phase11MemoryStage2DeviceTest 1, StoreTest 3). Store.java and NarrativeMemory.java were intentionally left untouched by this branch to avoid conflicts with the Phase 16 memory fix owner.",
+      "affected_file": "engawa/DEVELOPMENT_STATUS.md"
+    }
+  ]
+}
