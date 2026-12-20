@@ -91,9 +91,37 @@ final class UnifiedMemoryLedger {
         return PrivacySanitizer.textHash16(normalized);
     }
 
+    /** Real Store-backed handle uses schema v6 tables; fake persistence keeps the pure-JVM fallback. */
+    private static Store storeOf(NarrativeMemory.Persistence p) {
+        try { return p == null ? null : p.storeBacking(); } catch (RuntimeException ignored) { return null; }
+    }
+
     static Data load(NarrativeMemory.Persistence p) {
         Data d = new Data();
         if (p == null) return d;
+        Store store = storeOf(p);
+        if (store != null) {
+            d.generation = store.deletionGeneration();
+            for (JSONObject row : store.derivedLedgerRows()) {
+                List<String> src = new ArrayList<>();
+                JSONArray arr = row.optJSONArray("source_ids");
+                if (arr != null) for (int i = 0; i < arr.length(); i++) {
+                    String s = arr.optString(i, "").strip();
+                    if (!s.isEmpty()) src.add(s);
+                }
+                if (src.isEmpty() || row.optString("text", "").isBlank()) continue;
+                String id = Long.toString(row.optLong("id"));
+                d.derived.put(id, new Derived(id, row.optString("kind", "summary"), row.optString("text", ""),
+                        List.copyOf(src), row.optString("work_key", ""), row.optLong("created_at", 0L),
+                        row.optLong("generation", 0L), row.optInt("importance", 50), row.optBoolean("pinned", false),
+                        0L, 0));
+            }
+            for (String s : store.tombstonedSources()) {
+                d.deletedSources.add(s);
+                if (s.startsWith("work:")) d.deletedWorks.add(s.substring(5));
+            }
+            return d;
+        }
         String raw = null;
         try { raw = p.read(KEY); } catch (RuntimeException ignored) {}
         if (raw == null || raw.isBlank()) return d;
@@ -128,6 +156,7 @@ final class UnifiedMemoryLedger {
 
     static void save(NarrativeMemory.Persistence p, Data d) {
         if (p == null || d == null) return;
+        if (storeOf(p) != null) return; // canonical schema v6 tables are written directly
         try {
             JSONObject o = new JSONObject();
             o.put("v", 1);
@@ -177,6 +206,21 @@ final class UnifiedMemoryLedger {
             if (!s.isEmpty()) sources.add(s);
         }
         if (sources.isEmpty()) return null;
+        Store store = storeOf(p);
+        if (store != null) {
+            String cleanText = text.strip();
+            String k = kind == null || kind.isBlank() ? "summary" : kind.strip();
+            String work = workKey == null ? "" : workKey.strip();
+            long gen = store.deletionGeneration();
+            try {
+                JSONObject data = new JSONObject().put("importance", Math.max(0, Math.min(100, importance)))
+                        .put("pinned", pinned);
+                long rowId = store.addDerivedWithData(gen, k, "memory", work, cleanText, new ArrayList<>(sources), data);
+                if (rowId <= 0) return null;
+                return new Derived(Long.toString(rowId), k, cleanText, List.copyOf(sources), work, now, gen,
+                        Math.max(0, Math.min(100, importance)), pinned, 0L, 0);
+            } catch (RuntimeException | org.json.JSONException ignored) { return null; }
+        }
         Data d = load(p);
         if (d.corrupt) return null;
         String cleanText = text.strip();
@@ -206,6 +250,15 @@ final class UnifiedMemoryLedger {
 
     /** Returns derived records whose sources and text are still alive; dangling records are purged. */
     static List<Derived> liveDerived(NarrativeMemory.Persistence p, long now) {
+        Store store = storeOf(p);
+        if (store != null) {
+            Data sd = load(p);
+            List<Derived> out = new ArrayList<>(sd.derived.values());
+            out.sort(Comparator.comparing((Derived x) -> !x.pinned())
+                    .thenComparing(Comparator.comparingInt(Derived::importance).reversed())
+                    .thenComparing(Comparator.comparingLong(Derived::createdAt).reversed()));
+            return out;
+        }
         Data d = load(p);
         if (d.corrupt) return List.of();
         if (sanitize(d)) save(p, d);
@@ -273,6 +326,8 @@ final class UnifiedMemoryLedger {
     /** Deletes one Store entry: tombstone its id + text hash and remove every dependent derived record. */
     static int onEntryDeleted(NarrativeMemory.Persistence p, long entryId, String text, long now) {
         if (p == null || entryId <= 0) return 0;
+        Store store = storeOf(p);
+        if (store != null) return 0; // canonical Store.delete already removed derived rows/tombstones/index
         Data d = load(p);
         d.generation = Math.max(d.generation + 1, 1);
         LinkedHashSet<String> src = new LinkedHashSet<>();
@@ -288,6 +343,8 @@ final class UnifiedMemoryLedger {
     /** Deletes a work (title/key): removes derived records bound to it and tombstones both identifiers. */
     static int onWorkDeleted(NarrativeMemory.Persistence p, String workKey, String title, long now) {
         if (p == null) return 0;
+        Store store = storeOf(p);
+        if (store != null) return 0; // canonical Store.deleteWorkEntries already removed derived rows/tombstones/index
         Data d = load(p);
         d.generation = Math.max(d.generation + 1, 1);
         LinkedHashSet<String> src = new LinkedHashSet<>();
@@ -322,6 +379,10 @@ final class UnifiedMemoryLedger {
     /** Deletes an arbitrary source id (e.g. episodic id) and removes its derived closure. */
     static int onSourceDeleted(NarrativeMemory.Persistence p, String sourceId, String text, long now) {
         if (p == null || sourceId == null || sourceId.isBlank()) return 0;
+        Store store = storeOf(p);
+        if (store != null) {
+            return store.deleteDerivedBySources(List.of(canonicalSource(sourceId)), "ledger_source_delete");
+        }
         Data d = load(p);
         d.generation = Math.max(d.generation + 1, 1);
         LinkedHashSet<String> src = new LinkedHashSet<>();
@@ -342,25 +403,41 @@ final class UnifiedMemoryLedger {
     static boolean isTextDeleted(NarrativeMemory.Persistence p, String text) {
         String h = hash16(text);
         if (h.isEmpty()) return false;
+        Store store = storeOf(p);
+        if (store != null) return store.isTextTombstoned(text);
         return load(p).deletedHashes.contains(h);
     }
 
     static boolean isSourceDeleted(NarrativeMemory.Persistence p, String sourceId) {
         String s = canonicalSource(sourceId);
         if (s.isEmpty()) return false;
+        Store store = storeOf(p);
+        if (store != null) return store.tombstonedSources().contains(s);
         return load(p).deletedSources.contains(s);
     }
 
     static Set<String> deletedSources(NarrativeMemory.Persistence p) {
+        Store store = storeOf(p);
+        if (store != null) return store.tombstonedSources();
         return new LinkedHashSet<>(load(p).deletedSources);
     }
 
     /** Replacement used by Store/CompanionMemory tests to prove derived data cannot bypass deletion. */
     static int derivedCount(NarrativeMemory.Persistence p) {
+        Store store = storeOf(p);
+        if (store != null) return store.derivedCount();
         return load(p).derived.size();
     }
 
     static String summaryJson(NarrativeMemory.Persistence p) {
+        Store store = storeOf(p);
+        if (store != null) {
+            Set<String> src = store.tombstonedSources();
+            int hashes = 0;
+            for (JSONObject row : store.deletionTombstones()) if (!row.optString("text_hash16", "").isEmpty()) hashes++;
+            return "{\"generation\":" + store.deletionGeneration() + ",\"derived\":" + store.derivedCount()
+                    + ",\"deletedSources\":" + src.size() + ",\"deletedHashes\":" + hashes + "}";
+        }
         Data d = load(p);
         return "{\"generation\":" + d.generation + ",\"derived\":" + d.derived.size()
                 + ",\"deletedSources\":" + d.deletedSources.size() + ",\"deletedHashes\":" + d.deletedHashes.size() + "}";

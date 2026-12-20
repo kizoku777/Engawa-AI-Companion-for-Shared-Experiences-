@@ -25,6 +25,12 @@ final class ApiUsage {
 
     /** Provisional rate approved for 0.6 (2026-12-16). Not fetched from the network. */
     static final double JPY_PER_USD = 150.0;
+    /**
+     * Conservative JPY/USD rate for budget enforcement and planning (2026-12 actual ~161.5).
+     * Legacy rows/tests keep {@link #JPY_PER_USD}; all enforcement/reservation paths use this higher rate so
+     * the 500-yen ceiling is never under-estimated by FX movement.
+     */
+    static final double BUDGET_JPY_PER_USD = 165.0;
 
     static String label(String purpose) {
         return switch (purpose) {

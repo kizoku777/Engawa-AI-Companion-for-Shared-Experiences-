@@ -87,3 +87,45 @@ Phase 16 は検証済み研究と既存製品モジュールを接続し、既�
 - 合成比較: X/YouTube/Web/アニメ/読書勉強 各15分・合計 **40 before/after pairs** を合成オフライン再生で保存（`engawa/quality/phase16/experience_comparison.csv`）。LEGACY 40発話/40 API 相当 → 統合 14ローカル発話/0 API/20無言身体/6沈黙、ユーザー発話中割込み0、緊張場面発話0。**合成データであり人間評価・実機評価ではありません。**
 - 未実施: 物理 Motorola edge 40 実機、人間による面白さ・自然さ評価、実 DeepSeek 課金検証、リリース署名・公開。品質凍結は継続します。
 - 詳細: `engawa/INTEGRATED_FEATURES_REPORT.md`、`engawa/UNIFIED_ARCHITECTURE.md`、`engawa/ACTIVE_EXECUTION_PATHS.md`、`engawa/MASTER_INTEGRATION_MATRIX.csv`、`engawa/REGRESSION_REPORT.md`、`engawa/REAL_DEVICE_CHECKLIST.md`。
+
+
+## Phase 18 — Long-Term Shared Memory Integration (review branch, debug flags OFF)
+
+Branch: `integration/phase18-memory-intelligence` (base `integration/phase16-unified-experience` `745e355`).
+Main is untouched; this is a review branch only. All new Phase 18 flags are debug-only and OFF by default;
+no paid API, GPU, release, signing-key or other-team character/UX change was made.
+
+- **One canonical memory ledger:** schema v6 (`derived_memories` / `derived_sources` /
+  `deletion_tombstones` + `entries.work_key` / `event_key` / `source_ids` / `pinned` / `archived` /
+  retrieval counters) replaces the parallel Phase 16 narrative ledger. `UnifiedMemoryLedger` now delegates
+  to schema v6 for real `Store` handles; the legacy `phase16:memory:ledger` JSON is migrated once and
+  removed. Deleted text hashes block backup-import resurrection; stale writers are rejected by the
+  deletion-generation guard.
+- **Durable search:** SQLite postings index + exact BM25 + lightweight reranker over `muse.db`; benchmarked
+  at 1k / 10k / 100k / 300k synthetic memories; independent natural-Japanese-question evaluation
+  (orthographic variants, work-title omission/paraphrase, old-vs-recent/importance, unknown abstention).
+- **Structured shared experiences:** `SharedExperienceMemory` stores watched videos/anime, web/X findings,
+  game success/failure/comeback, predictions/results, shared jokes and character opinions/changes with
+  stable keys, citations, explicit uncertainty, soft adaptive forgetting and deletion propagation.
+- **Memory-grounded reflection/humor:** `MemoryCognitionBridge` reuses `ReflectionIntegration`,
+  `UnifiedHumorPolicy` and `SpontaneousEmbodiedRouter` (yesterday's video, prediction correction,
+  days-ago game moments, no rejected-joke reuse, cooldown, no interruption), plus opt-in cited memory
+  context (≤3 items / 240 estimated tokens) in `CompanionMemory.promptContext`.
+- **Synthetic evaluation only (not human or LLM-judge):** 120 Japanese shared-experience conversation
+  comparisons across virtual 30/90/365/1095-day checkpoints, reflection evidence audit, humor safety audit,
+  prompt token and ¥500/month budget simulation. See [SHARED_EXPERIENCE_MEMORY_REPORT.md](engawa/SHARED_EXPERIENCE_MEMORY_REPORT.md),
+  [SCHEMA_MIGRATION_REPORT.md](engawa/SCHEMA_MIGRATION_REPORT.md), [REFLECTION_AND_HUMOR_COMPARISON.md](engawa/REFLECTION_AND_HUMOR_COMPARISON.md),
+  [MEMORY_INTEGRATION_REPORT.md](engawa/MEMORY_INTEGRATION_REPORT.md), [API_BUDGET_REPORT.md](engawa/API_BUDGET_REPORT.md),
+  [MEMORY_SEARCH_BENCHMARK.csv](engawa/MEMORY_SEARCH_BENCHMARK.csv), [REGRESSION_REPORT.md](engawa/REGRESSION_REPORT.md),
+  [FAILURE_CASES.json](engawa/FAILURE_CASES.json), [REPRODUCE.md](engawa/REPRODUCE.md), and `engawa/quality/phase18/`.
+- **Quality freeze continues:** no physical-device validation, no release/RC, no main merge until owner
+  review and real-device/human evaluation.
+
+## Phase 18 キャラクター・UX 最終統合（2026-12-20、ブランチ `integration/phase18-character-experience`、main 未マージ）
+
+PR #24（`745e355`、`integration/phase16-unified-experience`）を知能系の正本とし、Phase 17 のキャラクター描画・素材交換パック・縁側/時間テーマ/吹き出し/オンボーディング UX のみを重複ゼロで選択統合しました。**新規実験フラグはすべて既定 OFF**、既存 WebP/PNG 原画無変更、有料 API 0 回・GPU なし・品質凍結継続です。
+
+- **Phase 1（CI 修復）:** `.gitattributes` でキャラクターパックの `.json`/`.md` を `text eol=lf`・画像を `binary` と明示し、`rehash_pack.py`/`build_packs.py` も LF 出力へ修正。Git 正規 LF バイト列から `itako/manifest.json`（`expressions.json` 2517 B）・`aurora_pixel/manifest.json`（`expressions.json` 516 B）を再生成し、Windows/Linux 新規チェックアウト一致および GitHub CI 合格を検証。
+- **Phase 2–3（重複ゼロ合流・素材交換性）:** PR #24 の記憶台帳・削除伝播・構造化反省・UnifiedHumorPolicy/TinyHumorModel・自発発話ゲート・知覚/音響/予算管理を 100% 保持したまま、共通エンジン座標/色ハードコード 0 件の `Stage4CharacterRenderer` + `AndroidCharacterCanvas`（Android 固有不具合 3 件修正済み）・`itako`/`aurora_pixel` パック交換・縁側 UX を統合。作成手順: [CHARACTER_PACK_AUTHORING_GUIDE.md](engawa/CHARACTER_PACK_AUTHORING_GUIDE.md)。
+- **Phase 4（検証）:** JVM **144 suites / 775 tests / 0 failures**、lint **0 errors / 51 warnings**、release Java コンパイル成功、専用 Android 15 エミュレーター（API 35, `emulator-5598`）全回帰 **`OK (82 tests)`・0 failures**（`Phase16UnifiedDeviceTest` 4/4、`ScreenObservationTest` 4/4、`Phase17AndroidCanvasVerificationDeviceTest` 3/3、`UxAfterCaptureAndRegressionDeviceTest` 1/1）、30 分実時間 Android 15 Canvas ソーク **`OK (1 test)`**（1,800.01 s / 38,782 frames / p50 3.644 ms / p99 10.685 ms / PSS 56,975→57,359 kB / inversions 0 / lip-sync conflicts 0 / draw-after-stop 0）、**GitHub Actions CI（PR #27 run `50630266699`）全 3 ジョブ合格**（`debug-apk`・`android-tests` 70 passed / 0 failed / 12 skipped・`upgrade-from-051`）、5 場面共同鑑賞デモ動画（MP4/GIF、モック会話明記）、検証済み Debug APK SHA-256 `59aa152834d72a2fd9a7ca82a597a0fc2e7f4aa491ea655495244dfa295b262d`。
+- **未実施:** 物理 Motorola edge 40 実機、人間による主観評価、実 DeepSeek API 検証、継続リリース署名・公開。詳細: [PHASE18_INTEGRATION_REPORT.md](engawa/PHASE18_INTEGRATION_REPORT.md)。

@@ -1,9 +1,89 @@
 {
-  "schema": "engawa-phase16-failure-cases-v1",
-  "branch": "integration/phase16-unified-experience",
-  "base": "650a21b",
-  "note": "Honest residual limitations and failure cases from Phase 16 integration. Synthetic/emulator evidence only; no physical device or human evaluation performed.",
+  "schema": "engawa-phase18-failure-cases-v1",
+  "branch": "integration/phase18-canonical-memory",
+  "base": "11cde2a (PR #24 Phase16 merge; PR #29 candidate)",
+  "note": "Honest residual limitations and failure cases from Phase 18/Phase 29 integration plus carried-forward Phase 16 cases. Synthetic/emulator evidence only; no physical device, paid API, GPU, human participant or live provider-billing verification. P0 repair evidence: CORE_PRODUCT_INTEGRATION_REPORT.md and quality/phase18/p0-repair/.",
   "cases": [
+    {
+      "id": "P18-F01",
+      "area": "search_quality",
+      "status": "known_limitation",
+      "case": "Kanji <-> kana readings are not normalized: a query such as トウダイ/とうだい does not match a memory written 灯台 (same for 星降る vs ほしふる). The natural evaluation case kanji_kana_limitation expects abstention, not a hit.",
+      "impact": "Users asking with only a kana reading may need to repeat the kanji term; no hallucinated match is produced.",
+      "mitigation": "NFKC width folding and Katakana->Hiragana folding are implemented; Kanji readings require an offline dictionary and were intentionally not guessed. Keep abstention floor."
+    },
+    {
+      "id": "P18-F02",
+      "area": "search_quality",
+      "status": "residual_risk",
+      "case": "Abstention uses a weighted pure-Han/Latin/digit query coverage floor (MIN_COVERAGE=0.45) tuned on synthetic questions. A query sharing enough content terms with a memory despite an unknown modifier could still retrieve it; an observed pure-Han coverage false positive (未知の記事QQQ under 0.35) was fixed at 0.45.",
+      "impact": "Unknown-question abstention is not mathematically guaranteed; real-user relevance and false-grounding rates are unmeasured.",
+      "mitigation": "Natural evaluation covers 41 cases (34 expected + 7 abstain) with 100% top-1 and 100% abstention in the synthetic set; keep debug flag OFF and collect human relevance labels before any rollout."
+    },
+    {
+      "id": "P18-F03",
+      "area": "validation",
+      "status": "not_executed",
+      "case": "Human evaluation and LLM-judge evaluation of naturalness, reflection insight or humor funniness were not performed (0 participants, no judge model).",
+      "impact": "Structural/rule metrics in PHASE18 reports do not prove naturalness or funniness.",
+      "mitigation": "Reports explicitly label results as synthetic/structural; keep Phase18 flags debug-only OFF; future human evaluation protocol required."
+    },
+    {
+      "id": "P18-F04",
+      "area": "long_term_usage",
+      "status": "synthetic_only",
+      "case": "30/90/365/1095-day usage was simulated with synthetic timestamps and synthetic Japanese shared experiences, not real multi-year usage or physical-device storage/battery/thermal measurement. At the 30-day checkpoint adaptive retention archived 0 low-value shared rows (policy keeps memories younger than roughly 35 days).",
+      "impact": "Long-term policy thresholds and prompt token averages may differ on real usage; automatic forgetting is soft (archived=1, still visible/exportable), not physical deletion.",
+      "mitigation": "Explicit user delete remains physical/tombstoned; evaluation JSON includes all checkpoints and raw rows; re-evaluate on real device before enabling retention flag."
+    },
+    {
+      "id": "P18-F05",
+      "area": "migration",
+      "status": "known_limitation",
+      "case": "Legacy Phase 16 narrative ledger migration (phase16:memory:ledger -> schema v6) drops derived records that only cite opaque pre-v6 source ids such as derived:d_*, because MemoryKeys accepts only entry:<digits>, derived:<digits>, event:<nonempty>, work:<nonempty>. The legacy key is deleted after migration; a successfully migrated DB cannot roll back to the old narrative ledger (failed schema upgrade transactions still roll back).",
+      "impact": "Some opaque legacy derived rows are intentionally not carried forward; returning to a pre-v6 build after successful migration is not supported without backup export/reimport.",
+      "mitigation": "Fail-closed source validation and tombstone hash migration prevent resurrecting deleted data; legacy key is migrated once and removed to eliminate the double ledger; Phase18SharedMemoryDeviceTest verifies one-time migration and reopen idempotence."
+    },
+    {
+      "id": "P18-F06",
+      "area": "cost",
+      "status": "estimate_only",
+      "case": "No paid DeepSeek API request was made in Phase 18 or the PR #29 P0 repair. Cost projections use the ApiUsage deepseek-flash price table checked 2026-12-16, assumed base prompt 1200 tokens / output 220 tokens, and a 60h (2h/day x 30d) schedule; UnifiedBudgetGuard simulation is local arithmetic/persistence only. P0 repair: the guard is now always ON for DeepSeek with conservative 165 JPY/USD and legacy monthly default 303 cents (<= 500 yen at 165).",
+      "impact": "Real billing, cache-hit mix, provider token counts, card FX/fees and latency are unverified.",
+      "mitigation": "Conservative peak-price upper bound is reported alongside simulation; monthly cap is 500 yen in code and enforced for all DeepSeek requests; keeping Phase18 context flag OFF yields zero added cost. Live reconciliation requires an approved paid test (P29-F03)."
+    },
+    {
+      "id": "P18-F07",
+      "area": "integration_scope",
+      "status": "by_design",
+      "case": "P0 repair (PR #29): debug-only default-OFF runtime hooks in AutonomyHost now write canonical schema v6 memory (SharedExperienceMemory.record), structured reflection (MemoryCognitionBridge -> ReflectionIntegration), humor use (HumorIntegration.recordUse) and explicit-rejection feedback (HumorIntegration.onExplicitReject/onFeedback) when the corresponding Phase16/Phase18 flags are enabled. Prompt context stays behind phase18MemoryContext (schema v6 takes precedence over the retired Phase16 JSON context). All flags remain debug-only OFF by default; no normal user setting was added.",
+      "impact": "With all flags OFF (default/release) no new runtime writes occur beyond existing product behavior. When debug opt-in is enabled, synthetic Android integration tests confirmed device and cloud+deepseek (offline) writes; physical-device behavior is still pending.",
+      "mitigation": "Default-OFF debug flags + source/writer contract tests + Android runtime integration test; release builds fail closed."
+    },
+    {
+      "id": "P18-F08",
+      "area": "benchmark",
+      "status": "emulator_only",
+      "case": "Memory search benchmarks at 1k/10k/100k/300k memories ran on an Android 15 x86_64 emulator using synthetic data and framework SQLite/Java BM25, not a physical device; 300k rows create a large ~500MB database. Lexical retrieval cannot match pure semantic paraphrases with no shared terms.",
+      "impact": "Physical-device CPU/PSS/thermal/battery, real-world paraphrase recall and production database size remain unverified; no embedding model/GPU is used.",
+      "mitigation": "See MEMORY_SEARCH_BENCHMARK.csv and MEMORY_SEARCH_BENCHMARK_REPORT sections; natural Japanese evaluation includes paraphrases/title omission; keep opt-in flags OFF until real-device review."
+    },
+    {
+      "id": "P18-F09",
+      "area": "scope_limits",
+      "status": "not_executed",
+      "case": "Physical Motorola edge 40 validation, release signing key registration, public release/RC publication, live API billing checks and human evaluation were not performed. PR #29 local Android 15 emulator verification covered 114 tests (93 passed / 21 existing opt-in skips / 0 failed); CI run 50650072881 passed debug-apk, android-tests and upgrade-from-051, while release gates and physical devices remain pending.",
+      "impact": "PR #29 is a reviewable debug-verified integration candidate only; quality freeze and public-release hold continue.",
+      "mitigation": "No direct main push, no release/tag/signing-key change, no default flag enablement; PR CI and owner review required."
+    },
+    {
+      "id": "P18-F10",
+      "area": "integration_scope",
+      "status": "by_design",
+      "case": "SharedExperienceMemory.recall only returns entries whose event_key starts with shared:. Plain legacy entries (episodic/Phase16/Phase10 rows without a shared event key) are still handled by the existing prompt/legacy paths, not by the Phase18 shared-memory context.",
+      "impact": "Phase18 cited context covers structured shared experiences recorded through SharedExperienceMemory, not the entire legacy memory store.",
+      "mitigation": "Keep existing legacy prompt path unchanged (safe fallback); future migration can map selected legacy rows into structured categories after review."
+    },
     {
       "id": "P16-F01",
       "area": "validation",
@@ -80,9 +160,9 @@
       "id": "P16-F10",
       "area": "perception",
       "status": "contract_only",
-      "case": "Social & Web Understanding research is in_progress/partial (no real X screens, no GPU teacher, no human eval). ArticleBodyExtractor/NearDupSimHash/Bm25 research heuristics were not integrated.",
-      "impact": "X/web platforms emit input contracts and only local line filtering/dedupe; extraction quality on real pages unmeasured.",
-      "mitigation": "No false claim of research integration; router limits persistent data and applies consent/redaction."
+      "case": "Social & Web Understanding research is in_progress/partial (no real X screens, no GPU teacher, no human eval). YouTube/X/Web Method C deterministic rules were NOT ported in PR #29; per scope decision porting belongs to Phase 19. ArticleBodyExtractor/NearDupSimHash/Bm25 research heuristics were not integrated.",
+      "impact": "X/web platforms emit input contracts and only local line filtering/dedupe; content-understanding 90% target and real-page extraction quality remain unverified/not achieved.",
+      "mitigation": "No false claim of research integration; router applies consent/redaction; P29-F01 tracks Phase 19 scope."
     },
     {
       "id": "P16-F11",
@@ -96,9 +176,9 @@
       "id": "P16-F12",
       "area": "budget",
       "status": "limited",
-      "case": "Budget guard is an estimate using pinned price table (DeepSeek Flash 2026-12-16) and FX 150 JPY/USD; provider price changes or over-reported tokens can differ from actual bill. Overflow above cap is clamped in ledger.",
-      "impact": "Ledger never exceeds ¥500 ceiling, but clamped overflow micro-yen may undercount actual provider cost in rare overage.",
-      "mitigation": "Conservative peak-price hold with image+max output; clamped overflow recorded; live billing verification requires approved key test."
+      "case": "Budget guard is an estimate using pinned price table (DeepSeek Flash 2026-12-16). P0 repair enforces conservative FX 165 JPY/USD for reservation/settlement/planning (legacy usage rows/display keep ApiUsage.JPY_PER_USD=150.0). Provider price changes, card FX/fees or over-reported tokens can still differ from the actual bill; overflow above the cap is clamped in the ledger.",
+      "impact": "Ledger never exceeds the 500-yen ceiling, but clamped overflow micro-yen may undercount actual provider cost in rare overage and card fees are unmodeled.",
+      "mitigation": "Conservative peak-price hold with image+max output+reasoning and 165 FX; clamped overflow recorded; live billing verification requires approved key test (P29-F03)."
     },
     {
       "id": "P16-F13",
@@ -128,9 +208,41 @@
       "id": "P16-F16",
       "area": "release",
       "status": "pending",
-      "case": "Release signing keys not configured; release APK signing job skipped; Phase 15.1 was merged via PR #22 (`2c83d36`), but Phase 16 (this branch) remains unmerged to main; quality freeze remains.",
-      "impact": "No signed release or publication; branch only for review.",
-      "mitigation": "Do not register keys or publish; wait owner review/merge."
+      "case": "Release signing keys not configured; release APK signing job skipped on pull requests. Issue #21/PR #22 and PR #24 (Phase 16) are merged to main. PR #29 (Phase 18/19 integration candidate with P0 repairs) has CI run 50650072881 passing debug-apk/android-tests/upgrade-from-051 but remains open Draft and unmerged; quality freeze for public release remains.",
+      "impact": "No signed release or publication; PR #29 is an integration candidate only.",
+      "mitigation": "Do not register keys or publish; wait for PR #29 CI success, owner review, credit/thermal physical-device review and explicit owner approval."
+    },
+    {
+      "id": "P29-F01",
+      "area": "integration_scope",
+      "status": "deferred_phase19",
+      "case": "MB-P0-06: Social-Web Stage 2 Method C (YouTube/X/Web deterministic classification/extraction) and the 90% content-understanding target are not implemented in PR #29; porting belongs to Phase 19. GPU embedding/teacher research belongs to another owner.",
+      "impact": "First-milestone content understanding remains not achieved/unverified; public release stays NO-GO.",
+      "mitigation": "Keep experimental flags OFF; do not claim Method C integration; Phase 19 owner must port, test on Android and run Motorola edge 40 human evaluation (>=90 scenes, >=90% understanding, <=5% unsupported)."
+    },
+    {
+      "id": "P29-F02",
+      "area": "runtime_verification",
+      "status": "emulator_only",
+      "case": "PR #29 P0 runtime paths were verified on dedicated Android 15 emulator with synthetic screen/context and a fake Stage returning a real WorldModelSession OCC reading for the deterministic humor SPEAK case. No physical device, real OCR/audio pipeline, real user conversation or long-duration soak was re-run in this repair pass.",
+      "impact": "Emulator results confirm call paths/writes but do not prove real-device thermal/battery/latency/naturalness behavior.",
+      "mitigation": "Default flags remain OFF; run physical Motorola edge 40 30/60/120-minute evaluation and human review before any default enablement."
+    },
+    {
+      "id": "P29-F03",
+      "area": "budget",
+      "status": "no_paid_call",
+      "case": "Monthly 500-yen guard is now always enforced for DeepSeek with 165 JPY/USD and default legacy monthly cap 303 cents, but zero paid DeepSeek API calls were made. Actual provider billing, cache-hit mix, off-peak discounts and card FX/fees were not reconciled against the ledger.",
+      "impact": "Arithmetic enforcement is verified locally; real invoice variance beyond conservative pricing assumptions is unmeasured.",
+      "mitigation": "Keep conservative peak-price holds, images/max output/reasoning/cache accounting and clamped overflow; run an approved small paid API reconciliation before public release."
+    },
+    {
+      "id": "P29-F04",
+      "area": "release_gate",
+      "status": "pending_ci_and_owner",
+      "case": "Local repair pass verified full JVM (150 suites / 805 tests) and CI-equivalent Android 15 suite (114 tests / 93 passed / 21 existing opt-in skips / 0 failed). PR #29 CI jobs (debug-apk, android-tests, upgrade-from-051), published 0.5.1-preview in-place update with release key, and owner review/merge have not yet completed.",
+      "impact": "Public release/tag/signing-key change remains blocked; PR #29 is not merged.",
+      "mitigation": "Push repair commit to PR #29, require all CI jobs green, review diff, keep release freeze until explicit owner decision."
     }
   ]
 }

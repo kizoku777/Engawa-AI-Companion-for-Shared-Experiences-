@@ -32,6 +32,9 @@ final class MemoryIndex {
         for (int i = 0; i < text.length(); ) {
             int cp = text.codePointAt(i);
             i += Character.charCount(cp);
+            // Phase 18 Japanese orthographic normalization: fold Katakana (after NFKC half-width folding)
+            // to Hiragana so ???? and ???? share index terms. Kanji readings are not guessed.
+            if (cp >= 0x30A1 && cp <= 0x30F6) cp -= 0x60;
             Character.UnicodeScript script = Character.UnicodeScript.of(cp);
             boolean east = script == Character.UnicodeScript.HAN || script == Character.UnicodeScript.HIRAGANA
                     || script == Character.UnicodeScript.KATAKANA || script == Character.UnicodeScript.HANGUL || cp == 'ー';
@@ -118,6 +121,25 @@ final class MemoryIndex {
         if (raw <= 0) return 0;
         double[] p = sigmoidParams(queryTerms);
         return 1 / (1 + Math.exp(-p[1] * (raw - p[0])));
+    }
+
+    /**
+     * Terms carrying unambiguous lexical content for the Phase 18 abstention floor: pure Han runs
+     * (bigram or unigram), Latin words and digits. Bigrams that only exist across a Hiragana particle
+     * boundary (e.g. "??", "??") are excluded so natural question endings do not inflate the
+     * denominator; Hiragana-only queries fall back to all terms in the search layer.
+     */
+    static boolean isCoverageTerm(String term) {
+        if (term == null || term.isEmpty()) return false;
+        for (int i = 0; i < term.length(); ) {
+            int cp = term.codePointAt(i);
+            i += Character.charCount(cp);
+            Character.UnicodeScript s = Character.UnicodeScript.of(cp);
+            if (s == Character.UnicodeScript.HAN || s == Character.UnicodeScript.LATIN
+                    || Character.isDigit(cp)) continue;
+            return false;
+        }
+        return true;
     }
 
     /**

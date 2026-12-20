@@ -24,6 +24,8 @@ final class NarrativeMemory {
         void write(String key, String value);
         void delete(String key);
         List<String> keys(String prefix);
+        /** Non-null only for the real schema v6 Store-backed handle; lets memory adapters use canonical tables. */
+        default dev.muse.plus.Store storeBacking() { return null; }
     }
 
     record WorkRef(String key, String title, int episode) {}

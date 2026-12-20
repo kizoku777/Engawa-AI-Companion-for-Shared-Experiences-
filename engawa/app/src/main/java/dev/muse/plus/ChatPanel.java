@@ -33,7 +33,7 @@ final class ChatPanel {
         this.voice = voice;
         store = Store.get(context);
         view = Ui.column(context);
-        view.setBackgroundColor(Ui.BG);
+        view.setBackgroundColor(Ui.bg());
         Ui.padding(view, 12, 8);
 
         status = Ui.text(context, label(), 12, Ui.MUTED);
@@ -50,11 +50,11 @@ final class ChatPanel {
         screen = new Switch(context);
         screen.setText("画面を見る");
         screen.setTextSize(13);
-        screen.setTextColor(Ui.TEXT);
+        screen.setTextColor(Ui.textColor());
         save = new Switch(context);
         save.setText("会話を残す");
         save.setTextSize(13);
-        save.setTextColor(Ui.TEXT);
+        save.setTextColor(Ui.textColor());
         save.setChecked(store.flag("history"));
         LinearLayout toggles = Ui.row(context);
         Ui.padding(toggles, 4, 4);
@@ -136,8 +136,8 @@ final class ChatPanel {
         TextView line = Ui.text(c, speaker + "\n" + body, 14, Ui.TEXT);
         line.setTextIsSelectable(true);
         line.setBackground(isUser
-                ? Ui.outlined(c, Ui.ACCENT_SOFT, 0xFFF3CED9, 18)
-                : Ui.outlined(c, Ui.SURFACE, Ui.BORDER, 18));
+                ? Ui.outlined(c, Ui.accentSoft(), Ui.border(), 18)
+                : Ui.outlined(c, Ui.surface(), Ui.border(), 18));
         Ui.padding(line, 14, 10);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
         lp.topMargin = Ui.dp(c, 8);
@@ -238,10 +238,17 @@ final class ChatPanel {
         } catch (RuntimeException ignored) {}
         String adaptationHint = "";
         try { adaptationHint = store.adaptation().toneHint(); } catch (RuntimeException ignored) {}
+        // Phase 17 shared-experience recall / own personality fragment (explicit debug opt-in only; empty otherwise).
+        String phase17Context = "";
+        try {
+            String p17Work = ViewingSession.clean(store.text("workTitle", ""));
+            phase17Context = Phase17Coordinator.chatPromptContext(store, query, p17Work, System.currentTimeMillis());
+        } catch (RuntimeException ignored) {}
         String context = moment + previous + (relation.isBlank() ? "" : "\n[記憶の関係]\n" + relation)
                 + "\n" + diary + related
                 + (eventContext.isBlank() ? "" : "\n[共通イベント]\n" + eventContext) + v4Candidate
-                + (adaptationHint.isBlank() ? "" : "\n[接し方の好み（ユーザー設定・端末内学習）]\n" + adaptationHint);
+                + (adaptationHint.isBlank() ? "" : "\n[接し方の好み（ユーザー設定・端末内学習）]\n" + adaptationHint)
+                + (phase17Context.isBlank() ? "" : "\n" + phase17Context);
         boolean remember = save.isChecked();
         if (remember) try {
             var memory = CompanionMemory.get(store.context());

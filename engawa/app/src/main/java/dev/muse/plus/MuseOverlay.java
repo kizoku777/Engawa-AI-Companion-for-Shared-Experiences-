@@ -105,26 +105,57 @@ public final class MuseOverlay extends Service {
     private String bubble = "";
     private TextView showingBubble;
     private String bubbleStyle="", bubbleStyleOverride="";
+    private SpeechBubbleStyle.Emotion bubbleEmotion = SpeechBubbleStyle.Emotion.NORMAL;
+    private final SpeechExpressionDirector uxDirector = new SpeechExpressionDirector();
     private void presentBubble(TextView view){
         showingBubble=view;
         String line=bubble;
-        view.setAlpha(0);
-        view.setTranslationY(Ui.dp(this,5));
-        view.animate().alpha(1).translationY(0).setDuration(180).start();
-        view.setContentDescription(bubbleStyle+" "+line);
-        view.setTextColor(store.flag("lightBubble") ? 0xff463458 : "思い出".equals(bubbleStyle) ? Ui.ACCENT : Ui.TEXT);
-        if("驚き".equals(bubbleStyle))view.setTranslationY(Ui.dp(this,12));
-        view.post(new Runnable(){
-            int shown;
-            @Override public void run(){
-                if(showingBubble!=view || !view.isAttachedToWindow() || !line.equals(bubble)
-                        || !getSystemService(PowerManager.class).isInteractive())return;
-                int left=line.codePointCount(shown,line.length());
-                shown=line.offsetByCodePoints(shown,Math.min(left,speaking?1:2));
-                view.setText(line.substring(0,shown));
-                if(shown<line.length())view.postDelayed(this,speaking?75:42);
-            }
-        });
+        TimeTheme.Palette palette = TimeTheme.sync(store.prefs);
+        boolean reduced = Ui.reducedMotion(this);
+        SpeechBubbleStyle.Emotion em = bubbleEmotion != null ? bubbleEmotion
+                : SpeechBubbleStyle.classify(bubbleStyle, mood != null ? mood.expression() : "", line);
+        SpeechBubbleStyle.Visual visual = SpeechBubbleStyle.visualFor(em, palette, reduced);
+        int fill = store.flag("lightBubble") ? (palette.night() ? 0xF537324A : Ui.BUBBLE_LAVENDER) : visual.fillArgb();
+        int border = visual.borderArgb();
+        int textColor = store.flag("lightBubble") ? (palette.night() ? 0xFFE6E1EF : 0xff463458) : visual.textArgb();
+        view.setBackground(Ui.outlined(this, fill, border, visual.cornerRadiusDp()));
+        view.setTextColor(textColor);
+        String prefix = (visual.cueTag() != null && !visual.cueTag().isEmpty()) ? visual.cueTag() + "\n" : "";
+        String display = prefix + line + (SpeechBubbleStyle.needsExpand(line) ? "\n〔タップで全文・履歴〕" : "");
+        view.setText(display);
+        view.setContentDescription(em.label + " " + bubbleStyle + " " + line);
+        syncBubbleToneToEmotion(bubbleStyle);
+        view.animate().cancel();
+        if (reduced || visual.entranceMs() <= 0L) {
+            view.setAlpha(1f);
+            view.setTranslationY(0f);
+        } else {
+            view.setAlpha(0f);
+            float startDy = em == SpeechBubbleStyle.Emotion.SURPRISE ? Ui.dp(this, 10) : Ui.dp(this, 5);
+            view.setTranslationY(startDy);
+            view.animate().alpha(1f).translationY(0f).setDuration(visual.entranceMs()).start();
+        }
+    }
+    private void syncBubbleToneToEmotion(String style) {
+        if (style == null || style.isEmpty()) return;
+        String emo = bubbleToneEmotion(style);
+        if (emo.isEmpty()) return;
+        if (mascot != null && mascot.portable() != null && mascot.portable().active()) {
+            mascot.portable().rig().setEmotion(emo, 0.95);
+        }
+    }
+
+    /** Maps speech bubble style to a matching facial emotion (prevents idle face on surprise/tsukkomi bubbles). */
+    static String bubbleToneEmotion(String style) {
+        if (style == null) return "";
+        return switch (style) {
+            case "驚き" -> "surprise";
+            case "ツッコミ" -> "smug";
+            case "予想" -> "curious";
+            case "思い出" -> "relaxed";
+            case "質問" -> "curious";
+            default -> "";
+        };
     }
     private void fadeBubble(){
         TextView current=showingBubble;
@@ -306,7 +337,6 @@ public final class MuseOverlay extends Service {
     // Phase 14: Stage 8 gate signal state + embodied reaction scheduler (sealed until validated).
     private final Stage8GateSignalState stage8GateSignals = new Stage8GateSignalState();
     private final Stage11AcousticGate stage11AcousticGate = new Stage11AcousticGate();
-    private final UnifiedExperienceController unifiedExperience = new UnifiedExperienceController();
     private final EmbodiedReactionScheduler embodiedReactionScheduler = new EmbodiedReactionScheduler();
     private ShadowEvaluationLog shadowEvaluationLog;
     private long shadowEvaluationLogEpoch = -1L;
@@ -694,6 +724,12 @@ public final class MuseOverlay extends Service {
         new Thread(()->{
             try{
                 var art=new WebpMascot(getAssets(),power::isInteractive,512);
+                try {
+                    if (CharacterAnimationFlags.portablePack(store)) {
+                        var portable = PortableCharacterController.create(getAssets(), store);
+                        if (portable != null) art.attachPortable(portable);
+                    }
+                } catch (RuntimeException ignored) { /* fail closed to legacy WebpMascot */ }
                 main.post(()->{
                     if(destroyed)return;
                     mascot=art;
@@ -1330,12 +1366,14 @@ public final class MuseOverlay extends Service {
                     || !getSystemService(PowerManager.class).isInteractive())return;
             if(!ok)quickDraft=text;
             bubbleStyle="返答";
+            String reactionEvt = ok ? ChatPanel.reaction(answer) : "worry";
+            bubbleEmotion = SpeechBubbleStyle.classify(bubbleStyle, reactionEvt, answer);
             bubble=answer;
             bubbleSaved=true;
+            if(ok)previewExpression(reactionEvt);
             render(false);
-            if(ok)previewExpression(ChatPanel.reaction(answer));
             main.removeCallbacks(dismissBubble);
-            main.postDelayed(dismissBubble,Math.min(30000L,5500L+answer.length()*155L));
+            main.postDelayed(dismissBubble, SpeechBubbleStyle.readingDurationMs(answer, bubbleEmotion, false));
             state("待機中");
         });
     }
@@ -1353,7 +1391,7 @@ public final class MuseOverlay extends Service {
         // Opening the chat turns the character to the user; the posture returns after it closes.
         if (open) posture.tick(SystemClock.elapsedRealtime(), new ViewingPosture.Input(false, true, 0));
         surface = Ui.column(this);
-        if (open) surface.setBackground(Ui.outlined(this, Ui.BG, Ui.BORDER, 22));
+        if (open) surface.setBackground(Ui.outlined(this, Ui.bg(), Ui.border(), 22));
         Ui.padding(surface, open ? 14 : 2, open ? 7 : 2);
         int focus = open ? WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
                 : WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
@@ -1428,15 +1466,18 @@ public final class MuseOverlay extends Service {
             surface.addView(characterRow);
             TextView suggestion = null;
             badgeOffset = 0;
+            int maxBubbleW = Ui.dp(this, 210);
             if (!bubble.isBlank()) {
-                suggestion = Ui.text(this,bubble,store.number("bubbleText",14),Ui.TEXT);
-                presentBubble(suggestion);
-                suggestion.setMaxWidth(Ui.dp(this, 200));
-                suggestion.setBackground(Ui.outlined(this, store.flag("lightBubble") ? Ui.BUBBLE_LAVENDER : Ui.BUBBLE_BG, Ui.BORDER, 20));
+                suggestion = Ui.text(this,bubble,store.number("bubbleText",14),Ui.textColor());
+                int maxScreenBubble = (int) (getResources().getDisplayMetrics().widthPixels * 0.54f);
+                maxBubbleW = Math.min(Ui.dp(this, 210), Math.max(Ui.dp(this, 120), maxScreenBubble));
+                suggestion.setMaxWidth(maxBubbleW);
                 suggestion.setElevation(Ui.dp(this, 4));
                 Ui.padding(suggestion, 14, 10);
-                suggestion.setMaxLines(4);
+                boolean compactTone = "予想".equals(bubbleStyle) || "思い出".equals(bubbleStyle);
+                suggestion.setMaxLines(compactTone ? 3 : (SpeechBubbleStyle.needsExpand(bubble) ? 5 : 4));
                 suggestion.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                presentBubble(suggestion);
                 suggestion.setOnClickListener(v -> render(true));
                 suggestion.setOnTouchListener(new View.OnTouchListener() {
                     float start;
@@ -1450,8 +1491,10 @@ public final class MuseOverlay extends Service {
                         return true;
                     }
                 });
-                int bubbleWidth = Math.min(Ui.dp(this, 190), Math.max(Ui.dp(this, 90), maxOffset(true) - Ui.dp(this, 130)));
+                int bubbleWidth = Math.min(maxBubbleW, Math.min(Ui.dp(this, 200), Math.max(Ui.dp(this, 96), maxOffset(true) - Ui.dp(this, 130))));
                 boolean bubbleOnLeft = anchorX > maxOffset(true) / 2;
+                int subtitleSafeMaxY = Math.max(Ui.dp(this, 48), (int) (maxOffset(false) * 0.72f) - badgeSize());
+                if (params.y > subtitleSafeMaxY) params.y = subtitleSafeMaxY;
                 if (bubbleOnLeft) {
                     badgeOffset = bubbleWidth;
                     params.x = Math.max(0, anchorX - badgeOffset);
@@ -1574,6 +1617,7 @@ public final class MuseOverlay extends Service {
                     }
                     if(action==MotionEvent.ACTION_UP && nativePack() && mascot.track.expansion!=null)
                         gesture(params.x<startX?"walk_left":"lifted",true,.8f);
+                    VerandaTutorial.markDone(store.prefs, VerandaTutorial.Step.DRAG_OVERLAY);
                     store.prefs.edit().putInt("x", params.x + badgeOffset).putInt("y", params.y).apply();
                     return true;
                 }
@@ -1585,7 +1629,9 @@ public final class MuseOverlay extends Service {
 
     private void characterMenu(TextView anchor) {
         var menu = new android.widget.PopupMenu(this, anchor);
+        boolean observing = store.flag("observe");
         menu.getMenu().add(0, 6, 0, "会話履歴・画面参照");
+        menu.getMenu().add(0, 7, 0, observing ? "観察を一時停止" : "観察を再開（設定）");
         menu.getMenu().add(0, 1, 0, "なでる");
         menu.getMenu().add(0, 2, 0, "左端へ");
         menu.getMenu().add(0, 3, 0, "右端へ");
@@ -1595,20 +1641,39 @@ public final class MuseOverlay extends Service {
             if (badge != anchor) return false;
             switch (item.getItemId()) {
                 case 6 -> render(true);
+                case 7 -> {
+                    if (store.flag("observe")) {
+                        uxDirector.onEmergencyStop();
+                        store.prefs.edit().putBoolean("observe", false).putBoolean("audioContext", false).apply();
+                        stopService(new Intent(this, PlaybackService.class));
+                        cancelObservation();
+                        hideBubble();
+                        resetScene();
+                        VerandaTutorial.markDone(store.prefs, VerandaTutorial.Step.STOP_OBSERVATION);
+                        state("観察一時停止中");
+                        android.widget.Toast.makeText(this, "観察を一時停止しました（常駐は継続）", android.widget.Toast.LENGTH_SHORT).show();
+                    } else {
+                        openActivity("settings");
+                    }
+                }
                 case 1 -> previewExpression("pet");
                 case 2, 3 -> {
                     store.prefs.edit().putInt("x", item.getItemId() == 2 ? 0 : maxOffset(true)).apply();
                     render(false);
                 }
-                case 4 -> stopSelf();
+                case 4 -> {
+                    uxDirector.onEmergencyStop();
+                    stopSelf();
+                }
                 case 5 -> {
+                    uxDirector.onEmergencyStop();
                     voice.stop();
                     hideBubble();
                     cancelObservation();
                     resetScene();
                     life.pause(SystemClock.elapsedRealtime());
                     removeSurface();
-                    main.postDelayed(() -> { if (active == this && surface == null) render(false); }, 60000);
+                    main.postDelayed(() -> { if (active == this && surface == null) { uxDirector.onResumeSession(); render(false); } }, 60000);
                 }
                 default -> { return false; }
             }
@@ -1706,6 +1771,10 @@ public final class MuseOverlay extends Service {
     boolean audioAllowed(String app){
         return eligible() && SystemClock.uptimeMillis()-userAt>12000 && !PhoneTools.running() && ScreenAccess.active.playbackSafe(app);
     }
+    /** Real playback-audio availability for Stage11AcousticGate / UnifiedPerceptionRouter (no fake consent=available). */
+    private boolean playbackAudioAvailable() {
+        return store != null && store.flag("audioContext") && PlaybackService.active != null;
+    }
     final Cognition cognition=new Cognition();
     private void bindEvidence(String app){cognition.bind(app,store.text("workTitle",""));}
     private ShadowEvaluationLog shadowEvaluationLog(long nowUptime) {
@@ -1734,6 +1803,8 @@ public final class MuseOverlay extends Service {
     void acoustic(String app,long at,java.util.List<AcousticEvents.Hit> hits){
         if (store == null || !store.permitted(app)) return;
         bindEvidence(app);
+        stage11AcousticGate.audioAvailable(playbackAudioAvailable());
+        stage11AcousticGate.vadFrame(SystemClock.uptimeMillis(), vadState.available() && vadState.speech());
         if (Phase16Flags.enabled(store, Phase16Flags.PERCEPTION)) {
             hits = stage11AcousticGate.accept(at, hits);
         }
@@ -1806,6 +1877,8 @@ public final class MuseOverlay extends Service {
     void vad(String app,long at,SileroVadGate.State state){
         if (store == null || !store.permitted(app)) return;
         if (state != null) vadState = state;
+        stage11AcousticGate.audioAvailable(playbackAudioAvailable());
+        stage11AcousticGate.vadFrame(SystemClock.uptimeMillis(), state != null && state.available() && state.speech());
         // Phase 14: VAD speech is one of the three fresh audio-evidence sources for audio_available (numeric only).
         if (state != null && state.available() && state.speech()) {
             stage8GateSignals.recordVadEvidence(SystemClock.uptimeMillis());
@@ -2061,7 +2134,7 @@ public final class MuseOverlay extends Service {
         }
     }
     private void scheduleNarrativeSave() { main.removeCallbacks(saveNarrative); main.postDelayed(saveNarrative, 30000); }
-    void userSpeaking(){userAt=SystemClock.uptimeMillis();awareness.userSpeech(userAt);voice.stop();cancelObservation();PlaybackService.kick();if(embodiedEnabled())embodiedEvent("user","","user:"+(SystemClock.uptimeMillis()/400L),"",true);}
+    void userSpeaking(){uxDirector.onUserSpeaking(true);userAt=SystemClock.uptimeMillis();awareness.userSpeech(userAt);voice.stop();cancelObservation();PlaybackService.kick();if(embodiedEnabled())embodiedEvent("user","","user:"+(SystemClock.uptimeMillis()/400L),"",true);}
 
     // A transition can happen while the IME is still open or before the service binds.
     // Re-arm only a missing observation. Do not reset the debounce timer on static screens.
@@ -2096,7 +2169,7 @@ public final class MuseOverlay extends Service {
         recentScenes.reset();
         stage8GateSignals.reset();
         stage11AcousticGate.reset();
-        unifiedExperience.reset();
+        if (autonomy != null) autonomy.resetRuntimeState();
         embodiedReactionScheduler.reset();
         awareness.reset();
         cognitionEvents.clear();previousGrid=ScreenChangeAnalyzer.Grid.EMPTY;screenChange=ScreenChangeAnalyzer.Change.NONE;screenChangeValid=false;
@@ -2504,7 +2577,12 @@ public final class MuseOverlay extends Service {
             PersonalAdaptationPort adaptationPort = adaptationPort();
             String adaptActivity = viewingStatus();
             double adaptFocus = ("読書".equals(adaptActivity) || "勉強".equals(adaptActivity)) ? 0.85 : 0.3;
-            if (world != null && autonomous() && store.prefs.getBoolean("worldModelReflect", true)
+            // Canonical ReflectionIntegration owns structured reflection writes/speech when its opt-in flags
+            // are on; keep the legacy Phase 11 spontaneous-reflection line single-sourced (no double speech).
+            boolean canonicalReflection = Phase16Flags.enabled(store, Phase16Flags.REFLECTION)
+                    || Phase18Flags.enabled(store, Phase18Flags.REFLECTION_MEMORY);
+            if (world != null && autonomous() && !canonicalReflection
+                    && store.prefs.getBoolean("worldModelReflect", true)
                     && adaptationPort.allowDuringFocus("observation", adaptFocus)
                     && !speaking && !answering && bubble.isEmpty()
                     && !awareness.userSpeaking(worldUptime) && !awareness.mediaDialogue(worldUptime)
@@ -2699,6 +2777,18 @@ public final class MuseOverlay extends Service {
             if (active == MuseOverlay.this) state("観察待機中");
         }
         @Override public void perform(AutonomyTypes.Decision d, AutonomyBridge.Observation o) { performDecision(d, o); }
+        @Override public WorldModelSession worldModelForPhase17() {
+            WorldModelSession w = worldModel;
+            return w != null && store != null && worldModelEpoch == store.clearEpoch() ? w : null;
+        }
+        @Override public Stage11AcousticGate acousticGate() { return stage11AcousticGate; }
+        @Override public boolean playbackAudioAvailable() { return MuseOverlay.this.playbackAudioAvailable(); }
+        @Override public boolean vadSpeechNow() { return vadState.available() && vadState.speech(); }
+        @Override public RuntimeBudget.Tier runtimeTier() { return budgetState().tier(); }
+        @Override public boolean unifiedSpeaking() { return speaking; }
+        @Override public boolean unifiedAnswering() { return answering; }
+        @Override public boolean unifiedBubbleVisible() { return !bubble.isEmpty(); }
+        @Override public boolean embodiedReady() { return embodiedEnabled(); }
         @Override public void thought(String raw, AutonomyBridge.Observation o) {
             if (narrative == null) return;
             // The model's checks are re-read on this screen, its prediction validated, as on the legacy path (PR #10).
@@ -2950,77 +3040,6 @@ public final class MuseOverlay extends Service {
         return decision == null || decision.allowSpeechOutput();
     }
 
-    /** Phase 16 unified controller invocation for one observation (debug opt-in; null when flag off or on error). */
-    private UnifiedExperienceController.Decision unifiedExperienceStep(ScreenAccess.Frame frame, ContextEngine.Situation situation,
-            Stage8GateSignals gateSignals, CompanionPolicy.Gate gate, boolean gateBudget, boolean gateQuiet, long gateAt, long wallNow) {
-        if (store == null || !Phase16Flags.enabled(store, Phase16Flags.EXPERIENCE)) return null;
-        try {
-            OccAppraisal.Reading occ = null;
-            try {
-                if (worldModel != null && worldModel.companion() != null) occ = worldModel.companion().appraisal().peek(wallNow);
-            } catch (RuntimeException ignored) {}
-            dev.engawa.policy.SpontaneousSpeechGate.Features features = SpontaneousSpeechIntegration.features(situation, gateSignals, gateBudget,
-                    -1f, gateQuiet, SpontaneousSpeechIntegration.embodiedReady(embodiedEnabled(), embodied), false, occ, wallNow);
-            SpontaneousEmbodiedRouter.Input embodiedIn = SpontaneousEmbodiedRouter.Input
-                    .of(gateAt, features, gate, situation.activity())
-                    .busy(speaking, answering, !bubble.isEmpty());
-            UnifiedHumorPolicy.Input humorIn = new UnifiedHumorPolicy.Input(wallNow)
-                    .activity(situation.activity())
-                    .scene(ViewingSession.clean(store.text("workTitle", "")))
-                    .observation(frame.text())
-                    .userSpeaking(situation.userSpeaking())
-                    .signals(new UnifiedHumorPolicy.Signals()
-                            .distress(situation.userSpeaking() ? 0.3f : 0.1f)
-                            .seriousness(awareness.tense(gateAt) ? 0.75f : 0.1f)
-                            .tense(awareness.tense(gateAt) ? 0.8f : 0.1f));
-            boolean deviceOnly = Ai.DEVICE.equals(store.text("mode", Ai.DEFAULT_MODE)) || store.flag("offline");
-            UnifiedEscalationRouter.Input escIn = new UnifiedEscalationRouter.Input(wallNow)
-                    .importance((situation.importance() >= 55 ? 0.7 : 0.2) + (gate.consult() ? 0.15 : 0.0))
-                    .ambiguity(Math.max(0, Math.min(1, situation.novelty() / 100.0)))
-                    .novelty(Math.max(0, Math.min(1, situation.novelty() / 100.0)))
-                    .budgetRemainingFraction(0.8)
-                    .tier(budgetState().tier())
-                    .platform(viewingStatus())
-                    .screenText(frame.text())
-                    .requestText("観察")
-                    .offline(store.flag("offline"))
-                    .deviceOnly(deviceOnly)
-                    .localOnly(!Ai.generative(store))
-                    .consented(Ai.generative(store))
-                    .shareContext(store.flag("shareContext"))
-                    .image(!frame.image().isEmpty(), store.flag("observe"), store.flag("cloudVision"), store.flag("deepseekImages"));
-            UnifiedPerceptionRouter.Input perceptionIn = new UnifiedPerceptionRouter.Input(wallNow)
-                    .app(frame.app())
-                    .activity(situation.activity())
-                    .title(ViewingSession.clean(store.text("workTitle", "")))
-                    .text(frame.text())
-                    .image(!frame.image().isEmpty())
-                    .screenChanged(true)
-                    .offline(store.flag("offline"))
-                    .deviceOnly(deviceOnly)
-                    .observe(store.flag("observe"))
-                    .shareContext(store.flag("shareContext"))
-                    .cloudVision(store.flag("cloudVision"))
-                    .localVision(store.flag("localVision"))
-                    .deepseekImages(store.flag("deepseekImages"))
-                    .audio(store.flag("audioContext"), store.flag("audioContext"), situation.mediaDialogue())
-                    .userSpeaking(situation.userSpeaking())
-                    .tier(budgetState().tier());
-            UnifiedExperienceController.StepInput step = new UnifiedExperienceController.StepInput(wallNow)
-                    .perception(perceptionIn)
-                    .embodied(embodiedIn)
-                    .embodiedMode(SpontaneousEmbodiedRouter.Mode.UNIFIED)
-                    .humor(humorIn)
-                    .escalation(escIn)
-                    .flags(Phase16Flags.enabled(store, Phase16Flags.PERCEPTION),
-                            Phase16Flags.enabled(store, Phase16Flags.HUMOR),
-                            Phase16Flags.enabled(store, Phase16Flags.ESCALATION));
-            return unifiedExperience.step(step);
-        } catch (RuntimeException ignored) {
-            return null;
-        }
-    }
-
     private void evaluate(ScreenAccess.Frame frame, int attempt) {
         rememberFrame(frame);
         if (autonomous()) {
@@ -3090,7 +3109,8 @@ public final class MuseOverlay extends Service {
         }
         SpontaneousSpeechIntegration.observe(store, situation, gateSignals, gate, gateBudget, gateQuiet,
                 store.flag("preferSilent"), SpontaneousSpeechIntegration.embodiedReady(embodiedEnabled(), embodied),
-                false, worldModel != null ? worldModel.companion() : null, gateAt, -1f, shadowEvaluationLog(gateAt));
+                false, worldModel != null ? worldModel.companion() : null, gateAt,
+                (float) UnifiedBudgetGuard.remainingFraction(store, wallNow), shadowEvaluationLog(gateAt));
         if (resume != null && !gate.consult()) {
             sayFromMemory(Commentary.resumeLine(resume), frame.app(), "思い出");
             decisions.add(new DecisionTrace.Entry(System.currentTimeMillis(), frame.app(), "", "", mood.label(), gate.describe(),
@@ -3098,38 +3118,6 @@ public final class MuseOverlay extends Service {
         }
         String storeRefs = relatedRows.stream().map(row -> "#" + row.optLong("id"))
                 .collect(java.util.stream.Collectors.joining(", "));
-        // Phase 16 opt-in unified experience gate (debug-only flags, default OFF). When active, the controller
-        // produces the single SPEAK | SILENT_EMBODIED | IGNORE contract for this observation; local text/body
-        // results are delivered here without an extra API call. SPEAK-with-API requests continue to the existing
-        // single-flight path below. Any exception falls through to the untouched legacy path.
-        UnifiedExperienceController.Decision unified = unifiedExperienceStep(frame, situation, gateSignals, gate,
-                gateBudget, gateQuiet, gateAt, wallNow);
-        if (unified != null && unified.speaks() && !unified.apiCall() && unified.text() != null && !unified.text().isBlank()) {
-            sayFromMemory(unified.text(), frame.app(), "統合経験");
-            decisions.add(new DecisionTrace.Entry(System.currentTimeMillis(), frame.app(), eventList(situation), situationLine(situation),
-                    mood.label(), "統合経験", unified.text(), "SPEAK・端末内判断（追加 API なし） / " + unified.classification()
-                            + " / " + unified.reason(), storeRefs, 0, 0, "", 1));
-            scheduleReplay(viewingStatus(), 600000);
-            state("観察中");
-            return;
-        }
-        if (unified != null && unified.embodiedOnly()) {
-            if (unified.bodyClip() != null && !unified.bodyClip().isEmpty()) express(unified.bodyClip(), .7f);
-            unifiedExperience.confirmDisplayed(unified);
-            decisions.add(new DecisionTrace.Entry(System.currentTimeMillis(), frame.app(), eventList(situation), situationLine(situation),
-                    mood.label(), "統合経験", "", "SILENT_EMBODIED・" + unified.bodyClip() + " / " + unified.reason(),
-                    storeRefs, 0, 0, "", 1));
-            scheduleReplay(viewingStatus(), 600000);
-            state("観察中");
-            return;
-        }
-        if (unified != null && unified.ignored()) {
-            decisions.add(new DecisionTrace.Entry(System.currentTimeMillis(), frame.app(), eventList(situation), situationLine(situation),
-                    mood.label(), "統合経験", "", "IGNORE・" + unified.reason(), storeRefs, 0, 0, "", 1));
-            scheduleReplay(viewingStatus(), 600000);
-            state("観察中");
-            return;
-        }
         if (!gate.consult()) {
             boolean deferred = gate.local() == CompanionPolicy.Action.WAIT;
             if (deferred && !situation.userSpeaking()) callBudget.limited(); else callBudget.gated();
@@ -3401,16 +3389,28 @@ public final class MuseOverlay extends Service {
                         else mood.event(speechEmotion, decision.valence(), decision.arousal());
                         if (!speechEmotion.isEmpty()) playAnimation(speechEmotion);
                         bubbleStyle=!bubbleStyleOverride.isEmpty()?bubbleStyleOverride:verdict.action()==CompanionPolicy.Action.QUESTION?"質問":"surprise".equals(speechEmotion)?"驚き":decision.reason().equals("continued")?"思い出":verdict.action()==CompanionPolicy.Action.SHORT_REACTION?"相づち":"感想";
-                        if(store.flag("saveProactive"))recentScenes.point(SystemClock.uptimeMillis(),"キャラクターの感想「"+text+"」");
-                        bubble = text;
-                        bubbleSaved = store.flag("saveProactive") && store.add("chat", text, "assistant", 2) >= 0;
-                        render(false);
+                        bubbleEmotion = SpeechBubbleStyle.classify(bubbleStyle, speechEmotion, text);
+                        SpeechExpressionDirector.Scenario uxSc = SpeechExpressionDirector.inferScenario(actualMode, speechEmotion, bubbleEmotion);
+                        SpeechExpressionDirector.EmbodiedUxCue uxCue = uxDirector.plan(uxSc, bubbleEmotion, speaking, Ui.reducedMotion(this));
+                        final long uxGen = uxCue.generation();
                         if (!speechEmotion.isEmpty()) gesture(speechEmotion, false, storyFeeling.present() ? (float) storyFeeling.intensity() : score / 100f);
                         else if ("読書".equals(actualMode)) gesture("debate",false,.72f);
                         else if ("勉強".equals(actualMode)) gesture("explain",false,.72f);
-                        state("発言中");
-                        main.removeCallbacks(dismissBubble);
-                        main.postDelayed(dismissBubble,Math.min(1000L*store.number("bubbleSeconds",20),4000L+text.length()*160L));
+                        if(store.flag("saveProactive"))recentScenes.point(SystemClock.uptimeMillis(),"キャラクターの感想「"+text+"」");
+                        bubble = text;
+                        bubbleSaved = store.flag("saveProactive") && store.add("chat", text, "assistant", 2) >= 0;
+                        final String deliveredText = text;
+                        Runnable showNow = () -> {
+                            if (active != this || !store.flag("observe") || !uxDirector.canDeliver(uxGen, false)) return;
+                            render(false);
+                            state("発言中");
+                            main.removeCallbacks(dismissBubble);
+                            long readMs = SpeechBubbleStyle.readingDurationMs(deliveredText, bubbleEmotion, false);
+                            long capMs = Math.max(4500L, 1000L * store.number("bubbleSeconds", 20));
+                            main.postDelayed(dismissBubble, Math.min(capMs, readMs));
+                        };
+                        if (uxCue.bubbleLeadDelayMs() <= 0L) showNow.run();
+                        else main.postDelayed(showNow, uxCue.bubbleLeadDelayMs());
                         timeVoice(text,frame.app(),frame.capturedAt(),score,actualMode,attempt);
                     } catch (Exception error) {
                         decisions.add(new DecisionTrace.Entry(System.currentTimeMillis(), frame.app(), eventList(situation),

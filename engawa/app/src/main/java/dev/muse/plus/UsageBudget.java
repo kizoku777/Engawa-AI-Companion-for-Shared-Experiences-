@@ -7,6 +7,9 @@ import org.json.JSONObject;
 
 /** Estimated DeepSeek reservations, in millionths of a dollar; not actual billing. */
 final class UsageBudget {
+    /** Default monthly ceiling: 303 cents (~$3.03 = 499.95 yen at the conservative 165 JPY/USD budget FX). */
+    static final int DEFAULT_MONTHLY_BUDGET_CENTS = 303;
+    static final int DEFAULT_DAILY_BUDGET_CENTS = 100;
     private final Store store;
     private final ApiUsage.Log log;
     private long reserved;
@@ -97,8 +100,8 @@ final class UsageBudget {
         long daily = store.prefs.getString("usageDay", "").equals(day) ? store.prefs.getLong("usageDaily", 0) : 0;
         long monthly = store.prefs.getString("usageMonth", "").equals(month) ? store.prefs.getLong("usageMonthly", 0) : 0;
         long cost = estimate(inputTokens, outputTokens);
-        long dailyLimit = store.number("dailyBudgetCents", 100) * 10000L;
-        long monthlyLimit = store.number("monthlyBudgetCents", 1000) * 10000L;
+        long dailyLimit = store.number("dailyBudgetCents", DEFAULT_DAILY_BUDGET_CENTS) * 10000L;
+        long monthlyLimit = store.number("monthlyBudgetCents", DEFAULT_MONTHLY_BUDGET_CENTS) * 10000L;
         if (enforceLimit && (daily + cost > dailyLimit || monthly + cost > monthlyLimit)) return false;
         reserved=cost;
         reservedDay=day;

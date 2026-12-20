@@ -10,6 +10,12 @@ import java.util.List;
  * Used only for candidate hints / abstention; audio alone never triggers an automatic spoken or
  * embodied reaction (Stage 11 handoff constraint).
  */
+    /**
+     * Legacy Phase 16 standalone hysteresis helper retained for existing unit tests only.
+     * Production acoustic decisions go through the single {@link Stage11AcousticGate} instance shared by
+     * {@link MuseOverlay} (playback availability + Silero VAD + YAMNet) and {@link UnifiedPerceptionRouter}.
+     */
+    @Deprecated
 final class AcousticEventStateMachine {
     static final class Event {
         final int cls;

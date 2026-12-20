@@ -221,6 +221,23 @@ public class PrivacySanitizerTest {
         assertEquals("1234 5678 9012 3456", PrivacySanitizer.redact("1234 5678 9012 3456"));
     }
 
+    @Test public void phoneFollowedByCardStillRedactsCardNumber() {
+        // UNI-FIX-02 regression from PR #23: a rejected phone candidate must not consume the start of a
+        // following PAN, and the whole turn must stay confidential.
+        String input = "090-1234-5678 4111 1111 1111 1111";
+        assertTrue("phone followed by a card number is confidential", PrivacySanitizer.containsSensitive(input));
+        String redacted = PrivacySanitizer.redact(input);
+        assertFalse("card digits must be redacted: " + redacted, redacted.contains("4111"));
+        assertFalse("card tail must be redacted: " + redacted, redacted.contains("1111"));
+        assertTrue("phone marker remains: " + redacted, redacted.contains("[REDACTED_PHONE]"));
+        assertTrue("card marker remains: " + redacted, redacted.contains("[REDACTED_CARD]"));
+        assertEquals("redaction is idempotent", redacted, PrivacySanitizer.redact(redacted));
+        assertFalse("markers alone are not re-flagged", PrivacySanitizer.containsSensitive(redacted));
+        List<PrivacySanitizer.Finding> f = PrivacySanitizer.findings(input);
+        assertTrue("phone finding present", hasKind(f, "PHONE"));
+        assertTrue("card finding present", hasKind(f, "CARD"));
+    }
+
     @Test public void nullBlankAndTinyInputsAreSafe() {
         assertEquals("", PrivacySanitizer.redact(null));
         assertEquals("", PrivacySanitizer.redact("   "));

@@ -26,7 +26,7 @@ final class UnifiedBudgetGuard {
     static final long YEN = 1_000_000L;
     static final long MONTHLY_CAP_MICRO_YEN = 500L * YEN;
     static final long IMAGE_TOKENS = 1024L;
-    static final double DEFAULT_JPY_PER_USD = ApiUsage.JPY_PER_USD;
+    static final double DEFAULT_JPY_PER_USD = ApiUsage.BUDGET_JPY_PER_USD;
     static final long BASE_INTERVAL_MS = 60_000L;
 
     enum Bucket {
@@ -312,6 +312,39 @@ final class UnifiedBudgetGuard {
         if (bucket == Bucket.RESERVE) return Math.min(Math.max(0, remTotal), bucket.capMicroYen());
         long remBucket = bucket.capMicroYen() - d.bucketSpent(bucket) - d.heldBucketMicroYen(bucket);
         return Math.max(0, Math.min(remTotal, remBucket));
+    }
+
+    /**
+     * True remaining-budget fraction for runtime escalation/embodied gating (0..1). Includes the guard's
+     * held (unsettled) reservations and the legacy UsageBudget monthly reservation, taking the stricter one.
+     */
+    static double remainingFraction(NarrativeMemory.Persistence p, long atMs) {
+        if (p == null) return 0.0;
+        try {
+            return clamp01(remainingMicroYen(p, null, atMs) / (double) MONTHLY_CAP_MICRO_YEN);
+        } catch (RuntimeException ignored) {
+            return 0.0;
+        }
+    }
+
+    static double remainingFraction(dev.muse.plus.Store store, long atMs) {
+        if (store == null) return 0.0;
+        double fraction = remainingFraction(store.narrative(), atMs);
+        try {
+            String month = YearMonth.from(Instant.ofEpochMilli(atMs).atZone(ZoneId.systemDefault())).toString();
+            long monthly = month.equals(store.prefs.getString("usageMonth", ""))
+                    ? store.prefs.getLong("usageMonthly", 0L) : 0L;
+            long limit = Math.max(1L, store.number("monthlyBudgetCents", UsageBudget.DEFAULT_MONTHLY_BUDGET_CENTS) * 10000L);
+            double usageFraction = Math.max(0.0, Math.min(1.0, (limit - monthly) / (double) limit));
+            fraction = Math.min(fraction, usageFraction);
+        } catch (RuntimeException ignored) {
+            return 0.0;
+        }
+        return clamp01(fraction);
+    }
+
+    private static double clamp01(double v) {
+        return Double.isFinite(v) ? Math.max(0.0, Math.min(1.0, v)) : 0.0;
     }
 
     /** Importance-based variable frequency: high-importance moments may recur sooner, low ones back off. */

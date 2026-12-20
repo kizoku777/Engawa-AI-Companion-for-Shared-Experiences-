@@ -1,0 +1,54 @@
+action_id,legacy_bridge_mode,legacy_bridge_emotion,itako_direct,itako_resolved_id,itako_motion_mode,itako_expression,itako_fallback_kind,aurora_pixel_direct,aurora_pixel_resolved_id,aurora_pixel_motion_mode,aurora_pixel_expression,aurora_pixel_fallback_kind,notes
+pet,RIG_CONTINUOUS,blush,true,pet,rig,blush,direct_rig,true,pet,rig,happy,direct_rig,
+win,RIG_CONTINUOUS,excited,true,win,rig,excited,direct_rig,true,win,rig,happy,direct_rig,
+surprise,RIG_CONTINUOUS,surprise,true,surprise,rig,surprise,direct_rig,true,surprise,rig,surprise,direct_rig,
+sad,RIG_CONTINUOUS,sad,true,sad,rig,sad,direct_rig,false,idle_alive,rig,idle,fallback_motion:idle_alive,aurora_pixel:sad->idle_alive(fallback_motion:idle_alive)
+interesting,RIG_CONTINUOUS,curious,true,interesting,rig,curious,direct_rig,true,interesting,rig,surprise,direct_rig,
+sleep,RIG_CONTINUOUS,sleep,true,sleep,rig,sleep,direct_rig,true,sleep,rig,sleep,direct_rig,
+tea,PASSTHROUGH_ORIGINAL,relaxed,true,tea,passthrough,relaxed,direct_passthrough,false,rest,rig,idle,fallback_motion:rest,itako:passthrough_motion; aurora_pixel:tea->rest(fallback_motion:rest)
+read,PASSTHROUGH_ORIGINAL,focus,true,read,passthrough,focus,direct_passthrough,false,rest,rig,idle,fallback_motion:rest,itako:passthrough_motion; aurora_pixel:read->rest(fallback_motion:rest)
+rest,RIG_CONTINUOUS,relaxed,true,rest,rig,relaxed,direct_rig,true,rest,rig,idle,direct_rig,
+laugh,RIG_CONTINUOUS,laugh,true,laugh,rig,laugh,direct_rig,true,laugh,rig,happy,direct_rig,
+music,RIG_CONTINUOUS,happy,true,music,rig,happy,direct_rig,false,idle_alive,rig,idle,fallback_motion:idle_alive,aurora_pixel:music->idle_alive(fallback_motion:idle_alive)
+tense,RIG_CONTINUOUS,serious,true,tense,rig,serious,direct_rig,true,tense,rig,surprise,direct_rig,
+lose,RIG_CONTINUOUS,sad,true,lose,rig,sad,direct_rig,false,idle_alive,rig,idle,fallback_motion:idle_alive,aurora_pixel:lose->idle_alive(fallback_motion:idle_alive)
+walk,PASSTHROUGH_ORIGINAL,idle,true,walk,passthrough,idle,direct_passthrough,false,idle_alive,rig,idle,fallback_motion:idle_alive,itako:passthrough_motion; aurora_pixel:walk->idle_alive(fallback_motion:idle_alive)
+stretch,RIG_CONTINUOUS,relaxed,true,stretch,rig,relaxed,direct_rig,false,idle_alive,rig,idle,fallback_motion:idle_alive,aurora_pixel:stretch->idle_alive(fallback_motion:idle_alive)
+idle_alive,RIG_CONTINUOUS,idle,true,idle_alive,rig,idle,direct_rig,true,idle_alive,rig,idle,direct_rig,
+victory,RIG_CONTINUOUS,excited,true,victory,rig,excited,direct_rig,false,idle_alive,rig,idle,fallback_motion:idle_alive,aurora_pixel:victory->idle_alive(fallback_motion:idle_alive)
+victory_comeback,RIG_CONTINUOUS,laugh_big,true,victory_comeback,rig,laugh_big,direct_rig,false,idle_alive,rig,idle,fallback_motion:idle_alive,aurora_pixel:victory_comeback->idle_alive(fallback_motion:idle_alive)
+victory_double_jump,RIG_CONTINUOUS,excited,true,victory_double_jump,rig,excited,direct_rig,false,idle_alive,rig,idle,fallback_motion:idle_alive,aurora_pixel:victory_double_jump->idle_alive(fallback_motion:idle_alive)
+laugh_shoulder,RIG_CONTINUOUS,laugh,true,laugh_shoulder,rig,laugh,direct_rig,false,idle_alive,rig,idle,fallback_motion:idle_alive,aurora_pixel:laugh_shoulder->idle_alive(fallback_motion:idle_alive)
+laugh_hard,RIG_CONTINUOUS,laugh_big,true,laugh_hard,rig,laugh_big,direct_rig,false,idle_alive,rig,idle,fallback_motion:idle_alive,aurora_pixel:laugh_hard->idle_alive(fallback_motion:idle_alive)
+angry,RIG_CONTINUOUS,angry,true,angry,rig,angry,direct_rig,false,idle_alive,rig,idle,fallback_motion:idle_alive,aurora_pixel:angry->idle_alive(fallback_motion:idle_alive)
+angry_big,RIG_CONTINUOUS,angry,true,angry_big,rig,angry,direct_rig,false,idle_alive,rig,idle,fallback_motion:idle_alive,aurora_pixel:angry_big->idle_alive(fallback_motion:idle_alive)
+frustrated,RIG_CONTINUOUS,pout,true,frustrated,rig,pout,direct_rig,false,idle_alive,rig,idle,fallback_motion:idle_alive,aurora_pixel:frustrated->idle_alive(fallback_motion:idle_alive)
+head_shake,RIG_CONTINUOUS,confused,true,head_shake,rig,confused,direct_rig,false,idle_alive,rig,idle,fallback_motion:idle_alive,aurora_pixel:head_shake->idle_alive(fallback_motion:idle_alive)
+cry,RIG_CONTINUOUS,cry,true,cry,rig,cry,direct_rig,false,idle_alive,rig,idle,fallback_motion:idle_alive,aurora_pixel:cry->idle_alive(fallback_motion:idle_alive)
+moved,RIG_CONTINUOUS,tear,true,moved,rig,tear,direct_rig,false,idle_alive,rig,idle,fallback_motion:idle_alive,aurora_pixel:moved->idle_alive(fallback_motion:idle_alive)
+emotional_silence,RIG_CONTINUOUS,relaxed,true,emotional_silence,rig,relaxed,direct_rig,false,idle_alive,rig,idle,fallback_motion:idle_alive,aurora_pixel:emotional_silence->idle_alive(fallback_motion:idle_alive)
+startled,RIG_CONTINUOUS,surprise,true,startled,rig,surprise,direct_rig,false,idle_alive,rig,idle,fallback_motion:idle_alive,aurora_pixel:startled->idle_alive(fallback_motion:idle_alive)
+scared_watch,PASSTHROUGH_ORIGINAL,worry,true,scared_watch,passthrough,worry,direct_passthrough,false,idle_alive,rig,idle,fallback_motion:idle_alive,itako:passthrough_motion; aurora_pixel:scared_watch->idle_alive(fallback_motion:idle_alive)
+hide_peek,PASSTHROUGH_ORIGINAL,shy,true,hide_peek,passthrough,shy,direct_passthrough,false,idle_alive,rig,idle,fallback_motion:idle_alive,itako:passthrough_motion; aurora_pixel:hide_peek->idle_alive(fallback_motion:idle_alive)
+trembling,RIG_CONTINUOUS,worry,true,trembling,rig,worry,direct_rig,false,idle_alive,rig,idle,fallback_motion:idle_alive,aurora_pixel:trembling->idle_alive(fallback_motion:idle_alive)
+nervous,RIG_CONTINUOUS,worry,true,nervous,rig,worry,direct_rig,false,idle_alive,rig,idle,fallback_motion:idle_alive,aurora_pixel:nervous->idle_alive(fallback_motion:idle_alive)
+curious_lean,RIG_CONTINUOUS,curious,true,curious_lean,rig,curious,direct_rig,false,idle_alive,rig,idle,fallback_motion:idle_alive,aurora_pixel:curious_lean->idle_alive(fallback_motion:idle_alive)
+realization,RIG_CONTINUOUS,surprise_mild,true,realization,rig,surprise_mild,direct_rig,false,idle_alive,rig,idle,fallback_motion:idle_alive,aurora_pixel:realization->idle_alive(fallback_motion:idle_alive)
+explain,RIG_CONTINUOUS,talk_large,true,explain,rig,talk_large,direct_rig,false,idle_alive,rig,idle,fallback_motion:idle_alive,aurora_pixel:explain->idle_alive(fallback_motion:idle_alive)
+debate,PASSTHROUGH_ORIGINAL,serious,true,debate,passthrough,serious,direct_passthrough,false,idle_alive,rig,idle,fallback_motion:idle_alive,itako:passthrough_motion; aurora_pixel:debate->idle_alive(fallback_motion:idle_alive)
+nod,RIG_CONTINUOUS,happy,true,nod,rig,happy,direct_rig,true,nod,rig,happy,direct_rig,
+book_react,PASSTHROUGH_ORIGINAL,curious,true,book_react,passthrough,curious,direct_passthrough,false,interesting,rig,surprise,fallback_motion:interesting,itako:passthrough_motion; aurora_pixel:book_react->interesting(fallback_motion:interesting)
+book_sad,PASSTHROUGH_ORIGINAL,sad,true,book_sad,passthrough,sad,direct_passthrough,false,sleep,rig,sleep,fallback_motion:sleep,itako:passthrough_motion; aurora_pixel:book_sad->sleep(fallback_motion:sleep)
+dance,RIG_CONTINUOUS,happy,true,dance,rig,happy,direct_rig,false,idle_alive,rig,idle,fallback_motion:idle_alive,aurora_pixel:dance->idle_alive(fallback_motion:idle_alive)
+dance_excited,RIG_CONTINUOUS,excited,true,dance_excited,rig,excited,direct_rig,false,idle_alive,rig,idle,fallback_motion:idle_alive,aurora_pixel:dance_excited->idle_alive(fallback_motion:idle_alive)
+music_end,RIG_CONTINUOUS,relaxed,true,music_end,rig,relaxed,direct_rig,false,idle_alive,rig,idle,fallback_motion:idle_alive,aurora_pixel:music_end->idle_alive(fallback_motion:idle_alive)
+head_bob,RIG_CONTINUOUS,happy,true,head_bob,rig,happy,direct_rig,false,idle_alive,rig,idle,fallback_motion:idle_alive,aurora_pixel:head_bob->idle_alive(fallback_motion:idle_alive)
+walk_left,PASSTHROUGH_ORIGINAL,idle,true,walk_left,passthrough,idle,direct_passthrough,false,idle_alive,rig,idle,fallback_motion:idle_alive,itako:passthrough_motion; aurora_pixel:walk_left->idle_alive(fallback_motion:idle_alive)
+sit_down,RIG_CONTINUOUS,relaxed,true,sit_down,rig,relaxed,direct_rig,false,idle_alive,rig,idle,fallback_motion:idle_alive,aurora_pixel:sit_down->idle_alive(fallback_motion:idle_alive)
+stand_up,RIG_CONTINUOUS,idle,true,stand_up,rig,idle,direct_rig,false,idle_alive,rig,idle,fallback_motion:idle_alive,aurora_pixel:stand_up->idle_alive(fallback_motion:idle_alive)
+look_around,RIG_CONTINUOUS,curious,true,look_around,rig,curious,direct_rig,false,idle_alive,rig,idle,fallback_motion:idle_alive,aurora_pixel:look_around->idle_alive(fallback_motion:idle_alive)
+tea_hot,PASSTHROUGH_ORIGINAL,surprise_mild,true,tea_hot,passthrough,surprise_mild,direct_passthrough,false,idle_alive,rig,idle,fallback_motion:idle_alive,itako:passthrough_motion; aurora_pixel:tea_hot->idle_alive(fallback_motion:idle_alive)
+pet_shy,RIG_CONTINUOUS,shy,true,pet_shy,rig,shy,direct_rig,false,idle_alive,rig,idle,fallback_motion:idle_alive,aurora_pixel:pet_shy->idle_alive(fallback_motion:idle_alive)
+ticklish,RIG_CONTINUOUS,laugh,true,ticklish,rig,laugh,direct_rig,false,idle_alive,rig,idle,fallback_motion:idle_alive,aurora_pixel:ticklish->idle_alive(fallback_motion:idle_alive)
+lifted,PASSTHROUGH_ORIGINAL,surprise,true,lifted,passthrough,surprise,direct_passthrough,false,idle_alive,rig,idle,fallback_motion:idle_alive,itako:passthrough_motion; aurora_pixel:lifted->idle_alive(fallback_motion:idle_alive)
+clap,RIG_CONTINUOUS,happy,true,clap,rig,happy,direct_rig,false,idle_alive,rig,idle,fallback_motion:idle_alive,aurora_pixel:clap->idle_alive(fallback_motion:idle_alive)

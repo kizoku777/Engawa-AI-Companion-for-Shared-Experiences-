@@ -72,3 +72,45 @@ Phase 16 connects validated research and existing Engawa modules into the existi
 - Synthetic comparison: X/YouTube/Web/Anime/StudyReading 15 min each = **40 before/after pairs** saved from deterministic offline synthetic replay (`engawa/quality/phase16/experience_comparison.csv`). Legacy 40 utterances/40 API-equivalent → integrated 14 local utterances, 0 API, 20 silent-embodied, 6 silence; 0 interruptions while user speaking; 0 tense-scene speech. **Synthetic/offline, not human or real-device evaluation.**
 - Not executed: physical Motorola edge 40, human naturalness/funniness evaluation, live DeepSeek billing verification, release signing/publication. Quality freeze continues.
 - Details: `engawa/INTEGRATED_FEATURES_REPORT.md`, `engawa/UNIFIED_ARCHITECTURE.md`, `engawa/ACTIVE_EXECUTION_PATHS.md`, `engawa/MASTER_INTEGRATION_MATRIX.csv`, `engawa/REGRESSION_REPORT.md`, `engawa/REAL_DEVICE_CHECKLIST.md`.
+
+
+## Phase 18 — Long-Term Shared Memory Integration (review branch, debug flags OFF)
+
+Branch: `integration/phase18-memory-intelligence` (base `integration/phase16-unified-experience` `745e355`).
+Main is untouched; this is a review branch only. All new Phase 18 flags are debug-only and OFF by default;
+no paid API, GPU, release, signing-key or other-team character/UX change was made.
+
+- **One canonical memory ledger:** schema v6 (`derived_memories` / `derived_sources` /
+  `deletion_tombstones` + `entries.work_key` / `event_key` / `source_ids` / `pinned` / `archived` /
+  retrieval counters) replaces the parallel Phase 16 narrative ledger. `UnifiedMemoryLedger` now delegates
+  to schema v6 for real `Store` handles; the legacy `phase16:memory:ledger` JSON is migrated once and
+  removed. Deleted text hashes block backup-import resurrection; stale writers are rejected by the
+  deletion-generation guard.
+- **Durable search:** SQLite postings index + exact BM25 + lightweight reranker over `muse.db`; benchmarked
+  at 1k / 10k / 100k / 300k synthetic memories; independent natural-Japanese-question evaluation
+  (orthographic variants, work-title omission/paraphrase, old-vs-recent/importance, unknown abstention).
+- **Structured shared experiences:** `SharedExperienceMemory` stores watched videos/anime, web/X findings,
+  game success/failure/comeback, predictions/results, shared jokes and character opinions/changes with
+  stable keys, citations, explicit uncertainty, soft adaptive forgetting and deletion propagation.
+- **Memory-grounded reflection/humor:** `MemoryCognitionBridge` reuses `ReflectionIntegration`,
+  `UnifiedHumorPolicy` and `SpontaneousEmbodiedRouter` (yesterday's video, prediction correction,
+  days-ago game moments, no rejected-joke reuse, cooldown, no interruption), plus opt-in cited memory
+  context (≤3 items / 240 estimated tokens) in `CompanionMemory.promptContext`.
+- **Synthetic evaluation only (not human or LLM-judge):** 120 Japanese shared-experience conversation
+  comparisons across virtual 30/90/365/1095-day checkpoints, reflection evidence audit, humor safety audit,
+  prompt token and ¥500/month budget simulation. See [SHARED_EXPERIENCE_MEMORY_REPORT.md](engawa/SHARED_EXPERIENCE_MEMORY_REPORT.md),
+  [SCHEMA_MIGRATION_REPORT.md](engawa/SCHEMA_MIGRATION_REPORT.md), [REFLECTION_AND_HUMOR_COMPARISON.md](engawa/REFLECTION_AND_HUMOR_COMPARISON.md),
+  [MEMORY_INTEGRATION_REPORT.md](engawa/MEMORY_INTEGRATION_REPORT.md), [API_BUDGET_REPORT.md](engawa/API_BUDGET_REPORT.md),
+  [MEMORY_SEARCH_BENCHMARK.csv](engawa/MEMORY_SEARCH_BENCHMARK.csv), [REGRESSION_REPORT.md](engawa/REGRESSION_REPORT.md),
+  [FAILURE_CASES.json](engawa/FAILURE_CASES.json), [REPRODUCE.md](engawa/REPRODUCE.md), and `engawa/quality/phase18/`.
+- **Quality freeze continues:** no physical-device validation, no release/RC, no main merge until owner
+  review and real-device/human evaluation.
+
+## Phase 18 character & UX final integration (2026-12-20, branch `integration/phase18-character-experience`, not merged to main)
+
+Uses PR #24 (`745e355`, `integration/phase16-unified-experience`) as the sole source of truth for all intelligence layers and selectively merges only the Phase 17 portable character renderer, character packs, immersive veranda/time-theme/bubble/onboarding UX, and API 35 screen-fixture fix with zero duplicate intelligence modules. **All experimental flags remain OFF by default**, original artwork is untouched, 0 paid API calls, no GPU, and `QUALITY_FREEZE.md` remains in effect.
+
+- **Phase 1 (CI EOL fix):** Added `.gitattributes` enforcing `text eol=lf` for character-pack `.json`/`.md` (and `binary` for `.webp`/`.png`), updated `rehash_pack.py`/`build_packs.py` to always emit LF, and regenerated `itako/manifest.json` (`expressions.json` 2,517 B) and `aurora_pixel/manifest.json` (`expressions.json` 516 B) from canonical LF bytes. Verified identical hashes across Windows and Linux fresh checkouts and GitHub Actions CI.
+- **Phase 2–3 (zero-duplication merge & pack portability):** Preserved 100% of PR #24's memory ledger/deletion, reflection, `UnifiedHumorPolicy`/`TinyHumorModel`, speech/embodied router, perception/acoustic router, and budget guard while adding the zero-hardcode `Stage4CharacterRenderer` + `AndroidCharacterCanvas` (with 3 Android-only visual bug fixes), `itako`/`aurora_pixel` pack swap, and veranda UX. See [CHARACTER_PACK_AUTHORING_GUIDE.md](engawa/CHARACTER_PACK_AUTHORING_GUIDE.md).
+- **Phase 4 (verification):** JVM **144 suites / 775 tests / 0 failures**, lint **0 errors / 51 warnings**, release Java compile passed, dedicated Android 15 emulator (API 35, `emulator-5598`) full regression **`OK (82 tests)` / 0 failures** (`Phase16UnifiedDeviceTest` 4/4, `ScreenObservationTest` 4/4, `Phase17AndroidCanvasVerificationDeviceTest` 3/3, `UxAfterCaptureAndRegressionDeviceTest` 1/1), 30-minute real-time Android 15 Canvas soak **`OK (1 test)`** (1,800.01 s / 38,782 frames / p50 3.644 ms / p99 10.685 ms / PSS 56,975→57,359 kB / 0 inversions / 0 lip-sync conflicts / 0 draw-after-stop), **GitHub Actions CI (PR #27 run `50630266699`) 100% PASS** (`debug-apk`, `android-tests` 70 passed / 0 failed / 12 skipped, `upgrade-from-051`), 5 real Android 15 co-viewing demo MP4/GIFs (mock dialogue explicitly labeled), verified Debug APK SHA-256 `59aa152834d72a2fd9a7ca82a597a0fc2e7f4aa491ea655495244dfa295b262d`.
+- **Not executed:** Physical Motorola edge 40, human subjective evaluation, live DeepSeek API calls, persistent release signing/publication. Details: [PHASE18_INTEGRATION_REPORT.md](engawa/PHASE18_INTEGRATION_REPORT.md).

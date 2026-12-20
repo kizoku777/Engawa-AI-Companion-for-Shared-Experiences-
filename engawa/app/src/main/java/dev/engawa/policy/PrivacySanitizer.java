@@ -245,19 +245,28 @@ public final class PrivacySanitizer {
 
     private static void addCardFindings(Norm n, List<Candidate> out) {
         Matcher m = CARD_CANDIDATE.matcher(n.text);
-        while (m.find()) {
+        // A rejected candidate can span the beginning of a real PAN (for example a phone number followed
+        // directly by a card number: "090-1234-5678 4111 1111 1111 1111"). Advance by one character after a
+        // rejection instead of past the whole match so the embedded card start is still examined.
+        int from = 0;
+        while (from <= n.text.length() && m.find(from)) {
             String raw = m.group();
+            int next = m.end();
             String digits = raw.replaceAll("\\D", "");
-            if (digits.length() < 13 || digits.length() > 19) continue;
-            if (!cardNetwork(digits)) continue;
-            boolean grouped = raw.matches(".*[ .\\-].*");
-            if (!grouped) {
+            boolean accepted = false;
+            if (digits.length() >= 13 && digits.length() <= 19 && cardNetwork(digits)) {
+                boolean grouped = raw.matches(".*[ .\\-].*");
+                boolean glued = !grouped && (
+                        (m.start() > 0 && Character.isLetterOrDigit(n.text.codePointBefore(m.start())))
+                        || (m.end() < n.text.length() && Character.isLetterOrDigit(n.text.codePointAt(m.end()))));
                 // A contiguous digit run glued directly to Unicode text/number (timestamps, IDs, test markers)
                 // is not treated as a PAN unless it has explicit card grouping separators.
-                if (m.start() > 0 && Character.isLetterOrDigit(n.text.codePointBefore(m.start()))) continue;
-                if (m.end() < n.text.length() && Character.isLetterOrDigit(n.text.codePointAt(m.end()))) continue;
+                if (!glued && (luhn(digits) || grouped)) {
+                    out.add(new Candidate(Kind.CARD, 5, m.start(), m.end()));
+                    accepted = true;
+                }
             }
-            if (luhn(digits) || grouped) out.add(new Candidate(Kind.CARD, 5, m.start(), m.end()));
+            from = accepted ? next : m.start() + 1;
         }
     }
 
