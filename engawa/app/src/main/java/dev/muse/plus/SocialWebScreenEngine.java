@@ -49,6 +49,8 @@ final class SocialWebScreenEngine {
         boolean observe, shareContext, offline, deviceOnly, hasImage, cloudVision, deepseekImages, localVision;
         RuntimeBudget.Tier tier = RuntimeBudget.Tier.FULL;
         boolean userSpeaking, mediaDialogue, tense;
+        /** Optional known media duration in milliseconds (0 = unknown); used for Stage 15 range abstention. */
+        long durationMs;
 
         Input(long nowMs) { this.nowMs = nowMs; }
         Input platform(UnifiedPerceptionRouter.Platform v) { platformHint = v == null ? UnifiedPerceptionRouter.Platform.UNKNOWN : v; return this; }
@@ -74,6 +76,7 @@ final class SocialWebScreenEngine {
         Input social(boolean userSpeakingNow, boolean mediaDialogueNow, boolean tenseNow) {
             userSpeaking = userSpeakingNow; mediaDialogue = mediaDialogueNow; tense = tenseNow; return this;
         }
+        Input duration(long ms) { durationMs = Math.max(0L, ms); return this; }
 
         private static String safe(String v) { return v == null ? "" : v; }
     }
@@ -156,21 +159,36 @@ final class SocialWebScreenEngine {
     private static final Pattern URL = Pattern.compile("(?i)https?://[^\\s<>\"'）)】]+");
     private static final Pattern TIMESTAMP = Pattern.compile("^\\s*(\\d{1,2}):(\\d{2})(?::(\\d{2}))?\\s*(.*)$");
     private static final Pattern SPEAKER = Pattern.compile("^[^:：\\n]{1,12}[:：]\\s*\\S.*");
-    private static final Pattern TIME_AMPM = Pattern.compile("(?i)^\\s*\\d{1,2}:\\d{2}\\s*(?:am|pm)?\\b.*");
+    private static final Pattern TIME_AMPM = Pattern.compile("(?i)^\\s*\\d{1,2}:\\d{2}\\s*(?:am|pm)?(?![A-Za-z0-9_]).*");
     private static final Pattern AD_LINE = Pattern.compile("(?i)^\\s*(?:\\[?(?:広告|廣告|广告|スポンサー|sponsored|promoted|advertisement|ad|promo|pr)\\]?)(?:\\s*[:：|・\\-]|\\s+|$).*");
     private static final Pattern AD_INLINE = Pattern.compile("(?i)(?:プロモーション|sponsored|promoted|贊助|赞助|贊助內容|赞助内容)");
-    private static final Pattern RELATED_HEADER = Pattern.compile("(?i)^\\s*(?:関連記事|関連リンク|関連する記事|おすすめ記事|人気記事|関連コンテンツ|related(?:\\s+(?:articles?|posts?|videos?|stories))?|read\\s+more|see\\s+also|more\\s+from)\\b.{0,30}$");
-    private static final Pattern RELATED_LINE = Pattern.compile("(?i)^\\s*(?:関連|おすすめ|人気|related|recommended|read\\s+more|see\\s+also)\\b.*");
+    // JDK 19+ changed \b to ASCII word boundaries, so boundary checks after CJK cues are written explicitly
+    // (end/separator for CJK, ASCII non-word lookahead for English) to behave identically on JDK 17 and 21.
+    private static final String CJK_CUE_END = "(?=$|[\\s:：,，、。.!?！？・·|｜\\-–—\\)）\\]】」』\"'])";
+    private static final Pattern RELATED_HEADER = Pattern.compile("(?i)^\\s*(?:"
+            + "(?:関連記事|関連リンク|関連する記事|おすすめ記事|人気記事|関連コンテンツ)" + CJK_CUE_END
+            + "|(?:related(?:\\s+(?:articles?|posts?|videos?|stories))?|read\\s+more|see\\s+also|more\\s+from)(?![A-Za-z0-9_])"
+            + ").{0,30}$");
+    private static final Pattern RELATED_LINE = Pattern.compile("(?i)^\\s*(?:"
+            + "(?:関連(?:記事|リンク|コンテンツ|する記事)?|おすすめ(?:記事)?|人気(?:記事)?)" + CJK_CUE_END
+            + "|(?:related|recommended|read\\s+more|see\\s+also)(?![A-Za-z0-9_])"
+            + ").*");
     private static final Pattern COMMENT_HEADER = Pattern.compile("(?i)^\\s*(?:コメント|comments?|返信|replies|リプライ)(?:\\s*[:：]?\\s*\\d+\\s*(?:件|個|件のコメント)?)?\\s*$");
     private static final Pattern COMMENT_LINE = Pattern.compile("(?i)^\\s*(?:[\\-–—•]\\s*)?(?:返信|reply|replies|コメント\\s*\\d*|comments?\\s*\\d*|\\d+\\s*件のコメント|にいいね|いいね\\s*\\d+|likes?\\s*\\d+).*");
-    private static final Pattern REPLY_CUE = Pattern.compile("(?i)^\\s*(?:replying\\s+to|reply\\s+to|返信先|返信|reply)\\b.*");
-    private static final Pattern QUOTE_CUE = Pattern.compile("(?i)^\\s*(?:引用元|引用ツイート|引用|quote(?:d)?|quoted|リポスト|repost)\\b.*");
+    private static final Pattern REPLY_CUE = Pattern.compile("(?i)^\\s*(?:"
+            + "(?:replying\\s+to|reply\\s+to|reply)(?![A-Za-z0-9_])"
+            + "|(?:返信先|返信)" + CJK_CUE_END
+            + ").*");
+    private static final Pattern QUOTE_CUE = Pattern.compile("(?i)^\\s*(?:"
+            + "(?:quote(?:d)?|quoted|repost)(?![A-Za-z0-9_])"
+            + "|(?:引用元|引用ツイート|引用|リポスト|轉推|转发|转推)" + CJK_CUE_END
+            + ").*");
     private static final Pattern YT_META = Pattern.compile("(?i)(?:高評価|低評価|チャンネル登録|視聴回数|回視聴|再生回数|回再生|subscribers?|views?|watch\\s+later|觀看次數|观看次数|播放|訂閱|订阅|コメント\\s*\\d+)");
     private static final Pattern BOILER = Pattern.compile("(?i)(cookie|プライバシー|利用規約|ログイン|sign\\s*in|log\\s*in|accept\\s+all|同意|ニュースレター|newsletter|all\\s+rights\\s+reserved|©|著作権|無断転載|会員登録|新規登録|アカウント作成)");
     private static final Pattern EVIDENCE = Pattern.compile("(?i)(\\d+(?:\\.\\d+)?\\s*%|(?:19|20)\\d{2}\\s*年|によると|調査|研究|データ|統計|報告|根拠|出典|according\\s+to|study|survey|report|data|statistics|because|therefore|したがって|そのため|なぜなら|source\\s*:|https?://)");
     private static final Pattern ASSERTIVE = Pattern.compile("(?i)(です|ます|だ。|である|と発表|と述べ|による|を示|が必要|べき|期待|予測|claims?|believes?|expects?|features?|is\\s+|are\\s+|will\\s+|should\\s+)");
     private static final Pattern EN_STOP = Pattern.compile("(?i)^(a|an|the|is|are|was|were|be|to|of|in|on|for|with|by|at|from|as|and|or|but|if|not|this|that|it|its|they|we|you|i)$");
-    private static final Pattern CHROME_EXTRA = Pattern.compile("(?i)^(?:skip to main content|hotkey \\d+|sign up|log in|info|戻る|隠す|alt|投稿を保存|投稿のオプション|follow|following|copy link to post|reply|repost|like|share|bookmark|more|read [\\d.,]+[kmb]? replies|\\+\\d+|\\d+(?:[.,]\\d+)?[kmb]?|[·•.\\-]+)$");
+    private static final Pattern CHROME_EXTRA = Pattern.compile("(?i)^(?:skip to main content|hotkey \\d+|sign up|log in|info|戻る|隠す|alt|投稿を保存|投稿のオプション|follow|following|copy link to post|reply|repost|like|share|bookmark|more|read [\\d.,]+[kmb]? replies|share on mastodon|expand this post|show this thread|nothing else has been added to the conversation yet\\.?|\\+\\d+|\\d+(?:[.,]\\d+)?[kmb]?|[·•.\\-]+)$");
     private static final Pattern CHROME_SUB = Pattern.compile("(?i)(?:powered by mastodon|mastodon\\.[a-z.]+(?:\\s+powered by mastodon)?|twitter embed)");
     private static final Pattern X_TIME_AUTHOR = Pattern.compile("^.{1,40}[•·]\\s*\\d+\\s*(?:秒|分|時間|日|週間|か月|年)前.*");
 
@@ -366,6 +384,7 @@ final class SocialWebScreenEngine {
         // Sanitize / classify lines.
         List<ScreenLine> lines = new ArrayList<>();
         boolean inComments = false, inRelated = false, isReply = false, isQuote = false, quotedActive = false;
+        boolean outOfRangeAny = false;
         String replyTo = "", quotedAuthor = "";
         int idx = 0;
         boolean titleSeen = false;
@@ -388,7 +407,14 @@ final class SocialWebScreenEngine {
                 }
                 tsRest = tm.group(4).strip();
             }
-            boolean subtitleTimestamp = timestamp && !tsRest.isEmpty()
+            // Stage 15: a timestamp beyond the known media duration is out-of-range data, never content.
+            boolean outOfRange = timestamp && !Stage15TemporalContext.timestampInBounds(ts, in.durationMs);
+            if (outOfRange) {
+                outOfRangeAny = true;
+                ts = -1;
+                tsRest = "";
+            }
+            boolean subtitleTimestamp = !outOfRange && timestamp && !tsRest.isEmpty()
                     && (platform == UnifiedPerceptionRouter.Platform.YOUTUBE || platform == UnifiedPerceptionRouter.Platform.ANIME);
 
             if (subtitleTimestamp) {
@@ -458,6 +484,12 @@ final class SocialWebScreenEngine {
             }
             if (role == UnifiedPerceptionRouter.Role.HEADING || role == UnifiedPerceptionRouter.Role.BODY) quotedActive = false;
             if (knownHandleCount >= 2) quoted = quoted || role == UnifiedPerceptionRouter.Role.QUOTE;
+            // Untrusted injected lines and out-of-range timed lines are quarantined as metadata: they never
+            // enter content body, important points, claims, memory summaries or the thread context.
+            if (r.injected || outOfRange) {
+                role = UnifiedPerceptionRouter.Role.META;
+                quoted = false;
+            }
 
             ScreenLine line = new ScreenLine("L" + (idx + 1), idx + 1, truncate(r.text, MAX_LINE_CHARS), role, r.source,
                     r.left, r.top, r.right, r.bottom, r.confidence, ts, r.injected, false, quoted);
@@ -514,16 +546,26 @@ final class SocialWebScreenEngine {
         int minLen = platform == UnifiedPerceptionRouter.Platform.YOUTUBE || platform == UnifiedPerceptionRouter.Platform.ANIME ? 16 : 20;
         for (ScreenLine l : lines) {
             if (!isContentRole(l.role()) || l.role() == UnifiedPerceptionRouter.Role.QUOTE || l.role() == UnifiedPerceptionRouter.Role.REPLY) continue;
+            if (l.injected()) continue;
+            if (!Stage15TemporalContext.isMeaningfulUnit(l.text())) continue;
             int len = compact(l.text()).length();
             if (len >= minLen && l.timestampSec() < 0 && (title.isEmpty() || !compact(l.text()).equals(compact(title)))) candidates.add(l);
         }
+        candidates = Stage15TemporalContext.dedupeByCompact(candidates, ScreenLine::text);
         if (candidates.isEmpty()) {
             for (ScreenLine l : lines) {
                 if (isContentRole(l.role()) && l.role() != UnifiedPerceptionRouter.Role.QUOTE && l.role() != UnifiedPerceptionRouter.Role.REPLY
+                        && !l.injected() && Stage15TemporalContext.isMeaningfulUnit(l.text())
                         && compact(l.text()).length() >= 6 && (title.isEmpty() || !compact(l.text()).equals(compact(title)))) candidates.add(l);
             }
+            candidates = Stage15TemporalContext.dedupeByCompact(candidates, ScreenLine::text);
         }
-        candidates.sort((a, b) -> Integer.compare(compact(b.text()).length(), compact(a.text()).length()));
+        candidates.sort((a, b) -> {
+            int sa = Stage15TemporalContext.substanceLength(a.text());
+            int sb = Stage15TemporalContext.substanceLength(b.text());
+            if (sa != sb) return Integer.compare(sb, sa);
+            return Integer.compare(compact(b.text()).length(), compact(a.text()).length());
+        });
         for (int i = 0; i < candidates.size() && important.size() < MAX_IMPORTANT; i++) important.add(candidates.get(i));
 
         List<String> related = new ArrayList<>();
@@ -536,10 +578,9 @@ final class SocialWebScreenEngine {
         String lastClaimLine = "";
         for (ScreenLine l : lines) {
             if (l.role() != UnifiedPerceptionRouter.Role.BODY && l.role() != UnifiedPerceptionRouter.Role.HEADING) continue;
+            if (l.injected()) continue;
             if (claims.size() >= 8) break;
-            String[] sentences = l.text().split("(?<=[。．.!?！？])|\\s*\\|\\s*");
-            for (String s : sentences) {
-                String sentence = s == null ? "" : s.strip();
+            for (String sentence : Stage15TemporalContext.sentenceUnits(l.text())) {
                 if (compact(sentence).length() < 8) continue;
                 boolean evidence = EVIDENCE.matcher(sentence).find();
                 boolean claim = !evidence && (ASSERTIVE.matcher(sentence).find() || compact(sentence).length() >= 12);
@@ -602,6 +643,9 @@ final class SocialWebScreenEngine {
                 duplicate = true; duplicateContent = true; duplicateOf = session.previousSourceId;
             }
         }
+        Stage15TemporalContext.Window previousTemporalWindow = session.previousAt > Long.MIN_VALUE / 8
+                ? Stage15TemporalContext.windowFor(now - session.previousAt) : null;
+        boolean temporalContextReset = false;
         if (!sourceId.isEmpty()) {
             if (state == null) {
                 state = new Session.SourceState();
@@ -610,6 +654,14 @@ final class SocialWebScreenEngine {
                     String drop = session.sources.keySet().iterator().next();
                     session.sources.remove(drop);
                 }
+            }
+            // Stage 15: only the last 5 minutes extend the accumulated observation range; a longer gap
+            // starts a fresh context window while the source/body identity (duplicate detection) is kept.
+            if (state.lastAt > 0 && Stage15TemporalContext.shouldResetContext(now - state.lastAt)) {
+                state.observed.clear();
+                state.watchedFrom = -1;
+                state.watchedTo = -1;
+                temporalContextReset = true;
             }
             if (!duplicate) {
                 state.bodyHash = hash;
@@ -707,7 +759,12 @@ final class SocialWebScreenEngine {
         } else {
             boolean lowConfidence = uncertain || attributionType.endsWith("fallback") || "other".equals(category) || !containsContent(lines);
             int compactLen = compact(bodyText).length();
-            if (lowConfidence) {
+            // Local-only modes can never use a cloud consultation, so do not consume the hourly quota or
+            // surface a consultation request for them (Stage 15/Phase 19 unnecessary-API reduction).
+            // High-confidence screens still resolve to DEVICE_ONLY; duplicates stay SILENT.
+            if ((in.offline || in.deviceOnly) && (lowConfidence || compactLen > 1800)) {
+                consult = Consult.SILENT; consultReason = "offline_or_device_only_no_cloud";
+            } else if (lowConfidence) {
                 if ((platform == UnifiedPerceptionRouter.Platform.X || platform == UnifiedPerceptionRouter.Platform.YOUTUBE)
                         && in.hasImage && (in.cloudVision || in.deepseekImages)) {
                     consult = Consult.ONE_IMAGE_PLUS_TEXT; consultReason = "low_confidence_image_and_text";
@@ -735,6 +792,9 @@ final class SocialWebScreenEngine {
         reasons.add("sw_category=" + category);
         if (duplicate) reasons.add(duplicateContent ? "sw_near_duplicate_content" : "sw_revisit_suppressed");
         if (injectedAny) reasons.add("sw_injection_quarantined");
+        if (outOfRangeAny) reasons.add("sw_time_out_of_range");
+        if (previousTemporalWindow != null) reasons.add("sw_temporal_window=" + previousTemporalWindow.label);
+        if (temporalContextReset) reasons.add("sw_temporal_context_reset");
         if (uncertain) reasons.add("sw_uncertain");
         reasons.add("sw_consult=" + consult.name().toLowerCase(Locale.ROOT));
         if (!missing.isEmpty()) reasons.add("sw_missing=" + String.join("+", missing));
