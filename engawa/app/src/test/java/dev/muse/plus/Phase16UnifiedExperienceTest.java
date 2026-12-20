@@ -126,6 +126,13 @@ public class Phase16UnifiedExperienceTest {
                 .perception(perception("00:06 台詞")).embodied(embodied(payoff(), legacy, "動画").deletionPending(true))
                 .humor(humorJump()).escalation(escalation(true)));
         assertTrue(deleted.ignored());
+        // Humor-level stop/deletion alone is also absolute: no SPEAK, no silent body.
+        var humorStop = new UnifiedExperienceController().step(new UnifiedExperienceController.StepInput(NOW + 4)
+                .perception(perception("00:07 台詞")).embodied(embodied(payoff(), legacy, "動画"))
+                .humor(humorJump().stop(true)).escalation(escalation(true)));
+        assertTrue(humorStop.ignored());
+        assertEquals("silence", humorStop.classification());
+        assertFalse(humorStop.embodiedOnly());
 
         // Duplicate near-identical screen lines suppress a would-be SPEAK observation.
         var c = new UnifiedExperienceController();

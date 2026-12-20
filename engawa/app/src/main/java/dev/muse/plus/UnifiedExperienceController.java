@@ -138,6 +138,16 @@ final class UnifiedExperienceController {
                     classification = hr.classification();
                     actionType = "normal";
                 } else {
+                    // Stop/consent withdrawal/deletion pending are absolute: never convert them into a silent body.
+                    if (hr.vetoes().contains("consent_or_stop") || hr.vetoes().contains("deletion_pending")
+                            || hr.reason().contains("stopped_or_consent")
+                            || hr.reason().contains("deleted_memory_closure")) {
+                        trace.add("output:IGNORE:hard_stop_or_deletion:reason=" + hr.reason());
+                        return new Decision(in.nowMs, SpontaneousEmbodiedRouter.Contract.IGNORE, "silence",
+                                "stopped_or_deleted", "", "", "", false, hr, null, refl, p, hr.reason(),
+                                "unifiedExperience=true && phase16Humor=true", "stop/deletion silence",
+                                "none_generated", List.copyOf(trace));
+                    }
                     // Policy asked for silence/refrain: honor it without any API call.
                     String clip = safeBody(hr.bodyId());
                     if (!clip.isEmpty() && hr.bodyId() != null && !hr.bodyId().isBlank()
