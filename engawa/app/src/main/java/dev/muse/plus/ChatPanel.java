@@ -175,7 +175,10 @@ final class ChatPanel {
         if (message.length() > 4000) { status.setText("メッセージは4000文字までです"); return; }
         stop();
         try { store.adaptation().observeUserMessage(message, System.currentTimeMillis()); } catch (RuntimeException ignored) {}
-        if (MuseOverlay.active != null) { MuseOverlay.active.userSpeaking(); MuseOverlay.active.userText(message); }
+        if (MuseOverlay.active != null) {
+            MuseOverlay.active.userSpeaking();
+            MuseOverlay.active.userText(message, save.isChecked());
+        }
         int attempt = generation;
         PhoneRequest action=PhoneRequest.parse(message);
         if(action!=null){

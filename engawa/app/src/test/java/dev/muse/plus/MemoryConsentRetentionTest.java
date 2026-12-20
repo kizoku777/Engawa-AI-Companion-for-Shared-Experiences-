@@ -82,4 +82,44 @@ public class MemoryConsentRetentionTest {
         assertFalse("ChatPanel must not mutate the global history preference",
                 source.contains("prefs.edit().putBoolean(\"history\""));
     }
+
+    @Test public void chatPanelTurnsNeverWriteAutomaticallyForAllConsentCombinations() {
+        for (boolean localSave : new boolean[]{false, true}) {
+            for (boolean history : new boolean[]{false, true}) {
+                assertFalse("ChatPanel turn must not auto-write (localSave=" + localSave + ", history=" + history + ")",
+                        AutonomyHost.automaticUserTurnWrite(true, localSave, history));
+            }
+        }
+        assertFalse("non-ChatPanel turn keeps history=false contract",
+                AutonomyHost.automaticUserTurnWrite(false, true, false));
+        assertTrue("non-ChatPanel turn keeps history=true contract",
+                AutonomyHost.automaticUserTurnWrite(false, false, true));
+    }
+
+    @Test public void chatPanelLocalSaveSwitchIsPropagatedThroughOverlayToAutonomyHost() throws Exception {
+        assertNotNull("AutonomyHost exposes a ChatPanel consent overload",
+                AutonomyHost.class.getDeclaredMethod("userSaid", AutonomyBridge.Observation.class, boolean.class));
+        assertNotNull("MuseOverlay forwards the local save switch",
+                MuseOverlay.class.getDeclaredMethod("userText", String.class, boolean.class));
+        String chat = source("app/src/main/java/dev/muse/plus/ChatPanel.java");
+        assertTrue("ChatPanel passes the local switch state",
+                chat.contains("MuseOverlay.active.userText(message, save.isChecked())"));
+        assertFalse("ChatPanel must not call the legacy no-consent overload",
+                chat.contains("MuseOverlay.active.userText(message)"));
+        String overlay = source("app/src/main/java/dev/muse/plus/MuseOverlay.java");
+        assertTrue("MuseOverlay receives the local switch",
+                overlay.contains("void userText(String message, boolean localSave)"));
+        assertTrue("MuseOverlay passes the local switch to AutonomyHost userSaid",
+                overlay.contains("autonomy.userSaid(observation(packageHint, \"\", \"\", 0, message, workRef()), localSave)"));
+        String host = source("app/src/main/java/dev/muse/plus/AutonomyHost.java");
+        assertTrue("AutonomyHost exposes the consent overload",
+                host.contains("void userSaid(AutonomyBridge.Observation o, boolean localSave)"));
+        assertTrue("AutonomyHost gates automatic user-turn memory writes with the local switch",
+                host.contains("automaticUserTurnWrite(chatTurn, localSave, store.flag(\"history\"))"));
+    }
+
+    private static String source(String relative) throws Exception {
+        java.nio.file.Path path = EvalLineEndingsTest.engawaDir().resolve(relative);
+        return new String(java.nio.file.Files.readAllBytes(path), java.nio.charset.StandardCharsets.UTF_8);
+    }
 }

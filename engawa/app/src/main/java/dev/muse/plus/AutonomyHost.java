@@ -95,6 +95,8 @@ final class AutonomyHost {
     private volatile ScreenAccess.Layout currentLayout = ScreenAccess.Layout.EMPTY;
     private volatile AutonomyBridge.Observation current;
     private volatile boolean userTurn;
+    /** Non-null while a user turn came from ChatPanel: its local save switch decides whether any automatic write runs. */
+    private volatile Boolean chatPanelTurnSave;
     private long evalPhase19Memories;
 
     AutonomyHost(Context context, Store store, Stage stage) {
@@ -189,13 +191,35 @@ final class AutonomyHost {
     }
 
     /** What the user typed. The reply itself comes from the existing conversation panel; the engine only learns. */
-    void userSaid(AutonomyBridge.Observation o) {
+    void userSaid(AutonomyBridge.Observation o) { enqueueUserSaid(o, null); }
+
+    /**
+     * ChatPanel user utterance with its local "会話を残す" switch state. The local switch is authoritative for
+     * this turn: OFF suppresses automatic CompanionMemory/canonical writes even when global history=true, and ON
+     * leaves the single write to ChatPanel's explicit save APIs so the automatic path cannot duplicate it.
+     */
+    void userSaid(AutonomyBridge.Observation o, boolean localSave) {
+        enqueueUserSaid(o, Boolean.valueOf(localSave));
+    }
+
+    private void enqueueUserSaid(AutonomyBridge.Observation o, Boolean chatLocalSave) {
         if (closed || stale()) return;
         worker.execute(() -> {
             if (stale()) return;
             userTurn = true;
-            try { step(o); } finally { userTurn = false; }
+            chatPanelTurnSave = chatLocalSave;
+            try { step(o); } finally { userTurn = false; chatPanelTurnSave = null; }
         });
+    }
+
+    /**
+     * Whether the automatic CompanionMemory user-turn write may run. Non-ChatPanel paths keep the global history
+     * consent unchanged. ChatPanel turns never write automatically: local save OFF must retain nothing even with
+     * history=true, and local save ON already has one explicit writer in ChatPanel (no duplicate turn/memory row).
+     */
+    static boolean automaticUserTurnWrite(boolean chatPanelTurn, boolean localSave, boolean history) {
+        if (chatPanelTurn) return false;
+        return history;
     }
 
     /** The conversation panel's reply, so that the arc, repetition checks and topic turns know it. */
@@ -344,11 +368,15 @@ final class AutonomyHost {
             String work = o.work() == null ? "" : o.work();
             String screen = clipMemory(o.screenText(), 180);
             String sub = clipMemory(o.subtitle(), 120);
+            boolean chatTurn = chatPanelTurnSave != null;
+            boolean localSave = chatTurn && chatPanelTurnSave;
             if (Rules.confidential(screen + " " + sub + " " + o.userText())) return;
             if (o.userText() != null && !o.userText().isBlank()) {
-                memory.observeTurn("user", o.userText(), wall, work, "");
-                memory.remember("EPISODIC", o.userText(), dev.engawa.episodic.MemoryRecord.Provenance.USER_STATED, work,
-                        "", "", 60, 100, "", "", 0, wall, "turn:" + wall);
+                if (automaticUserTurnWrite(chatTurn, localSave, store.flag("history"))) {
+                    memory.observeTurn("user", o.userText(), wall, work, "");
+                    memory.remember("EPISODIC", o.userText(), dev.engawa.episodic.MemoryRecord.Provenance.USER_STATED, work,
+                            "", "", 60, 100, "", "", 0, wall, "turn:" + wall);
+                }
             } else if (!screen.isBlank() || !sub.isBlank()) {
                 memory.observeTurn("scene", (screen + " " + sub).strip(), wall, work, "");
             }
@@ -405,7 +433,10 @@ final class AutonomyHost {
         }
         boolean unifiedActive = Phase16Flags.enabled(store, Phase16Flags.EXPERIENCE) || phase19On;
         long memoryEntryId = -1;
-        if (!unifiedActive && Phase17Flags.mode(store) != Phase17Flags.Mode.LEGACY) {
+        // ChatPanel turns never auto-record canonical user memories: local save OFF retains nothing and local save
+        // ON is written once by the panel's explicit APIs. Non-ChatPanel paths and SHADOW diagnostics are unchanged.
+        boolean skipChatPhase17Writes = chatPanelTurnSave != null && Phase17Flags.optIn(store);
+        if (!skipChatPhase17Writes && !unifiedActive && Phase17Flags.mode(store) != Phase17Flags.Mode.LEGACY) {
             try {
                 finalDecision = phase17.process(o, reviewed, userTurnNow, currentNote, stage.worldModelForPhase17(), wallNow);
                 if (Phase17Flags.optIn(store)) {
@@ -489,7 +520,10 @@ final class AutonomyHost {
             String sub = o.subtitle() == null ? "" : o.subtitle().strip();
             String user = o.userText() == null ? "" : o.userText().strip();
             if (Rules.confidential(screen + " " + sub + " " + user)) return -1;
-            boolean userWrite = userTurnNow && !user.isEmpty() && store.flag("history");
+            boolean chatTurn = chatPanelTurnSave != null;
+            boolean localSave = chatTurn && chatPanelTurnSave;
+            boolean userWrite = userTurnNow && !user.isEmpty()
+                    && automaticUserTurnWrite(chatTurn, localSave, store.flag("history"));
             boolean observationWrite = !userWrite && store.flag("narrativeMemory") && (screen.length() + sub.length() >= 8);
             if (!userWrite && !observationWrite) return -1;
             String text = userWrite ? user : (sub.isEmpty() || screen.contains(sub) ? screen : screen + " / " + sub);
