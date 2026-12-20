@@ -1,0 +1,261 @@
+{
+  "schema": "engawa-character-pack-failure-cases-v1",
+  "branch": "feature/portable-character-animation",
+  "base_commit": "a30a2b817def9eb6842e1ba6017395c5aeff7b8b",
+  "date": "2026-12-20",
+  "verification_level": "JVM unit tests + local Python/Node tool harnesses; Android emulator and physical device not run",
+  "cases": [
+    {
+      "id": "FC-PACK-01",
+      "area": "loader",
+      "trigger": "Unknown pack id requested (e.g. characterPackId=missing_pack) or folder absent",
+      "expected": "CharacterPackRegistry.load returns false, records MISSING_FILE, keeps last-good pack; controller create tries bundled itako then null -> legacy",
+      "observed": "lastError=MISSING_FILE; current stays aurora_pixel in registry test; create() fallback code inspected/compiled (device path not executed)",
+      "evidence": "CharacterPackLoaderTest.registryKeepsLastGoodPackOnFailureAndPackSwapLeavesCognitiveStateUntouched",
+      "status": "verified_jvm_for_registry_compiled_for_controller"
+    },
+    {
+      "id": "FC-PACK-02",
+      "area": "loader",
+      "trigger": "Broken manifest/layout: manifest.json is '{bad' under characters/broken/",
+      "expected": "Load fails closed with INVALID_JSON, last-good pack remains active",
+      "observed": "load(\"broken\") == false, lastError=INVALID_JSON, current still itako",
+      "evidence": "CharacterPackLoaderTest.registryKeepsLastGoodPackOnFailureAndPackSwapLeavesCognitiveStateUntouched",
+      "status": "verified_jvm"
+    },
+    {
+      "id": "FC-PACK-03",
+      "area": "loader",
+      "trigger": "Invalid JSON inside a hashed pack file (rig.json = '{not json', manifest hashes refreshed)",
+      "expected": "Reject with INVALID_JSON; no partial pack exposed",
+      "observed": "CharacterPackException code INVALID_JSON",
+      "evidence": "CharacterPackLoaderTest.rejectsInvalidJsonBadHashMissingTextureAndWrongDimensions",
+      "status": "verified_jvm"
+    },
+    {
+      "id": "FC-PACK-04",
+      "area": "loader",
+      "trigger": "Unsupported schemaVersion (e.g. '2.0' in manifest.json)",
+      "expected": "Reject with UNSUPPORTED_SCHEMA (no forward-compatible guessing)",
+      "observed": "CharacterPackException code UNSUPPORTED_SCHEMA",
+      "evidence": "CharacterPackLoaderTest.rejectsPathTraversalUnsafePathsAndUnsupportedSchemaOrRenderer",
+      "status": "verified_jvm"
+    },
+    {
+      "id": "FC-PACK-05",
+      "area": "loader",
+      "trigger": "Unsupported renderer.primary (e.g. live2d_cubism) or unknown entry in renderer.supported",
+      "expected": "Reject with UNSUPPORTED_RENDERER",
+      "observed": "CharacterPackException code UNSUPPORTED_RENDERER",
+      "evidence": "CharacterPackLoaderTest.rejectsPathTraversalUnsafePathsAndUnsupportedSchemaOrRenderer",
+      "status": "verified_jvm"
+    },
+    {
+      "id": "FC-PACK-06",
+      "area": "loader",
+      "trigger": "Manifest characterId differs from directory / expectedId",
+      "expected": "Reject with ID_MISMATCH",
+      "observed": "CharacterPackException code ID_MISMATCH",
+      "evidence": "CharacterPackLoaderTest.rejectsPathTraversalUnsafePathsAndUnsupportedSchemaOrRenderer",
+      "status": "verified_jvm"
+    },
+    {
+      "id": "FC-PACK-07",
+      "area": "loader/security",
+      "trigger": "Path traversal or unsafe path in manifest.files (e.g. '../evil.json')",
+      "expected": "Reject with UNSAFE_PATH before reading; AssetPackSource also re-checks safeRelativePath",
+      "observed": "CharacterPackException code UNSAFE_PATH; Python validator rejects same rule",
+      "evidence": "CharacterPackLoaderTest.rejectsPathTraversalUnsafePathsAndUnsupportedSchemaOrRenderer; validate_pack.py",
+      "status": "verified_jvm"
+    },
+    {
+      "id": "FC-PACK-08",
+      "area": "loader/integrity",
+      "trigger": "File modified without updating manifest sha256/bytes (hash mismatch)",
+      "expected": "Reject with HASH_MISMATCH before trusting content",
+      "observed": "CharacterPackException code HASH_MISMATCH",
+      "evidence": "CharacterPackLoaderTest.rejectsInvalidJsonBadHashMissingTextureAndWrongDimensions",
+      "status": "verified_jvm"
+    },
+    {
+      "id": "FC-PACK-09",
+      "area": "loader/assets",
+      "trigger": "Missing texture file / file listed in manifest.files but absent on disk",
+      "expected": "Reject with MISSING_FILE (or MISSING_TEXTURE when path not in hashed table)",
+      "observed": "CharacterPackException codes MISSING_FILE / MISSING_TEXTURE / MISSING_EXPRESSION_TEXTURE",
+      "evidence": "CharacterPackLoaderTest.rejectsInvalidJsonBadHashMissingTextureAndWrongDimensions; rejectsOversizedResolutionMissingFileAndTooManyFiles",
+      "status": "verified_jvm"
+    },
+    {
+      "id": "FC-PACK-10",
+      "area": "loader/assets",
+      "trigger": "Expression style references an undeclared/missing texture id",
+      "expected": "Reject with MISSING_EXPRESSION_TEXTURE",
+      "observed": "CharacterPackException code MISSING_EXPRESSION_TEXTURE",
+      "evidence": "CharacterPackLoaderTest.rejectsInvalidJsonBadHashMissingTextureAndWrongDimensions",
+      "status": "verified_jvm"
+    },
+    {
+      "id": "FC-PACK-11",
+      "area": "loader/limits",
+      "trigger": "Texture header resolution 2048x2048 (> 1024) or manifest width != header width",
+      "expected": "Reject with IMAGE_RESOLUTION_LIMIT / IMAGE_SIZE_MISMATCH without decoding pixels",
+      "observed": "CharacterPackException codes IMAGE_RESOLUTION_LIMIT and IMAGE_SIZE_MISMATCH",
+      "evidence": "CharacterPackLoaderTest.rejectsInvalidJsonBadHashMissingTextureAndWrongDimensions; rejectsOversizedResolutionMissingFileAndTooManyFiles",
+      "status": "verified_jvm"
+    },
+    {
+      "id": "FC-PACK-12",
+      "area": "loader/limits",
+      "trigger": "More than 128 pack files (140 extra files added)",
+      "expected": "Reject with FILE_COUNT_LIMIT",
+      "observed": "CharacterPackException code FILE_COUNT_LIMIT",
+      "evidence": "CharacterPackLoaderTest.rejectsOversizedResolutionMissingFileAndTooManyFiles",
+      "status": "verified_jvm"
+    },
+    {
+      "id": "FC-PACK-13",
+      "area": "loader",
+      "trigger": "Unknown requiredRigFeatures entry ('hand_rig_future') or missing required ears/torsoMesh",
+      "expected": "Reject with UNSUPPORTED_RIG_FEATURE / MISSING_RIG_FEATURE; newer packs cannot silently degrade",
+      "observed": "CharacterPackException code UNSUPPORTED_RIG_FEATURE",
+      "evidence": "CharacterPackLoaderTest.rejectsInvalidJsonBadHashMissingTextureAndWrongDimensions",
+      "status": "verified_jvm"
+    },
+    {
+      "id": "FC-PACK-14",
+      "area": "loader/fallback",
+      "trigger": "Fallback target is neither a defined motion id nor an expression style",
+      "expected": "Reject pack with INVALID_FALLBACK; otherwise resolver walks motion targets then expression-only targets then default",
+      "observed": "Loader check in CharacterPackLoader; valid packs resolve unknown action to idle_alive (never throws)",
+      "evidence": "CharacterPackLoader.java; CharacterPackLoaderTest.loadsDifferentResolutionTestPackWithoutEarsOrProps",
+      "status": "verified_jvm"
+    },
+    {
+      "id": "FC-ACTION-01",
+      "area": "motion resolver",
+      "trigger": "Unknown semantic action id ('totally_unknown_action') or legacy action absent from pack (aurora_pixel read/tea/sad)",
+      "expected": "Use pack fallback chain; never throw; never require character-specific Java",
+      "observed": "aurora: read->rest, tea->rest, unknown->idle_alive; itako: 53/53 direct; 0 unresolved across 53 actions x 2 packs",
+      "evidence": "CharacterPackLoaderTest; ANIMATION_COMPATIBILITY_MATRIX.csv; generate_compat_matrix.py",
+      "status": "verified_jvm"
+    },
+    {
+      "id": "FC-ACTION-02",
+      "area": "motion resolver",
+      "trigger": "Unknown expression token or alias-satisfied semantic style (aurora 'curious')",
+      "expected": "Resolve direct style -> alias -> fallback -> default; texture id always exists",
+      "observed": "aurora curious -> surprise texture; unknown -> idle; stage renderer telemetry.expression shows canonical style",
+      "evidence": "CharacterPackLoaderTest.resolverAppliesPackMotionToSharedRigAndUnknownExpressionFallsBack",
+      "status": "verified_jvm"
+    },
+    {
+      "id": "FC-SWAP-01",
+      "area": "pack swap / state isolation",
+      "trigger": "Swap itako -> broken -> aurora -> missing pack while simulated cognitive/memory map exists",
+      "expected": "Failed swaps keep last-good visuals; successful swap changes only visual pack; cognition/memory/history unchanged",
+      "observed": "Registry keeps itako after broken, then switches to aurora; missing keeps aurora; cognitiveState map unchanged",
+      "evidence": "CharacterPackLoaderTest.registryKeepsLastGoodPackOnFailureAndPackSwapLeavesCognitiveStateUntouched",
+      "status": "verified_jvm"
+    },
+    {
+      "id": "FC-RENDER-01",
+      "area": "renderer / grounding",
+      "trigger": "Extreme actions/emotions and steady idle with torso mesh deformation",
+      "expected": "Foot-row drift <= 1 px, zero mesh inversions, finite draw coordinates, balanced save/restore",
+      "observed": "max foot drift 0.000000 px, 0 inversions across all 53 actions, extreme poses, 30m/2h virtual runs; area ratio within 0.892..1.115",
+      "evidence": "Stage4CharacterRendererTest; Stage4PerformanceSimulationTest",
+      "status": "verified_jvm_mock_canvas"
+    },
+    {
+      "id": "FC-RENDER-02",
+      "area": "renderer / bangs",
+      "trigger": "Pack defines face.bangsRegion (both packs) during rendering",
+      "expected": "Exactly one bangs draw pass (no V2 triple ghosting); skipped when region absent",
+      "observed": "telemetry.bangsPasses == 1 on Itako and Aurora; 0 if no region (full_webp path skips mesh only, bangs still 1)",
+      "evidence": "Stage4CharacterRendererTest.itakoPackRendersGroundedMeshWithoutInversionsAndSingleBangsPass; testPackWithoutEarsDiffersInResolutionMouthBubbleAndColors",
+      "status": "verified_jvm_mock_canvas"
+    },
+    {
+      "id": "FC-RENDER-03",
+      "area": "renderer / ears",
+      "trigger": "Earless pack (aurora_pixel ears=[]) rendered",
+      "expected": "No ear mesh work, no error, no fox-ear assumption; Itako still draws 2 ear meshes",
+      "observed": "aurora earMeshes=0, Itako earMeshes=2; ear angle/perk clamped in Java",
+      "evidence": "Stage4CharacterRendererTest",
+      "status": "verified_jvm_mock_canvas"
+    },
+    {
+      "id": "FC-RENDER-04",
+      "area": "renderer / mouth+lip-sync",
+      "trigger": "Speech active during actions, emotion changes and emergency expression (sad) while talking",
+      "expected": "Mouth opening never falls below speech*9.5 while talking; closes when speech ends and emotion idle; lipsyncProtected true",
+      "observed": "2862 speech samples, 0 losses, 53 rendered speech frames; mouth closes after reset to idle/talk=0",
+      "evidence": "Stage4CharacterRendererTest.lipSyncProtectedAcrossAll53ActionsWithZeroLosses; emotionPowerIsSoftClampedAndLipSyncMouthStaysOpen",
+      "status": "verified_jvm_mock_canvas"
+    },
+    {
+      "id": "FC-RENDER-05",
+      "area": "renderer / bounds",
+      "trigger": "Emotion power 1.5 (excited) with Stage 4 mode",
+      "expected": "Soft-clamped effective power (~1.144), bounded aperture <= 1.42, no overshoot or NaN",
+      "observed": "effective power >1.0 and <=1.181, spring aperture bounded, 0 inversions",
+      "evidence": "Stage4CharacterRendererTest.emotionPowerIsSoftClampedAndLipSyncMouthStaysOpen; ConstrainedSpringTest",
+      "status": "verified_jvm"
+    },
+    {
+      "id": "FC-RENDER-06",
+      "area": "animation / jerk",
+      "trigger": "All 53x53 action-switch transitions at 60 FPS",
+      "expected": "Acceleration/jerk-constrained springs remove high-jerk transitions without collapsing motion amplitude",
+      "observed": "0/2809 high-jerk pairs; median 4524.1, p95 8490.3, max 11626.6; meanAmp 5.132; legacy subset max peak higher (10357.3 vs 9387.2)",
+      "evidence": "Stage4TransitionMetricsTest",
+      "status": "verified_jvm"
+    },
+    {
+      "id": "FC-RENDER-07",
+      "area": "animation / loop",
+      "trigger": "Wrap loop time in the middle of an active action",
+      "expected": "time resets to 0 but spring positions/velocities are preserved; no pose jump at boundary",
+      "observed": "style/body spring position and velocity preserved to 1e-12; post-wrap delta finite and < 2.0",
+      "evidence": "Stage4CharacterRendererTest.loopBoundaryContinuityKeepsSpringStateWithoutJump",
+      "status": "verified_jvm"
+    },
+    {
+      "id": "FC-RENDER-08",
+      "area": "renderer / humor",
+      "trigger": "Active non-verbal humor routines (idea_spark, awkward_pause, wry_chuckle, silent_tsukkomi)",
+      "expected": "Draw pack-colored accent without new art; no accent outside routines",
+      "observed": "humorAccents == 1 for the four routines, 0 for idle; 0 inversions, balanced canvas",
+      "evidence": "Stage4CharacterRendererTest.nonVerbalHumorRoutineRendersPackColoredAccentWithoutNewArt; HumorRoutinesTest",
+      "status": "verified_jvm_mock_canvas"
+    },
+    {
+      "id": "FC-RENDER-09",
+      "area": "renderer / unsupported renderer or mesh missing",
+      "trigger": "Pack with renderer full_webp, or torsoMesh absent in an acceptable pack",
+      "expected": "No mesh triangles; base art drawn anchored at pack foot anchor; no crash",
+      "observed": "full_webp test: trianglesChecked=0, earMeshes=0, base drawn; mesh-absent fallback path draws base at foot anchor",
+      "evidence": "Stage4CharacterRendererTest.fullWebpModeRendersWithoutMeshUsingPackAnchor",
+      "status": "verified_jvm_mock_canvas"
+    },
+    {
+      "id": "FC-FLAGS-01",
+      "area": "rollout flags",
+      "trigger": "Default preferences, missing master, missing Stage 4, missing portable flag, or release build",
+      "expected": "Resolve LEGACY / false; release never enables Stage 4 or portable path",
+      "observed": "resolveStage4 / resolvePortable return false for every missing condition and whenever debugBuild=false; store-based accessors null-safe false",
+      "evidence": "Stage4CharacterRendererTest.uniformBitmapMeshIsValidatedForFutureFullBitmapMeshPath (flag assertions); CharacterAnimationPhase14AdapterTest.flagsResolveLegacyByDefaultAndRequireDebugAndMasterPreference",
+      "status": "verified_jvm"
+    },
+    {
+      "id": "FC-ANDROID-01",
+      "area": "Android glue",
+      "trigger": "Controller create on device with flags on and invalid pack, render exception, missing bitmap decode, activity lifecycle",
+      "expected": "Fallback to itako -> legacy; render exception counted and canvas restored; decode failure skipped; no crash",
+      "observed": "Code paths exist (PortableCharacterController, AndroidCharacterCanvas, WebpMascot hook, MuseOverlay try/catch) and compile; not executed on emulator/device",
+      "evidence": "AndroidCharacterCanvas.java; PortableCharacterController.java; WebpMascot.java; MuseOverlay.java",
+      "status": "compiled_only_not_run_on_device"
+    }
+  ]
+}

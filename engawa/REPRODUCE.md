@@ -1,3 +1,126 @@
+# Reproduce — Character Animation Stage 4 + Portable Character Packs (2026-12-20)
+
+Branch: `feature/portable-character-animation` (worktree `portable-character-animation`, base
+`a30a2b817def9eb6842e1ba6017395c5aeff7b8b` = `fix/phase14-privacy-persistence`). All commands below were run on
+Windows/PowerShell unless marked optional. No paid API, GPU, force push, or new Gradle dependency is involved.
+
+## 0. Environment
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Microsoft\jdk-17.0.20.101-hotspot"
+$env:ANDROID_HOME = "C:\Users\junca\AppData\Local\Android\Sdk"
+$env:ANDROID_SDK_ROOT = $env:ANDROID_HOME
+cd engawa
+```
+
+Optional: Python 3 + Pillow 13 only for regenerating packs with `build_packs.py`; Node 26 only if you want to rerun
+the JS syntax checks of the local HTML tools. Android emulator and physical device are **not** required for the JVM/tool
+steps below (and were not run for this branch; see section 6).
+
+## 1. Rebuild packs (optional; deterministic)
+
+```powershell
+python -X utf8 tools/character_pack/build_packs.py
+# itako: 103 textures, 53 legacy motions, 27 styles  (copies webp512 byte-for-byte; does not modify originals)
+# aurora_pixel: 4 textures, 10 motions, no ears (original Pillow-generated PNGs)
+```
+
+`build_packs.py` rewrites `app/src/main/assets/characters/{itako,aurora_pixel}` and their hashes. Existing
+`engawa/webp512` and `app/src/main/assets/engawa` are only read.
+
+## 2. Validate packs, regenerate compatibility matrix
+
+```powershell
+python -X utf8 tools/character_pack/validate_pack.py app/src/main/assets/characters/itako
+python -X utf8 tools/character_pack/validate_pack.py app/src/main/assets/characters/aurora_pixel
+python -X utf8 tools/character_pack/generate_compat_matrix.py
+```
+
+Expected: both `validate_pack.py` calls print `OK ...` and exit 0; the matrix script reports
+`itako: direct=53/53 fallback=0/53 unresolved=0` and `aurora_pixel: direct=10/53 fallback=43/53 unresolved=0`
+(writes `ANIMATION_COMPATIBILITY_MATRIX.csv`).
+
+Rehash a pack **copy** after material replacement: `python -X utf8 tools/character_pack/rehash_pack.py <copy_dir>`.
+
+## 3. JVM tests
+
+```powershell
+Remove-Item -Recurse -Force app\build\test-results\testDebugUnitTest -ErrorAction SilentlyContinue
+cmd /c "gradlew.bat --offline testDebugUnitTest > full-tests.log 2>&1"
+# summarize XML results
+python -X utf8 -c "from pathlib import Path; import xml.etree.ElementTree as ET; d=Path('app/build/test-results/testDebugUnitTest'); rs=[ET.parse(p).getroot() for p in d.glob('TEST-*.xml')]; print(len(rs),'suites',sum(int(r.get('tests')) for r in rs),'tests',sum(int(r.get('failures'))+int(r.get('errors')) for r in rs),'failures/errors')"
+```
+
+Expected: **133 suites / 712 tests / 0 failures / 0 errors / 0 skipped** (645 preserved privacy-fix base tests + 41 V2
+tests + 26 new pack/Stage 4 tests = 67 animation tests; the 711 → 712 difference vs the earlier intermediate run is
+`ConstrainedSpringTest.packSpringCoefficientsAreAppliedToConstrainedStage4Springs`). Targeted commands:
+
+```powershell
+cmd /c "gradlew.bat --offline testDebugUnitTest --tests dev.engawa.anim.* --tests dev.muse.plus.CharacterAnimationPhase14AdapterTest"
+cmd /c "gradlew.bat --offline testDebugUnitTest --tests dev.engawa.anim.Stage4TransitionMetricsTest"
+cmd /c "gradlew.bat --offline testDebugUnitTest --tests dev.engawa.anim.Stage4PerformanceSimulationTest"
+```
+
+Expected highlights in `app/build/test-results/testDebugUnitTest/TEST-dev.engawa.anim.*.xml` system-out:
+
+- `stage4 53x53: pairs=2809 highJerk=0 medianJerk=4524.1 p95Jerk=8490.3 maxJerk=11626.6 meanAmp=5.132`
+- `lipsync: samples=2862 losses=0 renderedSpeechFrames=53`
+- three `PERF ...` lines (`30m`, `30m-small-pack`, `2h`; 0 inversions, 0 significant foot drift, area within bounds).
+
+## 4. Lint and debug APK
+
+```powershell
+cmd /c "gradlew.bat --offline lintDebug assembleDebug > final-gradle.log 2>&1"
+Get-Content final-gradle.log -Tail 25
+Get-ChildItem app\build\outputs\apk\debug\*.apk | Select-Object Name,Length
+```
+
+Expected: `BUILD SUCCESSFUL`; lint/APK result recorded in `FINAL_REPORT.md` (exact lint warning counts and APK size
+from the final run). Release Java compilation (`compileReleaseJavaWithJavac`) is optional and keeps flags
+fail-closed via `BuildConfig.DEBUG`.
+
+## 5. Local HTML tools
+
+```powershell
+# JS syntax check (optional; extract each <script> block to a .js file and run node --check)
+# Editor: works directly from file://
+start tools\character_pack\editor.html
+#   -> Load pack folder (e.g. app\src\main\assets\characters\itako), drag joints, Download rig.json / manifest.json
+# Comparison demo with real textures (same-origin relative files only):
+python -m http.server 8765 --bind 127.0.0.1
+#   -> open http://127.0.0.1:8765/tools/character_pack/comparison_demo.html
+#   -> or open the HTML from file:// and use the built-in synthetic sample / folder picker
+```
+
+Editor validation on the real `itako` folder (run in this task via a Node DOM/canvas stub): 108 files loaded, 107
+hashes checked / 0 mismatches, 0 errors / 0 warnings, 52 handles. Comparison demo synthetic smoke test: Stage 4 path
+32 triangles / 0 inversions / 1 bangs pass / 0.00 px foot drift; Legacy path 3 bangs passes / 0.87 px foot drift at the
+sampled pose.
+
+## 6. Android emulator / physical device (NOT RUN in this task)
+
+No exclusive emulator or physical device session was used; the shared `emulator-5556` from other work was not
+touched. To verify manually later (debug build only):
+
+1. Install `app/build/outputs/apk/debug/app-debug.apk` on an API 34+ emulator/device.
+2. In a debug build only, set developer `SharedPreferences` (existing debug mechanism) on the app's store prefs:
+   `characterAnimationV2=true`, `characterAnimationStage4=true`, `characterAnimationPortablePack=true`, optionally
+   `characterPackId=aurora_pixel` (default `itako`). With all false/absent (the shipped default), verify the legacy
+   mascot renders unchanged.
+3. Start「一緒に過ごす」, check mascot renders, feet stay planted, ears (Itako) articulate, speech opens the mouth while
+   talking, no crash when toggling a broken/missing `characterPackId` (should keep last-good or legacy).
+4. Try `characterPackId=aurora_pixel`: expect 256×384 pixel-style art, no ears, round mouth, different bubble anchor.
+5. Run `gradlew --offline connectedDebugAndroidTest` or a dedicated AVD for instrumentation if available, and record
+   device model/API/locale/results. These steps were not executed here, so they are listed as unverified.
+
+## 7. Constraints check
+
+- Base/refs used read-only: `a30a2b8` base, `4b6988a` Stage 4, `90c312c` V2, `9b9745e` Phase 14 reference.
+- No modifications to `main`, research branches/tags, other worktrees, or UX/veranda branches; no force push.
+- 0 paid API calls, no GPU, 0 new user settings, 0 new external dependencies, existing artwork untouched.
+
+---
+
 # Phase 10 再現手順
 
 ブランチ `feature/phase10-integrated-companion`、アプリコードの検証済みコミットは `10dacab`

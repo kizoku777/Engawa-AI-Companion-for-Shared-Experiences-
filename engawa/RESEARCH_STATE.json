@@ -853,5 +853,139 @@
         "summary": "Physical Motorola edge 40 validation and paid DeepSeek API evaluation not executed; dedicated emulator process-kill/restart and Phase14DeviceTest passed"
       }
     ]
+  },
+  "character_animation_stage4": {
+    "schema": "engawa-character-animation-stage4-state-v1",
+    "updated": "2026-12-20",
+    "branch": "feature/portable-character-animation",
+    "base_branch": "fix/phase14-privacy-persistence",
+    "base_commit": "a30a2b817def9eb6842e1ba6017395c5aeff7b8b",
+    "worktree": "C:/Users/junca/AppData/Local/Temp/opencode/portable-character-animation",
+    "status": "complete_jvm_and_build_verified_pending_device_visual_validation",
+    "reference_commits": {
+      "stage4_method_g": "4b6988a2e7729c2baf5d30d47ee335bb7a397134",
+      "character_animation_v2": "90c312c0817293c8639f3531fbe79bbc617097be",
+      "phase14_unified": "9b9745e96f0a9539ba8987e569b0092eb11f888f"
+    },
+    "constraints_observed": {
+      "paid_api_calls": 0,
+      "gpu": false,
+      "new_external_dependencies": 0,
+      "new_user_settings": 0,
+      "new_permissions_or_services": 0,
+      "default_render_path": "LEGACY (Stage 4 + portable flags debug-only, default OFF, release fail-closed)",
+      "existing_artwork_modified": false,
+      "third_party_assets_added": false,
+      "main_research_branches_or_other_worktrees_modified": false,
+      "force_push": false
+    },
+    "packs": {
+      "itako": {
+        "role": "formal first pack from existing assets",
+        "resolution": "512x512 WebP",
+        "textures": 103,
+        "styles": 27,
+        "motions": 54,
+        "ears": 2,
+        "mouthStyle": "curved",
+        "totalFiles": 108,
+        "totalBytes": 4036737,
+        "legacy53Direct": 53,
+        "legacy53Fallback": 0,
+        "legacy53Unresolved": 0
+      },
+      "aurora_pixel": {
+        "role": "original replacement/test pack",
+        "resolution": "256x384 PNG",
+        "textures": 4,
+        "styles": 4,
+        "motions": 10,
+        "ears": 0,
+        "mouthStyle": "round",
+        "totalFiles": 9,
+        "totalBytes": 20022,
+        "legacy53Direct": 10,
+        "legacy53Fallback": 43,
+        "legacy53Unresolved": 0
+      }
+    },
+    "stage4_metrics_jvm": {
+      "high_jerk_transitions": "0/2809 (53x53 pairs)",
+      "transition_metrics_line": "stage4 53x53: pairs=2809 highJerk=0 medianJerk=4524.1 p95Jerk=8490.3 maxJerk=11626.6 meanAmp=5.132",
+      "lip_sync": "lipsync: samples=2862 losses=0 renderedSpeechFrames=53",
+      "mesh_inversions": 0,
+      "foot_drift_px_max_itako": 0.0,
+      "foot_drift_px_max_aurora": 4e-06,
+      "bangs_passes_per_frame": 1,
+      "area_ratio_itako_2h": [
+        0.892,
+        1.115
+      ],
+      "area_ratio_aurora_30m": [
+        0.965,
+        1.072
+      ],
+      "perf_lines": [
+        "PERF 30m-small-pack pack=aurora_pixel frames=108000 virtualSec=1800 elapsedMs=946.8 msPerFrame=0.0088 triangles=3456000 inversions=0 maxFootDrift=0.000004 area=[0.965,1.072] finite=true saveBalance=0 finalTime=1800.000 heapAfterMB=6.5",
+        "PERF 30m pack=itako frames=108000 virtualSec=1800 elapsedMs=892.7 msPerFrame=0.0083 triangles=5184000 inversions=0 maxFootDrift=0.000000 area=[0.898,1.115] finite=true saveBalance=0 finalTime=1800.000 heapAfterMB=6.5",
+        "PERF 2h pack=itako frames=432000 virtualSec=7200 elapsedMs=3455.6 msPerFrame=0.0080 triangles=20736000 inversions=0 maxFootDrift=0.000000 area=[0.892,1.115] finite=true saveBalance=0 finalTime=7200.000 heapAfterMB=6.5"
+      ]
+    },
+    "verification": {
+      "jvm": {
+        "command": "gradlew.bat --offline testDebugUnitTest lintDebug assembleDebug",
+        "suites": 133,
+        "tests": 712,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "preserved_privacy_base_tests": 645,
+        "v2_equivalent_tests": 41,
+        "new_tests": 26,
+        "build_time": "4m 52s"
+      },
+      "lint": "0 errors / 41 warnings",
+      "assembleDebug": {
+        "apk": "engawa/app/build/outputs/apk/debug/app-debug.apk",
+        "bytes": 114868657,
+        "sha256": "06f91bd9b4722d3e7ee6dcd7bbbe8fbe11af73535bf5045e8053573b45182764"
+      },
+      "tools": {
+        "validate_pack": "OK for itako and aurora_pixel",
+        "editor_headless_itako": "108 files, 107 hashes checked / 0 mismatches, 0 errors / 0 warnings, 52 handles",
+        "comparison_demo_headless_synthetic": "Stage 4: 32 torso triangles, 0 inversions, 1 bangs pass, 0.00 px foot drift; Legacy: 3 bangs passes, 0.87 px foot drift at sampled pose"
+      },
+      "emulator": "not_run (shared emulator-5556 intentionally untouched)",
+      "physical_device": "not_run (no device attached)",
+      "release_variant_build": "not_run; release fail-closed flag logic verified by JVM tests"
+    },
+    "deliverables": [
+      "engawa/CHARACTER_PACK_SPEC.md",
+      "engawa/CHARACTER_PACK_SCHEMA.json",
+      "engawa/CHARACTER_RIG_ARCHITECTURE.md",
+      "engawa/CHARACTER_PACK_CREATION_GUIDE.md",
+      "engawa/ASSET_REPLACEMENT_TEST_REPORT.md",
+      "engawa/STAGE4_ANDROID_INTEGRATION_REPORT.md",
+      "engawa/ANIMATION_COMPATIBILITY_MATRIX.csv",
+      "engawa/PERFORMANCE_REPORT.md",
+      "engawa/UX_INTEGRATION_CONTRACT.md",
+      "engawa/FAILURE_CASES.json",
+      "engawa/LICENSE_AUDIT.md",
+      "engawa/REPRODUCE.md",
+      "engawa/FINAL_REPORT.md",
+      "engawa/PROGRESS.md",
+      "engawa/RESEARCH_STATE.json",
+      "engawa/README.md",
+      "engawa/tools/character_pack/README.md",
+      "engawa/app/src/main/assets/characters/itako/",
+      "engawa/app/src/main/assets/characters/aurora_pixel/"
+    ],
+    "not_run_or_limitations": [
+      "No Android emulator instrumentation or visual smoke (shared emulator avoided)",
+      "No physical device validation",
+      "No real GPU browser screenshots for local HTML tools (syntax + Node DOM/canvas stub harness only)",
+      "Perf report is JVM counting-adapter CPU simulation, not Android Canvas/Skia frame timing",
+      "Release Gradle variant not assembled; AndroidTest APK not built"
+    ]
   }
 }

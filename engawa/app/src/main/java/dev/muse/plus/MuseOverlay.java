@@ -692,6 +692,12 @@ public final class MuseOverlay extends Service {
         new Thread(()->{
             try{
                 var art=new WebpMascot(getAssets(),power::isInteractive,512);
+                try {
+                    if (CharacterAnimationFlags.portablePack(store)) {
+                        var portable = PortableCharacterController.create(getAssets(), store);
+                        if (portable != null) art.attachPortable(portable);
+                    }
+                } catch (RuntimeException ignored) { /* fail closed to legacy WebpMascot */ }
                 main.post(()->{
                     if(destroyed)return;
                     mascot=art;

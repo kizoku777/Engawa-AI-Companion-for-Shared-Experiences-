@@ -1,0 +1,152 @@
+package dev.engawa.anim;
+
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/** Data-only character pack: rig geometry, expression map, motion map, texture paths and fallbacks. */
+public final class CharacterPack {
+    public final String characterId, displayName, packVersion, schemaVersion, rendererMode, licenseName;
+    public final Rig rig;
+    public final Map<String, String> texturePaths;      // texture id -> relative path inside pack
+    public final Map<String, String> expressions;       // style name -> texture id
+    public final Map<String, String> expressionAliases; // alias -> style name
+    public final String defaultExpression;
+    public final String fallbackExpression;             // expression style used for unknown styles
+    public final Map<String, Motion> motions;           // semantic action id -> motion
+    public final Map<String, List<String>> fallbackOverrides;
+    public final List<String> defaultFallback;
+    public final Map<String, String> fileHashes;
+
+    CharacterPack(String characterId, String displayName, String packVersion, String schemaVersion,
+                  String rendererMode, String licenseName, Rig rig, Map<String, String> texturePaths,
+                  Map<String, String> expressions, Map<String, String> expressionAliases,
+                  String defaultExpression, String fallbackExpression, Map<String, Motion> motions,
+                  Map<String, List<String>> fallbackOverrides, List<String> defaultFallback,
+                  Map<String, String> fileHashes) {
+        this.characterId = characterId;
+        this.displayName = displayName;
+        this.packVersion = packVersion;
+        this.schemaVersion = schemaVersion;
+        this.rendererMode = rendererMode;
+        this.licenseName = licenseName;
+        this.rig = rig;
+        this.texturePaths = Collections.unmodifiableMap(new LinkedHashMap<>(texturePaths));
+        this.expressions = Collections.unmodifiableMap(new LinkedHashMap<>(expressions));
+        this.expressionAliases = Collections.unmodifiableMap(new LinkedHashMap<>(expressionAliases));
+        this.defaultExpression = defaultExpression;
+        this.fallbackExpression = fallbackExpression;
+        this.motions = Collections.unmodifiableMap(new LinkedHashMap<>(motions));
+        this.fallbackOverrides = Collections.unmodifiableMap(new LinkedHashMap<>(fallbackOverrides));
+        this.defaultFallback = List.copyOf(defaultFallback);
+        this.fileHashes = Collections.unmodifiableMap(new LinkedHashMap<>(fileHashes));
+    }
+
+    public static final class Point {
+        public final float x, y;
+        public Point(float x, float y) { this.x = x; this.y = y; }
+    }
+
+    public static final class Ear {
+        public final String id, textureId;
+        public final int side;
+        public final float x0, y0, x1, y1, pivotX, pivotY;
+        public Ear(String id, int side, String textureId, float x0, float y0, float x1, float y1,
+                   float pivotX, float pivotY) {
+            this.id = id; this.side = side; this.textureId = textureId;
+            this.x0 = x0; this.y0 = y0; this.x1 = x1; this.y1 = y1;
+            this.pivotX = pivotX; this.pivotY = pivotY;
+        }
+    }
+
+    public static final class Face {
+        public final float eyeLeftX, eyeLeftY, eyeRightX, eyeRightY;
+        public final float browLeftX, browLeftY, browRightX, browRightY;
+        public final float mouthX, mouthY;
+        public final String irisTexture;
+        public final float irisX, irisY, irisW, irisH;
+        public final boolean hasBangs;
+        public final float bangsX, bangsY, bangsW, bangsH;
+        public final boolean hasBrowClip;
+        public final float browClipX, browClipY, browClipW, browClipH;
+        public final String mouthStyle;
+        public final int ink, browInk, sclera, mouthInner, skin, skinShadow;
+        public final float shiftBoundX, shiftBoundY;
+        public final boolean preserveOriginalFace;
+
+        Face(float eyeLeftX, float eyeLeftY, float eyeRightX, float eyeRightY,
+             float browLeftX, float browLeftY, float browRightX, float browRightY,
+             float mouthX, float mouthY, String irisTexture,
+             float irisX, float irisY, float irisW, float irisH,
+             boolean hasBangs, float bangsX, float bangsY, float bangsW, float bangsH,
+             boolean hasBrowClip, float browClipX, float browClipY, float browClipW, float browClipH,
+             String mouthStyle, int ink, int browInk, int sclera, int mouthInner, int skin, int skinShadow,
+             float shiftBoundX, float shiftBoundY, boolean preserveOriginalFace) {
+            this.eyeLeftX = eyeLeftX; this.eyeLeftY = eyeLeftY; this.eyeRightX = eyeRightX; this.eyeRightY = eyeRightY;
+            this.browLeftX = browLeftX; this.browLeftY = browLeftY; this.browRightX = browRightX; this.browRightY = browRightY;
+            this.mouthX = mouthX; this.mouthY = mouthY; this.irisTexture = irisTexture;
+            this.irisX = irisX; this.irisY = irisY; this.irisW = irisW; this.irisH = irisH;
+            this.hasBangs = hasBangs; this.bangsX = bangsX; this.bangsY = bangsY; this.bangsW = bangsW; this.bangsH = bangsH;
+            this.hasBrowClip = hasBrowClip; this.browClipX = browClipX; this.browClipY = browClipY;
+            this.browClipW = browClipW; this.browClipH = browClipH;
+            this.mouthStyle = mouthStyle; this.ink = ink; this.browInk = browInk; this.sclera = sclera;
+            this.mouthInner = mouthInner; this.skin = skin; this.skinShadow = skinShadow;
+            this.shiftBoundX = shiftBoundX; this.shiftBoundY = shiftBoundY;
+            this.preserveOriginalFace = preserveOriginalFace;
+        }
+    }
+
+    public static final class Limits {
+        public final double sway, bob, tilt, turn, nod, ear;
+        Limits(double sway, double bob, double tilt, double turn, double nod, double ear) {
+            this.sway = sway; this.bob = bob; this.tilt = tilt; this.turn = turn; this.nod = nod; this.ear = ear;
+        }
+    }
+
+    public static final class SpringConfig {
+        public final double stiffness, damping, maxVelocity, maxAcceleration, maxJerk;
+        SpringConfig(double stiffness, double damping, double maxVelocity, double maxAcceleration, double maxJerk) {
+            this.stiffness = stiffness; this.damping = damping; this.maxVelocity = maxVelocity;
+            this.maxAcceleration = maxAcceleration; this.maxJerk = maxJerk;
+        }
+    }
+
+    public static final class Rig {
+        public final int baseWidth, baseHeight, displayWidth, displayHeight;
+        public final float footX, footY, neckX, neckY;     // normalized 0..1
+        public final int meshColumns, meshRows;
+        public final float[] torsoXs, torsoYs;             // normalized 0..1, length columns+1 / rows+1
+        public final List<Ear> ears;
+        public final Face face;
+        public final float bubbleX, bubbleY;               // normalized 0..1
+        public final Limits limits;
+        public final SpringConfig springs;
+        public final List<String> drawOrder;
+
+        Rig(int baseWidth, int baseHeight, int displayWidth, int displayHeight,
+            float footX, float footY, float neckX, float neckY, int meshColumns, int meshRows,
+            float[] torsoXs, float[] torsoYs, List<Ear> ears, Face face, float bubbleX, float bubbleY,
+            Limits limits, SpringConfig springs, List<String> drawOrder) {
+            this.baseWidth = baseWidth; this.baseHeight = baseHeight;
+            this.displayWidth = displayWidth; this.displayHeight = displayHeight;
+            this.footX = footX; this.footY = footY; this.neckX = neckX; this.neckY = neckY;
+            this.meshColumns = meshColumns; this.meshRows = meshRows;
+            this.torsoXs = torsoXs; this.torsoYs = torsoYs;
+            this.ears = Collections.unmodifiableList(List.copyOf(ears));
+            this.face = face; this.bubbleX = bubbleX; this.bubbleY = bubbleY;
+            this.limits = limits; this.springs = springs;
+            this.drawOrder = List.copyOf(drawOrder);
+        }
+    }
+
+    public static final class Motion {
+        public final String id, mode, emotion;
+        public final double power, sway, bob, tilt, turn, nod, ear;
+        public Motion(String id, String mode, String emotion, double power, double sway, double bob,
+                      double tilt, double turn, double nod, double ear) {
+            this.id = id; this.mode = mode; this.emotion = emotion; this.power = power;
+            this.sway = sway; this.bob = bob; this.tilt = tilt; this.turn = turn; this.nod = nod; this.ear = ear;
+        }
+    }
+}
