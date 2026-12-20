@@ -159,33 +159,55 @@ def main():
                          "w2": mlp.coefs_[1].reshape(-1).tolist(), "b2": float(mlp.intercepts_[1][0])}
             def eval_on(pages, kind, model):
                 hits_dom, f1s_dom, hits_teacher, f1_scores = [], [], [], []
+                per_page = {}
                 for d in pages:
                     idx, _ = pick_model_headline(d["X"], model, kind)
                     if idx < 0:
+                        per_page[d["id"]] = 0
                         continue
                     txt = d["lines"][idx]
                     _, _, ff_ref = F.f1(F.tokens(txt), d["ref_tokens"]) if d["ref_tokens"] else (0, 0, 0)
-                    f1s_dom.append(ff_ref); hits_dom.append(ff_ref >= 0.5)
+                    f1s_dom.append(ff_ref); hits_dom.append(ff_ref >= 0.5); per_page[d["id"]] = int(ff_ref >= 0.5)
                     if d["teacher_headline"]:
                         _, _, fft = F.f1(F.tokens(txt), F.tokens(d["teacher_headline"]))
                         f1_scores.append(fft); hits_teacher.append(fft >= 0.5)
                 return {"n": len(pages), "headline_hit_vs_dom": round(float(np.mean(hits_dom)), 4) if hits_dom else None,
                         "headline_f1_vs_dom_mean": round(float(np.mean(f1s_dom)), 4) if f1s_dom else None,
                         "agreement_with_teacher_hit@0.5": round(float(np.mean(hits_teacher)), 4) if hits_teacher else None,
-                        "agreement_f1_with_teacher_mean": round(float(np.mean(f1_scores)), 4) if f1_scores else None}
+                        "agreement_f1_with_teacher_mean": round(float(np.mean(f1_scores)), 4) if f1_scores else None,
+                        "per_page_hit_vs_dom": per_page}
             def eval_heuristic(pages):
-                f1d = []; f1t = []; hd = []; ht = []
+                f1d = []; f1t = []; hd = []; ht = []; per_page = {}
                 for d in pages:
                     _, _, ff_ref = F.f1(F.tokens(d["heuristic_C_line"]), d["ref_tokens"]) if (d["ref_tokens"] and d["heuristic_C_line"]) else (0, 0, 0)
-                    f1d.append(ff_ref); hd.append(ff_ref >= 0.5)
+                    f1d.append(ff_ref); hd.append(ff_ref >= 0.5); per_page[d["id"]] = int(ff_ref >= 0.5)
                     if d["teacher_headline"]:
                         _, _, fft = F.f1(F.tokens(d["heuristic_C_line"]), F.tokens(d["teacher_headline"])) if d["heuristic_C_line"] else (0, 0, 0)
                         f1t.append(fft); ht.append(fft >= 0.5)
                 return {"n": len(pages), "headline_hit_vs_dom": round(float(np.mean(hd)), 4) if hd else None, "headline_f1_vs_dom_mean": round(float(np.mean(f1d)), 4) if f1d else None,
-                        "agreement_with_teacher_hit@0.5": round(float(np.mean(ht)), 4) if ht else None, "agreement_f1_with_teacher_mean": round(float(np.mean(f1t)), 4) if f1t else None}
+                        "agreement_with_teacher_hit@0.5": round(float(np.mean(ht)), 4) if ht else None, "agreement_f1_with_teacher_mean": round(float(np.mean(f1t)), 4) if f1t else None,
+                        "per_page_hit_vs_dom": per_page}
+            def mcnemar_exact(a, b):
+                """Two-sided exact McNemar (binomial) from paired 0/1 dicts; returns (b, c, p)."""
+                if not a or not b:
+                    return {"n_discordant_student_only": None, "n_discordant_rule_only": None, "p_exact_two_sided": None}
+                ks = [k for k in a if k in b]
+                bb = sum(1 for k in ks if a[k] == 1 and b[k] == 0)
+                cc = sum(1 for k in ks if a[k] == 0 and b[k] == 1)
+                n = bb + cc
+                if n == 0:
+                    p = 1.0
+                else:
+                    tail = sum(math.comb(n, k) for k in range(0, min(bb, cc) + 1)) / (2 ** n)
+                    p = min(1.0, 2.0 * tail)
+                return {"n_discordant_student_only": bb, "n_discordant_rule_only": cc, "p_exact_two_sided": round(p, 4)}
             for name, kind, model in (("LR_teacher_distilled", "lr", lr_model), ("MLP8_teacher_distilled", "mlp", mlp_model)):
                 res["headline_selector"][name] = {"eval": eval_on(ev, kind, model), "train_wiki_all_pages": eval_on(tr_any, kind, model)}
             res["headline_selector"]["heuristic_C_font_rank"] = {"eval": eval_heuristic(ev), "train_wiki_all_pages": eval_heuristic(tr_any)}
+            for name in ("LR_teacher_distilled", "MLP8_teacher_distilled"):
+                res["headline_selector"][name]["eval_vs_heuristic_C_mcnemar_exact"] = mcnemar_exact(
+                    res["headline_selector"][name]["eval"]["per_page_hit_vs_dom"],
+                    res["headline_selector"]["heuristic_C_font_rank"]["eval"]["per_page_hit_vs_dom"])
             # teacher-only reference on eval pages (headline vs DOM, using teacher output text)
             tf1 = [d["teacher_headline_f1_vs_dom"] for d in ev if d["teacher_headline"]]
             res["headline_selector"]["teacher_vlm_reference"] = {"n": len(tf1), "headline_hit_vs_dom": round(float(np.mean([x >= 0.5 for x in tf1])), 4) if tf1 else None,

@@ -51,6 +51,8 @@ def main():
         if not p.get("screenshot_ok"):
             continue
         dom = F.dom_labels_for(p["id"])
+        if dom.get("meta_only") or not (dom.get("body_text") or ""):
+            continue  # body reference unavailable (consistent with baselines n_body_ref_ok)
         ref = F.tokens(ref_text(dom))
         if not ref:
             continue
@@ -82,23 +84,42 @@ def main():
                                                 "by_lang": {lg: mean([r.get("retention_ocr_rapidocr") for r in rows if r["lang"] == lg]) for lg in sorted({r["lang"] for r in rows})}}
     out["web_retention"]["items"] = rows
 
-    # teachers: for each eval file in results/s14_teacher_eval_*.json compute retention & matched baseline subset
+    # teachers: use the evaluator's output_retention_vs_ref (full headline+summary+key_facts) and compare with OCR
+    # retention on the IDENTICAL valid page ids (matched subset).
     for f in sorted((ROOT / "results").glob("s14_teacher_eval_*.json")):
         ev = json.loads(f.read_text(encoding="utf-8")); tag = ev.get("tag", f.stem)
-        items = {it["id"]: it for it in ev["web_structure"]["items"] if it.get("valid")}
-        rets, base_hits, t_hits = [], [], []
+        items = ev.get("web_structure", {}).get("items", [])
+        valid = [it for it in items if it.get("valid")]
+        rets = [it.get("output_retention_vs_ref") for it in valid if it.get("output_retention_vs_ref") is not None]
         by_split = {}
-        for pid, it in items.items():
-            dom = F.dom_labels_for(pid); ref = F.tokens(ref_text(dom))
-            if not ref:
+        for it in valid:
+            if it.get("output_retention_vs_ref") is not None:
+                by_split.setdefault(it["split"], []).append(it["output_retention_vs_ref"])
+        matched = {}
+        for eng, src in (("ocr_tesseract", tess), ("ocr_rapidocr", rapid)):
+            if eng == "ocr_rapidocr" and not rapid:
                 continue
-            summ = " ".join([str(it.get("headline") or "")])
-            # recompute teacher text tokens from stored evaluation item fields (headline only available); use headline+ (summary not stored) -> fallback headline only
-            t_tokens = F.tokens(str(it.get("headline") or ""))
-            rets.append(F.containment(ref, t_tokens))
-            by_split.setdefault(it["split"], []).append(F.containment(ref, t_tokens))
-        out["teacher_matched"][tag] = {"n_valid_web": len(items), "headline_only_ref_containment_mean": mean(rets),
-                                       "by_split": {k: mean(v) for k, v in by_split.items()}, "source": f.name}
+            vals = []
+            for it in valid:
+                pid = it["id"]; t = src.get(pid)
+                if not t:
+                    continue
+                dom = F.dom_labels_for(pid)
+                if dom.get("meta_only") or not (dom.get("body_text") or ""):
+                    continue
+                ref = F.tokens(ref_text(dom))
+                if ref:
+                    vals.append(F.containment(ref, F.tokens(t)))
+            matched[eng] = {"n": len(vals), "output_retention_mean": mean(vals)}
+        out["teacher_matched"][tag] = {
+            "n_valid_web": len(valid), "n_with_retention": len(rets),
+            "teacher_output_retention_mean": mean(rets),
+            "teacher_output_retention_by_split": {k: mean(v) for k, v in by_split.items()},
+            "matched_ocr_retention_same_pages": matched,
+            "gap_teacher_minus_ocr_tesseract": (round(mean(rets) - matched["ocr_tesseract"]["output_retention_mean"], 4) if rets and matched.get("ocr_tesseract", {}).get("output_retention_mean") is not None else None),
+            "gap_teacher_minus_ocr_rapidocr": (round(mean(rets) - matched["ocr_rapidocr"]["output_retention_mean"], 4) if rets and matched.get("ocr_rapidocr", {}).get("output_retention_mean") is not None else None),
+            "source": f.name,
+            "note": "teacher retention = output_retention_vs_ref (headline+summary+key_facts vs DOM weak ref); OCR baseline computed on the identical valid page ids (matched subset)."}
     (ROOT / "results" / "s14_retention_matched.json").write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({k: v for k, v in out.items() if k != "web_retention"}, ensure_ascii=False)[:1500])
     print("retention:", json.dumps({k: v for k, v in out["web_retention"].items() if k != "items"}, ensure_ascii=False))

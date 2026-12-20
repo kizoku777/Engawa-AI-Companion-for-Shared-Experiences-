@@ -1,22 +1,30 @@
 {
   "schema": "engawa-stage14-failure-cases-v1",
-  "n_cases": 9,
+  "n_cases": 13,
   "cases": [
     {
       "id": "S14-F01",
       "category": "gpu_allocation",
-      "what": "GPU slot occupied by another session (sweb2-gpu T4) for most of Stage 14; colab new A100/L4/T4 returned Allocation refused (precondition failed) repeatedly.",
-      "evidence": "colab sessions/status logs at 21:54-22:17 JST; own GPU session not created unless recorded in CU_USAGE.md",
-      "impact": "New Qwen3-VL-2B/4B/8B teacher runs on the expanded 202-item teacher set could not be executed if this case stands; only prior b38293d Qwen3-VL-2B predictions (90 old items) are re-scored as PRIOR_RUN_REREFERENCED.",
-      "next": "Run gpu/s14_teacher_run.py with s14_bundle.tgz when a GPU slot is free; RapidOCR via gpu/s14_rapidocr_run.py."
+      "what": "Another session (sweb2-gpu, T4) held the only GPU slot from before Stage 14 until 22:36:43 JST; colab new A100/L4/T4 returned Allocation refused (precondition failed) repeatedly 22:10-22:36 JST. After that session terminated on its own, own T4 session engawa-s14-lead was acquired at 22:44:35 JST and Qwen3-VL-2B completed all 202 items (481.6 s, 0 errors, valid 0.8812, VRAM peak 4.95 GB); Qwen3-VL-4B was started 22:59:54 JST. Qwen3-VL-8B was not run: T4 has 15.6 GB VRAM (< ~17.5 GB fp16 weights) and no L4/A100 slot was available.",
+      "evidence": "colab sessions/status + usage logs 21:54-23:05 JST; CU_USAGE.md; results/s14_teacher_eval_s14_Qwen3-VL-2B.json, results/s14_teacher_eval_s14_Qwen3-VL-4B.json",
+      "impact": "New Qwen3-VL-2B (and 4B if present in results/) measured on the expanded 202-item set; 8B/32B NOT_EXECUTED. Prior b38293d Qwen3-VL-2B predictions (old 90 items) are additionally re-scored as PRIOR_RUN_REREFERENCED.",
+      "next": "Run Qwen3-VL-8B with 4-bit or on L4/A100 using gpu/s14_teacher_run.py (needs --load-in-4bit support or more VRAM)."
     },
     {
       "id": "S14-F02",
       "category": "ocr_quality",
-      "what": "tesseract.js OCR is unusable for CJK headlines on the expanded web set",
-      "evidence": "results/s14_baselines_tesseract.json: headline_hit eval_web 0.08 / eval_unknown 0.20; by lang en .276, ja 0.0, zh-hans 0.0, zh-hant 0.0; mean conf zh-hant 49.5",
-      "impact": "Local OCR+layout headline baseline is near-zero for CJK; need ML Kit OCR (Android) or RapidOCR/PaddleOCR evaluation.",
-      "next": "Run RapidOCR on Colab; measure ML Kit OCR on device."
+      "what": "tesseract.js OCR is unreliable for CJK headlines on the expanded web set: headline hit by language en .607, ja .222, zh-hans .000, zh-hant .100 (mean conf zh-hant 49.5); overall eval_web .240 / eval_unknown .556 (n_head_ref 25/9)",
+      "evidence": "results/s14_baselines_tesseract.json",
+      "impact": "tesseract.js under-reads Japanese/Chinese headlines; the United zh-hans zero and low zh-hant confidence make it unsuitable as the CJK OCR proxy. Existing ML Kit OCR must be measured on device.",
+      "next": "Measure ML Kit OCR on device; evaluate language-specific OCR models."
+    },
+    {
+      "id": "S14-F10",
+      "category": "ocr_quality",
+      "what": "RapidOCR default install (rapidocr_onnxruntime, bundled PP-OCR ch+en recognition model) misreads Japanese and traditional Chinese: e.g. 新幹線->新斡線, 百科事典->一百科事典; headline hit ja .167, zh-hant .200, zh-hans .111, en .607 (mean conf 78.9; 184 imgs, mean 2.16 s/img on Colab CPU)",
+      "evidence": "results/s14_baselines_rapidocr.json; raw OCR examples in ephemeral %TEMP%/opencode/s14_gpu_out/rapidocr.jsonl (not committed)",
+      "impact": "RapidOCR improves mean confidence and zh-hant hit over tesseract.js but the default recognition model is not truly multilingual; it cannot serve as the CJK OCR baseline without language-specific models.",
+      "next": "Re-run RapidOCR/PaddleOCR with per-language rec models (japan / chinese_cht / en, or PP-OCRv5) and language hints; compare on the same 66 web screenshots."
     },
     {
       "id": "S14-F03",
@@ -29,50 +37,74 @@
     {
       "id": "S14-F04",
       "category": "label_limits",
-      "what": "All labels are weak (DOM h1/title/body tokens, class-based ad/comment), authored synthetic (fictional), or real public titles — human GT = 0",
-      "evidence": "DATA_EXPANSION_REPORT.md §3; results/s14_teacher_eval_prior_b38293d_Qwen3-VL-2B.json",
-      "impact": "Accuracy numbers are agreement with proxies, not verified understanding; rare ad/comment labels noisy.",
-      "next": "Human adjudication (>=2 raters) on a stratified subset."
+      "what": "All labels are weak (DOM h1/title/body tokens, class-based ad/comment), authored synthetic (fictional), or real public titles — human GT = 0. In particular DOM h1 on news/service homepages is often the site name/logo (e.g. Yahoo!ニュース, ITmedia NEWS, 中央社 CNA), while VLM/OCR pick a visible article headline, so 'headline hit vs DOM' is noisy on homepages.",
+      "evidence": "DATA_EXPANSION_REPORT.md §3; results/s14_teacher_eval_s14_Qwen3-VL-2B.json web_structure items; s14_features.dom_labels_for",
+      "impact": "Accuracy numbers are agreement with proxies, not verified understanding; eval_web/eval_unknown headline differences between VLM and OCR rules are small and partly label noise; rare ad/comment labels noisy.",
+      "next": "Human adjudication (>=2 raters) on a stratified subset; distinguish article vs homepage h1 labels."
     },
     {
       "id": "S14-F05",
-      "category": "prior_teacher_limits",
-      "what": "Prior Qwen3-VL-2B (b38293d) had JSON validity 29.2% on old synthetic SNS and language accuracy 28.6% on valid SNS screens; web eval headline hit 0.30-0.33 vs 0.875 on wiki pages",
-      "evidence": "results/s14_teacher_eval_prior_b38293d_Qwen3-VL-2B.json",
-      "impact": "2B teacher's advantage is task/template dependent; cannot assume general superiority; SNS structure tasks need better prompts/models or are unsuitable for distillation.",
-      "next": "Compare 4B/8B with concise schema; test prompt fixes for multi-post/notification scenes."
+      "category": "teacher_limits",
+      "what": "Prior Qwen3-VL-2B (b38293d) had JSON validity 29.2% on old synthetic SNS and language accuracy 28.6% on valid SNS screens; on the expanded set s14_Qwen3-VL-2B has JSON validity .542 (train_layout) / .500 (unseen layouts) on synthetic SNS, language accuracy .385 / .500, ad recall .25 (known) and none on unseen layouts. Web headline hit: train_wiki .774 but eval_web .280 / eval_unknown .500 — against OCR rules .240 / .444-.556 on the same pages the unknown-site advantage is not significant (exact McNemar p=1.0).",
+      "evidence": "results/s14_teacher_eval_s14_Qwen3-VL-2B.json, results/s14_teacher_eval_prior_b38293d_Qwen3-VL-2B.json, results/s14_matched_comparisons.json",
+      "impact": "2B teacher's advantage is task/template dependent and much weaker on the expanded site-disjoint set than the earlier 32-page run suggested; SNS structured output is unstable; cannot assume general superiority.",
+      "next": "Compare 4B with the same concise schema; fix JSON truncation on SNS (shorter schema/max tokens); human labels."
     },
     {
       "id": "S14-F06",
       "category": "distillation",
-      "what": "Preliminary headline-selector distillation on tesseract OCR lines (train_wiki 9 matched pages only) performed worse than the font-rank heuristic on eval pages (LR 0.0 / MLP .20 vs heuristic .267; teacher .333)",
-      "evidence": "results/s14_distill_prior2b_tess.json",
-      "impact": "No headline student adopted under tesseract OCR; pipeline bottleneck is OCR text quality & tiny teacher-label coverage.",
-      "next": "Use RapidOCR lines + new 2B/4B teacher labels on 31 train_wiki pages; re-train; reject if still <= heuristic."
+      "what": "Headline-selector distillation with the full s14 Qwen3-VL-2B teacher labels (25 train_wiki pages matched with RapidOCR, 19 with tesseract; eval 34 ref-available pages): RapidOCR rule .294 (10/34) vs LR .265 (9/34; student-only 1 / rule-only 2, p=1.0) and MLP8 .294 (10/34; 1/1, p=1.0); tesseract rule .324 (11/34) vs LR .147 (5/34; 0/6, p=.031, significantly WORSE) and MLP8 .294 (10/34; 1/2, p=1.0); teacher ref .353 (12/34). Prior-2B label runs were similar (rapid: rule .200 / LR .267 / MLP .267 on 15 pages, p=1.0). Nothing beats the rule significantly -> NOT adopted",
+      "evidence": "results/s14_distill_s14_2b_rapid.json, results/s14_distill_s14_2b_tess.json, results/s14_distill_prior2b_rapid.json, results/s14_distill_prior2b_tess.json",
+      "impact": "No headline student adopted; signal from teacher line selection is too weak / noisy relative to the existing font-rank heuristic; adding 31 pages of teacher labels did not change the conclusion.",
+      "next": "Only retrain if teacher headline labels improve (e.g. human-adjudicated article headlines) or richer features/teacher (4B) increase signal."
     },
     {
       "id": "S14-F07",
       "category": "dino_limits",
-      "what": "DINOv2-small embedding similarity is dominated by layout/template: synthetic same-body different-author pairs have cosine ~1.0, but nearest-neighbour dedupe Recall@1 is only 0.25 (ties across templates), whereas OCR-text SimHash NN recall@1 was 0.75 in prior lab.",
-      "evidence": "results/dino_s14_eval.json",
+      "what": "DINOv2-small embedding similarity is dominated by layout/template: synthetic same-body different-author pairs have cosine ~1.0, but nearest-neighbour dedupe Recall@1 is only 0.25 (dHash 0.0), whereas OCR-text SimHash NN recall@1 was 0.75 in the prior lab.",
+      "evidence": "results/dino_s14_eval.json, results/s14_dedupe_eval.json",
       "impact": "DINOv2 not suitable as duplicate detector; use body-text SimHash after extraction.",
-      "next": "Combine embedding for semantic concept retrieval only."
+      "next": "Use embedding for semantic concept retrieval only (hits@1 .625 vs dHash .500)."
     },
     {
       "id": "S14-F08",
       "category": "attribution_small_n",
-      "what": "Subtitle->title attribution eval has only 9 eval-channel items; lexical baseline accuracy on eval is 0.333 (overall 0.556) with large variance.",
-      "evidence": "results/s14_baselines_tesseract.json attribution_lexical",
-      "impact": "Any teacher/student comparison on eval_channel is statistically weak; report CIs / per-item results.",
-      "next": "Collect more transcripts when unblocked; use train_channel/test-channel splits with >=50 transcripts."
+      "what": "Subtitle->title attribution has only 18 items (eval_channel 9 / train_channel 9). Lexical idf_overlap rule: eval .333 (overall .556); text-only Qwen3-VL-2B teacher: eval 1.000 (9/9) / train .889 (8/9), exact McNemar p=.031 on eval vs rule.",
+      "evidence": "results/s14_matched_comparisons.json; results/s14_teacher_eval_s14_Qwen3-VL-2B.json yt_attribution",
+      "impact": "Teacher superiority is clear in direction but n=9 makes the confidence interval wide (1 error would drop eval to .889); any distillation conclusion is fragile.",
+      "next": "Collect more public transcripts when unblocked; text-only teacher calls are cheap so expand to >=50 items."
     },
     {
       "id": "S14-F09",
       "category": "not_executed",
-      "what": "RapidOCR run on Colab, Qwen3-VL-4B/8B/32B runs, new Qwen3-VL-2B run on expanded items, human evaluation, DeepSeek API calls not executed (see CU_USAGE/RESEARCH_STATE for final status).",
-      "evidence": "CU_USAGE.md",
+      "what": "NOT_EXECUTED: Qwen3-VL-8B/32B runs (T4 VRAM 15.6 GB / budget), language-specific RapidOCR/PaddleOCR models (japan/chinese_cht/PP-OCRv5), human evaluation, DeepSeek API calls (cost model only); body DOM reference unavailable for 4 of 66 screenshot pages (hackernews, archive_org, gnu_home, s14_kernel_org) and headline reference unavailable for gnu_home (DOM missing); 5 new pages had no screenshot (s14_nhk_easy, s14_gnu_bash_manual, s14_so_git_undo, s14_pku, s14_tsinghua) plus 3 old pages (asahi_home, bbc_news, stackoverflow_11227809).",
+      "evidence": "CU_USAGE.md; RESEARCH_STATE.json; results/ files present (prior_b38293d_Qwen3-VL-2B, s14_Qwen3-VL-2B, s14_Qwen3-VL-4B)",
       "impact": "Reported honestly as NOT_EXECUTED; no fabricated numbers.",
-      "next": "Execute when GPU frees; scripts & bundle ready."
+      "next": "Execute 8B on L4/A100 or 4-bit; re-run rapidocr with per-language models; human adjudication; retry DOM fetch for 4 pages."
+    },
+    {
+      "id": "S14-F11",
+      "category": "attribution_distillation",
+      "what": "Attribution tiny logistic scorer trained on teacher choices (9 train_channel items) reaches eval accuracy .333, identical to the lexical rule (.333) and far below the teacher (1.000). Prior runs with ground-truth labels also gave .333. -> NOT adopted",
+      "evidence": "results/s14_distill_s14_2b_tess.json / s14_2b_rapid.json attribution_student",
+      "impact": "No attribution student adopted; 9 training items x 7 lexical features overfit; the teacher itself is the stronger option (text-only, cheap delegate).",
+      "next": "If delegating text-only attribution to a larger model or fine-tuning, collect >=50 labeled transcripts first."
+    },
+    {
+      "id": "S14-F12",
+      "category": "pipeline_bug",
+      "what": "First Qwen3-VL-2B launch (22:45-22:47 JST) crashed all 50 batches with KeyError('\"app_or_site_type\"') because str.format() was applied to prompts containing literal JSON braces. Fixed by replacing placeholders with str.replace(), re-uploaded script, deleted the 202 error records and reran (completed 22:58:24 JST).",
+      "evidence": "gpu/s14_teacher_run.py build_prompt (fixed); CU_USAGE.md session log",
+      "impact": "No wrong numbers were kept; the failed run consumed ~2 min GPU (loading) and its records were discarded.",
+      "next": "Add a prompt-format unit test (tests/test_stage14.py check_prompt_build)."
+    },
+    {
+      "id": "S14-F13",
+      "category": "pipeline_bug",
+      "what": "New-page DOM weak labels were initially empty: collect_web_s14.py saved DOM metadata JSON (title/headings/regions) but not raw HTML, and dom_labels_for() only read dom_raw/*.html. As a result baseline headline hits/body precision/retention for new pages were scored 0 against an empty reference in the first evaluation pass.",
+      "evidence": "scripts/refetch_s14_dom.py (35/39 new pages raw HTML re-fetched); scripts/s14_features.py dom_labels_for fallback; results/s14_baselines_*.json regenerated",
+      "impact": "Corrected before final reports: new-page metrics now use h1/title ref (and body ref for 35 re-fetched pages). 4 new pages (nhk_easy, gnu_bash_manual, pku, tsinghua) and old gnu_home remain without body ref and are excluded from body/retention means (n_body_ref reported).",
+      "next": "Persist dom_raw HTML for any future collection (or store body_text in ephemeral cache) and add a test asserting non-empty dom labels for all screenshot_ok pages except allowlisted misses."
     }
   ]
 }

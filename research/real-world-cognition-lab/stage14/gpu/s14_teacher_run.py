@@ -105,16 +105,20 @@ def extract_json(text):
 
 def build_prompt(it):
     task = it["task"]
-    lang = it.get("lang_hint") or "unknown"
+    lang = str(it.get("lang_hint") or "unknown")
     if task == "web_structure":
-        return P_WEB.format(lang=lang)
+        return P_WEB.replace("{lang}", lang)
     if task == "sns_structure":
-        return P_SNS.format(lang=lang)
+        return P_SNS.replace("{lang}", lang)
     if task == "yt_thumbnail":
-        return P_YT.format(lang=lang)
+        return P_YT.replace("{lang}", lang)
     if task == "yt_attribution":
         cands = {c["letter"]: c["title"] for c in it["candidates"]}
-        return P_ATTR.format(excerpt=it.get("transcript_excerpt", ""), A=cands.get("A", ""), B=cands.get("B", ""), C=cands.get("C", ""), D=cands.get("D", ""), E=cands.get("E", ""))
+        out = P_ATTR
+        for k, v in (("{excerpt}", it.get("transcript_excerpt", "")), ("{A}", cands.get("A", "")), ("{B}", cands.get("B", "")),
+                     ("{C}", cands.get("C", "")), ("{D}", cands.get("D", "")), ("{E}", cands.get("E", ""))):
+            out = out.replace(k, str(v))
+        return out
     raise ValueError(task)
 
 

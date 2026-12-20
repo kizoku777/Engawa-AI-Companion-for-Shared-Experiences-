@@ -182,4 +182,16 @@ def dom_labels_for(pid: str) -> dict:
                 if re.search(r"comment|reply|disqus", cls, re.I) or COMMENT_RE.search(cls):
                     reg["comment"] += 1
             return {"title": title, "h1": h1s[0] if h1s else "", "body_text": "\n".join(body), "reg": dict(reg)}
+    # fallback: metadata-only DOM JSON saved by collect_web_s14.py (title / headings / regions; no body text)
+    jp = NEW_DATA / "dom" / f"{pid}.json"
+    if jp.exists():
+        try:
+            dom = json.loads(jp.read_text(encoding="utf-8")).get("dom", {})
+            heads = dom.get("h1h2h3") or []
+            h1 = next((h.get("text", "") for h in heads if h.get("level") == "h1"), "")
+            if not h1 and heads:
+                h1 = heads[0].get("text", "")
+            return {"title": dom.get("dom_title", "") or "", "h1": h1, "body_text": "", "reg": dom.get("regions", {}) or {}, "meta_only": True}
+        except Exception:
+            pass
     return {}

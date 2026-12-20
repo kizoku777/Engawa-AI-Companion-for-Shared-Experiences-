@@ -14,6 +14,7 @@
 ```
 cd research/real-world-cognition-lab/stage14
 python -X utf8 scripts/collect_web_s14.py       # 39 new public pages (train_wiki + eval_web + eval_unknown)
+python -X utf8 scripts/refetch_s14_dom.py       # re-fetch raw DOM HTML for the 39 new pages (35 ok) so body/headline weak labels work
 python -X utf8 scripts/collect_youtube_s14.py   # 40 new public videos (metadata/thumbnails/public captions best-effort)
 python -X utf8 scripts/collect_sns_s14.py       # 12 more openly licensed Commons SNS screenshots
 python -X utf8 scripts/make_synthetic_s14.py    # 20 new synthetic SNS screens (5 unseen scene types x 4 langs)
@@ -45,7 +46,7 @@ python -X utf8 scripts/make_s14_teacher_items.py   # -> %TEMP%/opencode/s14_gpu_
 #   tar xzf /content/s14_bundle.tgz -C /content/s14
 #   pip install -q rapidocr_onnxruntime
 #   python /content/s14/s14_teacher_run.py --items /content/s14/items.jsonl --out /content/s14/out \
-#       --models "Qwen/Qwen3-VL-2B-Instruct,Qwen/Qwen3-VL-4B-Instruct" --dtype float16 --batch-size 4
+#       --models "Qwen/Qwen3-VL-2B-Instruct" --dtype float16 --batch-size 4   (then rerun with Qwen/Qwen3-VL-4B-Instruct)
 #   python /content/s14/s14_rapidocr_run.py --items /content/s14/items.jsonl --out /content/s14/out/rapidocr.jsonl
 # 予測を results/s14_teacher_pred_<tag>.jsonl、RapidOCR を %TEMP%/opencode/s14_gpu_out/rapidocr.jsonl にダウンロード
 ```
@@ -53,16 +54,23 @@ python -X utf8 scripts/make_s14_teacher_items.py   # -> %TEMP%/opencode/s14_gpu_
 ## 5. 評価・蒸留・レポート（CPU）
 
 ```
-python -X utf8 scripts/evaluate_s14_teacher.py --pred <pred.jsonl> --tag <tag>
+python -X utf8 scripts/evaluate_s14_teacher.py --pred results/s14_teacher_pred_Qwen3-VL-2B.jsonl --tag s14_Qwen3-VL-2B
+python -X utf8 scripts/evaluate_s14_teacher.py --pred results/s14_teacher_pred_Qwen3-VL-4B.jsonl --tag s14_Qwen3-VL-4B
 python -X utf8 scripts/rescore_prior_teacher.py          # 旧 b38293d 2B 予測の S14 split 再採点用 JSONL を作る
 python -X utf8 scripts/evaluate_s14_teacher.py --pred "%TEMP%/opencode/s14_prior_teacher_mapped.jsonl" --tag prior_b38293d_Qwen3-VL-2B
-python -X utf8 scripts/run_s14_distill.py --pred <pred.jsonl> --ocr tesseract|rapidocr --tag <tag>
+python -X utf8 scripts/compute_s14_matched.py            # same-page teacher vs OCR rule + exact McNemar -> results/s14_matched_comparisons.json
+python -X utf8 scripts/run_s14_distill.py --pred results/s14_teacher_pred_Qwen3-VL-2B.jsonl --ocr tesseract --tag s14_2b_tess
+python -X utf8 scripts/run_s14_distill.py --pred results/s14_teacher_pred_Qwen3-VL-2B.jsonl --ocr rapidocr --tag s14_2b_rapid
+python -X utf8 scripts/eval_s14_dedupe.py
 python -X utf8 scripts/compute_s14_delegation.py
 python -X utf8 scripts/analyze_s14_retention.py
+python -X utf8 scripts/make_s14_models_manifest.py
 python -X utf8 scripts/make_s14_tables.py
 python -X utf8 scripts/make_s14_reports.py
 python -X utf8 scripts/make_s14_final_report.py
 ```
+
+注: `gpu/s14_teacher_run.py` は 22:47 JST の初回起動で `str.format()` が JSON の `{` を解釈して失敗したため、`build_prompt` を `str.replace()` に修正済み（`FAILURE_CASES.json` S14-F12）。
 
 ## 6. 検証
 

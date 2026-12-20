@@ -12,7 +12,7 @@
 
 | 領域 | 合計 | 内訳 | 実データ／合成 |
 |---|---:|---|---|
-| Web ページ | **74** | `train_wiki` 31 / `eval_web` 33 / `eval_unknown` 10。スクリーンショット成功 66（train 31 / eval_web 25 / eval_unknown 10）、DOM 取得 74 | 実データのみ（公開ページ 39 新規追加 + 旧 35） |
+| Web ページ | **74** | `train_wiki` 31 / `eval_web` 33 / `eval_unknown` 10。スクリーンショット成功 66（train_wiki 31 / eval_web 25 / eval_unknown 10）、DOM 取得 74（うち新規 39 はメタデータ JSON。新規 39 ページ中 35 ページ分の本文 HTML を後日再取得して補完し、スクリーンショット成功 34 ページはすべて含む。`scripts/refetch_s14_dom.py`） | 実データのみ（公開ページ 39 新規追加 + 旧 35） |
 | YouTube 動画 | **74** | `eval_channel` 42 / `train_channel` 32（チャンネル 71、重複なし）。公開字幕あり 18（eval 9 / train 9） | 実データのみ（新規 40 本 + 旧 34 本） |
 | SNS 合成画面 | **44** | `train_layout` 24（既知 6 シーン）/ `eval_sns_unseen_layout` 20（**未知 5 シーン**） | 著者作 HTML（架空アカウント） |
 | SNS 実スクリーンショット | **43** | Wikimedia Commons の Public domain / CC0 / CC BY / CC BY-SA のみ（旧 31 + 新 12）。ラベルなし | 実データ |
@@ -24,7 +24,8 @@
   - `eval_web` = ニュース・技術文書・Q&A・大学・政府・電子書籍・コードホスト等の非 Wiki サイト（33 ページ）。
   - `eval_unknown` = 未知デザイン・ポータル・旧式サイト・政府ポータル等（10 ページ: gnu.org, wikidata, archive.org, hatena, zenn, kernel.org, sqlite.org, w3c.org, gov.tw, simple.wikipedia.org）。
   - 検査: host 重複 0、DOM タイトル重複 0（`simple_wiki` の Main_Page はタイトル "Wikipedia" が `www.wikipedia.org` ポータルと衝突するため `eval_unknown` へ移し、host も train に含めない）。
-- 新規 39 ページのうちスクリーンショット成功 34（asahi/bbc/stackoverflow/nhk/pku/tsinghua 等 6 ページはヘッドレス撮影タイムアウト、DOM は取得）。
+- 新規 39 ページのうちスクリーンショット成功 34（`s14_nhk_easy`, `s14_gnu_bash_manual`, `s14_so_git_undo`, `s14_pku`, `s14_tsinghua` の 5 ページはヘッドレス撮影タイムアウト）。旧 35 ページのうち成功 32（`asahi_home`, `bbc_news`, `stackoverflow_11227809` の 3 ページは撮影タイムアウト）。合計 66。
+- 新規ページの DOM 弱ラベル補完: 初回収集はメタデータ JSON（title / h1h2h3 / regions / body hash）のみ保存していたため、本文 precision・出力保持率の参照本文が新規ページで欠けていた。公開 URL を再取得して raw DOM を ephemeral `s14-data/dom_raw/` に保存（35/39 成功、スクリーンショット対象の新規 34 ページはすべて取得済み）。スクリーンショット 66 ページのうち見出し参照あり 65（旧 `gnu_home` のみ DOM なし）、本文参照あり 62（`hackernews`, `archive_org`, `gnu_home`, `s14_kernel_org` は本文参照なし）。詳細は `FAILURE_CASES.json` S14-F13。
 - 既知の限界: 1 ページ = 先頭ビューポート 1 画面のみ（複数スクロール復元は未実施）。DOM 本文はページ全体のため、OCR の本文 recall は構造的に低い。
 
 ### 2.2 YouTube（チャンネル分割・字幕帰属タスク）

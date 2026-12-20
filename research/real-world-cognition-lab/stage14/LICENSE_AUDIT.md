@@ -9,12 +9,12 @@
 
 | モデル／ツール | 用途 | コードライセンス | 重み・データライセンス | 確認方法 | 備考 |
 |---|---|---|---|---|---|
-| `Qwen/Qwen3-VL-2B-Instruct`（2.13B） | VLM 教師（画面構造・SNS・サムネイル・字幕帰属） | — | **apache-2.0** | HF API | Stage 13/indep で実行、Stage 14 でも実行（GPU 取得時） |
-| `Qwen/Qwen3-VL-4B-Instruct`（4.44B） | VLM 教師 | — | **apache-2.0** | HF API | 〃 |
-| `Qwen/Qwen3-VL-8B-Instruct`（8.77B） | VLM 教師（リソースに余裕がある場合） | — | **apache-2.0** | HF API | T4 15GB では fp16 不可（4bit または L4/A100） |
+| `Qwen/Qwen3-VL-2B-Instruct`（2.13B） | VLM 教師（画面構造・SNS・サムネイル・字幕帰属） | — | **apache-2.0** | HF API | Stage 13/indep に加え Stage 14 でも実行済み（T4 fp16, 202 項目, 481.6 s） |
+| `Qwen/Qwen3-VL-4B-Instruct`（4.44B） | VLM 教師 | — | **apache-2.0** | HF API | Stage 14 で実行済み（T4 fp16, 202 項目, 618.2 s, VRAM peak 9.59 GB） |
+| `Qwen/Qwen3-VL-8B-Instruct`（8.77B） | VLM 教師（リソースに余裕がある場合） | — | **apache-2.0** | HF API | Stage 14 では未実行（T4 15.6GB では fp16 重みが収まらない; 4bit または L4/A100 が必要） |
 | `Qwen/Qwen3-VL-32B-Instruct`（33.36B） | 参考（未使用） | — | apache-2.0 | HF API | 予算・VRAM の都合で未実行 |
 | `facebook/dinov2-small`（22.1M） | 画面埋め込み（CPU 実行） | — | **apache-2.0** | HF API | 埋め込み特徴を `results/` に保存 |
-| RapidOCR (`rapidocr_onnxruntime`) | 多言語 OCR ベースライン（Colab 実行時） | **apache-2.0**（RapidOCR リポジトリ） | PaddleOCR PP-OCR ONNX モデルは PaddlePaddle モデルカード上 apache-2.0（ONNX 変換物の由来は未独立検証） | GitHub API / HF | 研究計測のみ。製品には既存 ML Kit OCR を維持し、RapidOCR は同梱しない |
+| RapidOCR (`rapidocr_onnxruntime`) | 多言語 OCR ベースライン（Colab CPU で 184 画像実行済み） | **apache-2.0**（RapidOCR リポジトリ） | PaddleOCR PP-OCR ONNX モデルは PaddlePaddle モデルカード上 apache-2.0（ONNX 変換物の由来は未独立検証） | GitHub API / HF | 研究計測のみ。製品には既存 ML Kit OCR を維持し、RapidOCR は同梱しない |
 | tesseract.js 5.1.1 + tessdata | ローカル CPU OCR ベースライン | **Apache-2.0** | tessdata Apache-2.0 | プロジェクト文書 | 研究専用（ephemeral インストール）、製品非同梱 |
 | PaddleOCR PP-OCRv5 / PP-StructureV3 | 比較対象（直接実行は未実施、RapidOCR を代理として使用） | apache-2.0 | apache-2.0（PaddleOCR モデルカード） | GitHub API / HF | 参照のみ |
 | 既存 Google ML Kit OCR（`text-recognition-japanese/chinese` 16.0.1） | 既存オンデバイス OCR 基準 | **proprietary**（Google Play services） | — | `engawa/app/build.gradle` | 購入・再配布不可。既存利用を維持（本研究ではオフデバイスで実行不能のため OCR+レイアウト代理で比較） |

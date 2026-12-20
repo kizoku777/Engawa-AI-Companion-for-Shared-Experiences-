@@ -1,0 +1,22 @@
+{
+  "schema": "engawa-s14-cu-summary-v1",
+  "date_jst": "2026-12-20",
+  "balance_start": 76.44,
+  "balance_start_note": "first Stage 14 reading at 22:10-22:13 JST (range 76.33-76.44); prior stages ended at 78.23 (20:37) and 77.73 (21:01); the gap to 76.44 was consumed by other sessions (sweb2-gpu T4) before own GPU use started",
+  "balance_before_own_gpu": 75.77,
+  "balance_before_own_gpu_at": "22:42:05 JST (active assignments 0, rate 0.00/hr)",
+  "balance_end": 75.12,
+  "balance_end_at": "23:17:52 JST (after stopping own T4 session; rate 0.00/hr, active assignments 0)",
+  "own_cu_used": 0.65,
+  "own_cu_used_note": "measured balance delta 75.77 -> 75.12 across the own T4 session engawa-s14-lead (22:44:35-23:17:47 JST, 33.2 min); own CPU session engawa-s14-cpu (22:20:05-22:29:29, RapidOCR 184 images) added <=0.05 CU (not separable from other-session consumption; balance 76.22 at 22:17 -> 76.00 at 22:29 = 0.22 CU while other session rate was 1.32-1.40 CU/hr ~ 0.27 CU). Total own Stage 14 GPU+CPU consumption ~0.65-0.70 CU of the 15 CU limit.",
+  "gpu_budget_limit_cu": 15.0,
+  "reserve_floor_cu": 30.0,
+  "reserve_floor_maintained": true,
+  "paid_api_calls": 0,
+  "sessions_used": [
+    {"name": "engawa-s14-cpu", "hardware": "CPU", "created_at": "22:20:05 JST", "stopped_at": "22:29:29 JST", "purpose": "pip install rapidocr_onnxruntime + RapidOCR OCR baseline on 184 images (397 s, mean 2.155 s/img, median 1.669 s/img)", "stopped": true},
+    {"name": "engawa-s14-lead", "hardware": "T4 (gpu-t4-s-usc1a0-ig283hh8kvoo, 15.6 GB)", "created_at": "22:44:35 JST", "stopped_at": "23:17:47 JST", "purpose": "Qwen3-VL-2B (22:50:17-22:58:24, 202 items, 481.6 s, 0 errors, valid 0.8812, VRAM peak 4.95 GB) + Qwen3-VL-4B (22:59:54-23:16:56, download/load 399 s then 618.2 s generation, 202 items, 0 errors, valid 0.9455, VRAM peak 9.59 GB)", "stopped": true}
+  ],
+  "other_sessions": "sweb2-gpu (T4, other session) was active until 22:36:43 JST and terminated on its own; never stopped or modified by Stage 14. All GPU allocation attempts (A100/L4/T4) while it was active returned 'Allocation refused (precondition failed)' at 22:10-22:36 JST. After 22:36:43, an A100 attempt timed out (22:42-22:44), then T4 succeeded at 22:44:35.",
+  "final_status": "No active sessions; own sessions stopped; 0 paid API calls; own Stage 14 consumption ~0.65-0.70 CU; balance 75.12 CU (>= 30 CU reserve)."
+}

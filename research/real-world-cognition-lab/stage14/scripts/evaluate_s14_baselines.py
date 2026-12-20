@@ -74,37 +74,52 @@ def main():
             W, H = img_dims(rec, p)
             dom = F.dom_labels_for(p["id"])
             ref = F.tokens(dom.get("h1") or dom.get("title") or "")
+            has_head_ref = bool(ref)
+            body_text = dom.get("body_text") or ""
+            has_body_ref = bool(body_text) and not dom.get("meta_only")
             best = F.heading_heuristic(lines, W, H)
             hl = best["text"] if best else ""
             _, _, ff = F.f1(F.tokens(hl), ref) if (ref and hl) else (0.0, 0.0, 0.0)
             all_txt = " ".join(l["text"] for l in lines)
-            body_tok = F.tokens(all_txt); domtok = F.tokens(dom.get("body_text", ""))
-            bp, br, bf = F.f1(body_tok, domtok)
+            body_tok = F.tokens(all_txt); domtok = F.tokens(body_text)
+            bp, br, bf = F.f1(body_tok, domtok) if has_body_ref else (None, None, None)
             low = F.strip_cjk_spaces(F.norm(all_txt))
-            reg = dom.get("reg", {})
+            reg = dom.get("reg", {}) if dom else {}
+            has_reg = bool(dom)
+            ref_full = F.tokens((dom.get("h1") or dom.get("title") or "") + " " + " ".join(body_text.split("\n")[:3])[:400]) if has_body_ref else set()
             row.update({"n_lines": len(lines), "ocr_chars": len(all_txt), "mean_conf": round(mean([l["conf"] for l in lines]) or 0, 2),
-                        "output_retention_vs_ref": round(F.containment(F.tokens((dom.get("h1") or dom.get("title") or "") + " " + " ".join(dom.get("body_text", "").split("\n")[:3])[:400]), body_tok), 4),
-                        "headline": hl[:100], "headline_f1": round(ff, 4), "headline_hit": bool(ff >= 0.5),
-                        "body_precision": round(bp, 4), "body_recall": round(br, 4), "body_f1": round(bf, 4),
+                        "output_retention_vs_ref": (round(F.containment(ref_full, body_tok), 4) if (has_body_ref and ref_full) else None),
+                        "headline": hl[:100], "headline_f1": (round(ff, 4) if has_head_ref else None), "headline_hit": (bool(ff >= 0.5) if has_head_ref else None),
+                        "has_headline_ref": has_head_ref, "has_body_ref": has_body_ref, "has_reg": has_reg,
+                        "body_precision": (round(bp, 4) if bp is not None else None), "body_recall": (round(br, 4) if br is not None else None), "body_f1": (round(bf, 4) if bf is not None else None),
                         "truth_ad": reg.get("ad", 0) > 0, "pred_ad_kw": bool(F.AD_RE.search(low)),
                         "truth_comment": reg.get("comment", 0) > 0, "pred_comment_kw": bool(F.COMMENT_RE.search(low))})
         rows.append(row)
     out = {"schema": "engawa-s14-baselines-v1", "ocr_engine": a.ocr, "web_ocr_layout": {}, "attribution_lexical": {}}
     for sp in sorted({r["split"] for r in rows}):
         allr = [r for r in rows if r["split"] == sp]; ok = [r for r in allr if r["ocr_ok"]]
-        tp = sum(1 for r in ok if r["truth_ad"] and r["pred_ad_kw"]); fp = sum(1 for r in ok if not r["truth_ad"] and r["pred_ad_kw"]); fn = sum(1 for r in ok if r["truth_ad"] and not r["pred_ad_kw"])
-        ctp = sum(1 for r in ok if r["truth_comment"] and r["pred_comment_kw"]); cfp = sum(1 for r in ok if not r["truth_comment"] and r["pred_comment_kw"]); cfn = sum(1 for r in ok if r["truth_comment"] and not r["pred_comment_kw"])
-        out["web_ocr_layout"][sp] = {"n_expected": len(allr), "n_ocr_ok": len(ok), "headline_hit_rate_vs_dom": mean([r["headline_hit"] for r in ok]),
-                                     "headline_f1_mean_vs_dom": mean([r["headline_f1"] for r in ok]), "body_precision_mean": mean([r["body_precision"] for r in ok]),
-                                     "body_recall_mean": mean([r["body_recall"] for r in ok]), "mean_conf": mean([r["mean_conf"] for r in ok]),
-                                     "output_retention_vs_ref_mean": mean([r["output_retention_vs_ref"] for r in ok]),
+        okh = [r for r in ok if r.get("headline_hit") is not None]
+        okb = [r for r in ok if r.get("body_precision") is not None]
+        okr = [r for r in ok if r.get("has_reg")]
+        tp = sum(1 for r in okr if r["truth_ad"] and r["pred_ad_kw"]); fp = sum(1 for r in okr if not r["truth_ad"] and r["pred_ad_kw"]); fn = sum(1 for r in okr if r["truth_ad"] and not r["pred_ad_kw"])
+        ctp = sum(1 for r in okr if r["truth_comment"] and r["pred_comment_kw"]); cfp = sum(1 for r in okr if not r["truth_comment"] and r["pred_comment_kw"]); cfn = sum(1 for r in okr if r["truth_comment"] and not r["pred_comment_kw"])
+        out["web_ocr_layout"][sp] = {"n_expected": len(allr), "n_ocr_ok": len(ok),
+                                     "n_headline_ref_ok": len(okh), "n_body_ref_ok": len(okb), "n_reg_ok": len(okr),
+                                     "headline_hit_rate_vs_dom": mean([r["headline_hit"] for r in okh]),
+                                     "headline_f1_mean_vs_dom": mean([r["headline_f1"] for r in okh]),
+                                     "body_precision_mean": mean([r["body_precision"] for r in okb]),
+                                     "body_recall_mean": mean([r["body_recall"] for r in okb]), "mean_conf": mean([r["mean_conf"] for r in ok]),
+                                     "output_retention_vs_ref_mean": mean([r["output_retention_vs_ref"] for r in okb]),
                                      "mean_lines": mean([r["n_lines"] for r in ok]),
                                      "ad_kw": {"tp": tp, "fp": fp, "fn": fn}, "comment_kw": {"tp": ctp, "fp": cfp, "fn": cfn}}
     out["web_ocr_layout"]["by_lang"] = {}
     for lg in sorted({r["lang"] for r in rows if r["ocr_ok"]}):
         ok = [r for r in rows if r["lang"] == lg and r["ocr_ok"]]
-        out["web_ocr_layout"]["by_lang"][lg] = {"n_ocr_ok": len(ok), "headline_hit_rate_vs_dom": mean([r["headline_hit"] for r in ok]),
-                                               "body_precision_mean": mean([r["body_precision"] for r in ok]), "mean_conf": mean([r["mean_conf"] for r in ok]),
+        okh = [r for r in ok if r.get("headline_hit") is not None]
+        okb = [r for r in ok if r.get("body_precision") is not None]
+        out["web_ocr_layout"]["by_lang"][lg] = {"n_ocr_ok": len(ok), "n_headline_ref_ok": len(okh), "n_body_ref_ok": len(okb),
+                                               "headline_hit_rate_vs_dom": mean([r["headline_hit"] for r in okh]),
+                                               "body_precision_mean": mean([r["body_precision"] for r in okb]), "mean_conf": mean([r["mean_conf"] for r in ok]),
                                                "mean_chars": mean([r["ocr_chars"] for r in ok])}
     out["web_ocr_layout"]["items"] = rows
 

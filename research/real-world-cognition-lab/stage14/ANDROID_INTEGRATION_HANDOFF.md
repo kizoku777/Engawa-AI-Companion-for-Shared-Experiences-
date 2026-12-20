@@ -22,8 +22,8 @@
 | モジュール案 | 入力 | 出力 | サイズ | 状態（研究結果に基づく） |
 |---|---|---|---:|---|
 | `S14LayoutRoles` | OCR 行（テキスト・bbox・信頼度） | 行ロール（headline/body/chrome）・見出し候補 | 0 MB（規則） | 採用候補。OCR エンジン（ML Kit）での再計測が必要 |
-| `S14HeadlineSelector` | OCR 行の 10 特徴 | 各行の見出しスコア | <1 KB（LR）/ 2KB（MLP8） | **教師蒸留の結果次第**（`DISTILLATION_REPORT.md` の採用判定を参照。規則に負ける場合は不採用） |
-| `S14AttrScorer` | 字幕抜粋と候補タイトルの語彙特徴 7 個 | 候補スコア | <1 KB | **教師蒸留/軽量学習の結果次第**（語彙規則に勝てる場合のみ） |
+| `S14HeadlineSelector` | OCR 行の 10 特徴 | 各行の見出しスコア | <1 KB（LR）/ 2KB（MLP8） | **不採用（実測）**: site-disjoint eval 34 ページで既存ルール C を上回れず（RapidOCR ルール .294 vs LR .265 / MLP8 .294 [p=1.0]、tesseract ルール .324 vs LR .147 [p=.031 悪化] / MLP8 .294）。モデルは `models/` に研究記録としてのみ存在 |
+| `S14AttrScorer` | 字幕抜粋と候補タイトルの語彙特徴 7 個 | 候補スコア | <1 KB | **不採用（実測）**: 教師（text-only Qwen3-VL-2B）は eval 1.000（9/9）だが、教師ラベル学習の tiny logistic 学生は eval .333 で語彙ルール .333 と同等（学習 9 問のみ）。必要時はテキストのみでクラウド委譲 |
 | `S14BodyDedupe` | 抽出後本文 | SimHash 64bit + ハミング距離 | 0 MB | 採用候補。**本文抽出後に適用**（画面 OCR 全体は共通 chrome で誤検出） |
 | `S14DelegationRouter` | ローカル確信度・矛盾フラグ・予算・同意 | local_only / text / image1 / multi_image / silent | 0 MB（規則） | 採用候補（`DEEPSEEK_DELEGATION_REPORT.md` の分業設計） |
 

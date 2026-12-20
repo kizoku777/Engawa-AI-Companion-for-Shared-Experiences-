@@ -3,7 +3,7 @@
   "stage": 14,
   "title": "Practical Mobile Screen Intelligence",
   "status": "complete_with_recorded_limitations",
-  "updated_at_jst": "2026-12-20T22:24:05+09:00",
+  "updated_at_jst": "2026-12-20T23:23:40+09:00",
   "branch": "research/stage14-practical-mobile-screen",
   "base_commit": "2c83d3610564d37c4accebd4cf19f27af7f634f5",
   "worktree": "Engawa-stage14-practical-mobile-screen",
@@ -126,50 +126,828 @@
     "all_clean": true
   },
   "teacher_eval_tags": [
-    "prior_b38293d_Qwen3-VL-2B"
+    "prior_b38293d_Qwen3-VL-2B",
+    "s14_Qwen3-VL-2B",
+    "s14_Qwen3-VL-4B"
   ],
   "phases": {
     "data_expansion": "complete (74 web pages [train_wiki 31 / eval_web 33 / eval_unknown 10], 74 yt videos [eval_channel 42 / train_channel 32], 44 synthetic SNS [24 train_layout + 20 unseen], 43 real Commons SNS; site/channel/layout splits asserted disjoint)",
-    "teacher_comparison": "partial: prior Qwen3-VL-2B re-scored on S14 splits; new desktop Qwen3-VL runs & RapidOCR depend on GPU availability (see CU_USAGE.md)",
-    "selective_distillation": "attempted: headline selector + attribution scorer (see DISTILLATION_REPORT.md); adoption per eval-vs-rule criterion",
+    "teacher_comparison": "measured: prior_b38293d_Qwen3-VL-2B, s14_Qwen3-VL-2B, s14_Qwen3-VL-4B; tesseract.js OCR+layout and RapidOCR (default ch+en rec model) OCR+layout on 66 web screenshots (headline ref 65 / body ref 62), DINOv2-small on 227 screenshots; Qwen3-VL-8B/32B NOT_EXECUTED (T4 15.6GB VRAM, no L4/A100 slot)",
+    "selective_distillation": "attempted: headline selector (LR/MLP8, 10 OCR-line features) + attribution tiny logistic; NOT adopted: s14_2b_rapid rule .294 vs LR .265 / MLP8 .294 (p=1.0); s14_2b_tess rule .324 vs LR .147 (p=.031, worse) / MLP8 .294 (p=1.0); attribution student .333 = lexical rule .333 vs teacher 1.000 (n=9) - see DISTILLATION_REPORT.md",
     "deepseek_delegation": "complete (price-list based cost model; 0 API calls; local latency measured)",
     "evaluation_delivery": "complete (reports, CSVs, handoff, license audit, reproduce, checksums)"
   },
   "key_results": {
     "teacher_eval_tags": [
-      "prior_b38293d_Qwen3-VL-2B"
+      "prior_b38293d_Qwen3-VL-2B",
+      "s14_Qwen3-VL-2B",
+      "s14_Qwen3-VL-4B"
     ],
     "baselines_tesseract": {
       "en": {
         "n_ocr_ok": 29,
-        "headline_hit_rate_vs_dom": 0.2759,
-        "body_precision_mean": 0.2282,
+        "n_headline_ref_ok": 28,
+        "n_body_ref_ok": 25,
+        "headline_hit_rate_vs_dom": 0.6071,
+        "body_precision_mean": 0.6153,
         "mean_conf": 79.8762,
         "mean_chars": 727.6897
       },
       "ja": {
         "n_ocr_ok": 18,
-        "headline_hit_rate_vs_dom": 0.0,
-        "body_precision_mean": 0.1767,
+        "n_headline_ref_ok": 18,
+        "n_body_ref_ok": 18,
+        "headline_hit_rate_vs_dom": 0.2222,
+        "body_precision_mean": 0.3854,
         "mean_conf": 79.2728,
         "mean_chars": 617.5
       },
       "zh-hans": {
         "n_ocr_ok": 9,
+        "n_headline_ref_ok": 9,
+        "n_body_ref_ok": 9,
         "headline_hit_rate_vs_dom": 0.0,
-        "body_precision_mean": 0.2034,
+        "body_precision_mean": 0.3113,
         "mean_conf": 67.5856,
         "mean_chars": 442.1111
       },
       "zh-hant": {
         "n_ocr_ok": 10,
-        "headline_hit_rate_vs_dom": 0.0,
-        "body_precision_mean": 0.1093,
+        "n_headline_ref_ok": 10,
+        "n_body_ref_ok": 10,
+        "headline_hit_rate_vs_dom": 0.1,
+        "body_precision_mean": 0.1965,
         "mean_conf": 49.465,
         "mean_chars": 418.5
       }
     },
-    "baselines_rapidocr_present": false,
+    "baselines_rapidocr": {
+      "en": {
+        "n_ocr_ok": 29,
+        "n_headline_ref_ok": 28,
+        "n_body_ref_ok": 25,
+        "headline_hit_rate_vs_dom": 0.6071,
+        "body_precision_mean": 0.6348,
+        "mean_conf": 85.9297,
+        "mean_chars": 715.1379
+      },
+      "ja": {
+        "n_ocr_ok": 18,
+        "n_headline_ref_ok": 18,
+        "n_body_ref_ok": 18,
+        "headline_hit_rate_vs_dom": 0.1667,
+        "body_precision_mean": 0.3763,
+        "mean_conf": 74.1217,
+        "mean_chars": 244.3333
+      },
+      "zh-hans": {
+        "n_ocr_ok": 9,
+        "n_headline_ref_ok": 9,
+        "n_body_ref_ok": 9,
+        "headline_hit_rate_vs_dom": 0.1111,
+        "body_precision_mean": 0.4825,
+        "mean_conf": 77.7711,
+        "mean_chars": 270.4444
+      },
+      "zh-hant": {
+        "n_ocr_ok": 10,
+        "n_headline_ref_ok": 10,
+        "n_body_ref_ok": 10,
+        "headline_hit_rate_vs_dom": 0.2,
+        "body_precision_mean": 0.295,
+        "mean_conf": 71.653,
+        "mean_chars": 218.2
+      }
+    },
+    "baselines_rapidocr_present": true,
+    "rapidocr_latency_s": {
+      "n": 184,
+      "mean": 2.155,
+      "median": 1.669,
+      "note": "Colab CPU runtime, 184 images, --max-side 1280"
+    },
+    "dedupe_eval": {
+      "schema": "engawa-s14-dedupe-eval-v1",
+      "n_old_screens": 24,
+      "n_positive_pairs": 4,
+      "positive_pairs": [
+        {
+          "a": "syn_ja_simple_post_01",
+          "b": "syn_ja_near_duplicate_06",
+          "lang": "ja"
+        },
+        {
+          "a": "syn_en_simple_post_07",
+          "b": "syn_en_near_duplicate_12",
+          "lang": "en"
+        },
+        {
+          "a": "syn_zhHans_simple_post_13",
+          "b": "syn_zhHans_near_duplicate_18",
+          "lang": "zh-Hans"
+        },
+        {
+          "a": "syn_zhHant_simple_post_19",
+          "b": "syn_zhHant_near_duplicate_24",
+          "lang": "zh-Hant"
+        }
+      ],
+      "simhash_ocr_text": {
+        "positive_hamming_mean": 16.0,
+        "positive_pairs": [
+          {
+            "a": "syn_ja_simple_post_01",
+            "b": "syn_ja_near_duplicate_06",
+            "lang": "ja",
+            "hamming": 7
+          },
+          {
+            "a": "syn_en_simple_post_07",
+            "b": "syn_en_near_duplicate_12",
+            "lang": "en",
+            "hamming": 10
+          },
+          {
+            "a": "syn_zhHans_simple_post_13",
+            "b": "syn_zhHans_near_duplicate_18",
+            "lang": "zh-Hans",
+            "hamming": 28
+          },
+          {
+            "a": "syn_zhHant_simple_post_19",
+            "b": "syn_zhHant_near_duplicate_24",
+            "lang": "zh-Hant",
+            "hamming": 19
+          }
+        ],
+        "nn_recall@1": 0.75
+      },
+      "dhash_image": {
+        "positive_hamming_mean": 4.25,
+        "nn_recall@1": 0.0
+      },
+      "dino_embedding": {
+        "positive_cos_mean": 1.0,
+        "nn_recall@1": 0.25
+      },
+      "note": "Synthetic authored screens (fictional). OCR text SimHash uses tesseract OCR output (prior lab). Positive pairs share body text with different author."
+    },
+    "matched_comparisons": {
+      "schema": "engawa-s14-matched-comparisons-v1",
+      "web_headline": {
+        "prior_b38293d_Qwen3-VL-2B": {
+          "tesseract": {
+            "all": {
+              "both_correct": 7,
+              "method1_only": 12,
+              "method2_only": 1,
+              "both_wrong": 11,
+              "p_exact_two_sided": 0.0034,
+              "n": 31,
+              "teacher_hit_rate": 0.6129,
+              "ocr_hit_rate": 0.2581
+            },
+            "by_split": {
+              "train_wiki": {
+                "both_correct": 4,
+                "method1_only": 10,
+                "method2_only": 0,
+                "both_wrong": 2,
+                "p_exact_two_sided": 0.002,
+                "n": 16,
+                "teacher_hit_rate": 0.875,
+                "ocr_hit_rate": 0.25
+              },
+              "eval_web": {
+                "both_correct": 2,
+                "method1_only": 1,
+                "method2_only": 0,
+                "both_wrong": 7,
+                "p_exact_two_sided": 1.0,
+                "n": 10,
+                "teacher_hit_rate": 0.3,
+                "ocr_hit_rate": 0.2
+              },
+              "eval_unknown": {
+                "both_correct": 1,
+                "method1_only": 1,
+                "method2_only": 1,
+                "both_wrong": 2,
+                "p_exact_two_sided": 1.0,
+                "n": 5,
+                "teacher_hit_rate": 0.4,
+                "ocr_hit_rate": 0.4
+              }
+            },
+            "id_list": [
+              "wiki_ja_japan",
+              "wiki_ja_shinkansen",
+              "wiki_ja_uchu",
+              "itmedia_news",
+              "yahoo_news",
+              "hatena_bookmark",
+              "zenn_home",
+              "aozora_home",
+              "wiki_en_ai",
+              "wiki_en_climate",
+              "hackernews",
+              "mdn_js",
+              "github_repo",
+              "gutenberg_home",
+              "wiki_zh_ai",
+              "wiki_zh_china",
+              "people_cn",
+              "chinanews",
+              "wiki_zh_tw_ai",
+              "wiki_zh_tw_taiwan",
+              "cna_tw",
+              "wikinews_ja",
+              "wikibooks_en",
+              "wikidata_q42",
+              "archive_org",
+              "simple_wiki",
+              "wiki_en_japan",
+              "wiki_zh_ja_japan",
+              "wiki_zh_ja_japan_tw",
+              "wiki_en_china",
+              "wiki_en_taiwan"
+            ]
+          },
+          "rapidocr": {
+            "all": {
+              "both_correct": 10,
+              "method1_only": 9,
+              "method2_only": 0,
+              "both_wrong": 12,
+              "p_exact_two_sided": 0.0039,
+              "n": 31,
+              "teacher_hit_rate": 0.6129,
+              "ocr_hit_rate": 0.3226
+            },
+            "by_split": {
+              "train_wiki": {
+                "both_correct": 7,
+                "method1_only": 7,
+                "method2_only": 0,
+                "both_wrong": 2,
+                "p_exact_two_sided": 0.0156,
+                "n": 16,
+                "teacher_hit_rate": 0.875,
+                "ocr_hit_rate": 0.4375
+              },
+              "eval_web": {
+                "both_correct": 2,
+                "method1_only": 1,
+                "method2_only": 0,
+                "both_wrong": 7,
+                "p_exact_two_sided": 1.0,
+                "n": 10,
+                "teacher_hit_rate": 0.3,
+                "ocr_hit_rate": 0.2
+              },
+              "eval_unknown": {
+                "both_correct": 1,
+                "method1_only": 1,
+                "method2_only": 0,
+                "both_wrong": 3,
+                "p_exact_two_sided": 1.0,
+                "n": 5,
+                "teacher_hit_rate": 0.4,
+                "ocr_hit_rate": 0.2
+              }
+            },
+            "id_list": [
+              "wiki_ja_japan",
+              "wiki_ja_shinkansen",
+              "wiki_ja_uchu",
+              "itmedia_news",
+              "yahoo_news",
+              "hatena_bookmark",
+              "zenn_home",
+              "aozora_home",
+              "wiki_en_ai",
+              "wiki_en_climate",
+              "hackernews",
+              "mdn_js",
+              "github_repo",
+              "gutenberg_home",
+              "wiki_zh_ai",
+              "wiki_zh_china",
+              "people_cn",
+              "chinanews",
+              "wiki_zh_tw_ai",
+              "wiki_zh_tw_taiwan",
+              "cna_tw",
+              "wikinews_ja",
+              "wikibooks_en",
+              "wikidata_q42",
+              "archive_org",
+              "simple_wiki",
+              "wiki_en_japan",
+              "wiki_zh_ja_japan",
+              "wiki_zh_ja_japan_tw",
+              "wiki_en_china",
+              "wiki_en_taiwan"
+            ]
+          }
+        },
+        "s14_Qwen3-VL-2B": {
+          "tesseract": {
+            "all": {
+              "both_correct": 16,
+              "method1_only": 20,
+              "method2_only": 6,
+              "both_wrong": 23,
+              "p_exact_two_sided": 0.0094,
+              "n": 65,
+              "teacher_hit_rate": 0.5538,
+              "ocr_hit_rate": 0.3385
+            },
+            "by_split": {
+              "train_wiki": {
+                "both_correct": 9,
+                "method1_only": 15,
+                "method2_only": 2,
+                "both_wrong": 5,
+                "p_exact_two_sided": 0.0023,
+                "n": 31,
+                "teacher_hit_rate": 0.7742,
+                "ocr_hit_rate": 0.3548
+              },
+              "eval_web": {
+                "both_correct": 4,
+                "method1_only": 3,
+                "method2_only": 2,
+                "both_wrong": 16,
+                "p_exact_two_sided": 1.0,
+                "n": 25,
+                "teacher_hit_rate": 0.28,
+                "ocr_hit_rate": 0.24
+              },
+              "eval_unknown": {
+                "both_correct": 3,
+                "method1_only": 2,
+                "method2_only": 2,
+                "both_wrong": 2,
+                "p_exact_two_sided": 1.0,
+                "n": 9,
+                "teacher_hit_rate": 0.5556,
+                "ocr_hit_rate": 0.5556
+              }
+            },
+            "id_list": [
+              "wiki_ja_japan",
+              "wiki_ja_shinkansen",
+              "wiki_ja_uchu",
+              "itmedia_news",
+              "yahoo_news",
+              "hatena_bookmark",
+              "zenn_home",
+              "aozora_home",
+              "wiki_en_ai",
+              "wiki_en_climate",
+              "hackernews",
+              "mdn_js",
+              "github_repo",
+              "gutenberg_home",
+              "wiki_zh_ai",
+              "wiki_zh_china",
+              "people_cn",
+              "chinanews",
+              "wiki_zh_tw_ai",
+              "wiki_zh_tw_taiwan",
+              "cna_tw",
+              "wikinews_ja",
+              "wikibooks_en",
+              "wikidata_q42",
+              "archive_org",
+              "simple_wiki",
+              "wiki_en_japan",
+              "wiki_zh_ja_japan",
+              "wiki_zh_ja_japan_tw",
+              "wiki_en_china",
+              "wiki_en_taiwan",
+              "s14_wiki_ja_ai",
+              "s14_wiki_ja_tokyo",
+              "s14_wiki_ja_tetsudo",
+              "s14_wiki_ja_python",
+              "s14_wiki_ja_ramen",
+              "s14_wiki_en_javascript",
+              "s14_wiki_en_photosynthesis",
+              "s14_wiki_en_roman_empire",
+              "s14_wiki_en_python",
+              "s14_wiki_zh_bicycle",
+              "s14_wiki_zh_tea",
+              "s14_wiki_zh_tw_tea",
+              "s14_wiki_zh_tw_bicycle",
+              "s14_wikibooks_ja_cookbook",
+              "s14_wikinews_en_main",
+              "s14_jma_ja",
+              "s14_utokyo_ja",
+              "s14_kantei_ja",
+              "s14_python_org",
+              "s14_python_docs_tutorial",
+              "s14_nasa_home",
+              "s14_kernel_org",
+              "s14_debian_org",
+              "s14_mozilla_org",
+              "s14_sqlite_docs",
+              "s14_w3c_home",
+              "s14_wikipedia_portal",
+              "s14_mdn_css",
+              "s14_gov_cn",
+              "s14_xinhua",
+              "s14_gov_tw",
+              "s14_ntu_tw",
+              "s14_pts_tw",
+              "s14_udn_tw"
+            ]
+          },
+          "rapidocr": {
+            "all": {
+              "both_correct": 19,
+              "method1_only": 17,
+              "method2_only": 4,
+              "both_wrong": 25,
+              "p_exact_two_sided": 0.0072,
+              "n": 65,
+              "teacher_hit_rate": 0.5538,
+              "ocr_hit_rate": 0.3538
+            },
+            "by_split": {
+              "train_wiki": {
+                "both_correct": 12,
+                "method1_only": 12,
+                "method2_only": 1,
+                "both_wrong": 6,
+                "p_exact_two_sided": 0.0034,
+                "n": 31,
+                "teacher_hit_rate": 0.7742,
+                "ocr_hit_rate": 0.4194
+              },
+              "eval_web": {
+                "both_correct": 4,
+                "method1_only": 3,
+                "method2_only": 2,
+                "both_wrong": 16,
+                "p_exact_two_sided": 1.0,
+                "n": 25,
+                "teacher_hit_rate": 0.28,
+                "ocr_hit_rate": 0.24
+              },
+              "eval_unknown": {
+                "both_correct": 3,
+                "method1_only": 2,
+                "method2_only": 1,
+                "both_wrong": 3,
+                "p_exact_two_sided": 1.0,
+                "n": 9,
+                "teacher_hit_rate": 0.5556,
+                "ocr_hit_rate": 0.4444
+              }
+            },
+            "id_list": [
+              "wiki_ja_japan",
+              "wiki_ja_shinkansen",
+              "wiki_ja_uchu",
+              "itmedia_news",
+              "yahoo_news",
+              "hatena_bookmark",
+              "zenn_home",
+              "aozora_home",
+              "wiki_en_ai",
+              "wiki_en_climate",
+              "hackernews",
+              "mdn_js",
+              "github_repo",
+              "gutenberg_home",
+              "wiki_zh_ai",
+              "wiki_zh_china",
+              "people_cn",
+              "chinanews",
+              "wiki_zh_tw_ai",
+              "wiki_zh_tw_taiwan",
+              "cna_tw",
+              "wikinews_ja",
+              "wikibooks_en",
+              "wikidata_q42",
+              "archive_org",
+              "simple_wiki",
+              "wiki_en_japan",
+              "wiki_zh_ja_japan",
+              "wiki_zh_ja_japan_tw",
+              "wiki_en_china",
+              "wiki_en_taiwan",
+              "s14_wiki_ja_ai",
+              "s14_wiki_ja_tokyo",
+              "s14_wiki_ja_tetsudo",
+              "s14_wiki_ja_python",
+              "s14_wiki_ja_ramen",
+              "s14_wiki_en_javascript",
+              "s14_wiki_en_photosynthesis",
+              "s14_wiki_en_roman_empire",
+              "s14_wiki_en_python",
+              "s14_wiki_zh_bicycle",
+              "s14_wiki_zh_tea",
+              "s14_wiki_zh_tw_tea",
+              "s14_wiki_zh_tw_bicycle",
+              "s14_wikibooks_ja_cookbook",
+              "s14_wikinews_en_main",
+              "s14_jma_ja",
+              "s14_utokyo_ja",
+              "s14_kantei_ja",
+              "s14_python_org",
+              "s14_python_docs_tutorial",
+              "s14_nasa_home",
+              "s14_kernel_org",
+              "s14_debian_org",
+              "s14_mozilla_org",
+              "s14_sqlite_docs",
+              "s14_w3c_home",
+              "s14_wikipedia_portal",
+              "s14_mdn_css",
+              "s14_gov_cn",
+              "s14_xinhua",
+              "s14_gov_tw",
+              "s14_ntu_tw",
+              "s14_pts_tw",
+              "s14_udn_tw"
+            ]
+          }
+        },
+        "s14_Qwen3-VL-4B": {
+          "tesseract": {
+            "all": {
+              "both_correct": 18,
+              "method1_only": 18,
+              "method2_only": 4,
+              "both_wrong": 25,
+              "p_exact_two_sided": 0.0043,
+              "n": 65,
+              "teacher_hit_rate": 0.5538,
+              "ocr_hit_rate": 0.3385
+            },
+            "by_split": {
+              "train_wiki": {
+                "both_correct": 11,
+                "method1_only": 14,
+                "method2_only": 0,
+                "both_wrong": 6,
+                "p_exact_two_sided": 0.0001,
+                "n": 31,
+                "teacher_hit_rate": 0.8065,
+                "ocr_hit_rate": 0.3548
+              },
+              "eval_web": {
+                "both_correct": 4,
+                "method1_only": 3,
+                "method2_only": 2,
+                "both_wrong": 16,
+                "p_exact_two_sided": 1.0,
+                "n": 25,
+                "teacher_hit_rate": 0.28,
+                "ocr_hit_rate": 0.24
+              },
+              "eval_unknown": {
+                "both_correct": 3,
+                "method1_only": 1,
+                "method2_only": 2,
+                "both_wrong": 3,
+                "p_exact_two_sided": 1.0,
+                "n": 9,
+                "teacher_hit_rate": 0.4444,
+                "ocr_hit_rate": 0.5556
+              }
+            },
+            "id_list": [
+              "wiki_ja_japan",
+              "wiki_ja_shinkansen",
+              "wiki_ja_uchu",
+              "itmedia_news",
+              "yahoo_news",
+              "hatena_bookmark",
+              "zenn_home",
+              "aozora_home",
+              "wiki_en_ai",
+              "wiki_en_climate",
+              "hackernews",
+              "mdn_js",
+              "github_repo",
+              "gutenberg_home",
+              "wiki_zh_ai",
+              "wiki_zh_china",
+              "people_cn",
+              "chinanews",
+              "wiki_zh_tw_ai",
+              "wiki_zh_tw_taiwan",
+              "cna_tw",
+              "wikinews_ja",
+              "wikibooks_en",
+              "wikidata_q42",
+              "archive_org",
+              "simple_wiki",
+              "wiki_en_japan",
+              "wiki_zh_ja_japan",
+              "wiki_zh_ja_japan_tw",
+              "wiki_en_china",
+              "wiki_en_taiwan",
+              "s14_wiki_ja_ai",
+              "s14_wiki_ja_tokyo",
+              "s14_wiki_ja_tetsudo",
+              "s14_wiki_ja_python",
+              "s14_wiki_ja_ramen",
+              "s14_wiki_en_javascript",
+              "s14_wiki_en_photosynthesis",
+              "s14_wiki_en_roman_empire",
+              "s14_wiki_en_python",
+              "s14_wiki_zh_bicycle",
+              "s14_wiki_zh_tea",
+              "s14_wiki_zh_tw_tea",
+              "s14_wiki_zh_tw_bicycle",
+              "s14_wikibooks_ja_cookbook",
+              "s14_wikinews_en_main",
+              "s14_jma_ja",
+              "s14_utokyo_ja",
+              "s14_kantei_ja",
+              "s14_python_org",
+              "s14_python_docs_tutorial",
+              "s14_nasa_home",
+              "s14_kernel_org",
+              "s14_debian_org",
+              "s14_mozilla_org",
+              "s14_sqlite_docs",
+              "s14_w3c_home",
+              "s14_wikipedia_portal",
+              "s14_mdn_css",
+              "s14_gov_cn",
+              "s14_xinhua",
+              "s14_gov_tw",
+              "s14_ntu_tw",
+              "s14_pts_tw",
+              "s14_udn_tw"
+            ]
+          },
+          "rapidocr": {
+            "all": {
+              "both_correct": 19,
+              "method1_only": 17,
+              "method2_only": 4,
+              "both_wrong": 25,
+              "p_exact_two_sided": 0.0072,
+              "n": 65,
+              "teacher_hit_rate": 0.5538,
+              "ocr_hit_rate": 0.3538
+            },
+            "by_split": {
+              "train_wiki": {
+                "both_correct": 12,
+                "method1_only": 13,
+                "method2_only": 1,
+                "both_wrong": 5,
+                "p_exact_two_sided": 0.0018,
+                "n": 31,
+                "teacher_hit_rate": 0.8065,
+                "ocr_hit_rate": 0.4194
+              },
+              "eval_web": {
+                "both_correct": 4,
+                "method1_only": 3,
+                "method2_only": 2,
+                "both_wrong": 16,
+                "p_exact_two_sided": 1.0,
+                "n": 25,
+                "teacher_hit_rate": 0.28,
+                "ocr_hit_rate": 0.24
+              },
+              "eval_unknown": {
+                "both_correct": 3,
+                "method1_only": 1,
+                "method2_only": 1,
+                "both_wrong": 4,
+                "p_exact_two_sided": 1.0,
+                "n": 9,
+                "teacher_hit_rate": 0.4444,
+                "ocr_hit_rate": 0.4444
+              }
+            },
+            "id_list": [
+              "wiki_ja_japan",
+              "wiki_ja_shinkansen",
+              "wiki_ja_uchu",
+              "itmedia_news",
+              "yahoo_news",
+              "hatena_bookmark",
+              "zenn_home",
+              "aozora_home",
+              "wiki_en_ai",
+              "wiki_en_climate",
+              "hackernews",
+              "mdn_js",
+              "github_repo",
+              "gutenberg_home",
+              "wiki_zh_ai",
+              "wiki_zh_china",
+              "people_cn",
+              "chinanews",
+              "wiki_zh_tw_ai",
+              "wiki_zh_tw_taiwan",
+              "cna_tw",
+              "wikinews_ja",
+              "wikibooks_en",
+              "wikidata_q42",
+              "archive_org",
+              "simple_wiki",
+              "wiki_en_japan",
+              "wiki_zh_ja_japan",
+              "wiki_zh_ja_japan_tw",
+              "wiki_en_china",
+              "wiki_en_taiwan",
+              "s14_wiki_ja_ai",
+              "s14_wiki_ja_tokyo",
+              "s14_wiki_ja_tetsudo",
+              "s14_wiki_ja_python",
+              "s14_wiki_ja_ramen",
+              "s14_wiki_en_javascript",
+              "s14_wiki_en_photosynthesis",
+              "s14_wiki_en_roman_empire",
+              "s14_wiki_en_python",
+              "s14_wiki_zh_bicycle",
+              "s14_wiki_zh_tea",
+              "s14_wiki_zh_tw_tea",
+              "s14_wiki_zh_tw_bicycle",
+              "s14_wikibooks_ja_cookbook",
+              "s14_wikinews_en_main",
+              "s14_jma_ja",
+              "s14_utokyo_ja",
+              "s14_kantei_ja",
+              "s14_python_org",
+              "s14_python_docs_tutorial",
+              "s14_nasa_home",
+              "s14_kernel_org",
+              "s14_debian_org",
+              "s14_mozilla_org",
+              "s14_sqlite_docs",
+              "s14_w3c_home",
+              "s14_wikipedia_portal",
+              "s14_mdn_css",
+              "s14_gov_cn",
+              "s14_xinhua",
+              "s14_gov_tw",
+              "s14_ntu_tw",
+              "s14_pts_tw",
+              "s14_udn_tw"
+            ]
+          }
+        }
+      },
+      "attribution": {
+        "s14_Qwen3-VL-2B": {
+          "eval_channel_vs_idf_overlap": {
+            "both_correct": 3,
+            "method1_only": 6,
+            "method2_only": 0,
+            "both_wrong": 0,
+            "p_exact_two_sided": 0.0312,
+            "n": 9,
+            "teacher_hit_rate": 1.0,
+            "rule_hit_rate": 0.3333
+          }
+        },
+        "s14_Qwen3-VL-4B": {
+          "eval_channel_vs_idf_overlap": {
+            "both_correct": 3,
+            "method1_only": 5,
+            "method2_only": 0,
+            "both_wrong": 1,
+            "p_exact_two_sided": 0.0625,
+            "n": 9,
+            "teacher_hit_rate": 0.8889,
+            "rule_hit_rate": 0.3333
+          }
+        },
+        "note": "idf_overlap rule reconstructed from teacher items; eval_channel n=9"
+      }
+    },
+    "distill_decisions": {
+      "prior2b_rapid:LR_teacher_distilled": "NOT_ADOPTED (rule=0.2, student=0.2667, exact McNemar p=1.0)",
+      "prior2b_rapid:MLP8_teacher_distilled": "NOT_ADOPTED (rule=0.2, student=0.2667, exact McNemar p=1.0)",
+      "prior2b_rapid:attr": "NOT_ADOPTED (rule_max=0.3333, student=0.3333, teacher=None, n_eval=9)",
+      "prior2b_tess:LR_teacher_distilled": "NOT_ADOPTED (rule=0.2667, student=0.0, exact McNemar p=0.125)",
+      "prior2b_tess:MLP8_teacher_distilled": "NOT_ADOPTED (rule=0.2667, student=0.2, exact McNemar p=1.0)",
+      "prior2b_tess:attr": "NOT_ADOPTED (rule_max=0.3333, student=0.3333, teacher=None, n_eval=9)",
+      "s14_2b_rapid:LR_teacher_distilled": "NOT_ADOPTED (rule=0.2941, student=0.2647, exact McNemar p=1.0)",
+      "s14_2b_rapid:MLP8_teacher_distilled": "NOT_ADOPTED (rule=0.2941, student=0.2941, exact McNemar p=1.0)",
+      "s14_2b_rapid:attr": "NOT_ADOPTED (rule_max=0.3333, student=0.3333, teacher=1.0, n_eval=9)",
+      "s14_2b_tess:LR_teacher_distilled": "NOT_ADOPTED (rule=0.3235, student=0.1471, exact McNemar p=0.0312)",
+      "s14_2b_tess:MLP8_teacher_distilled": "NOT_ADOPTED (rule=0.3235, student=0.2941, exact McNemar p=1.0)",
+      "s14_2b_tess:attr": "NOT_ADOPTED (rule_max=0.3333, student=0.3333, teacher=1.0, n_eval=9)",
+      "s14_4b_rapid:LR_teacher_distilled": "NOT_ADOPTED (rule=0.2941, student=0.2059, exact McNemar p=0.25)",
+      "s14_4b_rapid:MLP8_teacher_distilled": "NOT_ADOPTED (rule=0.2941, student=0.2941, exact McNemar p=1.0)",
+      "s14_4b_rapid:attr": "NOT_ADOPTED (rule_max=0.3333, student=0.3333, teacher=0.8889, n_eval=9)",
+      "s14_4b_tess:LR_teacher_distilled": "NOT_ADOPTED (rule=0.3235, student=0.1471, exact McNemar p=0.0312)",
+      "s14_4b_tess:MLP8_teacher_distilled": "NOT_ADOPTED (rule=0.3235, student=0.2059, exact McNemar p=0.2188)",
+      "s14_4b_tess:attr": "NOT_ADOPTED (rule_max=0.3333, student=0.3333, teacher=0.8889, n_eval=9)"
+    },
     "dino_eval": {
       "cross_lingual_same_concept_retrieval": {
         "dino": {
@@ -317,7 +1095,12 @@
       ]
     },
     "distill_files": [
-      "s14_distill_prior2b_tess.json"
+      "s14_distill_prior2b_rapid.json",
+      "s14_distill_prior2b_tess.json",
+      "s14_distill_s14_2b_rapid.json",
+      "s14_distill_s14_2b_tess.json",
+      "s14_distill_s14_4b_rapid.json",
+      "s14_distill_s14_4b_tess.json"
     ]
   }
 }

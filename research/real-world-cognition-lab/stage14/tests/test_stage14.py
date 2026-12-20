@@ -54,12 +54,90 @@ class Stage14Tests(unittest.TestCase):
             self.assertLess(p.stat().st_size, 10 * 1024 * 1024)
 
     def test_required_results(self):
-        for rel in ("results/s14_baselines_tesseract.json", "results/dino_s14_eval.json", "results/s14_delegation_cost.json"):
+        for rel in ("results/s14_baselines_tesseract.json", "results/dino_s14_eval.json", "results/s14_delegation_cost.json",
+                    "results/s14_baselines_rapidocr.json", "results/s14_dedupe_eval.json", "results/s14_matched_comparisons.json",
+                    "results/s14_delegation_cost.json", "results/s14_teacher_eval_prior_b38293d_Qwen3-VL-2B.json"):
             self.assertTrue((ROOT / rel).exists(), rel)
         b = json.loads((ROOT / "results" / "s14_baselines_tesseract.json").read_text(encoding="utf-8"))
         for sp in ("train_wiki", "eval_web", "eval_unknown"):
             self.assertIn(sp, b["web_ocr_layout"])
-        self.assertTrue((ROOT / "TEACHER_COMPARISON.csv").exists() or True)
+            self.assertIn("n_headline_ref_ok", b["web_ocr_layout"][sp])
+            self.assertIn("n_body_ref_ok", b["web_ocr_layout"][sp])
+        self.assertEqual(b["web_ocr_layout"]["eval_web"]["n_headline_ref_ok"], 25)
+        self.assertEqual(b["web_ocr_layout"]["eval_unknown"]["n_headline_ref_ok"], 9)
+        r = json.loads((ROOT / "results" / "s14_baselines_rapidocr.json").read_text(encoding="utf-8"))
+        self.assertEqual(r["web_ocr_layout"]["eval_web"]["n_headline_ref_ok"], 25)
+
+    def test_prompt_build_no_format_crash(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("s14_teacher_run", ROOT / "gpu" / "s14_teacher_run.py")
+        mod = importlib.util.module_from_spec(spec)
+        try:
+            spec.loader.exec_module(mod)
+        except Exception as e:  # torch/PIL may be absent in some envs
+            self.skipTest(f"cannot import gpu runner locally: {e!r}")
+        p = Path(r"C:\Users\junca\AppData\Local\Temp\opencode\s14_gpu_stage\items.jsonl")
+        if not p.exists():
+            self.skipTest("ephemeral items not present")
+        items = [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
+        seen = set()
+        for it in items:
+            if it["task"] in seen:
+                continue
+            seen.add(it["task"])
+            pr = mod.build_prompt(it)
+            self.assertIsInstance(pr, str)
+            self.assertNotIn("{lang}", pr); self.assertNotIn("{excerpt}", pr)
+            if it["task"] == "web_structure":
+                self.assertIn('{"app_or_site_type"', pr)
+                self.assertIn("apparent language=", pr)
+            if it["task"] == "yt_attribution":
+                for c in it["candidates"]:
+                    self.assertIn(str(c["title"]), pr)
+        self.assertEqual(len(seen), 4)
+
+    def test_models_not_adopted(self):
+        m = json.loads((ROOT / "models" / "manifest.json").read_text(encoding="utf-8"))
+        self.assertFalse(m["adopted_for_android"])
+        self.assertEqual(m["n_adopted"], 0)
+        self.assertLess(m["total_bytes"], 10 * 1024 * 1024)
+        self.assertEqual(m["n_files"], len(m["files"]))
+
+    def test_distill_decisions_not_adopted(self):
+        for f in sorted((ROOT / "results").glob("s14_distill_*.json")):
+            d = json.loads(f.read_text(encoding="utf-8"))
+            hs = d.get("headline_selector") or {}
+            if not hs:
+                continue
+            rule = hs["heuristic_C_font_rank"]["eval"]["headline_hit_vs_dom"]
+            for m in ("LR_teacher_distilled", "MLP8_teacher_distilled"):
+                h = hs[m]["eval"]["headline_hit_vs_dom"]; mc = hs[m]["eval_vs_heuristic_C_mcnemar_exact"]
+                self.assertFalse(h > rule and mc["p_exact_two_sided"] < 0.05, f"{f.name} {m} would be adopted")
+
+    def test_teacher_pred_2b_present_and_clean(self):
+        p = ROOT / "results" / "s14_teacher_pred_Qwen3-VL-2B.jsonl"
+        if not p.exists():
+            self.skipTest("2B predictions not present")
+        rows = [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
+        self.assertEqual(len(rows), 202)
+        self.assertGreater(sum(1 for r in rows if r.get("valid")), 150)
+        ev = json.loads((ROOT / "results" / "s14_teacher_eval_s14_Qwen3-VL-2B.json").read_text(encoding="utf-8"))
+        self.assertEqual(ev["web_structure"]["by_split"]["eval_web"]["json_valid_rate"], 1.0)
+        self.assertAlmostEqual(ev["yt_attribution"]["by_split"]["eval_channel"]["accuracy"], 1.0)
+
+    def test_dom_labels_for_new_pages(self):
+        import sys
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import s14_features as F
+        p = Path(r"C:\Users\junca\AppData\Local\Temp\opencode\s14-data\dom_raw")
+        if not p.exists():
+            self.skipTest("ephemeral dom_raw not present")
+        d = json.loads((ROOT / "data" / "s14_dataset_manifest.json").read_text(encoding="utf-8"))
+        new_ids = [w["id"] for w in d["web"] if w.get("origin") == "new_s14"]
+        with_html = sum(1 for i in new_ids if (p / f"{i}.html").exists())
+        self.assertGreaterEqual(with_html, 35)
+        ok = sum(1 for i in new_ids if (F.dom_labels_for(i).get("h1") or F.dom_labels_for(i).get("title")))
+        self.assertGreaterEqual(ok, 35)
 
 
 if __name__ == "__main__":
