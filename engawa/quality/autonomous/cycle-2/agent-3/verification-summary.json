@@ -1,0 +1,55 @@
+{
+  "cycle": 2,
+  "agent": 3,
+  "task": "PR #33 Phase18/19 consent-withdrawal device CI failures and AdaptiveProfile/Store deletion hardening",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "baseCommit": "7cb598cf6f54a153d35d82301f39be72567228a4",
+  "baselineCi": {
+    "run": 50676965765,
+    "job": 156373663540,
+    "result": "99 passed, 5 failed, 21 skipped (ChatPanelConsentDeviceTest fixed separately; target 4 failures from TEST XML)",
+    "targetFailures": [
+      "Phase18ConsentWithdrawalDeviceTest.withdrawRemovesScreenObservationsFromEpisodicMirrorAndSearch:608 (AI-inferred fixture not eligible as episodic evidence)",
+      "Phase18ConsentWithdrawalDeviceTest.crashRecoveryMarkerCompletesSameDeletionIdempotently:181 via 475 (hardcoded fixture marker not present in that body)",
+      "Phase18ConsentWithdrawalDeviceTest.withdrawDeletesScreenObservationsDerivedIndexAndKeepsUnrelatedData:368 (archive search returned fuzzy hit on retained unrelated history, not a deleted item)",
+      "Phase19SocialWebDeviceTest.realStoreV6PersistsCanonicalScreenMemoryAndDeletionContractsHold:153 (fixture title/body containing '同意' classified as boilerplate chrome -> hasContent false -> remember -1)"
+    ]
+  },
+  "changes": [
+    "AdaptiveProfile.forgetText/forgetWork now run even when enabled=false, match clipped notes/topic-derived explicit/hidden, drop matching states from the journal and rebuild the hash chain, and persist the scrubbed root/journal; cold corrupted journals are deleted on forget.",
+    "Store.applyConsentScope scrubs persisted adaptation root/journal inside the same SQLite transaction that deletes observation rows (no raw body in tombstones), resets the in-memory adaptation instance, and replays archive cleanup from generation entry tombstones so post-commit recovery completes deletion.",
+    "Store.delete/deleteWorkEntries purge persisted adaptation root/journal on cold start and sync the profile even when it was not instantiated; store mutation recovery also scrubs adaptation from rows still present.",
+    "Phase18 device test uses body-derived adaptation fixtures (observation/explicit/hidden/journal), archives assertions verifying deleted items/bodies, user-shared Phase18 observation fixture for recall eligibility, and adds cold-start delete/deleteWork regression coverage.",
+    "Phase19 device test uses a neutral article fixture that the engine retains as content.",
+    "Round 1 review fix: AdaptiveProfile.textMatches strips parser note labels ('指示: ', '発言: ', '興味: ', '好み: ') and matches normalized multi-clause needles; forgetText keeps up to 500 parser input chars; removal of parser correction observations also drops their derived explicit setting. JVM regression covers observeUserMessage('今日は長い話をした。もっと詳しく説明して') same-body forget and Store.delete device regression covers parser style note purge from persisted root/journal.",
+    "Round 2 review fix: AdaptiveProfile.normText applies the same NFKC normalization as AdaptationSignalParser (and is used by forgetText/forgetWork/matchNeedles/candidate matching and Store purge helpers). Full-width comma/alphanumerics and half-width kana now match persisted normalized notes/topics/explicit settings. JVM regression added for full-width comma style, full-width ABC topic and half-width kana topic including root/journal/rollback checks; Store.delete device regression uses a full-width comma style body."
+  ],
+  "verification": {
+    "baselineJvm": {
+      "command": ".\\gradlew.bat --offline --no-daemon :app:testDebugUnitTest :app:compileDebugAndroidTestJavaWithJavac",
+      "suites": 152,
+      "tests": 830,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "log": "gradle-baseline.log"
+    },
+    "afterJvm": {
+      "command": ".\\gradlew.bat --offline --no-daemon --rerun-tasks :app:testDebugUnitTest :app:compileDebugAndroidTestJavaWithJavac :app:assembleDebug",
+      "suites": 152,
+      "tests": 835,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "log": "gradle-verify-after-round2.log",
+      "summary": "jvm-testDebugUnitTest-summary.json"
+    },
+    "androidInstrumentation": {
+      "executed": false,
+      "reason": "Android emulator use is prohibited for this task; no physical device attached. compileDebugAndroidTestJavaWithJavac succeeded."
+    }
+  },
+  "apiCalls": 0,
+  "gpuUsed": false,
+  "newDependencies": []
+}

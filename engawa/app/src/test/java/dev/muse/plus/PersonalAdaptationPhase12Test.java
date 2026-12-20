@@ -19,6 +19,7 @@ public class PersonalAdaptationPhase12Test {
         long epoch = 1;
         String work = "";
         int writes;
+        final java.util.Map<String, String> extras = new java.util.LinkedHashMap<>();
         @Override public boolean enabled() { return enabled; }
         @Override public void setEnabled(boolean on) { enabled = on; }
         @Override public String read() { return storage; }
@@ -26,6 +27,9 @@ public class PersonalAdaptationPhase12Test {
         @Override public void delete() { storage = null; }
         @Override public long epoch() { return epoch; }
         @Override public String work() { return work; }
+        @Override public String readExtra(String key) { return extras.getOrDefault(key, ""); }
+        @Override public void writeExtra(String key, String json) { extras.put(key, json); }
+        @Override public void deleteExtra(String key) { extras.remove(key); }
     }
 
     private static AdaptiveProfile.Item item(AdaptiveProfile p, String domain) {
@@ -211,6 +215,172 @@ public class PersonalAdaptationPhase12Test {
         assertEquals(1, p2.forgetText("音楽が好きです", 2400));
         assertNull("text-derived preference purged", item(p2, "topic:音楽"));
         assertTrue("explicit style retained", p2.toneHint().contains("やや詳しく"));
+    }
+
+    @Test public void disabledForgetPurgesPersistedRootJournalAndBlocksRollbackResurrection() {
+        MapEnv env = new MapEnv(); env.enabled = true; env.work = "灯台の秘密";
+        AdaptiveProfile p = new AdaptiveProfile(env);
+        p.observeSignal("topic:星のスープ", "like", "direct", 0.9, "星のスープ 秘密の合図", env.work, 1000);
+        p.observeSignal("topic:音楽", "like", "direct", 0.9, "音楽の観測メモ", "", 1100);
+        p.setExplicit("topic:星のスープ 秘密の合図", "dislike", 1200);
+        p.declareTopic("秘密の合図", true, 1300);
+        p.delete("topic:秘密の合図", null, 1400); // hidden key carries the deleted-body marker
+        assertTrue("fixture root holds deleted text", env.storage.contains("秘密の合図"));
+        assertTrue("fixture journal holds deleted text", env.extras.get(AdaptiveProfile.KEY_JOURNAL).contains("秘密の合図"));
+        assertTrue("fixture root holds unrelated preference", env.storage.contains("topic:音楽"));
+        long seqBeforeForget = p.journalSeq();
+
+        // Simulate a cold process with adaptation disabled: persisted root/journal must still be scrubbed.
+        env.enabled = false;
+        AdaptiveProfile coldDisabled = new AdaptiveProfile(env);
+        assertTrue("disabled forget still purges matching persisted state",
+                coldDisabled.forgetText("星のスープ 秘密の合図", 2000) >= 1);
+        assertFalse("disabled forget cleans persisted root", env.storage.contains("秘密の合図"));
+        assertFalse("disabled forget cleans persisted journal", env.extras.get(AdaptiveProfile.KEY_JOURNAL).contains("秘密の合図"));
+        assertTrue("disabled forget retains unrelated persisted root", env.storage.contains("topic:音楽"));
+        assertTrue("disabled forget retains unrelated persisted journal", env.extras.get(AdaptiveProfile.KEY_JOURNAL).contains("音楽の観測メモ"));
+
+        AdaptiveProfile reloaded = new AdaptiveProfile(env);
+        assertFalse("reloaded profile has no deleted topic", reloaded.items().stream().anyMatch(it -> it.domain().contains("星のスープ")
+                || it.domain().contains("秘密の合図")));
+        assertNotNull("reloaded profile retains unrelated topic", item(reloaded, "topic:音楽"));
+        assertTrue("journal integrity valid after purge", reloaded.journalHealthy());
+        reloaded.rollbackTo(seqBeforeForget, 2100);
+        assertFalse("rollback cannot resurrect deleted observation/explicit/hidden",
+                env.storage.contains("秘密の合図") || env.storage.contains("星のスープ"));
+        assertFalse("rollback journal cannot resurrect deleted text",
+                env.extras.getOrDefault(AdaptiveProfile.KEY_JOURNAL, "").contains("秘密の合図"));
+        assertNull("rollback cannot restore deleted topic", item(reloaded, "topic:星のスープ"));
+
+        // New events after the purge must never carry the deleted data back into root or journal.
+        env.enabled = true;
+        reloaded.observeSignal("topic:余白", "like", "direct", 0.9, "新しい観測メモ", "", 2200);
+        assertFalse("new root event contains no deleted text", env.storage.contains("秘密の合図"));
+        assertFalse("new journal event contains no deleted text",
+                env.extras.getOrDefault(AdaptiveProfile.KEY_JOURNAL, "").contains("秘密の合図"));
+        assertTrue("unrelated preference remains after new event", item(reloaded, "topic:音楽") != null);
+
+        // eraseAll behaves the same: a later new event only contains its own state.
+        reloaded.eraseAll(2300);
+        AdaptiveProfile afterErase = new AdaptiveProfile(env);
+        afterErase.observeSignal("topic:再出発", "like", "direct", 0.9, "再開の観測メモ", "", 2400);
+        assertTrue("eraseAll new root has only new observation", env.storage.contains("topic:再出発"));
+        assertFalse("eraseAll new root carries no pre-erase data", env.storage.contains("音楽の観測メモ"));
+        String afterJournal = env.extras.getOrDefault(AdaptiveProfile.KEY_JOURNAL, "");
+        assertTrue("eraseAll new journal has only new event", afterJournal.contains("再開の観測メモ"));
+        assertFalse("eraseAll new journal carries no pre-erase data", afterJournal.contains("音楽の観測メモ") || afterJournal.contains("秘密の合図"));
+        assertNull("eraseAll removes prior topic", item(afterErase, "topic:音楽"));
+    }
+
+    @Test public void disabledForgetWorkPurgesPersistedWorkObservationsAndJournal() {
+        MapEnv env = new MapEnv(); env.enabled = true; env.work = "灯台の秘密";
+        AdaptiveProfile p = new AdaptiveProfile(env);
+        p.observeSignal("topic:灯台の秘密", "like", "direct", 0.9, "灯台の秘密の観測", "灯台の秘密", 1000);
+        p.observeSignal("topic:音楽", "like", "direct", 0.9, "音楽の観測メモ", "", 1100);
+        long seq = p.journalSeq();
+        env.enabled = false;
+        AdaptiveProfile cold = new AdaptiveProfile(env);
+        assertEquals(1, cold.forgetWork("灯台の秘密", 1200));
+        assertFalse("work text purged from persisted root", env.storage.contains("灯台の秘密"));
+        assertFalse("work text purged from persisted journal", env.extras.get(AdaptiveProfile.KEY_JOURNAL).contains("灯台の秘密"));
+        assertTrue("unrelated persisted root retained", env.storage.contains("topic:音楽"));
+        AdaptiveProfile reloaded = new AdaptiveProfile(env);
+        assertNull("work-derived item gone after reload", item(reloaded, "topic:灯台の秘密"));
+        assertNotNull("unrelated item retained after reload", item(reloaded, "topic:音楽"));
+        reloaded.rollbackTo(seq, 1300);
+        assertNull("rollback cannot restore work-derived observation", item(reloaded, "topic:灯台の秘密"));
+        assertFalse("rollback journal excludes deleted work", env.extras.getOrDefault(AdaptiveProfile.KEY_JOURNAL, "").contains("灯台の秘密"));
+    }
+
+    @Test public void parserStyleNoteWithPrefixAndMultipleClausesIsPurgedBySameBodyForget() {
+        MapEnv env = new MapEnv(); env.enabled = true;
+        AdaptiveProfile p = new AdaptiveProfile(env);
+        String body = "今日は長い話をした。もっと詳しく説明して";
+        assertEquals(1, p.observeUserMessage(body, 1000));
+        assertEquals(1, p.observeUserMessage("音楽が好きです", 1100));
+        assertTrue("parser style note uses label prefix", env.storage.contains("指示: もっと詳しく説明して"));
+        assertTrue("fixture journal records prefixed parser note",
+                env.extras.get(AdaptiveProfile.KEY_JOURNAL).contains("指示: もっと詳しく説明して"));
+        long seqBeforeForget = p.journalSeq();
+        assertEquals("same multi-clause body forget removes parser style observation",
+                1, p.forgetText(body, 1200));
+        assertFalse("prefixed clipped style note removed from persisted root",
+                env.storage.contains("もっと詳しく説明して"));
+        assertFalse("prefixed clipped style note removed from persisted journal",
+                env.extras.getOrDefault(AdaptiveProfile.KEY_JOURNAL, "").contains("もっと詳しく説明して"));
+        assertTrue("unrelated parser topic retained in root", env.storage.contains("音楽が好きです"));
+        assertTrue("unrelated parser topic retained in journal",
+                env.extras.getOrDefault(AdaptiveProfile.KEY_JOURNAL, "").contains("音楽が好きです"));
+        AdaptiveProfile restarted = new AdaptiveProfile(env);
+        assertTrue("journal stays integrity-valid after prefixed-note purge", restarted.journalHealthy());
+        assertNull("style correction no longer resolved after purge",
+                restarted.resolvedValue(AdaptiveProfile.DOMAIN_DETAIL));
+        String basis = String.valueOf(restarted.inspect().get("basis"));
+        assertFalse("inspect basis has no deleted parser note", basis.contains("もっと詳しく説明して"));
+        assertTrue("inspect basis keeps unrelated parser note", basis.contains("音楽が好きです"));
+        restarted.rollbackTo(seqBeforeForget, 1300);
+        assertNull("pre-forget rollback cannot restore parser style observation",
+                restarted.resolvedValue(AdaptiveProfile.DOMAIN_DETAIL));
+        assertFalse("post-rollback root/journal exclude prefixed note",
+                env.storage.contains("もっと詳しく説明して")
+                        || env.extras.getOrDefault(AdaptiveProfile.KEY_JOURNAL, "").contains("もっと詳しく説明して"));
+        assertNotNull("unrelated parser topic remains after rollback", item(restarted, "topic:音楽"));
+    }
+
+    @Test public void nfkcParserNormalizationIsMatchedByForgetTextForStyleTopicAndExplicit() {
+        MapEnv env = new MapEnv(); env.enabled = true;
+        AdaptiveProfile p = new AdaptiveProfile(env);
+        String styleBody = "今日は長い，もっと詳しく説明して"; // full-width comma -> parser NFKC stores ASCII comma
+        String widthTopic = "ＡＢＣが好きです"; // full-width alphanumerics -> parser NFKC stores ABC
+        String halfKana = "ｺｰﾋｰが好きです"; // half-width kana -> parser NFKC stores コーヒー
+        assertEquals(1, p.observeUserMessage(styleBody, 1000));
+        assertEquals(1, p.observeUserMessage(widthTopic, 1100));
+        assertEquals(1, p.observeUserMessage(halfKana, 1200));
+        assertEquals(1, p.observeUserMessage("音楽が好きです", 1300));
+        assertTrue("parser NFKC stores ASCII comma in labeled style note",
+                env.storage.contains("指示: 今日は長い,もっと詳しく説明して"));
+        assertTrue("parser NFKC stores topic:ABC and labeled note",
+                env.storage.contains("topic:ABC") && env.storage.contains("発言: ABCが好きです"));
+        assertTrue("parser NFKC stores topic:コーヒー", env.storage.contains("topic:コーヒー"));
+        assertTrue("fixture journal has normalized notes",
+                env.extras.get(AdaptiveProfile.KEY_JOURNAL).contains("指示: 今日は長い,もっと詳しく説明して")
+                        && env.extras.get(AdaptiveProfile.KEY_JOURNAL).contains("topic:ABC"));
+        long seqBeforeForget = p.journalSeq();
+
+        assertEquals("full-width comma body forget removes style observation",
+                1, p.forgetText(styleBody, 1400));
+        assertFalse("NFKC style note removed from root", env.storage.contains("もっと詳しく説明して"));
+        assertFalse("NFKC style note removed from journal",
+                env.extras.getOrDefault(AdaptiveProfile.KEY_JOURNAL, "").contains("もっと詳しく説明して"));
+        AdaptiveProfile afterStyle = new AdaptiveProfile(env);
+        assertNull("derived explicit style setting removed after NFKC forget",
+                afterStyle.resolvedValue(AdaptiveProfile.DOMAIN_DETAIL));
+        assertEquals("full-width alphanumeric body forget removes topic observation",
+                1, p.forgetText(widthTopic, 1500));
+        assertFalse("topic:ABC removed from root", env.storage.contains("topic:ABC") || env.storage.contains("ABCが好きです"));
+        assertFalse("topic:ABC removed from journal",
+                env.extras.getOrDefault(AdaptiveProfile.KEY_JOURNAL, "").contains("topic:ABC")
+                        || env.extras.getOrDefault(AdaptiveProfile.KEY_JOURNAL, "").contains("ABCが好きです"));
+        assertEquals("half-width kana body forget removes topic observation",
+                1, p.forgetText(halfKana, 1600));
+        assertFalse("half-width kana topic removed from root/journal",
+                env.storage.contains("コーヒー")
+                        || env.extras.getOrDefault(AdaptiveProfile.KEY_JOURNAL, "").contains("コーヒー"));
+        assertTrue("unrelated topic retained in root", env.storage.contains("topic:音楽"));
+        assertTrue("unrelated topic retained in journal",
+                env.extras.getOrDefault(AdaptiveProfile.KEY_JOURNAL, "").contains("音楽が好きです"));
+
+        AdaptiveProfile restarted = new AdaptiveProfile(env);
+        assertTrue("journal integrity valid after NFKC purges", restarted.journalHealthy());
+        assertNull("removed topic:ABC stays gone", item(restarted, "topic:ABC"));
+        assertNotNull("unrelated topic remains after restart", item(restarted, "topic:音楽"));
+        restarted.rollbackTo(seqBeforeForget, 1700);
+        assertFalse("rollback cannot resurrect NFKC-normalized deleted notes",
+                env.storage.contains("もっと詳しく説明して") || env.storage.contains("ABCが好きです")
+                        || env.storage.contains("コーヒー")
+                        || env.extras.getOrDefault(AdaptiveProfile.KEY_JOURNAL, "").contains("もっと詳しく説明して")
+                        || env.extras.getOrDefault(AdaptiveProfile.KEY_JOURNAL, "").contains("ABCが好きです"));
+        assertNotNull("unrelated topic remains after rollback", item(restarted, "topic:音楽"));
     }
 
     @Test public void clearAllEpochResetsAndBoundedObservationHistory() {

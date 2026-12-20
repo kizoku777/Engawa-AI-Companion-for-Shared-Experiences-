@@ -148,8 +148,9 @@ public final class Phase19SocialWebDeviceTest {
             assertNull(store.memoryRow(id2));
             // Consent withdrawal target contract: rows are identifiable both by source=screen19 and by
             // event_key=shared:<kind>:obs_*. The live overlay path clears them via forgetScreenMemories -> Store.delete.
-            SocialWebScreenEngine.Observation thirdObs = webObservation("同意撤回テスト", "三つ目の記事は同意撤回で削除される対象である。", now + 120_000);
-            long id3 = SocialWebExperienceBridge.remember(store, thirdObs, "同意撤回テスト", now + 120_000);
+            // Fixture avoids the engine's boilerplate label word "同意" so the article body stays content.
+            SocialWebScreenEngine.Observation thirdObs = webObservation("撤回確認テスト", "三つ目の記事は撤回確認で削除される対象である。", now + 120_000);
+            long id3 = SocialWebExperienceBridge.remember(store, thirdObs, "撤回確認テスト", now + 120_000);
             assertTrue(id3 > 0);
             JSONObject thirdRow = store.memoryRow(id3);
             assertNotNull(thirdRow);
