@@ -1,0 +1,649 @@
+{
+  "schema": "engawa-stage13-game-fusion-gate-v1",
+  "n_heldout": 145,
+  "n_train": 99,
+  "teacher_c_sweep": {
+    "C=0.05": {
+      "train_f1": 0.9466,
+      "heldout": {
+        "n": 145,
+        "n_pos": 80,
+        "auroc": 0.9254,
+        "threshold": 0.53271,
+        "precision": 1.0,
+        "recall": 0.5375,
+        "specificity": 1.0,
+        "f1": 0.6992,
+        "tp": 43,
+        "fp": 0,
+        "fn": 37,
+        "tn": 65
+      }
+    },
+    "C=0.1": {
+      "train_f1": 0.9466,
+      "heldout": {
+        "n": 145,
+        "n_pos": 80,
+        "auroc": 0.9258,
+        "threshold": 0.55725,
+        "precision": 1.0,
+        "recall": 0.5375,
+        "specificity": 1.0,
+        "f1": 0.6992,
+        "tp": 43,
+        "fp": 0,
+        "fn": 37,
+        "tn": 65
+      }
+    },
+    "C=0.2": {
+      "train_f1": 0.9466,
+      "heldout": {
+        "n": 145,
+        "n_pos": 80,
+        "auroc": 0.9269,
+        "threshold": 0.59115,
+        "precision": 1.0,
+        "recall": 0.5375,
+        "specificity": 1.0,
+        "f1": 0.6992,
+        "tp": 43,
+        "fp": 0,
+        "fn": 37,
+        "tn": 65
+      }
+    },
+    "C=0.5": {
+      "train_f1": 0.9466,
+      "heldout": {
+        "n": 145,
+        "n_pos": 80,
+        "auroc": 0.929,
+        "threshold": 0.64559,
+        "precision": 1.0,
+        "recall": 0.5375,
+        "specificity": 1.0,
+        "f1": 0.6992,
+        "tp": 43,
+        "fp": 0,
+        "fn": 37,
+        "tn": 65
+      }
+    },
+    "C=1.0": {
+      "train_f1": 0.9612,
+      "heldout": {
+        "n": 145,
+        "n_pos": 80,
+        "auroc": 0.9304,
+        "threshold": 0.68952,
+        "precision": 1.0,
+        "recall": 0.5375,
+        "specificity": 1.0,
+        "f1": 0.6992,
+        "tp": 43,
+        "fp": 0,
+        "fn": 37,
+        "tn": 65
+      }
+    },
+    "C=2.0": {
+      "train_f1": 0.9688,
+      "heldout": {
+        "n": 145,
+        "n_pos": 80,
+        "auroc": 0.9304,
+        "threshold": 0.73432,
+        "precision": 1.0,
+        "recall": 0.55,
+        "specificity": 1.0,
+        "f1": 0.7097,
+        "tp": 44,
+        "fp": 0,
+        "fn": 36,
+        "tn": 65
+      }
+    }
+  },
+  "gates": {
+    "teacher+frame_diff|C=0.05": {
+      "name": "teacher+frame_diff",
+      "gate_C": 0.05,
+      "train_f1": 0.9466,
+      "gate_coef": [
+        0.8326,
+        0.2156
+      ],
+      "gate_intercept": 0.0203,
+      "heldout": {
+        "n": 145,
+        "n_pos": 80,
+        "auroc": 0.9002,
+        "threshold": 0.57174,
+        "precision": 0.8929,
+        "recall": 0.625,
+        "specificity": 0.9077,
+        "f1": 0.7353,
+        "tp": 50,
+        "fp": 6,
+        "fn": 30,
+        "tn": 59
+      }
+    },
+    "teacher+frame_diff|C=0.2": {
+      "name": "teacher+frame_diff",
+      "gate_C": 0.2,
+      "train_f1": 0.9466,
+      "gate_coef": [
+        1.8398,
+        0.1217
+      ],
+      "gate_intercept": -0.0212,
+      "heldout": {
+        "n": 145,
+        "n_pos": 80,
+        "auroc": 0.9258,
+        "threshold": 0.65561,
+        "precision": 1.0,
+        "recall": 0.5875,
+        "specificity": 1.0,
+        "f1": 0.7402,
+        "tp": 47,
+        "fp": 0,
+        "fn": 33,
+        "tn": 65
+      }
+    },
+    "teacher+frame_diff|C=0.5": {
+      "name": "teacher+frame_diff",
+      "gate_C": 0.5,
+      "train_f1": 0.9466,
+      "gate_coef": [
+        2.6475,
+        -0.038
+      ],
+      "gate_intercept": -0.0746,
+      "heldout": {
+        "n": 145,
+        "n_pos": 80,
+        "auroc": 0.9265,
+        "threshold": 0.69542,
+        "precision": 1.0,
+        "recall": 0.5625,
+        "specificity": 1.0,
+        "f1": 0.72,
+        "tp": 45,
+        "fp": 0,
+        "fn": 35,
+        "tn": 65
+      }
+    },
+    "teacher+frame_diff|C=1.0": {
+      "name": "teacher+frame_diff",
+      "gate_C": 1.0,
+      "train_f1": 0.9466,
+      "gate_coef": [
+        3.2472,
+        -0.1762
+      ],
+      "gate_intercept": -0.1183,
+      "heldout": {
+        "n": 145,
+        "n_pos": 80,
+        "auroc": 0.9225,
+        "threshold": 0.67019,
+        "precision": 1.0,
+        "recall": 0.65,
+        "specificity": 1.0,
+        "f1": 0.7879,
+        "tp": 52,
+        "fp": 0,
+        "fn": 28,
+        "tn": 65
+      }
+    },
+    "teacher+frame_diff|C=2.0": {
+      "name": "teacher+frame_diff",
+      "gate_C": 2.0,
+      "train_f1": 0.9466,
+      "gate_coef": [
+        3.7825,
+        -0.306
+      ],
+      "gate_intercept": -0.157,
+      "heldout": {
+        "n": 145,
+        "n_pos": 80,
+        "auroc": 0.9173,
+        "threshold": 0.63984,
+        "precision": 0.9818,
+        "recall": 0.675,
+        "specificity": 0.9846,
+        "f1": 0.8,
+        "tp": 54,
+        "fp": 1,
+        "fn": 26,
+        "tn": 64
+      }
+    },
+    "teacher+frame_diff+s8cnn|C=0.05": {
+      "name": "teacher+frame_diff+s8cnn",
+      "gate_C": 0.05,
+      "train_f1": 0.9466,
+      "gate_coef": [
+        0.8314,
+        0.2531,
+        -0.0866
+      ],
+      "gate_intercept": 0.0223,
+      "heldout": {
+        "n": 145,
+        "n_pos": 80,
+        "auroc": 0.8946,
+        "threshold": 0.58251,
+        "precision": 0.9231,
+        "recall": 0.6,
+        "specificity": 0.9385,
+        "f1": 0.7273,
+        "tp": 48,
+        "fp": 4,
+        "fn": 32,
+        "tn": 61
+      }
+    },
+    "teacher+frame_diff+s8cnn|C=0.2": {
+      "name": "teacher+frame_diff+s8cnn",
+      "gate_C": 0.2,
+      "train_f1": 0.9466,
+      "gate_coef": [
+        1.8066,
+        0.2971,
+        -0.2495
+      ],
+      "gate_intercept": -0.0028,
+      "heldout": {
+        "n": 145,
+        "n_pos": 80,
+        "auroc": 0.9129,
+        "threshold": 0.63134,
+        "precision": 0.98,
+        "recall": 0.6125,
+        "specificity": 0.9846,
+        "f1": 0.7538,
+        "tp": 49,
+        "fp": 1,
+        "fn": 31,
+        "tn": 64
+      }
+    },
+    "teacher+frame_diff+s8cnn|C=0.5": {
+      "name": "teacher+frame_diff+s8cnn",
+      "gate_C": 0.5,
+      "train_f1": 0.9466,
+      "gate_coef": [
+        2.5833,
+        0.1962,
+        -0.2858
+      ],
+      "gate_intercept": -0.0464,
+      "heldout": {
+        "n": 145,
+        "n_pos": 80,
+        "auroc": 0.9167,
+        "threshold": 0.68002,
+        "precision": 0.9773,
+        "recall": 0.5375,
+        "specificity": 0.9846,
+        "f1": 0.6935,
+        "tp": 43,
+        "fp": 1,
+        "fn": 37,
+        "tn": 64
+      }
+    },
+    "teacher+frame_diff+s8cnn|C=1.0": {
+      "name": "teacher+frame_diff+s8cnn",
+      "gate_C": 1.0,
+      "train_f1": 0.9466,
+      "gate_coef": [
+        3.1782,
+        0.0334,
+        -0.2402
+      ],
+      "gate_intercept": -0.0909,
+      "heldout": {
+        "n": 145,
+        "n_pos": 80,
+        "auroc": 0.9177,
+        "threshold": 0.66616,
+        "precision": 0.9804,
+        "recall": 0.625,
+        "specificity": 0.9846,
+        "f1": 0.7634,
+        "tp": 50,
+        "fp": 1,
+        "fn": 30,
+        "tn": 64
+      }
+    },
+    "teacher+frame_diff+s8cnn|C=2.0": {
+      "name": "teacher+frame_diff+s8cnn",
+      "gate_C": 2.0,
+      "train_f1": 0.9466,
+      "gate_coef": [
+        3.7304,
+        -0.1777,
+        -0.1426
+      ],
+      "gate_intercept": -0.1386,
+      "heldout": {
+        "n": 145,
+        "n_pos": 80,
+        "auroc": 0.9171,
+        "threshold": 0.63891,
+        "precision": 0.9643,
+        "recall": 0.675,
+        "specificity": 0.9692,
+        "f1": 0.7941,
+        "tp": 54,
+        "fp": 2,
+        "fn": 26,
+        "tn": 63
+      }
+    },
+    "teacher+frame_diff+s8cnn+B|C=0.05": {
+      "name": "teacher+frame_diff+s8cnn+B",
+      "gate_C": 0.05,
+      "train_f1": 0.9466,
+      "gate_coef": [
+        0.8316,
+        0.2526,
+        -0.0868,
+        0.0038
+      ],
+      "gate_intercept": 0.022,
+      "heldout": {
+        "n": 145,
+        "n_pos": 80,
+        "auroc": 0.894,
+        "threshold": 0.5819,
+        "precision": 0.9057,
+        "recall": 0.6,
+        "specificity": 0.9231,
+        "f1": 0.7218,
+        "tp": 48,
+        "fp": 5,
+        "fn": 32,
+        "tn": 60
+      }
+    },
+    "teacher+frame_diff+s8cnn+B|C=0.2": {
+      "name": "teacher+frame_diff+s8cnn+B",
+      "gate_C": 0.2,
+      "train_f1": 0.9466,
+      "gate_coef": [
+        1.8063,
+        0.2995,
+        -0.2492,
+        -0.0121
+      ],
+      "gate_intercept": -0.0028,
+      "heldout": {
+        "n": 145,
+        "n_pos": 80,
+        "auroc": 0.9135,
+        "threshold": 0.63324,
+        "precision": 0.98,
+        "recall": 0.6125,
+        "specificity": 0.9846,
+        "f1": 0.7538,
+        "tp": 49,
+        "fp": 1,
+        "fn": 31,
+        "tn": 64
+      }
+    },
+    "teacher+frame_diff+s8cnn+B|C=0.5": {
+      "name": "teacher+frame_diff+s8cnn+B",
+      "gate_C": 0.5,
+      "train_f1": 0.9466,
+      "gate_coef": [
+        2.5826,
+        0.2014,
+        -0.2865,
+        -0.0173
+      ],
+      "gate_intercept": -0.0454,
+      "heldout": {
+        "n": 145,
+        "n_pos": 80,
+        "auroc": 0.9171,
+        "threshold": 0.68241,
+        "precision": 0.9767,
+        "recall": 0.525,
+        "specificity": 0.9846,
+        "f1": 0.6829,
+        "tp": 42,
+        "fp": 1,
+        "fn": 38,
+        "tn": 64
+      }
+    },
+    "teacher+frame_diff+s8cnn+B|C=1.0": {
+      "name": "teacher+frame_diff+s8cnn+B",
+      "gate_C": 1.0,
+      "train_f1": 0.9466,
+      "gate_coef": [
+        3.176,
+        0.0381,
+        -0.2414,
+        -0.0108
+      ],
+      "gate_intercept": -0.0901,
+      "heldout": {
+        "n": 145,
+        "n_pos": 80,
+        "auroc": 0.9185,
+        "threshold": 0.66654,
+        "precision": 0.9804,
+        "recall": 0.625,
+        "specificity": 0.9846,
+        "f1": 0.7634,
+        "tp": 50,
+        "fp": 1,
+        "fn": 30,
+        "tn": 64
+      }
+    },
+    "teacher+frame_diff+s8cnn+B|C=2.0": {
+      "name": "teacher+frame_diff+s8cnn+B",
+      "gate_C": 2.0,
+      "train_f1": 0.9466,
+      "gate_coef": [
+        3.7306,
+        -0.1806,
+        -0.1418,
+        0.006
+      ],
+      "gate_intercept": -0.139,
+      "heldout": {
+        "n": 145,
+        "n_pos": 80,
+        "auroc": 0.9181,
+        "threshold": 0.63853,
+        "precision": 0.9643,
+        "recall": 0.675,
+        "specificity": 0.9692,
+        "f1": 0.7941,
+        "tp": 54,
+        "fp": 2,
+        "fn": 26,
+        "tn": 63
+      }
+    },
+    "teacher+LR8|C=0.05": {
+      "name": "teacher+LR8",
+      "gate_C": 0.05,
+      "train_f1": 0.9323,
+      "gate_coef": [
+        0.728,
+        0.4648
+      ],
+      "gate_intercept": 0.0804,
+      "heldout": {
+        "n": 145,
+        "n_pos": 80,
+        "auroc": 0.8198,
+        "threshold": 0.51189,
+        "precision": 0.7342,
+        "recall": 0.725,
+        "specificity": 0.6769,
+        "f1": 0.7296,
+        "tp": 58,
+        "fp": 21,
+        "fn": 22,
+        "tn": 44
+      }
+    },
+    "teacher+LR8|C=0.2": {
+      "name": "teacher+LR8",
+      "gate_C": 0.2,
+      "train_f1": 0.9466,
+      "gate_coef": [
+        1.6016,
+        0.5057
+      ],
+      "gate_intercept": 0.0468,
+      "heldout": {
+        "n": 145,
+        "n_pos": 80,
+        "auroc": 0.8806,
+        "threshold": 0.62026,
+        "precision": 0.9608,
+        "recall": 0.6125,
+        "specificity": 0.9692,
+        "f1": 0.7481,
+        "tp": 49,
+        "fp": 2,
+        "fn": 31,
+        "tn": 63
+      }
+    },
+    "teacher+LR8|C=0.5": {
+      "name": "teacher+LR8",
+      "gate_C": 0.5,
+      "train_f1": 0.9538,
+      "gate_coef": [
+        2.3663,
+        0.3676
+      ],
+      "gate_intercept": -0.0302,
+      "heldout": {
+        "n": 145,
+        "n_pos": 80,
+        "auroc": 0.9154,
+        "threshold": 0.7306,
+        "precision": 1.0,
+        "recall": 0.525,
+        "specificity": 1.0,
+        "f1": 0.6885,
+        "tp": 42,
+        "fp": 0,
+        "fn": 38,
+        "tn": 65
+      }
+    },
+    "teacher+LR8|C=1.0": {
+      "name": "teacher+LR8",
+      "gate_C": 1.0,
+      "train_f1": 0.9538,
+      "gate_coef": [
+        2.9704,
+        0.206
+      ],
+      "gate_intercept": -0.1045,
+      "heldout": {
+        "n": 145,
+        "n_pos": 80,
+        "auroc": 0.9258,
+        "threshold": 0.76617,
+        "precision": 1.0,
+        "recall": 0.5125,
+        "specificity": 1.0,
+        "f1": 0.6777,
+        "tp": 41,
+        "fp": 0,
+        "fn": 39,
+        "tn": 65
+      }
+    },
+    "teacher+LR8|C=2.0": {
+      "name": "teacher+LR8",
+      "gate_C": 2.0,
+      "train_f1": 0.9466,
+      "gate_coef": [
+        3.5478,
+        0.0241
+      ],
+      "gate_intercept": -0.1814,
+      "heldout": {
+        "n": 145,
+        "n_pos": 80,
+        "auroc": 0.9263,
+        "threshold": 0.76275,
+        "precision": 1.0,
+        "recall": 0.525,
+        "specificity": 1.0,
+        "f1": 0.6885,
+        "tp": 42,
+        "fp": 0,
+        "fn": 38,
+        "tn": 65
+      }
+    }
+  },
+  "selected_by_train_f1": {
+    "key": "teacher+LR8|C=0.5",
+    "name": "teacher+LR8",
+    "gate_C": 0.5,
+    "train_f1": 0.9538,
+    "gate_coef": [
+      2.3663,
+      0.3676
+    ],
+    "gate_intercept": -0.0302,
+    "heldout": {
+      "n": 145,
+      "n_pos": 80,
+      "auroc": 0.9154,
+      "threshold": 0.7306,
+      "precision": 1.0,
+      "recall": 0.525,
+      "specificity": 1.0,
+      "f1": 0.6885,
+      "tp": 42,
+      "fp": 0,
+      "fn": 38,
+      "tn": 65
+    }
+  },
+  "note": "Gate selection by train_title F1 only; held-out (test_title+unseen_extra) never used for selection. Labels analyst/OCR-assisted, NOT human GT.",
+  "teacher_primary_C0.2": {
+    "train_f1": 0.9466,
+    "heldout": {
+      "n": 145,
+      "n_pos": 80,
+      "auroc": 0.9269,
+      "threshold": 0.59115,
+      "precision": 1.0,
+      "recall": 0.5375,
+      "specificity": 1.0,
+      "f1": 0.6992,
+      "tp": 43,
+      "fp": 0,
+      "fn": 37,
+      "tn": 65
+    }
+  }
+}

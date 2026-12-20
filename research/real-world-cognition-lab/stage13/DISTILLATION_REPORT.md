@@ -43,6 +43,15 @@
 - gated fusion は train_title 99 窓でゲートを学習した結果、frame-diff の寄与が負（係数 −0.176）になり性能を落とした。
 - 合成 onset では全 student の recall が 0.0、natural_proxy AUROC 0.73〜0.88。教師同様、汎化の偏りが残る。
 
+### 2.1 追加実験: 教師＋既存キュー（frame-diff 等）の gated fusion（`results/game_fusion_gate.json`）
+
+- ゲート特徴: `[teacher logit, z(frame-diff), 任意で z(S8-CNN), z(ScreenChange), z(LR8)]`、train_title のみで学習。
+  ゲート正則化 C と構成は **train_title の F1 最大** で選択（held-out を見て選ばない）。
+- train F1 で選ばれたゲートは `teacher+LR8|C=0.5` で、held-out は **AUROC 0.9154 / P 1.000 / R 0.525 / F1 0.6885**（教師単体とほぼ同等）。
+- 参考（post-hoc・選択外）: `teacher+frame_diff|C=1.0` は held-out AUROC 0.9225 / P 1.000 / R 0.650 / F1 0.7879 と F1 が改善するが、
+  train F1 では選ばれない（.9466 < .9538）ため **採用根拠にはならない**（held-out での選択はリーク）。目標 P/R ≥ .80 にはなお未達。
+- 教師の正則化 C 感度: C=0.05〜2.0 で held-out AUROC 0.9254〜0.9304、C=2.0 で F1 0.710（C=0.2 が主定義、AUROC 0.9269）。
+
 ## 3. モデル容量・量子化・パリティ
 
 - 学生モデル（soft を代表として保存）: 880 次元線形＋バイアス、標準化統計付き。

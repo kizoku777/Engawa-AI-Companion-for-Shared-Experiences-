@@ -127,6 +127,26 @@ def make_ablation_csv():
                      "recall": h["recall"], "f1": h["f1"], "threshold": h["threshold"],
                      "synthetic_recall": v["synthetic"]["recall"], "natural_proxy_auroc": v["natural_proxy"]["auroc"],
                      "notes": "measured CPU; not adopted (<= frame-diff .7429)"})
+    fg_path = ROOT / "results" / "game_fusion_gate.json"
+    if fg_path.exists():
+        fg = json.loads(fg_path.read_text(encoding="utf-8"))
+        sel = fg["selected_by_train_f1"]
+        h = sel["heldout"]
+        rows.append({"section": "game_fusion_gate", "name": sel["key"] + " [selected by train F1]", "change": "gate vs teacher probe",
+                     "n_heldout": h["n"], "auroc": h["auroc"], "auroc_ci95": "", "precision": h["precision"], "recall": h["recall"],
+                     "f1": h["f1"], "threshold": h["threshold"], "synthetic_recall": "", "natural_proxy_auroc": "",
+                     "notes": "Selected by train_title F1 only; no robust gain over teacher alone."})
+        best_ho = max(fg["gates"].items(), key=lambda kv: kv[1]["heldout"]["f1"])
+        h = best_ho[1]["heldout"]
+        rows.append({"section": "game_fusion_gate", "name": best_ho[0] + " [post-hoc best heldout F1, NOT selected]", "change": "gate vs teacher probe",
+                     "n_heldout": h["n"], "auroc": h["auroc"], "auroc_ci95": "", "precision": h["precision"], "recall": h["recall"],
+                     "f1": h["f1"], "threshold": h["threshold"], "synthetic_recall": "", "natural_proxy_auroc": "",
+                     "notes": "Reported for transparency only; choosing this gate on heldout would be selection leakage."})
+        for k, v in fg["teacher_c_sweep"].items():
+            h = v["heldout"]
+            rows.append({"section": "game_teacher_C_sensitivity", "name": "teacher LR probe " + k, "change": "teacher probe regularization C",
+                         "n_heldout": h["n"], "auroc": h["auroc"], "auroc_ci95": "", "precision": h["precision"], "recall": h["recall"],
+                         "f1": h["f1"], "threshold": h["threshold"], "synthetic_recall": "", "natural_proxy_auroc": "", "notes": "C=0.2 is primary."})
     for k, v in base["prior_stage10_5_reference"].items():
         rows.append({"section": "game_prior_reference_2fps", "name": k, "change": "prior protocol (2fps 8-step series, 196 windows)",
                      "n_heldout": 111, "auroc": v.get("auroc_heldout"), "auroc_ci95": json.dumps(v.get("auroc_heldout_ci95")), "precision": v.get("precision"),

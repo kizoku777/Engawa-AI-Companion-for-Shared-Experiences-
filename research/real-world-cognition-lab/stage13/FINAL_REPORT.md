@@ -46,6 +46,7 @@
 | **DINOv2-small LR emb probe（教師）** | **0.9269** | **[0.8816, 0.9627]** | **1.000** | **0.538** | **0.699** |
 
 - 目標「未知ゲーム AUROC ≥ .80、重要イベント P/R ≥ .80」は DINOv2 教師の AUROC のみ到達、P/R は未達（P 1.00 / R 0.54）。
+  参考: 教師＋既存キュー（frame-diff 等）の gated fusion は train 選択で AUROC 0.9154 / F1 0.6885、post-hoc 最良で F1 0.7879（未採用・目標未達）。
 - test_title 0.9717 / unseen_extra 0.6889。合成 onset recall 0.0（汎化の偏り）。
 
 ### 2.2 蒸留（DINOv2 → 小型線形、880 画素差分特徴）

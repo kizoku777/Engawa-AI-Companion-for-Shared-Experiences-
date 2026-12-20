@@ -39,6 +39,8 @@ python -X utf8 scripts/run_dinov2_game.py
 ```
 python -X utf8 scripts/run_game_distill_dino.py
 # -> results/game_distill_dino.json/.csv, models/student_image_linear_{fp32,int8}.npz, models/parity_vectors.tsv
+python -X utf8 scripts/run_game_fusion_gate.py
+# -> results/game_fusion_gate.json (teacher C sweep + gated fusion; selected by train F1 only)
 ```
 
 ## 5. 採点器・プロンプト準備（GPU なしで実行可能）

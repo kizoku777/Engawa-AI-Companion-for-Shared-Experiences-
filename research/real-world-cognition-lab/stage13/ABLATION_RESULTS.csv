@@ -21,6 +21,14 @@ game_dino_features,TEACHER_LR_emb_diff_probe (re-eval),teacher reference,145,0.9
 game_distillation,E_student_hard_teacher,student trained on train_title teacher pseudo-labels,145,0.7433,"[0.6564, 0.8183]",0.6552,0.95,0.7755,0.41416,0.0,0.875,measured CPU; not adopted (<= frame-diff .7429)
 game_distillation,F_student_soft_teacher,student trained on train_title teacher pseudo-labels,145,0.6515,"[0.5582, 0.7333]",0.6235,0.6625,0.6424,0.59166,0.0,0.75,measured CPU; not adopted (<= frame-diff .7429)
 game_distillation,G_gated_fusion_student_plus_framediff,student trained on train_title teacher pseudo-labels,145,0.6498,"[0.5554, 0.7305]",0.625,0.6875,0.6548,0.66995,0.0,0.7292,measured CPU; not adopted (<= frame-diff .7429)
+game_fusion_gate,teacher+LR8|C=0.5 [selected by train F1],gate vs teacher probe,145,0.9154,,1.0,0.525,0.6885,0.7306,,,Selected by train_title F1 only; no robust gain over teacher alone.
+game_fusion_gate,"teacher+frame_diff|C=2.0 [post-hoc best heldout F1, NOT selected]",gate vs teacher probe,145,0.9173,,0.9818,0.675,0.8,0.63984,,,Reported for transparency only; choosing this gate on heldout would be selection leakage.
+game_teacher_C_sensitivity,teacher LR probe C=0.05,teacher probe regularization C,145,0.9254,,1.0,0.5375,0.6992,0.53271,,,C=0.2 is primary.
+game_teacher_C_sensitivity,teacher LR probe C=0.1,teacher probe regularization C,145,0.9258,,1.0,0.5375,0.6992,0.55725,,,C=0.2 is primary.
+game_teacher_C_sensitivity,teacher LR probe C=0.2,teacher probe regularization C,145,0.9269,,1.0,0.5375,0.6992,0.59115,,,C=0.2 is primary.
+game_teacher_C_sensitivity,teacher LR probe C=0.5,teacher probe regularization C,145,0.929,,1.0,0.5375,0.6992,0.64559,,,C=0.2 is primary.
+game_teacher_C_sensitivity,teacher LR probe C=1.0,teacher probe regularization C,145,0.9304,,1.0,0.5375,0.6992,0.68952,,,C=0.2 is primary.
+game_teacher_C_sensitivity,teacher LR probe C=2.0,teacher probe regularization C,145,0.9304,,1.0,0.55,0.7097,0.73432,,,C=0.2 is primary.
 game_prior_reference_2fps,A,"prior protocol (2fps 8-step series, 196 windows)",111,0.6444,"[0.5215, 0.7523]",0.7404,0.9625,0.837,0.0726,,,reference only; different input protocol
 game_prior_reference_2fps,B,"prior protocol (2fps 8-step series, 196 windows)",111,0.6147,"[0.5005, 0.7154]",0.7196,0.9625,0.8235,0.1799,,,reference only; different input protocol
 game_prior_reference_2fps,F,"prior protocol (2fps 8-step series, 196 windows)",111,0.6621,"[0.5485, 0.7734]",0.7549,0.9625,0.8462,0.1082,,,reference only; different input protocol
