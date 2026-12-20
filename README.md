@@ -57,6 +57,7 @@ Phase 15 基点 `a30a2b8` の報告：**JVM 645/645**、lint 0 errors / 40 warni
 | [開発状況](engawa/DEVELOPMENT_STATUS.md) | 現在の基点、検証、残る不具合、費用 |
 | [ロードマップ](engawa/ENGAWA_ROADMAP.md) | 次に統合する領域、UX・素材交換方針 |
 | [更新記録](engawa/PROGRESS.md) | Phaseごとの履歴 |
+| [リポジトリ整理記録](REPOSITORY_MAINTENANCE.md) | main統合、PR・Release整理、CI |
 | [権利・配布](RIGHTS_AND_DISTRIBUTION.md) / [素材条件](ASSET_LICENSE.md) | コードとキャラクター素材の条件を分離 |
 
 ## 安全性・権利
