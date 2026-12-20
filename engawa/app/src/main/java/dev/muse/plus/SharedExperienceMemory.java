@@ -37,7 +37,11 @@ final class SharedExperienceMemory {
         PREDICTION("prediction", "予想"),
         PREDICTION_OUTCOME("prediction_outcome", "予想結果"),
         SHARED_JOKE("joke", "冗談"),
-        CHARACTER_OPINION("opinion", "意見");
+        CHARACTER_OPINION("opinion", "意見"),
+        // Phase 17 observation categories: same canonical class, event-key prefixes and v6 tables (no parallel memory).
+        CONVERSATION("conversation", "会話"),
+        READING("reading", "読書・勉強"),
+        GAME_STREAM("game_stream", "ゲーム実況");
 
         final String code, label;
         Kind(String code, String label) { this.code = code; this.label = label; }

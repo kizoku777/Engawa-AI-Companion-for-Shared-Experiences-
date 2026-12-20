@@ -125,13 +125,15 @@ final class Rules {
     static boolean quiet(int hour, int start, int end) {
         return start != end && (start < end ? hour >= start && hour < end : hour >= start || hour < end);
     }
+    private static final java.util.regex.Pattern CJK_WORD = java.util.regex.Pattern.compile("[\\p{IsHan}\\p{IsHiragana}\\p{IsKatakana}]");
+    private static final java.util.regex.Pattern NON_WORD = java.util.regex.Pattern.compile("[^\\p{L}\\p{N}]+");
     static Set<String> tokens(String value) {
         String text = Normalizer.normalize(value, Normalizer.Form.NFKC).toLowerCase(Locale.ROOT);
         Set<String> tokens = new HashSet<>();
-        for (String word : text.split("[^\\p{L}\\p{N}]+")) {
+        for (String word : NON_WORD.split(text)) {
             if (word.length() < 2) continue;
             tokens.add(word);
-            if (word.matches(".*[\\p{IsHan}\\p{IsHiragana}\\p{IsKatakana}].*")) {
+            if (CJK_WORD.matcher(word).find()) {
                 for (int i = 0; i < word.length() - 1; i++) tokens.add(word.substring(i, i + 2));
             }
         }

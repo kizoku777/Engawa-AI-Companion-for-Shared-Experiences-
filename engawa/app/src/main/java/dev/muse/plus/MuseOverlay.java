@@ -2765,6 +2765,10 @@ public final class MuseOverlay extends Service {
             if (active == MuseOverlay.this) state("観察待機中");
         }
         @Override public void perform(AutonomyTypes.Decision d, AutonomyBridge.Observation o) { performDecision(d, o); }
+        @Override public WorldModelSession worldModelForPhase17() {
+            WorldModelSession w = worldModel;
+            return w != null && store != null && worldModelEpoch == store.clearEpoch() ? w : null;
+        }
         @Override public void thought(String raw, AutonomyBridge.Observation o) {
             if (narrative == null) return;
             // The model's checks are re-read on this screen, its prediction validated, as on the legacy path (PR #10).
