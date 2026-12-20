@@ -1,0 +1,4268 @@
+{
+ "schema": "engawa-s14-dataset-manifest-v1",
+ "summary": {
+  "web": {
+   "n_total": 74,
+   "by_split": {
+    "train_wiki": 31,
+    "eval_web": 33,
+    "eval_unknown": 10
+   },
+   "by_origin": {
+    "prior_b38293d": 35,
+    "new_s14": 39
+   },
+   "screenshot_ok_by_split": {
+    "eval_unknown": 10,
+    "eval_web": 25,
+    "train_wiki": 31
+   },
+   "by_split_lang": {
+    "eval_unknown__en": 7,
+    "eval_unknown__ja": 2,
+    "eval_unknown__zh-hant": 1,
+    "eval_web__en": 15,
+    "eval_web__ja": 8,
+    "eval_web__zh-hans": 6,
+    "eval_web__zh-hant": 4,
+    "train_wiki__en": 11,
+    "train_wiki__ja": 10,
+    "train_wiki__zh-hans": 5,
+    "train_wiki__zh-hant": 5
+   }
+  },
+  "youtube": {
+   "n_total": 74,
+   "by_split": {
+    "eval_channel": 42,
+    "train_channel": 32
+   },
+   "transcripts_total": 18,
+   "transcripts_by_split": {
+    "eval_channel": 9,
+    "train_channel": 9
+   },
+   "by_split_lang": {
+    "eval_channel__en": 13,
+    "eval_channel__ja": 13,
+    "eval_channel__zh-Hans": 6,
+    "eval_channel__zh-Hant": 10,
+    "train_channel__en": 9,
+    "train_channel__ja": 13,
+    "train_channel__zh-Hans": 6,
+    "train_channel__zh-Hant": 4
+   },
+   "n_channels": 71
+  },
+  "sns_synthetic": {
+   "n_total": 44,
+   "by_split": {
+    "train_layout": 24,
+    "eval_sns_unseen_layout": 20
+   },
+   "eval_scenes": [
+    "image_post",
+    "notification",
+    "quote_reply",
+    "search_results",
+    "timeline_two"
+   ],
+   "train_scenes": [
+    "link_card",
+    "near_duplicate",
+    "promoted_ad",
+    "quote_post",
+    "reply_thread",
+    "simple_post"
+   ]
+  },
+  "sns_real": {
+   "n_total": 43,
+   "by_origin": {
+    "prior_b38293d": 31,
+    "new_s14": 12
+   },
+   "by_cluster": {
+    "twitter_x": 12,
+    "reddit": 8,
+    "youtube": 13,
+    "sns_generic": 2,
+    "instagram_threads": 4,
+    "other_sns": 4
+   },
+   "by_license": {
+    "Public domain": 21,
+    "CC BY-SA 4.0": 12,
+    "CC0": 1,
+    "CC BY 4.0": 5,
+    "Public Domain": 1,
+    "CC BY 3.0": 3
+   }
+  }
+ },
+ "split_assertions": {
+  "web_host_overlap_train_eval": [],
+  "web_title_overlap_train_eval": [],
+  "yt_channel_overlap_train_eval": [],
+  "yt_title_overlap_train_eval": [],
+  "sns_scene_overlap_train_eval": [],
+  "sns_screenshot_id_overlap": [],
+  "all_clean": true
+ },
+ "web": [
+  {
+   "id": "wiki_ja_japan",
+   "origin": "prior_b38293d",
+   "url": "https://ja.wikipedia.org/wiki/%E6%97%A5%E6%9C%AC",
+   "host": "ja.wikipedia.org",
+   "lang": "ja",
+   "category": "encyclopedia",
+   "split": "train_wiki",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\web\\wiki_ja_japan.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\dom_raw\\wiki_ja_japan.html",
+   "dom_title": "日本 - Wikipedia",
+   "n_paragraphs": 159,
+   "n_links": 5508
+  },
+  {
+   "id": "wiki_ja_shinkansen",
+   "origin": "prior_b38293d",
+   "url": "https://ja.wikipedia.org/wiki/%E6%96%B0%E5%B9%B9%E7%B7%9A",
+   "host": "ja.wikipedia.org",
+   "lang": "ja",
+   "category": "encyclopedia",
+   "split": "train_wiki",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\web\\wiki_ja_shinkansen.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\dom_raw\\wiki_ja_shinkansen.html",
+   "dom_title": "新幹線 - Wikipedia",
+   "n_paragraphs": 246,
+   "n_links": 3958
+  },
+  {
+   "id": "wiki_ja_uchu",
+   "origin": "prior_b38293d",
+   "url": "https://ja.wikipedia.org/wiki/%E5%AE%87%E5%AE%99",
+   "host": "ja.wikipedia.org",
+   "lang": "ja",
+   "category": "science",
+   "split": "train_wiki",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\web\\wiki_ja_uchu.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\dom_raw\\wiki_ja_uchu.html",
+   "dom_title": "宇宙 - Wikipedia",
+   "n_paragraphs": 75,
+   "n_links": 1303
+  },
+  {
+   "id": "asahi_home",
+   "origin": "prior_b38293d",
+   "url": "https://www.asahi.com/",
+   "host": "www.asahi.com",
+   "lang": "ja",
+   "category": "news",
+   "split": "eval_web",
+   "screenshot_ok": false,
+   "dom_ok": true,
+   "screenshot_path": null,
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\dom_raw\\asahi_home.html",
+   "dom_title": "",
+   "n_paragraphs": 0,
+   "n_links": 0
+  },
+  {
+   "id": "itmedia_news",
+   "origin": "prior_b38293d",
+   "url": "https://www.itmedia.co.jp/news/",
+   "host": "www.itmedia.co.jp",
+   "lang": "ja",
+   "category": "tech_news",
+   "split": "eval_web",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\web\\itmedia_news.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\dom_raw\\itmedia_news.html",
+   "dom_title": "ITの今が見える、明日が分かる - ITmedia NEWS",
+   "n_paragraphs": 36,
+   "n_links": 106
+  },
+  {
+   "id": "yahoo_news",
+   "origin": "prior_b38293d",
+   "url": "https://news.yahoo.co.jp/",
+   "host": "news.yahoo.co.jp",
+   "lang": "ja",
+   "category": "news_aggregator",
+   "split": "eval_web",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\web\\yahoo_news.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\dom_raw\\yahoo_news.html",
+   "dom_title": "Yahoo!ニュース",
+   "n_paragraphs": 26,
+   "n_links": 200
+  },
+  {
+   "id": "hatena_bookmark",
+   "origin": "prior_b38293d",
+   "url": "https://b.hatena.ne.jp/",
+   "host": "b.hatena.ne.jp",
+   "lang": "ja",
+   "category": "social_bookmark",
+   "split": "eval_unknown",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\web\\hatena_bookmark.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\dom_raw\\hatena_bookmark.html",
+   "dom_title": "はてなブックマーク",
+   "n_paragraphs": 228,
+   "n_links": 1114
+  },
+  {
+   "id": "zenn_home",
+   "origin": "prior_b38293d",
+   "url": "https://zenn.dev/",
+   "host": "zenn.dev",
+   "lang": "ja",
+   "category": "tech_blog",
+   "split": "eval_unknown",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\web\\zenn_home.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\dom_raw\\zenn_home.html",
+   "dom_title": "Zenn｜エンジニアのための情報共有コミュニティ",
+   "n_paragraphs": 2,
+   "n_links": 394
+  },
+  {
+   "id": "aozora_home",
+   "origin": "prior_b38293d",
+   "url": "https://www.aozora.gr.jp/",
+   "host": "www.aozora.gr.jp",
+   "lang": "ja",
+   "category": "ebook",
+   "split": "eval_web",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\web\\aozora_home.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\dom_raw\\aozora_home.html",
+   "dom_title": "青空文庫　Aozora Bunko",
+   "n_paragraphs": 6,
+   "n_links": 116
+  },
+  {
+   "id": "wiki_en_ai",
+   "origin": "prior_b38293d",
+   "url": "https://en.wikipedia.org/wiki/Artificial_intelligence",
+   "host": "en.wikipedia.org",
+   "lang": "en",
+   "category": "encyclopedia",
+   "split": "train_wiki",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\web\\wiki_en_ai.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\dom_raw\\wiki_en_ai.html",
+   "dom_title": "Artificial intelligence - Wikipedia",
+   "n_paragraphs": 196,
+   "n_links": 6063
+  },
+  {
+   "id": "wiki_en_climate",
+   "origin": "prior_b38293d",
+   "url": "https://en.wikipedia.org/wiki/Climate_change",
+   "host": "en.wikipedia.org",
+   "lang": "en",
+   "category": "encyclopedia",
+   "split": "train_wiki",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\web\\wiki_en_climate.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\dom_raw\\wiki_en_climate.html",
+   "dom_title": "Climate change - Wikipedia",
+   "n_paragraphs": 113,
+   "n_links": 4657
+  },
+  {
+   "id": "bbc_news",
+   "origin": "prior_b38293d",
+   "url": "https://www.bbc.com/news",
+   "host": "www.bbc.com",
+   "lang": "en",
+   "category": "news",
+   "split": "eval_web",
+   "screenshot_ok": false,
+   "dom_ok": true,
+   "screenshot_path": null,
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\dom_raw\\bbc_news.html",
+   "dom_title": "BBC News - Breaking news, video and the latest top stories from the U.S. and around the world",
+   "n_paragraphs": 28,
+   "n_links": 147
+  },
+  {
+   "id": "hackernews",
+   "origin": "prior_b38293d",
+   "url": "https://news.ycombinator.com/",
+   "host": "news.ycombinator.com",
+   "lang": "en",
+   "category": "social_forum",
+   "split": "eval_web",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\web\\hackernews.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\dom_raw\\hackernews.html",
+   "dom_title": "Hacker News",
+   "n_paragraphs": 0,
+   "n_links": 197
+  },
+  {
+   "id": "stackoverflow_11227809",
+   "origin": "prior_b38293d",
+   "url": "https://stackoverflow.com/questions/11227809/why-is-processing-a-sorted-array-faster-than-processing-an-unsorted-array",
+   "host": "stackoverflow.com",
+   "lang": "en",
+   "category": "qa",
+   "split": "eval_web",
+   "screenshot_ok": false,
+   "dom_ok": true,
+   "screenshot_path": null,
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\dom_raw\\stackoverflow_11227809.html",
+   "dom_title": "java - Why is conditional processing of a sorted array faster than of an unsorted array? - Stack Overflow",
+   "n_paragraphs": 292,
+   "n_links": 708
+  },
+  {
+   "id": "mdn_js",
+   "origin": "prior_b38293d",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript",
+   "host": "developer.mozilla.org",
+   "lang": "en",
+   "category": "technical_docs",
+   "split": "eval_web",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\web\\mdn_js.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\dom_raw\\mdn_js.html",
+   "dom_title": "JavaScript | MDN",
+   "n_paragraphs": 40,
+   "n_links": 620
+  },
+  {
+   "id": "github_repo",
+   "origin": "prior_b38293d",
+   "url": "https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-",
+   "host": "github.com",
+   "lang": "en",
+   "category": "code_host",
+   "split": "eval_web",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\web\\github_repo.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\dom_raw\\github_repo.html",
+   "dom_title": "GitHub - kizoku777/Engawa-AI-Companion-for-Shared-Experiences- · GitHub",
+   "n_paragraphs": 11,
+   "n_links": 186
+  },
+  {
+   "id": "gutenberg_home",
+   "origin": "prior_b38293d",
+   "url": "https://www.gutenberg.org/",
+   "host": "www.gutenberg.org",
+   "lang": "en",
+   "category": "ebook",
+   "split": "eval_web",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\web\\gutenberg_home.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\dom_raw\\gutenberg_home.html",
+   "dom_title": "Free eBooks | Project Gutenberg",
+   "n_paragraphs": 1,
+   "n_links": 83
+  },
+  {
+   "id": "wiki_zh_ai",
+   "origin": "prior_b38293d",
+   "url": "https://zh.wikipedia.org/zh-cn/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD",
+   "host": "zh.wikipedia.org",
+   "lang": "zh-hans",
+   "category": "encyclopedia",
+   "split": "train_wiki",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\web\\wiki_zh_ai.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\dom_raw\\wiki_zh_ai.html",
+   "dom_title": "人工智能 - 维基百科，自由的百科全书",
+   "n_paragraphs": 88,
+   "n_links": 3629
+  },
+  {
+   "id": "wiki_zh_china",
+   "origin": "prior_b38293d",
+   "url": "https://zh.wikipedia.org/zh-cn/%E4%B8%AD%E5%9B%BD",
+   "host": "zh.wikipedia.org",
+   "lang": "zh-hans",
+   "category": "encyclopedia",
+   "split": "train_wiki",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\web\\wiki_zh_china.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\dom_raw\\wiki_zh_china.html",
+   "dom_title": "中国 - 维基百科，自由的百科全书",
+   "n_paragraphs": 136,
+   "n_links": 3704
+  },
+  {
+   "id": "people_cn",
+   "origin": "prior_b38293d",
+   "url": "http://www.people.com.cn/",
+   "host": "www.people.com.cn",
+   "lang": "zh-hans",
+   "category": "news",
+   "split": "eval_web",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\web\\people_cn.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\dom_raw\\people_cn.html",
+   "dom_title": "人民网_网上的人民日报",
+   "n_paragraphs": 25,
+   "n_links": 642
+  },
+  {
+   "id": "chinanews",
+   "origin": "prior_b38293d",
+   "url": "https://www.chinanews.com.cn/",
+   "host": "www.chinanews.com.cn",
+   "lang": "zh-hans",
+   "category": "news",
+   "split": "eval_web",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\web\\chinanews.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\dom_raw\\chinanews.html",
+   "dom_title": "中国新闻网_梳理天下新闻",
+   "n_paragraphs": 42,
+   "n_links": 677
+  },
+  {
+   "id": "wiki_zh_tw_ai",
+   "origin": "prior_b38293d",
+   "url": "https://zh.wikipedia.org/zh-tw/%E4%BA%BA%E5%B7%A5%E6%99%BA%E6%85%A7",
+   "host": "zh.wikipedia.org",
+   "lang": "zh-hant",
+   "category": "encyclopedia",
+   "split": "train_wiki",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\web\\wiki_zh_tw_ai.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\dom_raw\\wiki_zh_tw_ai.html",
+   "dom_title": "人工智慧 - 維基百科，自由的百科全書",
+   "n_paragraphs": 88,
+   "n_links": 3635
+  },
+  {
+   "id": "wiki_zh_tw_taiwan",
+   "origin": "prior_b38293d",
+   "url": "https://zh.wikipedia.org/zh-tw/%E8%87%BA%E7%81%A3",
+   "host": "zh.wikipedia.org",
+   "lang": "zh-hant",
+   "category": "encyclopedia",
+   "split": "train_wiki",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\web\\wiki_zh_tw_taiwan.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\dom_raw\\wiki_zh_tw_taiwan.html",
+   "dom_title": "臺灣 - 維基百科，自由的百科全書",
+   "n_paragraphs": 170,
+   "n_links": 5403
+  },
+  {
+   "id": "cna_tw",
+   "origin": "prior_b38293d",
+   "url": "https://www.cna.com.tw/",
+   "host": "www.cna.com.tw",
+   "lang": "zh-hant",
+   "category": "news",
+   "split": "eval_web",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\web\\cna_tw.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\dom_raw\\cna_tw.html",
+   "dom_title": "中央社 CNA",
+   "n_paragraphs": 1,
+   "n_links": 417
+  },
+  {
+   "id": "wikinews_ja",
+   "origin": "prior_b38293d",
+   "url": "https://ja.wikinews.org/",
+   "host": "ja.wikinews.org",
+   "lang": "ja",
+   "category": "news_wiki",
+   "split": "train_wiki",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\web\\wikinews_ja.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\dom_raw\\wikinews_ja.html",
+   "dom_title": "ウィキニュース",
+   "n_paragraphs": 9,
+   "n_links": 184
+  },
+  {
+   "id": "wikibooks_en",
+   "origin": "prior_b38293d",
+   "url": "https://en.wikibooks.org/wiki/Main_Page",
+   "host": "en.wikibooks.org",
+   "lang": "en",
+   "category": "textbook",
+   "split": "train_wiki",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\web\\wikibooks_en.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\dom_raw\\wikibooks_en.html",
+   "dom_title": "Wikibooks",
+   "n_paragraphs": 4,
+   "n_links": 283
+  },
+  {
+   "id": "gnu_home",
+   "origin": "prior_b38293d",
+   "url": "https://www.gnu.org/",
+   "host": "www.gnu.org",
+   "lang": "en",
+   "category": "unknown_site",
+   "split": "eval_unknown",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\web\\gnu_home.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\dom_raw\\gnu_home.html",
+   "dom_title": "",
+   "n_paragraphs": 0,
+   "n_links": 0
+  },
+  {
+   "id": "wikidata_q42",
+   "origin": "prior_b38293d",
+   "url": "https://www.wikidata.org/wiki/Q42",
+   "host": "www.wikidata.org",
+   "lang": "en",
+   "category": "unknown_site",
+   "split": "eval_unknown",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\web\\wikidata_q42.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\dom_raw\\wikidata_q42.html",
+   "dom_title": "Douglas Adams - Wikidata",
+   "n_paragraphs": 13,
+   "n_links": 2308
+  },
+  {
+   "id": "archive_org",
+   "origin": "prior_b38293d",
+   "url": "https://archive.org/",
+   "host": "archive.org",
+   "lang": "en",
+   "category": "unknown_site",
+   "split": "eval_unknown",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\web\\archive_org.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\dom_raw\\archive_org.html",
+   "dom_title": "Internet Archive: Digital Library of Free & Borrowable Texts, Movies, Music & Wayback Machine",
+   "n_paragraphs": 0,
+   "n_links": 0
+  },
+  {
+   "id": "simple_wiki",
+   "origin": "prior_b38293d",
+   "url": "https://simple.wikipedia.org/wiki/Main_Page",
+   "host": "simple.wikipedia.org",
+   "lang": "en",
+   "category": "unknown_site",
+   "split": "eval_unknown",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\web\\simple_wiki.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\dom_raw\\simple_wiki.html",
+   "dom_title": "Wikipedia",
+   "n_paragraphs": 17,
+   "n_links": 438
+  },
+  {
+   "id": "wiki_en_japan",
+   "origin": "prior_b38293d",
+   "url": "https://en.wikipedia.org/wiki/Japan",
+   "host": "en.wikipedia.org",
+   "lang": "en",
+   "category": "encyclopedia",
+   "split": "train_wiki",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\web\\wiki_en_japan.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\dom_raw\\wiki_en_japan.html",
+   "dom_title": "Japan - Wikipedia",
+   "n_paragraphs": 105,
+   "n_links": 4207
+  },
+  {
+   "id": "wiki_zh_ja_japan",
+   "origin": "prior_b38293d",
+   "url": "https://zh.wikipedia.org/zh-cn/%E6%97%A5%E6%9C%AC",
+   "host": "zh.wikipedia.org",
+   "lang": "zh-hans",
+   "category": "encyclopedia",
+   "split": "train_wiki",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\web\\wiki_zh_ja_japan.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\dom_raw\\wiki_zh_ja_japan.html",
+   "dom_title": "日本 - 维基百科，自由的百科全书",
+   "n_paragraphs": 123,
+   "n_links": 5238
+  },
+  {
+   "id": "wiki_zh_ja_japan_tw",
+   "origin": "prior_b38293d",
+   "url": "https://zh.wikipedia.org/zh-tw/%E6%97%A5%E6%9C%AC",
+   "host": "zh.wikipedia.org",
+   "lang": "zh-hant",
+   "category": "encyclopedia",
+   "split": "train_wiki",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\web\\wiki_zh_ja_japan_tw.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\dom_raw\\wiki_zh_ja_japan_tw.html",
+   "dom_title": "日本 - 維基百科，自由的百科全書",
+   "n_paragraphs": 123,
+   "n_links": 5233
+  },
+  {
+   "id": "wiki_en_china",
+   "origin": "prior_b38293d",
+   "url": "https://en.wikipedia.org/wiki/China",
+   "host": "en.wikipedia.org",
+   "lang": "en",
+   "category": "encyclopedia",
+   "split": "train_wiki",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\web\\wiki_en_china.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\dom_raw\\wiki_en_china.html",
+   "dom_title": "China - Wikipedia",
+   "n_paragraphs": 118,
+   "n_links": 5310
+  },
+  {
+   "id": "wiki_en_taiwan",
+   "origin": "prior_b38293d",
+   "url": "https://en.wikipedia.org/wiki/Taiwan",
+   "host": "en.wikipedia.org",
+   "lang": "en",
+   "category": "encyclopedia",
+   "split": "train_wiki",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\web\\wiki_en_taiwan.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\dom_raw\\wiki_en_taiwan.html",
+   "dom_title": "Taiwan - Wikipedia",
+   "n_paragraphs": 154,
+   "n_links": 5039
+  },
+  {
+   "id": "s14_wiki_ja_ai",
+   "origin": "new_s14",
+   "url": "https://ja.wikipedia.org/wiki/%E4%BA%BA%E5%B7%A5%E7%9F%A5%E8%83%BD",
+   "host": "ja.wikipedia.org",
+   "lang": "ja",
+   "category": "encyclopedia",
+   "split": "train_wiki",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\web\\s14_wiki_ja_ai.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_wiki_ja_ai.html",
+   "dom_title": "人工知能 - Wikipedia",
+   "n_paragraphs": 147,
+   "n_links": 3838
+  },
+  {
+   "id": "s14_wiki_ja_tokyo",
+   "origin": "new_s14",
+   "url": "https://ja.wikipedia.org/wiki/%E6%9D%B1%E4%BA%AC",
+   "host": "ja.wikipedia.org",
+   "lang": "ja",
+   "category": "encyclopedia",
+   "split": "train_wiki",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\web\\s14_wiki_ja_tokyo.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_wiki_ja_tokyo.html",
+   "dom_title": "東京 - Wikipedia",
+   "n_paragraphs": 82,
+   "n_links": 1028
+  },
+  {
+   "id": "s14_wiki_ja_tetsudo",
+   "origin": "new_s14",
+   "url": "https://ja.wikipedia.org/wiki/%E9%89%84%E9%81%93",
+   "host": "ja.wikipedia.org",
+   "lang": "ja",
+   "category": "encyclopedia",
+   "split": "train_wiki",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\web\\s14_wiki_ja_tetsudo.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_wiki_ja_tetsudo.html",
+   "dom_title": "鉄道 - Wikipedia",
+   "n_paragraphs": 153,
+   "n_links": 2317
+  },
+  {
+   "id": "s14_wiki_ja_python",
+   "origin": "new_s14",
+   "url": "https://ja.wikipedia.org/wiki/Python",
+   "host": "ja.wikipedia.org",
+   "lang": "ja",
+   "category": "encyclopedia",
+   "split": "train_wiki",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\web\\s14_wiki_ja_python.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_wiki_ja_python.html",
+   "dom_title": "Python - Wikipedia",
+   "n_paragraphs": 91,
+   "n_links": 1234
+  },
+  {
+   "id": "s14_wiki_ja_ramen",
+   "origin": "new_s14",
+   "url": "https://ja.wikipedia.org/wiki/%E3%83%A9%E3%83%BC%E3%83%A1%E3%83%B3",
+   "host": "ja.wikipedia.org",
+   "lang": "ja",
+   "category": "encyclopedia",
+   "split": "train_wiki",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\web\\s14_wiki_ja_ramen.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_wiki_ja_ramen.html",
+   "dom_title": "ラーメン - Wikipedia",
+   "n_paragraphs": 124,
+   "n_links": 2921
+  },
+  {
+   "id": "s14_wiki_en_javascript",
+   "origin": "new_s14",
+   "url": "https://en.wikipedia.org/wiki/JavaScript",
+   "host": "en.wikipedia.org",
+   "lang": "en",
+   "category": "encyclopedia",
+   "split": "train_wiki",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\web\\s14_wiki_en_javascript.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_wiki_en_javascript.html",
+   "dom_title": "JavaScript - Wikipedia",
+   "n_paragraphs": 113,
+   "n_links": 1767
+  },
+  {
+   "id": "s14_wiki_en_photosynthesis",
+   "origin": "new_s14",
+   "url": "https://en.wikipedia.org/wiki/Photosynthesis",
+   "host": "en.wikipedia.org",
+   "lang": "en",
+   "category": "encyclopedia",
+   "split": "train_wiki",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\web\\s14_wiki_en_photosynthesis.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_wiki_en_photosynthesis.html",
+   "dom_title": "Photosynthesis - Wikipedia",
+   "n_paragraphs": 89,
+   "n_links": 2697
+  },
+  {
+   "id": "s14_wiki_en_roman_empire",
+   "origin": "new_s14",
+   "url": "https://en.wikipedia.org/wiki/Roman_Empire",
+   "host": "en.wikipedia.org",
+   "lang": "en",
+   "category": "encyclopedia",
+   "split": "train_wiki",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\web\\s14_wiki_en_roman_empire.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_wiki_en_roman_empire.html",
+   "dom_title": "Roman Empire - Wikipedia",
+   "n_paragraphs": 160,
+   "n_links": 7640
+  },
+  {
+   "id": "s14_wiki_en_python",
+   "origin": "new_s14",
+   "url": "https://en.wikipedia.org/wiki/Python_(programming_language)",
+   "host": "en.wikipedia.org",
+   "lang": "en",
+   "category": "encyclopedia",
+   "split": "train_wiki",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\web\\s14_wiki_en_python.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_wiki_en_python.html",
+   "dom_title": "Python (programming language) - Wikipedia",
+   "n_paragraphs": 84,
+   "n_links": 2187
+  },
+  {
+   "id": "s14_wiki_zh_bicycle",
+   "origin": "new_s14",
+   "url": "https://zh.wikipedia.org/zh-cn/%E8%87%AA%E8%A1%8C%E8%BD%A6",
+   "host": "zh.wikipedia.org",
+   "lang": "zh-hans",
+   "category": "encyclopedia",
+   "split": "train_wiki",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\web\\s14_wiki_zh_bicycle.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_wiki_zh_bicycle.html",
+   "dom_title": "自行车 - 维基百科，自由的百科全书",
+   "n_paragraphs": 61,
+   "n_links": 559
+  },
+  {
+   "id": "s14_wiki_zh_tea",
+   "origin": "new_s14",
+   "url": "https://zh.wikipedia.org/zh-cn/%E8%8C%B6",
+   "host": "zh.wikipedia.org",
+   "lang": "zh-hans",
+   "category": "encyclopedia",
+   "split": "train_wiki",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\web\\s14_wiki_zh_tea.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_wiki_zh_tea.html",
+   "dom_title": "茶 - 维基百科，自由的百科全书",
+   "n_paragraphs": 54,
+   "n_links": 1226
+  },
+  {
+   "id": "s14_wiki_zh_tw_tea",
+   "origin": "new_s14",
+   "url": "https://zh.wikipedia.org/zh-tw/%E8%8C%B6",
+   "host": "zh.wikipedia.org",
+   "lang": "zh-hant",
+   "category": "encyclopedia",
+   "split": "train_wiki",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\web\\s14_wiki_zh_tw_tea.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_wiki_zh_tw_tea.html",
+   "dom_title": "茶 - 維基百科，自由的百科全書",
+   "n_paragraphs": 54,
+   "n_links": 1221
+  },
+  {
+   "id": "s14_wiki_zh_tw_bicycle",
+   "origin": "new_s14",
+   "url": "https://zh.wikipedia.org/zh-tw/%E8%87%AA%E8%A1%8C%E8%BB%8A",
+   "host": "zh.wikipedia.org",
+   "lang": "zh-hant",
+   "category": "encyclopedia",
+   "split": "train_wiki",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\web\\s14_wiki_zh_tw_bicycle.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_wiki_zh_tw_bicycle.html",
+   "dom_title": "自行車 - 維基百科，自由的百科全書",
+   "n_paragraphs": 61,
+   "n_links": 563
+  },
+  {
+   "id": "s14_wikibooks_ja_cookbook",
+   "origin": "new_s14",
+   "url": "https://ja.wikibooks.org/wiki/%E6%96%99%E7%90%86%E6%9C%AC",
+   "host": "ja.wikibooks.org",
+   "lang": "ja",
+   "category": "textbook",
+   "split": "train_wiki",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\web\\s14_wikibooks_ja_cookbook.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_wikibooks_ja_cookbook.html",
+   "dom_title": "料理本 - Wikibooks",
+   "n_paragraphs": 10,
+   "n_links": 523
+  },
+  {
+   "id": "s14_wikinews_en_main",
+   "origin": "new_s14",
+   "url": "https://en.wikinews.org/wiki/Main_Page",
+   "host": "en.wikinews.org",
+   "lang": "en",
+   "category": "news_wiki",
+   "split": "train_wiki",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\web\\s14_wikinews_en_main.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_wikinews_en_main.html",
+   "dom_title": "Wikinews, the free news source",
+   "n_paragraphs": 28,
+   "n_links": 345
+  },
+  {
+   "id": "s14_jma_ja",
+   "origin": "new_s14",
+   "url": "https://www.jma.go.jp/jma/index.html",
+   "host": "www.jma.go.jp",
+   "lang": "ja",
+   "category": "government",
+   "split": "eval_web",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\web\\s14_jma_ja.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_jma_ja.html",
+   "dom_title": "気象庁 Japan Meteorological Agency",
+   "n_paragraphs": 11,
+   "n_links": 73
+  },
+  {
+   "id": "s14_nhk_easy",
+   "origin": "new_s14",
+   "url": "https://www3.nhk.or.jp/news/easy/",
+   "host": "www3.nhk.or.jp",
+   "lang": "ja",
+   "category": "news",
+   "split": "eval_web",
+   "screenshot_ok": false,
+   "dom_ok": true,
+   "screenshot_path": null,
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_nhk_easy.html",
+   "dom_title": "",
+   "n_paragraphs": 0,
+   "n_links": 0
+  },
+  {
+   "id": "s14_utokyo_ja",
+   "origin": "new_s14",
+   "url": "https://www.u-tokyo.ac.jp/ja/index.html",
+   "host": "www.u-tokyo.ac.jp",
+   "lang": "ja",
+   "category": "university",
+   "split": "eval_web",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\web\\s14_utokyo_ja.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_utokyo_ja.html",
+   "dom_title": "東京大学",
+   "n_paragraphs": 115,
+   "n_links": 212
+  },
+  {
+   "id": "s14_kantei_ja",
+   "origin": "new_s14",
+   "url": "https://www.kantei.go.jp/",
+   "host": "www.kantei.go.jp",
+   "lang": "ja",
+   "category": "government",
+   "split": "eval_web",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\web\\s14_kantei_ja.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_kantei_ja.html",
+   "dom_title": "Page Not Found - お探しのページが見つかりませんでした。 | 首相官邸ホームページ",
+   "n_paragraphs": 7,
+   "n_links": 7
+  },
+  {
+   "id": "s14_python_org",
+   "origin": "new_s14",
+   "url": "https://www.python.org/",
+   "host": "www.python.org",
+   "lang": "en",
+   "category": "tech_community",
+   "split": "eval_web",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\web\\s14_python_org.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_python_org.html",
+   "dom_title": "Welcome to Python.org",
+   "n_paragraphs": 23,
+   "n_links": 224
+  },
+  {
+   "id": "s14_python_docs_tutorial",
+   "origin": "new_s14",
+   "url": "https://docs.python.org/3/tutorial/index.html",
+   "host": "docs.python.org",
+   "lang": "en",
+   "category": "technical_docs",
+   "split": "eval_web",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\web\\s14_python_docs_tutorial.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_python_docs_tutorial.html",
+   "dom_title": "The Python Tutorial — Python 3.15.3 documentation",
+   "n_paragraphs": 13,
+   "n_links": 176
+  },
+  {
+   "id": "s14_nasa_home",
+   "origin": "new_s14",
+   "url": "https://www.nasa.gov/",
+   "host": "www.nasa.gov",
+   "lang": "en",
+   "category": "government_science",
+   "split": "eval_web",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\web\\s14_nasa_home.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_nasa_home.html",
+   "dom_title": "NASA",
+   "n_paragraphs": 19,
+   "n_links": 285
+  },
+  {
+   "id": "s14_gnu_bash_manual",
+   "origin": "new_s14",
+   "url": "https://www.gnu.org/software/bash/manual/bash.html",
+   "host": "www.gnu.org",
+   "lang": "en",
+   "category": "technical_docs",
+   "split": "eval_web",
+   "screenshot_ok": false,
+   "dom_ok": true,
+   "screenshot_path": null,
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_gnu_bash_manual.html",
+   "dom_title": "",
+   "n_paragraphs": 0,
+   "n_links": 0
+  },
+  {
+   "id": "s14_kernel_org",
+   "origin": "new_s14",
+   "url": "https://www.kernel.org/",
+   "host": "www.kernel.org",
+   "lang": "en",
+   "category": "tech_community",
+   "split": "eval_unknown",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\web\\s14_kernel_org.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_kernel_org.html",
+   "dom_title": "The Linux Kernel Archives",
+   "n_paragraphs": 0,
+   "n_links": 97
+  },
+  {
+   "id": "s14_debian_org",
+   "origin": "new_s14",
+   "url": "https://www.debian.org/",
+   "host": "www.debian.org",
+   "lang": "en",
+   "category": "tech_community",
+   "split": "eval_web",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\web\\s14_debian_org.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_debian_org.html",
+   "dom_title": "Debian -- The Universal Operating System",
+   "n_paragraphs": 11,
+   "n_links": 37
+  },
+  {
+   "id": "s14_mozilla_org",
+   "origin": "new_s14",
+   "url": "https://www.mozilla.org/en-US/",
+   "host": "www.mozilla.org",
+   "lang": "en",
+   "category": "tech_community",
+   "split": "eval_web",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\web\\s14_mozilla_org.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_mozilla_org.html",
+   "dom_title": "Mozilla - Internet for people, not profit (US)",
+   "n_paragraphs": 39,
+   "n_links": 86
+  },
+  {
+   "id": "s14_sqlite_docs",
+   "origin": "new_s14",
+   "url": "https://www.sqlite.org/docs.html",
+   "host": "www.sqlite.org",
+   "lang": "en",
+   "category": "technical_docs",
+   "split": "eval_unknown",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\web\\s14_sqlite_docs.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_sqlite_docs.html",
+   "dom_title": "SQLite Documentation",
+   "n_paragraphs": 0,
+   "n_links": 176
+  },
+  {
+   "id": "s14_w3c_home",
+   "origin": "new_s14",
+   "url": "https://www.w3.org/",
+   "host": "www.w3.org",
+   "lang": "en",
+   "category": "standards",
+   "split": "eval_unknown",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\web\\s14_w3c_home.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_w3c_home.html",
+   "dom_title": "W3C",
+   "n_paragraphs": 29,
+   "n_links": 96
+  },
+  {
+   "id": "s14_wikipedia_portal",
+   "origin": "new_s14",
+   "url": "https://www.wikipedia.org/",
+   "host": "www.wikipedia.org",
+   "lang": "en",
+   "category": "portal",
+   "split": "eval_web",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\web\\s14_wikipedia_portal.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_wikipedia_portal.html",
+   "dom_title": "Wikipedia",
+   "n_paragraphs": 11,
+   "n_links": 386
+  },
+  {
+   "id": "s14_so_git_undo",
+   "origin": "new_s14",
+   "url": "https://stackoverflow.com/questions/927358/how-do-i-undo-the-most-recent-local-commits-in-git",
+   "host": "stackoverflow.com",
+   "lang": "en",
+   "category": "qa",
+   "split": "eval_web",
+   "screenshot_ok": false,
+   "dom_ok": true,
+   "screenshot_path": null,
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_so_git_undo.html",
+   "dom_title": "version control - How do I undo the most recent local commits in Git? - Stack Overflow",
+   "n_paragraphs": 190,
+   "n_links": 670
+  },
+  {
+   "id": "s14_mdn_css",
+   "origin": "new_s14",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/CSS",
+   "host": "developer.mozilla.org",
+   "lang": "en",
+   "category": "technical_docs",
+   "split": "eval_web",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\web\\s14_mdn_css.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_mdn_css.html",
+   "dom_title": "CSS: Cascading Style Sheets | MDN",
+   "n_paragraphs": 33,
+   "n_links": 1498
+  },
+  {
+   "id": "s14_gov_cn",
+   "origin": "new_s14",
+   "url": "https://www.gov.cn/",
+   "host": "www.gov.cn",
+   "lang": "zh-hans",
+   "category": "government",
+   "split": "eval_web",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\web\\s14_gov_cn.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_gov_cn.html",
+   "dom_title": "中国政府网_中央人民政府门户网站",
+   "n_paragraphs": 12,
+   "n_links": 203
+  },
+  {
+   "id": "s14_xinhua",
+   "origin": "new_s14",
+   "url": "http://www.news.cn/",
+   "host": "www.news.cn",
+   "lang": "zh-hans",
+   "category": "news",
+   "split": "eval_web",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\web\\s14_xinhua.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_xinhua.html",
+   "dom_title": "新华网_让新闻离你更近",
+   "n_paragraphs": 5,
+   "n_links": 695
+  },
+  {
+   "id": "s14_pku",
+   "origin": "new_s14",
+   "url": "https://www.pku.edu.cn/",
+   "host": "www.pku.edu.cn",
+   "lang": "zh-hans",
+   "category": "university",
+   "split": "eval_web",
+   "screenshot_ok": false,
+   "dom_ok": true,
+   "screenshot_path": null,
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_pku.html",
+   "dom_title": "",
+   "n_paragraphs": 0,
+   "n_links": 0
+  },
+  {
+   "id": "s14_tsinghua",
+   "origin": "new_s14",
+   "url": "https://www.tsinghua.edu.cn/",
+   "host": "www.tsinghua.edu.cn",
+   "lang": "zh-hans",
+   "category": "university",
+   "split": "eval_web",
+   "screenshot_ok": false,
+   "dom_ok": true,
+   "screenshot_path": null,
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_tsinghua.html",
+   "dom_title": "",
+   "n_paragraphs": 0,
+   "n_links": 0
+  },
+  {
+   "id": "s14_gov_tw",
+   "origin": "new_s14",
+   "url": "https://www.gov.tw/",
+   "host": "www.gov.tw",
+   "lang": "zh-hant",
+   "category": "government",
+   "split": "eval_unknown",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\web\\s14_gov_tw.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_gov_tw.html",
+   "dom_title": "しばらくお待ちください...",
+   "n_paragraphs": 1,
+   "n_links": 2
+  },
+  {
+   "id": "s14_ntu_tw",
+   "origin": "new_s14",
+   "url": "https://www.ntu.edu.tw/",
+   "host": "www.ntu.edu.tw",
+   "lang": "zh-hant",
+   "category": "university",
+   "split": "eval_web",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\web\\s14_ntu_tw.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_ntu_tw.html",
+   "dom_title": "國立臺灣大學",
+   "n_paragraphs": 88,
+   "n_links": 155
+  },
+  {
+   "id": "s14_pts_tw",
+   "origin": "new_s14",
+   "url": "https://www.pts.org.tw/",
+   "host": "www.pts.org.tw",
+   "lang": "zh-hant",
+   "category": "news_media",
+   "split": "eval_web",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\web\\s14_pts_tw.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_pts_tw.html",
+   "dom_title": "你的公共電視 - Taiwan Public Television Service Online",
+   "n_paragraphs": 52,
+   "n_links": 360
+  },
+  {
+   "id": "s14_udn_tw",
+   "origin": "new_s14",
+   "url": "https://udn.com/news/index",
+   "host": "udn.com",
+   "lang": "zh-hant",
+   "category": "news",
+   "split": "eval_web",
+   "screenshot_ok": true,
+   "dom_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\web\\s14_udn_tw.png",
+   "dom_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\dom_raw\\s14_udn_tw.html",
+   "dom_title": "聯合新聞網：觸動未來新識力",
+   "n_paragraphs": 114,
+   "n_links": 663
+  }
+ ],
+ "youtube": [
+  {
+   "id": "bbjqXayNmxc",
+   "origin": "prior_b38293d",
+   "title": "【豆腐の簡単レシピ】混ぜて焼くだけで驚くほど美味しい！【節約レシピ】",
+   "channel": "手取り15万円の節約ごはん",
+   "lang_query": "ja",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\bbjqXayNmxc.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "TranscriptsDisabled()"
+   },
+   "transcript_path": null,
+   "split": "eval_channel",
+   "has_transcript": false,
+   "lang": "ja"
+  },
+  {
+   "id": "Z73iTQWVE3M",
+   "origin": "prior_b38293d",
+   "title": "【白菜の簡単レシピ】旨すぎてご飯が止まらない！やみつきおかず",
+   "channel": "毎日節約ごはん",
+   "lang_query": "ja",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\Z73iTQWVE3M.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "TranscriptsDisabled()"
+   },
+   "transcript_path": null,
+   "split": "train_channel",
+   "has_transcript": false,
+   "lang": "ja"
+  },
+  {
+   "id": "vfx-FYOXQTQ",
+   "origin": "prior_b38293d",
+   "title": "【朝ニュースライブ】最新ニュースと生活情報（12月19日） ──THE LATEST NEWS SUMMARY（日テレNEWS LIVE）",
+   "channel": "日テレNEWS",
+   "lang_query": "ja",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\vfx-FYOXQTQ.jpg",
+   "transcript": {
+    "ok": true,
+    "language_code": "ja",
+    "n_segments": 6298,
+    "chars": 121300,
+    "duration_s": 27199.1,
+    "text_sha256": "4421148974f5fcbe56f027df87cef311ed0d3200786441b80437587a9bcc8317"
+   },
+   "transcript_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\transcript_vfx-FYOXQTQ.json",
+   "split": "eval_channel",
+   "has_transcript": true,
+   "lang": "ja"
+  },
+  {
+   "id": "4_Piz6HgxwM",
+   "origin": "prior_b38293d",
+   "title": "【ニッポンジャーナル】上念司×内藤陽介 最新ニュースを解説！",
+   "channel": "ニッポンジャーナル",
+   "lang_query": "ja",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\4_Piz6HgxwM.jpg",
+   "transcript": {
+    "ok": true,
+    "language_code": "ja",
+    "n_segments": 2581,
+    "chars": 37181,
+    "duration_s": 4462.5,
+    "text_sha256": "44778885bf1c1700061d032aba2699f098a8df8f1d0bc154c17be99208e34af9"
+   },
+   "transcript_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\transcript_4_Piz6HgxwM.json",
+   "split": "eval_channel",
+   "has_transcript": true,
+   "lang": "ja"
+  },
+  {
+   "id": "tCMl1AWfhQQ",
+   "origin": "prior_b38293d",
+   "title": "【Python入門】プログラミングの基本を2時間半で学ぶ！〜初心者用チュートリアル〜 Python速習",
+   "channel": "Pythonプログラミング VTuber サプー",
+   "lang_query": "ja",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\tCMl1AWfhQQ.jpg",
+   "transcript": {
+    "ok": true,
+    "language_code": "ja",
+    "n_segments": 2676,
+    "chars": 48384,
+    "duration_s": 8986.5,
+    "text_sha256": "294da835ae8d56e697fb9ec9818b05015b7d630b2a4118dfaf6b470b1ed65df9"
+   },
+   "transcript_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\transcript_tCMl1AWfhQQ.json",
+   "split": "train_channel",
+   "has_transcript": true,
+   "lang": "ja"
+  },
+  {
+   "id": "IaHNVshqyN8",
+   "origin": "prior_b38293d",
+   "title": "無料かつ爆速で身につくPython勉強法 #python #chatgpt #入門",
+   "channel": "コンピュータの雑学",
+   "lang_query": "ja",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\IaHNVshqyN8.jpg",
+   "transcript": {
+    "ok": true,
+    "language_code": "ja",
+    "n_segments": 13,
+    "chars": 233,
+    "duration_s": 36.8,
+    "text_sha256": "02d26354992e2b23880f709c71b5005b9d105dff4b8639cbb7252530162186d1"
+   },
+   "transcript_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\transcript_IaHNVshqyN8.json",
+   "split": "train_channel",
+   "has_transcript": true,
+   "lang": "ja"
+  },
+  {
+   "id": "IiQzB9rWH2U",
+   "origin": "prior_b38293d",
+   "title": "【知らない日本!】韓国人姉妹が東京とは全く違う日光の魅力に感動しました",
+   "channel": "しおん",
+   "lang_query": "ja",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\IiQzB9rWH2U.jpg",
+   "transcript": {
+    "ok": true,
+    "language_code": "ja",
+    "n_segments": 317,
+    "chars": 3002,
+    "duration_s": 756.2,
+    "text_sha256": "66d0d2e5ca3b749529d571a86b5e706acd6585d23b7a7ebee58012fe771850a7"
+   },
+   "transcript_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\transcript_IiQzB9rWH2U.json",
+   "split": "train_channel",
+   "has_transcript": true,
+   "lang": "ja"
+  },
+  {
+   "id": "atXV68SDIlM",
+   "origin": "prior_b38293d",
+   "title": "日本から帰ったのに…もう日本に戻りたい！",
+   "channel": "KIMONO NESAN",
+   "lang_query": "ja",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\atXV68SDIlM.jpg",
+   "transcript": {
+    "ok": true,
+    "language_code": "ja",
+    "n_segments": 23,
+    "chars": 348,
+    "duration_s": 30.3,
+    "text_sha256": "f1051d8a9ba3c061671e8fa95383063b61f1ce07dcc39eff06cbd9f2a2bfce04"
+   },
+   "transcript_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\transcript_atXV68SDIlM.json",
+   "split": "train_channel",
+   "has_transcript": true,
+   "lang": "ja"
+  },
+  {
+   "id": "GpeoRulKccM",
+   "origin": "prior_b38293d",
+   "title": "#1 新作一人称ソウルライク【Valor Mortis】死してなお、戦え。【弟者】",
+   "channel": "兄者弟者",
+   "lang_query": "ja",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\GpeoRulKccM.jpg",
+   "transcript": {
+    "ok": true,
+    "language_code": "ja",
+    "n_segments": 2282,
+    "chars": 31395,
+    "duration_s": 16678.5,
+    "text_sha256": "3bfdd02f66de954301024072768d94c23b9abdd6094373aaa885aa1b6db8c78a"
+   },
+   "transcript_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\transcript_GpeoRulKccM.json",
+   "split": "train_channel",
+   "has_transcript": true,
+   "lang": "ja"
+  },
+  {
+   "id": "VhIASSFWUYI",
+   "origin": "prior_b38293d",
+   "title": "チラズアートにキレてます【Chilla's Art UMIGARI | ウミガリ】#ゲーム実況 #ウミガリ #ホラーゲーム",
+   "channel": "どぉも。主にホラーゲーム実況してます。",
+   "lang_query": "ja",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\VhIASSFWUYI.jpg",
+   "transcript": {
+    "ok": true,
+    "language_code": "ja",
+    "n_segments": 5,
+    "chars": 76,
+    "duration_s": 18.0,
+    "text_sha256": "f029f8158d46043f95ed53beefeb11b47b6e4fd9018061f1065b968584bc86a9"
+   },
+   "transcript_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\transcript_VhIASSFWUYI.json",
+   "split": "eval_channel",
+   "has_transcript": true,
+   "lang": "ja"
+  },
+  {
+   "id": "QT_tCa3KEEA",
+   "origin": "prior_b38293d",
+   "title": "英語の耳を作る！リスニング訓練",
+   "channel": "Kendra's Language School",
+   "lang_query": "ja",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\QT_tCa3KEEA.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "TranscriptsDisabled()"
+   },
+   "transcript_path": null,
+   "split": "train_channel",
+   "has_transcript": false,
+   "lang": "ja"
+  },
+  {
+   "id": "fAVC2RIcums",
+   "origin": "prior_b38293d",
+   "title": "【聞き取れたらスゴイ】リアルな英語ってマジでこのスピードです",
+   "channel": "StudyInネイティブ英会話",
+   "lang_query": "ja",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\fAVC2RIcums.jpg",
+   "transcript": {
+    "ok": true,
+    "language_code": "en",
+    "n_segments": 7,
+    "chars": 192,
+    "duration_s": 12.5,
+    "text_sha256": "ce1737e71f1c61eb940b0794077a815478a92c80738be72c92905a0cfb66dd60"
+   },
+   "transcript_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\transcript_fAVC2RIcums.json",
+   "split": "eval_channel",
+   "has_transcript": true,
+   "lang": "ja"
+  },
+  {
+   "id": "dS7W4_Fsl-w",
+   "origin": "prior_b38293d",
+   "title": "These Crispy Cheese Balls Need Only 3 Ingredients!",
+   "channel": "Ana Negoita",
+   "lang_query": "en",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\dS7W4_Fsl-w.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "TranscriptsDisabled()"
+   },
+   "transcript_path": null,
+   "split": "eval_channel",
+   "has_transcript": false,
+   "lang": "en"
+  },
+  {
+   "id": "cXJ_b1STUcI",
+   "origin": "prior_b38293d",
+   "title": "Cheesy Veggie Omlette 🫔 #asmr #cooking #recipe #food",
+   "channel": "not a cook",
+   "lang_query": "en",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\cXJ_b1STUcI.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "TranscriptsDisabled()"
+   },
+   "transcript_path": null,
+   "split": "train_channel",
+   "has_transcript": false,
+   "lang": "en"
+  },
+  {
+   "id": "zUnpOwTO2YM",
+   "origin": "prior_b38293d",
+   "title": "THE EXPLAINER ~10TH NOV, 2026",
+   "channel": "Citizen TV Kenya",
+   "lang_query": "en",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\zUnpOwTO2YM.jpg",
+   "transcript": {
+    "ok": true,
+    "language_code": "ja",
+    "n_segments": 1193,
+    "chars": 19531,
+    "duration_s": 3728.5,
+    "text_sha256": "50ba543453277174545f1fc42115d48a15d79c8bc4d61fcf106cc766dd02930a"
+   },
+   "transcript_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\transcript_zUnpOwTO2YM.json",
+   "split": "eval_channel",
+   "has_transcript": true,
+   "lang": "en"
+  },
+  {
+   "id": "oN3J_ayBia8",
+   "origin": "prior_b38293d",
+   "title": "THE EXPLAINER ~27TH OCT, 2026",
+   "channel": "Citizen TV Kenya",
+   "lang_query": "en",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\oN3J_ayBia8.jpg",
+   "transcript": {
+    "ok": true,
+    "language_code": "en",
+    "n_segments": 1825,
+    "chars": 57939,
+    "duration_s": 4773.4,
+    "text_sha256": "2237d593f7aced25efdf7980e18748711f10336bc9c39d45395eddd0d262aacf"
+   },
+   "transcript_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\transcript_oN3J_ayBia8.json",
+   "split": "eval_channel",
+   "has_transcript": true,
+   "lang": "en"
+  },
+  {
+   "id": "fkbPtjRzNjU",
+   "origin": "prior_b38293d",
+   "title": "Every Dimension Explained | 0D to 11D | The Mystery of Higher Dimensions | Science Documentary 4K",
+   "channel": "Science Mystery Explorer",
+   "lang_query": "en",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\fkbPtjRzNjU.jpg",
+   "transcript": {
+    "ok": true,
+    "language_code": "en",
+    "n_segments": 45,
+    "chars": 1428,
+    "duration_s": 93.1,
+    "text_sha256": "dfd2509f6f0d5f7f8a3cfd1aef830864c1a702674e359160afbf744c143b45bd"
+   },
+   "transcript_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\transcript_fkbPtjRzNjU.json",
+   "split": "eval_channel",
+   "has_transcript": true,
+   "lang": "en"
+  },
+  {
+   "id": "Zrr-NYalu9k",
+   "origin": "prior_b38293d",
+   "title": "Migration of giant oceanic worms #science #nature #documentary #ocean #marinelife",
+   "channel": "Lord_NoFx",
+   "lang_query": "en",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\Zrr-NYalu9k.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "TranscriptsDisabled()"
+   },
+   "transcript_path": null,
+   "split": "eval_channel",
+   "has_transcript": false,
+   "lang": "en"
+  },
+  {
+   "id": "0qoFx49k5cc",
+   "origin": "prior_b38293d",
+   "title": "My 7 Favorite Tech Items of 2026!",
+   "channel": "Bram D Media",
+   "lang_query": "en",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\0qoFx49k5cc.jpg",
+   "transcript": {
+    "ok": true,
+    "language_code": "en",
+    "n_segments": 48,
+    "chars": 1793,
+    "duration_s": 97.7,
+    "text_sha256": "fe149e4999514e259fdb6db8fa540d3b7ef4b1665bcfdbd759649494ca7a71a9"
+   },
+   "transcript_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\transcript_0qoFx49k5cc.json",
+   "split": "train_channel",
+   "has_transcript": true,
+   "lang": "en"
+  },
+  {
+   "id": "r8fKcmdNbQo",
+   "origin": "prior_b38293d",
+   "title": "My 5 favorite tech items of 2026 🫡",
+   "channel": "Spencer Ryan",
+   "lang_query": "en",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\r8fKcmdNbQo.jpg",
+   "transcript": {
+    "ok": true,
+    "language_code": "ja",
+    "n_segments": 46,
+    "chars": 829,
+    "duration_s": 101.3,
+    "text_sha256": "3c52f3ba0fcd58d1646bae3b66ea98675e9d41443f1b9f2b0b54e62381dc6e90"
+   },
+   "transcript_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\transcript_r8fKcmdNbQo.json",
+   "split": "train_channel",
+   "has_transcript": true,
+   "lang": "en"
+  },
+  {
+   "id": "JrtsJQjvOqE",
+   "origin": "prior_b38293d",
+   "title": "The Most Haunting Death Penalties in History Explained",
+   "channel": "The Unknown Explained",
+   "lang_query": "en",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\JrtsJQjvOqE.jpg",
+   "transcript": {
+    "ok": true,
+    "language_code": "en",
+    "n_segments": 551,
+    "chars": 20350,
+    "duration_s": 1300.5,
+    "text_sha256": "593234ce3f57f0cbdde49521aa9e31872ae0569dd5c8d643a55c61c3767f824d"
+   },
+   "transcript_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\transcript_JrtsJQjvOqE.json",
+   "split": "train_channel",
+   "has_transcript": true,
+   "lang": "en"
+  },
+  {
+   "id": "qYlxPxrllzQ",
+   "origin": "prior_b38293d",
+   "title": "Historical Photos That Scientists Can't Explain",
+   "channel": "Mystery Robot",
+   "lang_query": "en",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\qYlxPxrllzQ.jpg",
+   "transcript": {
+    "ok": true,
+    "language_code": "en",
+    "n_segments": 485,
+    "chars": 17634,
+    "duration_s": 1114.9,
+    "text_sha256": "749e4f310a09dd7fdd72dd03f3df3b0230352e77e13d63f10d4aff2fa4ea5cff"
+   },
+   "transcript_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\transcript_qYlxPxrllzQ.json",
+   "split": "eval_channel",
+   "has_transcript": true,
+   "lang": "en"
+  },
+  {
+   "id": "9Hku_7e-JSk",
+   "origin": "prior_b38293d",
+   "title": "3小时超快速入门Python | 动画教学【2025新版】【自学Python教程】【零基础Python】",
+   "channel": "林粒粒呀",
+   "lang_query": "zh-Hans",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\9Hku_7e-JSk.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "TranscriptsDisabled()"
+   },
+   "transcript_path": null,
+   "split": "eval_channel",
+   "has_transcript": false,
+   "lang": "zh-Hans"
+  },
+  {
+   "id": "344U7yUmg-g",
+   "origin": "prior_b38293d",
+   "title": "Python零基础入门    共9周16小时：第0周",
+   "channel": "于星空",
+   "lang_query": "zh-Hans",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\344U7yUmg-g.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "TranscriptsDisabled()"
+   },
+   "transcript_path": null,
+   "split": "train_channel",
+   "has_transcript": false,
+   "lang": "zh-Hans"
+  },
+  {
+   "id": "IbfCLFPcwFc",
+   "origin": "prior_b38293d",
+   "title": "泡辣椒的做法教程 #家常菜 #美食 #家庭菜 #美食教程 #美食分享",
+   "channel": "Five Flavors Harmonized",
+   "lang_query": "zh-Hans",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\IbfCLFPcwFc.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "TranscriptsDisabled()"
+   },
+   "transcript_path": null,
+   "split": "eval_channel",
+   "has_transcript": false,
+   "lang": "zh-Hans"
+  },
+  {
+   "id": "-KJx2OaQb10",
+   "origin": "prior_b38293d",
+   "title": "豉汁蒸肉片的做法教程 #美食教程 #家常菜教程 #美食 #美食做法",
+   "channel": "Tiny Bean Cuisine",
+   "lang_query": "zh-Hans",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\-KJx2OaQb10.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "TranscriptsDisabled()"
+   },
+   "transcript_path": null,
+   "split": "train_channel",
+   "has_transcript": false,
+   "lang": "zh-Hans"
+  },
+  {
+   "id": "avdlZONnt0Y",
+   "origin": "prior_b38293d",
+   "title": "大陆新闻解读538_時事小品：玻璃心",
+   "channel": "New Realm Studios",
+   "lang_query": "zh-Hans",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\avdlZONnt0Y.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "TranscriptsDisabled()"
+   },
+   "transcript_path": null,
+   "split": "train_channel",
+   "has_transcript": false,
+   "lang": "zh-Hans"
+  },
+  {
+   "id": "eIkw1bHoJnE",
+   "origin": "prior_b38293d",
+   "title": "2017.10.12【新聞大解讀】不公不義!司法稅改大解讀 \"胡忠信\"追弊到底!",
+   "channel": "民視讚夯 Formosa TV Thumbs Up",
+   "lang_query": "zh-Hans",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\eIkw1bHoJnE.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "TranscriptsDisabled()"
+   },
+   "transcript_path": null,
+   "split": "eval_channel",
+   "has_transcript": false,
+   "lang": "zh-Hans"
+  },
+  {
+   "id": "60zJHfrvW-I",
+   "origin": "prior_b38293d",
+   "title": "婚宴必備經典菜 #炸湯圓 #小湯圓 #紅白湯圓 #花好月圓，宴客菜年菜料理食譜",
+   "channel": "天天好味 Home Cooking",
+   "lang_query": "zh-Hant",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\60zJHfrvW-I.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "no_segments"
+   },
+   "transcript_path": null,
+   "split": "eval_channel",
+   "has_transcript": false,
+   "lang": "zh-Hant"
+  },
+  {
+   "id": "7aNmpYOPsRM",
+   "origin": "prior_b38293d",
+   "title": "#壽喜燒 #鋤燒，附醬汁比例做法，日式火鍋日式料理食譜",
+   "channel": "天天好味 Home Cooking",
+   "lang_query": "zh-Hant",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\7aNmpYOPsRM.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "TranscriptsDisabled()"
+   },
+   "transcript_path": null,
+   "split": "eval_channel",
+   "has_transcript": false,
+   "lang": "zh-Hant"
+  },
+  {
+   "id": "wTGjAFbzhPI",
+   "origin": "prior_b38293d",
+   "title": "【高校生のための政治経済】2026年10月ニュース解説",
+   "channel": "miniいけ先生の倫政チャンネル",
+   "lang_query": "zh-Hant",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\wTGjAFbzhPI.jpg",
+   "transcript": {
+    "ok": true,
+    "language_code": "ja",
+    "n_segments": 509,
+    "chars": 9157,
+    "duration_s": 1706.6,
+    "text_sha256": "721b8d6d9cd05cebfa119c04e5afe2cb88fe308f7259821a1907a9e4d4c9c7ab"
+   },
+   "transcript_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\transcript_wTGjAFbzhPI.json",
+   "split": "eval_channel",
+   "has_transcript": true,
+   "lang": "zh-Hant"
+  },
+  {
+   "id": "oNKEu6ecBjE",
+   "origin": "prior_b38293d",
+   "title": "【12月7日～12月11日の解説まとめ】波乱含みのG20サミット／防衛費70兆円？中国が狙う長崎の無人島と米国が迫る120兆円要求／産休を取得した市長にボーナス全額受給は問題なのか",
+   "channel": "読売テレビニュース",
+   "lang_query": "zh-Hant",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\oNKEu6ecBjE.jpg",
+   "transcript": {
+    "ok": true,
+    "language_code": "ja",
+    "n_segments": 2212,
+    "chars": 34665,
+    "duration_s": 4663.1,
+    "text_sha256": "31b3c22ebc0c7aecf1e89b32f6c45cfaaa8ff8c983dc1492b3dc8628bd829226"
+   },
+   "transcript_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\transcript_oNKEu6ecBjE.json",
+   "split": "train_channel",
+   "has_transcript": true,
+   "lang": "zh-Hant"
+  },
+  {
+   "id": "_8EjFRwHG1c",
+   "origin": "prior_b38293d",
+   "title": "【vlog】台湾旅行🇹🇼💕３日間の王道コース📌迷ったら迪化街と永康街！九份ランタンも満喫✌🏻",
+   "channel": "はに hani",
+   "lang_query": "zh-Hant",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\_8EjFRwHG1c.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "IpBlocked()"
+   },
+   "transcript_path": null,
+   "split": "train_channel",
+   "has_transcript": false,
+   "lang": "zh-Hant"
+  },
+  {
+   "id": "oLkoXTHY8A8",
+   "origin": "prior_b38293d",
+   "title": "【高雄】女ひとり旅！食い倒れ2泊3日vlog！台湾旅行✈️",
+   "channel": "つるつるテミン / 40代女ひとり旅",
+   "lang_query": "zh-Hant",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\yt\\oLkoXTHY8A8.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "IpBlocked()"
+   },
+   "transcript_path": null,
+   "split": "eval_channel",
+   "has_transcript": false,
+   "lang": "zh-Hant"
+  },
+  {
+   "id": "nUVR-Wk9M3c",
+   "origin": "new_s14",
+   "title": "【筋トレ初心者】全身自重キントレ【家でできるきんとれ10分】",
+   "channel": "林慧亮 / uFit代表",
+   "lang_query": "ja",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\nUVR-Wk9M3c.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "IpBlocked()"
+   },
+   "transcript_path": null,
+   "split": "train_channel",
+   "has_transcript": false,
+   "lang": "ja"
+  },
+  {
+   "id": "l_JieXLuWG8",
+   "origin": "new_s14",
+   "title": "【まずはこれ】筋トレ初心者がクリアするべき自宅トレ5種目 #筋トレ #自宅トレーニング #筋トレ初心者",
+   "channel": "ジェシーズトレVLOG",
+   "lang_query": "ja",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\l_JieXLuWG8.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "IpBlocked()"
+   },
+   "transcript_path": null,
+   "split": "train_channel",
+   "has_transcript": false,
+   "lang": "ja"
+  },
+  {
+   "id": "1_9IpJ3vUFM",
+   "origin": "new_s14",
+   "title": "【外さない失敗無し】帰宅して10分の13品1週間の下味冷凍献立！新生活に簡単で美味しいリピ確定作り置きレシピ！",
+   "channel": "まごころ和定食 うつわと料理vlog",
+   "lang_query": "ja",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\1_9IpJ3vUFM.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "IpBlocked()"
+   },
+   "transcript_path": null,
+   "split": "eval_channel",
+   "has_transcript": false,
+   "lang": "ja"
+  },
+  {
+   "id": "c8J9rFW5wp8",
+   "origin": "new_s14",
+   "title": "休日1時間で6品作りおき#冷凍ストック #簡単料理 #週末作り置き #冷凍レシピ #下味冷凍",
+   "channel": "まりも | ラクする暮らしとレシピ",
+   "lang_query": "ja",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\c8J9rFW5wp8.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "IpBlocked()"
+   },
+   "transcript_path": null,
+   "split": "train_channel",
+   "has_transcript": false,
+   "lang": "ja"
+  },
+  {
+   "id": "-ioxeywVSmI",
+   "origin": "new_s14",
+   "title": "最新AIティア表、Sランクは1つだけ #Shorts",
+   "channel": "アイカポのAI解説ラボ",
+   "lang_query": "ja",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\-ioxeywVSmI.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "IpBlocked()"
+   },
+   "transcript_path": null,
+   "split": "train_channel",
+   "has_transcript": false,
+   "lang": "ja"
+  },
+  {
+   "id": "H6aTwQZXmDc",
+   "origin": "new_s14",
+   "title": "Google最新AI「Antigravity」がヤバすぎる！60秒で爆速解説 #AI #Google #Antigravity #shorts #ローカルAI",
+   "channel": "春日部つむぎの経済",
+   "lang_query": "ja",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\H6aTwQZXmDc.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "IpBlocked()"
+   },
+   "transcript_path": null,
+   "split": "train_channel",
+   "has_transcript": false,
+   "lang": "ja"
+  },
+  {
+   "id": "4W0oB1b41Cc",
+   "origin": "new_s14",
+   "title": "【冬の北海道】やってはいけないNGコーデと、寒さ・転倒を防ぐ最強OKコーデ❄️👢",
+   "channel": "るみのすけ",
+   "lang_query": "ja",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\4W0oB1b41Cc.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "IpBlocked()"
+   },
+   "transcript_path": null,
+   "split": "eval_channel",
+   "has_transcript": false,
+   "lang": "ja"
+  },
+  {
+   "id": "a_is6aSGG4I",
+   "origin": "new_s14",
+   "title": "北海道の冬服装!要るもの要らなかったもの #shorts",
+   "channel": "human",
+   "lang_query": "ja",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\a_is6aSGG4I.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "TranscriptsDisabled()"
+   },
+   "transcript_path": null,
+   "split": "eval_channel",
+   "has_transcript": false,
+   "lang": "ja"
+  },
+  {
+   "id": "GZAePCLNheY",
+   "origin": "new_s14",
+   "title": "ネイティブの発音Tが消える理由｜TOEIC満点が教える英語学習",
+   "channel": "Atsueigo",
+   "lang_query": "ja",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\GZAePCLNheY.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "IpBlocked()"
+   },
+   "transcript_path": null,
+   "split": "eval_channel",
+   "has_transcript": false,
+   "lang": "ja"
+  },
+  {
+   "id": "0CyHkR5xfl8",
+   "origin": "new_s14",
+   "title": "【死ぬほど効果あり】ネイティブ発音になる10ステップ #英語 #英会話 #英語学習 #発音 #shorts",
+   "channel": "ジュディ【英語】",
+   "lang_query": "ja",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\0CyHkR5xfl8.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "IpBlocked()"
+   },
+   "transcript_path": null,
+   "split": "eval_channel",
+   "has_transcript": false,
+   "lang": "ja"
+  },
+  {
+   "id": "BVeKsGhi8GM",
+   "origin": "new_s14",
+   "title": "【アニメで解説】株初心者が投資を始める前に見るべき超基本！",
+   "channel": "コアラ先生の時事ネタ祭り",
+   "lang_query": "ja",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\BVeKsGhi8GM.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "IpBlocked()"
+   },
+   "transcript_path": null,
+   "split": "eval_channel",
+   "has_transcript": false,
+   "lang": "ja"
+  },
+  {
+   "id": "UK27sXFc-3A",
+   "origin": "new_s14",
+   "title": "【超初心者向け】投資1年目に本気で伝えたい、10のルールとは？これを知れば投資の失敗を避けられます",
+   "channel": "BANK ACADEMY / バンクアカデミー",
+   "lang_query": "ja",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\UK27sXFc-3A.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "IpBlocked()"
+   },
+   "transcript_path": null,
+   "split": "eval_channel",
+   "has_transcript": false,
+   "lang": "ja"
+  },
+  {
+   "id": "sKcOXm2e9rs",
+   "origin": "new_s14",
+   "title": "天才すぎるDIY裏ワザ6選！これ知ってたら人生変わる",
+   "channel": " 暮らしの知恵袋",
+   "lang_query": "ja",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\sKcOXm2e9rs.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "IpBlocked()"
+   },
+   "transcript_path": null,
+   "split": "eval_channel",
+   "has_transcript": false,
+   "lang": "ja"
+  },
+  {
+   "id": "RdXrOxtXfFQ",
+   "origin": "new_s14",
+   "title": "260521dh 45度墨付け  #北九州 #diy＃工務店 ＃大工",
+   "channel": "ダイトホーム株式会社",
+   "lang_query": "ja",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\RdXrOxtXfFQ.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "IpBlocked()"
+   },
+   "transcript_path": null,
+   "split": "train_channel",
+   "has_transcript": false,
+   "lang": "ja"
+  },
+  {
+   "id": "QhM5zAVvOI4",
+   "origin": "new_s14",
+   "title": "The Ultimate Journey to the Edge of the Universe (4K)",
+   "channel": "SEA",
+   "lang_query": "en",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\QhM5zAVvOI4.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "IpBlocked()"
+   },
+   "transcript_path": null,
+   "split": "train_channel",
+   "has_transcript": false,
+   "lang": "en"
+  },
+  {
+   "id": "hh7wfElw4g0",
+   "origin": "new_s14",
+   "title": "VOYAGER 1: The Story of the Next 10 Trillion Years | 4K",
+   "channel": "NullSpace",
+   "lang_query": "en",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\hh7wfElw4g0.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "IpBlocked()"
+   },
+   "transcript_path": null,
+   "split": "eval_channel",
+   "has_transcript": false,
+   "lang": "en"
+  },
+  {
+   "id": "kqtD5dpn9C8",
+   "origin": "new_s14",
+   "title": "Python for Beginners - Learn Coding with Python in 1 Hour",
+   "channel": "Programming with Mosh",
+   "lang_query": "en",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\kqtD5dpn9C8.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "IpBlocked()"
+   },
+   "transcript_path": null,
+   "split": "eval_channel",
+   "has_transcript": false,
+   "lang": "en"
+  },
+  {
+   "id": "fWjsdhR3z3c",
+   "origin": "new_s14",
+   "title": "Learn Python in Less than 10 Minutes for Beginners (Fast & Easy)",
+   "channel": "Indently",
+   "lang_query": "en",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\fWjsdhR3z3c.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "IpBlocked()"
+   },
+   "transcript_path": null,
+   "split": "eval_channel",
+   "has_transcript": false,
+   "lang": "en"
+  },
+  {
+   "id": "9S1unFqJwx8",
+   "origin": "new_s14",
+   "title": "Habits That Make You More Productive",
+   "channel": "Pierre Dalati",
+   "lang_query": "en",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\9S1unFqJwx8.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "IpBlocked()"
+   },
+   "transcript_path": null,
+   "split": "train_channel",
+   "has_transcript": false,
+   "lang": "en"
+  },
+  {
+   "id": "mXQX9Nv0YQY",
+   "origin": "new_s14",
+   "title": "My productive morning routine as a 16 year old student",
+   "channel": "Noah Sioly",
+   "lang_query": "en",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\mXQX9Nv0YQY.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "TranscriptsDisabled()"
+   },
+   "transcript_path": null,
+   "split": "eval_channel",
+   "has_transcript": false,
+   "lang": "en"
+  },
+  {
+   "id": "PV3r6BINlsM",
+   "origin": "new_s14",
+   "title": "The Entire History of Rome in 44 Minutes",
+   "channel": "Majestic Studios",
+   "lang_query": "en",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\PV3r6BINlsM.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "IpBlocked()"
+   },
+   "transcript_path": null,
+   "split": "train_channel",
+   "has_transcript": false,
+   "lang": "en"
+  },
+  {
+   "id": "DgGdlCOCK8s",
+   "origin": "new_s14",
+   "title": "The ENTIRE History of Rome Explained: (753 BC – 1453 AD)",
+   "channel": "Uncharted Mysteries",
+   "lang_query": "en",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\DgGdlCOCK8s.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "IpBlocked()"
+   },
+   "transcript_path": null,
+   "split": "eval_channel",
+   "has_transcript": false,
+   "lang": "en"
+  },
+  {
+   "id": "8so3v1LfYAA",
+   "origin": "new_s14",
+   "title": "5 Photography Tips I Wish I Knew Earlier",
+   "channel": "North Borders",
+   "lang_query": "en",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\8so3v1LfYAA.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "IpBlocked()"
+   },
+   "transcript_path": null,
+   "split": "train_channel",
+   "has_transcript": false,
+   "lang": "en"
+  },
+  {
+   "id": "onh_-wdND0s",
+   "origin": "new_s14",
+   "title": "20 photography hacks and tips you will actually use",
+   "channel": "Simon d'Entremont",
+   "lang_query": "en",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\onh_-wdND0s.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "IpBlocked()"
+   },
+   "transcript_path": null,
+   "split": "eval_channel",
+   "has_transcript": false,
+   "lang": "en"
+  },
+  {
+   "id": "9FBIaqr7TjQ",
+   "origin": "new_s14",
+   "title": "30 Minute Full Body Strength Workout [No Equipment + Modifications]",
+   "channel": "Juice & Toya",
+   "lang_query": "en",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\9FBIaqr7TjQ.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "IpBlocked()"
+   },
+   "transcript_path": null,
+   "split": "eval_channel",
+   "has_transcript": false,
+   "lang": "en"
+  },
+  {
+   "id": "cbKkB3POqaY",
+   "origin": "new_s14",
+   "title": "25 MIN FULL BODY HIIT for Beginners - No Equipment - No Repeat Home Workout",
+   "channel": "growingannanas",
+   "lang_query": "en",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\cbKkB3POqaY.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "IpBlocked()"
+   },
+   "transcript_path": null,
+   "split": "train_channel",
+   "has_transcript": false,
+   "lang": "en"
+  },
+  {
+   "id": "rLOyFxr6u9M",
+   "origin": "new_s14",
+   "title": "外置风神战甲！一加 Turbo 7 Pro跑满185！",
+   "channel": "安兔兔评测",
+   "lang_query": "zh-Hans",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\rLOyFxr6u9M.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "TranscriptsDisabled()"
+   },
+   "transcript_path": null,
+   "split": "train_channel",
+   "has_transcript": false,
+   "lang": "zh-Hans"
+  },
+  {
+   "id": "Yn7j6Kojqms",
+   "origin": "new_s14",
+   "title": "「邦尼」怪獸級旗艦手機！OPPO Find X9 Ultra 搶先上手實測！哈蘇雙 2 億鏡頭、13 倍光學增距鏡、10倍潛望望遠、台積電 8 Elite Gen 5、7050mAh #OPPO",
+   "channel": "邦尼幫你 3C 科技 - 開箱評測",
+   "lang_query": "zh-Hans",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\Yn7j6Kojqms.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "TranscriptsDisabled()"
+   },
+   "transcript_path": null,
+   "split": "eval_channel",
+   "has_transcript": false,
+   "lang": "zh-Hans"
+  },
+  {
+   "id": "LBk1Ewj1H9k",
+   "origin": "new_s14",
+   "title": "日本旅遊不可以做的事情⚠️！避免踩雷超實用攻略  #shorts #日本 #日本旅遊",
+   "channel": "麻優姬 Mayuki 日本搞笑攻略",
+   "lang_query": "zh-Hans",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\LBk1Ewj1H9k.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "IpBlocked()"
+   },
+   "transcript_path": null,
+   "split": "train_channel",
+   "has_transcript": false,
+   "lang": "zh-Hans"
+  },
+  {
+   "id": "y7kcE_Mhlf8",
+   "origin": "new_s14",
+   "title": "東京6天6夜行程，一人要花多少錢呢？#東京自由行 #東京旅遊 #東京花費",
+   "channel": "Ask Dao Yu Kao 請問導遊高",
+   "lang_query": "zh-Hans",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\y7kcE_Mhlf8.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "IpBlocked()"
+   },
+   "transcript_path": null,
+   "split": "eval_channel",
+   "has_transcript": false,
+   "lang": "zh-Hans"
+  },
+  {
+   "id": "MzLZXUnekuI",
+   "origin": "new_s14",
+   "title": "健身房新手【4天練全身課表】每天只做CP值最高的三個精華動作！│健人訓練│ 2021ep31",
+   "channel": "健人蓋伊",
+   "lang_query": "zh-Hans",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\MzLZXUnekuI.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "TranscriptsDisabled()"
+   },
+   "transcript_path": null,
+   "split": "eval_channel",
+   "has_transcript": false,
+   "lang": "zh-Hans"
+  },
+  {
+   "id": "hJMzAMpycUw",
+   "origin": "new_s14",
+   "title": "世界公認居家徒手健身五大黄金动作，新手在家就能练，这个夏天你也能轻松练出好身材#健身 #健身干货 #徒手健身 #居家训练",
+   "channel": "群歌健身笔记",
+   "lang_query": "zh-Hans",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\hJMzAMpycUw.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "TranscriptsDisabled()"
+   },
+   "transcript_path": null,
+   "split": "train_channel",
+   "has_transcript": false,
+   "lang": "zh-Hans"
+  },
+  {
+   "id": "t31pTDzS9L4",
+   "origin": "new_s14",
+   "title": "1碗麵粉，2個雞蛋，5分鐘解決全家早餐，比饅頭好吃，比包子還香，【麗麗廚房】，#早餐餅的做法，#麵粉料理，#雞蛋食譜，#家常菜，#美食，#cooking，#food，#Recipe",
+   "channel": "麗麗廚房Queen",
+   "lang_query": "zh-Hant",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\t31pTDzS9L4.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "IpBlocked()"
+   },
+   "transcript_path": null,
+   "split": "eval_channel",
+   "has_transcript": false,
+   "lang": "zh-Hant"
+  },
+  {
+   "id": "rvFHSFKm0co",
+   "origin": "new_s14",
+   "title": "【家常菜】無水蔥油雞 Scallion Oil Chicken｜無水料理｜雞肉嫩滑｜蔥香十足",
+   "channel": "COOK1COOK煮一煮食譜網",
+   "lang_query": "zh-Hant",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\rvFHSFKm0co.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "IpBlocked()"
+   },
+   "transcript_path": null,
+   "split": "eval_channel",
+   "has_transcript": false,
+   "lang": "zh-Hant"
+  },
+  {
+   "id": "dOjaigCmupI",
+   "origin": "new_s14",
+   "title": "Honor 3C Unboxing",
+   "channel": "Clove Technology",
+   "lang_query": "zh-Hant",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\dOjaigCmupI.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "IpBlocked()"
+   },
+   "transcript_path": null,
+   "split": "eval_channel",
+   "has_transcript": false,
+   "lang": "zh-Hant"
+  },
+  {
+   "id": "fHM0VCAxrUc",
+   "origin": "new_s14",
+   "title": "Moyu meilong 3c unboxing plus example solves",
+   "channel": "Nanad",
+   "lang_query": "zh-Hant",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\fHM0VCAxrUc.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "no_segments"
+   },
+   "transcript_path": null,
+   "split": "eval_channel",
+   "has_transcript": false,
+   "lang": "zh-Hant"
+  },
+  {
+   "id": "V_9puLBH43s",
+   "origin": "new_s14",
+   "title": "京都必去的五個景點 #京都旅遊 #京都旅行 #京都 #京都観光",
+   "channel": "JBros不回家",
+   "lang_query": "zh-Hant",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\V_9puLBH43s.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "TranscriptsDisabled()"
+   },
+   "transcript_path": null,
+   "split": "train_channel",
+   "has_transcript": false,
+   "lang": "zh-Hant"
+  },
+  {
+   "id": "WcTZNZ_glo0",
+   "origin": "new_s14",
+   "title": "【京都大阪六天五夜｜帶你玩遍京都市區】🇯🇵",
+   "channel": "阿魚阿貴",
+   "lang_query": "zh-Hant",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\WcTZNZ_glo0.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "TranscriptsDisabled()"
+   },
+   "transcript_path": null,
+   "split": "train_channel",
+   "has_transcript": false,
+   "lang": "zh-Hant"
+  },
+  {
+   "id": "REk5vr1O1co",
+   "origin": "new_s14",
+   "title": "初心者におすすめな投資の勉強法 #投資家 #資産運用",
+   "channel": "プロトレーダーJenny先生",
+   "lang_query": "zh-Hant",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\REk5vr1O1co.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "IpBlocked()"
+   },
+   "transcript_path": null,
+   "split": "eval_channel",
+   "has_transcript": false,
+   "lang": "zh-Hant"
+  },
+  {
+   "id": "-qLx8iaRM_g",
+   "origin": "new_s14",
+   "title": "【保存版】2027年の新NISA成長投資枠はこう使え！",
+   "channel": "BANK ACADEMY / バンクアカデミー",
+   "lang_query": "zh-Hant",
+   "thumbnail_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\yt\\-qLx8iaRM_g.jpg",
+   "transcript": {
+    "ok": false,
+    "error": "IpBlocked()"
+   },
+   "transcript_path": null,
+   "split": "eval_channel",
+   "has_transcript": false,
+   "lang": "zh-Hant"
+  }
+ ],
+ "sns_synthetic": [
+  {
+   "id": "syn_ja_simple_post_01",
+   "origin": "prior_b38293d",
+   "split": "train_layout",
+   "scene": "simple_post",
+   "lang": "ja",
+   "authored_labels": {
+    "scene": "simple_post",
+    "lang": "ja",
+    "author": {
+     "name": "たかし",
+     "handle": "@takashi_note"
+    },
+    "body": "今日のランチは駅前の定食屋。焼き魚が思ったより大きくて、ご飯のおかわりを遠慮した。",
+    "quoted": null,
+    "ad": false,
+    "comments": [],
+    "timestamp": "3分"
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\synthetic\\syn_ja_simple_post_01.png"
+  },
+  {
+   "id": "syn_ja_quote_post_02",
+   "origin": "prior_b38293d",
+   "split": "train_layout",
+   "scene": "quote_post",
+   "lang": "ja",
+   "authored_labels": {
+    "scene": "quote_post",
+    "lang": "ja",
+    "author": {
+     "name": "みお",
+     "handle": "@mio_cafe"
+    },
+    "body": "pythonのfor文、内包表記にしたら読みにくくなったので元に戻した。正解はたぶんこれ。",
+    "quoted": {
+     "author": {
+      "name": "ゆずき",
+      "handle": "@yuzuki_daily"
+     },
+     "body": "週末に京都へ行く予定だけど天気予報が雨。傘を持っていくか迷っている。"
+    },
+    "ad": false,
+    "comments": [],
+    "timestamp": "3分"
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\synthetic\\syn_ja_quote_post_02.png"
+  },
+  {
+   "id": "syn_ja_reply_thread_03",
+   "origin": "prior_b38293d",
+   "split": "train_layout",
+   "scene": "reply_thread",
+   "lang": "ja",
+   "authored_labels": {
+    "scene": "reply_thread",
+    "lang": "ja",
+    "author": {
+     "name": "ゆずき",
+     "handle": "@yuzuki_daily"
+    },
+    "body": "週末に京都へ行く予定だけど天気予報が雨。傘を持っていくか迷っている。",
+    "quoted": null,
+    "ad": false,
+    "comments": [
+     {
+      "author": {
+       "name": "たかし",
+       "handle": "@takashi_note"
+      },
+      "body": "なるほど、それは知らなかった。"
+     },
+     {
+      "author": {
+       "name": "みお",
+       "handle": "@mio_cafe"
+      },
+      "body": "自分も同じこと思ってた。"
+     }
+    ],
+    "timestamp": "3分"
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\synthetic\\syn_ja_reply_thread_03.png"
+  },
+  {
+   "id": "syn_ja_promoted_ad_04",
+   "origin": "prior_b38293d",
+   "split": "train_layout",
+   "scene": "promoted_ad",
+   "lang": "ja",
+   "authored_labels": {
+    "scene": "promoted_ad",
+    "lang": "ja",
+    "author": {
+     "name": "たかし",
+     "handle": "@takashi_note"
+    },
+    "body": "新幹線の車内でノートPC開いてたら、隣の人が「それ、席まで届きますか？」って。届きません。",
+    "quoted": null,
+    "ad": true,
+    "comments": [],
+    "timestamp": "3分"
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\synthetic\\syn_ja_promoted_ad_04.png"
+  },
+  {
+   "id": "syn_ja_link_card_05",
+   "origin": "prior_b38293d",
+   "split": "train_layout",
+   "scene": "link_card",
+   "lang": "ja",
+   "authored_labels": {
+    "scene": "link_card",
+    "lang": "ja",
+    "author": {
+     "name": "みお",
+     "handle": "@mio_cafe"
+    },
+    "body": "今日のランチは駅前の定食屋。焼き魚が思ったより大きくて、ご飯のおかわりを遠慮した。",
+    "quoted": null,
+    "ad": false,
+    "comments": [],
+    "timestamp": "3分",
+    "card": {
+     "title": "新幹線の車内でノートPC開いてたら、隣の人が「それ、",
+     "site": "example-news.org"
+    }
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\synthetic\\syn_ja_link_card_05.png"
+  },
+  {
+   "id": "syn_ja_near_duplicate_06",
+   "origin": "prior_b38293d",
+   "split": "train_layout",
+   "scene": "near_duplicate",
+   "lang": "ja",
+   "authored_labels": {
+    "scene": "near_duplicate",
+    "lang": "ja",
+    "author": {
+     "name": "ゆずき",
+     "handle": "@yuzuki_daily"
+    },
+    "body": "今日のランチは駅前の定食屋。焼き魚が思ったより大きくて、ご飯のおかわりを遠慮した。",
+    "quoted": null,
+    "ad": false,
+    "comments": [],
+    "timestamp": "3分",
+    "duplicate_group": "ja_dup_group_0"
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\synthetic\\syn_ja_near_duplicate_06.png"
+  },
+  {
+   "id": "syn_en_simple_post_07",
+   "origin": "prior_b38293d",
+   "split": "train_layout",
+   "scene": "simple_post",
+   "lang": "en",
+   "authored_labels": {
+    "scene": "simple_post",
+    "lang": "en",
+    "author": {
+     "name": "Jordan Lee",
+     "handle": "@jordan_tech"
+    },
+    "body": "The museum was crowded but the special exhibit was worth the wait. Photos do not capture the scale.",
+    "quoted": null,
+    "ad": false,
+    "comments": [],
+    "timestamp": "3m"
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\synthetic\\syn_en_simple_post_07.png"
+  },
+  {
+   "id": "syn_en_quote_post_08",
+   "origin": "prior_b38293d",
+   "split": "train_layout",
+   "scene": "quote_post",
+   "lang": "en",
+   "authored_labels": {
+    "scene": "quote_post",
+    "lang": "en",
+    "author": {
+     "name": "Riley Park",
+     "handle": "@riley_cooks"
+    },
+    "body": "The Wikipedia rabbit hole started with trains and ended with a list of obsolete units of measurement.",
+    "quoted": {
+     "author": {
+      "name": "Casey Rivera",
+      "handle": "@casey_reads"
+     },
+     "body": "Tried a new recipe tonight: lemon garlic pasta. Simpler than expected and the leftovers are already gone."
+    },
+    "ad": false,
+    "comments": [],
+    "timestamp": "3m"
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\synthetic\\syn_en_quote_post_08.png"
+  },
+  {
+   "id": "syn_en_reply_thread_09",
+   "origin": "prior_b38293d",
+   "split": "train_layout",
+   "scene": "reply_thread",
+   "lang": "en",
+   "authored_labels": {
+    "scene": "reply_thread",
+    "lang": "en",
+    "author": {
+     "name": "Casey Rivera",
+     "handle": "@casey_reads"
+    },
+    "body": "Tried a new recipe tonight: lemon garlic pasta. Simpler than expected and the leftovers are already gone.",
+    "quoted": null,
+    "ad": false,
+    "comments": [
+     {
+      "author": {
+       "name": "Jordan Lee",
+       "handle": "@jordan_tech"
+      },
+      "body": "Fair point, I had not thought of that."
+     },
+     {
+      "author": {
+       "name": "Riley Park",
+       "handle": "@riley_cooks"
+      },
+      "body": "Same here, I was thinking the same thing."
+     }
+    ],
+    "timestamp": "3m"
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\synthetic\\syn_en_reply_thread_09.png"
+  },
+  {
+   "id": "syn_en_promoted_ad_10",
+   "origin": "prior_b38293d",
+   "split": "train_layout",
+   "scene": "promoted_ad",
+   "lang": "en",
+   "authored_labels": {
+    "scene": "promoted_ad",
+    "lang": "en",
+    "author": {
+     "name": "Jordan Lee",
+     "handle": "@jordan_tech"
+    },
+    "body": "Hot take: a good README saves more time than a clever abstraction. Ask me how I learned this.",
+    "quoted": null,
+    "ad": true,
+    "comments": [],
+    "timestamp": "3m"
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\synthetic\\syn_en_promoted_ad_10.png"
+  },
+  {
+   "id": "syn_en_link_card_11",
+   "origin": "prior_b38293d",
+   "split": "train_layout",
+   "scene": "link_card",
+   "lang": "en",
+   "authored_labels": {
+    "scene": "link_card",
+    "lang": "en",
+    "author": {
+     "name": "Riley Park",
+     "handle": "@riley_cooks"
+    },
+    "body": "The museum was crowded but the special exhibit was worth the wait. Photos do not capture the scale.",
+    "quoted": null,
+    "ad": false,
+    "comments": [],
+    "timestamp": "3m",
+    "card": {
+     "title": "Hot take: a good README sa",
+     "site": "example-news.org"
+    }
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\synthetic\\syn_en_link_card_11.png"
+  },
+  {
+   "id": "syn_en_near_duplicate_12",
+   "origin": "prior_b38293d",
+   "split": "train_layout",
+   "scene": "near_duplicate",
+   "lang": "en",
+   "authored_labels": {
+    "scene": "near_duplicate",
+    "lang": "en",
+    "author": {
+     "name": "Casey Rivera",
+     "handle": "@casey_reads"
+    },
+    "body": "The museum was crowded but the special exhibit was worth the wait. Photos do not capture the scale.",
+    "quoted": null,
+    "ad": false,
+    "comments": [],
+    "timestamp": "3m",
+    "duplicate_group": "en_dup_group_0"
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\synthetic\\syn_en_near_duplicate_12.png"
+  },
+  {
+   "id": "syn_zhHans_simple_post_13",
+   "origin": "prior_b38293d",
+   "split": "train_layout",
+   "scene": "simple_post",
+   "lang": "zh-Hans",
+   "authored_labels": {
+    "scene": "simple_post",
+    "lang": "zh-Hans",
+    "author": {
+     "name": "阿杰",
+     "handle": "@ajie_food"
+    },
+    "body": "周末去爬山，山顶的风很大，但是云海真的很好看，下次想早点出发看日出。",
+    "quoted": null,
+    "ad": false,
+    "comments": [],
+    "timestamp": "2小时"
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\synthetic\\syn_zhHans_simple_post_13.png"
+  },
+  {
+   "id": "syn_zhHans_quote_post_14",
+   "origin": "prior_b38293d",
+   "split": "train_layout",
+   "scene": "quote_post",
+   "lang": "zh-Hans",
+   "authored_labels": {
+    "scene": "quote_post",
+    "lang": "zh-Hans",
+    "author": {
+     "name": "思雨",
+     "handle": "@siyu_notes"
+    },
+    "body": "试了一下新的菜谱：番茄牛腩。炖的时间久了点，但味道比想象中好。",
+    "quoted": {
+     "author": {
+      "name": "小林",
+      "handle": "@xiaolin_dev"
+     },
+     "body": "刚读完一篇关于城市绿化的报道，数据很多，结论却很简单：树多一点，夏天好过一点。"
+    },
+    "ad": false,
+    "comments": [],
+    "timestamp": "2小时"
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\synthetic\\syn_zhHans_quote_post_14.png"
+  },
+  {
+   "id": "syn_zhHans_reply_thread_15",
+   "origin": "prior_b38293d",
+   "split": "train_layout",
+   "scene": "reply_thread",
+   "lang": "zh-Hans",
+   "authored_labels": {
+    "scene": "reply_thread",
+    "lang": "zh-Hans",
+    "author": {
+     "name": "小林",
+     "handle": "@xiaolin_dev"
+    },
+    "body": "刚读完一篇关于城市绿化的报道，数据很多，结论却很简单：树多一点，夏天好过一点。",
+    "quoted": null,
+    "ad": false,
+    "comments": [
+     {
+      "author": {
+       "name": "阿杰",
+       "handle": "@ajie_food"
+      },
+      "body": "原来如此，我之前没想到。"
+     },
+     {
+      "author": {
+       "name": "思雨",
+       "handle": "@siyu_notes"
+      },
+      "body": "我也是这么想的。"
+     }
+    ],
+    "timestamp": "2小时"
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\synthetic\\syn_zhHans_reply_thread_15.png"
+  },
+  {
+   "id": "syn_zhHans_promoted_ad_16",
+   "origin": "prior_b38293d",
+   "split": "train_layout",
+   "scene": "promoted_ad",
+   "lang": "zh-Hans",
+   "authored_labels": {
+    "scene": "promoted_ad",
+    "lang": "zh-Hans",
+    "author": {
+     "name": "阿杰",
+     "handle": "@ajie_food"
+    },
+    "body": "今天的地铁上有人在看编程教程，我瞄了一眼发现居然是我收藏夹里的那一集。",
+    "quoted": null,
+    "ad": true,
+    "comments": [],
+    "timestamp": "2小时"
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\synthetic\\syn_zhHans_promoted_ad_16.png"
+  },
+  {
+   "id": "syn_zhHans_link_card_17",
+   "origin": "prior_b38293d",
+   "split": "train_layout",
+   "scene": "link_card",
+   "lang": "zh-Hans",
+   "authored_labels": {
+    "scene": "link_card",
+    "lang": "zh-Hans",
+    "author": {
+     "name": "思雨",
+     "handle": "@siyu_notes"
+    },
+    "body": "周末去爬山，山顶的风很大，但是云海真的很好看，下次想早点出发看日出。",
+    "quoted": null,
+    "ad": false,
+    "comments": [],
+    "timestamp": "2小时",
+    "card": {
+     "title": "今天的地铁上有人在看编程教程，我瞄了一眼发现居然是我",
+     "site": "example-news.org"
+    }
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\synthetic\\syn_zhHans_link_card_17.png"
+  },
+  {
+   "id": "syn_zhHans_near_duplicate_18",
+   "origin": "prior_b38293d",
+   "split": "train_layout",
+   "scene": "near_duplicate",
+   "lang": "zh-Hans",
+   "authored_labels": {
+    "scene": "near_duplicate",
+    "lang": "zh-Hans",
+    "author": {
+     "name": "小林",
+     "handle": "@xiaolin_dev"
+    },
+    "body": "周末去爬山，山顶的风很大，但是云海真的很好看，下次想早点出发看日出。",
+    "quoted": null,
+    "ad": false,
+    "comments": [],
+    "timestamp": "2小时",
+    "duplicate_group": "zh-Hans_dup_group_0"
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\synthetic\\syn_zhHans_near_duplicate_18.png"
+  },
+  {
+   "id": "syn_zhHant_simple_post_19",
+   "origin": "prior_b38293d",
+   "split": "train_layout",
+   "scene": "simple_post",
+   "lang": "zh-Hant",
+   "authored_labels": {
+    "scene": "simple_post",
+    "lang": "zh-Hant",
+    "author": {
+     "name": "阿宏",
+     "handle": "@ahong_news"
+    },
+    "body": "捷運上看到有人在讀旅行指南，想起去年去台南那幾天，每天都吃得好飽。",
+    "quoted": null,
+    "ad": false,
+    "comments": [],
+    "timestamp": "2小時"
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\synthetic\\syn_zhHant_simple_post_19.png"
+  },
+  {
+   "id": "syn_zhHant_quote_post_20",
+   "origin": "prior_b38293d",
+   "split": "train_layout",
+   "scene": "quote_post",
+   "lang": "zh-Hant",
+   "authored_labels": {
+    "scene": "quote_post",
+    "lang": "zh-Hant",
+    "author": {
+     "name": "怡君",
+     "handle": "@yijun_travel"
+    },
+    "body": "今天在咖啡廳讀書，隔壁桌的貓一直盯著我的蛋糕看。我最後分了一小口給牠。",
+    "quoted": {
+     "author": {
+      "name": "小婷",
+      "handle": "@xiaoting_tw"
+     },
+     "body": "新聞說下週會降溫，剛好把冬天的大衣拿出來整理，口袋裡還找到去年的發票。"
+    },
+    "ad": false,
+    "comments": [],
+    "timestamp": "2小時"
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\synthetic\\syn_zhHant_quote_post_20.png"
+  },
+  {
+   "id": "syn_zhHant_reply_thread_21",
+   "origin": "prior_b38293d",
+   "split": "train_layout",
+   "scene": "reply_thread",
+   "lang": "zh-Hant",
+   "authored_labels": {
+    "scene": "reply_thread",
+    "lang": "zh-Hant",
+    "author": {
+     "name": "小婷",
+     "handle": "@xiaoting_tw"
+    },
+    "body": "新聞說下週會降溫，剛好把冬天的大衣拿出來整理，口袋裡還找到去年的發票。",
+    "quoted": null,
+    "ad": false,
+    "comments": [
+     {
+      "author": {
+       "name": "阿宏",
+       "handle": "@ahong_news"
+      },
+      "body": "原來如此，我之前沒想到。"
+     },
+     {
+      "author": {
+       "name": "怡君",
+       "handle": "@yijun_travel"
+      },
+      "body": "我也是這麼想的。"
+     }
+    ],
+    "timestamp": "2小時"
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\synthetic\\syn_zhHant_reply_thread_21.png"
+  },
+  {
+   "id": "syn_zhHant_promoted_ad_22",
+   "origin": "prior_b38293d",
+   "split": "train_layout",
+   "scene": "promoted_ad",
+   "lang": "zh-Hant",
+   "authored_labels": {
+    "scene": "promoted_ad",
+    "lang": "zh-Hant",
+    "author": {
+     "name": "阿宏",
+     "handle": "@ahong_news"
+    },
+    "body": "第一次自己做麵包，外皮有點硬，但是切開的時候香味還是讓人很開心。",
+    "quoted": null,
+    "ad": true,
+    "comments": [],
+    "timestamp": "2小時"
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\synthetic\\syn_zhHant_promoted_ad_22.png"
+  },
+  {
+   "id": "syn_zhHant_link_card_23",
+   "origin": "prior_b38293d",
+   "split": "train_layout",
+   "scene": "link_card",
+   "lang": "zh-Hant",
+   "authored_labels": {
+    "scene": "link_card",
+    "lang": "zh-Hant",
+    "author": {
+     "name": "怡君",
+     "handle": "@yijun_travel"
+    },
+    "body": "捷運上看到有人在讀旅行指南，想起去年去台南那幾天，每天都吃得好飽。",
+    "quoted": null,
+    "ad": false,
+    "comments": [],
+    "timestamp": "2小時",
+    "card": {
+     "title": "第一次自己做麵包，外皮有點硬，但是切開的時候香味還是",
+     "site": "example-news.org"
+    }
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\synthetic\\syn_zhHant_link_card_23.png"
+  },
+  {
+   "id": "syn_zhHant_near_duplicate_24",
+   "origin": "prior_b38293d",
+   "split": "train_layout",
+   "scene": "near_duplicate",
+   "lang": "zh-Hant",
+   "authored_labels": {
+    "scene": "near_duplicate",
+    "lang": "zh-Hant",
+    "author": {
+     "name": "小婷",
+     "handle": "@xiaoting_tw"
+    },
+    "body": "捷運上看到有人在讀旅行指南，想起去年去台南那幾天，每天都吃得好飽。",
+    "quoted": null,
+    "ad": false,
+    "comments": [],
+    "timestamp": "2小時",
+    "duplicate_group": "zh-Hant_dup_group_0"
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\synthetic\\syn_zhHant_near_duplicate_24.png"
+  },
+  {
+   "id": "s14syn_ja_image_post_01",
+   "origin": "new_s14",
+   "split": "eval_sns_unseen_layout",
+   "scene": "image_post",
+   "lang": "ja",
+   "authored_labels": {
+    "scene": "image_post",
+    "lang": "ja",
+    "author": {
+     "name": "たかし",
+     "handle": "@takashi_note"
+    },
+    "body": "今日のランチは駅前の定食屋。焼き魚が思ったより大きくて、ご飯のおかわりを遠慮した。",
+    "quoted": null,
+    "ad": false,
+    "comments": [],
+    "posts": [],
+    "notifications": [],
+    "has_image": true,
+    "image_alt": "夕焼けの駅舎の写真"
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\synthetic\\s14syn_ja_image_post_01.png"
+  },
+  {
+   "id": "s14syn_ja_quote_reply_02",
+   "origin": "new_s14",
+   "split": "eval_sns_unseen_layout",
+   "scene": "quote_reply",
+   "lang": "ja",
+   "authored_labels": {
+    "scene": "quote_reply",
+    "lang": "ja",
+    "author": {
+     "name": "みお",
+     "handle": "@mio_cafe"
+    },
+    "body": "pythonのfor文、内包表記にしたら読みにくくなったので元に戻した。正解はたぶんこれ。",
+    "quoted": {
+     "author": {
+      "name": "ゆずき",
+      "handle": "@yuzuki_daily"
+     },
+     "body": "週末に京都へ行く予定だけど天気予報が雨。傘を持っていくか迷っている。"
+    },
+    "ad": false,
+    "comments": [
+     {
+      "author": {
+       "name": "たかし",
+       "handle": "@takashi_note"
+      },
+      "body": "新幹線の車内でノートPC開いてたら、隣の人が「それ、席まで届きますか？」って。届きません。"
+     }
+    ],
+    "posts": [],
+    "notifications": []
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\synthetic\\s14syn_ja_quote_reply_02.png"
+  },
+  {
+   "id": "s14syn_ja_timeline_two_03",
+   "origin": "new_s14",
+   "split": "eval_sns_unseen_layout",
+   "scene": "timeline_two",
+   "lang": "ja",
+   "authored_labels": {
+    "scene": "timeline_two",
+    "lang": "ja",
+    "author": {
+     "name": "ゆずき",
+     "handle": "@yuzuki_daily"
+    },
+    "body": "週末に京都へ行く予定だけど天気予報が雨。傘を持っていくか迷っている。",
+    "quoted": null,
+    "ad": false,
+    "comments": [],
+    "posts": [
+     {
+      "author": {
+       "name": "ゆずき",
+       "handle": "@yuzuki_daily"
+      },
+      "body": "週末に京都へ行く予定だけど天気予報が雨。傘を持っていくか迷っている。"
+     },
+     {
+      "author": {
+       "name": "たかし",
+       "handle": "@takashi_note"
+      },
+      "body": "新幹線の車内でノートPC開いてたら、隣の人が「それ、席まで届きますか？」って。届きません。"
+     }
+    ],
+    "notifications": []
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\synthetic\\s14syn_ja_timeline_two_03.png"
+  },
+  {
+   "id": "s14syn_ja_search_results_04",
+   "origin": "new_s14",
+   "split": "eval_sns_unseen_layout",
+   "scene": "search_results",
+   "lang": "ja",
+   "authored_labels": {
+    "scene": "search_results",
+    "lang": "ja",
+    "author": {
+     "name": "たかし",
+     "handle": "@takashi_note"
+    },
+    "body": "新幹線の車内でノートPC開いてたら、隣の人が「それ、席まで届きますか？」って。届きません。",
+    "quoted": null,
+    "ad": false,
+    "comments": [],
+    "posts": [
+     {
+      "author": {
+       "name": "たかし",
+       "handle": "@takashi_note"
+      },
+      "body": "新幹線の車内でノートPC開いてたら、隣の人が「それ、席まで届きますか？」って。届きません。"
+     },
+     {
+      "author": {
+       "name": "みお",
+       "handle": "@mio_cafe"
+      },
+      "body": "今日のランチは駅前の定食屋。焼き魚が思ったより大きくて、ご飯のおかわりを遠慮した。"
+     },
+     {
+      "author": {
+       "name": "ゆずき",
+       "handle": "@yuzuki_daily"
+      },
+      "body": "pythonのfor文、内包表記にしたら読みにくくなったので元に戻した。正解はたぶんこれ。"
+     }
+    ],
+    "notifications": []
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\synthetic\\s14syn_ja_search_results_04.png"
+  },
+  {
+   "id": "s14syn_ja_notification_05",
+   "origin": "new_s14",
+   "split": "eval_sns_unseen_layout",
+   "scene": "notification",
+   "lang": "ja",
+   "authored_labels": {
+    "scene": "notification",
+    "lang": "ja",
+    "author": {
+     "name": "みお",
+     "handle": "@mio_cafe"
+    },
+    "body": "今日のランチは駅前の定食屋。焼き魚が思ったより大きくて、ご飯のおかわりを遠慮した。",
+    "quoted": null,
+    "ad": false,
+    "comments": [],
+    "posts": [],
+    "notifications": [
+     {
+      "actor": {
+       "name": "みお",
+       "handle": "@mio_cafe"
+      },
+      "text": "があなたのポストにいいねしました"
+     },
+     {
+      "actor": {
+       "name": "ゆずき",
+       "handle": "@yuzuki_daily"
+      },
+      "text": "があなたをメンションしました"
+     }
+    ]
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\synthetic\\s14syn_ja_notification_05.png"
+  },
+  {
+   "id": "s14syn_en_image_post_06",
+   "origin": "new_s14",
+   "split": "eval_sns_unseen_layout",
+   "scene": "image_post",
+   "lang": "en",
+   "authored_labels": {
+    "scene": "image_post",
+    "lang": "en",
+    "author": {
+     "name": "Casey Rivera",
+     "handle": "@casey_reads"
+    },
+    "body": "Hot take: a good README saves more time than a clever abstraction. Ask me how I learned this.",
+    "quoted": null,
+    "ad": false,
+    "comments": [],
+    "posts": [],
+    "notifications": [],
+    "has_image": true,
+    "image_alt": "photo of a station at sunset"
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\synthetic\\s14syn_en_image_post_06.png"
+  },
+  {
+   "id": "s14syn_en_quote_reply_07",
+   "origin": "new_s14",
+   "split": "eval_sns_unseen_layout",
+   "scene": "quote_reply",
+   "lang": "en",
+   "authored_labels": {
+    "scene": "quote_reply",
+    "lang": "en",
+    "author": {
+     "name": "Jordan Lee",
+     "handle": "@jordan_tech"
+    },
+    "body": "The museum was crowded but the special exhibit was worth the wait. Photos do not capture the scale.",
+    "quoted": {
+     "author": {
+      "name": "Riley Park",
+      "handle": "@riley_cooks"
+     },
+     "body": "The Wikipedia rabbit hole started with trains and ended with a list of obsolete units of measurement."
+    },
+    "ad": false,
+    "comments": [
+     {
+      "author": {
+       "name": "Casey Rivera",
+       "handle": "@casey_reads"
+      },
+      "body": "Tried a new recipe tonight: lemon garlic pasta. Simpler than expected and the leftovers are already gone."
+     }
+    ],
+    "posts": [],
+    "notifications": []
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\synthetic\\s14syn_en_quote_reply_07.png"
+  },
+  {
+   "id": "s14syn_en_timeline_two_08",
+   "origin": "new_s14",
+   "split": "eval_sns_unseen_layout",
+   "scene": "timeline_two",
+   "lang": "en",
+   "authored_labels": {
+    "scene": "timeline_two",
+    "lang": "en",
+    "author": {
+     "name": "Riley Park",
+     "handle": "@riley_cooks"
+    },
+    "body": "The Wikipedia rabbit hole started with trains and ended with a list of obsolete units of measurement.",
+    "quoted": null,
+    "ad": false,
+    "comments": [],
+    "posts": [
+     {
+      "author": {
+       "name": "Riley Park",
+       "handle": "@riley_cooks"
+      },
+      "body": "The Wikipedia rabbit hole started with trains and ended with a list of obsolete units of measurement."
+     },
+     {
+      "author": {
+       "name": "Casey Rivera",
+       "handle": "@casey_reads"
+      },
+      "body": "Tried a new recipe tonight: lemon garlic pasta. Simpler than expected and the leftovers are already gone."
+     }
+    ],
+    "notifications": []
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\synthetic\\s14syn_en_timeline_two_08.png"
+  },
+  {
+   "id": "s14syn_en_search_results_09",
+   "origin": "new_s14",
+   "split": "eval_sns_unseen_layout",
+   "scene": "search_results",
+   "lang": "en",
+   "authored_labels": {
+    "scene": "search_results",
+    "lang": "en",
+    "author": {
+     "name": "Casey Rivera",
+     "handle": "@casey_reads"
+    },
+    "body": "Tried a new recipe tonight: lemon garlic pasta. Simpler than expected and the leftovers are already gone.",
+    "quoted": null,
+    "ad": false,
+    "comments": [],
+    "posts": [
+     {
+      "author": {
+       "name": "Casey Rivera",
+       "handle": "@casey_reads"
+      },
+      "body": "Tried a new recipe tonight: lemon garlic pasta. Simpler than expected and the leftovers are already gone."
+     },
+     {
+      "author": {
+       "name": "Jordan Lee",
+       "handle": "@jordan_tech"
+      },
+      "body": "Hot take: a good README saves more time than a clever abstraction. Ask me how I learned this."
+     },
+     {
+      "author": {
+       "name": "Riley Park",
+       "handle": "@riley_cooks"
+      },
+      "body": "The museum was crowded but the special exhibit was worth the wait. Photos do not capture the scale."
+     }
+    ],
+    "notifications": []
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\synthetic\\s14syn_en_search_results_09.png"
+  },
+  {
+   "id": "s14syn_en_notification_10",
+   "origin": "new_s14",
+   "split": "eval_sns_unseen_layout",
+   "scene": "notification",
+   "lang": "en",
+   "authored_labels": {
+    "scene": "notification",
+    "lang": "en",
+    "author": {
+     "name": "Jordan Lee",
+     "handle": "@jordan_tech"
+    },
+    "body": "Hot take: a good README saves more time than a clever abstraction. Ask me how I learned this.",
+    "quoted": null,
+    "ad": false,
+    "comments": [],
+    "posts": [],
+    "notifications": [
+     {
+      "actor": {
+       "name": "Jordan Lee",
+       "handle": "@jordan_tech"
+      },
+      "text": "liked your post"
+     },
+     {
+      "actor": {
+       "name": "Riley Park",
+       "handle": "@riley_cooks"
+      },
+      "text": "mentioned you"
+     }
+    ]
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\synthetic\\s14syn_en_notification_10.png"
+  },
+  {
+   "id": "s14syn_zhHans_image_post_11",
+   "origin": "new_s14",
+   "split": "eval_sns_unseen_layout",
+   "scene": "image_post",
+   "lang": "zh-Hans",
+   "authored_labels": {
+    "scene": "image_post",
+    "lang": "zh-Hans",
+    "author": {
+     "name": "思雨",
+     "handle": "@siyu_notes"
+    },
+    "body": "刚读完一篇关于城市绿化的报道，数据很多，结论却很简单：树多一点，夏天好过一点。",
+    "quoted": null,
+    "ad": false,
+    "comments": [],
+    "posts": [],
+    "notifications": [],
+    "has_image": true,
+    "image_alt": "夕阳下的车站照片"
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\synthetic\\s14syn_zhHans_image_post_11.png"
+  },
+  {
+   "id": "s14syn_zhHans_quote_reply_12",
+   "origin": "new_s14",
+   "split": "eval_sns_unseen_layout",
+   "scene": "quote_reply",
+   "lang": "zh-Hans",
+   "authored_labels": {
+    "scene": "quote_reply",
+    "lang": "zh-Hans",
+    "author": {
+     "name": "小林",
+     "handle": "@xiaolin_dev"
+    },
+    "body": "今天的地铁上有人在看编程教程，我瞄了一眼发现居然是我收藏夹里的那一集。",
+    "quoted": {
+     "author": {
+      "name": "阿杰",
+      "handle": "@ajie_food"
+     },
+     "body": "周末去爬山，山顶的风很大，但是云海真的很好看，下次想早点出发看日出。"
+    },
+    "ad": false,
+    "comments": [
+     {
+      "author": {
+       "name": "思雨",
+       "handle": "@siyu_notes"
+      },
+      "body": "试了一下新的菜谱：番茄牛腩。炖的时间久了点，但味道比想象中好。"
+     }
+    ],
+    "posts": [],
+    "notifications": []
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\synthetic\\s14syn_zhHans_quote_reply_12.png"
+  },
+  {
+   "id": "s14syn_zhHans_timeline_two_13",
+   "origin": "new_s14",
+   "split": "eval_sns_unseen_layout",
+   "scene": "timeline_two",
+   "lang": "zh-Hans",
+   "authored_labels": {
+    "scene": "timeline_two",
+    "lang": "zh-Hans",
+    "author": {
+     "name": "阿杰",
+     "handle": "@ajie_food"
+    },
+    "body": "周末去爬山，山顶的风很大，但是云海真的很好看，下次想早点出发看日出。",
+    "quoted": null,
+    "ad": false,
+    "comments": [],
+    "posts": [
+     {
+      "author": {
+       "name": "阿杰",
+       "handle": "@ajie_food"
+      },
+      "body": "周末去爬山，山顶的风很大，但是云海真的很好看，下次想早点出发看日出。"
+     },
+     {
+      "author": {
+       "name": "思雨",
+       "handle": "@siyu_notes"
+      },
+      "body": "试了一下新的菜谱：番茄牛腩。炖的时间久了点，但味道比想象中好。"
+     }
+    ],
+    "notifications": []
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\synthetic\\s14syn_zhHans_timeline_two_13.png"
+  },
+  {
+   "id": "s14syn_zhHans_search_results_14",
+   "origin": "new_s14",
+   "split": "eval_sns_unseen_layout",
+   "scene": "search_results",
+   "lang": "zh-Hans",
+   "authored_labels": {
+    "scene": "search_results",
+    "lang": "zh-Hans",
+    "author": {
+     "name": "思雨",
+     "handle": "@siyu_notes"
+    },
+    "body": "试了一下新的菜谱：番茄牛腩。炖的时间久了点，但味道比想象中好。",
+    "quoted": null,
+    "ad": false,
+    "comments": [],
+    "posts": [
+     {
+      "author": {
+       "name": "思雨",
+       "handle": "@siyu_notes"
+      },
+      "body": "试了一下新的菜谱：番茄牛腩。炖的时间久了点，但味道比想象中好。"
+     },
+     {
+      "author": {
+       "name": "小林",
+       "handle": "@xiaolin_dev"
+      },
+      "body": "刚读完一篇关于城市绿化的报道，数据很多，结论却很简单：树多一点，夏天好过一点。"
+     },
+     {
+      "author": {
+       "name": "阿杰",
+       "handle": "@ajie_food"
+      },
+      "body": "今天的地铁上有人在看编程教程，我瞄了一眼发现居然是我收藏夹里的那一集。"
+     }
+    ],
+    "notifications": []
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\synthetic\\s14syn_zhHans_search_results_14.png"
+  },
+  {
+   "id": "s14syn_zhHans_notification_15",
+   "origin": "new_s14",
+   "split": "eval_sns_unseen_layout",
+   "scene": "notification",
+   "lang": "zh-Hans",
+   "authored_labels": {
+    "scene": "notification",
+    "lang": "zh-Hans",
+    "author": {
+     "name": "小林",
+     "handle": "@xiaolin_dev"
+    },
+    "body": "刚读完一篇关于城市绿化的报道，数据很多，结论却很简单：树多一点，夏天好过一点。",
+    "quoted": null,
+    "ad": false,
+    "comments": [],
+    "posts": [],
+    "notifications": [
+     {
+      "actor": {
+       "name": "小林",
+       "handle": "@xiaolin_dev"
+      },
+      "text": "赞了你的帖子"
+     },
+     {
+      "actor": {
+       "name": "阿杰",
+       "handle": "@ajie_food"
+      },
+      "text": "提到了你"
+     }
+    ]
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\synthetic\\s14syn_zhHans_notification_15.png"
+  },
+  {
+   "id": "s14syn_zhHant_image_post_16",
+   "origin": "new_s14",
+   "split": "eval_sns_unseen_layout",
+   "scene": "image_post",
+   "lang": "zh-Hant",
+   "authored_labels": {
+    "scene": "image_post",
+    "lang": "zh-Hant",
+    "author": {
+     "name": "阿宏",
+     "handle": "@ahong_news"
+    },
+    "body": "今天在咖啡廳讀書，隔壁桌的貓一直盯著我的蛋糕看。我最後分了一小口給牠。",
+    "quoted": null,
+    "ad": false,
+    "comments": [],
+    "posts": [],
+    "notifications": [],
+    "has_image": true,
+    "image_alt": "夕陽下的車站照片"
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\synthetic\\s14syn_zhHant_image_post_16.png"
+  },
+  {
+   "id": "s14syn_zhHant_quote_reply_17",
+   "origin": "new_s14",
+   "split": "eval_sns_unseen_layout",
+   "scene": "quote_reply",
+   "lang": "zh-Hant",
+   "authored_labels": {
+    "scene": "quote_reply",
+    "lang": "zh-Hant",
+    "author": {
+     "name": "怡君",
+     "handle": "@yijun_travel"
+    },
+    "body": "新聞說下週會降溫，剛好把冬天的大衣拿出來整理，口袋裡還找到去年的發票。",
+    "quoted": {
+     "author": {
+      "name": "小婷",
+      "handle": "@xiaoting_tw"
+     },
+     "body": "第一次自己做麵包，外皮有點硬，但是切開的時候香味還是讓人很開心。"
+    },
+    "ad": false,
+    "comments": [
+     {
+      "author": {
+       "name": "阿宏",
+       "handle": "@ahong_news"
+      },
+      "body": "捷運上看到有人在讀旅行指南，想起去年去台南那幾天，每天都吃得好飽。"
+     }
+    ],
+    "posts": [],
+    "notifications": []
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\synthetic\\s14syn_zhHant_quote_reply_17.png"
+  },
+  {
+   "id": "s14syn_zhHant_timeline_two_18",
+   "origin": "new_s14",
+   "split": "eval_sns_unseen_layout",
+   "scene": "timeline_two",
+   "lang": "zh-Hant",
+   "authored_labels": {
+    "scene": "timeline_two",
+    "lang": "zh-Hant",
+    "author": {
+     "name": "小婷",
+     "handle": "@xiaoting_tw"
+    },
+    "body": "第一次自己做麵包，外皮有點硬，但是切開的時候香味還是讓人很開心。",
+    "quoted": null,
+    "ad": false,
+    "comments": [],
+    "posts": [
+     {
+      "author": {
+       "name": "小婷",
+       "handle": "@xiaoting_tw"
+      },
+      "body": "第一次自己做麵包，外皮有點硬，但是切開的時候香味還是讓人很開心。"
+     },
+     {
+      "author": {
+       "name": "阿宏",
+       "handle": "@ahong_news"
+      },
+      "body": "捷運上看到有人在讀旅行指南，想起去年去台南那幾天，每天都吃得好飽。"
+     }
+    ],
+    "notifications": []
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\synthetic\\s14syn_zhHant_timeline_two_18.png"
+  },
+  {
+   "id": "s14syn_zhHant_search_results_19",
+   "origin": "new_s14",
+   "split": "eval_sns_unseen_layout",
+   "scene": "search_results",
+   "lang": "zh-Hant",
+   "authored_labels": {
+    "scene": "search_results",
+    "lang": "zh-Hant",
+    "author": {
+     "name": "阿宏",
+     "handle": "@ahong_news"
+    },
+    "body": "捷運上看到有人在讀旅行指南，想起去年去台南那幾天，每天都吃得好飽。",
+    "quoted": null,
+    "ad": false,
+    "comments": [],
+    "posts": [
+     {
+      "author": {
+       "name": "阿宏",
+       "handle": "@ahong_news"
+      },
+      "body": "捷運上看到有人在讀旅行指南，想起去年去台南那幾天，每天都吃得好飽。"
+     },
+     {
+      "author": {
+       "name": "怡君",
+       "handle": "@yijun_travel"
+      },
+      "body": "今天在咖啡廳讀書，隔壁桌的貓一直盯著我的蛋糕看。我最後分了一小口給牠。"
+     },
+     {
+      "author": {
+       "name": "小婷",
+       "handle": "@xiaoting_tw"
+      },
+      "body": "新聞說下週會降溫，剛好把冬天的大衣拿出來整理，口袋裡還找到去年的發票。"
+     }
+    ],
+    "notifications": []
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\synthetic\\s14syn_zhHant_search_results_19.png"
+  },
+  {
+   "id": "s14syn_zhHant_notification_20",
+   "origin": "new_s14",
+   "split": "eval_sns_unseen_layout",
+   "scene": "notification",
+   "lang": "zh-Hant",
+   "authored_labels": {
+    "scene": "notification",
+    "lang": "zh-Hant",
+    "author": {
+     "name": "怡君",
+     "handle": "@yijun_travel"
+    },
+    "body": "今天在咖啡廳讀書，隔壁桌的貓一直盯著我的蛋糕看。我最後分了一小口給牠。",
+    "quoted": null,
+    "ad": false,
+    "comments": [],
+    "posts": [],
+    "notifications": [
+     {
+      "actor": {
+       "name": "怡君",
+       "handle": "@yijun_travel"
+      },
+      "text": "喜歡了你的貼文"
+     },
+     {
+      "actor": {
+       "name": "小婷",
+       "handle": "@xiaoting_tw"
+      },
+      "text": "提到了你"
+     }
+    ]
+   },
+   "screenshot_ok": true,
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\synthetic\\s14syn_zhHant_notification_20.png"
+  }
+ ],
+ "sns_real": [
+  {
+   "id": "twitter_x_d04645df",
+   "origin": "prior_b38293d",
+   "cluster": "twitter_x",
+   "license": "Public domain",
+   "commons_title": "File:Screenshot of X (Twitter) login.png",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\sns\\twitter_x_d04645df.png"
+  },
+  {
+   "id": "twitter_x_f925177c",
+   "origin": "prior_b38293d",
+   "cluster": "twitter_x",
+   "license": "CC BY-SA 4.0",
+   "commons_title": "File:Screenshot of twitter unsing kezdőlap.jpeg",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\sns\\twitter_x_f925177c.png"
+  },
+  {
+   "id": "twitter_x_784be9f5",
+   "origin": "prior_b38293d",
+   "cluster": "twitter_x",
+   "license": "CC BY-SA 4.0",
+   "commons_title": "File:Twitter Lite screenshot.png",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\sns\\twitter_x_784be9f5.png"
+  },
+  {
+   "id": "twitter_x_944866fe",
+   "origin": "prior_b38293d",
+   "cluster": "twitter_x",
+   "license": "CC BY-SA 4.0",
+   "commons_title": "File:Screenshot of a Notification in Twitter.png",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\sns\\twitter_x_944866fe.png"
+  },
+  {
+   "id": "twitter_x_4ae785cb",
+   "origin": "prior_b38293d",
+   "cluster": "twitter_x",
+   "license": "Public domain",
+   "commons_title": "File:Rahm Emanuel Hankyu Very Much tweet May 2022.png",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\sns\\twitter_x_4ae785cb.png"
+  },
+  {
+   "id": "twitter_x_e8a9f1e3",
+   "origin": "prior_b38293d",
+   "cluster": "twitter_x",
+   "license": "Public domain",
+   "commons_title": "File:NOAA GLERL Press Release on an Indefinite Hiatus for the GLERL's Communication Services.png",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\sns\\twitter_x_e8a9f1e3.png"
+  },
+  {
+   "id": "twitter_x_4c60e80e",
+   "origin": "prior_b38293d",
+   "cluster": "twitter_x",
+   "license": "CC BY-SA 4.0",
+   "commons_title": "File:Txiotesia66 Jone Bilbao 2022.png",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\sns\\twitter_x_4c60e80e.png"
+  },
+  {
+   "id": "twitter_x_c6800ba2",
+   "origin": "prior_b38293d",
+   "cluster": "twitter_x",
+   "license": "Public domain",
+   "commons_title": "File:Which way American man?.png",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\sns\\twitter_x_c6800ba2.png"
+  },
+  {
+   "id": "twitter_x_93b135c0",
+   "origin": "prior_b38293d",
+   "cluster": "twitter_x",
+   "license": "CC0",
+   "commons_title": "File:Post on X in Czech Language.png",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\sns\\twitter_x_93b135c0.png"
+  },
+  {
+   "id": "twitter_x_045f2247",
+   "origin": "prior_b38293d",
+   "cluster": "twitter_x",
+   "license": "CC BY-SA 4.0",
+   "commons_title": "File:MarcelNel X archive.png",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\sns\\twitter_x_045f2247.png"
+  },
+  {
+   "id": "twitter_x_b5015857",
+   "origin": "prior_b38293d",
+   "cluster": "twitter_x",
+   "license": "Public domain",
+   "commons_title": "File:CPSC George Washington meme Twitter screenshot.png",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\sns\\twitter_x_b5015857.png"
+  },
+  {
+   "id": "twitter_x_69c5c99d",
+   "origin": "prior_b38293d",
+   "cluster": "twitter_x",
+   "license": "CC BY-SA 4.0",
+   "commons_title": "File:Txiotesia Eier Urkola.png",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\sns\\twitter_x_69c5c99d.png"
+  },
+  {
+   "id": "reddit_a219ab80",
+   "origin": "prior_b38293d",
+   "cluster": "reddit",
+   "license": "CC BY 4.0",
+   "commons_title": "File:Reddit CC release example.jpg",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\sns\\reddit_a219ab80.png"
+  },
+  {
+   "id": "reddit_96e249ad",
+   "origin": "prior_b38293d",
+   "cluster": "reddit",
+   "license": "Public domain",
+   "commons_title": "File:Reddit account registration options ('Create an account to continue') 2020.png",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\sns\\reddit_96e249ad.png"
+  },
+  {
+   "id": "reddit_63c3c83a",
+   "origin": "prior_b38293d",
+   "cluster": "reddit",
+   "license": "Public domain",
+   "commons_title": "File:Beispiel eines reddit-Posts (unbearbeitet) 20250428.png",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\sns\\reddit_63c3c83a.png"
+  },
+  {
+   "id": "reddit_8de416b4",
+   "origin": "prior_b38293d",
+   "cluster": "reddit",
+   "license": "CC BY-SA 4.0",
+   "commons_title": "File:Screenshot of a subreddit, rWikipedia.png",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\sns\\reddit_8de416b4.png"
+  },
+  {
+   "id": "reddit_0f1afa28",
+   "origin": "prior_b38293d",
+   "cluster": "reddit",
+   "license": "Public domain",
+   "commons_title": "File:Reddit flags posts containing the word \"Luigi\" as potentially violent content.webp",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\sns\\reddit_0f1afa28.png"
+  },
+  {
+   "id": "reddit_68c8aec3",
+   "origin": "prior_b38293d",
+   "cluster": "reddit",
+   "license": "Public domain",
+   "commons_title": "File:Subreddits going private as part of coordinated protest against Reddit's exorbitant new API pricing (card in forefront).png",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\sns\\reddit_68c8aec3.png"
+  },
+  {
+   "id": "reddit_53b37feb",
+   "origin": "prior_b38293d",
+   "cluster": "reddit",
+   "license": "Public domain",
+   "commons_title": "File:Subreddits going private as part of coordinated protest against Reddit's exorbitant new API pricing (expanded full message).png",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\sns\\reddit_53b37feb.png"
+  },
+  {
+   "id": "reddit_0621b5b2",
+   "origin": "prior_b38293d",
+   "cluster": "reddit",
+   "license": "Public domain",
+   "commons_title": "File:Being banned for asking subreddit mods about their rule \"No bootlicking cops - ACAB\".png",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\sns\\reddit_0621b5b2.png"
+  },
+  {
+   "id": "youtube_71b119cd",
+   "origin": "prior_b38293d",
+   "cluster": "youtube",
+   "license": "Public domain",
+   "commons_title": "File:YouTube screenshot demonstrating Wikipedia fact-checking.png",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\sns\\youtube_71b119cd.png"
+  },
+  {
+   "id": "youtube_c3a36d13",
+   "origin": "prior_b38293d",
+   "cluster": "youtube",
+   "license": "Public domain",
+   "commons_title": "File:YouTube Playing screenshot.png",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\sns\\youtube_c3a36d13.png"
+  },
+  {
+   "id": "youtube_d036dbe5",
+   "origin": "prior_b38293d",
+   "cluster": "youtube",
+   "license": "Public domain",
+   "commons_title": "File:YouTube results screenshot.jpg",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\sns\\youtube_d036dbe5.png"
+  },
+  {
+   "id": "youtube_f9b3ae53",
+   "origin": "prior_b38293d",
+   "cluster": "youtube",
+   "license": "Public Domain",
+   "commons_title": "File:Screenshot of a YouTube video of \"I'm Not A Juvenile Delinquent,\" uploaded by the rockabillie.jpg",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\sns\\youtube_f9b3ae53.png"
+  },
+  {
+   "id": "youtube_dcc18b81",
+   "origin": "prior_b38293d",
+   "cluster": "youtube",
+   "license": "Public domain",
+   "commons_title": "File:YouTube video player history.png",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\sns\\youtube_dcc18b81.png"
+  },
+  {
+   "id": "youtube_ef3f22dd",
+   "origin": "prior_b38293d",
+   "cluster": "youtube",
+   "license": "CC BY 3.0",
+   "commons_title": "File:Carter Page MSNBC June 2017 YouTube (cropped).png",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\sns\\youtube_ef3f22dd.png"
+  },
+  {
+   "id": "youtube_aa161ad8",
+   "origin": "prior_b38293d",
+   "cluster": "youtube",
+   "license": "CC BY 3.0",
+   "commons_title": "File:Carter Page MSNBC June 2017 YouTube (cropped 2).png",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\sns\\youtube_aa161ad8.png"
+  },
+  {
+   "id": "youtube_1918e9f0",
+   "origin": "prior_b38293d",
+   "cluster": "youtube",
+   "license": "Public domain",
+   "commons_title": "File:2008 06 12 YouTube NASA Count (2681811872).png",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\sns\\youtube_1918e9f0.png"
+  },
+  {
+   "id": "youtube_6613a848",
+   "origin": "prior_b38293d",
+   "cluster": "youtube",
+   "license": "CC BY-SA 4.0",
+   "commons_title": "File:Launch of Shenzhou 13.jpg",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\sns\\youtube_6613a848.png"
+  },
+  {
+   "id": "sns_generic_4e42e2fd",
+   "origin": "prior_b38293d",
+   "cluster": "sns_generic",
+   "license": "Public domain",
+   "commons_title": "File:Instagram screenshot (12 January 2026, 16h30m39s, UTC -3).png",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\sns\\sns_generic_4e42e2fd.png"
+  },
+  {
+   "id": "sns_generic_238070db",
+   "origin": "prior_b38293d",
+   "cluster": "sns_generic",
+   "license": "Public domain",
+   "commons_title": "File:Twitter bots 2016-11-13.png",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\sweb-data\\sns\\sns_generic_238070db.png"
+  },
+  {
+   "id": "s14_youtube_07efcda2",
+   "origin": "new_s14",
+   "cluster": "youtube",
+   "license": "CC BY 3.0",
+   "commons_title": "File:20200806—Hyun In-taek 현인택, Korea University YouTube channel screenshot (1h17m13s).jpg",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\sns\\s14_youtube_07efcda2.png"
+  },
+  {
+   "id": "s14_youtube_20f3d667",
+   "origin": "new_s14",
+   "cluster": "youtube",
+   "license": "CC BY-SA 4.0",
+   "commons_title": "File:Number of views of the Equisoft YouTube channel.png",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\sns\\s14_youtube_20f3d667.png"
+  },
+  {
+   "id": "s14_youtube_986bfab9",
+   "origin": "new_s14",
+   "cluster": "youtube",
+   "license": "CC BY-SA 4.0",
+   "commons_title": "File:YouTube Upload in Opera at Linux Mint.png",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\sns\\s14_youtube_986bfab9.png"
+  },
+  {
+   "id": "s14_youtube_7c508f0c",
+   "origin": "new_s14",
+   "cluster": "youtube",
+   "license": "Public domain",
+   "commons_title": "File:Channel analytics - YouTube Studio - Google Chrome 08-01-2021 06 05 29 PM.png",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\sns\\s14_youtube_7c508f0c.png"
+  },
+  {
+   "id": "s14_instagram_threads_27aed94c",
+   "origin": "new_s14",
+   "cluster": "instagram_threads",
+   "license": "Public domain",
+   "commons_title": "File:Drake's instagram page.jpg",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\sns\\s14_instagram_threads_27aed94c.png"
+  },
+  {
+   "id": "s14_instagram_threads_b54093f5",
+   "origin": "new_s14",
+   "cluster": "instagram_threads",
+   "license": "Public domain",
+   "commons_title": "File:Instagram screenshot for Wikipedia taken 27 October 2026.png",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\sns\\s14_instagram_threads_b54093f5.png"
+  },
+  {
+   "id": "s14_instagram_threads_1152bb33",
+   "origin": "new_s14",
+   "cluster": "instagram_threads",
+   "license": "CC BY-SA 4.0",
+   "commons_title": "File:Instagram licencing permission example.jpg",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\sns\\s14_instagram_threads_1152bb33.png"
+  },
+  {
+   "id": "s14_instagram_threads_0a4bfad6",
+   "origin": "new_s14",
+   "cluster": "instagram_threads",
+   "license": "CC BY-SA 4.0",
+   "commons_title": "File:Instagram screenshot related to IRGC Project Spider (blocked page notice) of Pouria Afkhami's Instagram Page.jpg",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\sns\\s14_instagram_threads_0a4bfad6.png"
+  },
+  {
+   "id": "s14_other_sns_5b2fe043",
+   "origin": "new_s14",
+   "cluster": "other_sns",
+   "license": "CC BY 4.0",
+   "commons_title": "File:Cortis at TikTok Awards Korea.jpg",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\sns\\s14_other_sns_5b2fe043.png"
+  },
+  {
+   "id": "s14_other_sns_5bc65ff2",
+   "origin": "new_s14",
+   "cluster": "other_sns",
+   "license": "CC BY 4.0",
+   "commons_title": "File:Cortis Juhoon at TikTok Awards Korea.jpg",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\sns\\s14_other_sns_5bc65ff2.png"
+  },
+  {
+   "id": "s14_other_sns_04f34ef0",
+   "origin": "new_s14",
+   "cluster": "other_sns",
+   "license": "CC BY 4.0",
+   "commons_title": "File:Cortis Keonho at TikTok Awards Korea.jpg",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\sns\\s14_other_sns_04f34ef0.png"
+  },
+  {
+   "id": "s14_other_sns_82276660",
+   "origin": "new_s14",
+   "cluster": "other_sns",
+   "license": "CC BY 4.0",
+   "commons_title": "File:Cortis James at TikTok Awards Korea.jpg",
+   "screenshot_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\s14-data\\sns\\s14_other_sns_82276660.png"
+  }
+ ]
+}

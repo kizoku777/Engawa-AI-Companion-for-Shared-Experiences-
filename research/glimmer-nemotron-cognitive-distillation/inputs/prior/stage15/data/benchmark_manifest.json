@@ -1,0 +1,125 @@
+{
+ "schema": "engawa_s15_benchmark_manifest_v1",
+ "note": "Pre-fixed programmatic weak-reference semantic benchmarks. All labels are derived from independent structure/weak cues, not human judgments; visual_frame labels use VLM captions marked weak. Splits are grouped by video/author/template.",
+ "counts": {
+  "video": {
+   "train": 112,
+   "train_answerable": 84,
+   "train_unanswerable": 28,
+   "test": 141,
+   "test_answerable": 101,
+   "test_unanswerable": 40,
+   "calib": 59,
+   "calib_answerable": 47,
+   "calib_unanswerable": 12
+  },
+  "sns": {
+   "calib": 127,
+   "calib_answerable": 102,
+   "calib_unanswerable": 25,
+   "train": 310,
+   "train_answerable": 243,
+   "train_unanswerable": 67,
+   "test": 194,
+   "test_answerable": 159,
+   "test_unanswerable": 35
+  },
+  "web": {
+   "train": 135,
+   "train_answerable": 105,
+   "train_unanswerable": 30,
+   "calib": 93,
+   "calib_answerable": 73,
+   "calib_unanswerable": 20,
+   "test": 149,
+   "test_answerable": 103,
+   "test_unanswerable": 46
+  }
+ },
+ "video_tasks": {
+  "train": {
+   "current_topic": 28,
+   "claim_evidence": 18,
+   "odd_one_out": 12,
+   "visual_frame": 14,
+   "unanswerable_future": 14,
+   "unanswerable_absent": 14,
+   "past_connection": 12
+  },
+  "calib": {
+   "current_topic": 15,
+   "claim_evidence": 12,
+   "past_connection": 8,
+   "odd_one_out": 6,
+   "visual_frame": 6,
+   "unanswerable_future": 6,
+   "unanswerable_absent": 6
+  },
+  "test": {
+   "current_topic": 28,
+   "claim_evidence": 24,
+   "visual_frame": 25,
+   "unanswerable_future": 20,
+   "unanswerable_absent": 20,
+   "past_connection": 13,
+   "odd_one_out": 11
+  }
+ },
+ "sns_tasks": {
+  "calib": {
+   "main_point": 25,
+   "attribution": 25,
+   "hashtag_entity": 15,
+   "fact_vs_opinion": 7,
+   "unanswerable": 25,
+   "reply_or_quote_target": 10,
+   "thread_relation": 5,
+   "cross_post_memory": 15
+  },
+  "train": {
+   "main_point": 67,
+   "attribution": 67,
+   "key_entity": 6,
+   "unanswerable": 67,
+   "fact_vs_opinion": 22,
+   "hashtag_entity": 37,
+   "reply_or_quote_target": 24,
+   "thread_relation": 5,
+   "cross_post_memory": 15
+  },
+  "test": {
+   "main_point": 35,
+   "attribution": 35,
+   "key_entity": 8,
+   "unanswerable": 35,
+   "hashtag_entity": 18,
+   "reply_or_quote_target": 9,
+   "fact_vs_opinion": 6,
+   "thread_relation": 12,
+   "cross_post_memory": 36
+  }
+ },
+ "web_tasks": {
+  "train": {
+   "main_idea": 30,
+   "cloze_entity": 40,
+   "claim_evidence": 30,
+   "unanswerable": 30,
+   "cross_article_related": 5
+  },
+  "calib": {
+   "main_idea": 20,
+   "claim_evidence": 20,
+   "unanswerable": 20,
+   "cloze_entity": 28,
+   "cross_article_related": 5
+  },
+  "test": {
+   "main_idea": 23,
+   "cloze_entity": 24,
+   "claim_evidence": 44,
+   "unanswerable": 46,
+   "cross_article_related": 12
+  }
+ }
+}

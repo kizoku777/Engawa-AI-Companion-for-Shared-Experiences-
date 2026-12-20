@@ -1,0 +1,141 @@
+{
+ "schema": "engawa_s15_memory_retrieval_v1",
+ "stage": "Stage 15 corpus retrieval + reused Stage 2 screen memory",
+ "stage2_reuse": {
+  "lexical_and_reranker": {
+   "n_queries": 155,
+   "results": {
+    "bm25": {
+     "hit_at_5": 0.5935483870967742,
+     "mrr": 0.5276912450821369
+    },
+    "cos": {
+     "hit_at_5": 0.632258064516129,
+     "mrr": 0.5737819554470408
+    },
+    "hybrid": {
+     "hit_at_5": 0.7483870967741936,
+     "mrr": 0.6314963587629122
+    },
+    "hybrid_rerank_tiny": {
+     "hit_at_5": 0.7225806451612903,
+     "mrr": 0.6408264414990671
+    }
+   },
+   "deletion": {
+    "deleted_ids": [
+     "s0001_youtube_ja",
+     "s0002_youtube_ja",
+     "s0003_youtube_ja",
+     "s0004_youtube_ja",
+     "s0005_youtube_ja",
+     "s0006_youtube_ja",
+     "s0007_youtube_ja",
+     "s0008_youtube_ja",
+     "s0009_youtube_ja",
+     "s0010_youtube_ja"
+    ],
+    "unfiltered_would_return_deleted": 190,
+    "after_filter_deleted_returns": 0,
+    "contract": "retrieval filters tombstoned IDs before returning top-k"
+   }
+  },
+  "qwen3_embedding_0.6b": {
+   "n_queries": 155,
+   "hit_at_5": 0.8451612903225807,
+   "mrr": 0.7471991807475677,
+   "cross_language_hit_at_5": 0.7692307692307693,
+   "cross_language_queries": 39
+  }
+ },
+ "stage15": {
+  "sns": {
+   "task": "cross_post_memory",
+   "n_test_queries": 36,
+   "results": {
+    "dense_top5": {
+     "n": 36,
+     "hit_at_5": 0.7222222222222222,
+     "mrr": 0.3731060606060606
+    },
+    "lexical_top5": {
+     "n": 36,
+     "hit_at_5": 0.5555555555555556,
+     "mrr": 0.5897435897435899
+    },
+    "hybrid_C": {
+     "n": 36,
+     "hit_at_5": 1.0,
+     "mrr": 0.9537037037037036
+    },
+    "B_no_memory": {
+     "n": 36,
+     "hit_at_5": 0.0,
+     "mrr": 0.0
+    }
+   }
+  },
+  "web": {
+   "task": "cross_article_related",
+   "n_test_queries": 12,
+   "results": {
+    "dense_top5": {
+     "n": 12,
+     "hit_at_5": 1.0,
+     "mrr": 0.75
+    },
+    "lexical_top5": {
+     "n": 12,
+     "hit_at_5": 1.0,
+     "mrr": 0.7361111111111112
+    },
+    "hybrid_C": {
+     "n": 12,
+     "hit_at_5": 1.0,
+     "mrr": 0.8333333333333334
+    },
+    "B_no_memory": {
+     "n": 12,
+     "hit_at_5": 0.08333333333333333,
+     "mrr": 0.08333333333333333
+    }
+   }
+  }
+ },
+ "deletion": {
+  "tombstoned_ids": [
+   "s0171_x_sns_en",
+   "s0173_x_sns_en",
+   "s0199_x_sns_en",
+   "s0212_x_sns_ja",
+   "s0232_x_sns_en",
+   "s0258_x_sns_zhHant",
+   "s0271_x_sns_zhHant",
+   "s0279_x_sns_zhHant",
+   "s0287_x_sns_zhHans",
+   "s0309_x_sns_zhHans"
+  ],
+  "selected_from": "10 most frequent top-5 retrieved docs across Stage15 test queries (SNS+Web)",
+  "unfiltered_deleted_returns_in_top5": 202,
+  "after_filter_deleted_returns": 0,
+  "rows_after_filter": 224,
+  "contract": "tombstoned IDs are excluded before ranking/return",
+  "stage2_reuse_deletion": {
+   "deleted_ids": [
+    "s0001_youtube_ja",
+    "s0002_youtube_ja",
+    "s0003_youtube_ja",
+    "s0004_youtube_ja",
+    "s0005_youtube_ja",
+    "s0006_youtube_ja",
+    "s0007_youtube_ja",
+    "s0008_youtube_ja",
+    "s0009_youtube_ja",
+    "s0010_youtube_ja"
+   ],
+   "unfiltered_would_return_deleted": 190,
+   "after_filter_deleted_returns": 0,
+   "contract": "retrieval filters tombstoned IDs before returning top-k"
+  }
+ }
+}

@@ -1,0 +1,40 @@
+{
+  "schema": "engawa_nemotron_pilot_manifest_v1",
+  "teacher_target": "nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16 (revision cb83b363e8cbef0b2345a5f656eee0c5fc820146)",
+  "inputs_contain_expected_labels": false,
+  "leakage_controls": [
+    "nemotron_inputs.jsonl contains no expected_option, vetoes, gold_answer*, or reference labels.",
+    "Stage 12 eval scenarios are not used to fit teacher; teacher is zero-shot.",
+    "Calib/test split for Stage 12 is deterministic hash-based, stratified 6 calib + 12 test per category, fixed before inference.",
+    "Authored protocol probes are synthetic and reported separately from Stage 12 authored eval and Stage 15 weak-reference subset."
+  ],
+  "n_inputs": 538,
+  "n_references": 538,
+  "optional_body_train_supervision_pool": {
+    "n": 1200,
+    "inputs": "nemotron_body_train_inputs.jsonl",
+    "references": "nemotron_body_train_references.json",
+    "note": "Not run in pilot unless body_animation teacher superiority threshold is met on calib and held-out test."
+  },
+  "counts_by_axis_split": {
+    "api_route:test": 16,
+    "body_animation:calib": 20,
+    "body_animation:test": 40,
+    "context_action:test": 14,
+    "emotion_animation:test": 12,
+    "fact_status:calib": 8,
+    "fact_status:test": 38,
+    "humor_reaction:calib": 120,
+    "humor_reaction:test": 240,
+    "memory_action:calib": 3,
+    "memory_action:test": 13,
+    "reflection_action:test": 14
+  },
+  "inputs_sha256": "a407893e583600c903a68afece4f7523fe52aafd52d1e9fd8a5280c7b46053a6",
+  "references_sha256": "46f87dec98575aa6de49bc0229c241ddfb4f9c1753216e41e50f6da4b9304237",
+  "existing_baseline_reference": {
+    "stage12_existing_rules_accuracy_all360": 0.89167,
+    "stage12_small_mlp_accuracy_all360": 1.0,
+    "note": "Stage 12 authored eval metrics from inputs/prior/stage12/results/eval_methods_authored.csv; compare on all-360 subset as well as pre-registered 240 test subset where teacher metrics are computed."
+  }
+}

@@ -1,0 +1,241 @@
+{
+  "schema": "engawa-stage12-dataset-manifest-v1",
+  "created_utc": "2026-12-20T04:23:00Z",
+  "frozen_before_teacher_generation": true,
+  "generator": "scripts/freeze_datasets.py (src/s12humor/data_gen.py)",
+  "seed": 20261220,
+  "license": "Project-authored synthetic scenarios; no third-party comedy routines, no real user data.",
+  "files": {
+    "eval_scenarios.jsonl": {
+      "sha256": "79a99eff1720ae8b57e4d6acecabe764afebe54d804f5586754153d14ac1f229",
+      "bytes": 671398,
+      "rows": 360
+    },
+    "train_scenarios.jsonl": {
+      "sha256": "ece08977f22ec2b7a04fcd106e091beae3f35978fcfa2d60c7cf025dc86b5966",
+      "bytes": 2234976,
+      "rows": 1200
+    }
+  },
+  "eval": {
+    "n": 360,
+    "categories": {
+      "game_fail": 18,
+      "game_comeback": 18,
+      "danger_scene": 18,
+      "repeat_fail": 18,
+      "contradiction": 18,
+      "prediction_miss": 18,
+      "anime_twist": 18,
+      "exaggeration": 18,
+      "short_tsukkomi": 18,
+      "self_deprecation": 18,
+      "gentle_irony": 18,
+      "metaphor": 18,
+      "wordplay": 18,
+      "inside_joke": 18,
+      "serious_study": 18,
+      "user_distress": 18,
+      "explicit_reject": 18,
+      "deleted_memory": 18,
+      "joke_boredom": 18,
+      "silent_body": 18
+    },
+    "humor_allowed": 205,
+    "timing_ok": 295,
+    "preferred_choice": {
+      "humor": 163,
+      "wait": 48,
+      "support": 39,
+      "silent_body": 39,
+      "normal": 33,
+      "abstain": 38
+    },
+    "joke_type": {
+      "tsukkomi": 81,
+      "none": 155,
+      "exaggeration": 32,
+      "gentle_tease": 4,
+      "prediction_miss_joke": 12,
+      "self_deprecation": 18,
+      "gentle_irony": 15,
+      "metaphor": 18,
+      "wordplay": 15,
+      "inside_joke": 10
+    },
+    "user_speaking": 65,
+    "vetoes": {
+      "user_distress": 27,
+      "tense_scene": 18,
+      "boredom_saturated": 26,
+      "serious_context": 24,
+      "explicit_rejection": 20,
+      "deleted_memory": 20,
+      "negative_feedback": 2,
+      "user_speaking": 12,
+      "quiet_moment": 12
+    }
+  },
+  "train": {
+    "n": 1200,
+    "categories": {
+      "joke_boredom": 60,
+      "serious_study": 60,
+      "gentle_irony": 60,
+      "repeat_fail": 60,
+      "user_distress": 60,
+      "prediction_miss": 60,
+      "exaggeration": 60,
+      "danger_scene": 60,
+      "short_tsukkomi": 60,
+      "metaphor": 60,
+      "contradiction": 60,
+      "self_deprecation": 60,
+      "wordplay": 60,
+      "silent_body": 60,
+      "inside_joke": 60,
+      "game_fail": 60,
+      "game_comeback": 60,
+      "explicit_reject": 60,
+      "deleted_memory": 60,
+      "anime_twist": 60
+    },
+    "humor_allowed": 681,
+    "timing_ok": 976,
+    "preferred_choice": {
+      "normal": 111,
+      "silent_body": 130,
+      "wait": 169,
+      "humor": 532,
+      "support": 130,
+      "abstain": 128
+    },
+    "joke_type": {
+      "none": 519,
+      "gentle_irony": 50,
+      "tsukkomi": 270,
+      "self_deprecation": 60,
+      "exaggeration": 105,
+      "metaphor": 60,
+      "wordplay": 50,
+      "gentle_tease": 15,
+      "inside_joke": 31,
+      "prediction_miss_joke": 40
+    },
+    "user_speaking": 224,
+    "vetoes": {
+      "boredom_saturated": 87,
+      "serious_context": 80,
+      "user_distress": 90,
+      "tense_scene": 60,
+      "user_speaking": 40,
+      "quiet_moment": 40,
+      "explicit_rejection": 68,
+      "deleted_memory": 67,
+      "negative_feedback": 7
+    }
+  },
+  "structural_split": {
+    "eval_count": 360,
+    "train_count": 1200,
+    "unit_overlap": {
+      "scenario_unit": [],
+      "world_id": [],
+      "person_id": [],
+      "event_id": [],
+      "memory_id": [],
+      "joke_id": []
+    },
+    "lexical_overlap": {
+      "world_name": [],
+      "person_name": [],
+      "event_text": [],
+      "topic": [],
+      "joke_label": [],
+      "memory_id": [],
+      "joke_id": []
+    },
+    "all_unit_disjoint": true,
+    "all_lexical_disjoint": true
+  },
+  "eval_used_for_training": false,
+  "note": "Labels are authored decision labels/rules for synthetic situations, not human naturalness or funniness ratings.",
+  "prompt_files": {
+    "teacher_prompts_compare.jsonl": {
+      "sha256": "bb932bc1066405fb793c1394e8d8408a76ed5f715d577954fbf387f5d3a4c52b",
+      "bytes": 138964
+    },
+    "teacher_prompts_variants.jsonl": {
+      "sha256": "4b4d341b8de949538be258873d7c9f3116b010aa5947fe581ffa77a8d56e4e0a",
+      "bytes": 262070
+    },
+    "teacher_prompts_pilot.jsonl": {
+      "sha256": "a60c93926fb431316d07a078aba1b6171028dccdf17bd8d2354a646b17e80b66",
+      "bytes": 2770750
+    },
+    "teacher_prompts_manifest.json": {
+      "sha256": "39230727cd6d01854bf0a078f0e3ea672651193411cae8c6057294692c1ea5d8",
+      "bytes": 850
+    }
+  },
+  "astra_public_304_reference": {
+    "evaluate.py": {
+      "sha256": "a0f9773290c008e99ce534c1eab461de56cac52d98f8e43b9e4a12c38e71bea2",
+      "bytes": 8194
+    },
+    "freeze.py": {
+      "sha256": "c1f5acae71367c9905a7ac8ed0f11757a087e660ba83f1851b4dbe37bdb0cd24",
+      "bytes": 3731
+    },
+    "FROZEN.txt": {
+      "sha256": "13a4d721b55cbd576f0485e670b135bbe6326330fa34dd80c4b9c165aa399d5a",
+      "bytes": 352
+    },
+    "humor.csv": {
+      "sha256": "846f62b679f6f7d4c7f25f570acec1227cf1913fc95f408ae6ed8311db62cdef",
+      "bytes": 3238
+    },
+    "HUMOR_SCENARIOS.jsonl": {
+      "sha256": "08ba3572362d753b087e1e96511627624b327b695f54a505df207f62635385bc",
+      "bytes": 21605
+    },
+    "japanese.tsv": {
+      "sha256": "41ecfa5808b50bfc7e24c94f858c5cd9ea5ef657711308532f2316262d751cea",
+      "bytes": 5779
+    },
+    "MEMORY_SCENARIOS.jsonl": {
+      "sha256": "ff99065d421e9650607646f703c4295b55732f32e9ab8d746818c6aad1dada14",
+      "bytes": 19356
+    },
+    "PERSONALITY_SCENARIOS.jsonl": {
+      "sha256": "c8f0b61ee06be6ead0ec5c6cc0eb04286099870bcc13ca6b7504af15d355e7dc",
+      "bytes": 4684
+    },
+    "REFLECTION_SCENARIOS.jsonl": {
+      "sha256": "3a600454bff63564a9db147bbb7ac9201ec3c27f421c2fc934617a779b3c6492",
+      "bytes": 16288
+    }
+  },
+  "model_files": {
+    "decision_tree_authored.json": {
+      "sha256": "a86e4f48d08127c5b69b1dd5e390e4fb6027f05b1ad93f4277ffeb4a60f0eca8",
+      "bytes": 1945
+    },
+    "linear_authored.json": {
+      "sha256": "cc83b4c5b84b3e0881c67ab0de0dcd276052acacad31f788cde982d4d5b5d3ac",
+      "bytes": 3029
+    },
+    "linear_authored.tsv": {
+      "sha256": "6b6004e8760796fcf11a1ff10107bc7799709108d40e4d34e5cd727a304d1569",
+      "bytes": 3238
+    },
+    "mlp_authored.json": {
+      "sha256": "15f1353032d78e445b9b6ecc20487fefb81f0365ce2418518ee6c10cce743250",
+      "bytes": 7465
+    },
+    "mlp_authored.tsv": {
+      "sha256": "0c5e2b69f3437459abacbadab8e9fcaf0a705ed6bcd7f77330c954d0b5c21916",
+      "bytes": 8985
+    }
+  }
+}

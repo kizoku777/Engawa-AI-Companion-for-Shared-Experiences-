@@ -1,0 +1,104 @@
+{
+  "schema": "engawa_glimmer_nemotron_cognitive_distillation_state_v1",
+  "research": "Engawa次世代マルチモーダル知覚・認知蒸留研究 (Muse Glimmer 1.5 30B / NVIDIA Nemotron 3.5 Decision 8B)",
+  "branch": "research/glimmer-nemotron-cognitive-distillation",
+  "base_main_commit": "3a5ba662379c3416055045b61f1ace25aedaa0bc",
+  "output_dir": "research/glimmer-nemotron-cognitive-distillation/",
+  "updated_at_jst": "2026-12-21T06:45:30+09:00",
+  "status": "blocked_gpu_unavailable",
+  "compute": {
+    "gpu_allocated": false,
+    "gpu_session_name": "engawa-glimmer-pilot",
+    "allowed_gpus": ["A100 40GB", "A100 80GB", "H100", "H200"],
+    "forbidden_fallbacks": ["L4", "T4"],
+    "colab_auth": "adc (official Colab CLI in WSL Ubuntu)",
+    "balance_at_start_cu": 74.39,
+    "balance_after_attempts_cu": 74.39,
+    "usage_rate_cu_per_hr": 0.0,
+    "active_sessions": 0,
+    "own_session_created": false,
+    "own_session_stopped": true,
+    "pilot_cap_cu": 3.0,
+    "total_cap_cu": 20.0,
+    "reserve_floor_cu": 30.0,
+    "cu_consumed_cu": 0.0,
+    "attempts": [
+      {"attempt": 1, "utc": "2026-12-20T20:53:50Z", "ended_utc": "2026-12-20T20:57:18Z", "accelerator": "A100", "result": "HTTP 503 capacity unavailable"},
+      {"attempt": 2, "utc": "2026-12-20T21:17:18Z", "ended_utc": "2026-12-20T21:20:41Z", "accelerator": "A100", "result": "HTTP 503 capacity unavailable"},
+      {"attempt": 3, "utc": "2026-12-20T21:40:41Z", "ended_utc": "2026-12-20T21:44:04Z", "accelerator": "A100", "result": "HTTP 503 capacity unavailable"}
+    ],
+    "retry_interval_minutes": 20,
+    "total_wait_window_minutes": 51,
+    "other_accelerator_probes": [
+      {"accelerator": "H100", "result": "Backend rejected accelerator H100 (quota/entitlement)"},
+      {"accelerator": "A100 --high-mem", "result": "HTTP 503 while allocating A100"}
+    ],
+    "paid_api_calls": 0,
+    "fallback_used": false
+  },
+  "constraints": {
+    "main_product_code_unchanged": true,
+    "existing_research_branches_unchanged": true,
+    "other_sessions_untouched": true,
+    "development_model": "opencode-go/deepseek-v4.1-flash (DeepSeek V4.1 Flash 1214)",
+    "no_alternate_model_fallback": true,
+    "glimmer_as_audio_model": false,
+    "deterministic_guards_preserved": true,
+    "human_gt_evaluation_count": 0,
+    "real_android_inference_measured": false
+  },
+  "phases": {
+    "P0_existing_research_audit": "completed",
+    "P0_prior_inputs_frozen": "completed",
+    "P0_pilot_inputs_references_built": "completed",
+    "P0_tests": "completed_11_passing",
+    "P0_local_assets_prepared": "completed (2 NASA test videos, 1fps frames; ephemeral)",
+    "GPU_allocation": "blocked_A100_unavailable_after_3_retries",
+    "Glimmer_screen_pilot": "not_started_gpu_unavailable",
+    "Glimmer_video_pilot": "not_started_gpu_unavailable",
+    "Nemotron_decision_pilot": "not_started_gpu_unavailable",
+    "teacher_comparison": "not_executed_gpu_unavailable",
+    "distillation": "not_started_precondition_not_demonstrated",
+    "android_handoff": "blocked_no_adopted_candidate_weight"
+  },
+  "datasets": {
+    "manifest": "DATASET_MANIFEST.json",
+    "stage2_real_screens_test79": {"n": 79, "splits": {"train": 168, "calib": 55, "test": 79}, "image_hash_verified": "302/302"},
+    "stage15_video_test_two_videos": {"n": 65, "pilot_core_n": 36},
+    "nemotron_pilot_inputs": 538,
+    "stage12_eval_360_train_1200": true
+  },
+  "teachers": {
+    "glimmer": {
+      "model_id": "meta-models/Muse-Glimmer-1.5-30B",
+      "revision": "4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa",
+      "quantized_variant": "meta-models/Muse-Glimmer-1.5-30B-GGUF INT4-Q4_K + mmproj (revision 916bf4e6737f6e99751310a7d4c569f21da516aa)",
+      "license": "Apache-2.0 + Usage Policy",
+      "executed": false,
+      "weights_committed": false
+    },
+    "nemotron": {
+      "model_id": "nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16",
+      "revision": "cb83b363e8cbef0b2345a5f656eee0c5fc820146",
+      "license": "OpenMDW-1.1",
+      "executed": false,
+      "weights_committed": false
+    }
+  },
+  "adopted_models": [],
+  "candidate_models_dir": "models/README.md (no accepted weights)",
+  "resume": {
+    "prerequisite": "Allocate A100 40/80GB (or H100/H200) via official Colab CLI; check usage/sessions; keep reserve >=30 CU",
+    "commands": "See REPRODUCE.md sections 2-6",
+    "pending_outputs": [
+      "results/glimmer/screen_predictions.jsonl", "results/glimmer/screen_eval.json",
+      "results/glimmer/video_core_predictions.jsonl", "results/glimmer/video_eval.json",
+      "results/nemotron/accuracy_predictions.jsonl", "results/nemotron/eval_summary.json"
+    ]
+  },
+  "blockers": [
+    "Colab backend returned HTTP 503 while allocating A100 on all 3 retry attempts (20-minute spacing, 20:53Z-21:44Z UTC); H100 rejected by account entitlement; A100 --high-mem also HTTP 503. No A100/H100/H200 session was created.",
+    "No GPU research was started (L4/T4 fallback forbidden); no teacher inference, evaluation, or student distillation was executed; 0.00 CU consumed and 0 paid API calls.",
+    "State saved for safe resume: rerun scripts/colab_a100_retry.ps1 when A100 capacity is available, then follow REPRODUCE.md sections 3-6; no background process or GPU session is left running."
+  ]
+}

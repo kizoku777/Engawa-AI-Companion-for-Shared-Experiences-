@@ -1,0 +1,201 @@
+{
+  "schema": "engawa_glimmer_nemotron_dataset_manifest_v1",
+  "created": "2026-12-21",
+  "research_branch": "research/glimmer-nemotron-cognitive-distillation",
+  "base_main_commit": "3a5ba662379c3416055045b61f1ace25aedaa0bc",
+  "prior_inputs_manifest": "inputs/prior/PRIOR_MANIFEST.json",
+  "prior_source_commits": {
+    "stage15": {
+      "commit": "11d09f29699569bfa6390f10826c65078073b22e",
+      "branch": "research/stage15-semantic-experience-understanding"
+    },
+    "stage2": {
+      "commit": "57f0497054a4c866321190989bf48015d271de26",
+      "branch": "research/social-web-understanding-stage2"
+    },
+    "stage12": {
+      "commit": "481528d1171b97f808e30360b10c8709e6b83cac",
+      "branch": "research/stage12-japanese-humor"
+    },
+    "stage14": {
+      "commit": "af68ccfd19a18fad19790e15ffe33b9396c7e875",
+      "branch": "research/stage14-practical-mobile-screen"
+    },
+    "stage13": {
+      "commit": "1fe657842744f77f732b604014f74573f6ad57f3",
+      "branch": "research/stage13-teacher-distillation"
+    }
+  },
+  "n_prior_frozen_files": 143,
+  "teachers": {
+    "glimmer": {
+      "model_id": "meta-models/Muse-Glimmer-1.5-30B",
+      "revision": "4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa",
+      "runtime_variant": "meta-models/Muse-Glimmer-1.5-30B-GGUF (INT4 Q4_K + mmproj, revision 916bf4e6737f6e99751310a7d4c569f21da516aa) for A100 40GB",
+      "license": "Apache-2.0 + Muse Glimmer Usage Policy",
+      "weights_committed": false
+    },
+    "nemotron": {
+      "model_id": "nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16",
+      "revision": "cb83b363e8cbef0b2345a5f656eee0c5fc820146",
+      "precision": "BF16",
+      "license": "OpenMDW-1.1",
+      "weights_committed": false
+    }
+  },
+  "datasets": {
+    "stage2_real_screens_test79": {
+      "source": "Stage 2 commit 57f0497 (real_screens.json + reference_screens.json + real_eval.json)",
+      "n_screens_total": 302,
+      "n_test": 79,
+      "test_categories": {
+        "youtube": 19,
+        "web": 17,
+        "unknown_site": 11,
+        "x_sns": 32
+      },
+      "test_languages": {
+        "ja": 17,
+        "en": 35,
+        "zh-Hant": 16,
+        "zh-Hans": 11
+      },
+      "splits": {
+        "train": 168,
+        "calib": 55,
+        "test": 79
+      },
+      "label_provenance": "DOM/AX-derived weak reference (human GT=0)",
+      "images": {
+        "committed_allowed_wikipedia_57": "inputs/prior/stage2/fixtures/real_screens_allowed/ (CC BY-SA 4.0 with ATTRIBUTION.md)",
+        "ephemeral_local_302": "not committed; reused only from prior research temp fixture during evaluation. Hashes verified when available.",
+        "ephemeral_hash_checked": 302,
+        "ephemeral_hash_ok": 302
+      },
+      "pilot_input_file": "data/pilot/glimmer_screen_inputs.jsonl",
+      "pilot_input_sha256": "7cb9bf177e5a4c47f6ccba76d1f73dfce0dcfd067d006afb19fd1b42690691b1",
+      "pilot_reference_file": "data/pilot/glimmer_screen_references.json",
+      "pilot_reference_sha256": "db3e4a400e2979e17db274b4156eeb17a37bb02c5d53d8fa245b64d04339786d"
+    },
+    "stage15_video_test_two_videos": {
+      "source": "Stage 15 commit 11d09f2; test-split videos 4-H_and_NASA (63.3s) and SpaceToGround (97.1s)",
+      "n_items": 65,
+      "counts_by_task": {
+        "current_topic": 16,
+        "claim_evidence": 14,
+        "visual_frame": 10,
+        "unanswerable_future": 8,
+        "unanswerable_absent": 8,
+        "past_connection": 5,
+        "odd_one_out": 4
+      },
+      "pilot_core_n": 36,
+      "label_provenance": "ASR timestamp + keyframe-caption programmatic weak reference (human GT=0)",
+      "raw_media": {
+        "committed": false,
+        "license": "Public Domain Mark / CC0 (NASA via Archive.org)",
+        "local_asset_manifest": {
+          "schema": "engawa_gl_assets_v1",
+          "assets_dir": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\gl_assets",
+          "videos": [
+            {
+              "video_id": "4-H_and_NASA",
+              "split": "test",
+              "source_url": "https://archive.org/details/4-H_and_NASA",
+              "download_url": "https://archive.org/download/4-H_and_NASA/4-H_and_NASA-Leading_for_a_Lifetime_160913.ia.mp4",
+              "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+              "duration_s": 63.32,
+              "mp4_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\gl_assets\\videos\\4-H_and_NASA.mp4",
+              "mp4_bytes": 5886420,
+              "mp4_sha256": "735eef3604f023c795a9cda211a81658567bfa04d4840b80363a3fb31c60d12a",
+              "frames_dir": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\gl_assets\\frames_1fps\\4-H_and_NASA",
+              "n_frames": 63
+            },
+            {
+              "video_id": "SpaceToGround",
+              "split": "test",
+              "source_url": "https://archive.org/details/SpaceToGround",
+              "download_url": "https://archive.org/download/SpaceToGround/jsc2018m000009_Space-to-Ground_209_180126.ia.mp4",
+              "license": "http://creativecommons.org/publicdomain/mark/1.0/",
+              "duration_s": 97.07,
+              "mp4_path": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\gl_assets\\videos\\SpaceToGround.mp4",
+              "mp4_bytes": 10062293,
+              "mp4_sha256": "c74fd8284726a813ba009274ee030de58257647365decad356b4d3d9d17daeb9",
+              "frames_dir": "C:\\Users\\junca\\AppData\\Local\\Temp\\opencode\\gl_assets\\frames_1fps\\SpaceToGround",
+              "n_frames": 97
+            }
+          ]
+        }
+      },
+      "pilot_input_file": "data/pilot/glimmer_video_inputs.jsonl",
+      "pilot_input_sha256": "3d06f7279027b4021a07f66eff28e40312b6b4bdeb94f837cdbb01cb17d0d9eb",
+      "pilot_reference_file": "data/pilot/glimmer_video_references.json",
+      "pilot_reference_sha256": "5753886ea116ef74d1c917c8e69adaf24b20d3352805cecdc5bc433ab7467e33",
+      "future_blind_assertion": "all frame_seconds and transcript segment starts <= cutoff; no future media/keyframe captions/gold in inputs"
+    },
+    "stage15_sns_web_corpora": {
+      "source": "Stage 15 commit 11d09f2; frozen inputs/prior/stage15/data/{sns,web}_corpus.json + benchmarks",
+      "n_sns_screens": 127,
+      "n_web_screens": 73,
+      "label_provenance": "DOM-derived weak references; human GT=0",
+      "use": "Stage 15 fact/abstain pilot subset (32 items: 8 answerable + 8 unanswerable sampled per SNS/Web domain; pre-registered hash ordering)"
+    },
+    "stage12_humor": {
+      "source": "Stage 12 commit 481528d; authored authored eval 360 / train 1200",
+      "n_eval": 360,
+      "n_train": 1200,
+      "label_provenance": "authored synthetic scenario labels (not human funniness GT); eval never used for fitting teacher/student",
+      "pilot_input_file": "data/pilot/nemotron_inputs.jsonl (humor_reaction & body_animation subsets)",
+      "pilot_split": {
+        "humor_reaction": {
+          "calib": 120,
+          "test": 240
+        },
+        "body_animation": {
+          "calib": 20,
+          "test": 40
+        }
+      },
+      "matched_prior_baselines": "data/baselines/stage12_eval_per_item.json (recomputed CPU from frozen Stage 12 code; no new teacher)"
+    },
+    "authored_decision_probes": {
+      "description": "Deterministic synthetic protocol probes for memory_action/reflection_action/fact_status/api_route/context_action/emotion_animation; authored references, not human/natural data",
+      "counts_by_axis_split": {
+        "api_route:test": 16,
+        "body_animation:calib": 20,
+        "body_animation:test": 40,
+        "context_action:test": 14,
+        "emotion_animation:test": 12,
+        "fact_status:calib": 8,
+        "fact_status:test": 38,
+        "humor_reaction:calib": 120,
+        "humor_reaction:test": 240,
+        "memory_action:calib": 3,
+        "memory_action:test": 13,
+        "reflection_action:test": 14
+      },
+      "nemotron_input_sha256": "d43f61cde4b0419a32ad7ec27cb27aa280e1afc3c8e8b1f57c94513764eabc07",
+      "nemotron_reference_sha256": "229ba6485f0dcd81f7fc3aa0a2a2ac830cf0fd60a726ed0778988b6297adf82f",
+      "references_have_expected": 538,
+      "optional_body_train_supervision_pool": {
+        "n": 1200,
+        "note": "Stage 12 train 1200 body-animation teacher-supervision pool; not executed unless pre-registered body eligibility threshold is met."
+      }
+    }
+  },
+  "leakage_controls": [
+    "Separate *_inputs.jsonl (teacher-visible) and *_references.json (evaluator-only).",
+    "Teacher prompts never include reference_text/important_lines/gold tokens/labels or labels from prior eval.",
+    "Video context strictly future-blind: frames t<=cutoff and subtitles start<=cutoff; no future captions.",
+    "Screen teacher never fitted on any split; existing Stage 2 train/calib/test split preserved (test=79).",
+    "Nemotron calib/test split fixed by pre-registered hash before inference; teacher zero-shot.",
+    "Teacher outputs are distillation targets/diagnostics, never ground-truth labels for final evaluation; all evaluation references are prior weak/authored references (human GT=0).",
+    "Personal screens, DRM/paid content, and new login-gated captures are excluded; all media/data is prior public/CC or authored synthetic."
+  ],
+  "outputs_location": {
+    "teacher_outputs": "results/",
+    "evaluation_vectors": "results/",
+    "candidate_students": "models/ (only if teacher superiority precondition met)",
+    "raw_teacher_weights": "not stored in repo"
+  }
+}

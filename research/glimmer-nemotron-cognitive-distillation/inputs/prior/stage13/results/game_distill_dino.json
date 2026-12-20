@@ -1,0 +1,418 @@
+{
+  "schema": "engawa-stage13-game-distill-dino-v1",
+  "teacher": {
+    "name": "DINOv2-small embedding-change + LR probe",
+    "params": 22056576,
+    "heldout": {
+      "n": 145,
+      "n_pos": 80,
+      "auroc": 0.9269,
+      "auroc_ci95": [
+        0.8812,
+        0.9626
+      ],
+      "threshold": 0.59115,
+      "precision": 1.0,
+      "recall": 0.5375,
+      "specificity": 1.0,
+      "f1": 0.6992,
+      "tp": 43,
+      "fp": 0,
+      "fn": 37,
+      "tn": 65
+    },
+    "train_auroc": 0.9601
+  },
+  "student_features": {
+    "dim": 880,
+    "block_maps": "3 x 12x24 pooled abs frame diffs",
+    "global_stats": 16
+  },
+  "methods": {
+    "E_student_hard_teacher": {
+      "heldout_semantic": {
+        "n": 145,
+        "n_pos": 80,
+        "auroc": 0.7433,
+        "auroc_ci95": [
+          0.6564,
+          0.8183
+        ],
+        "threshold": 0.41416,
+        "precision": 0.6552,
+        "recall": 0.95,
+        "specificity": 0.3846,
+        "f1": 0.7755,
+        "tp": 76,
+        "fp": 40,
+        "fn": 4,
+        "tn": 25
+      },
+      "test_title": {
+        "n": 117,
+        "n_pos": 70,
+        "auroc": 0.79,
+        "auroc_ci95": [
+          0.6993,
+          0.8693
+        ],
+        "threshold": 0.41416,
+        "precision": 0.7391,
+        "recall": 0.9714,
+        "specificity": 0.4894,
+        "f1": 0.8395,
+        "tp": 68,
+        "fp": 24,
+        "fn": 2,
+        "tn": 23
+      },
+      "unseen_extra": {
+        "n": 28,
+        "n_pos": 10,
+        "auroc": 0.5333,
+        "auroc_ci95": [
+          0.313,
+          0.75
+        ],
+        "threshold": 0.41416,
+        "precision": 0.3333,
+        "recall": 0.8,
+        "specificity": 0.1111,
+        "f1": 0.4706,
+        "tp": 8,
+        "fp": 16,
+        "fn": 2,
+        "tn": 2
+      },
+      "synthetic": {
+        "n": 54,
+        "n_pos": 42,
+        "auroc": 0.4405,
+        "auroc_ci95": [
+          0.2022,
+          0.7207
+        ],
+        "threshold": 0.41416,
+        "precision": 0.0,
+        "recall": 0.0,
+        "specificity": 1.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 42,
+        "tn": 12
+      },
+      "natural_proxy": {
+        "n": 16,
+        "n_pos": 12,
+        "auroc": 0.875,
+        "auroc_ci95": [
+          0.6154,
+          1.0
+        ],
+        "threshold": 0.41416,
+        "precision": 1.0,
+        "recall": 0.8333,
+        "specificity": 1.0,
+        "f1": 0.9091,
+        "tp": 10,
+        "fp": 0,
+        "fn": 2,
+        "tn": 4
+      },
+      "candidates_above_thr": {
+        "n": 63,
+        "n_above": 42
+      }
+    },
+    "F_student_soft_teacher": {
+      "heldout_semantic": {
+        "n": 145,
+        "n_pos": 80,
+        "auroc": 0.6515,
+        "auroc_ci95": [
+          0.5582,
+          0.7333
+        ],
+        "threshold": 0.59166,
+        "precision": 0.6235,
+        "recall": 0.6625,
+        "specificity": 0.5077,
+        "f1": 0.6424,
+        "tp": 53,
+        "fp": 32,
+        "fn": 27,
+        "tn": 33
+      },
+      "test_title": {
+        "n": 117,
+        "n_pos": 70,
+        "auroc": 0.7021,
+        "auroc_ci95": [
+          0.6021,
+          0.7977
+        ],
+        "threshold": 0.59166,
+        "precision": 0.6923,
+        "recall": 0.6429,
+        "specificity": 0.5745,
+        "f1": 0.6667,
+        "tp": 45,
+        "fp": 20,
+        "fn": 25,
+        "tn": 27
+      },
+      "unseen_extra": {
+        "n": 28,
+        "n_pos": 10,
+        "auroc": 0.5222,
+        "auroc_ci95": [
+          0.3222,
+          0.7434
+        ],
+        "threshold": 0.59166,
+        "precision": 0.4,
+        "recall": 0.8,
+        "specificity": 0.3333,
+        "f1": 0.5333,
+        "tp": 8,
+        "fp": 12,
+        "fn": 2,
+        "tn": 6
+      },
+      "synthetic": {
+        "n": 54,
+        "n_pos": 42,
+        "auroc": 0.5734,
+        "auroc_ci95": [
+          0.3491,
+          0.7824
+        ],
+        "threshold": 0.59166,
+        "precision": 0.0,
+        "recall": 0.0,
+        "specificity": 1.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 42,
+        "tn": 12
+      },
+      "natural_proxy": {
+        "n": 16,
+        "n_pos": 12,
+        "auroc": 0.75,
+        "auroc_ci95": [
+          0.461,
+          1.0
+        ],
+        "threshold": 0.59166,
+        "precision": 1.0,
+        "recall": 0.5,
+        "specificity": 1.0,
+        "f1": 0.6667,
+        "tp": 6,
+        "fp": 0,
+        "fn": 6,
+        "tn": 4
+      },
+      "candidates_above_thr": {
+        "n": 63,
+        "n_above": 32
+      }
+    },
+    "G_gated_fusion_student_plus_framediff": {
+      "heldout_semantic": {
+        "n": 145,
+        "n_pos": 80,
+        "auroc": 0.6498,
+        "auroc_ci95": [
+          0.5554,
+          0.7305
+        ],
+        "threshold": 0.66995,
+        "precision": 0.625,
+        "recall": 0.6875,
+        "specificity": 0.4923,
+        "f1": 0.6548,
+        "tp": 55,
+        "fp": 33,
+        "fn": 25,
+        "tn": 32
+      },
+      "test_title": {
+        "n": 117,
+        "n_pos": 70,
+        "auroc": 0.6982,
+        "auroc_ci95": [
+          0.5996,
+          0.7927
+        ],
+        "threshold": 0.66995,
+        "precision": 0.7015,
+        "recall": 0.6714,
+        "specificity": 0.5745,
+        "f1": 0.6861,
+        "tp": 47,
+        "fp": 20,
+        "fn": 23,
+        "tn": 27
+      },
+      "unseen_extra": {
+        "n": 28,
+        "n_pos": 10,
+        "auroc": 0.5389,
+        "auroc_ci95": [
+          0.3332,
+          0.7556
+        ],
+        "threshold": 0.66995,
+        "precision": 0.381,
+        "recall": 0.8,
+        "specificity": 0.2778,
+        "f1": 0.5161,
+        "tp": 8,
+        "fp": 13,
+        "fn": 2,
+        "tn": 5
+      },
+      "synthetic": {
+        "n": 54,
+        "n_pos": 42,
+        "auroc": 0.6131,
+        "auroc_ci95": [
+          0.38,
+          0.8248
+        ],
+        "threshold": 0.66995,
+        "precision": 0.0,
+        "recall": 0.0,
+        "specificity": 1.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 42,
+        "tn": 12
+      },
+      "natural_proxy": {
+        "n": 16,
+        "n_pos": 12,
+        "auroc": 0.7292,
+        "auroc_ci95": [
+          0.4364,
+          0.9697
+        ],
+        "threshold": 0.66995,
+        "precision": 1.0,
+        "recall": 0.5,
+        "specificity": 1.0,
+        "f1": 0.6667,
+        "tp": 6,
+        "fp": 0,
+        "fn": 6,
+        "tn": 4
+      },
+      "candidates_above_thr": {
+        "n": 63,
+        "n_above": 32
+      }
+    }
+  },
+  "note": "Teacher= DINOv2-small change probe; student trained ONLY on train_title windows using teacher pseudo-labels (soft/hard). Evaluation labels are analyst/OCR-assisted annotations (NOT human GT).",
+  "soft_l2_selected": 2.0,
+  "gate_coef": {
+    "student_logit": 3.2603,
+    "framediff_z": -0.1763,
+    "intercept": -0.1339
+  },
+  "references": {
+    "A_framediff_heldout": {
+      "subset": "semantic_heldout (test_title+unseen_extra)",
+      "n": 145,
+      "n_pos": 80,
+      "n_neg": 65,
+      "auroc": 0.7429,
+      "auroc_ci95": [
+        0.6594,
+        0.8195
+      ],
+      "precision": 0.6636,
+      "recall": 0.9125,
+      "specificity": 0.4308,
+      "f1": 0.7684,
+      "tp": 73,
+      "fp": 37,
+      "fn": 7,
+      "tn": 28
+    },
+    "C_s8cnn_heldout": {
+      "subset": "semantic_heldout (test_title+unseen_extra)",
+      "n": 145,
+      "n_pos": 80,
+      "n_neg": 65,
+      "auroc": 0.7298,
+      "auroc_ci95": [
+        0.6454,
+        0.7985
+      ],
+      "precision": 0.5674,
+      "recall": 1.0,
+      "specificity": 0.0615,
+      "f1": 0.724,
+      "tp": 80,
+      "fp": 61,
+      "fn": 0,
+      "tn": 4
+    },
+    "LR8_4frame_probe_heldout": {
+      "subset": "semantic_heldout (test_title+unseen_extra)",
+      "n": 145,
+      "n_pos": 80,
+      "n_neg": 65,
+      "auroc": 0.6669,
+      "auroc_ci95": [
+        0.5723,
+        0.7582
+      ],
+      "precision": 0.6697,
+      "recall": 0.9125,
+      "specificity": 0.4462,
+      "f1": 0.7725,
+      "tp": 73,
+      "fp": 36,
+      "fn": 7,
+      "tn": 29
+    },
+    "DINOv2_LR_emb_diff_probe_heldout": {
+      "subset": "semantic_heldout (test_title+unseen_extra)",
+      "n": 145,
+      "n_pos": 80,
+      "n_neg": 65,
+      "auroc": 0.9269,
+      "auroc_ci95": [
+        0.8816,
+        0.9627
+      ],
+      "precision": 1.0,
+      "recall": 0.5375,
+      "specificity": 1.0,
+      "f1": 0.6992,
+      "tp": 43,
+      "fp": 0,
+      "fn": 37,
+      "tn": 65
+    }
+  },
+  "student_model": {
+    "dim": 880,
+    "fp32_npz_bytes": 10246,
+    "int8_npz_bytes": 7939,
+    "fp32_float_bytes": 10568,
+    "int8_float_bytes": 7932,
+    "parity_vectors": 16,
+    "max_abs_prob_diff_fp32_vs_int8": 0.001984,
+    "under_10mb": true,
+    "dtype": "linear model on pooled frame-diff features",
+    "feature_extraction": "3 transitions x 12x24 pooled abs RGB diff + 16 global stats from 4 frames (160x90 resize)"
+  }
+}

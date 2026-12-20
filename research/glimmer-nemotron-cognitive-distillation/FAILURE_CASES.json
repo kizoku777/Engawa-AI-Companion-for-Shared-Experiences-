@@ -1,0 +1,14 @@
+{
+  "schema": "engawa_glimmer_nemotron_failures_v1",
+  "note": "Errors/abstentions failures and operational blockers. Teacher outputs are never used as ground truth.",
+  "cases": [
+    {
+      "id": "BLOCK-001",
+      "stage": "GPU allocation",
+      "severity": "blocker",
+      "detail": "Colab backend returned HTTP 503 while allocating A100 (capacity unavailable; H100 rejected by account entitlement). No A100/H100/H200 session was created; GPU pilot was not started per instruction. L4/T4 fallback forbidden.",
+      "evidence": "logs/a100_retry.log and CU_USAGE.md",
+      "resume": "Run scripts/colab_a100_retry.ps1; after A100 is allocated, follow REPRODUCE.md §3-§6."
+    }
+  ]
+}

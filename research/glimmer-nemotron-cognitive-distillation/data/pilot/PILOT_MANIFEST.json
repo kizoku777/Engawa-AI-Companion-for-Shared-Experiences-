@@ -1,0 +1,97 @@
+{
+  "schema": "engawa_glimmer_pilot_manifest_v1",
+  "created_by": "scripts/build_glimmer_pilot.py",
+  "teacher_target": "meta-models/Muse-Glimmer-1.5-30B (revision 4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa)",
+  "leakage_controls": [
+    "Inputs jsonl files contain no reference labels or gold fields.",
+    "References json files are loaded only by the evaluator after teacher inference.",
+    "Teacher prompts never include reference_text/reference_important_lines/gold_answer* fields or video_corpus keyframe captions.",
+    "Video contexts mask all transcript segments after cutoff and only attach 1-fps frames at t <= cutoff.",
+    "Screen train/calib/test split follows the frozen Stage 2 split (test=79); teacher is zero-shot and never fitted on any screen split.",
+    "Video pilot uses only two test-split videos; no train/calib videos are evaluated or fitted."
+  ],
+  "screen": {
+    "n_inputs": 302,
+    "n_references": 302,
+    "split_counts": {
+      "train": 168,
+      "calib": 55,
+      "test": 79
+    },
+    "test_counts_by_category": {
+      "youtube": 19,
+      "web": 17,
+      "unknown_site": 11,
+      "x_sns": 32
+    },
+    "test_counts_by_language": {
+      "ja": 17,
+      "en": 35,
+      "zh-Hant": 16,
+      "zh-Hans": 11
+    },
+    "label_provenance": "DOM-derived weak reference from Stage 2 (human GT=0)",
+    "input_sha256": "09ce4fccfa377b907c405ad0896f16c34ba32e99fd812e83b5f393b621b75f9c",
+    "reference_sha256": "f9e160741b23723e183e306ae278cf5fafc3aa52c421564a36f7367893d2418a"
+  },
+  "video": {
+    "n_inputs": 65,
+    "n_references": 65,
+    "videos": [
+      "4-H_and_NASA",
+      "SpaceToGround"
+    ],
+    "counts_by_task": {
+      "current_topic": 16,
+      "claim_evidence": 14,
+      "visual_frame": 10,
+      "unanswerable_future": 8,
+      "unanswerable_absent": 8,
+      "past_connection": 5,
+      "odd_one_out": 4
+    },
+    "label_provenance": "Stage 15 programmatic weak reference from ASR timestamps/keyframe captions (human GT=0)",
+    "fallback_input": "ordered 1-fps keyframes at t<=cutoff + timestamped ASR subtitles (no native video/audio/OCR)",
+    "pilot_core_n": 36,
+    "pilot_core_ids": [
+      "video:4-H_and_NASA:claim_evidence:0023",
+      "video:4-H_and_NASA:claim_evidence:0024",
+      "video:4-H_and_NASA:claim_evidence:0025",
+      "video:4-H_and_NASA:current_topic:0015",
+      "video:4-H_and_NASA:current_topic:0016",
+      "video:4-H_and_NASA:current_topic:0017",
+      "video:4-H_and_NASA:unanswerable_absent:0039",
+      "video:4-H_and_NASA:unanswerable_absent:0040",
+      "video:4-H_and_NASA:unanswerable_absent:0041",
+      "video:4-H_and_NASA:unanswerable_future:0035",
+      "video:4-H_and_NASA:unanswerable_future:0036",
+      "video:4-H_and_NASA:unanswerable_future:0037",
+      "video:4-H_and_NASA:visual_frame:0030",
+      "video:4-H_and_NASA:visual_frame:0031",
+      "video:4-H_and_NASA:visual_frame:0032",
+      "video:SpaceToGround:claim_evidence:0207",
+      "video:SpaceToGround:claim_evidence:0208",
+      "video:SpaceToGround:claim_evidence:0209",
+      "video:SpaceToGround:current_topic:0199",
+      "video:SpaceToGround:current_topic:0200",
+      "video:SpaceToGround:current_topic:0201",
+      "video:SpaceToGround:odd_one_out:0219",
+      "video:SpaceToGround:odd_one_out:0220",
+      "video:SpaceToGround:odd_one_out:0221",
+      "video:SpaceToGround:past_connection:0214",
+      "video:SpaceToGround:past_connection:0215",
+      "video:SpaceToGround:past_connection:0216",
+      "video:SpaceToGround:unanswerable_absent:0232",
+      "video:SpaceToGround:unanswerable_absent:0233",
+      "video:SpaceToGround:unanswerable_absent:0234",
+      "video:SpaceToGround:unanswerable_future:0228",
+      "video:SpaceToGround:unanswerable_future:0229",
+      "video:SpaceToGround:unanswerable_future:0230",
+      "video:SpaceToGround:visual_frame:0223",
+      "video:SpaceToGround:visual_frame:0224",
+      "video:SpaceToGround:visual_frame:0225"
+    ],
+    "input_sha256": "894d8e7833ce706b2c762daab55e592e1c19728d3604f0cd6d4a9dc427726c96",
+    "reference_sha256": "ef681b04ba9f5b682d3c73df724e698393836a933d2b2e0a588bf2db0375cffa"
+  }
+}

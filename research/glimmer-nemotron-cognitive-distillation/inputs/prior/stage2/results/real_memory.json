@@ -1,0 +1,109 @@
+{
+  "schema": "engawa_s2_memory_retrieval_v1",
+  "method_labels": {
+    "bm25": "bm25",
+    "cos": "cosine3gram",
+    "hybrid": "hybrid",
+    "hybrid_rerank_tiny": "hybrid_rerank_tiny"
+  },
+  "n_docs": 302,
+  "n_queries_with_relevance": 155,
+  "n_relevance_groups": 33,
+  "relevance_definition": "curated multilingual concept groups (e.g., library/図書館/圖書館/图书馆) + same visible SNS/YouTube source attribution; independent of retrieval features",
+  "results": {
+    "bm25": {
+      "n_queries": 155,
+      "hit_at_5": 0.5935483870967742,
+      "mrr": 0.5276912450821369,
+      "cross_language_queries": 39,
+      "cross_language_hit_at_5": 0.15384615384615385,
+      "by_category": {
+        "youtube": 0.875,
+        "web": 0.5757575757575758,
+        "unknown_site": 0.25,
+        "x_sns": 0.5425531914893617
+      },
+      "by_split": {
+        "train": 0.6477272727272727,
+        "test": 0.5428571428571428,
+        "calib": 0.5
+      }
+    },
+    "cos": {
+      "n_queries": 155,
+      "hit_at_5": 0.632258064516129,
+      "mrr": 0.5737819554470408,
+      "cross_language_queries": 39,
+      "cross_language_hit_at_5": 0.3076923076923077,
+      "by_category": {
+        "youtube": 0.9166666666666666,
+        "web": 0.6060606060606061,
+        "unknown_site": 0.5,
+        "x_sns": 0.574468085106383
+      },
+      "by_split": {
+        "train": 0.6590909090909091,
+        "test": 0.5428571428571428,
+        "calib": 0.65625
+      }
+    },
+    "hybrid": {
+      "n_queries": 155,
+      "hit_at_5": 0.7483870967741936,
+      "mrr": 0.6314963587629122,
+      "cross_language_queries": 39,
+      "cross_language_hit_at_5": 0.3333333333333333,
+      "by_category": {
+        "youtube": 0.9166666666666666,
+        "web": 0.6666666666666666,
+        "unknown_site": 0.5,
+        "x_sns": 0.7446808510638298
+      },
+      "by_split": {
+        "train": 0.8068181818181818,
+        "test": 0.6285714285714286,
+        "calib": 0.71875
+      }
+    },
+    "hybrid_rerank_tiny": {
+      "n_queries": 155,
+      "hit_at_5": 0.7225806451612903,
+      "mrr": 0.6408264414990671,
+      "cross_language_queries": 39,
+      "cross_language_hit_at_5": 0.05128205128205128,
+      "by_category": {
+        "youtube": 0.9166666666666666,
+        "web": 0.5757575757575758,
+        "unknown_site": 0.0,
+        "x_sns": 0.7553191489361702
+      },
+      "by_split": {
+        "train": 0.7613636363636364,
+        "test": 0.6857142857142857,
+        "calib": 0.65625
+      }
+    }
+  },
+  "previous_stage1_hit_at_5_reported": 0.344,
+  "deletion": {
+    "deleted_ids": [
+      "s0001_youtube_ja",
+      "s0002_youtube_ja",
+      "s0003_youtube_ja",
+      "s0004_youtube_ja",
+      "s0005_youtube_ja",
+      "s0006_youtube_ja",
+      "s0007_youtube_ja",
+      "s0008_youtube_ja",
+      "s0009_youtube_ja",
+      "s0010_youtube_ja"
+    ],
+    "unfiltered_would_return_deleted": 190,
+    "after_filter_deleted_returns": 0,
+    "contract": "retrieval filters tombstoned IDs before returning top-k"
+  },
+  "limitations": [
+    "No Qwen3-Embedding / multilingual embedding teacher executed in this stage unless GPU results exist; lexical cross-lingual retrieval remains weak.",
+    "Relevance labels are curated/source-based, not human relevance judgments."
+  ]
+}

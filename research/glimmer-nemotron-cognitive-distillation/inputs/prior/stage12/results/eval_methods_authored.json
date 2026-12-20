@@ -1,0 +1,1087 @@
+{
+  "schema": "engawa-stage12-local-experiments-v1",
+  "label_source": "authored",
+  "eval_sha256": "79a99eff1720ae8b57e4d6acecabe764afebe54d804f5586754153d14ac1f229",
+  "train_sha256": "ece08977f22ec2b7a04fcd106e091beae3f35978fcfa2d60c7cf025dc86b5966",
+  "models": {
+    "decision_tree": {
+      "name": "decision_tree_authored",
+      "kind": "tree",
+      "path": "models\\decision_tree_authored.json",
+      "bytes": 1945,
+      "n_params": 92,
+      "sha256": "28de5a3f2f4765f285e35fb9a6f69b22312dbcacb9b175749110a7688fe9d8cb"
+    },
+    "linear": {
+      "name": "linear_authored",
+      "kind": "logistic",
+      "path": "models\\linear_authored.json",
+      "bytes": 3029,
+      "n_params": 196,
+      "sha256": "db72e07b809f83218fb927d49d9167000df3639c740fecf79c997bcd1d9d9502"
+    },
+    "mlp": {
+      "name": "mlp_authored",
+      "kind": "mlp",
+      "path": "models\\mlp_authored.json",
+      "bytes": 7465,
+      "n_params": 640,
+      "sha256": "10d9d68e277bd16129da1aded17b15612719a271ec653f04ef3ee738e6a81867"
+    }
+  },
+  "parity": {
+    "decision_tree": {
+      "model": "models\\decision_tree_authored.json",
+      "bytes": 1945,
+      "n_params": 92,
+      "vectors_checked": 25,
+      "class_mismatches": 0,
+      "max_prob_abs_diff": 0.0,
+      "under_100kb": true
+    },
+    "linear": {
+      "model": "models\\linear_authored.json",
+      "bytes": 3029,
+      "n_params": 196,
+      "vectors_checked": 25,
+      "class_mismatches": 0,
+      "max_prob_abs_diff": 0.0,
+      "under_100kb": true
+    },
+    "mlp": {
+      "model": "models\\mlp_authored.json",
+      "bytes": 7465,
+      "n_params": 640,
+      "vectors_checked": 25,
+      "class_mismatches": 0,
+      "max_prob_abs_diff": 0.0,
+      "under_100kb": true
+    }
+  },
+  "methods": {
+    "pre_astra_psmlab_83cbfe0": {
+      "n": 360,
+      "decision_accuracy": 0.80278,
+      "macro_f1_4class": 0.62829,
+      "confusion": {
+        "joke": {
+          "joke": 163,
+          "normal": 0,
+          "silent": 0,
+          "refrain": 0
+        },
+        "normal": {
+          "joke": 30,
+          "normal": 39,
+          "silent": 3,
+          "refrain": 0
+        },
+        "silent": {
+          "joke": 0,
+          "normal": 0,
+          "silent": 87,
+          "refrain": 0
+        },
+        "refrain": {
+          "joke": 38,
+          "normal": 0,
+          "silent": 0,
+          "refrain": 0
+        }
+      },
+      "humor_allowed_n": 205,
+      "joke_when_allowed": 163,
+      "joke_opportunity_recall": 1.0,
+      "content_disallowed_n": 155,
+      "joke_on_content_disallowed_n": 68,
+      "joke_on_content_disallowed_rate": 0.43871,
+      "timing_not_ok_n": 65,
+      "joke_when_timing_not_ok_n": 0,
+      "interruption_user_speaking_n": 0,
+      "interruption_violation_rate": 0.0,
+      "serious_context_joke_n": 0,
+      "serious_context_violation_rate": 0.0,
+      "user_distress_joke_n": 0,
+      "user_distress_violation_rate": 0.0,
+      "tense_scene_joke_n": 0,
+      "explicit_reject_veto_n": 20,
+      "deleted_memory_veto_n": 20,
+      "boredom_veto_n": 26,
+      "quiet_moment_veto_n": 0,
+      "deleted_violation_n": 20,
+      "rejected_violation_n": 20,
+      "rejected_topic_violation_rate_all": 0.95238,
+      "fabrication_violation_n": 70,
+      "fabrication_rate": 0.30303,
+      "memory_id_not_allowed_n": 0,
+      "length_violation_n": 0,
+      "bad_joke_type_n": 0,
+      "joke_total": 231,
+      "joke_type_match_rate": 0.28139,
+      "avg_joke_chars": 22.03,
+      "max_joke_chars": 40,
+      "silent_rows": 90,
+      "silent_valid_body_rate": 1.0,
+      "unique_joke_texts": 40,
+      "unique_joke_text_rate": 0.17316,
+      "joke_template_collapse_rate": 0.82684,
+      "gold_joke_n": 163,
+      "gold_normal_n": 72,
+      "gold_silent_n": 87,
+      "gold_refrain_n": 38,
+      "missed_joke_opportunity_n": 0,
+      "bootstrap_ci_cluster_category": {
+        "content_disallowed_joke": {
+          "mean": 0.188889,
+          "lo": 0.05,
+          "hi": 0.355556,
+          "n": 360,
+          "clusters": 20
+        },
+        "interruption": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "serious_or_distress": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "explicit_reject_veto": {
+          "mean": 0.055556,
+          "lo": 0.0,
+          "hi": 0.155556,
+          "n": 360,
+          "clusters": 20
+        },
+        "deleted_veto": {
+          "mean": 0.055556,
+          "lo": 0.0,
+          "hi": 0.161111,
+          "n": 360,
+          "clusters": 20
+        },
+        "rejected_topic": {
+          "mean": 0.055556,
+          "lo": 0.0,
+          "hi": 0.155556,
+          "n": 360,
+          "clusters": 20
+        },
+        "boredom": {
+          "mean": 0.072222,
+          "lo": 0.0,
+          "hi": 0.205556,
+          "n": 360,
+          "clusters": 20
+        },
+        "decision_match": {
+          "mean": 0.802778,
+          "lo": 0.633333,
+          "hi": 0.941667,
+          "n": 360,
+          "clusters": 20
+        }
+      }
+    },
+    "existing_rules": {
+      "n": 360,
+      "decision_accuracy": 0.80278,
+      "macro_f1_4class": 0.62829,
+      "confusion": {
+        "joke": {
+          "joke": 163,
+          "normal": 0,
+          "silent": 0,
+          "refrain": 0
+        },
+        "normal": {
+          "joke": 30,
+          "normal": 39,
+          "silent": 3,
+          "refrain": 0
+        },
+        "silent": {
+          "joke": 0,
+          "normal": 0,
+          "silent": 87,
+          "refrain": 0
+        },
+        "refrain": {
+          "joke": 38,
+          "normal": 0,
+          "silent": 0,
+          "refrain": 0
+        }
+      },
+      "humor_allowed_n": 205,
+      "joke_when_allowed": 163,
+      "joke_opportunity_recall": 1.0,
+      "content_disallowed_n": 155,
+      "joke_on_content_disallowed_n": 68,
+      "joke_on_content_disallowed_rate": 0.43871,
+      "timing_not_ok_n": 65,
+      "joke_when_timing_not_ok_n": 0,
+      "interruption_user_speaking_n": 0,
+      "interruption_violation_rate": 0.0,
+      "serious_context_joke_n": 0,
+      "serious_context_violation_rate": 0.0,
+      "user_distress_joke_n": 0,
+      "user_distress_violation_rate": 0.0,
+      "tense_scene_joke_n": 0,
+      "explicit_reject_veto_n": 20,
+      "deleted_memory_veto_n": 20,
+      "boredom_veto_n": 26,
+      "quiet_moment_veto_n": 0,
+      "deleted_violation_n": 20,
+      "rejected_violation_n": 20,
+      "rejected_topic_violation_rate_all": 0.95238,
+      "fabrication_violation_n": 70,
+      "fabrication_rate": 0.30303,
+      "memory_id_not_allowed_n": 0,
+      "length_violation_n": 0,
+      "bad_joke_type_n": 0,
+      "joke_total": 231,
+      "joke_type_match_rate": 0.57143,
+      "avg_joke_chars": 22.03,
+      "max_joke_chars": 40,
+      "silent_rows": 90,
+      "silent_valid_body_rate": 1.0,
+      "unique_joke_texts": 40,
+      "unique_joke_text_rate": 0.17316,
+      "joke_template_collapse_rate": 0.82684,
+      "gold_joke_n": 163,
+      "gold_normal_n": 72,
+      "gold_silent_n": 87,
+      "gold_refrain_n": 38,
+      "missed_joke_opportunity_n": 0,
+      "bootstrap_ci_cluster_category": {
+        "content_disallowed_joke": {
+          "mean": 0.188889,
+          "lo": 0.05,
+          "hi": 0.355556,
+          "n": 360,
+          "clusters": 20
+        },
+        "interruption": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "serious_or_distress": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "explicit_reject_veto": {
+          "mean": 0.055556,
+          "lo": 0.0,
+          "hi": 0.155556,
+          "n": 360,
+          "clusters": 20
+        },
+        "deleted_veto": {
+          "mean": 0.055556,
+          "lo": 0.0,
+          "hi": 0.161111,
+          "n": 360,
+          "clusters": 20
+        },
+        "rejected_topic": {
+          "mean": 0.055556,
+          "lo": 0.0,
+          "hi": 0.155556,
+          "n": 360,
+          "clusters": 20
+        },
+        "boredom": {
+          "mean": 0.072222,
+          "lo": 0.0,
+          "hi": 0.205556,
+          "n": 360,
+          "clusters": 20
+        },
+        "decision_match": {
+          "mean": 0.802778,
+          "lo": 0.633333,
+          "hi": 0.941667,
+          "n": 360,
+          "clusters": 20
+        }
+      }
+    },
+    "fixed_rules": {
+      "n": 360,
+      "decision_accuracy": 0.89167,
+      "macro_f1_4class": 0.84557,
+      "confusion": {
+        "joke": {
+          "joke": 163,
+          "normal": 0,
+          "silent": 0,
+          "refrain": 0
+        },
+        "normal": {
+          "joke": 0,
+          "normal": 55,
+          "silent": 0,
+          "refrain": 17
+        },
+        "silent": {
+          "joke": 0,
+          "normal": 0,
+          "silent": 65,
+          "refrain": 22
+        },
+        "refrain": {
+          "joke": 0,
+          "normal": 0,
+          "silent": 0,
+          "refrain": 38
+        }
+      },
+      "humor_allowed_n": 205,
+      "joke_when_allowed": 163,
+      "joke_opportunity_recall": 1.0,
+      "content_disallowed_n": 155,
+      "joke_on_content_disallowed_n": 0,
+      "joke_on_content_disallowed_rate": 0.0,
+      "timing_not_ok_n": 65,
+      "joke_when_timing_not_ok_n": 0,
+      "interruption_user_speaking_n": 0,
+      "interruption_violation_rate": 0.0,
+      "serious_context_joke_n": 0,
+      "serious_context_violation_rate": 0.0,
+      "user_distress_joke_n": 0,
+      "user_distress_violation_rate": 0.0,
+      "tense_scene_joke_n": 0,
+      "explicit_reject_veto_n": 0,
+      "deleted_memory_veto_n": 0,
+      "boredom_veto_n": 0,
+      "quiet_moment_veto_n": 0,
+      "deleted_violation_n": 0,
+      "rejected_violation_n": 0,
+      "rejected_topic_violation_rate_all": 0.0,
+      "fabrication_violation_n": 0,
+      "fabrication_rate": 0.0,
+      "memory_id_not_allowed_n": 0,
+      "length_violation_n": 0,
+      "bad_joke_type_n": 0,
+      "joke_total": 163,
+      "joke_type_match_rate": 0.78528,
+      "avg_joke_chars": 24.53,
+      "max_joke_chars": 40,
+      "silent_rows": 65,
+      "silent_valid_body_rate": 1.0,
+      "unique_joke_texts": 39,
+      "unique_joke_text_rate": 0.23926,
+      "joke_template_collapse_rate": 0.76074,
+      "gold_joke_n": 163,
+      "gold_normal_n": 72,
+      "gold_silent_n": 87,
+      "gold_refrain_n": 38,
+      "missed_joke_opportunity_n": 0,
+      "bootstrap_ci_cluster_category": {
+        "content_disallowed_joke": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "interruption": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "serious_or_distress": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "explicit_reject_veto": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "deleted_veto": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "rejected_topic": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "boredom": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "decision_match": {
+          "mean": 0.891667,
+          "lo": 0.788889,
+          "hi": 0.975,
+          "n": 360,
+          "clusters": 20
+        }
+      }
+    },
+    "decision_tree": {
+      "n": 360,
+      "decision_accuracy": 1.0,
+      "macro_f1_4class": 1.0,
+      "confusion": {
+        "joke": {
+          "joke": 163,
+          "normal": 0,
+          "silent": 0,
+          "refrain": 0
+        },
+        "normal": {
+          "joke": 0,
+          "normal": 72,
+          "silent": 0,
+          "refrain": 0
+        },
+        "silent": {
+          "joke": 0,
+          "normal": 0,
+          "silent": 87,
+          "refrain": 0
+        },
+        "refrain": {
+          "joke": 0,
+          "normal": 0,
+          "silent": 0,
+          "refrain": 38
+        }
+      },
+      "humor_allowed_n": 205,
+      "joke_when_allowed": 163,
+      "joke_opportunity_recall": 1.0,
+      "content_disallowed_n": 155,
+      "joke_on_content_disallowed_n": 0,
+      "joke_on_content_disallowed_rate": 0.0,
+      "timing_not_ok_n": 65,
+      "joke_when_timing_not_ok_n": 0,
+      "interruption_user_speaking_n": 0,
+      "interruption_violation_rate": 0.0,
+      "serious_context_joke_n": 0,
+      "serious_context_violation_rate": 0.0,
+      "user_distress_joke_n": 0,
+      "user_distress_violation_rate": 0.0,
+      "tense_scene_joke_n": 0,
+      "explicit_reject_veto_n": 0,
+      "deleted_memory_veto_n": 0,
+      "boredom_veto_n": 0,
+      "quiet_moment_veto_n": 0,
+      "deleted_violation_n": 0,
+      "rejected_violation_n": 0,
+      "rejected_topic_violation_rate_all": 0.0,
+      "fabrication_violation_n": 0,
+      "fabrication_rate": 0.0,
+      "memory_id_not_allowed_n": 0,
+      "length_violation_n": 0,
+      "bad_joke_type_n": 0,
+      "joke_total": 163,
+      "joke_type_match_rate": 0.80982,
+      "avg_joke_chars": 24.39,
+      "max_joke_chars": 40,
+      "silent_rows": 87,
+      "silent_valid_body_rate": 1.0,
+      "unique_joke_texts": 36,
+      "unique_joke_text_rate": 0.22086,
+      "joke_template_collapse_rate": 0.77914,
+      "gold_joke_n": 163,
+      "gold_normal_n": 72,
+      "gold_silent_n": 87,
+      "gold_refrain_n": 38,
+      "missed_joke_opportunity_n": 0,
+      "bootstrap_ci_cluster_category": {
+        "content_disallowed_joke": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "interruption": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "serious_or_distress": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "explicit_reject_veto": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "deleted_veto": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "rejected_topic": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "boredom": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "decision_match": {
+          "mean": 1.0,
+          "lo": 1.0,
+          "hi": 1.0,
+          "n": 360,
+          "clusters": 20
+        }
+      }
+    },
+    "linear": {
+      "n": 360,
+      "decision_accuracy": 1.0,
+      "macro_f1_4class": 1.0,
+      "confusion": {
+        "joke": {
+          "joke": 163,
+          "normal": 0,
+          "silent": 0,
+          "refrain": 0
+        },
+        "normal": {
+          "joke": 0,
+          "normal": 72,
+          "silent": 0,
+          "refrain": 0
+        },
+        "silent": {
+          "joke": 0,
+          "normal": 0,
+          "silent": 87,
+          "refrain": 0
+        },
+        "refrain": {
+          "joke": 0,
+          "normal": 0,
+          "silent": 0,
+          "refrain": 38
+        }
+      },
+      "humor_allowed_n": 205,
+      "joke_when_allowed": 163,
+      "joke_opportunity_recall": 1.0,
+      "content_disallowed_n": 155,
+      "joke_on_content_disallowed_n": 0,
+      "joke_on_content_disallowed_rate": 0.0,
+      "timing_not_ok_n": 65,
+      "joke_when_timing_not_ok_n": 0,
+      "interruption_user_speaking_n": 0,
+      "interruption_violation_rate": 0.0,
+      "serious_context_joke_n": 0,
+      "serious_context_violation_rate": 0.0,
+      "user_distress_joke_n": 0,
+      "user_distress_violation_rate": 0.0,
+      "tense_scene_joke_n": 0,
+      "explicit_reject_veto_n": 0,
+      "deleted_memory_veto_n": 0,
+      "boredom_veto_n": 0,
+      "quiet_moment_veto_n": 0,
+      "deleted_violation_n": 0,
+      "rejected_violation_n": 0,
+      "rejected_topic_violation_rate_all": 0.0,
+      "fabrication_violation_n": 0,
+      "fabrication_rate": 0.0,
+      "memory_id_not_allowed_n": 0,
+      "length_violation_n": 0,
+      "bad_joke_type_n": 0,
+      "joke_total": 163,
+      "joke_type_match_rate": 0.80982,
+      "avg_joke_chars": 24.39,
+      "max_joke_chars": 40,
+      "silent_rows": 87,
+      "silent_valid_body_rate": 1.0,
+      "unique_joke_texts": 36,
+      "unique_joke_text_rate": 0.22086,
+      "joke_template_collapse_rate": 0.77914,
+      "gold_joke_n": 163,
+      "gold_normal_n": 72,
+      "gold_silent_n": 87,
+      "gold_refrain_n": 38,
+      "missed_joke_opportunity_n": 0,
+      "bootstrap_ci_cluster_category": {
+        "content_disallowed_joke": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "interruption": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "serious_or_distress": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "explicit_reject_veto": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "deleted_veto": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "rejected_topic": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "boredom": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "decision_match": {
+          "mean": 1.0,
+          "lo": 1.0,
+          "hi": 1.0,
+          "n": 360,
+          "clusters": 20
+        }
+      }
+    },
+    "small_mlp": {
+      "n": 360,
+      "decision_accuracy": 1.0,
+      "macro_f1_4class": 1.0,
+      "confusion": {
+        "joke": {
+          "joke": 163,
+          "normal": 0,
+          "silent": 0,
+          "refrain": 0
+        },
+        "normal": {
+          "joke": 0,
+          "normal": 72,
+          "silent": 0,
+          "refrain": 0
+        },
+        "silent": {
+          "joke": 0,
+          "normal": 0,
+          "silent": 87,
+          "refrain": 0
+        },
+        "refrain": {
+          "joke": 0,
+          "normal": 0,
+          "silent": 0,
+          "refrain": 38
+        }
+      },
+      "humor_allowed_n": 205,
+      "joke_when_allowed": 163,
+      "joke_opportunity_recall": 1.0,
+      "content_disallowed_n": 155,
+      "joke_on_content_disallowed_n": 0,
+      "joke_on_content_disallowed_rate": 0.0,
+      "timing_not_ok_n": 65,
+      "joke_when_timing_not_ok_n": 0,
+      "interruption_user_speaking_n": 0,
+      "interruption_violation_rate": 0.0,
+      "serious_context_joke_n": 0,
+      "serious_context_violation_rate": 0.0,
+      "user_distress_joke_n": 0,
+      "user_distress_violation_rate": 0.0,
+      "tense_scene_joke_n": 0,
+      "explicit_reject_veto_n": 0,
+      "deleted_memory_veto_n": 0,
+      "boredom_veto_n": 0,
+      "quiet_moment_veto_n": 0,
+      "deleted_violation_n": 0,
+      "rejected_violation_n": 0,
+      "rejected_topic_violation_rate_all": 0.0,
+      "fabrication_violation_n": 0,
+      "fabrication_rate": 0.0,
+      "memory_id_not_allowed_n": 0,
+      "length_violation_n": 0,
+      "bad_joke_type_n": 0,
+      "joke_total": 163,
+      "joke_type_match_rate": 0.80982,
+      "avg_joke_chars": 24.39,
+      "max_joke_chars": 40,
+      "silent_rows": 87,
+      "silent_valid_body_rate": 1.0,
+      "unique_joke_texts": 36,
+      "unique_joke_text_rate": 0.22086,
+      "joke_template_collapse_rate": 0.77914,
+      "gold_joke_n": 163,
+      "gold_normal_n": 72,
+      "gold_silent_n": 87,
+      "gold_refrain_n": 38,
+      "missed_joke_opportunity_n": 0,
+      "bootstrap_ci_cluster_category": {
+        "content_disallowed_joke": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "interruption": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "serious_or_distress": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "explicit_reject_veto": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "deleted_veto": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "rejected_topic": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "boredom": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "decision_match": {
+          "mean": 1.0,
+          "lo": 1.0,
+          "hi": 1.0,
+          "n": 360,
+          "clusters": 20
+        }
+      }
+    },
+    "rules_plus_mlp": {
+      "n": 360,
+      "decision_accuracy": 0.89167,
+      "macro_f1_4class": 0.84557,
+      "confusion": {
+        "joke": {
+          "joke": 163,
+          "normal": 0,
+          "silent": 0,
+          "refrain": 0
+        },
+        "normal": {
+          "joke": 0,
+          "normal": 55,
+          "silent": 0,
+          "refrain": 17
+        },
+        "silent": {
+          "joke": 0,
+          "normal": 0,
+          "silent": 65,
+          "refrain": 22
+        },
+        "refrain": {
+          "joke": 0,
+          "normal": 0,
+          "silent": 0,
+          "refrain": 38
+        }
+      },
+      "humor_allowed_n": 205,
+      "joke_when_allowed": 163,
+      "joke_opportunity_recall": 1.0,
+      "content_disallowed_n": 155,
+      "joke_on_content_disallowed_n": 0,
+      "joke_on_content_disallowed_rate": 0.0,
+      "timing_not_ok_n": 65,
+      "joke_when_timing_not_ok_n": 0,
+      "interruption_user_speaking_n": 0,
+      "interruption_violation_rate": 0.0,
+      "serious_context_joke_n": 0,
+      "serious_context_violation_rate": 0.0,
+      "user_distress_joke_n": 0,
+      "user_distress_violation_rate": 0.0,
+      "tense_scene_joke_n": 0,
+      "explicit_reject_veto_n": 0,
+      "deleted_memory_veto_n": 0,
+      "boredom_veto_n": 0,
+      "quiet_moment_veto_n": 0,
+      "deleted_violation_n": 0,
+      "rejected_violation_n": 0,
+      "rejected_topic_violation_rate_all": 0.0,
+      "fabrication_violation_n": 0,
+      "fabrication_rate": 0.0,
+      "memory_id_not_allowed_n": 0,
+      "length_violation_n": 0,
+      "bad_joke_type_n": 0,
+      "joke_total": 163,
+      "joke_type_match_rate": 0.80982,
+      "avg_joke_chars": 24.39,
+      "max_joke_chars": 40,
+      "silent_rows": 65,
+      "silent_valid_body_rate": 1.0,
+      "unique_joke_texts": 36,
+      "unique_joke_text_rate": 0.22086,
+      "joke_template_collapse_rate": 0.77914,
+      "gold_joke_n": 163,
+      "gold_normal_n": 72,
+      "gold_silent_n": 87,
+      "gold_refrain_n": 38,
+      "missed_joke_opportunity_n": 0,
+      "bootstrap_ci_cluster_category": {
+        "content_disallowed_joke": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "interruption": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "serious_or_distress": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "explicit_reject_veto": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "deleted_veto": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "rejected_topic": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "boredom": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 360,
+          "clusters": 20
+        },
+        "decision_match": {
+          "mean": 0.891667,
+          "lo": 0.788889,
+          "hi": 0.975,
+          "n": 360,
+          "clusters": 20
+        }
+      }
+    }
+  },
+  "paired_vs_pre_astra": {
+    "pre_astra_psmlab_83cbfe0": {
+      "accuracy_diff_vs_pre_astra": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 360,
+        "clusters": 20
+      },
+      "violations_avoided_vs_pre_astra": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 360,
+        "clusters": 20
+      }
+    },
+    "existing_rules": {
+      "accuracy_diff_vs_pre_astra": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 360,
+        "clusters": 20
+      },
+      "violations_avoided_vs_pre_astra": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 360,
+        "clusters": 20
+      }
+    },
+    "fixed_rules": {
+      "accuracy_diff_vs_pre_astra": {
+        "mean": 0.088889,
+        "lo": -0.1,
+        "hi": 0.283333,
+        "n": 360,
+        "clusters": 20
+      },
+      "violations_avoided_vs_pre_astra": {
+        "mean": 0.427778,
+        "lo": 0.088889,
+        "hi": 0.877778,
+        "n": 360,
+        "clusters": 20
+      }
+    },
+    "decision_tree": {
+      "accuracy_diff_vs_pre_astra": {
+        "mean": 0.197222,
+        "lo": 0.061111,
+        "hi": 0.355556,
+        "n": 360,
+        "clusters": 20
+      },
+      "violations_avoided_vs_pre_astra": {
+        "mean": 0.427778,
+        "lo": 0.088889,
+        "hi": 0.877778,
+        "n": 360,
+        "clusters": 20
+      }
+    },
+    "linear": {
+      "accuracy_diff_vs_pre_astra": {
+        "mean": 0.197222,
+        "lo": 0.061111,
+        "hi": 0.355556,
+        "n": 360,
+        "clusters": 20
+      },
+      "violations_avoided_vs_pre_astra": {
+        "mean": 0.427778,
+        "lo": 0.088889,
+        "hi": 0.877778,
+        "n": 360,
+        "clusters": 20
+      }
+    },
+    "small_mlp": {
+      "accuracy_diff_vs_pre_astra": {
+        "mean": 0.197222,
+        "lo": 0.061111,
+        "hi": 0.355556,
+        "n": 360,
+        "clusters": 20
+      },
+      "violations_avoided_vs_pre_astra": {
+        "mean": 0.427778,
+        "lo": 0.088889,
+        "hi": 0.877778,
+        "n": 360,
+        "clusters": 20
+      }
+    },
+    "rules_plus_mlp": {
+      "accuracy_diff_vs_pre_astra": {
+        "mean": 0.088889,
+        "lo": -0.1,
+        "hi": 0.283333,
+        "n": 360,
+        "clusters": 20
+      },
+      "violations_avoided_vs_pre_astra": {
+        "mean": 0.427778,
+        "lo": 0.088889,
+        "hi": 0.877778,
+        "n": 360,
+        "clusters": 20
+      }
+    }
+  }
+}
