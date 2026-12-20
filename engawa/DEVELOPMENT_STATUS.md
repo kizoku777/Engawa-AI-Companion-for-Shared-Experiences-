@@ -4,6 +4,25 @@
 
 > **品質修復フェーズ**：Issue #21の全回帰5件を最優先に修正。新機能・UI・研究成果統合・公開は凍結中。[品質ゲート](../QUALITY_FREEZE.md)。
 
+## Cycle 4 統合候補（2026-12-21、Draft PR #33 更新・main 未マージ・オーナー承認待ち）
+
+- ブランチ: `t3/integrate-approved-engawa-work`（Draft PR #33 を fast-forward 更新、基点 `origin/main` = `3a5ba662379c3416055045b61f1ace25aedaa0bc` を祖先に維持、Cycle 4 前 head `b91fd2818ba57a81005d7251836ad15edf037a50`）。
+- 統合内容: 独立レビュー round 1 承認済みの3ブランチを `--no-ff` で統合、コンフリクトなし（変更ファイル重複なし）。
+  - `t3/fix-crash-recovery-generation-fixture`（`8781455`）: `Phase18ConsentWithdrawalDeviceTest.java:533-534` と `:850-851` の `UPDATE deletion_state SET value=? WHERE key='generation'` を `INSERT OR REPLACE INTO deletion_state(key,value) VALUES('generation',?)` へ変更し、新規 DB でも `markerGeneration` を永続化。断言 `:604`/`:645`・skip・製品コード・スキーマは未変更。
+  - `t3/update-pr33-ci-evidence`（`dd6c20f`）: run 50690149282 の failure 確定事実（head `b91fd28`、debug-apk/upgrade-from-051 success、release-signed-apk/expression eval skipped、android-tests 127 tests = 105 passed / 1 failed / 21 skipped、line604 expected:<1> but was:<0>、:533/:850 fixture 原因）を文書/JSON/cycle-3 証跡へ反映。
+  - `t3/socialweb-consent-context`（`3f090f1`）: C2-F03 の `SocialWebScreenEngine` BOILER から裸の `同意` を除去し、40文字以下の全体一致ラベル（同意/同意する/すべて同意/Cookieに同意/同意して続行/すべて同意する/同意しない/Accept all 等）のみ `CONSENT_UI_LABEL` として chrome(NAV) 判定。同意含有本文・見出しは HEADING/BODY として importantPoints/memorySummary/promptHint に保持。`Phase19SocialWebTest` に双方向 JVM 回帰（suite 15 tests）を追加し、`Phase19SocialWebDeviceTest` の中立語回避 fixture を同意含有本文の保存・検索・撤回削除検証へ更新。新規依存・スキーマ変更なし。
+- 検証（ローカル、JDK17 OpenJDK 17.0.20.1 Microsoft、`--offline --no-daemon --rerun-tasks`、有料 API 0・GPU なし・新規依存 0・エミュレーター未使用）:
+  - 全 JVM 回帰: **153 suites / 852 tests / 0 failures / 0 errors / 0 skipped**（Cycle 3 153/851 から +1、Phase19SocialWebTest 15/15、PersonalAdaptationPhase12Test 13/13、Phase13CognitiveCompanionTest 7/7、Phase18MemoryPersonalityJvmTest 12/12）。
+  - `compileDebugAndroidTestJavaWithJavac` 成功（コンパイルのみ）、`assembleDebug` 成功（`app-debug.apk` 113,749,293 bytes、SHA-256 `0A29B48C40C005DB3AE769F600BF525B0631D6B418BCA4AC24D79A0720B1EF47`）、`lintDebug` 成功（0 errors / 51 warnings）。
+  - Proxy 評価: 承認ブランチ3証跡の JVM DOM-proxy は X 132/140 = 0.9429、YouTube 131/139 = 0.9424、Web 134/140 = 0.9571、abstain 32/32 each、revisit suppression 84/84 で Cycle 3 baseline と同一（合成 proxy のみ、実画面・人間評価ではない）。
+- CI（push 後、Engawa APK）:
+  - **run 50694195391**（head `17bc98f3470c05546210eb76db9a4bc4515ff365`、status completed、conclusion **success**、updated 2026-12-20T23:29:12Z）: `debug-apk` success（156428089317）、`upgrade-from-051` success（156428089160）、`android-tests` success（156428089375、emulator-5556 Android 15、Starting 127 tests = **106 passed / 0 failed / 21 skipped**、既存 skip 21 不変、screen fixture/periodic captions passed）、`release-signed-apk` skipped（156429586100）。別 workflow Engawa expression eval run 50694189598 は skipped。
+  - これにより Cycle 3 run 50690149282 の唯一の失敗 line604（fixture 不備）は解消し、0 failed・21 skipped を確認。ただし CI はエミュレーター検証であり実機・人間評価ではない。
+- 未実施・未達・リスク・承認待ち:
+  - 実機 Motorola edge 40 での `connectedDebugAndroidTest`・実画面/OCR/実 DeepSeek API・人間評価・Issue #26 受諾・有料サービス・研究 GPU は未実施。`Phase17Coordinator.chatPromptContext` workKey 未使用、Phase18 記憶 context の推定 token 上限は純 JVM 契約のみ。C2-F01 の保持精度は列挙シナリオと CI green の範囲で、全 generic value/domain の網羅保証ではない。C2-F03 の同意UI判定はラベル形状ヒューリスティックで実画面バナー表現の網羅は未検証。
+  - 既定フラグは `LEGACY`・Phase 19 は debug 限定 opt-in のまま。main マージ・公開・タグ・リリース・force push は行わずオーナー承認待ち。既存オープン PR（#32, #30, #25, #23, #3 等）とブランチは変更・クローズ・削除していない。
+- 証跡: `quality/autonomous/cycle-4/integration-c4/verification.md`、`quality/autonomous/cycle-4/integration-c4/test-summary.json`、同ディレクトリの Gradle/Java ログ、各承認ブランチの `quality/autonomous/cycle-4/agent-*/`、Cycle 3 証跡への追記。Cycle 3 以前の記録は下記に履歴として保持。
+
 ## Cycle 3 統合候補（2026-12-21、Draft PR #33 更新・main 未マージ・オーナー承認待ち）
 
 - ブランチ: `t3/integrate-approved-engawa-work`（Draft PR #33 を fast-forward 更新、基点 `origin/main` = `3a5ba662379c3416055045b61f1ace25aedaa0bc` を祖先に維持）。
@@ -17,8 +36,8 @@
 - 未実施・未達・リスク・承認待ち:
   - Android エミュレーター未使用・実機なしのためローカルでは `connectedDebugAndroidTest` 未実行。`Phase18ConsentWithdrawalDeviceTest`・`StoreTest`（新規 tombstone 回復回帰を含む）・`ChatPanelConsentDeviceTest`・`Phase19SocialWebDeviceTest`・`ObservationRetentionDeviceTest` はコンパイルのみ。
   - push 後 CI **run 50690149282**（Engawa APK、head `b91fd2818ba57a81005d7251836ad15edf037a50`、updated 2026-12-20T22:49:52Z）は **failure 確定**。ジョブ別: `debug-apk` success、`upgrade-from-051` success、`release-signed-apk` skipped、`android-tests` failure。別 workflow の Engawa expression eval run 50690146025 は skipped。`android-tests` は 127 tests = **105 passed / 1 failed / 21 skipped**（screen fixture: passed、periodic captions: passed）で、失敗は `Phase18ConsentWithdrawalDeviceTest.crashRecoveryMarkerCompletesSameDeletionIdempotently`、`Phase18ConsentWithdrawalDeviceTest.java:604` の `recovery does not advance generation expected:<1> but was:<0>`。原因は fixture の `:533`/`:850` が `UPDATE deletion_state SET value=? WHERE key='generation'` を、初回削除まで行が作られない `deletion_state` の `generation` 行へ実行して0行にしか作用せず、`markerGeneration` が永続化されない不備。製品コードの削除・回復ロジックの失敗と断定しないが、CI は未 green。
-  - 上記 line604 fixture 不具合は Task1（別担当）で修正対応中。修正後の新 CI run は本確認時点（PR #33 head `b91fd28`、最新 Engawa APK run は 50690149282 のまま）で未完了・未確認であり、成功を先取りしない。新 run 完了後に run ID・head SHA・ジョブ別結果・件数を追記する。
-  - 前 cycle の C2-F01（逆包含による汎用短語の過剰削除）はコード修正と JVM 精度回帰2件で対応したが、全 generic value/domain に対する保持精度の網羅的保証はなく、実機確認に加え現行 CI run 50690149282 が android-tests failure のため CI green も未確認（Task1 修正後の新 CI 待ち）。`SocialWebScreenEngine` の `同意` BOILER 判定、`Phase17Coordinator.chatPromptContext` の `workKey` 未使用、Phase18 記憶 context の推定 token 上限が純 JVM 契約のみであることも引き続き残課題。
+  - 上記 line604 fixture 不具合は Task1（別担当）で修正対応し、Cycle 4 で承認済み修正 `8781455` を統合して新 CI **run 50694195391**（head `17bc98f`）が **success**（android-tests 127 tests = 106 passed / 0 failed / 21 skipped、debug-apk/upgrade-from-051 success）を確認した（詳細は上記 Cycle 4）。
+  - 前 cycle の C2-F01（逆包含による汎用短語の過剰削除）はコード修正と JVM 精度回帰2件で対応し、Cycle 4 の CI run 50694195391 で android-tests green を確認したが、全 generic value/domain に対する保持精度の網羅的保証はなく実機確認が必要。`Phase17Coordinator.chatPromptContext` の `workKey` は未使用、Phase18 記憶 context の推定 token 上限は純 JVM 契約のみ、C2-F03 の同意UI判定はラベル形状ヒューリスティックで実画面表現の網羅は未検証。なお Cycle 3 時点の `SocialWebScreenEngine` の `同意` BOILER 判定は Cycle 4 で修正・CI green 済み。
   - 実機 Motorola edge 40・人間評価・実 DeepSeek API・有料サービス・研究 GPU は 0 件。既定フラグは `LEGACY`・Phase 19 は debug 限定 opt-in のまま。main マージ・公開・タグ・リリース・force push は行わずオーナー承認待ち。既存オープン PR（#32, #30, #25, #23, #3 等）とブランチは変更・クローズ・削除していない。
 - 証跡: `quality/autonomous/cycle-3/integration-c3/verification.md`、`quality/autonomous/cycle-3/integration-c3/test-summary.json`、同ディレクトリの Gradle/Java ログ、各承認ブランチの `quality/autonomous/cycle-3/agent-*/`。Cycle 2 以前の記録は下記に履歴として保持。
 

@@ -59,9 +59,8 @@
   },
   "notExecuted": [
     "connectedDebugAndroidTest / real Android runner locally (emulator prohibited; physical device unavailable)",
-    "upgrade-from-051 locally (requires device/emulator/CI)",
-    "CI android-tests green / new CI run after Task1 line604 fixture fix (run 50690149282 android-tests failed; post-fix run unconfirmed)",
-    "release-signed-apk and Engawa expression eval (skipped in run 50690149282 / 50690146025)"
+    "upgrade-from-051 locally (requires device/emulator/CI; CI run 50694195391 job upgrade-from-051 succeeded)",
+    "release-signed-apk and Engawa expression eval (skipped in run 50690149282 / 50690146025 and run 50694195391 / 50694189598)"
   ],
   "logs": [
     "gradle-full-jvm-android-build.log",
@@ -118,8 +117,45 @@
       "classification": "test_fixture_defect"
     },
     "postFixCi": {
-      "status": "not_confirmed",
-      "note": "Task1 fix and new CI run after fix were not completed/confirmed at 2026-12-21 check; PR #33 head remains b91fd28 and latest Engawa APK run remains 50690149282. Do not claim success."
+      "status": "verified_success",
+      "note": "Cycle 4 integrated approved fix t3/fix-crash-recovery-generation-fixture 8781455 (fixture lines 533/850 changed from UPDATE to INSERT OR REPLACE; assertions/skips/product code unchanged) with t3/update-pr33-ci-evidence dd6c20f and t3/socialweb-consent-context 3f090f1 into PR #33 branch and pushed head 17bc98f3470c05546210eb76db9a4bc4515ff365.",
+      "workflow": "Engawa APK",
+      "runId": 50694195391,
+      "headSha": "17bc98f3470c05546210eb76db9a4bc4515ff365",
+      "shortHeadSha": "17bc98f",
+      "statusResult": "completed",
+      "conclusion": "success",
+      "updatedAt": "2026-12-20T23:29:12Z",
+      "jobs": {
+        "debug-apk": {
+          "conclusion": "success",
+          "databaseId": 156428089317
+        },
+        "upgrade-from-051": {
+          "conclusion": "success",
+          "databaseId": 156428089160
+        },
+        "android-tests": {
+          "conclusion": "success",
+          "databaseId": 156428089375,
+          "total": 127,
+          "passed": 106,
+          "failed": 0,
+          "skipped": 21,
+          "notes": "emulator-5556 Android 15; screen fixture: passed; periodic captions: passed"
+        },
+        "release-signed-apk": {
+          "conclusion": "skipped",
+          "databaseId": 156429586100
+        }
+      },
+      "expressionEval": {
+        "workflow": "Engawa expression eval",
+        "runId": 50694189598,
+        "headSha": "17bc98f3470c05546210eb76db9a4bc4515ff365",
+        "conclusion": "skipped"
+      },
+      "limit": "CI emulator green only; physical device, human evaluation, real DeepSeek API, main merge and release remain unexecuted and owner approval pending."
     }
   }
 }

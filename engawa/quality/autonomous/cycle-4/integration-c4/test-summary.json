@@ -96,7 +96,43 @@
     "java-version.log"
   ],
   "ci": {
-    "status": "pending",
-    "note": "Cycle 4 integration commit pushed; new Engawa APK run result not yet observed. Do not claim success until recorded."
+    "status": "verified_success",
+    "workflow": "Engawa APK",
+    "runId": 50694195391,
+    "headSha": "17bc98f3470c05546210eb76db9a4bc4515ff365",
+    "shortHeadSha": "17bc98f",
+    "statusResult": "completed",
+    "conclusion": "success",
+    "updatedAt": "2026-12-20T23:29:12Z",
+    "jobs": {
+      "debug-apk": {
+        "conclusion": "success",
+        "databaseId": 156428089317
+      },
+      "upgrade-from-051": {
+        "conclusion": "success",
+        "databaseId": 156428089160
+      },
+      "android-tests": {
+        "conclusion": "success",
+        "databaseId": 156428089375,
+        "total": 127,
+        "passed": 106,
+        "failed": 0,
+        "skipped": 21,
+        "notes": "emulator-5556 Android 15; screen fixture: passed; periodic captions: passed"
+      },
+      "release-signed-apk": {
+        "conclusion": "skipped",
+        "databaseId": 156429586100
+      }
+    },
+    "expressionEval": {
+      "workflow": "Engawa expression eval",
+      "runId": 50694189598,
+      "headSha": "17bc98f3470c05546210eb76db9a4bc4515ff365",
+      "conclusion": "skipped"
+    },
+    "limit": "CI emulator green only; physical device, human evaluation, real DeepSeek API, main merge and release remain unexecuted and owner approval pending."
   }
 }

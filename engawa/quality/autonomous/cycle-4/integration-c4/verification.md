@@ -32,10 +32,24 @@
 
 ## Post-push CI verification
 
-PENDING — filled in after the Cycle 4 integration push completes (run ID, head SHA, per-job results, android-tests passed/failed/skipped counts). Do not treat as green before observation.
+Source: `gh run view 50694195391 --json ...` and `gh run view 50694195391 --log` against PR #33 head `17bc98f3470c05546210eb76db9a4bc4515ff365` (Cycle 4 integration of approved branches `t3/fix-crash-recovery-generation-fixture` 8781455, `t3/update-pr33-ci-evidence` dd6c20f and `t3/socialweb-consent-context` 3f090f1, plus local verification evidence).
+
+- Workflow: **Engawa APK**, run ID **50694195391**, head SHA `17bc98f3470c05546210eb76db9a4bc4515ff365`, status `completed`, conclusion **success**, updated 2026-12-20T23:29:12Z.
+- Job results:
+
+| Job | Conclusion | Job ID |
+| --- | --- | --- |
+| `debug-apk` | **success** | 156428089317 |
+| `upgrade-from-051` | **success** | 156428089160 |
+| `android-tests` | **success** | 156428089375 |
+| `release-signed-apk` | skipped | 156429586100 |
+
+- Separate workflow: Engawa expression eval run **50694189598** (same head `17bc98f`) conclusion **skipped**.
+- `android-tests` result: **Starting 127 tests** on emulator-5556 Android 15; final notice **106 passed / 0 failed / 21 skipped** (screen fixture: passed; periodic captions: passed). Existing skips 21 unchanged; line604 crash-recovery test and the full Phase18/StoreTest/Phase19/ChatPanel/ObservationRetention instrumentation suite completed with 0 failures. CI emulator evidence only.
+- Local note: the repository docs/evidence commit containing these recorded results is a docs-only follow-up head after `17bc98f`; its own CI result is tracked in the final handoff/PR checks, not back-dated into this file.
 
 ## Not executed / unresolved (not treated as success)
 
-- `connectedDebugAndroidTest` / real Android runner: **not executed locally** (emulator prohibited by task; no physical device). `Phase18ConsentWithdrawalDeviceTest`, `StoreTest`, `ChatPanelConsentDeviceTest`, `Phase19SocialWebDeviceTest` and `ObservationRetentionDeviceTest` are compile-verified only locally; Android CI confirmation is pending.
-- `upgrade-from-051`: not executed locally; CI confirmation pending.
+- `connectedDebugAndroidTest` / real Android runner: **not executed locally** (emulator prohibited by task; no physical device). `Phase18ConsentWithdrawalDeviceTest`, `StoreTest`, `ChatPanelConsentDeviceTest`, `Phase19SocialWebDeviceTest` and `ObservationRetentionDeviceTest` are compile-verified locally; CI run 50694195391 executed the 127-test instrumentation suite green on emulator-5556 Android 15 (106 passed / 0 failed / 21 skipped).
+- `upgrade-from-051`: not executed locally; CI run 50694195391 job `upgrade-from-051` **succeeded**.
 - Physical device (Motorola edge 40), human evaluation, real DeepSeek API, paid services and research GPU remain unexecuted. Issue #26 acceptance, main merge, release, tags and force push are not performed; default remains `LEGACY` with Phase 19 debug-only opt-in, owner approval pending.
