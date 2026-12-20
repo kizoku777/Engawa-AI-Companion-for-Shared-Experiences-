@@ -184,3 +184,19 @@ python3 tools/stage-mascot.py "$HOME/engawa-webp512.zip" "$HOME/engawa-private"
 ## Phase 12–15 の追加・運用注意
 
 Phase 12 embodied、Phase 13認知、Phase 14 SHADOW・特徴量処理、Phase 15削除回復を統合した基点です。既定LEGACY、SHADOWデバッグ限定、DISTILLEDは封印。新しい挙動を実機・人手評価なしに有効化しないでください。PII検出は代表パターンであり、ユーザー入力の生保存・エクスポートは残ります。schema v5 の世代・tombstone と [プライバシー報告](PRIVACY_HARDENING_REPORT.md)、[永続化報告](PERSISTENCE_RECOVERY_REPORT.md) を確認。旧リリースの v0.5.1-preview は互換試験のため保持。最新開発コードとは別です。
+
+
+---
+
+## Phase 18 — Long-Term Shared Memory Integration (review branch, debug flags OFF)
+
+Branch `integration/phase18-memory-intelligence` (base `integration/phase16-unified-experience` `745e355`).
+Schema v6 is the single memory ledger (`UnifiedMemoryLedger` delegates to Store v6; legacy narrative
+ledger migrated once); durable SQLite postings/BM25 search; structured shared-experience memory
+(`SharedExperienceMemory`); memory-grounded reflection/humor bridge (`MemoryCognitionBridge`); opt-in
+cited context ≤3 items / 240 tokens gated by debug-only default-OFF `Phase18Flags`. No paid API/GPU/
+human evaluation/physical device/release/main merge. Reports: [SCHEMA_MIGRATION_REPORT.md](SCHEMA_MIGRATION_REPORT.md),
+[SHARED_EXPERIENCE_MEMORY_REPORT.md](SHARED_EXPERIENCE_MEMORY_REPORT.md), [REFLECTION_AND_HUMOR_COMPARISON.md](REFLECTION_AND_HUMOR_COMPARISON.md),
+[MEMORY_INTEGRATION_REPORT.md](MEMORY_INTEGRATION_REPORT.md), [API_BUDGET_REPORT.md](API_BUDGET_REPORT.md),
+[MEMORY_SEARCH_BENCHMARK.csv](MEMORY_SEARCH_BENCHMARK.csv), [REGRESSION_REPORT.md](REGRESSION_REPORT.md),
+[FAILURE_CASES.json](FAILURE_CASES.json), [REPRODUCE.md](REPRODUCE.md), and `quality/phase18/`.

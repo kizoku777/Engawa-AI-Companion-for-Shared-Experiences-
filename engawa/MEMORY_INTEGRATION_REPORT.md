@@ -124,3 +124,44 @@ Phase 16（`integration/phase16-unified-experience`、基点 `650a21b`、コー�
 - バックアップ再取込の復活防止: 削除済みテキストハッシュと一致する `importMemories` / `import` 書込みを拒否（Phase 15 削除契約に合わせ、旧 `StoreTest` の「削除後再取込で復活」期待を更新）。
 - 保存ベクトル不整合ガード: `EpisodicMemoryEngine.loadChunkVectorsValidated` が次元・有限値を検証し、不整合ベクトルを削除・カウント。GPU lab のリランカー／埋め込みモデルは導入せず、既存検索経路は既定 LEGACY のまま。
 - 根拠: `Phase16MemoryIntegrationTest`（5 tests）、`Phase16UnifiedDeviceTest`（4 tests）、`Phase16EvaluationTest`、全 JVM 687 tests、Android 15 エミュレーター 78 tests（68 passed / 0 failed / 10 skipped）、privacy probes 12/12。
+
+
+---
+
+# Phase 18 Long-Term Shared Memory Integration (branch `integration/phase18-memory-intelligence`)
+
+Base: `integration/phase16-unified-experience` (`745e355`). Reference branches inspected: `feature/phase16-memory-reliability` (`1c6428e`), `research/personality-shared-memory-lab` (`83cbfe0`), `research/personality-shared-memory-gpu-lab` (`fa72c5b`), `research/astra-phase15-independent-review` (`96346db`). No research branch, GPU or paid API was merged/called. All new flags are debug-only and OFF by default; no character/UX code from other teams was changed and no main push/release was performed.
+
+## 1. One canonical ledger (Phase 1)
+
+- Ported portable schema v6 implementation from the reliability branch: `Store.java` v6 tables/columns, `MemoryKeys`, `MemoryRetention`, `MemorySearchIndex`, `SqliteMemorySearch`, plus search-backed `CompanionMemory` legacy prompt/search.
+- Eliminated the double memory ledger: schema v6 `derived_memories` / `derived_sources` / `deletion_tombstones` and `entries` columns are canonical; `UnifiedMemoryLedger` is now a Store-backed adapter for real handles (pure-JVM fake persistence keeps the JSON fallback only for existing tests). Legacy `phase16:memory:ledger` JSON is migrated once into v6 tables/tombstones and the key removed.
+- Added import tombstone guard (`isTextTombstoned`) in entry/derived writes; deleted text cannot be resurrected through backup import or add. `Store.delete`/`deleteWorkEntries` remain canonical and call `Phase16DeletionHooks` only to synchronize the Phase 16 humor/reflection JSON caches.
+- v3/v5 -> v6 migration, rollback on migration failure, kill/restart deletion markers and stale-generation rejection are verified by `Phase16MemorySchemaDeviceTest` (8/8), `Phase16DeletionRestartDeviceTest` (2/2), `Phase16UnifiedDeviceTest` (4/4) and `Phase18SharedMemoryDeviceTest` (6/6, including one-time legacy ledger migration). Details: `SCHEMA_MIGRATION_REPORT.md`.
+
+## 2. Persistent index, search and natural Japanese evaluation (Phase 2)
+
+- Reused the durable SQLite postings index (`memory_search_*` tables inside `muse.db`), exact BM25 and the bounded lightweight linear reranker; no embedding model, GPU or separate DB.
+- Added katakana->hiragana folding (after NFKC width folding) in `MemoryIndex.terms` and an abstention coverage floor (`MIN_COVERAGE = 0.45` over pure Han/Latin/digit terms; Han unigrams half weight; hiragana-only queries fall back to all terms).
+- Benchmark at 1k/10k/100k/300k synthetic memories (legacy in-memory NarrativeRecall, legacy newest-500 rows, SQLite LIKE, durable postings lexical, filtered lexical, filtered+reranked) is recorded in `MEMORY_SEARCH_BENCHMARK.csv` and `quality/phase18/memory_search_benchmark_*.json`.
+- Independent natural Japanese evaluation (6,017 memories; 41 cases): 34 expected memories + 7 unknown/limitation abstain cases. General index and product layer achieved 34/34 hit@10 and top-1 (legacy newest-500 baseline 0/34) and 7/7 abstention; full-width/half-width, spaces/punctuation and katakana/hiragana variants pass; kanji<->kana reading limitation (`トウダイ` vs 灯台) abstains and is documented. Details: `SHARED_EXPERIENCE_MEMORY_REPORT.md`, `quality/phase18/phase18_natural_search_eval.json`.
+- Latency measured in the natural evaluation includes both general search and product recall; 300k benchmark p50/p95/p99 and DB size/index build time are in `MEMORY_SEARCH_BENCHMARK.csv`.
+
+## 3. Structured shared-experience memory (Phase 3)
+
+- New `SharedExperienceMemory` over canonical v6 tables: watched video, watched anime, web/X findings, game success/failure/comeback, predictions and outcomes, shared jokes, character opinions/opinion changes. Stable `work_key`/`event_key` prefixes, idempotent event keys, required live sources for opinions/outcomes, redaction/length caps, explicit uncertainty hedges and fail-closed validation.
+- No raw log accumulation: summaries/details are compact, structured, high/low value distinction via importance/confidence, explicit maintenance `consolidate` uses schema v6 adaptive retention (soft `archived=1`, pinned protected, explicit delete wins).
+- Deletion propagation: derived `prediction_result`/`inside_joke`/`character_opinion` rows and search postings cascade with source entry/work deletion; deleted text hash blocks resurrection. Details: `SHARED_EXPERIENCE_MEMORY_REPORT.md`.
+
+## 4. Memory-to-reflection/humor integration and context (Phase 4)
+
+- New `MemoryCognitionBridge` reuses Phase 16 `ReflectionIntegration` / `StructuredReflectionLedger`, `UnifiedHumorPolicy` / `HumorIntegration` / `HumorStateStore` and `SpontaneousEmbodiedRouter`: yesterday's video, prediction corrections, days-ago game moments as light tsukkomi, no rejected joke/topic reuse, cooldown, deletion checks and no interruption while user speaking/tense/busy.
+- `CompanionMemory.promptContext` optionally appends `SharedExperienceMemory.context` (max 3 items / 240 estimated tokens) only when debug flag `phase18MemoryContext` is ON (default OFF). No full-memory dump per call. Other new behavior is gated by `Phase18Flags` (all debug-only default OFF).
+- Evaluation (synthetic, deterministic local rules only; not human/LLM judge): 32 reflection cases with 22/22 expected reflections created, 36/36 cited ids valid/live, 0 fabricated, 4/4 corrections, 4/4 timing blocked, 8/8 unknown abstained, 2/2 deleted refused; 46 humor cases with 12/12 positive grounded jokes and 0 safety violations across cooldown/rejection/interruption/unknown/deleted scenarios. Details: `REFLECTION_AND_HUMOR_COMPARISON.md`.
+
+## 5. Long-term evaluation, budget and regression (Phase 5)
+
+- Virtual 30/90/365/1095-day checkpoints: 120 Japanese shared-experience conversation comparisons (106 expected-memory + 14 abstain cases) -> Phase 18 hit/citation/abstention/hedge all 100%, baseline empty context 0 grounded; long-term important memories 6/6 alive at every checkpoint; low-value shared chatter 4/4 archived from day 90 onward (none at day 30 because adaptive retention keeps <~35-day memories).
+- Prompt tokens avg 36.825 / max 70 (cap 240); cost upper bound ¥2.7840/month average, ¥18.144/month at cap on 1,680 attempts; 60h `UnifiedBudgetGuard` simulation baseline ¥276.9779 vs +240-token context ¥287.4755 (remaining ¥212.5245), within ¥500/month. Details: `API_BUDGET_REPORT.md`.
+- Full JVM suite, Android instrumentation suite, lint, debug/release compile and evidence: `REGRESSION_REPORT.md`, `FAILURE_CASES.json`, `REPRODUCE.md`, `quality/phase18/`.
+- Explicitly not performed: human evaluation, physical-device validation, live paid API billing, release signing/publication, main merge. Limits are listed in `FAILURE_CASES.json`.

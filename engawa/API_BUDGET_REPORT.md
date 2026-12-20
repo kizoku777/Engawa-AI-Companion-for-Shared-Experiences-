@@ -65,3 +65,79 @@ When flag is off (default), existing code executes unchanged except the now earl
 - Prefix-cache preservation is verified structurally (same constant prefix string, no volatile prefix fields); actual cache-hit measurement requires live API and was not run.
 - FX is pinned at 150 JPY/USD (`ApiUsage.JPY_PER_USD`); changes require explicit constant update and are not fetched live.
 - No real key/secret was registered or used.
+
+
+---
+
+# Phase 18 API Budget Addendum (Shared-Experience Memory Context)
+
+## 1. Scope and no-paid-call statement
+
+Phase 18 adds an opt-in cited shared-experience context to `CompanionMemory.promptContext` behind the
+debug-only, default-OFF preference `phase18MemoryContext`. It never sends the full long-term memory:
+`SharedExperienceMemory.context` returns at most 3 items and at most 240 estimated tokens
+(`CallBudget.estimateTokens`), with citation `[出典: entry:<id>]` and an uncertainty hedge for
+confidence < 80. Reflection and humor bridges are local deterministic logic; no paid API/GPU call was
+added and **no live DeepSeek request or billing was executed in Phase 18**.
+
+Evidence: `quality/phase18/phase18_longterm_eval.json` (`cost_projection`, `budget_simulation`).
+
+## 2. Prompt token measurement (120 synthetic conversation comparisons)
+
+- Average added context: **36.825 tokens** (max **70**, cap **240**) across 120 comparisons at virtual
+  30/90/365/1095-day checkpoints.
+- Per checkpoint average / max: day 30 = 40 / 70; day 90 = 35.767 / 70; day 365 = 35.767 / 70;
+  day 1095 = 35.767 / 70. Values are estimates from the same CJK-aware `estimateTokens` logic, not
+  provider-reported token counts.
+- Context respects the token cap in every call (`context_tokens_max <= 240`).
+
+## 3. Cost projection (estimate only, no real billing)
+
+Assumptions: DeepSeek Flash peak price table from `ApiUsage` checked 2026-12-16
+(`0.006 USD` cache-hit / `0.30 USD` cache-miss / `1.20 USD` output per 1M tokens, `JPY_PER_USD=150`),
+base prompt 1,200 tokens, output 220 tokens, 60 h/month schedule (2 h/day × 30 days), chat every 150 s
++ memory every 900 s = **1,680 attempts/month**. Added context is priced as cache-miss input at peak.
+
+| Metric | Value |
+| --- | --- |
+| Added input cost per call (avg 36.825 tokens) | ¥0.0017 |
+| Added input cost per call (max observed 70 tokens) | ¥0.0032 |
+| Monthly added cost upper bound (avg, 1,680 attempts) | **¥2.7840** |
+| Monthly added cost upper bound (240-token cap on every attempt) | **¥18.144** |
+| Monthly budget ceiling | **¥500.0000** |
+
+Even the conservative maximum-overhead bound is ~3.6% of the ¥500 ceiling; with the flag OFF (default)
+the added cost is ¥0.
+
+## 4. 60-hour UnifiedBudgetGuard simulation (local reserve/settle, no HTTP)
+
+The Phase 16 60-hour schedule was replayed against the real `UnifiedBudgetGuard`/`Store.narrative()`
+persistence with baseline prompt sizes and with **240 context tokens added to every chat and memory
+reservation and actual usage**:
+
+| Scenario | Spent | Remaining | Accepted calls | Rejected | Image / Chat / Memory accepted |
+| --- | --- | --- | --- | --- | --- |
+| Baseline (no Phase 18 context) | ¥276.9779 | ¥223.0221 | 4,182 | 858 | 2,742 / 1,200 / 240 |
+| With max 240 context tokens | ¥287.4755 | ¥212.5245 | 4,182 | 858 | 2,742 / 1,200 / 240 |
+
+- Delta in simulated spend: **+¥10.4976** over 60 h (context increases chat/memory bucket spend from
+  ¥21.7971 to ¥30.5451 and ¥5.3363 to ¥7.0859; image bucket remains capped at ¥249.8445).
+- Total monthly spend remains below **¥500** (`remainingYen >= 0`, no clamped overflow); reserve/settle
+  arithmetic is integral micro-yen in the existing guard. This is a local simulation with fixed
+  token-equivalent mock usage, not provider billing.
+
+## 5. Tests
+
+- `Phase18SharedMemoryDeviceTest.promptContextIsBoundedCitedOptInAndMaintenanceForgetsNoise`: flags
+  default OFF, bounded/cited context, low-confidence hedge, adaptive soft archive, pinned protection.
+- `Phase18LongTermEvaluationDeviceTest.virtualLongTermUsageConversationsAndBudget`: 120 comparisons,
+  token/cost projection and 60h budget simulation; asserts `remainingYen >= 0` for both scenarios.
+- Existing Phase 16 budget guard tests remain in the full JVM suite (see `REGRESSION_REPORT.md`).
+
+## 6. Honest limits
+
+- No live API call; real cache-hit rates, provider token counting and actual bills are unverified.
+- Base prompt 1,200 tokens is an assumption; real prompts (screen context, timeline, character cards)
+  differ, so the 60h simulation and delta are estimates only.
+- Monthly cap is enforced by existing `UnifiedBudgetGuard` only when the Phase 16 budget flag is enabled;
+  Phase 18 does not enable it by default and adds no always-on call path.

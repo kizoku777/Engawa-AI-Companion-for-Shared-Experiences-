@@ -1,0 +1,1046 @@
+{
+  "schema": "engawa-phase18-natural-search-eval-v1",
+  "device": "Android SDK built for x86_64 \/ Android 15",
+  "synthetic_memories": 6017,
+  "noise_rows": 6000,
+  "index_rebuild_ms": 2394,
+  "min_coverage": 0.45,
+  "notes": "Synthetic Japanese shared experiences + noise; no API\/GPU\/human\/LLM judge. baseline_rows500 = legacy newest-500 candidate window (curated rows fall outside after 6000 noise rows).",
+  "summary": {
+    "cases": 41,
+    "expected_memory_cases": 34,
+    "abstain_cases": 7,
+    "baseline_rows500_recall_at_10": 0,
+    "general_hit_rate_at_10": 1,
+    "general_top1_rate": 1,
+    "product_hit_rate_at_10": 1,
+    "product_top1_rate": 1,
+    "general_abstention_accuracy": 1,
+    "product_abstention_accuracy": 1,
+    "general_false_grounding": 0,
+    "product_false_grounding": 0,
+    "hedge_recall": 1,
+    "latency_p50_ms": 22.441,
+    "latency_p95_ms": 69.217,
+    "latency_p99_ms": 289.149
+  },
+  "categories": {
+    "direct_natural": {
+      "cases": 12,
+      "general_abstain_correct": 0,
+      "product_abstain_correct": 0,
+      "general_hits": 12,
+      "general_top1": 12,
+      "product_hits": 12,
+      "product_top1": 12,
+      "hedge_ok": 1
+    },
+    "work_title_omission_paraphrase": {
+      "cases": 8,
+      "general_abstain_correct": 0,
+      "product_abstain_correct": 0,
+      "general_hits": 8,
+      "general_top1": 8,
+      "product_hits": 8,
+      "product_top1": 8,
+      "hedge_ok": 1
+    },
+    "orthographic_variants": {
+      "cases": 10,
+      "general_abstain_correct": 0,
+      "product_abstain_correct": 0,
+      "general_hits": 10,
+      "general_top1": 10,
+      "product_hits": 10,
+      "product_top1": 10,
+      "hedge_ok": 0
+    },
+    "old_vs_recent": {
+      "cases": 4,
+      "general_abstain_correct": 0,
+      "product_abstain_correct": 0,
+      "general_hits": 4,
+      "general_top1": 4,
+      "product_hits": 4,
+      "product_top1": 4,
+      "hedge_ok": 0
+    },
+    "unknown_abstain": {
+      "cases": 6,
+      "general_abstain_correct": 6,
+      "product_abstain_correct": 6,
+      "general_hits": 0,
+      "general_top1": 0,
+      "product_hits": 0,
+      "product_top1": 0,
+      "hedge_ok": 0
+    },
+    "kanji_kana_limitation": {
+      "cases": 1,
+      "general_abstain_correct": 1,
+      "product_abstain_correct": 1,
+      "general_hits": 0,
+      "general_top1": 0,
+      "product_hits": 0,
+      "product_top1": 0,
+      "hedge_ok": 0
+    }
+  },
+  "rows": [
+    {
+      "id": 1,
+      "category": "direct_natural",
+      "query": "灯台の約束ってどういう場面だったっけ？",
+      "work_filter": "星降るアニメ",
+      "expected_id": 1,
+      "expect_abstain": false,
+      "general_ids": [
+        1
+      ],
+      "product_ids": [
+        1
+      ],
+      "baseline_rows500_ids": [],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": false,
+      "latency_ms": 48.402,
+      "note": "yesterday video"
+    },
+    {
+      "id": 2,
+      "category": "direct_natural",
+      "query": "月の本の最終回ってどんな感じだった？",
+      "work_filter": "月の本",
+      "expected_id": 2,
+      "expect_abstain": false,
+      "general_ids": [
+        2
+      ],
+      "product_ids": [
+        2
+      ],
+      "baseline_rows500_ids": [],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": false,
+      "latency_ms": 23.403,
+      "note": ""
+    },
+    {
+      "id": 3,
+      "category": "direct_natural",
+      "query": "宇宙望遠鏡の新発見の記事、何が面白かった？",
+      "work_filter": "",
+      "expected_id": 3,
+      "expect_abstain": false,
+      "general_ids": [
+        3
+      ],
+      "product_ids": [
+        3
+      ],
+      "baseline_rows500_ids": [
+        6017,
+        6014,
+        6011,
+        6008,
+        6005,
+        5999,
+        5996,
+        5993,
+        5990,
+        5987
+      ],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": false,
+      "latency_ms": 21.957,
+      "note": ""
+    },
+    {
+      "id": 4,
+      "category": "direct_natural",
+      "query": "星降るゲームのボス戦で全滅した話",
+      "work_filter": "星降るゲーム",
+      "expected_id": 4,
+      "expect_abstain": false,
+      "general_ids": [
+        4
+      ],
+      "product_ids": [
+        4
+      ],
+      "baseline_rows500_ids": [],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": false,
+      "latency_ms": 26.512,
+      "note": ""
+    },
+    {
+      "id": 5,
+      "category": "direct_natural",
+      "query": "残りHP1から逆転勝利したの覚えてる？",
+      "work_filter": "星降るゲーム",
+      "expected_id": 5,
+      "expect_abstain": false,
+      "general_ids": [
+        5
+      ],
+      "product_ids": [
+        5
+      ],
+      "baseline_rows500_ids": [],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": false,
+      "latency_ms": 26.041,
+      "note": ""
+    },
+    {
+      "id": 6,
+      "category": "direct_natural",
+      "query": "海賊の冒険で伝説の宝箱を開けたのっていつ？",
+      "work_filter": "海賊の冒険",
+      "expected_id": 6,
+      "expect_abstain": false,
+      "general_ids": [
+        6
+      ],
+      "product_ids": [
+        6
+      ],
+      "baseline_rows500_ids": [],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": false,
+      "latency_ms": 23.946,
+      "note": ""
+    },
+    {
+      "id": 7,
+      "category": "direct_natural",
+      "query": "次の話で灯台が再び光るって予想したよね",
+      "work_filter": "星降るアニメ",
+      "expected_id": 7,
+      "expect_abstain": false,
+      "general_ids": [
+        7,
+        8
+      ],
+      "product_ids": [
+        7,
+        8
+      ],
+      "baseline_rows500_ids": [],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": false,
+      "latency_ms": 40.949,
+      "note": "past prediction"
+    },
+    {
+      "id": 8,
+      "category": "direct_natural",
+      "query": "灯台の予想って当たったの、外れたの？",
+      "work_filter": "星降るアニメ",
+      "expected_id": 8,
+      "expect_abstain": false,
+      "general_ids": [
+        8,
+        7
+      ],
+      "product_ids": [
+        8,
+        7
+      ],
+      "baseline_rows500_ids": [
+        6017,
+        6014,
+        5996,
+        5993,
+        5975,
+        5972,
+        5951,
+        5933,
+        5912,
+        5909
+      ],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": false,
+      "latency_ms": 36.518,
+      "note": "prediction result"
+    },
+    {
+      "id": 9,
+      "category": "direct_natural",
+      "query": "灯台の合図って二人で笑ったやつ",
+      "work_filter": "星降るアニメ",
+      "expected_id": 9,
+      "expect_abstain": false,
+      "general_ids": [
+        9,
+        1
+      ],
+      "product_ids": [
+        9,
+        1
+      ],
+      "baseline_rows500_ids": [],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": false,
+      "latency_ms": 33.533,
+      "note": "shared joke"
+    },
+    {
+      "id": 10,
+      "category": "direct_natural",
+      "query": "灯台の演出について前と今の意見は？",
+      "work_filter": "星降るアニメ",
+      "expected_id": 10,
+      "expect_abstain": false,
+      "general_ids": [
+        10
+      ],
+      "product_ids": [
+        10
+      ],
+      "baseline_rows500_ids": [],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": false,
+      "latency_ms": 38.74,
+      "note": "opinion change"
+    },
+    {
+      "id": 11,
+      "category": "direct_natural",
+      "query": "次回は海に行くらしいって話",
+      "work_filter": "月の本",
+      "expected_id": 11,
+      "expect_abstain": false,
+      "general_ids": [
+        11
+      ],
+      "product_ids": [
+        11
+      ],
+      "baseline_rows500_ids": [],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": true,
+      "latency_ms": 20.417,
+      "note": "low confidence hedge"
+    },
+    {
+      "id": 12,
+      "category": "direct_natural",
+      "query": "港の祭りで見た花火の記録",
+      "work_filter": "港の物語",
+      "expected_id": 16,
+      "expect_abstain": false,
+      "general_ids": [
+        16,
+        17
+      ],
+      "product_ids": [
+        16,
+        17
+      ],
+      "baseline_rows500_ids": [
+        6008,
+        5987,
+        5966,
+        5945,
+        5924,
+        5903,
+        5861,
+        5840,
+        5819,
+        5777
+      ],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": true,
+      "latency_ms": 32.718,
+      "note": "importance selection"
+    },
+    {
+      "id": 13,
+      "category": "work_title_omission_paraphrase",
+      "query": "静かな最終回の余韻が残ったアニメ",
+      "work_filter": "",
+      "expected_id": 2,
+      "expect_abstain": false,
+      "general_ids": [
+        2
+      ],
+      "product_ids": [
+        2
+      ],
+      "baseline_rows500_ids": [],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": false,
+      "latency_ms": 19.658,
+      "note": "title omitted"
+    },
+    {
+      "id": 14,
+      "category": "work_title_omission_paraphrase",
+      "query": "灯台の約束を二人で見届けた動画",
+      "work_filter": "",
+      "expected_id": 1,
+      "expect_abstain": false,
+      "general_ids": [
+        1
+      ],
+      "product_ids": [
+        1
+      ],
+      "baseline_rows500_ids": [
+        6008,
+        5987,
+        5966,
+        5945,
+        5924,
+        5903,
+        5861,
+        5840,
+        5819,
+        5777
+      ],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": false,
+      "latency_ms": 19.348,
+      "note": "title omitted"
+    },
+    {
+      "id": 15,
+      "category": "work_title_omission_paraphrase",
+      "query": "初めて伝説の宝箱を開けたゲーム",
+      "work_filter": "",
+      "expected_id": 6,
+      "expect_abstain": false,
+      "general_ids": [
+        6
+      ],
+      "product_ids": [
+        6
+      ],
+      "baseline_rows500_ids": [],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": false,
+      "latency_ms": 19.108,
+      "note": "paraphrase"
+    },
+    {
+      "id": 16,
+      "category": "work_title_omission_paraphrase",
+      "query": "ボス戦で全滅してしまったゲーム",
+      "work_filter": "",
+      "expected_id": 4,
+      "expect_abstain": false,
+      "general_ids": [
+        4
+      ],
+      "product_ids": [
+        4
+      ],
+      "baseline_rows500_ids": [],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": false,
+      "latency_ms": 18.336,
+      "note": "paraphrase"
+    },
+    {
+      "id": 17,
+      "category": "work_title_omission_paraphrase",
+      "query": "逆転勝利したボス再戦",
+      "work_filter": "",
+      "expected_id": 5,
+      "expect_abstain": false,
+      "general_ids": [
+        5
+      ],
+      "product_ids": [
+        5
+      ],
+      "baseline_rows500_ids": [],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": false,
+      "latency_ms": 18.865,
+      "note": "paraphrase"
+    },
+    {
+      "id": 18,
+      "category": "work_title_omission_paraphrase",
+      "query": "灯台の予想は外れて光らなかった",
+      "work_filter": "",
+      "expected_id": 8,
+      "expect_abstain": false,
+      "general_ids": [
+        8,
+        7
+      ],
+      "product_ids": [
+        8,
+        7
+      ],
+      "baseline_rows500_ids": [
+        6017,
+        6014,
+        5996,
+        5993,
+        5975,
+        5972,
+        5951,
+        5933,
+        5912,
+        5909
+      ],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": false,
+      "latency_ms": 29.162,
+      "note": "title omitted"
+    },
+    {
+      "id": 19,
+      "category": "work_title_omission_paraphrase",
+      "query": "灯台の合図で二人が笑った思い出",
+      "work_filter": "",
+      "expected_id": 9,
+      "expect_abstain": false,
+      "general_ids": [
+        9,
+        1
+      ],
+      "product_ids": [
+        9,
+        1
+      ],
+      "baseline_rows500_ids": [],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": false,
+      "latency_ms": 29.512,
+      "note": "title omitted"
+    },
+    {
+      "id": 20,
+      "category": "work_title_omission_paraphrase",
+      "query": "月の本で次回は海に行くといううわさ",
+      "work_filter": "",
+      "expected_id": 11,
+      "expect_abstain": false,
+      "general_ids": [
+        11
+      ],
+      "product_ids": [
+        11
+      ],
+      "baseline_rows500_ids": [],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": true,
+      "latency_ms": 17.578,
+      "note": "title mentioned, no filter"
+    },
+    {
+      "id": 21,
+      "category": "orthographic_variants",
+      "query": "ＮＨＫの科学番組でＡＩの特集を見た",
+      "work_filter": "",
+      "expected_id": 14,
+      "expect_abstain": false,
+      "general_ids": [
+        14
+      ],
+      "product_ids": [
+        14
+      ],
+      "baseline_rows500_ids": [
+        6008,
+        5987,
+        5966,
+        5945,
+        5924,
+        5903,
+        5861,
+        5840,
+        5819,
+        5777
+      ],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": false,
+      "latency_ms": 22.971,
+      "note": "full-width query"
+    },
+    {
+      "id": 22,
+      "category": "orthographic_variants",
+      "query": "NHKの科学番組でAI特集",
+      "work_filter": "",
+      "expected_id": 14,
+      "expect_abstain": false,
+      "general_ids": [
+        14
+      ],
+      "product_ids": [
+        14
+      ],
+      "baseline_rows500_ids": [],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": false,
+      "latency_ms": 18.99,
+      "note": "half-width query vs full-width memory"
+    },
+    {
+      "id": 23,
+      "category": "orthographic_variants",
+      "query": "こーひーの淹れ方を試した",
+      "work_filter": "",
+      "expected_id": 15,
+      "expect_abstain": false,
+      "general_ids": [
+        15
+      ],
+      "product_ids": [
+        15
+      ],
+      "baseline_rows500_ids": [],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": false,
+      "latency_ms": 22.311,
+      "note": "hiragana query vs katakana memory"
+    },
+    {
+      "id": 24,
+      "category": "orthographic_variants",
+      "query": "コーヒーの淹れ方を 試した！？",
+      "work_filter": "",
+      "expected_id": 15,
+      "expect_abstain": false,
+      "general_ids": [
+        15
+      ],
+      "product_ids": [
+        15
+      ],
+      "baseline_rows500_ids": [],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": false,
+      "latency_ms": 19.906,
+      "note": "extra spaces\/punctuation"
+    },
+    {
+      "id": 25,
+      "category": "orthographic_variants",
+      "query": "灯台の約束！？を二人で見届けた",
+      "work_filter": "",
+      "expected_id": 1,
+      "expect_abstain": false,
+      "general_ids": [
+        1,
+        9
+      ],
+      "product_ids": [
+        1,
+        9
+      ],
+      "baseline_rows500_ids": [
+        6008,
+        5987,
+        5966,
+        5945,
+        5924,
+        5903,
+        5861,
+        5840,
+        5819,
+        5777
+      ],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": false,
+      "latency_ms": 36.708,
+      "note": "punctuation"
+    },
+    {
+      "id": 26,
+      "category": "orthographic_variants",
+      "query": "灯台　の　約束",
+      "work_filter": "星降るアニメ",
+      "expected_id": 1,
+      "expect_abstain": false,
+      "general_ids": [
+        1,
+        9,
+        7,
+        10,
+        8
+      ],
+      "product_ids": [
+        1,
+        9,
+        7,
+        10,
+        8
+      ],
+      "baseline_rows500_ids": [],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": false,
+      "latency_ms": 86.752,
+      "note": "full-width spaces"
+    },
+    {
+      "id": 27,
+      "category": "orthographic_variants",
+      "query": "星降るアニメの灯台の約束",
+      "work_filter": "",
+      "expected_id": 1,
+      "expect_abstain": false,
+      "general_ids": [
+        1,
+        9,
+        7,
+        10,
+        8
+      ],
+      "product_ids": [
+        1,
+        9,
+        7,
+        10,
+        8
+      ],
+      "baseline_rows500_ids": [],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": false,
+      "latency_ms": 69.217,
+      "note": "title mixed into query"
+    },
+    {
+      "id": 28,
+      "category": "orthographic_variants",
+      "query": "月の本の最終回",
+      "work_filter": "",
+      "expected_id": 2,
+      "expect_abstain": false,
+      "general_ids": [
+        2
+      ],
+      "product_ids": [
+        2
+      ],
+      "baseline_rows500_ids": [],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": false,
+      "latency_ms": 22.441,
+      "note": "title mentioned"
+    },
+    {
+      "id": 29,
+      "category": "orthographic_variants",
+      "query": "宇宙望遠鏡",
+      "work_filter": "",
+      "expected_id": 3,
+      "expect_abstain": false,
+      "general_ids": [
+        3
+      ],
+      "product_ids": [
+        3
+      ],
+      "baseline_rows500_ids": [],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": false,
+      "latency_ms": 17.788,
+      "note": "short partial query"
+    },
+    {
+      "id": 30,
+      "category": "orthographic_variants",
+      "query": "宝箱",
+      "work_filter": "",
+      "expected_id": 6,
+      "expect_abstain": false,
+      "general_ids": [
+        6
+      ],
+      "product_ids": [
+        6
+      ],
+      "baseline_rows500_ids": [],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": false,
+      "latency_ms": 19.44,
+      "note": "single word"
+    },
+    {
+      "id": 31,
+      "category": "old_vs_recent",
+      "query": "冒険日誌で初めてボスを倒した話",
+      "work_filter": "冒険日誌",
+      "expected_id": 12,
+      "expect_abstain": false,
+      "general_ids": [
+        12
+      ],
+      "product_ids": [
+        12
+      ],
+      "baseline_rows500_ids": [],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": false,
+      "latency_ms": 29.042,
+      "note": "older distinct event"
+    },
+    {
+      "id": 32,
+      "category": "old_vs_recent",
+      "query": "冒険日誌でボスに再挑戦して負けた話",
+      "work_filter": "冒険日誌",
+      "expected_id": 13,
+      "expect_abstain": false,
+      "general_ids": [
+        13
+      ],
+      "product_ids": [
+        13
+      ],
+      "baseline_rows500_ids": [],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": false,
+      "latency_ms": 20.713,
+      "note": "recent distinct event"
+    },
+    {
+      "id": 33,
+      "category": "old_vs_recent",
+      "query": "冒険日誌の竜の谷のボス",
+      "work_filter": "冒険日誌",
+      "expected_id": 13,
+      "expect_abstain": false,
+      "general_ids": [
+        13,
+        12
+      ],
+      "product_ids": [
+        13,
+        12
+      ],
+      "baseline_rows500_ids": [],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": false,
+      "latency_ms": 33.565,
+      "note": "shared terms, recency tie-break"
+    },
+    {
+      "id": 34,
+      "category": "old_vs_recent",
+      "query": "港の祭りで見た花火の記録",
+      "work_filter": "港の物語",
+      "expected_id": 16,
+      "expect_abstain": false,
+      "general_ids": [
+        16,
+        17
+      ],
+      "product_ids": [
+        16,
+        17
+      ],
+      "baseline_rows500_ids": [
+        6008,
+        5987,
+        5966,
+        5945,
+        5924,
+        5903,
+        5861,
+        5840,
+        5819,
+        5777
+      ],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": true,
+      "latency_ms": 33.874,
+      "note": "importance\/confidence beats newer low-value memo"
+    },
+    {
+      "id": 35,
+      "category": "unknown_abstain",
+      "query": "宇宙船の設計図について教えて",
+      "work_filter": "",
+      "expected_id": -1,
+      "expect_abstain": true,
+      "general_ids": [],
+      "product_ids": [],
+      "baseline_rows500_ids": [],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": false,
+      "latency_ms": 10.073,
+      "note": ""
+    },
+    {
+      "id": 36,
+      "category": "unknown_abstain",
+      "query": "宇宙船の設計図",
+      "work_filter": "",
+      "expected_id": -1,
+      "expect_abstain": true,
+      "general_ids": [],
+      "product_ids": [],
+      "baseline_rows500_ids": [],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": false,
+      "latency_ms": 4.288,
+      "note": ""
+    },
+    {
+      "id": 37,
+      "category": "unknown_abstain",
+      "query": "明日の天気を教えて",
+      "work_filter": "",
+      "expected_id": -1,
+      "expect_abstain": true,
+      "general_ids": [],
+      "product_ids": [],
+      "baseline_rows500_ids": [],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": false,
+      "latency_ms": 289.149,
+      "note": ""
+    },
+    {
+      "id": 38,
+      "category": "unknown_abstain",
+      "query": "昨日のあの話って何だったっけ？",
+      "work_filter": "",
+      "expected_id": -1,
+      "expect_abstain": true,
+      "general_ids": [],
+      "product_ids": [],
+      "baseline_rows500_ids": [],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": false,
+      "latency_ms": 8.382,
+      "note": "generic question words"
+    },
+    {
+      "id": 39,
+      "category": "unknown_abstain",
+      "query": "新しいゲームのアップデート内容を教えて",
+      "work_filter": "",
+      "expected_id": -1,
+      "expect_abstain": true,
+      "general_ids": [],
+      "product_ids": [],
+      "baseline_rows500_ids": [],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": false,
+      "latency_ms": 6.903,
+      "note": ""
+    },
+    {
+      "id": 40,
+      "category": "unknown_abstain",
+      "query": "量子コンピュータの原理",
+      "work_filter": "",
+      "expected_id": -1,
+      "expect_abstain": true,
+      "general_ids": [],
+      "product_ids": [],
+      "baseline_rows500_ids": [],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": false,
+      "latency_ms": 10.202,
+      "note": ""
+    },
+    {
+      "id": 41,
+      "category": "kanji_kana_limitation",
+      "query": "トウダイ",
+      "work_filter": "星降るアニメ",
+      "expected_id": -1,
+      "expect_abstain": true,
+      "general_ids": [],
+      "product_ids": [],
+      "baseline_rows500_ids": [],
+      "general_hit": true,
+      "product_hit": true,
+      "product_top1": true,
+      "hedge_present": false,
+      "latency_ms": 2.78,
+      "note": "no reading dictionary; expected abstain"
+    }
+  ]
+}

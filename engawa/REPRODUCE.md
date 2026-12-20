@@ -247,3 +247,114 @@ $adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
 ## 5. APK 証跡
 
 `app/build/outputs/apk/debug/app-debug.apk` のサイズ・SHA-256・PSS/CPU は `quality/phase16/after/apk-audit.txt` と `quality/phase16/after/device-metrics.txt` に記録。検証済み APK のコピーは一時成果物ディレクトリ（リポジトリ外）に保存し、SHA-256 を同ファイルに記載する。リリース署名・公開・main マージは行わない。
+
+
+---
+
+# Phase 18 Reproduction (Long-Term Shared Memory Integration)
+
+Branch `integration/phase18-memory-intelligence`, base `integration/phase16-unified-experience` (`745e355`).
+All new Phase 18 flags (`Phase18Flags`) are debug-only and OFF by default; schema v6 migration/indexing and
+tombstone safety are structural data-safety changes. No paid API, GPU, signing key or release/publication
+is used. Evidence outputs are copied under `quality/phase18/`.
+
+## 1. JVM tests, lint and build
+
+```powershell
+cd engawa
+$env:ANDROID_HOME = "C:\Users\junca\AppData\Local\Android\Sdk"
+$env:JAVA_HOME = "C:\Program Files\Microsoft\jdk-17.0.20.101-hotspot"
+cmd /c "gradlew.bat --offline testDebugUnitTest"
+cmd /c "gradlew.bat --offline lintDebug compileReleaseJavaWithJavac assembleDebug assembleDebugAndroidTest"
+```
+
+- `testDebugUnitTest` includes `Phase16MemoryFoundationTest`, `Phase16RetentionSimulationTest`
+  (writes `app/build/phase16/retention_results.json` for 30/90/365/1095-day forgetting policies) and
+  `Phase18SearchLogicTest` (NFKC + Katakana->Hiragana folding, coverage-term rules).
+- JVM XML reports: `app/build/test-results/testDebugUnitTest/TEST-*.xml`; lint report:
+  `app/build/reports/lint-results-debug.xml`.
+
+## 2. Dedicated Android 15 emulator and Phase 18 device tests
+
+Use only the dedicated AVD `Phase15QA` with isolated `ANDROID_AVD_HOME` and port 5580; do not touch
+other sessions' emulators/AVDs.
+
+```powershell
+$env:ANDROID_AVD_HOME = "$env:TEMP\opencode\avd-phase15-release"
+$emu = "$env:LOCALAPPDATA\Android\Sdk\emulator\emulator.exe"
+Start-Process $emu -ArgumentList @('-avd','Phase15QA','-port','5580','-no-window','-no-audio',
+  '-no-boot-anim','-gpu','swiftshader_indirect','-no-snapshot','-no-snapshot-save','-memory','2560')
+$adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
+& $adb -s emulator-5580 install -r -t app\build\outputs\apk\debug\app-debug.apk
+& $adb -s emulator-5580 install -r -t app\build\outputs\apk\androidTest\debug\app-debug-androidTest.apk
+# If an older differently-signed build is installed on this dedicated emulator, uninstall dev.muse.plus
+# and dev.muse.plus.test first (only on emulator-5580).
+```
+
+Phase 18 / ported schema tests:
+
+```powershell
+& $adb -s emulator-5580 shell am instrument -w -e class `
+  dev.muse.plus.Phase18SharedMemoryDeviceTest,dev.muse.plus.Phase16MemorySchemaDeviceTest,`
+dev.muse.plus.Phase16DeletionRestartDeviceTest,dev.muse.plus.Phase16UnifiedDeviceTest `
+  dev.muse.plus.test/androidx.test.runner.AndroidJUnitRunner
+```
+
+Opt-in Phase 18 evaluations (synthetic data only; write JSON/CSV to the app external files dir):
+
+```powershell
+# Natural Japanese questions / orthographic variants / title omission / old-vs-recent / abstention
+& $adb -s emulator-5580 shell am instrument -w -e phase18Eval 1 `
+  -e class dev.muse.plus.Phase18SearchEvaluationDeviceTest `
+  dev.muse.plus.test/androidx.test.runner.AndroidJUnitRunner
+# Virtual 30/90/365/1095-day timeline, 120 conversation comparisons, cost + 60h budget simulation
+& $adb -s emulator-5580 shell am instrument -w -e phase18Eval 1 `
+  -e class dev.muse.plus.Phase18LongTermEvaluationDeviceTest `
+  dev.muse.plus.test/androidx.test.runner.AndroidJUnitRunner
+# Reflection evidence accuracy + humor appropriateness/safety
+& $adb -s emulator-5580 shell am instrument -w -e phase18Eval 1 `
+  -e class dev.muse.plus.Phase18CognitionEvaluationDeviceTest `
+  dev.muse.plus.test/androidx.test.runner.AndroidJUnitRunner
+```
+
+Pull results from `/sdcard/Android/data/dev.muse.plus/files/`:
+
+```powershell
+$dst = "engawa\quality\phase18"
+New-Item -ItemType Directory -Force $dst | Out-Null
+foreach ($f in @(
+  "phase18_natural_search_eval.json",
+  "phase18_longterm_eval.json",
+  "phase18_conversation_comparisons.csv",
+  "phase18_reflection_humor_eval.json")) {
+  & $adb -s emulator-5580 pull "/sdcard/Android/data/dev.muse.plus/files/$f" "$dst\$f"
+}
+```
+
+## 3. Memory search benchmark (1k / 10k / 100k / 300k)
+
+`Phase16MemorySearchBenchmarkDeviceTest` compares legacy in-memory/in-memory rows500/LIKE baselines with
+the durable SQLite postings index and lightweight reranker at 1k, 10k, 100k and optionally 300k synthetic
+memories. It runs only when explicitly enabled (otherwise skipped by `Assume`):
+
+```powershell
+& $adb -s emulator-5580 shell am instrument -w -e phase16Bench 1 `
+  -e phase16BenchScales 1000,10000,100000,300000 `
+  -e class dev.muse.plus.Phase16MemorySearchBenchmarkDeviceTest `
+  dev.muse.plus.test/androidx.test.runner.AndroidJUnitRunner
+# Pull phase16_search_benchmark_<elapsed>.json from the app external files dir and convert rows to
+# quality/phase18/memory_search_benchmark_*.json and engawa/MEMORY_SEARCH_BENCHMARK.csv.
+```
+
+## 4. Full Android regression and additional evidence
+
+- Full suite (all instrumentation tests except the separate 0.5.1 upgrade test):
+  `am instrument -w -r -e notClass dev.muse.plus.UpgradeFrom051Test -e rebindFixtureService true dev.muse.plus.test/androidx.test.runner.AndroidJUnitRunner`
+  (Phase18 eval tests and the Phase16 benchmark are skipped by `Assume` unless opt-in args are passed).
+- Legacy migration/import guard, v3/v5 migration + rollback, kill/restart deletion markers and full
+  schema evidence are produced by `Phase16MemorySchemaDeviceTest`, `Phase16DeletionRestartDeviceTest`,
+  `Phase16UnifiedDeviceTest` and `Phase18SharedMemoryDeviceTest` (see `quality/phase18/`).
+- Retention simulation output: `app/build/phase16/retention_results.json` -> copy to
+  `quality/phase18/retention_results.json`.
+- APK size/SHA-256 and evidence logs are recorded under `quality/phase18/` (debug APK only; release
+  signing is not configured and no release/publication/main merge is performed).
