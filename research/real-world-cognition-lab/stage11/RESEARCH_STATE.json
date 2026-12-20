@@ -1,0 +1,76 @@
+{
+  "schema": "engawa-stage11-state-v1",
+  "stage": 11,
+  "title": "Robust Acoustic Event Understanding",
+  "updated_at_jst": "2026-12-20T13:30:00+09:00",
+  "branch": "research/stage11-acoustic-understanding",
+  "base_commit": "4a61653",
+  "worktree": "Engawa-stage11-acoustic-understanding",
+  "artifact_dir": "research/real-world-cognition-lab/stage11",
+  "constraints": {
+    "gpu_budget_total_cu_max": 18.0,
+    "pilot_budget_cu_max": 3.0,
+    "reserve_floor_cu": 20.0,
+    "paid_api_calls_max": 0,
+    "raw_media_commit_forbidden": true,
+    "main_product_changes_forbidden": true,
+    "personal_data_forbidden": true
+  },
+  "colab": {
+    "balance_cu_last_checked": 90.09,
+    "usage_rate_cu_per_hr_last_checked": 0.0,
+    "active_assignments_last_checked": 0,
+    "checked_at_jst": "2026-12-20T12:59:00+09:00",
+    "session_name": null,
+    "session_active": false,
+    "gpu_type": null,
+    "spent_cu_total": 0.0,
+    "spent_cu_pilot": 0.0
+  },
+  "phases": {
+    "phase1_survey_and_reuse": "in_progress",
+    "phase2_dataset_manifest": "in_progress",
+    "phase3_teacher_comparison": "pending",
+    "phase4_false_trigger_ablation": "pending",
+    "phase5_importance_and_fusion": "pending",
+    "phase6_conversation_timing": "pending",
+    "phase7_mobile_distillation": "pending",
+    "phase8_continuous_audio_eval": "pending",
+    "final_report_and_verification": "pending"
+  },
+  "prior_research": {
+    "reuse_matrix": "PRIOR_RESEARCH_REUSE.md",
+    "key_reuse": [
+      "YAMNet TFLite baseline (Apache-2.0, MediaPipe) kept as strong on-device baseline",
+      "Silero VAD v5 (MIT) adopted as VAD/turn-gap gate candidate via existing sherpa-onnx AAR",
+      "Stage 8/9 Conformer-lite student (597,706 params) evaluated as existing distilled student; no same-condition retrain",
+      "perception-lab metrics reused as bounds/baselines; no duplicate experiments"
+    ],
+    "refuted_not_repeated": [
+      "Demucs htdemucs source separation before ASR (degraded SenseVoice under 0 dB BGM)",
+      "Stage 8 distilled TCN (same-condition repeat prohibited; not repeated)",
+      "Stage 9 DINOv2 partial distillation / CLIP-SigLIP-VideoMAE change detection (not repeated; visual, out of acoustic scope)",
+      "SenseVoice emotion tags as factual emotion (0.177 ID / 0.078 OOD) — never treated as fact"
+    ]
+  },
+  "datasets_planned": [
+    {"name": "ESC-50", "license": "CC-BY-NC-4.0", "use": "research only; 50-class sound events; fold split"},
+    {"name": "FSD50K selected subset", "license": "CC0-1.0 / CC-BY-3.0 only", "use": "200-class sound events; manifest SHA-256"},
+    {"name": "google/fleurs ja_jp/en_us/cmn_hans_cn", "license": "CC-BY-4.0", "use": "speech, conversation timing, ASR gate"},
+    {"name": "justin0711/taiwan-mandarin-tts-24k", "license": "CC-BY-SA-4.0", "use": "synthetic Taiwan Mandarin TTS sample, evaluation only"}
+  ],
+  "planned_artifacts": [
+    "FINAL_REPORT.md", "OSS_AUDIO_SURVEY.md", "DATASET_MANIFEST.json",
+    "AUDIO_TEACHER_COMPARISON.csv", "MODEL_COMPARISON.csv", "ABLATION_RESULTS.csv",
+    "FALSE_TRIGGER_ANALYSIS.md", "CONTINUOUS_AUDIO_REPORT.md", "CONVERSATION_TIMING_REPORT.md",
+    "AUDIO_VISUAL_FUSION_REPORT.md", "ANDROID_INTEGRATION_HANDOFF.md", "LICENSE_AUDIT.md",
+    "FAILURE_CASES.json", "CU_USAGE.md", "REPRODUCE.md", "PROGRESS.md", "RESEARCH_STATE.json",
+    "SHA256SUMS.txt", "PRIOR_RESEARCH_REUSE.md", "RESEARCH_PLAN.md"
+  ],
+  "artifacts_written": [
+    "RESEARCH_PLAN.md", "PROGRESS.md", "CU_USAGE.md", "RESEARCH_STATE.json",
+    "PRIOR_RESEARCH_REUSE.md", "OSS_AUDIO_SURVEY.md", "LICENSE_AUDIT.md", "DATASET_MANIFEST.json", ".gitignore"
+  ],
+  "next_action": "Commit Phase 1 artifacts, start Colab L4 session (pilot <=3 CU), run s11_setup.py and Phase 2/3 evaluation.",
+  "blocked": []
+}

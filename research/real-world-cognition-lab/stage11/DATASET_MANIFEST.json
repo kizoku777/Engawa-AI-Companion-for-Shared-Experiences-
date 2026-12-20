@@ -1,0 +1,98 @@
+{
+  "schema": "engawa-stage11-dataset-manifest-v1",
+  "stage": 11,
+  "frozen_at_jst": "2026-12-20",
+  "note": "Raw media and large derived feature caches are NEVER committed to git. This manifest records provenance, licenses, split protocol, and SHA-256 hashes. Actual downloaded file counts/SHA-256 verification results are recorded under results/setup/setup_status.json during GPU setup.",
+  "principles": {
+    "source_level_split": "No fragment of the same recording is placed in both train and test. ESC-50 uses official folds; FSD50K uses clip-ID/upload split; FLEURS uses test/dev split; synthetic mixtures are built strictly from the same split's pool (test mixtures use only test-pool sources).",
+    "synthetic_mixtures": "All mixed/continuous audio in Stage 11 is artificially mixed from real recordings with controlled scripts and synthetic event timelines. Timelines are NOT human annotations of natural continuous streams and NOT real gameplay footage.",
+    "licenses_separated": "Code license, model weight license, and dataset license are recorded separately (see LICENSE_AUDIT.md and OSS_AUDIO_SURVEY.md)."
+  },
+  "datasets": [
+    {
+      "name": "ESC-50",
+      "source_url": "https://codeload.github.com/karoldvl/ESC-50/zip/refs/heads/master",
+      "source_repo": "https://github.com/karoldvl/ESC-50",
+      "license": "CC-BY-NC-4.0",
+      "commercial_use": false,
+      "expected_clips": 2000,
+      "classes": 50,
+      "clip_seconds": 5,
+      "split_protocol": {
+        "train": "folds 1-2 (800 clips)",
+        "val": "fold 3 (400 clips)",
+        "test": "folds 4-5 (800 clips)"
+      },
+      "usage": "Acoustic event source & evaluation; any model trained on ESC-50-derived audio is research/non-commercial only."
+    },
+    {
+      "name": "FSD50K selected subset (CC0 / CC-BY 3.0 only)",
+      "source_manifest": "inputs/fsd50k_selected_manifest.csv",
+      "source_manifest_sha256": "8cf4822379821eb5bc5336a9786067b01f3295438d6fca5aedd1ffc1f39da697",
+      "source_dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+      "license": "CC0-1.0 (2,789 clips) / CC-BY-3.0 (2,787 clips); see per-clip license column",
+      "commercial_use": true,
+      "expected_clips": 5576,
+      "classes": 200,
+      "split_protocol": {
+        "dev_total": 3276,
+        "train": "dev rows after shuffle seed 808: 2,876 clips (first 400 held out as val)",
+        "val": "dev 400 clips (shuffle seed 808)",
+        "test": "eval split 2,300 clips",
+        "note": "Same deterministic split protocol as Stage 8/9 (reused, not re-derived)."
+      },
+      "usage": "200-class sound event source, background music/ambient pool, evaluation."
+    },
+    {
+      "name": "google/fleurs (ja_jp, en_us, cmn_hans_cn)",
+      "source_url": "https://huggingface.co/datasets/google/fleurs",
+      "license": "CC-BY-4.0",
+      "commercial_use": true,
+      "split_protocol": {
+        "test": "language test split (used as held-out evaluation speech for conversation timing / ASR gate)",
+        "dev": "language dev split (available for val; no overlap with test)"
+      },
+      "languages": ["ja_jp", "en_us", "cmn_hans_cn"],
+      "usage": "Real speech source for speech/BGM mixtures, conversation timing, ASR coexistence. Not redistributed in git."
+    },
+    {
+      "name": "justin0711/taiwan-mandarin-tts-24k (subset)",
+      "source_url": "https://huggingface.co/datasets/justin0711/taiwan-mandarin-tts-24k",
+      "license": "CC-BY-SA-4.0",
+      "commercial_use": "ShareAlike applies to adaptations; evaluation-only subset is not redistributed in git",
+      "type": "synthetic TTS (2 voices: 1 female, 1 male), 24 kHz",
+      "split_protocol": {
+        "subset": "bounded sample from female/male parquet for evaluation-only Taiwan Mandarin ASR gate check"
+      },
+      "usage": "Auxiliary Taiwan Mandarin ASR check. Explicitly labeled synthetic TTS speech, NOT real human field audio."
+    }
+  ],
+  "planned_evaluation_suites": [
+    {"name": "clean_esc_test", "n": 800, "source": "ESC-50 test folds 4-5", "has_events": true, "purpose": "clean 50-class reference"},
+    {"name": "clean_fsd_test", "n": 2300, "source": "FSD50K eval", "has_events": true, "purpose": "clean 200-class reference / unknown pool"},
+    {"name": "bgm_sfx", "n_target": 400, "sources": "FSD/ESC test-pool BGM + ESC test SFX", "snrs_db": [-5, 0, 5, 10], "has_events": true, "purpose": "BGM+effect sound"},
+    {"name": "bgm_speech", "n_target": 180, "sources": "FLEURS test speech + FSD/ESC test-pool BGM", "snrs_db": [0, 3, 10], "has_events": true, "purpose": "BGM+conversation"},
+    {"name": "speech_ambient", "n_target": 120, "sources": "FLEURS test speech + ambient/noise background", "snrs_db": [0, 5], "has_events": true, "purpose": "conversation+ambient"},
+    {"name": "bgm_warning", "n_target": 200, "sources": "BGM + warning/danger classes (ESC siren/car_horn/clock_alarm/glass_breaking/fireworks/crying_baby + FSD Alarm/Siren/Explosion/Gunshot_and_gunfire/Fireworks/Screaming)", "snrs_db": [-5, 0, 5, 10], "has_events": true, "purpose": "BGM+warning/danger"},
+    {"name": "multi_overlap", "n_target": 300, "sources": "2-3 overlapping ESC/FSD test-pool events", "has_events": true, "purpose": "overlapping events"},
+    {"name": "low_volume", "n_target": 150, "sources": "ESC test events scaled to -20/-30 dBFS", "has_events": true, "purpose": "low volume"},
+    {"name": "sudden", "n_target": 150, "sources": "abrupt-onset events inside 5s stream", "has_events": true, "purpose": "sudden onset detection"},
+    {"name": "repeated", "n_target": 100, "sources": "same event repeated 2-4 times with 0.3-1.0s gaps", "has_events": true, "purpose": "same-event merging / duplicate rate"},
+    {"name": "long_bgm", "n_target": 60, "duration_s": 60, "sources": "continuous BGM/ambient only (no important events)", "has_events": false, "purpose": "long-duration false trigger rate"},
+    {"name": "silence_noise", "n_target": 80, "sources": "silence, white/pink noise, hum, low-level noise", "has_events": false, "purpose": "unknown/abstain & false alarm under non-events"},
+    {"name": "compressed", "n_target": 150, "sources": "ESC test events degraded (8 kHz resample + mu-law/low-pass)", "has_events": true, "purpose": "compression degradation"},
+    {"name": "volume_ramp", "n_target": 100, "sources": "gain ramp/step events", "has_events": true, "purpose": "volume change sensitivity"},
+    {"name": "dialogue_character_proxy", "n_target": 120, "sources": "FLEURS test speech + radio-style filter + BGM", "has_events": true, "purpose": "in-game/character dialogue proxy (NOT real gameplay audio)"}
+  ],
+  "continuous_eval_plan": {
+    "durations_min": [30, 60, 120],
+    "source_pools": "test splits only (ESC-50 test folds, FSD50K eval, FLEURS test, Taiwan TTS eval subset, synthetic noise)",
+    "builder_seed": 1111,
+    "contents": "BGM/ambient, speech turns (ja/en/zh), controlled important/distractor events, silence/noise, low-volume and compressed segments, gain changes",
+    "ground_truth": "scripted event timeline (class, onset, offset, importance, source id)"
+  },
+  "download_verification": {
+    "status": "pending GPU setup run",
+    "recorded_at": "results/setup/setup_status.json"
+  }
+}
