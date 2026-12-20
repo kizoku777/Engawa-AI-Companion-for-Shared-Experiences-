@@ -1044,8 +1044,10 @@ final class Store extends SQLiteOpenHelper {
     }
     /**
      * PS-02 consent withdrawal: commits a durable generation/marker first, invalidates in-flight narrative
-     * handles, and synchronously deletes story/relationship/prediction/world rows. Idempotent; a crash between
-     * marker commit and row deletion is reconciled by {@link #recoverPendingConsentWithdrawals()} on next open.
+     * handles, and synchronously deletes story/relationship/prediction/world rows plus Phase 18/19 screen
+     * observation entries, their derived closure, search-index rows and ID/hash-only tombstones. Idempotent;
+     * a crash between marker commit and row deletion is reconciled by
+     * {@link #recoverPendingConsentWithdrawals()} on next open.
      */
     synchronized long withdrawNarrativeConsent() {
         SQLiteDatabase db = getWritableDatabase();
@@ -1059,20 +1061,149 @@ final class Store extends SQLiteOpenHelper {
         return generation;
     }
 
-    private static void applyConsentScope(SQLiteDatabase db, String scope, long generation) {
-        if ("narrativeMemory".equals(scope)) {
-            db.beginTransaction();
-            try {
+    private void applyConsentScope(SQLiteDatabase db, String scope, long generation) {
+        boolean narrative = "narrativeMemory".equals(scope);
+        List<Long> removedObservationIds = new ArrayList<>();
+        List<String> removedObservationBodies = new ArrayList<>();
+        if (narrative) {
+            // Phase 18 runtime screen observations use the stable event-key form shared:<kind>:obs_* for
+            // non-conversation kinds; Phase 19 screen-understanding memories use source='screen19'. History
+            // conversations use shared:conversation:* (both conv_* runtime turns and obs_* userTurn drafts from
+            // Phase17Coordinator.draftObservation), so they are explicitly excluded from this consent scope.
+            try (Cursor c = db.query("entries", new String[]{"id", "body"},
+                    "(source=? OR event_key LIKE ? ESCAPE '\\') AND event_key NOT LIKE ? ESCAPE '\\'",
+                    new String[]{"screen19", "shared:%:obs\\_%", "shared:conversation:%"}, null, null, "id")) {
+                while (c.moveToNext()) {
+                    removedObservationIds.add(c.getLong(0));
+                    removedObservationBodies.add(c.getString(1));
+                }
+            } catch (RuntimeException ignored) {}
+        }
+        long now = System.currentTimeMillis();
+        db.beginTransaction();
+        try {
+            Set<Long> derivedIds = new LinkedHashSet<>();
+            try (Cursor c = db.rawQuery("SELECT id FROM derived_memories WHERE scope=?", new String[]{scope})) {
+                while (c.moveToNext()) derivedIds.add(c.getLong(0));
+            }
+            if (narrative) {
                 db.delete("narrative", "key LIKE ? ESCAPE '\\' OR key IN ('bond','predictions','world:v1')",
                         new String[]{"work:%"});
-                db.setTransactionSuccessful();
-            } finally { db.endTransaction(); }
+                List<String> roots = new ArrayList<>();
+                for (int i = 0; i < removedObservationIds.size(); i++) {
+                    long id = removedObservationIds.get(i);
+                    String body = removedObservationBodies.get(i);
+                    String hash = dev.engawa.policy.PrivacySanitizer.textHash16(body == null ? "" : body);
+                    roots.add("entry:" + id);
+                    recordTombstone(db, generation, "entry", "entry:" + id, hash, now, "consent_withdraw");
+                    // Durable per-entry marker so CompanionMemory's existing entry-delete recovery removes the
+                    // episodic mirror even if the process dies before the async sink callback runs. The marker
+                    // key uses a collision-free internal token; logical tombstones keep the withdrawal generation.
+                    JSONObject marker = new JSONObject();
+                    try { marker.put("entryId", id).put("textHash", hash).put("generation", generation); }
+                    catch (org.json.JSONException impossible) { throw new IllegalStateException(impossible); }
+                    delWrite(db, DEL_ENTRY_PREFIX + entryMarkerToken(id), marker.toString());
+                }
+                // Removes both narrativeMemory-scoped derived rows and every derived row sourced from the
+                // deleted screen-observation entries (including Phase 18/19 summaries/reflections), in the
+                // same durable transaction as the primary entry/index deletion.
+                eraseDerivedRows(db, derivedIds, roots, "", generation, "consent_" + scope);
+                for (long id : removedObservationIds) {
+                    db.delete("entries", "id=?", new String[]{Long.toString(id)});
+                    removeSearchEntry(db, id);
+                }
+            } else {
+                eraseDerivedRows(db, derivedIds, List.of(), "", generation, "consent_" + scope);
+            }
+            db.setTransactionSuccessful();
+        } finally { db.endTransaction(); }
+        if (narrative) {
+            // Any archive loaded before withdrawal holds a handle from the previous consent epoch (its
+            // writes fail closed now), so drop it; observation cleanup reloads through a fresh handle.
+            archive = null;
+            NarrativeMemory.Persistence fresh = narrative();
+            Set<Long> diaryDeletedIds = new LinkedHashSet<>(removedObservationIds);
+            try (Cursor c = db.query(TOMBSTONE_TABLE, new String[]{"target_id"},
+                    "generation=? AND scope='entry' AND reason='consent_withdraw' AND target_id LIKE 'entry:%'",
+                    new String[]{Long.toString(generation)}, null, null, null)) {
+                while (c.moveToNext()) {
+                    String target = c.getString(0);
+                    if (target == null || !target.startsWith("entry:")) continue;
+                    try { diaryDeletedIds.add(Long.parseLong(target.substring(6))); } catch (RuntimeException ignored) {}
+                }
+            } catch (RuntimeException ignored) {}
+            // Parity with Store.delete(id): remove diary items/lines sourced from each deleted entry by ref only,
+            // preserving manual diary entries and other entries' memories. Entry tombstones also close a crash
+            // window where the durable transaction committed but this cleanup did not run before recovery.
+            for (long id : diaryDeletedIds) {
+                try { new Diary.Book(fresh).forgetSource("entry:" + id, null); } catch (RuntimeException ignored) {}
+            }
+            if (!removedObservationIds.isEmpty()) {
+                // Same-process mirror propagation (CompanionMemory.onEntryDeleted). Durable entry markers above
+                // cover a process kill between the Store commit and the async worker handling this callback.
+                MemorySink sink = memorySink;
+                if (sink != null) {
+                    for (long id : removedObservationIds) {
+                        try { sink.onEntryDeleted(id); } catch (RuntimeException ignored) {}
+                    }
+                }
+                MemoryArchive cleanup = null;
+                try {
+                    if (fresh.read(MemoryArchive.BLOB) != null || fresh.read(MemoryArchive.TOMBS) != null
+                            || fresh.read(MemoryArchive.META) != null) {
+                        cleanup = new MemoryArchive(fresh);
+                    }
+                } catch (RuntimeException ignored) { cleanup = null; }
+                for (int i = 0; i < removedObservationIds.size(); i++) {
+                    long id = removedObservationIds.get(i);
+                    String body = removedObservationBodies.get(i);
+                    if (cleanup != null) {
+                        try { cleanup.delete(id); } catch (RuntimeException ignored) {}
+                    }
+                    try { Phase16DeletionHooks.onEntryDeleted(narrative(), id, body, now); } catch (RuntimeException ignored) {}
+                    if (body != null && !body.isBlank()) {
+                        // Same per-entry adaptation purge as Store.delete(id), including state not yet loaded here.
+                        try { adaptation().forgetText(body, System.currentTimeMillis()); } catch (RuntimeException ignored) {}
+                        try { NarrativeMemory.forgetStoredText(narrative(), body); } catch (RuntimeException ignored) {}
+                        try { WorldModelSession.forgetStoredText(Store.this, body); } catch (RuntimeException ignored) {}
+                        try { AutonomyHost.forgetStoredText(Store.this, body); } catch (RuntimeException ignored) {}
+                        if (knowledge != null) {
+                            try { knowledge.forgetText(body); } catch (RuntimeException ignored) {}
+                        }
+                    }
+                }
+                if (cleanup != null && cleanup.isDirty()) {
+                    try { cleanup.flush(); } catch (RuntimeException ignored) {}
+                }
+            }
         }
-        Set<Long> derivedIds = new LinkedHashSet<>();
-        try (Cursor c = db.rawQuery("SELECT id FROM derived_memories WHERE scope=?", new String[]{scope})) {
-            while (c.moveToNext()) derivedIds.add(c.getLong(0));
+    }
+
+    /** Collision-free positive marker token for multi-entry consent deletion (never near the generation counter). */
+    private static long entryMarkerToken(long entryId) {
+        return Long.MAX_VALUE - entryId;
+    }
+
+    /** Logical deletion generation stored in the marker value (falls back to key generation for legacy markers). */
+    private static long entryDeleteLogicalGeneration(SQLiteDatabase db, EntryDelete marker) {
+        try (Cursor c = db.query(DELETION_TABLE, new String[]{"value"}, "key=?",
+                new String[]{DEL_ENTRY_PREFIX + marker.generation()}, null, null, null)) {
+            if (c.moveToFirst()) {
+                long logical = new JSONObject(c.getString(0)).optLong("generation", marker.generation());
+                if (logical > 0) return logical;
+            }
+        } catch (Exception ignored) {}
+        return marker.generation();
+    }
+
+    private void removeSearchEntry(SQLiteDatabase db, long entryId) {
+        try {
+            searchIndex.remove(db, entryId);
+        } catch (RuntimeException ignored) {
+            // Fail-closed fallback: even if index caches/stats are damaged, deleted text must not stay indexed.
+            try { db.delete("memory_search_postings", "entry_id=?", new String[]{Long.toString(entryId)}); } catch (RuntimeException ignoredToo) {}
+            try { db.delete("memory_search_docs", "entry_id=?", new String[]{Long.toString(entryId)}); } catch (RuntimeException ignoredToo) {}
         }
-        eraseDerivedRows(db, derivedIds, List.of(), "", generation, "consent_" + scope);
     }
 
     private synchronized void completeConsentWithdrawal(long generation) {
@@ -1113,7 +1244,8 @@ final class Store extends SQLiteOpenHelper {
             long id = marker.entryId();
             db.delete("entries", "id=?", new String[]{Long.toString(id)});
             try { searchIndex.remove(db, id); } catch (RuntimeException ignored) {}
-            eraseDerivedRows(db, List.of(), List.of("entry:" + id), "", marker.generation(), "delete_recovery");
+            eraseDerivedRows(db, List.of(), List.of("entry:" + id), "",
+                    entryDeleteLogicalGeneration(db, marker), "delete_recovery");
         }
         for (WorkDelete marker : pendingWorkDeletes()) {
             String safeTitle = marker.title() == null ? "" : marker.title().strip();

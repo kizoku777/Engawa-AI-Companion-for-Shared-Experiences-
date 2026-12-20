@@ -1,0 +1,41 @@
+{
+  "cycle": 1,
+  "agent": 2,
+  "task": "narrativeMemory consent withdrawal deletes Deleted Entry sourced diary items/body and adaptation per entry ref, preserving manual diary and unrelated memories",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "baseCommit": "58b28abb9e5c9988633e924f8566a03b831da200",
+  "changes": [
+    "Store.applyConsentScope narrative post-cleanup now calls Diary.Book(fresh).forgetSource(\"entry:\" + id, null) per removed observation id and per generation entry tombstone (closing the crash window after the durable transaction), preserving manual diary entries and other entries' memories.",
+    "Store.applyConsentScope narrative post-cleanup now calls adaptation().forgetText(body, currentTimeMillis) per deleted non-blank body, matching Store.delete(id) per-entry cleanup and covering adaptation state not yet loaded in this process.",
+    "Phase18ConsentWithdrawalDeviceTest adds a mixed diary fixture (deleted obs18/obs19 diary item+body, manual diary line, unrelated entry diary, target-only day, unrelated-only day) plus adaptation fixture and verifies diary DB/search/ContextData promptContext and adaptation cleanup after withdrawal, restart, consent-marker replay and startup recovery."
+  ],
+  "verification": {
+    "jvm": {
+      "command": ".\\gradlew.bat --offline --no-daemon --rerun-tasks :app:compileDebugAndroidTestJavaWithJavac :app:testDebugUnitTest",
+      "suites": 150,
+      "tests": 805,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 805,
+      "log": "gradle-verify.log",
+      "summary": "jvm-testDebugUnitTest-summary.json"
+    },
+    "androidTestCompile": {
+      "command": ".\\gradlew.bat --offline --no-daemon :app:compileDebugAndroidTestJavaWithJavac",
+      "result": "BUILD SUCCESSFUL"
+    },
+    "androidInstrumentation": {
+      "executed": false,
+      "testClass": "dev.muse.plus.Phase18ConsentWithdrawalDeviceTest",
+      "reason": "Android emulator use is prohibited for this task and no physical device is attached; Phase18ConsentWithdrawalDeviceTest must be run on a real device/approved instrumentation runner."
+    }
+  },
+  "baselineEvidence": {
+    "commit": "58b28ab",
+    "finding": "Store.applyConsentScope (Store.java:1064-1162 at base) propagated removedObservationIds to entries/derived/search/episodic mirror and forgetStoredText hooks but did not call Diary.Book.forgetSource or adaptation.forgetText, while Store.delete (Store.java:1550-1553 at base) called both per entry. Existing Phase18ConsentWithdrawalDeviceTest only checked diary:2026-12-21 retention."
+  },
+  "apiCalls": 0,
+  "gpuUsed": false,
+  "newDependencies": []
+}
