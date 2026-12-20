@@ -105,8 +105,10 @@ public final class PrivacySanitizer {
                     + ")(?![0-9A-Za-z])");
     private static final Pattern CARD_CANDIDATE = Pattern.compile(
             "(?<![0-9A-Za-z])(?:\\d[ .\\-]?){12,18}\\d(?![0-9A-Za-z])");
+    // A My Number is a standalone 12-digit token. Requiring non-word boundaries keeps 12-digit
+    // timestamp/identifier suffixes embedded in a longer token or Japanese text from being redacted.
     private static final Pattern MYNUMBER_CANDIDATE = Pattern.compile(
-            "(?<![0-9A-Za-z])(?<!\\d[ \\-])\\d(?:[ \\-]?\\d){11}(?![0-9A-Za-z])(?![ \\-]\\d)");
+            "(?<![\\p{L}\\p{N}_])(?<![0-9A-Za-z])(?<!\\d[ \\-])\\d(?:[ \\-]?\\d){11}(?![\\p{L}\\p{N}_])(?![0-9A-Za-z])(?![ \\-]\\d)");
 
     private static final String AUTH_KEYWORDS =
             "(?:otp|one[\\s-]?time(?:[\\s-]+(?:password|code))?|verification[\\s-]+code|"
