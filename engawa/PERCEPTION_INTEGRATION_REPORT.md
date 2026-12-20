@@ -1,4 +1,76 @@
-# Perception Lab 統合レポート（Android 内部エンジン強化）
+# Perception Integration Report — Phase 5（Unified Engawa Experience）
+
+対象: `integration/unified-engawa-experience` / 基点 `147f6db` + Phase 1 fix `3af672f` + 採用 UX/描画統合
+既定: **`unifiedPerception` は OFF**。追加の有料 API 呼び出し・新規モデル重み・新規 Gradle 依存はない。新規の音声/画像処理は既存の `MuseOverlay` 観測経路と既存の同意・プライバシー・予算・熱ゲートの内側でのみ動く。
+
+## 1. 参照研究と採否
+
+| ソース | 固定コミット | 確認した資料 | 採否 |
+|---|---|---|---|
+| Stage 11 Robust Acoustic Event Understanding | `research/stage11-acoustic-understanding` = `1982e06` | `research/real-world-cognition-lab/stage11/{FINAL_REPORT,ANDROID_INTEGRATION_HANDOFF,LICENSE_AUDIT}.md` | **純 Java のロジックのみ採用**: `AcousticEventStateMachine`（ヒステリシス・最短継続・ギャップ統合・不応期・音声欠落ゲート）と `audio_available < 0.5 → 音響寄与 0` の考え方。研究見出し: 音響イベント検出は全モデルで目標未達（P/R≥.80, FA≤2/min 等）、音響単独で身体反応・自動発話をトリガーせず候補/保留/棄権に限定すべき。重み（student9 / TinyTCN / CLAP / AST）は**非同梱** |
+| Stage 13 GPU Teacher Distillation & Semantic Experience Understanding | `research/stage13-teacher-distillation`（レビュー時 `6520386`、最新 `added38`） | `research/real-world-cognition-lab/stage13/{FINAL_REPORT,ANDROID_INTEGRATION_HANDOFF,LICENSE_AUDIT}.md` | **不採用**。GPU セッション取得不可で VLM 教師比較・ユーモア蒸留は未実行。CPU 実測の DINOv2-small 教師は held-out AUROC 0.9269 だが約 88MB で ≤10MB 予算超過。蒸留小型線形学生は AUROC 0.7433 で既存 frame-diff 0.7429 と同等以下のため不採用。既存 `ScreenChangeAnalyzer` / frame-diff / OCR を維持 |
+| Social & Web Understanding | `research/social-web-understanding-indep`（レビュー時 `dc00c07`、最新 `e58f1fa` は CU ログ/チェックサム更新） | `research/social-web-understanding/{FINAL_REPORT,ANDROID_INTEGRATION_HANDOFF,PRIVACY_AND_LICENSE_AUDIT}.md` | **モデル不採用・知見参照のみ**。GPU 教師は割当ブロックで未実行、実 X 画面 0、弱教師あり小型見出しモデルはルールに敗北（top-1 0.214 vs 0.571）し不採用、tesseract.js は研究専用、ML Kit OCR は再評価されていない。`PerceptionRouter` は本研究の提案と既存 Android シグナルを突き合わせて本ブランチで新規に書いた**純 Java の振り分けガード**であり、研究モデルの移植ではない |
+| Astra Phase 15 Independent Review | `research/astra-phase15-independent-review` = `96346db` | `ADOPTION_MATRIX.csv` 等 | 知覚/予算/安全境界の設計参照。追加の知覚モデルは不採用 |
+
+## 2. 実装内容（すべて `unifiedPerception` 有効時のみ、既定 OFF）
+
+### 2.1 `PerceptionRouter`（新規、純 Java）
+
+5 体験ドメイン `X_SNS` / `YOUTUBE` / `WEB_BROWSING` / `ANIME` / `STUDY_READING`（+ `OTHER`）を、パッケージ名・アプリラベル・画面テキスト・既存アクティビティ種別から決定的に分類する。新しい分類モデル・埋め込み・OCR エンジンは持たない。
+
+| 入力条件 | 結果（fail-closed） | reason code 例 |
+|---|---|---|
+| input なし | `LOCAL_ONLY`（クラウド呼び出しなし） | `no_input` |
+| オフライン / deviceOnly | `LOCAL_ONLY` | `offline_local_only` / `device_only_local_only` |
+| コンテキスト共有不同意 (`shareContext=false`) | `LOCAL_ONLY` | `share_context_not_consented` |
+| 画面消灯 (`!interactive`) | `LOCAL_ONLY` | `screen_off_local_only` |
+| 熱/ランタイム `SEVERE` | `LOCAL_ONLY` | `thermal_severe_local_only` |
+| X / YouTube / アニメ / Web | 既定は `TEXT_ONLY`。画像は「画像同意 + 観察同意 + 画像あり + 熱 FULL/LIGHT」かつ「ユーザー明示質問または重要イベント」（Web はユーザー質問のみ）のときだけ `IMAGE_AND_TEXT` | `sns_text_first`, `sns_explicit_or_important_image`, `youtube_text_context`, `web_text_first`, ... |
+| 勉強・読書 | **常にローカル OCR 優先** (`localOcrFirst=true`)。ユーザー質問時のみ `IMAGE_AND_TEXT`、重要イベント/ユーザー質問時は `TEXT_ONLY`、それ以外は `LOCAL_ONLY`（クラウド呼び出ししない） | `study_focus_local_first`, `study_cloud_text_with_consent`, `study_explicit_question_image` |
+
+- **画面テキスト上限:** X 1200 / YouTube 1200 / アニメ 1200 / Web 1600 / 勉強・読書 1000 / その他 1200 文字。`toAiRequest` はこの上限で切り詰め、画像を送らない plan では image を空にする。`LOCAL_ONLY` では `null` を返し、既存 `Ai` 呼び出しを発生させない。
+- **音響ゲート:** `audioAvailable && shareAudioContext` のときだけ `Stage11AcousticGate.audioCue(audioConfidence, 1f)` を計算し、0 以下（`audio_available < 0.5`）なら音響文脈を落とす。Stage 11 の知見どおり、音響単独で発話・身体反応を起動しない。
+- **プロンプトヒント:** `[知覚ルーティング] domain=… / mode=… / audio=… / 画面から確認できない意図・人物・記憶は補わない。` を既存プロンプト文脈へ短く追記（追加 API 呼び出しなし）。
+
+### 2.2 `AcousticEventStateMachine` / `Stage11AcousticGate`
+
+- `AcousticEventStateMachine` は Stage 11 の純 Java 状態機械（ヒステリシス、最短継続、ギャップ統合、不応期、`applyAudioGate`、`combineWithVisual`）を移植。**学習重み・推論エンジンは含まない**。
+- `Stage11AcousticGate` は既存 YAMNet のヒット列をイベント単位に統合/重複排除し、音声利用不可時はイベントを出さない製品アダプタ。`MuseOverlay.acoustic` の末尾で `unifiedPerception` 有効時のみ適用。`reset` でリセット。
+
+### 2.3 実製品経路への接続（`unifiedPerception` 有効時のみ）
+
+- `MuseOverlay.evaluate`: 既存の画面観察フレームから `PerceptionRouter.plan(...)` を呼び、クラウド送信の可否・画像送信の可否・上限文字数・音響利用を決定。`LOCAL_ONLY` の場合は既存の画像送信/AI 呼び出しを行わない。
+- `MuseOverlay.acoustic`: 既存 YAMNet ヒットを `Stage11AcousticGate.accept(at, hits)` で後処理。
+- 既存の `ScreenAccess`（ML Kit OCR）、Accessibility、`SenseVoice`、`Silero VAD`、`YAMNet`、`ScreenChangeAnalyzer`、`ApiCostGate`/`UsageBudget`/`RuntimeBudget`、`CloudConsent`、`Prompts` の注入対策は変更しない。オフライン・同意・画面消灯・熱制限はルーターより先に既存ゲートでも拒否される。
+
+### 2.4 サニタイザの回帰修正（既定経路の安全側修正）
+
+`PrivacySanitizer.addCardFindings` で、拒否されたカード候補が実カード番号の先頭を飲み込んで `Matcher.find()` が後続へ進んでしまう問題を修正。拒否時は `m.start()+1` から再走査する。これにより「電話番号の直後にラベルなしで続くカード番号」も検出しつつ、「カード番号の後に続く年号（例: `4111 1111 1111 1111 2026年`）」は保持される。`CARD_CANDIDATE` 正規表現自体は変更していない。
+
+## 3. 検証結果（JVM）
+
+`UnifiedPerceptionIntegrationTest`（5 テスト）:
+- 5 ドメイン分類（X / YouTube / Web / アニメ / 勉強・読書）。
+- 同意撤回・オフライン・deviceOnly・画面消灯・熱 SEVERE の fail-closed、画像同意/観察同意/熱の条件、勉強・読書のローカル優先。
+- `toAiRequest` の null / 画像除去 / 文字数上限 / `LOCAL_ONLY` で null。
+- 音響状態機械の音声欠落ゲート、`Stage11AcousticGate` の重複統合と拒否。
+- 既存 `DeepSeekContextBridge` の安定プレフィックス/プライバシー境界、カード→電話・電話→カード・カード→年号のサニタイズ回帰。
+
+追加で Phase 15 の `Phase15PrivacyIntegrationTest` / `Phase15ApiReliabilityContractTest` / `Phase15*` を含む全 JVM テストを実行（詳細は `REGRESSION_REPORT.md`）。
+
+## 4. 未検証・残存課題
+
+1. **Android 実機・実アプリ:** X/YouTube/Web/アニメ/勉強アプリでの実際のオーバーレイ、ML Kit OCR の言語別精度、Accessibility のイベント差、描画/電池/熱は未検証。実 X 画面 0、実アプリでの評価 0。
+2. **研究数値の限界:** Stage 11 の数値は合成混合・ホスト CPU（一部 Colab GPU）であり、実ゲーム/実アニメ音声・DRM キャプチャは未検証。音響イベント検出は目標未達のため、自動発話・身体反応の唯一の根拠にしない設計を維持。
+3. **画像送信ポリシー:** 画像を送るのは明示質問/重要イベント時のみで、実際の API 費用・レイテンシ・モデル品質は未検証（有料 API 0 回）。
+4. **モデル非搭載:** Stage 11 student9/TinyTCN/CLAP/AST、Stage 13 DINOv2/蒸留学生、Social/Web の埋め込み/見出しモデルは同梱していない。将来採用する場合はライセンス・容量・CPU/電池・パリティの再検証が必要。
+5. **`PerceptionRouter` の分類はヒューリスティック:** パッケージ名・キーワードによる決定論的分類であり、未知アプリや日本語以外の UI では `OTHER` に落ちる。ユーザーによる設定上書き UI は追加していない。
+
+---
+
+# 付録（参考）: 既存 Perception Lab 統合レポート（基点 main 由来）
+
+以下は本ブランチの変更前から存在する Phase 8 期の Perception Lab 統合レポートです。既存ベースラインの理解のためにそのまま保持しています。
 
 - **ブランチ:** `feature/perception-integration`（`feature/phase8-memory` `7b798e6` + `research/perception-lab` `3058970` を起点。`main` へのマージなし）
 - **対象:** Android 内部機能と技術基盤のみ。UI デザイン・背景演出・スプライト・初回起動演出は Astra の担当として未変更。

@@ -1,0 +1,211 @@
+{
+  "schema": "engawa-phase15_1-failure-cases-v1",
+  "generated": "2026-12-20",
+  "branch": "fix/phase15-release-reliability",
+  "base_commit": "147f6dbe146af69590203f709ef2468d5d0776e9",
+  "fix_commit": "39e8cb0",
+  "issue": "https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/21",
+  "before_ci": {
+    "run_id": 50588679530,
+    "main_commit": "a81a3cb3eed27a9b7c9175c8999e254aa28edeb8",
+    "android_tests": {
+      "total": 74,
+      "passed": 59,
+      "failed": 5,
+      "skipped": 10
+    },
+    "evidence": "engawa/quality/phase15_1/before/ci-android/"
+  },
+  "summary": {
+    "root_causes": [
+      "QR-01: PrivacySanitizer's MY_NUMBER candidate detector classified any 12-digit run as MyNumber, including ordinary markers/IDs glued to Japanese words. On a freshly booted emulator System.nanoTime() is 12 digits (~100-999 s uptime), so test/user markers like '検証ガウス<12 digits>' became Rules.confidential=true (AI rows dropped by Store.write) or were redacted by Rules.redact on import (body equality failed).",
+      "QR-02: Phase 15 commit 2dc02ad accidentally replaced Japanese strings in CompanionMemory.java with literal '?' characters: the abstention message ('関連する記憶は見つからなかった（推測で補わない）') and legacy prompt labels ('利用者の記憶' / 'Engawaの推測（未確認）')."
+    ],
+    "fixes": [
+      "PrivacySanitizer.addMyNumberFindings: a 12-digit run glued to Unicode word characters (letters/digits including Japanese, or underscore) is not classified as MY_NUMBER unless a MyNumber cue (マイナンバー / 個人番号 / my number / mynumber) is within 24 chars on the same line. Standalone, space/punctuation-bounded, and labelled 12-digit MyNumber-like values remain detected and redacted.",
+      "CompanionMemory: restored the exact Japanese strings as single UTF-8 constants ABSTAIN_MESSAGE, LEGACY_USER_LABEL, LEGACY_AI_LABEL used by promptContext/legacyPrompt; JVM regression test checks them.",
+      "No existing test deleted, skipped, or relaxed; deterministic regression tests added in PrivacySanitizerTest and Phase15PrivacyIntegrationTest."
+    ],
+    "verification": {
+      "jvm": {
+        "suites": 123,
+        "tests": 647,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "base_preserved": 645,
+        "new": 2
+      },
+      "lint": "0 errors / 40 warnings",
+      "builds": "assembleDebug 108,903,301 bytes SHA-256 086cd46b2e720b9da4f7dc66a263f5ca94426a2621a01e73c719584a1e7b8ea4; assembleDebugAndroidTest 1,862,208 bytes; compileReleaseJavaWithJavac success",
+      "android15_full": {
+        "tests": 74,
+        "passed": 64,
+        "failed": 0,
+        "skipped": 10,
+        "skipped_reasons": "same existing opt-in tests as CI"
+      },
+      "android15_individual": {
+        "NarrativeTest": "OK (1 test)",
+        "Phase11MemoryStage2DeviceTest": "OK (1 test)",
+        "StoreTest": "OK (4 tests)"
+      },
+      "kill_restart": {
+        "phase1": "Process crashed., pid empty",
+        "phase2": "OK (1 test)"
+      },
+      "soak_31min": {
+        "result": "OK (1 test)",
+        "elapsed_s": 1860.529,
+        "elapsed_ms": 1860002,
+        "minutes": 31,
+        "frames": 620,
+        "decisions": 620,
+        "model_requests": 44,
+        "actual_api_calls": 0,
+        "engine_mean_ms": 3.7371,
+        "warm_pss_kb": 35539,
+        "final_pss_kb": 37342,
+        "warm_java_kb": 2776,
+        "final_java_kb": 3720,
+        "warm_native_kb": 6213,
+        "final_native_kb": 6751
+      },
+      "privacy_probes_adapted": {
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "ref": "39e8cb0"
+      },
+      "runtime_replay": {
+        "tests": 28,
+        "failures": 0,
+        "errors": 0,
+        "fault_probes": {
+          "total": 25,
+          "pass": 25,
+          "fail": 0,
+          "MEM-02": "PASS",
+          "MEM-03": "PASS"
+        }
+      },
+      "apk_audit": {
+        "entries": 704,
+        "research_or_test_entries": 0,
+        "fixed_debug_apk_bytes": 108903301,
+        "ci_baseline_debug_apk_bytes": 108900969,
+        "delta_bytes": 2332
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "QR-01",
+      "issue_item": "NarrativeTest.deletingAWorkRemovesDerivedRecordsAndTaggedMemories — expected:<1> but was:<0>",
+      "area": "privacy sanitizer / Store.add / NarrativeTest deletion count",
+      "trigger": "AI-sourced shared-experience rows with 12-digit System.nanoTime() in the tagged work title ('削除試験<12digits> 第1話') on a freshly booted emulator",
+      "expected_before_fix": "Both tagged rows stored (id > 0); after narrative delete, store.deleteWorkEntries(title) removes exactly the matching title row and returns 1, keeping the similarly-prefixed sequel row",
+      "observed_before_fix": "Store.write rejected both ai rows because Rules.confidential() matched the 12-digit run as MY_NUMBER (return -1); tagged rows absent; deleteWorkEntries returned 0 (CI line 62 AssertionError)",
+      "root_cause": "QR-01",
+      "fix": "Unicode word-boundary + MyNumber cue rule in addMyNumberFindings",
+      "regression_tests": [
+        "dev.engawa.policy.PrivacySanitizerTest#twelveDigitIdsGluedToOrdinaryTextAreNotTreatedAsMyNumber",
+        "dev.muse.plus.Phase15PrivacyIntegrationTest#normalTwelveDigitMarkersSurviveAndAbstentionMessagesStayEncoded"
+      ],
+      "verified_after_fix": {
+        "jvm": "PrivacySanitizerTest 9/9, Phase15PrivacyIntegrationTest 6/6",
+        "device_individual": "quality/phase15_1/after/individual-narrative.txt (OK (1 test))",
+        "device_full": "quality/phase15_1/after/full-android-instrumentation-raw.txt (NarrativeTest passed within 74-test run)"
+      },
+      "status": "FIXED_VERIFIED_JVM_AND_ANDROID15_EMULATOR"
+    },
+    {
+      "id": "QR-02",
+      "issue_item": "Phase11MemoryStage2DeviceTest.companionMemoryGroundingAbstentionAndShadowMetrics — abstention is stated without fabrication",
+      "area": "CompanionMemory promptContext encoding regression",
+      "trigger": "Episodic-mode promptContext() for an ungrounded query ('金庫の暗証番号は？') after search() abstains",
+      "expected_before_fix": "Prompt context contains the Japanese abstention message with '見つからなかった' (and legacy labels are readable Japanese)",
+      "observed_before_fix": "CompanionMemory returned literal '????????????????????????' (and legacy labels '??????'/'Engawa????????') because Phase 15 commit 2dc02ad replaced the strings; CI line 193 assertion failed",
+      "root_cause": "QR-02",
+      "fix": "Restore exact UTF-8 strings in CompanionMemory constants and use them in promptContext/legacyPrompt",
+      "regression_tests": [
+        "dev.muse.plus.Phase15PrivacyIntegrationTest#normalTwelveDigitMarkersSurviveAndAbstentionMessagesStayEncoded"
+      ],
+      "verified_after_fix": {
+        "jvm": "Phase15PrivacyIntegrationTest 6/6",
+        "device_individual": "quality/phase15_1/after/individual-phase11-memory.txt (OK (1 test))",
+        "device_full": "Phase11MemoryStage2DeviceTest passed in full 74-test run"
+      },
+      "status": "FIXED_VERIFIED_JVM_AND_ANDROID15_EMULATOR"
+    },
+    {
+      "id": "QR-03",
+      "issue_item": "StoreTest.savesMergesSearchesEditsExportsImportsAndDeletes — NoSuchElementException (line 44)",
+      "area": "Store.importMemories / Rules.redact",
+      "trigger": "Export a user marker row '検証ガウス<12digits> ベクトル', delete it, re-import the exported JSON; lookup requires body equality",
+      "expected_before_fix": "Imported row body equals the exported marker; findFirst().orElseThrow() returns the imported row; transaction rollback leaves no partial row",
+      "observed_before_fix": "importMemories sanitizes every imported body via Rules.redact; the 12-digit nanoTime marker was replaced with [REDACTED_ID], so no row matched marker + ' ベクトル' (CI NoSuchElementException)",
+      "root_cause": "QR-01",
+      "fix": "Same PrivacySanitizer boundary/cue fix (plain digits in imported user marker are no longer MyNumber)",
+      "regression_tests": [
+        "dev.engawa.policy.PrivacySanitizerTest#twelveDigitIdsGluedToOrdinaryTextAreNotTreatedAsMyNumber",
+        "dev.muse.plus.Phase15PrivacyIntegrationTest#normalTwelveDigitMarkersSurviveAndAbstentionMessagesStayEncoded"
+      ],
+      "verified_after_fix": {
+        "device_individual": "quality/phase15_1/after/individual-store.txt (OK (4 tests))",
+        "device_full": "StoreTest passed in full 74-test run"
+      },
+      "status": "FIXED_VERIFIED_ANDROID15_EMULATOR"
+    },
+    {
+      "id": "QR-04",
+      "issue_item": "StoreTest.sharedExperienceFromSameAppRanksFirst — AssertionError (line 19)",
+      "area": "Store.add (ai row rejection) / Store.related ranking",
+      "trigger": "Add two ai episode rows with '思い出<12digits> / com.fixture.game / 一緒に挑戦' and '/ com.fixture.other / ...', then query related('com.fixture.game ...')",
+      "expected_before_fix": "Both rows stored; same-app (com.fixture.game) row ranks first",
+      "observed_before_fix": "Both ai rows were rejected as confidential because of the 12-digit run, so related() returned empty and assertFalse(matches.isEmpty()) failed. Ranking code itself was not the defect.",
+      "root_cause": "QR-01",
+      "fix": "Same PrivacySanitizer boundary/cue fix",
+      "regression_tests": [
+        "dev.engawa.policy.PrivacySanitizerTest#twelveDigitIdsGluedToOrdinaryTextAreNotTreatedAsMyNumber"
+      ],
+      "verified_after_fix": {
+        "device_individual": "quality/phase15_1/after/individual-store.txt (OK (4 tests))",
+        "device_full": "StoreTest passed in full 74-test run"
+      },
+      "status": "FIXED_VERIFIED_ANDROID15_EMULATOR"
+    },
+    {
+      "id": "QR-05",
+      "issue_item": "StoreTest.disabledAndInferredMemoriesSurviveReopeningTheDatabase — NoSuchElementException (line 66)",
+      "area": "Store.add confidence / reopen persistence",
+      "trigger": "Add an ai guess '再起動確認<12digits> 勝利画面が出た' with confidence 80, disable another memory, close() and reopen Store, query rows('memory')",
+      "expected_before_fix": "Inferred row stored with confidence 80 and survives reopen; disabled row hidden from retrieval and restored when re-enabled; ContextData shows 'AI の推測 確信度80'",
+      "observed_before_fix": "AI guess row was rejected at Store.write as confidential due to the 12-digit run; reopening found no row for id guess (CI NoSuchElementException at line 66)",
+      "root_cause": "QR-01",
+      "fix": "Same PrivacySanitizer boundary/cue fix",
+      "regression_tests": [
+        "dev.engawa.policy.PrivacySanitizerTest#twelveDigitIdsGluedToOrdinaryTextAreNotTreatedAsMyNumber"
+      ],
+      "verified_after_fix": {
+        "device_individual": "quality/phase15_1/after/individual-store.txt (OK (4 tests))",
+        "device_full": "StoreTest passed in full 74-test run"
+      },
+      "status": "FIXED_VERIFIED_ANDROID15_EMULATOR"
+    }
+  ],
+  "preserved_contracts": {
+    "PS-01_sanitizer_vectors": "46/46 positives detected, 0/28 false positives, PrivacySanitizerTest 9/9 (mean 4.25 ms, p95 5.92 ms on host JVM); standalone/separated/labelled MyNumber and card/phone/email/OTP/API key/secret assignments still detected",
+    "PS-02_PS-03_deletion_generation_tombstones_startup_recovery": "Phase15DeletionRestartDeviceTest phase1 Process crashed. (pid empty) + phase2 OK (1 test) on dedicated emulator-5580; audit privacy probes 12/12 at ref 39e8cb0",
+    "consent_withdrawal_shadow_log": "AppWipeTest 4/4, ShadowEvaluationLogTest 8/8, Phase15ApiReliabilityContractTest 4/4; audit privacy probes 12/12",
+    "fault_probes": "Runtime replay 28/28 tests; FaultInjectionTest 25/25 PASS (MEM-02/MEM-03 PASS); 24h/72h virtual safety violations 0; paid/external API calls 0",
+    "defaults": "LEGACY default, DISTILLED sealed, SHADOW debug-only; no new user settings/flags/features/UI/animation integration",
+    "upgrade_051_json_migration_and_same_key_update": "PASS with disposable temporary test key on dedicated emulator-5580: published 0.5.1 SHA-256 verified; SeedFrom051 exported 6 memories; other-key update rejected INSTALL_FAILED_UPDATE_INCOMPATIBLE; same-key in-place update updatedOver051 OK; force-stop restartedAfterForceStop OK; fresh install + export.json import reinstalledAndImported051Export OK (6 restored, no duplicates). Release signing key not registered; signed release APK/release-key update not run."
+  },
+  "not_run_or_blocked": [
+    "Motorola edge 40 physical-device 30/60/120 minute evaluation (no device attached; checklist updated)",
+    "Persistent release signing key creation/registration in GitHub Actions Secrets (owner action; no secrets in repo/logs)",
+    "Release-signed APK and same-persistent-key update verification (uses a temporary disposable test key only in local check)",
+    "Merge to main, RC from main, public release/tag and quality-freeze lift (owner approval required)"
+  ]
+}

@@ -1,0 +1,95 @@
+started=2026-12-20 16:44:15
+signed disposable check/other test APKs (keys live only in temp lab, not committed)
+rejected as expected (new.apk): adb.exe: failed to install C:\Users\junca\AppData\Local\Temp\opencode\engawa-upgrade\lab\new.apk: Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package dev.muse.plus signatures do not match newer version; ignoring!]
+$ am instrument ... dev.muse.plus.SeedFrom051#seedAsA051User 
+dev.muse.plus.SeedFrom051:
+INSTRUMENTATION_STATUS: test=seedAsA051User
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=dev.muse.plus.SeedFrom051
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=seedAsA051User
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 0.939
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1
+pulled export.json: 981 bytes
+pulled entries.json: 1331 bytes
+pulled narrative.json: 260 bytes
+pulled prefs.json: 2054 bytes
+0.5.1 seed exported 6 memories
+rejected as expected (other.apk): adb.exe: failed to install C:\Users\junca\AppData\Local\Temp\opencode\engawa-upgrade\lab\other.apk: Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package dev.muse.plus signatures do not match newer version; ignoring!]
+$ am instrument ... dev.muse.plus.UpgradeFrom051Test#updatedOver051 upgradeStage updated
+dev.muse.plus.UpgradeFrom051Test:
+INSTRUMENTATION_STATUS: test=updatedOver051
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=dev.muse.plus.UpgradeFrom051Test
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=updatedOver051
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 12.838
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1
+done-updated present
+$ am instrument ... dev.muse.plus.UpgradeFrom051Test#restartedAfterForceStop upgradeStage restarted
+dev.muse.plus.UpgradeFrom051Test:
+INSTRUMENTATION_STATUS: test=restartedAfterForceStop
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=dev.muse.plus.UpgradeFrom051Test
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=restartedAfterForceStop
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 2.663
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1
+done-restarted present
+$ am instrument ... dev.muse.plus.UpgradeFrom051Test#reinstalledAndImported051Export upgradeStage reinstalled
+dev.muse.plus.UpgradeFrom051Test:
+INSTRUMENTATION_STATUS: test=reinstalledAndImported051Export
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=dev.muse.plus.UpgradeFrom051Test
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=reinstalledAndImported051Export
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 0.414
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1
+done-reinstalled present
+UPGRADE_CHECK_PASS
+RESULT published 0.5.1-preview -> check-signed 0.6: rejected (INSTALL_FAILED_UPDATE_INCOMPATIBLE)
+RESULT 0.5.1 source built SeedFrom051 wrote its own data and exported 6 memories as JSON
+RESULT another-key 0.6 APK rejected while 0.5.1 data/DB stayed in place
+RESULT same-key in-place update 0.5.1-preview -> 0.6.0-dev (check-signed): updatedOver051 passed
+RESULT force-stop + restartedAfterForceStop: persona/memory state identical
+RESULT fresh 0.6 install + 0.5.1 JSON import: 6 memories restored without duplicates

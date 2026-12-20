@@ -157,6 +157,13 @@ public class UnifiedPerceptionIntegrationTest {
         assertTrue("card after phone still redacted by shared sanitizer",
                 dev.engawa.policy.PrivacySanitizer.redact("電話 090-1234-5678 カード 4111 1111 1111 1111")
                         .contains("[REDACTED_CARD]"));
+        assertTrue("unlabelled card right after phone is redacted",
+                dev.engawa.policy.PrivacySanitizer.redact("電話 090-1234-5678 4111 1111 1111 1111")
+                        .contains("[REDACTED_CARD]"));
+        String cardThenYear = dev.engawa.policy.PrivacySanitizer.redact("remember 4111 1111 1111 1111 2026年");
+        assertTrue(cardThenYear.contains("[REDACTED_CARD]"));
+        assertTrue("year after a card is preserved", cardThenYear.contains("2026年"));
+        assertFalse(cardThenYear.contains("4111"));
         assertFalse("only two memories are included", deliberate.canonicalUserJson().contains("記憶3"));
         assertTrue(deliberate.canonicalUserJson().startsWith("{"));
         assertTrue(deliberate.canonicalUserJson().contains("\"mode\":\"DELIBERATE\""));

@@ -358,3 +358,136 @@ $adb = "$sdk\platform-tools\adb.exe"
 ```
 
 期待値: `UxAfterCaptureAndRegressionDeviceTest` **1/1 PASS**、既存回帰 **11/11 PASS**（計 **12/12 PASS**）。
+
+---
+
+# Unified Engawa Experience — 再現手順（`integration/unified-engawa-experience`）
+
+- 対象ブランチ: `integration/unified-engawa-experience`（基点 `origin/main` = `147f6db`、Phase 1 fix `3af672f` = `39e8cb0` の cherry-pick、統合コード `98c79a7`、採用 UX マージ `7a438dc`、視覚修復マージ `f2f5154`）
+- 制約: **有料 API 呼び出し 0 回**、GPU 学習なし、新規 Gradle 依存なし、`main` への push / 公開リリースなし。すべてオフライン Gradle（`--offline`）で実行。
+- **作業パスに関する注意:** OneDrive の日本語パス（`...\OneDrive\文档\...`）配下で Gradle テストを実行すると、テストワーカーが `ClassNotFoundException` で全滅する環境があった。**ASCII のみの worktree パス**（例: `C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience`）で実行すること。これはアプリの問題ではなく Windows/Gradle のテストワーカーのパス問題。
+
+## U1. 環境
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Microsoft\jdk-17.0.20.101-hotspot"   # 環境に合わせて JDK 17
+$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
+$env:ANDROID_SDK_ROOT = $env:ANDROID_HOME
+Set-Location C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa
+```
+
+必要なもの: JDK 17、Android SDK platform 35 / build-tools、Gradle Wrapper（同梱）。エミュレーター検証には Android 15（API 35）x86_64 システムイメージと WHPX（Windows）または同等のアクセラレーション。
+
+## U2. 全 JVM テスト・Lint・APK ビルド・Release Java コンパイル
+
+```powershell
+.\gradlew.bat --offline --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest :app:compileReleaseJavaWithJavac --console=plain
+```
+
+- 結果の記録: `engawa/quality/unified/build-summary.txt`、`engawa/quality/unified/jvm-summary.json`、`engawa/quality/unified/jvm-xml/`、`engawa/quality/unified/lint-results-debug.txt`、`engawa/quality/unified/apk-audit.txt`。
+- 正確なテスト数・警告数・APK サイズ/SHA-256 は `REGRESSION_REPORT.md` と `quality/unified/` を参照（このファイルの数値はビルド時点のスナップショット）。
+
+### 統合テストだけを素早く回す
+
+```powershell
+.\gradlew.bat --offline :app:testDebugUnitTest `
+  --tests "dev.muse.plus.UnifiedMemoryIntegrationTest" `
+  --tests "dev.muse.plus.UnifiedCognitionIntegrationTest" `
+  --tests "dev.muse.plus.UnifiedHumorIntegrationTest" `
+  --tests "dev.muse.plus.UnifiedPerceptionIntegrationTest" `
+  --tests "dev.muse.plus.UnifiedBudgetGuardTest" `
+  --tests "dev.muse.plus.UnifiedExperienceEvaluationTest" `
+  --tests "dev.muse.plus.Phase15PrivacyIntegrationTest" `
+  --tests "dev.muse.plus.Phase15ApiReliabilityContractTest" `
+  --tests "dev.muse.plus.ImmersiveVerandaUxTest" `
+  --tests "dev.engawa.anim.VisualQualityRecoveryRegressionTest" `
+  --tests "dev.muse.plus.PortableControllerRecoveryTest" `
+  --tests "dev.muse.plus.StoreTest" --console=plain
+```
+
+## U3. Phase 9 合成評価ログの再生成
+
+```powershell
+.\gradlew.bat --offline :app:testDebugUnitTest --tests "dev.muse.plus.UnifiedExperienceEvaluationTest" --console=plain
+# 生成物:
+#   engawa/app/build/unified-eval/EXPERIENCE_EVALUATION.generated.md
+#   engawa/app/build/unified-eval/unified-experience.json
+Copy-Item app\build\unified-eval\EXPERIENCE_EVALUATION.generated.md,app\build\unified-eval\unified-experience.json quality\unified\ -Force
+```
+
+これは **JVM の合成ログ**であり、実 DeepSeek・実機・人間評価・実描画ではない。詳細と限界は `engawa/EXPERIENCE_EVALUATION.md` を参照。
+
+## U4. 統合フラグ（すべて既定 OFF）
+
+`UnifiedFeatureFlags` は `SharedPreferences`（既存 `Store.prefs`）の boolean キーを読む。通常設定 UI は追加していない。検証端末でオプトインする場合はアプリ専用 prefs（`muse`）に以下のキーを入れるか、テストコードから `UnifiedFeatureFlags.set(store, UnifiedFeatureFlags.MEMORY, true)` 等を呼ぶ。
+
+| キー | 機能 | 既定 |
+|---|---|---|
+| `unifiedMemory` | 出典付き派生記憶台帳・tombstone インポートガード・削除連鎖 | `false` |
+| `unifiedCognition` | 統合認知プロンプト・意見/嗜好/感情余韻/関係性 | `false` |
+| `unifiedHumor` | 統一ユーモア安全ガード・永続状態・内輪ネタ・無言身体 | `false` |
+| `unifiedPerception` | 5 ドメイン知覚ルーティング・Stage 11 音響ゲート | `false` |
+| `unifiedBudgetGuard` | 60h/月・500 円/月の推定と優先度ガード | `false` |
+| `unifiedExperience` | 予約のみ（ランタイム未使用） | `false` |
+
+例（adb、debug ビルドのアプリ専用データ領域に対する検証用設定。通常ユーザー向け手順ではない）:
+
+```powershell
+# ルート化されていない通常端末では run-as は debuggable アプリでのみ動作する
+adb shell run-as dev.muse.plus cat shared_prefs/muse.xml
+# 検証ではテストコード/Instrumentation から UnifiedFeatureFlags.set(...) を使うのが確実。
+```
+
+## U5. Android 15 エミュレーターでの端末テスト（自前 AVD）
+
+他作業の共有エミュレーター（例: `emulator-5554` / `-5580`）は使用せず、自前の AVD とポートを使う。
+
+```powershell
+$sdk = "$env:LOCALAPPDATA\Android\Sdk"
+$adb = "$sdk\platform-tools\adb.exe"
+$emu = "$sdk\emulator\emulator.exe"
+"no" | & "$sdk\cmdline-tools\latest\bin\avdmanager.bat" create avd -n EngawaUnifiedQA `
+  -k "system-images;android-35;default;x86_64" -d pixel_6 --force
+& $emu -avd EngawaUnifiedQA -port 5592 -no-window -no-audio -no-boot-anim `
+  -gpu swiftshader_indirect -no-snapshot -no-snapshot-save
+# 別ターミナルで boot 完了を待つ
+& $adb -s emulator-5592 wait-for-device
+& $adb -s emulator-5592 shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done; input keyevent 82'
+& $adb -s emulator-5592 shell wm dismiss-keyguard
+
+# APK インストール
+& $adb -s emulator-5592 install -r app\build\outputs\apk\debug\app-debug.apk
+& $adb -s emulator-5592 install -r app\build\outputs\apk\androidTest\debug\app-debug-androidTest.apk
+
+# 統合の端末テスト（新規）
+& $adb -s emulator-5592 shell am instrument -w -e class dev.muse.plus.UnifiedStoreDeviceTest `
+  dev.muse.plus.test/androidx.test.runner.AndroidJUnitRunner
+
+# 代表的な既存回帰（任意・時間がかかる）
+& $adb -s emulator-5592 shell am instrument -w `
+  -e class "dev.muse.plus.StoreTest,dev.muse.plus.NarrativeTest,dev.muse.plus.Phase11MemoryStage2DeviceTest,dev.muse.plus.ConsentDeviceTest" `
+  dev.muse.plus.test/androidx.test.runner.AndroidJUnitRunner
+
+& $adb -s emulator-5592 emu kill
+```
+
+- 実行結果と未実施項目は `REGRESSION_REPORT.md` に記録している（自前 AVD での実行成否を含む）。他エミュレーターや他 worktree の状態は変更しないこと。
+- Phase 15.1 の専用エミュレーター証跡（kill/restart、31 分連続、0.5.1 移行、プライバシー/ fault プローブ）は `engawa/quality/phase15_1/after/` に同梱。再実行手順は `engawa/REPRODUCE_PHASE15_1.md` を参照。
+
+## U6. 候補 APK と成果物の検証
+
+```powershell
+Get-FileHash engawa\quality\unified\candidate\engawa-0.6.0-dev-unified-debug.apk -Algorithm SHA256
+Get-Content engawa\quality\unified\candidate\SHA256SUMS.txt
+# APK 内容の監査（研究・テスト専用物が混入していないこと）
+& "$env:LOCALAPPDATA\Android\Sdk\build-tools\35.0.0\aapt2.exe" dump badging engawa\quality\unified\candidate\engawa-0.6.0-dev-unified-debug.apk | Select-Object -First 5
+```
+
+- 候補 APK は **debug ビルド（テスト署名）**であり、公開用リリース署名 APK ではない。署名鍵はオーナー作業待ち（`SIGNING.md`, `FAILURE_CASES.json` `UNI-OPEN-09`）。
+- 追加された研究成果・ライセンス・未同梱モデルの確認は `engawa/LICENSE_AUDIT.md`、ブランチ採否の全一覧は `engawa/MASTER_INTEGRATION_MATRIX.csv` を参照。
+
+## U7. 既知の注意
+
+- `--offline` で失敗する場合は Gradle キャッシュに依存物が揃っているか確認する（本ブランチは新規依存を追加していない）。
+- 日本語パス問題（U1 冒頭）に当たった場合は、必ず ASCII パスの worktree で再実行する。
+- 有料 API を呼ぶ手順はこのブランチには含まれない（`UnifiedBudgetGuard` は推定と予約拒否のみで、ネットワーク呼び出しを追加しない）。

@@ -1,0 +1,241 @@
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\engawa\world\BeliefEngine.java:27: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        String v = variant.toLowerCase();
+                           ~~~~~~~~~~~
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\engawa\world\BeliefEngine.java:346: Warning: Implicitly using the default locale is a common source of bugs: Use String.format(Locale, ...) instead [DefaultLocale]
+                        c.put("contradiction_id", String.format("ctr-%04d", contradictionSeq));
+                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\engawa\world\CausalEngine.java:23: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        String v = variant.toLowerCase();
+                           ~~~~~~~~~~~
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\engawa\world\CausalEngine.java:123: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+            String pol = ev.has("polarity") ? ev.a("polarity").toLowerCase() : "support";
+                                                               ~~~~~~~~~~~
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\engawa\world\CausalEngine.java:125: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+            String ct = (ev.has("claim_type") ? ev.a("claim_type") : ev.has("kind") ? ev.a("kind") : "cause").toLowerCase();
+                                                                                                              ~~~~~~~~~~~
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\engawa\world\CausalEngine.java:149: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+            String kind = ev.has("kind") ? ev.a("kind").toLowerCase() : "observation";
+                                                        ~~~~~~~~~~~
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\engawa\anim\CharacterPackLoader.java:89: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+                String expectedHash = requiredString(meta, "sha256").toLowerCase();
+                                                                     ~~~~~~~~~~~
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\engawa\world\Ev.java:58: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        String s = source == null ? "" : source.toLowerCase();
+                                                ~~~~~~~~~~~
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\engawa\world\PredictionEngine.java:18: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        String v = variant.toLowerCase();
+                           ~~~~~~~~~~~
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\engawa\world\PredictionEngine.java:190: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+            String dir = ev.has("direction") ? ev.a("direction").toLowerCase() : "support";
+                                                                 ~~~~~~~~~~~
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\engawa\world\TextUtil.java:15: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        for (char c : s.toLowerCase().toCharArray()) {
+                        ~~~~~~~~~~~
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\engawa\world\WorldModel.java:31: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        this.variant = variant.toLowerCase();
+                               ~~~~~~~~~~~
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\engawa\world\WorldModel.java:120: Warning: Implicitly using the default locale is a common source of bugs: Use String.format(Locale, ...) instead [DefaultLocale]
+                        "予想の誤り: 『" + prop + "』（確率" + String.format("%.2f", prob) + "、結果: " + at + "）", "prediction_error", 65,
+                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "DefaultLocale":
+   Calling String#toLowerCase() or #toUpperCase() without specifying an
+   explicit locale is a common source of bugs. The reason for that is that
+   those methods will use the current locale on the user's device, and even
+   though the code appears to work correctly when you are developing the app,
+   it will fail in some locales. For example, in the Turkish locale, the
+   uppercase replacement for i is not I.
+
+   If you want the methods to just perform ASCII replacement, for example to
+   convert an enum name, call String#toUpperCase(Locale.ROOT) instead. If you
+   really want to use the current locale, call
+   String#toUpperCase(Locale.getDefault()) instead.
+
+   https://developer.android.com/reference/java/util/Locale.html#default_locale
+
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\muse\plus\ChatPanel.java:23: Warning: Use SwitchCompat from AppCompat or SwitchMaterial from Material library [UseSwitchCompatOrMaterialCode from androidx.appcompat]
+    private final Switch screen;
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\muse\plus\ChatPanel.java:24: Warning: Use SwitchCompat from AppCompat or SwitchMaterial from Material library [UseSwitchCompatOrMaterialCode from androidx.appcompat]
+    private final Switch save;
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\muse\plus\MainActivity.java:1209: Warning: Use SwitchCompat from AppCompat or SwitchMaterial from Material library [UseSwitchCompatOrMaterialCode from androidx.appcompat]
+        Switch vision = new Switch(this);
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\muse\plus\MainActivity.java:1331: Warning: Use SwitchCompat from AppCompat or SwitchMaterial from Material library [UseSwitchCompatOrMaterialCode from androidx.appcompat]
+        Switch view = new Switch(this);
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\muse\plus\MainActivity.java:1427: Warning: Use SwitchCompat from AppCompat or SwitchMaterial from Material library [UseSwitchCompatOrMaterialCode from androidx.appcompat]
+        Switch option=new Switch(this);
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\muse\plus\MainActivity.java:1445: Warning: Use SwitchCompat from AppCompat or SwitchMaterial from Material library [UseSwitchCompatOrMaterialCode from androidx.appcompat]
+        Switch share=consent("画面の文字・再生音の認識結果・履歴・関連記憶を共有",store.flag("shareContext"));
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\muse\plus\MainActivity.java:1446: Warning: Use SwitchCompat from AppCompat or SwitchMaterial from Material library [UseSwitchCompatOrMaterialCode from androidx.appcompat]
+        Switch pictures=consent("許可した画面の画像も DeepSeek へ送信",store.flag("deepseekImages"));
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\muse\plus\OnboardingView.java:513: Warning: Use SwitchCompat from AppCompat or SwitchMaterial from Material library [UseSwitchCompatOrMaterialCode from androidx.appcompat]
+            Switch swMem = makeSwitch(c, "会話と作品ごとの思い出を端末に保存する", draftSaveHistory || draftSaveNarrative, v -> {
+            ^
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\muse\plus\OnboardingView.java:517: Warning: Use SwitchCompat from AppCompat or SwitchMaterial from Material library [UseSwitchCompatOrMaterialCode from androidx.appcompat]
+            Switch swSpoiler = makeSwitch(c, "見ていない先の展開を話さない（ネタバレ防止）", draftSpoilerGuard, v -> draftSpoilerGuard = v);
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\muse\plus\OnboardingView.java:518: Warning: Use SwitchCompat from AppCompat or SwitchMaterial from Material library [UseSwitchCompatOrMaterialCode from androidx.appcompat]
+            Switch swLife = makeSwitch(c, "生活サポート（休憩や就寝のやさしい声かけ）", draftLifeSupport > 0, v -> draftLifeSupport = v ? 1 : 0);
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\muse\plus\OnboardingView.java:645: Warning: Use SwitchCompat from AppCompat or SwitchMaterial from Material library [UseSwitchCompatOrMaterialCode from androidx.appcompat]
+        Switch swObserve = makeSwitch(c, "端末内での画面観察を許可する", draftObserve, v -> {
+        ^
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\muse\plus\OnboardingView.java:650: Warning: Use SwitchCompat from AppCompat or SwitchMaterial from Material library [UseSwitchCompatOrMaterialCode from androidx.appcompat]
+        Switch swAudio = makeSwitch(c, "前面の再生音の分析も許可する（録音保存なし）", draftAudio, v -> {
+        ^
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\muse\plus\OnboardingView.java:654: Warning: Use SwitchCompat from AppCompat or SwitchMaterial from Material library [UseSwitchCompatOrMaterialCode from androidx.appcompat]
+        Switch swCloud = makeSwitch(c, "クラウドへのデータ送信を許可する（端末内観察とは別同意）", draftShareCloud, v -> {
+        ^
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\muse\plus\OnboardingView.java:659: Warning: Use SwitchCompat from AppCompat or SwitchMaterial from Material library [UseSwitchCompatOrMaterialCode from androidx.appcompat]
+        Switch swImg = makeSwitch(c, "許可した画面の画像もクラウドへ送信する", draftShareImages, v -> {
+        ^
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\muse\plus\OnboardingView.java:716: Warning: Use SwitchCompat from AppCompat or SwitchMaterial from Material library [UseSwitchCompatOrMaterialCode from androidx.appcompat]
+        Switch sw = new Switch(c);
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UseSwitchCompatOrMaterialCode":
+   Use SwitchCompat from AppCompat or SwitchMaterial from Material library
+
+   Vendor: Android Open Source Project
+   Identifier: androidx.appcompat
+   Feedback: https://issuetracker.google.com/issues/new?component=460343
+
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\muse\plus\MainActivity.java:356: Warning: Use AppCompatResources.getDrawable() [UseCompatLoadingForDrawables from androidx.appcompat]
+            Drawable icon = getDrawable(icons[i]);
+                            ~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UseCompatLoadingForDrawables":
+   Use Compat loading of drawables
+
+   Vendor: Android Open Source Project
+   Identifier: androidx.appcompat
+   Feedback: https://issuetracker.google.com/issues/new?component=460343
+
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\muse\plus\Composer.java:18: Warning: Custom view Composer is missing constructor used by tools: (Context) or (Context,AttributeSet) or (Context,AttributeSet,int) [ViewConstructor]
+final class Composer extends LinearLayout {
+            ~~~~~~~~
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\muse\plus\OnboardingView.java:32: Warning: Custom view OnboardingView is missing constructor used by tools: (Context) or (Context,AttributeSet) or (Context,AttributeSet,int) [ViewConstructor]
+final class OnboardingView extends FrameLayout {
+            ~~~~~~~~~~~~~~
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\muse\plus\Veranda.java:29: Warning: Custom view Veranda is missing constructor used by tools: (Context) or (Context,AttributeSet) or (Context,AttributeSet,int) [ViewConstructor]
+final class Veranda extends FrameLayout {
+            ~~~~~~~
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\muse\plus\VerandaScene.java:36: Warning: Custom view VerandaScene is missing constructor used by tools: (Context) or (Context,AttributeSet) or (Context,AttributeSet,int) [ViewConstructor]
+final class VerandaScene extends View {
+            ~~~~~~~~~~~~
+
+   Explanation for issues of type "ViewConstructor":
+   Some layout tools (such as the Android layout editor) need to find a
+   constructor with one of the following signatures:
+   * View(Context context)
+   * View(Context context, AttributeSet attrs)
+   * View(Context context, AttributeSet attrs, int defStyle)
+
+   If your custom view needs to perform initialization which does not apply
+   when used in a layout editor, you can surround the given code with a check
+   to see if View#isInEditMode() is false, since that method will return false
+   at runtime but true within a user interface editor.
+
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\muse\plus\MuseOverlay.java:1337: Warning: Custom view `Composer` has setOnTouchListener called on it but does not override performClick [ClickableViewAccessibility]
+        bar.setOnTouchListener((v,event)->{
+        ^
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\muse\plus\MuseOverlay.java:1337: Warning: onTouch lambda should call View#performClick when a click is detected [ClickableViewAccessibility]
+        bar.setOnTouchListener((v,event)->{
+                               ^
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\muse\plus\MuseOverlay.java:1486: Warning: Custom view `TextView` has setOnTouchListener called on it but does not override performClick [ClickableViewAccessibility]
+                suggestion.setOnTouchListener(new View.OnTouchListener() {
+                ^
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\muse\plus\MuseOverlay.java:1571: Warning: Custom view `TextView` has setOnTouchListener called on it but does not override performClick [ClickableViewAccessibility]
+        character.setOnTouchListener(new View.OnTouchListener() {
+        ^
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\muse\plus\MuseOverlay.java:1576: Warning: onTouch should call View#performClick when a click is detected [ClickableViewAccessibility]
+            @Override public boolean onTouch(View view, MotionEvent event) {
+                                     ~~~~~~~
+
+   Explanation for issues of type "ClickableViewAccessibility":
+   If a View that overrides onTouchEvent or uses an OnTouchListener does not
+   also implement performClick and call it when clicks are detected, the View
+   may not handle accessibility actions properly. Logic handling the click
+   actions should ideally be placed in View#performClick as some accessibility
+   services invoke performClick when a click action should occur.
+
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\muse\plus\ChatPanel.java:175: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        if (message.length() > 4000) { status.setText("メッセージは4000文字までです"); return; }
+                                                      ~~~~~~~~~~~~~~~~~~
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\muse\plus\ChatPanel.java:195: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        if (access == null) { status.setText("ユーザー補助で Engawa をオンにしてください"); reply(status.getText().toString(),false); return; }
+                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\muse\plus\ChatPanel.java:266: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        status.setText(label() + " · 考え中");
+                       ~~~~~~~~~~~~~~~~~~
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\muse\plus\ChatPanel.java:271: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+                    pending.setText(name() + "\n" + partial);
+                                    ~~~~~~~~~~~~~~~~~~~~~~~
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\muse\plus\ChatPanel.java:277: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+                    pending.setText(name() + "\n" + answer);
+                                    ~~~~~~~~~~~~~~~~~~~~~~
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\muse\plus\ChatPanel.java:299: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+                    pending.setText(name() + "\n" + error);
+                                    ~~~~~~~~~~~~~~~~~~~~~
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\muse\plus\MainActivity.java:433: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+                radio.setText(labels[i] + "\n" + help[i]);
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\muse\plus\MainActivity.java:1294: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+                    current.setText("声かけの程度 · " + labels[which]);
+                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\muse\plus\MainActivity.java:1308: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+                bedLabel.setText("就寝の目安 · " + SettingsMigration.formatBedHour(progress));
+                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\muse\plus\MainActivity.java:1413: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+                value.setText(title + " · " + progress);
+                              ~~~~~~~~~~~~~~~~~~~~~~~~
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\muse\plus\MainActivity.java:1679: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            disable.setText("この記憶を AI に渡さない（削除せず無効化）");
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\muse\plus\Veranda.java:203: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            hint.setText(activeTutorialStep.message + "  ×");
+                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "SetTextI18n":
+   When calling TextView#setText
+   * Never call Number#toString() to format numbers; it will not handle
+   fraction separators and locale-specific digits properly. Consider using
+   String#format with proper format specifications (%d or %f) instead.
+   * Do not pass a string literal (e.g. "Hello") to display text. Hardcoded
+   text can not be properly translated to other languages. Consider using
+   Android resource strings instead.
+   * Do not build messages by concatenating text chunks. Such messages can not
+   be properly translated.
+
+   https://developer.android.com/guide/topics/resources/localization.html
+
+C:\Users\junca\AppData\Local\Temp\opencode\unified-engawa-experience\engawa\app\src\main\java\dev\muse\plus\MuseOverlay.java:1460: Warning: Use "Gravity.START" instead of "Gravity.LEFT" to ensure correct behavior in right-to-left locales [RtlHardcoded]
+            params.gravity = Gravity.TOP | Gravity.LEFT;
+                                                   ~~~~
+
+   Explanation for issues of type "RtlHardcoded":
+   Using Gravity#LEFT and Gravity#RIGHT can lead to problems when a layout is
+   rendered in locales where text flows from right to left. Use Gravity#START
+   and Gravity#END instead. Similarly, in XML gravity and layout_gravity
+   attributes, use start rather than left.
+
+   For XML attributes such as paddingLeft and layout_marginLeft, use
+   paddingStart and layout_marginStart. NOTE: If your minSdkVersion is less
+   than 17, you should add both the older left/right attributes as well as the
+   new start/end attributes. On older platforms, where RTL is not supported
+   and the start/end attributes are unknown and therefore ignored, you need
+   the older left/right attributes. There is a separate lint check which
+   catches that type of error.
+
+   (Note: For Gravity#LEFT and Gravity#START, you can use these constants even
+   when targeting older platforms, because the start bitmask is a superset of
+   the left bitmask. Therefore, you can use gravity="start" rather than
+   gravity="left|start".)
+
+0 errors, 51 warnings

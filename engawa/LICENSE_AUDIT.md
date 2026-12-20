@@ -73,3 +73,53 @@ No paid APIs, image-generation services or external downloads were used to creat
    distribution terms (`RIGHTS_AND_DISTRIBUTION.md`); this audit is not legal advice.
 4. **No third-party notices change required** for this branch because no third-party code, model, font, or asset was
    added to the APK.
+
+---
+
+# Addendum — Unified Engawa Experience integration (2026-12-20)
+
+Scope: files added or changed on `integration/unified-engawa-experience` relative to `origin/main` (`147f6db`), including merged branches `feature/immersive-veranda-ux` (`21ebee4`), `feature/portable-character-animation` (`5b66cfe`), `fix/portable-character-visual-quality` (`f0780a3`), Phase 1 fix `39e8cb0` and imported Phase 15.1 evidence/docs from `650a21b`. This is a provenance and license record, not legal advice.
+
+## A. Summary
+
+| Category | Origin | Terms / status | Bundled in APK? | Third-party assets / weights added |
+|---|---|---|---|---|
+| Unified feature code (Java) | Written for this branch (`UnifiedFeatureFlags`, `MemoryLedger`, `CognitionIntegration`, `UnifiedHumorPolicy`, `TinyHumorModel`, `HumorState`, `HumorIntegration`, `PerceptionRouter`, `AcousticEventStateMachine`, `Stage11AcousticGate`, `UnifiedBudgetGuard`, `UnifiedExperienceEvaluation`) | Project source terms | Yes (code only) | None |
+| Humor models (`app/src/main/assets/humor/linear_authored.tsv` 3,229 B, `mlp_authored.tsv` 8,975 B) | Project-generated from Stage 12 synthetic "authored" scenarios (branch `research/stage12-japanese-humor` = `481528d`) | Project research data; synthetic, no real users or third-party works | Yes (~12 KB total) | No external model weights; no teacher-generated weights |
+| Humor test fixtures (`app/src/test/resources/humor/*`) | Stage 12 frozen synthetic eval 360, parity vectors, training/eval resources copied for JVM tests | Project research data; synthetic | No (test only) | None |
+| Stage 11 acoustic logic | Pure-Java port of project code from `research/stage11-acoustic-understanding` (`1982e06`) | Project source terms; no model weights | Yes (Java only, 0 B weights) | None. Research-only student9 / TinyTCN (ESC-50 CC-BY-NC-4.0 lineage) are **not** bundled; CLAP/AST/PANNs not bundled; Silero VAD v5 (MIT) / YAMNet (Apache-2.0) / SenseVoice remain existing optional downloads, unchanged |
+| Visual/UX merge (`21ebee4`) | `TimeTheme`, `VerandaEnvironment`, `OnboardingView`, `SpeechBubbleStyle`, `SpeechExpressionDirector`, `Ui`/`Veranda`/`VerandaScene` edits, screenshots/docs | Project source terms | Yes (code + existing project artwork references) | No new third-party code, fonts, images, or audio; `git diff a30a2b8..21ebee4` under `app/src/main/assets` and `app/src/main/res` is empty |
+| Portable character packs + Stage 4/V2 renderer (`5b66cfe`, `f0780a3`) | See Stage 4 audit above: `itako` pack = byte copies of existing project `webp512` derivative art (Itako character rights remain with SSS LLC per `ASSET_LICENSE.md`, non-commercial); `aurora_pixel` = original project-generated geometric test art (4 PNG textures); V2 files from project commit `90c312c` | Project code; `itako` pack carries its own `LICENSE.md` and is not relabeled as project-owned/open source; `aurora_pixel` project license | Yes (assets + code; engine opt-in debug-only, Release fails closed to LEGACY) | No new third-party art, fonts, or code |
+| Phase 15.1 docs/evidence (`650a21b`) | Reports, failure cases, JUnit XML/build/APK audit logs under `engawa/quality/phase15_1/after/` | Project documentation | No | None |
+| Research artifacts merged under `research/` | `research/portable-character-visual-recovery/`, `research/character-experience-visual-qa/` (from merged branches) and pre-existing `research/` files | Project research artifacts; see per-directory license docs | No (not in APK) | No new third-party assets beyond those already committed by the source branches |
+| Generated evaluation logs | `UnifiedExperienceEvaluation` synthetic JSON/Markdown; copied to `engawa/quality/unified/` | Project-generated; synthetic | No | None |
+
+## B. Dependency audit
+
+- `engawa/app/build.gradle`, `engawa/build.gradle`, `engawa/settings.gradle`, `engawa/gradle.properties` are unchanged vs `147f6db` (verified by `git diff --stat 147f6db HEAD -- ...` = empty). No new AAR/JAR/Python dependency or ONNX/TFLite model is added by the unified layer.
+- Stage 4 audit above already covers `CharacterPack*` / `Stage4CharacterRenderer` / `AndroidCharacterCanvas` etc.: only JDK 17 + Android framework + existing `org.json`; no new Gradle dependency.
+- `AcousticEventStateMachine` / `Stage11AcousticGate` use only JDK/Android APIs; `Stage11AcousticGate` consumes existing YAMNet hit records.
+
+## C. Research-only models and data NOT bundled (explicit exclusions)
+
+| Item | Source branch | Reason not bundled |
+|---|---|---|
+| Stage 11 student9 (Conformer-lite 2.37 MB), TinyTCNStudent (INT8 239,841 B), CLAP/AST/PANNs teachers | `research/stage11-acoustic-understanding` (`1982e06`) | ESC-50 (CC-BY-NC-4.0) lineage limits commercial use for student9/TinyTCN; teachers are GPU-only and not Android-deployable; TinyTCN underperformed and was rejected |
+| Stage 12 teacher comparisons / any distilled teacher output | `research/stage12-japanese-humor` (`481528d`), `research/stage13-teacher-distillation` (`added38`) | Teacher distillation not executed (GPU blocked) and no teacher weights are distributed; only project-authored tiny TSVs and synthetic frozen fixtures are bundled |
+| Stage 13 DINOv2-small teacher (~88 MB) and distilled linear student (7,939 B NPZ) | `research/stage13-teacher-distillation` | Teacher exceeds ≤10 MB device budget; distilled student AUROC 0.7433 ≤ existing frame-diff 0.7429, rejected. No weight bundled |
+| Social & Web embeddings / tiny heading model / tesseract.js / OmniParser | `research/social-web-understanding-indep` | Not adopted: GPU teacher not run, heading model lost to rules, tesseract.js is research-only, embedding model exceeds 10 MB budget. `PerceptionRouter` uses no model |
+| Personality Shared Memory lab Python code / reranker / embedding models | `research/personality-shared-memory-lab` (`83cbfe0`), `...-gpu-lab` (`fa72c5b`) | Design only ported to pure Java; GPU models rejected on parity/CPU-budget/license grounds |
+| End-to-End Experience Lab / Independent Quality Lab / Stage 4–10 research artifacts | various `research/*` branches | Not bundled in APK; referenced only |
+
+## D. Attribution / notices
+
+- `THIRD_PARTY_NOTICES.md` and `OSS_DEPENDENCIES.md` are unchanged because no new third-party code, model, font, or asset is distributed. Existing notices for ML Kit, sherpa-onnx, TensorFlow Lite, etc. remain in force for the baseline app.
+- `itako` character rights: per `ASSET_LICENSE.md` and `app/src/main/assets/characters/itako/LICENSE.md`, assets remain subject to SSS LLC character guidelines and the repository's non-commercial terms; they must not be sold, relicensed, or presented as open source. Any public/commercial release requires re-verification by the owner.
+- New custom character packs must include their own `LICENSE.md` and `manifest.license`; `tools/character_pack/validate_pack.py` enforces this (per merged Stage 4 docs).
+
+## E. Findings / owner follow-ups
+
+1. Before any public release, the owner should re-verify the repository license, SSS LLC character guidelines and `RIGHTS_AND_DISTRIBUTION.md`; no release is performed by this branch.
+2. The synthetic humor model assets and evaluation fixtures are project-generated; do not describe them as human-validated or teacher-distilled.
+3. Research branches referenced in `MASTER_INTEGRATION_MATRIX.csv` remain separate; their assets/models are not part of this branch or APK unless explicitly listed above.
+4. No commercial redistribution of ESC-50-derived research weights (student9, TinyTCN, probes) is permitted; they were intentionally excluded.

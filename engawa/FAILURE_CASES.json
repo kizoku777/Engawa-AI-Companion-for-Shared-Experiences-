@@ -1,68 +1,383 @@
 {
-  "schema": "engawa-ux-failure-cases-v1",
-  "updated": "2026-12-20",
-  "branch": "feature/immersive-veranda-ux",
-  "base_commit": "a30a2b817def9eb6842e1ba6017395c5aeff7b8b",
-  "resolved_during_development": [
-    {
-      "id": "UX-BUG-01",
-      "severity": "High",
-      "status": "fixed_and_verified",
-      "title": "Android 15 WindowInsetsController NPE before DecorView installation",
-      "symptom": "Calling getWindow().getInsetsController() inside MainActivity.onCreate before setContentView() threw NullPointerException on Android 15 (API 35) emulator.",
-      "root_cause": "PhoneWindow.getInsetsController() dereferenced an uninitialized DecorView prior to handle(getIntent()).",
-      "fix": "Invoke applySystemBarAppearance() after handle(getIntent()) and read decor.getWindowInsetsController() with null checks.",
-      "verified_by": "Android 15 emulator (emulator-5584): UxAfterCaptureAndRegressionDeviceTest, ActivityTest, OverlayTest, ConsentDeviceTest, StoreTest, Phase14DeviceTest (12/12 PASS)."
-    },
-    {
-      "id": "UX-BUG-02",
-      "severity": "Medium",
-      "status": "fixed_and_verified",
-      "title": "Night dark-theme low contrast on Settings Switch / CheckBox labels and Profile hero card",
-      "symptom": "Visual inspection of after_05b_night_settings.png revealed dark green Switch text (legacy static Ui.TEXT) over dark card #303442.",
-      "root_cause": "MainActivity.addToggleDefaultTo, consent(), memoryDialog(), profile(), and ChatPanel passed legacy static constants instead of dynamic Ui.textColor()/Ui.surface().",
-      "fix": "Replaced all remaining static Ui.TEXT/Ui.SURFACE/Ui.ACCENT_SOFT references in MainActivity and ChatPanel with live TimeTheme getters and added Veranda.refreshDockTabs().",
-      "verified_by": "Re-captured after_05b_night_settings.png and after_07_season_autumn.png on Android 15 emulator and visually confirmed crisp contrast."
-    },
-    {
-      "id": "UX-BUG-03",
-      "severity": "Medium",
-      "status": "mitigated_measured_on_emulator",
-      "title": "Software Canvas overdraw overhead in VerandaScene multi-pass tinting",
-      "symptom": "Initial 60-frame software Canvas draw mean rose from 32.87 ms to 54.36 ms due to 3 large alpha-blended drawRect passes per frame.",
-      "root_cause": "Separate skyWash, foliageTint, and full-height sunbeam rectangles blended per frame on CPU SwiftShader renderer.",
-      "fix": "Consolidated seasonal wash into a single upper-canopy pass and tightened sunbeam bounds; reduced mean draw time from 54.36 ms to 41.81 ms (p95 48.73 ms < 50 ms 20fps budget).",
-      "verified_by": "60-frame Android 15 Canvas benchmark (AFTER_SCREENSHOTS/after_metrics.txt)."
-    }
-  ],
-  "open_or_unmeasured": [
-    {
-      "id": "UX-OPEN-01",
-      "severity": "High",
-      "status": "not_executed",
-      "title": "Physical Motorola edge 40 validation (GPU FPS, battery, thermal, 30+ min continuous display, human UX rating)",
-      "reason": "Physical Motorola edge 40 device is not connected in this environment; emulator software Canvas and AI visual checks are not substitutes for real-device/human evaluation."
-    },
-    {
-      "id": "UX-OPEN-02",
-      "severity": "Medium",
-      "status": "not_executed",
-      "title": "Real-app overlay coexistence on live games, YouTube, and reading apps",
-      "reason": "OverlayTest verifies FLAG_NOT_FOCUSABLE return and Composer wiring on Android 15 emulator, but real third-party game HUDs, DRM video surfaces, and IME interactions require physical device QA."
-    },
-    {
-      "id": "UX-OPEN-03",
-      "severity": "Low",
-      "status": "not_executed",
-      "title": "200% OS font-scale wrapping and TalkBack live traversal audit",
-      "reason": "Standard font scale and WCAG AA contrast (55 bubble + 40 UI combinations) are verified; extreme 200% font scale button wrapping in 3-column rows and TalkBack spoken order need real-device accessibility QA."
-    },
-    {
-      "id": "UX-OPEN-04",
-      "severity": "Low",
-      "status": "deferred_by_scope",
-      "title": "Live wiring to Character Animation Engine V2 renderer",
-      "reason": "By task boundary, Animation V2 (feature/character-animation-engine-v2) is owned separately and not modified here; SpeechExpressionDirector.EmbodiedUxCue defines the integration handoff contract."
-    }
-  ]
+    "schema":  "engawa-unified-failure-cases-v1",
+    "updated":  "2026-12-20",
+    "branch":  "integration/unified-engawa-experience",
+    "base_commit":  "147f6dbe146af69590203f709ef2468d5d0776e9",
+    "sources":  [
+                    "engawa/FAILURE_CASES.json (pre-merge UX baseline, preserved under inherited_ux_baseline)",
+                    "engawa/FAILURE_CASES_PHASE15_1.json (Phase 15.1, summarized under inherited_phase15_1)",
+                    "engawa/QUALITY_RECOVERY_MATRIX.csv",
+                    "research/portable-character-visual-recovery/FAILURE_CASES.json",
+                    "Unified*Test classes and REGRESSION_REPORT.md"
+                ],
+    "resolved_in_this_integration":  [
+                                         {
+                                             "id":  "UNI-FIX-01",
+                                             "severity":  "Critical",
+                                             "status":  "fixed_verified_phase15_1_evidence_preserved",
+                                             "area":  "phase1_issue21_android15",
+                                             "title":  "Issue #21 Android 15 regressions QR-01..QR-05 (MyNumber false positives on 12-digit markers, CompanionMemory mojibake, Store/Narrative/Phase11 test failures)",
+                                             "symptom":  "Android 15 instrumentation failed 5 tests: NarrativeTest, Phase11MemoryStage2DeviceTest and three StoreTest cases. Ordinary 12-digit markers (System.nanoTime()) glued to Japanese text were treated as MyNumber, and Japanese constant strings in CompanionMemory had been replaced by ?.",
+                                             "root_cause":  "PrivacySanitizer MY_NUMBER matched any 12-digit run even when glued to Unicode word characters; Phase 15 commit 2dc02ad replaced CompanionMemory Japanese literals with ?.",
+                                             "fix":  "Cherry-picked 39e8cb0 as 3af672f: glued 12-digit runs require a nearby MyNumber cue (window 24, same line); restored ABSTAIN_MESSAGE/LEGACY_USER_LABEL/LEGACY_AI_LABEL constants and added deterministic regression tests. Phase 15.1 report/matrix/failure-case/quality evidence imported from 650a21b.",
+                                             "verified_by":  "Phase 15.1 evidence (quality/phase15_1/after): JVM 123 suites / 647 tests / 0 failures; Android 15 emulator full regression 74 tests = 64 passed / 0 failed / 10 skipped; individual NarrativeTest, Phase11MemoryStage2DeviceTest, StoreTest OK; 12/12 adapted privacy probes; 28 runtime-replay tests with 25/25 fault probes; kill/restart recovery OK; 31-minute soak OK (actualApiCalls=0); 0.5.1 upgrade path OK with disposable test key. Full re-execution on this integration branch is reported separately in REGRESSION_REPORT.md.",
+                                             "evidence_level":  "measured on shared Android 15 emulator in Phase 15.1 branch; JVM re-run in this branch"
+                                         },
+                                         {
+                                             "id":  "UNI-FIX-02",
+                                             "severity":  "High",
+                                             "status":  "fixed_verified_jvm",
+                                             "area":  "privacy_sanitizer",
+                                             "title":  "PrivacySanitizer could skip a card number that immediately followed a phone number",
+                                             "symptom":  "The card regex candidate starting at the phone digits was rejected (not a card network prefix), but Matcher.find() resumed past the end of that rejected candidate and missed the real card number starting inside it. Full unified JVM run showed 2 failures in Phase15ApiReliabilityContractTest and Phase15PrivacyIntegrationTest when a trailing guard had been added as an earlier workaround.",
+                                             "root_cause":  "Rejected CARD_CANDIDATE matches consumed the start of a real PAN; an experimental lookahead guard blocked legitimate cards followed by a year (\"card 2026nen\").",
+                                             "fix":  "Reverted the lookahead experiment and changed PrivacySanitizer.addCardFindings to resume at m.start()+1 after a rejected candidate, accepting matches normally. CARD_CANDIDATE itself is unchanged.",
+                                             "verified_by":  "UnifiedPerceptionIntegrationTest (labelled/unlabelled card after phone; card followed by 2026nen preserved), Phase15PrivacyIntegrationTest, Phase15ApiReliabilityContractTest, and the full JVM suite (see REGRESSION_REPORT.md).",
+                                             "evidence_level":  "JVM measured"
+                                         },
+                                         {
+                                             "id":  "UNI-FIX-03",
+                                             "severity":  "High",
+                                             "status":  "fixed_verified_jvm_and_device",
+                                             "area":  "memory_ledger",
+                                             "title":  "Astra P0: Store.related only examined the latest 500 memory rows",
+                                             "symptom":  "Older important memories outside the latest 500 candidates could never be recalled.",
+                                             "root_cause":  "Store.related used rows(\"memory\", 500) as the candidate pool.",
+                                             "fix":  "Added Store.allMemoryRows() keyset scan over narrative rows (up to 10,000, page 500) so ranking sees the full memory history.",
+                                             "verified_by":  "UnifiedMemoryIntegrationTest; UnifiedStoreDeviceTest.relatedFindsOldMemoryBeyondTheLatest500Candidates defined for Android instrumentation (execution status in REGRESSION_REPORT.md). Android 15 emulator (own AVD EngawaUnifiedQA, port 5592): UnifiedStoreDeviceTest OK (3 tests) on 2026-12-20.",
+                                             "evidence_level":  "JVM measured; Android device test status documented separately"
+                                         },
+                                         {
+                                             "id":  "UNI-FIX-04",
+                                             "severity":  "High",
+                                             "status":  "fixed_verified_jvm_and_device",
+                                             "area":  "memory_ledger_deletion",
+                                             "title":  "Astra P0: deleted memories could reappear through derived summaries, inside jokes and re-import",
+                                             "symptom":  "Derived records could outlive their sources; backup import could restore explicitly deleted rows; pending Phase 15 deletion markers were not reflected in derived memory.",
+                                             "root_cause":  "No durable ID/hash tombstone at the derived ledger layer; derived records did not enforce live sources; import had no opt-in tombstone check.",
+                                             "fix":  "MemoryLedger stores ID + normalized-text hash tombstones (no raw deleted text), requires live source_ids for every derived record and cascades on delete/deleteWorkEntries/clearAll/consent withdrawal; Store.reconcileFrom adopts Phase 15 pending markers on startup; importMemories skips tombstoned bodies only when unifiedMemory is ON (legacy restore semantics preserved when OFF); narrative consent withdrawal deletes unified:* keys.",
+                                             "verified_by":  "UnifiedMemoryIntegrationTest (delete cascade, reload persistence, derived sources required, import guard), UnifiedHumorIntegrationTest (deleted inside joke cannot be re-derived), UnifiedCognitionIntegrationTest (opinion/taste/reflection cascade); UnifiedStoreDeviceTest (opt-in import tombstone, work cascade) defined for instrumentation. Android 15 emulator (own AVD EngawaUnifiedQA, port 5592): UnifiedStoreDeviceTest OK (3 tests) on 2026-12-20.",
+                                             "evidence_level":  "JVM measured; known limitation: unknown semantic paraphrases are not guaranteed to be caught"
+                                         },
+                                         {
+                                             "id":  "UNI-FIX-05",
+                                             "severity":  "Medium",
+                                             "status":  "fixed_verified_jvm",
+                                             "area":  "memory_citations",
+                                             "title":  "Astra P0: derived summaries/inside jokes lacked citations",
+                                             "symptom":  "Summaries and inside jokes appeared without traceable source memories; StoryGraph digests had no source citation line.",
+                                             "root_cause":  "Derived text was stored without mandatory source_ids/citations; NarrativeRecall items did not carry sources.",
+                                             "fix":  "MemoryLedger requires source_ids and deterministic citations and renders \"[蜃ｺ蜈ｸ: #...]\" in prompts; NarrativeRecall.Item carries optional sources; NarrativeMemory.indexWork maps digest sources to recall item IDs and render() shows citations when hierarchy digests are enabled; deleting an event rebuilds the digest.",
+                                             "verified_by":  "UnifiedMemoryIntegrationTest.derivedSummaryRequiresLiveSourcesAndCarriesCitations and storyDigestHasCitationsAndDeletionRemovesSourceFromSummary.",
+                                             "evidence_level":  "JVM measured"
+                                         },
+                                         {
+                                             "id":  "UNI-FIX-06",
+                                             "severity":  "High",
+                                             "status":  "fixed_verified_jvm_360_parity",
+                                             "area":  "humor_unified_policy",
+                                             "title":  "Astra P0: humor proposals could re-propose rejected/deleted topics or bypass safety checks across candidate sources",
+                                             "symptom":  "Independent review recorded rejected-topic proposals (29/32), external candidate safety bypass and reuse of deleted memories.",
+                                             "root_cause":  "Multiple humor candidate paths (memory/rule/external/LLM) did not share one safety gate or persistent rejection state.",
+                                             "fix":  "Single UnifiedHumorPolicy gate (ported from Stage 12 rules.py) applies hard vetoes (user speaking/interruption risk, distress, seriousness, low receptivity, boredom, explicit reject topic, deleted-memory closure), fail-closed treatment of external candidates without topic metadata and citation/grounding checks; HumorState persists explicit rejects/feedback/cooldowns; recheckGeneratedText validates LLM output without extra API call.",
+                                             "verified_by":  "UnifiedHumorIntegrationTest: frozen 360-case parity (360/360), 48-feature parity \u003c1e-6, tiny model parity, rejected/deleted/grief/serious safety, persistence/cooldown, silent body IDs in shipped 53.",
+                                             "evidence_level":  "JVM measured; synthetic authored evaluation only; human and real-LLM evaluation not run"
+                                         },
+                                         {
+                                             "id":  "UNI-FIX-07",
+                                             "severity":  "High",
+                                             "status":  "fixed_verified_java2d_android_canvas_unverified",
+                                             "area":  "phase7_portable_rendering",
+                                             "title":  "Portable character visual P0 defects (double face, draw order, ear/neck, pack swap, emotion init/afterglow)",
+                                             "symptom":  "Independent visual QA (2d8694b) and visual recovery baseline documented 6 P0 defects in the Stage 4/V2 portable renderer.",
+                                             "root_cause":  "Renderer/controller bugs in 5b66cfe lineage (see research/portable-character-visual-recovery/PHASE0_BASELINE_AND_RECOVERY_PLAN.md).",
+                                             "fix":  "Merged f0780a3 into integration (f2f5154); resolved MuseOverlay/Veranda conflicts keeping adopted UX bubble styles and f0780a3 tone sync/54% width cap/double contact shadow. Engine remains opt-in debug only; Release fails closed to LEGACY.",
+                                             "verified_by":  "Source branch: Java2D real-pixel before/after boards, 18 emotions board, 36s GIF/MP4, JVM VisualQualityRecoveryRegressionTest (4) + PortableControllerRecoveryTest (2). Android Canvas/emulator/device/human for this merged branch: see REGRESSION_REPORT.md. On the unified candidate own AVD: CharacterPackTest 4/4 and UxAfterCaptureAndRegressionDeviceTest + Phase14DeviceTest 4/4 passed; real-pixel Android Canvas rendering of the portable engine was NOT exercised.",
+                                             "evidence_level":  "Java2D real-pixel measured; Android Canvas/device/human not verified in this branch"
+                                         },
+                                         {
+                                             "id":  "UNI-FIX-08",
+                                             "severity":  "Medium",
+                                             "status":  "fixed_layout_and_jvm_verified_real_device_unverified",
+                                             "area":  "ux_polish",
+                                             "title":  "Visual QA P1 items: bubble tone mismatch/width, grounding shadow, daytime contrast, onboarding/budget dialog clipping and labels",
+                                             "symptom":  "Visual QA reported surprise/tsukkomi bubble face mismatch, overlay bubbles covering subtitles/controls, weak grounding, low daytime contrast, onboarding and budget dialog scroll/label issues.",
+                                             "root_cause":  "Legacy bubble presentation and static Ui colors remained after UX merge; long labels/tables lacked scroll/compact formatting.",
+                                             "fix":  "From f0780a3 Phase 6 (merged in f2f5154): syncBubbleToneToEmotion, 54% screen width cap and compact line limit, cached double-layer contact shadow, daylight veranda shading, scrollable budget dialog and label fixes. Integration conflict resolution kept TimeTheme bubble styles with tone sync/width cap.",
+                                             "verified_by":  "Compiled merged branch; JVM tests including ImmersiveVerandaUxTest and visual quality regression tests; real-device visual re-evaluation not executed. UxAfterCaptureAndRegressionDeviceTest + Phase14DeviceTest passed on own Android 15 AVD (4 tests); physical-device visual evaluation still not run.",
+                                             "evidence_level":  "layout/JVM + source emulator screenshots; physical device not re-verified"
+                                         }
+                                     ],
+    "inherited_phase15_1":  {
+                                "file":  "engawa/FAILURE_CASES_PHASE15_1.json",
+                                "base_commit":  "147f6dbe146af69590203f709ef2468d5d0776e9",
+                                "fix_commit":  "39e8cb0",
+                                "summary":  {
+                                                "root_causes":  [
+                                                                    "QR-01: PrivacySanitizer\u0027s MY_NUMBER candidate detector classified any 12-digit run as MyNumber, including ordinary markers/IDs glued to Japanese words. On a freshly booted emulator System.nanoTime() is 12 digits (~100-999 s uptime), so test/user markers like \u0027検証ガウス\u003c12 digits\u003e\u0027 became Rules.confidential=true (AI rows dropped by Store.write) or were redacted by Rules.redact on import (body equality failed).",
+                                                                    "QR-02: Phase 15 commit 2dc02ad accidentally replaced Japanese strings in CompanionMemory.java with literal \u0027?\u0027 characters: the abstention message (\u0027関連する記憶は見つからなかった（推測で補わない）\u0027) and legacy prompt labels (\u0027利用者の記憶\u0027 / \u0027Engawaの推測（未確認）\u0027)."
+                                                                ],
+                                                "fixes":  [
+                                                              "PrivacySanitizer.addMyNumberFindings: a 12-digit run glued to Unicode word characters (letters/digits including Japanese, or underscore) is not classified as MY_NUMBER unless a MyNumber cue (マイナンバー / 個人番号 / my number / mynumber) is within 24 chars on the same line. Standalone, space/punctuation-bounded, and labelled 12-digit MyNumber-like values remain detected and redacted.",
+                                                              "CompanionMemory: restored the exact Japanese strings as single UTF-8 constants ABSTAIN_MESSAGE, LEGACY_USER_LABEL, LEGACY_AI_LABEL used by promptContext/legacyPrompt; JVM regression test checks them.",
+                                                              "No existing test deleted, skipped, or relaxed; deterministic regression tests added in PrivacySanitizerTest and Phase15PrivacyIntegrationTest."
+                                                          ],
+                                                "verification":  {
+                                                                     "jvm":  {
+                                                                                 "suites":  123,
+                                                                                 "tests":  647,
+                                                                                 "failures":  0,
+                                                                                 "errors":  0,
+                                                                                 "skipped":  0,
+                                                                                 "base_preserved":  645,
+                                                                                 "new":  2
+                                                                             },
+                                                                     "lint":  "0 errors / 40 warnings",
+                                                                     "builds":  "assembleDebug 108,903,301 bytes SHA-256 086cd46b2e720b9da4f7dc66a263f5ca94426a2621a01e73c719584a1e7b8ea4; assembleDebugAndroidTest 1,862,208 bytes; compileReleaseJavaWithJavac success",
+                                                                     "android15_full":  {
+                                                                                            "tests":  74,
+                                                                                            "passed":  64,
+                                                                                            "failed":  0,
+                                                                                            "skipped":  10,
+                                                                                            "skipped_reasons":  "same existing opt-in tests as CI"
+                                                                                        },
+                                                                     "android15_individual":  {
+                                                                                                  "NarrativeTest":  "OK (1 test)",
+                                                                                                  "Phase11MemoryStage2DeviceTest":  "OK (1 test)",
+                                                                                                  "StoreTest":  "OK (4 tests)"
+                                                                                              },
+                                                                     "kill_restart":  {
+                                                                                          "phase1":  "Process crashed., pid empty",
+                                                                                          "phase2":  "OK (1 test)"
+                                                                                      },
+                                                                     "soak_31min":  {
+                                                                                        "result":  "OK (1 test)",
+                                                                                        "elapsed_s":  1860.529,
+                                                                                        "elapsed_ms":  1860002,
+                                                                                        "minutes":  31,
+                                                                                        "frames":  620,
+                                                                                        "decisions":  620,
+                                                                                        "model_requests":  44,
+                                                                                        "actual_api_calls":  0,
+                                                                                        "engine_mean_ms":  3.7371,
+                                                                                        "warm_pss_kb":  35539,
+                                                                                        "final_pss_kb":  37342,
+                                                                                        "warm_java_kb":  2776,
+                                                                                        "final_java_kb":  3720,
+                                                                                        "warm_native_kb":  6213,
+                                                                                        "final_native_kb":  6751
+                                                                                    },
+                                                                     "privacy_probes_adapted":  {
+                                                                                                    "tests":  12,
+                                                                                                    "failures":  0,
+                                                                                                    "errors":  0,
+                                                                                                    "ref":  "39e8cb0"
+                                                                                                },
+                                                                     "runtime_replay":  {
+                                                                                            "tests":  28,
+                                                                                            "failures":  0,
+                                                                                            "errors":  0,
+                                                                                            "fault_probes":  {
+                                                                                                                 "total":  25,
+                                                                                                                 "pass":  25,
+                                                                                                                 "fail":  0,
+                                                                                                                 "MEM-02":  "PASS",
+                                                                                                                 "MEM-03":  "PASS"
+                                                                                                             }
+                                                                                        },
+                                                                     "apk_audit":  {
+                                                                                       "entries":  704,
+                                                                                       "research_or_test_entries":  0,
+                                                                                       "fixed_debug_apk_bytes":  108903301,
+                                                                                       "ci_baseline_debug_apk_bytes":  108900969,
+                                                                                       "delta_bytes":  2332
+                                                                                   }
+                                                                 }
+                                            },
+                                "not_run_or_blocked":  [
+                                                           "Motorola edge 40 physical-device 30/60/120 minute evaluation (no device attached; checklist updated)",
+                                                           "Persistent release signing key creation/registration in GitHub Actions Secrets (owner action; no secrets in repo/logs)",
+                                                           "Release-signed APK and same-persistent-key update verification (uses a temporary disposable test key only in local check)",
+                                                           "Merge to main, RC from main, public release/tag and quality-freeze lift (owner approval required)"
+                                                       ]
+                            },
+    "inherited_ux_baseline":  {
+                                  "note":  "Carried over from the adopted feature/immersive-veranda-ux branch (21ebee4) and merged into this integration branch.",
+                                  "resolved_during_development":  [
+                                                                      {
+                                                                          "id":  "UX-BUG-01",
+                                                                          "severity":  "High",
+                                                                          "status":  "fixed_and_verified",
+                                                                          "title":  "Android 15 WindowInsetsController NPE before DecorView installation",
+                                                                          "symptom":  "Calling getWindow().getInsetsController() inside MainActivity.onCreate before setContentView() threw NullPointerException on Android 15 (API 35) emulator.",
+                                                                          "root_cause":  "PhoneWindow.getInsetsController() dereferenced an uninitialized DecorView prior to handle(getIntent()).",
+                                                                          "fix":  "Invoke applySystemBarAppearance() after handle(getIntent()) and read decor.getWindowInsetsController() with null checks.",
+                                                                          "verified_by":  "Android 15 emulator (emulator-5584): UxAfterCaptureAndRegressionDeviceTest, ActivityTest, OverlayTest, ConsentDeviceTest, StoreTest, Phase14DeviceTest (12/12 PASS)."
+                                                                      },
+                                                                      {
+                                                                          "id":  "UX-BUG-02",
+                                                                          "severity":  "Medium",
+                                                                          "status":  "fixed_and_verified",
+                                                                          "title":  "Night dark-theme low contrast on Settings Switch / CheckBox labels and Profile hero card",
+                                                                          "symptom":  "Visual inspection of after_05b_night_settings.png revealed dark green Switch text (legacy static Ui.TEXT) over dark card #303442.",
+                                                                          "root_cause":  "MainActivity.addToggleDefaultTo, consent(), memoryDialog(), profile(), and ChatPanel passed legacy static constants instead of dynamic Ui.textColor()/Ui.surface().",
+                                                                          "fix":  "Replaced all remaining static Ui.TEXT/Ui.SURFACE/Ui.ACCENT_SOFT references in MainActivity and ChatPanel with live TimeTheme getters and added Veranda.refreshDockTabs().",
+                                                                          "verified_by":  "Re-captured after_05b_night_settings.png and after_07_season_autumn.png on Android 15 emulator and visually confirmed crisp contrast."
+                                                                      },
+                                                                      {
+                                                                          "id":  "UX-BUG-03",
+                                                                          "severity":  "Medium",
+                                                                          "status":  "mitigated_measured_on_emulator",
+                                                                          "title":  "Software Canvas overdraw overhead in VerandaScene multi-pass tinting",
+                                                                          "symptom":  "Initial 60-frame software Canvas draw mean rose from 32.87 ms to 54.36 ms due to 3 large alpha-blended drawRect passes per frame.",
+                                                                          "root_cause":  "Separate skyWash, foliageTint, and full-height sunbeam rectangles blended per frame on CPU SwiftShader renderer.",
+                                                                          "fix":  "Consolidated seasonal wash into a single upper-canopy pass and tightened sunbeam bounds; reduced mean draw time from 54.36 ms to 41.81 ms (p95 48.73 ms \u003c 50 ms 20fps budget).",
+                                                                          "verified_by":  "60-frame Android 15 Canvas benchmark (AFTER_SCREENSHOTS/after_metrics.txt)."
+                                                                      }
+                                                                  ],
+                                  "open_or_unmeasured":  [
+                                                             {
+                                                                 "id":  "UX-OPEN-01",
+                                                                 "severity":  "High",
+                                                                 "status":  "not_executed",
+                                                                 "title":  "Physical Motorola edge 40 validation (GPU FPS, battery, thermal, 30+ min continuous display, human UX rating)",
+                                                                 "reason":  "Physical Motorola edge 40 device is not connected in this environment; emulator software Canvas and AI visual checks are not substitutes for real-device/human evaluation."
+                                                             },
+                                                             {
+                                                                 "id":  "UX-OPEN-02",
+                                                                 "severity":  "Medium",
+                                                                 "status":  "not_executed",
+                                                                 "title":  "Real-app overlay coexistence on live games, YouTube, and reading apps",
+                                                                 "reason":  "OverlayTest verifies FLAG_NOT_FOCUSABLE return and Composer wiring on Android 15 emulator, but real third-party game HUDs, DRM video surfaces, and IME interactions require physical device QA."
+                                                             },
+                                                             {
+                                                                 "id":  "UX-OPEN-03",
+                                                                 "severity":  "Low",
+                                                                 "status":  "not_executed",
+                                                                 "title":  "200% OS font-scale wrapping and TalkBack live traversal audit",
+                                                                 "reason":  "Standard font scale and WCAG AA contrast (55 bubble + 40 UI combinations) are verified; extreme 200% font scale button wrapping in 3-column rows and TalkBack spoken order need real-device accessibility QA."
+                                                             },
+                                                             {
+                                                                 "id":  "UX-OPEN-04",
+                                                                 "severity":  "Low",
+                                                                 "status":  "deferred_by_scope",
+                                                                 "title":  "Live wiring to Character Animation Engine V2 renderer",
+                                                                 "reason":  "By task boundary, Animation V2 (feature/character-animation-engine-v2) is owned separately and not modified here; SpeechExpressionDirector.EmbodiedUxCue defines the integration handoff contract."
+                                                             }
+                                                         ]
+                              },
+    "open_or_unverified":  [
+                               {
+                                   "id":  "UNI-OPEN-01",
+                                   "severity":  "High",
+                                   "status":  "not_executed",
+                                   "area":  "real_device",
+                                   "title":  "Physical Motorola edge 40 validation (rendering, 30/60/120 minute sessions, battery, thermal, real games/DRM/IME)",
+                                   "reason":  "No physical device attached in this environment; emulator/Java2D/host measurements are not substitutes."
+                               },
+                               {
+                                   "id":  "UNI-OPEN-02",
+                                   "severity":  "High",
+                                   "status":  "partially_executed_rendering_canvas_unverified",
+                                   "area":  "android_canvas",
+                                   "title":  "Android Canvas real-pixel verification of merged Phase 7 portable rendering (UX/Android device tests partially executed)",
+                                   "reason":  "Own Android 15 AVD (EngawaUnifiedQA): UnifiedStoreDeviceTest 3/3, regression set 20/20, UxAfterCaptureAndRegressionDeviceTest + Phase14DeviceTest 4/4 passed; full suite 78 tests = 67 passed / 1 failed / 10 skipped (failure tracked in UNI-OPEN-13). Real-pixel Android Canvas rendering of the portable character engine was NOT exercised; Java2D evidence remains the only real-pixel rendering evidence."
+                               },
+                               {
+                                   "id":  "UNI-OPEN-03",
+                                   "severity":  "High",
+                                   "status":  "not_executed",
+                                   "area":  "api_behavior",
+                                   "title":  "Real DeepSeek API run of unified memory/cognition/humor/perception prompts and 60h/month budget calibration",
+                                   "reason":  "Paid API calls 0 by constraint; token/JPY and response quality are estimates/synthetic only."
+                               },
+                               {
+                                   "id":  "UNI-OPEN-04",
+                                   "severity":  "High",
+                                   "status":  "not_executed",
+                                   "area":  "human_evaluation",
+                                   "title":  "Human A/B evaluation of conversation naturalness, humor funniness/annoyance, relationship and UX trust",
+                                   "reason":  "0 human raters; synthetic harness does not replace human evaluation."
+                               },
+                               {
+                                   "id":  "UNI-OPEN-05",
+                                   "severity":  "Medium",
+                                   "status":  "not_executed",
+                                   "area":  "phase9_e2e",
+                                   "title":  "Old vs integrated real 15-minute sessions on device for X, YouTube, web, anime, study/reading",
+                                   "reason":  "Only UnifiedExperienceEvaluation deterministic JVM synthetic log exists; no device session, real API, real rendering or human rating."
+                               },
+                               {
+                                   "id":  "UNI-OPEN-06",
+                                   "severity":  "Medium",
+                                   "status":  "by_design_or_known_limitation",
+                                   "area":  "memory_deletion",
+                                   "title":  "Import tombstone guard is opt-in and semantic paraphrase deletion is not guaranteed",
+                                   "reason":  "When unifiedMemory is OFF, Phase 15 legacy backup-import restore semantics are preserved (existing StoreTest contract); tombstone matching uses IDs/normalized hashes/labels/aliases, not arbitrary paraphrases."
+                               },
+                               {
+                                   "id":  "UNI-OPEN-07",
+                                   "severity":  "Medium",
+                                   "status":  "by_design",
+                                   "area":  "memory_schema",
+                                   "title":  "No schema v6; work_key/source_ids live in narrative JSON ledger rather than entries columns",
+                                   "reason":  "Quality freeze / minimal-change constraint; only memories tagged with the existing work-title form are auto-attributed to a work."
+                               },
+                               {
+                                   "id":  "UNI-OPEN-08",
+                                   "severity":  "Medium",
+                                   "status":  "not_executed",
+                                   "area":  "perception",
+                                   "title":  "ML Kit OCR accuracy for X/YouTube/Web/study screens and Stage 11 acoustic models on Android real audio",
+                                   "reason":  "Social/Web research used tesseract.js research OCR (ML Kit not re-evaluated); Stage 11 numbers are synthetic mixtures/host CPU; no new weights bundled."
+                               },
+                               {
+                                   "id":  "UNI-OPEN-09",
+                                   "severity":  "Medium",
+                                   "status":  "owner_action",
+                                   "area":  "release_signing",
+                                   "title":  "Persistent release signing key, release-signed APK and same-key update verification",
+                                   "reason":  "Actions Secrets/signing key not configured; this branch produces a debug test-signed candidate APK only. See inherited_phase15_1.not_run_or_blocked."
+                               },
+                               {
+                                   "id":  "UNI-OPEN-10",
+                                   "severity":  "Medium",
+                                   "status":  "not_executed",
+                                   "area":  "performance",
+                                   "title":  "On-device 10,000-row memory scan performance, PSS, battery and frame timing for unified layer",
+                                   "reason":  "Only JVM tests and (if run) bounded instrumentation tests exist; no long-duration device profiling was performed on this branch."
+                               },
+                               {
+                                   "id":  "UNI-OPEN-11",
+                                   "severity":  "Low",
+                                   "status":  "deferred_by_scope",
+                                   "area":  "research_models",
+                                   "title":  "Research-only models not integrated: Stage 11 student9/TinyTCN/teachers, Stage 12 teachers, Stage 13 DINOv2/student, Social/Web embeddings/heading model, Personality lab rerankers",
+                                   "reason":  "Rejected or not executed due to GPU block, capacity (\u003e10MB), license (ESC-50 NC), parity/CPU budget or losing to baseline; see MASTER_INTEGRATION_MATRIX.csv and LICENSE_AUDIT.md."
+                               },
+                               {
+                                   "id":  "UNI-OPEN-12",
+                                   "severity":  "Low",
+                                   "status":  "not_executed",
+                                   "area":  "ux_accessibility",
+                                   "title":  "200% OS font scale wrapping, TalkBack traversal order and real-app overlay coexistence (live games/DRM/IME) after merged UX changes",
+                                   "reason":  "Standard-scale emulator evidence exists from source branches; extreme accessibility and third-party app coexistence need physical-device QA."
+                               },
+                               {
+                                   "id":  "UNI-OPEN-13",
+                                   "severity":  "High",
+                                   "status":  "open_failure_not_fixed",
+                                   "area":  "android_instrumentation_regression",
+                                   "title":  "ScreenObservationTest.oneTapSeesReaderAndConversationOperatesIt fails on the unified candidate AVD (spontaneous bubble timeout)",
+                                   "symptom":  "With -e rebindFixtureService true, await(\"spontaneous bubble\", bubble.contains(\"gausu\")) times out after 35 s at ScreenObservationTest.java:218. Reproduced alone, in ScreenObservationTest class runs, with animation scales 0, and in full-suite runs (78 tests, 1 failure). The log without rebindFixtureService was discarded because 2-3 tests were assumption-skipped; the real run fails.",
+                                   "root_cause":  "Not yet fixed. Temporary diagnostic (reverted) showed the observation decision trace: gate consulted (AI ni sodan / attention 68 / threshold 19) and AI proposal wait score 0 (reason uncertain). Ai.mock returns the Gauss question only if request.screen contains \"gausu\", so the first captured fixture frame lacked the lesson text (likely first-frame accessibility/capture timing race after app switch). Because screen change stayed STATIC, no retry occurred within 35 s. Phase 15.1 baseline raw log shows this test passing on the baseline AVD; difference may be merged UX timing or AVD environment.",
+                                   "evidence":  [
+                                                    "engawa/quality/unified/device/unified-device-screenobs-rerun-fixture.txt",
+                                                    "engawa/quality/unified/device/unified-device-onetap-alone.txt",
+                                                    "engawa/quality/unified/device/unified-device-full-run3.txt",
+                                                    "engawa/quality/phase15_1/after/full-android-instrumentation-raw.txt (baseline pass)"
+                                                ],
+                                   "next_action":  "Investigate ScreenAccess frame text on first capture after app switch and overlay/UX timing; make ScreenObservationTest wait for lesson text or fix capture race; re-run full Android 15 suite before treating Android regression as clean."
+                               }
+                           ]
 }
