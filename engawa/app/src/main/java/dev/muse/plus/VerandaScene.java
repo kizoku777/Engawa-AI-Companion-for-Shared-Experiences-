@@ -142,7 +142,8 @@ final class VerandaScene extends View {
         if (b.primary() == Phase.MORNING) {
             return Color.argb(14, 255, 224, 210); // gentle rose-gold morning light
         }
-        return Color.TRANSPARENT;
+        // Subtle warm shading on bright daylight veranda so white kimono keeps clean figure-ground separation.
+        return Color.argb(10, 74, 52, 46);
     }
 
     /** Pure civil-time -> scene phase blend function. */

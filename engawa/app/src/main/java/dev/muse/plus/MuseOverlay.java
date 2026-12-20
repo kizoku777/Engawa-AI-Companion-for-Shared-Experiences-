@@ -114,6 +114,7 @@ public final class MuseOverlay extends Service {
         view.setContentDescription(bubbleStyle+" "+line);
         view.setTextColor(store.flag("lightBubble") ? 0xff463458 : "思い出".equals(bubbleStyle) ? Ui.ACCENT : Ui.TEXT);
         if("驚き".equals(bubbleStyle))view.setTranslationY(Ui.dp(this,12));
+        syncBubbleToneToEmotion(bubbleStyle);
         view.post(new Runnable(){
             int shown;
             @Override public void run(){
@@ -126,6 +127,28 @@ public final class MuseOverlay extends Service {
             }
         });
     }
+    private void syncBubbleToneToEmotion(String style) {
+        if (style == null || style.isEmpty()) return;
+        String emo = bubbleToneEmotion(style);
+        if (emo.isEmpty()) return;
+        if (mascot != null && mascot.portable() != null && mascot.portable().active()) {
+            mascot.portable().rig().setEmotion(emo, 0.95);
+        }
+    }
+
+    /** Maps speech bubble style to a matching facial emotion (prevents idle face on surprise/tsukkomi bubbles). */
+    static String bubbleToneEmotion(String style) {
+        if (style == null) return "";
+        return switch (style) {
+            case "驚き" -> "surprise";
+            case "ツッコミ" -> "smug";
+            case "予想" -> "curious";
+            case "思い出" -> "relaxed";
+            case "質問" -> "curious";
+            default -> "";
+        };
+    }
+
     private void fadeBubble(){
         TextView current=showingBubble;
         if(current==null){hideBubble();return;}
@@ -1435,11 +1458,20 @@ public final class MuseOverlay extends Service {
             if (!bubble.isBlank()) {
                 suggestion = Ui.text(this,bubble,store.number("bubbleText",14),Ui.TEXT);
                 presentBubble(suggestion);
-                suggestion.setMaxWidth(Ui.dp(this, 200));
-                suggestion.setBackground(Ui.outlined(this, store.flag("lightBubble") ? Ui.BUBBLE_LAVENDER : Ui.BUBBLE_BG, Ui.BORDER, 20));
+                int maxScreenBubble = (int) (getResources().getDisplayMetrics().widthPixels * 0.54f);
+                int maxBubbleW = Math.min(Ui.dp(this, 200), Math.max(Ui.dp(this, 120), maxScreenBubble));
+                suggestion.setMaxWidth(maxBubbleW);
+                int bgCol = store.flag("lightBubble") ? Ui.BUBBLE_LAVENDER : Ui.BUBBLE_BG;
+                int borderCol = Ui.BORDER;
+                if (!store.flag("lightBubble") && mascot != null && mascot.portable() != null
+                        && mascot.portable().bubbleTheme() != null) {
+                    borderCol = mascot.portable().bubbleTheme().border;
+                }
+                suggestion.setBackground(Ui.outlined(this, bgCol, borderCol, 20));
                 suggestion.setElevation(Ui.dp(this, 4));
                 Ui.padding(suggestion, 14, 10);
-                suggestion.setMaxLines(4);
+                boolean compactTone = "予想".equals(bubbleStyle) || "思い出".equals(bubbleStyle);
+                suggestion.setMaxLines(compactTone ? 3 : 4);
                 suggestion.setEllipsize(android.text.TextUtils.TruncateAt.END);
                 suggestion.setOnClickListener(v -> render(true));
                 suggestion.setOnTouchListener(new View.OnTouchListener() {
@@ -1454,7 +1486,7 @@ public final class MuseOverlay extends Service {
                         return true;
                     }
                 });
-                int bubbleWidth = Math.min(Ui.dp(this, 190), Math.max(Ui.dp(this, 90), maxOffset(true) - Ui.dp(this, 130)));
+                int bubbleWidth = Math.min(maxBubbleW, Math.min(Ui.dp(this, 190), Math.max(Ui.dp(this, 90), maxOffset(true) - Ui.dp(this, 130))));
                 boolean bubbleOnLeft = anchorX > maxOffset(true) / 2;
                 if (bubbleOnLeft) {
                     badgeOffset = bubbleWidth;

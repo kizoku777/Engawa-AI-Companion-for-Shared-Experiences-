@@ -4,19 +4,23 @@ import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
+import android.graphics.LinearGradient;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.RadialGradient;
 import android.graphics.Rect;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.util.LruCache;
 import java.io.IOException;
 
 /**
  * Android Canvas implementation of {@link CanvasAdapter} for a {@link CharacterPack}.
- * Uses only framework Canvas APIs (no third-party library): drawBitmap for regions,
- * clipPath + Matrix.setPolyToPoly for textured triangles (arbitrary data-driven pack meshes)
- * and Canvas.drawBitmapMesh for the optional uniform whole-bitmap mesh candidate.
+ * Uses only framework Canvas APIs (no third-party library):
+ * - Cached cropped region bitmaps + {@link Canvas#drawBitmapMesh} for torso/ear grids (Phase 4)
+ * - Fallback clipPath + Matrix.setPolyToPoly for arbitrary triangles
+ * - Polygon/socket clips, clipOutPath ear erasure, and gradient face/blush/shadow shading (Phase 1)
  */
 public final class AndroidCharacterCanvas implements CanvasAdapter {
     private final AssetManager assets;
@@ -26,31 +30,53 @@ public final class AndroidCharacterCanvas implements CanvasAdapter {
             return Math.max(1, value.getAllocationByteCount() / 1024);
         }
     };
+    private final LruCache<String, Bitmap> regionCache = new LruCache<>(8 * 1024) {
+        @Override protected int sizeOf(String key, Bitmap value) {
+            return Math.max(1, value.getAllocationByteCount() / 1024);
+        }
+    };
     private Canvas canvas;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Rect srcRect = new Rect();
-    private final RectF srcRectF = new RectF();
     private final RectF dstRectF = new RectF();
-    private final Path triPath = new Path();
+    private final Path path = new Path();
     private final Matrix matrix = new Matrix();
     private final float[] srcPts = new float[6];
     private final float[] dstPts = new float[6];
     private final float[] clipPts = new float[6];
+    private int[] defringeScratch;
     private int bitmapLoads, bitmapFailures;
+    private int clipPathCalls, bitmapMeshCalls, regionCacheHits, regionCacheMisses;
 
     public AndroidCharacterCanvas(AssetManager assets, CharacterPack pack) {
         this.assets = assets;
         this.pack = pack;
+        fillPaint.setStyle(Paint.Style.FILL);
         stroke.setStyle(Paint.Style.STROKE);
         stroke.setStrokeCap(Paint.Cap.ROUND);
         stroke.setStrokeJoin(Paint.Join.ROUND);
     }
 
-    public void begin(Canvas canvas) { this.canvas = canvas; }
+    public void begin(Canvas canvas) {
+        this.canvas = canvas;
+        clipPathCalls = 0;
+        bitmapMeshCalls = 0;
+    }
+
     public int bitmapLoads() { return bitmapLoads; }
     public int bitmapFailures() { return bitmapFailures; }
-    public void clearCache() { cache.evictAll(); }
+    public int clipPathCalls() { return clipPathCalls; }
+    public int bitmapMeshCalls() { return bitmapMeshCalls; }
+    public int regionCacheHits() { return regionCacheHits; }
+    public int regionCacheMisses() { return regionCacheMisses; }
+
+    public void clearCache() {
+        cache.evictAll();
+        regionCache.evictAll();
+        defringeScratch = null;
+    }
 
     private Bitmap bitmap(String textureId) {
         if (textureId == null || pack == null) return null;
@@ -62,8 +88,7 @@ public final class AndroidCharacterCanvas implements CanvasAdapter {
         try (var in = assets.open("characters/" + pack.characterId + "/" + rel)) {
             Bitmap bmp = BitmapFactory.decodeStream(in);
             if (bmp == null) { bitmapFailures++; return null; }
-            String defaultTex = pack.expressions.get(pack.defaultExpression);
-            if (pack.rig.face.preserveOriginalFace && textureId.equals(defaultTex)) {
+            if (pack.rig.face.preserveOriginalFace) {
                 bmp = defringeSafely(bmp);
             }
             cache.put(key, bmp);
@@ -75,20 +100,60 @@ public final class AndroidCharacterCanvas implements CanvasAdapter {
         }
     }
 
-    private static Bitmap defringeSafely(Bitmap src) {
+    private Bitmap defringeSafely(Bitmap src) {
         try {
             Bitmap argb = src.isMutable() ? src : src.copy(Bitmap.Config.ARGB_8888, true);
             if (argb == null) return src;
             int w = argb.getWidth(), h = argb.getHeight();
-            int[] px = new int[w * h];
-            argb.getPixels(px, 0, w, 0, 0, w, h);
-            // Sample every pixel for the 512px base art; keep operation bounded to ≤1024² validated packs.
-            AlphaDefringe.defringeInPlace(px);
-            argb.setPixels(px, 0, w, 0, 0, w, h);
+            int needed = w * h;
+            if (defringeScratch == null || defringeScratch.length < needed) {
+                defringeScratch = new int[needed];
+            }
+            argb.getPixels(defringeScratch, 0, w, 0, 0, w, h);
+            AlphaDefringe.defringeInPlace(defringeScratch, needed);
+            argb.setPixels(defringeScratch, 0, w, 0, 0, w, h);
             return argb;
         } catch (RuntimeException | OutOfMemoryError ignored) {
             return src;
         }
+    }
+
+    private Bitmap cachedRegion(String textureId, int sx, int sy, int sw, int sh) {
+        String key = pack.characterId + ":" + textureId + ":" + sx + "," + sy + "," + sw + "," + sh;
+        Bitmap hit = regionCache.get(key);
+        if (hit != null && !hit.isRecycled()) {
+            regionCacheHits++;
+            return hit;
+        }
+        Bitmap full = bitmap(textureId);
+        if (full == null) return null;
+        int x = Math.max(0, Math.min(full.getWidth() - 1, sx));
+        int y = Math.max(0, Math.min(full.getHeight() - 1, sy));
+        int w = Math.max(1, Math.min(full.getWidth() - x, sw));
+        int h = Math.max(1, Math.min(full.getHeight() - y, sh));
+        try {
+            Bitmap sub = Bitmap.createBitmap(full, x, y, w, h);
+            regionCache.put(key, sub);
+            regionCacheMisses++;
+            return sub;
+        } catch (RuntimeException | OutOfMemoryError ignored) {
+            return null;
+        }
+    }
+
+    private void buildPolyPath(float[] xy) {
+        path.reset();
+        path.moveTo(xy[0], xy[1]);
+        for (int i = 2; i < xy.length; i += 2) path.lineTo(xy[i], xy[i + 1]);
+        path.close();
+    }
+
+    private void buildEyeSocketPath(float x0, float y0, float ux, float uy, float x1, float y1, float lx, float ly) {
+        path.reset();
+        path.moveTo(x0, y0);
+        path.quadTo(ux, uy, x1, y1);
+        path.quadTo(lx, ly, x0, y0);
+        path.close();
     }
 
     @Override public void save() { if (canvas != null) canvas.save(); }
@@ -100,6 +165,89 @@ public final class AndroidCharacterCanvas implements CanvasAdapter {
         if (canvas != null) canvas.clipRect(x, y, x + width, y + height);
     }
 
+    @Override public void clipPolygon(float[] xy) {
+        if (canvas == null || xy == null || xy.length < 6) return;
+        buildPolyPath(xy);
+        canvas.clipPath(path);
+        clipPathCalls++;
+    }
+
+    @Override public void clipOutPolygon(float[] xy) {
+        if (canvas == null || xy == null || xy.length < 6) return;
+        buildPolyPath(xy);
+        canvas.clipOutPath(path);
+        clipPathCalls++;
+    }
+
+    @Override public void clipOval(float cx, float cy, float rx, float ry) {
+        if (canvas == null || rx <= 0 || ry <= 0) return;
+        path.reset();
+        dstRectF.set(cx - rx, cy - ry, cx + rx, cy + ry);
+        path.addOval(dstRectF, Path.Direction.CW);
+        canvas.clipPath(path);
+        clipPathCalls++;
+    }
+
+    @Override public void fillPolygonVerticalGradient(float[] xy, float y0, int topArgb, float y1, int bottomArgb) {
+        if (canvas == null || xy == null || xy.length < 6) return;
+        buildPolyPath(xy);
+        float yEnd = Math.abs(y1 - y0) < 0.5f ? y0 + 1f : y1;
+        fillPaint.setShader(new LinearGradient(0f, y0, 0f, yEnd, topArgb, bottomArgb, Shader.TileMode.CLAMP));
+        canvas.drawPath(path, fillPaint);
+        fillPaint.setShader(null);
+    }
+
+    @Override public void fillEyeSocket(float x0, float y0, float ux, float uy, float x1, float y1,
+                                        float lx, float ly, int argb) {
+        if (canvas == null) return;
+        buildEyeSocketPath(x0, y0, ux, uy, x1, y1, lx, ly);
+        fillPaint.setShader(null);
+        fillPaint.setColor(argb);
+        canvas.drawPath(path, fillPaint);
+    }
+
+    @Override public void clipEyeSocket(float x0, float y0, float ux, float uy, float x1, float y1,
+                                        float lx, float ly) {
+        if (canvas == null) return;
+        buildEyeSocketPath(x0, y0, ux, uy, x1, y1, lx, ly);
+        canvas.clipPath(path);
+        clipPathCalls++;
+    }
+
+    @Override public void drawVerticalGradientRect(float x, float y, float width, float height,
+                                                   int topArgb, int bottomArgb) {
+        if (canvas == null || width <= 0 || height <= 0) return;
+        fillPaint.setShader(new LinearGradient(x, y, x, y + height, topArgb, bottomArgb, Shader.TileMode.CLAMP));
+        canvas.drawRect(x, y, x + width, y + height, fillPaint);
+        fillPaint.setShader(null);
+    }
+
+    @Override public void drawRadialGlow(float cx, float cy, float rx, float ry, int centerArgb, int edgeArgb) {
+        if (canvas == null || rx <= 0 || ry <= 0) return;
+        int save = canvas.save();
+        canvas.translate(cx, cy);
+        canvas.scale(1f, ry / rx);
+        fillPaint.setShader(new RadialGradient(0f, 0f, rx, centerArgb, edgeArgb, Shader.TileMode.CLAMP));
+        canvas.drawCircle(0f, 0f, rx, fillPaint);
+        fillPaint.setShader(null);
+        canvas.restoreToCount(save);
+    }
+
+    @Override public void drawClosedPolygon(float[] xy, boolean fill, int fillArgb, float strokeWidth, int strokeArgb) {
+        if (canvas == null || xy == null || xy.length < 6) return;
+        buildPolyPath(xy);
+        if (fill) {
+            fillPaint.setShader(null);
+            fillPaint.setColor(fillArgb);
+            canvas.drawPath(path, fillPaint);
+        }
+        if (strokeWidth > 0f) {
+            stroke.setColor(strokeArgb);
+            stroke.setStrokeWidth(Math.max(0.3f, strokeWidth));
+            canvas.drawPath(path, stroke);
+        }
+    }
+
     @Override public void drawBitmapRegion(String textureId, float sx, float sy, float sw, float sh,
                                            float dx, float dy, float dw, float dh) {
         if (canvas == null) return;
@@ -107,13 +255,15 @@ public final class AndroidCharacterCanvas implements CanvasAdapter {
         if (bmp == null) return;
         srcRect.set(Math.round(sx), Math.round(sy), Math.round(sx + sw), Math.round(sy + sh));
         dstRectF.set(dx, dy, dx + dw, dy + dh);
+        paint.setColor(0xFFFFFFFF);
         canvas.drawBitmap(bmp, srcRect, dstRectF, paint);
     }
 
     @Override public void fillOval(float cx, float cy, float rx, float ry, int argb) {
         if (canvas == null) return;
-        paint.setColor(argb);
-        canvas.drawOval(cx - rx, cy - ry, cx + rx, cy + ry, paint);
+        fillPaint.setShader(null);
+        fillPaint.setColor(argb);
+        canvas.drawOval(cx - rx, cy - ry, cx + rx, cy + ry, fillPaint);
     }
 
     @Override public void strokeQuad(float x0, float y0, float cx, float cy, float x1, float y1,
@@ -121,10 +271,23 @@ public final class AndroidCharacterCanvas implements CanvasAdapter {
         if (canvas == null) return;
         stroke.setColor(argb);
         stroke.setStrokeWidth(Math.max(0.3f, width));
-        triPath.reset();
-        triPath.moveTo(x0, y0);
-        triPath.quadTo(cx, cy, x1, y1);
-        canvas.drawPath(triPath, stroke);
+        path.reset();
+        path.moveTo(x0, y0);
+        path.quadTo(cx, cy, x1, y1);
+        canvas.drawPath(path, stroke);
+    }
+
+    @Override public boolean drawRegionBitmapMesh(String textureId, float srcX, float srcY, float srcW, float srcH,
+                                                  int meshCols, int meshRows, float[] dstVerts) {
+        if (canvas == null || dstVerts == null || meshCols < 1 || meshRows < 1) return false;
+        int needed = (meshCols + 1) * (meshRows + 1) * 2;
+        if (dstVerts.length < needed) return false;
+        Bitmap sub = cachedRegion(textureId, Math.round(srcX), Math.round(srcY), Math.round(srcW), Math.round(srcH));
+        if (sub == null) return false;
+        paint.setColor(0xFFFFFFFF);
+        canvas.drawBitmapMesh(sub, meshCols, meshRows, dstVerts, 0, null, 0, paint);
+        bitmapMeshCalls++;
+        return true;
     }
 
     @Override public void drawTexturedTriangle(String textureId, float sx0, float sy0, float sx1, float sy1,
@@ -137,23 +300,24 @@ public final class AndroidCharacterCanvas implements CanvasAdapter {
         clipPts[0] = expand(dx0, mx); clipPts[1] = expand(dy0, my);
         clipPts[2] = expand(dx1, mx); clipPts[3] = expand(dy1, my);
         clipPts[4] = expand(dx2, mx); clipPts[5] = expand(dy2, my);
-        triPath.reset();
-        triPath.moveTo(clipPts[0], clipPts[1]);
-        triPath.lineTo(clipPts[2], clipPts[3]);
-        triPath.lineTo(clipPts[4], clipPts[5]);
-        triPath.close();
+        path.reset();
+        path.moveTo(clipPts[0], clipPts[1]);
+        path.lineTo(clipPts[2], clipPts[3]);
+        path.lineTo(clipPts[4], clipPts[5]);
+        path.close();
         srcPts[0] = sx0; srcPts[1] = sy0; srcPts[2] = sx1; srcPts[3] = sy1; srcPts[4] = sx2; srcPts[5] = sy2;
         dstPts[0] = dx0; dstPts[1] = dy0; dstPts[2] = dx1; dstPts[3] = dy1; dstPts[4] = dx2; dstPts[5] = dy2;
         matrix.reset();
         if (!matrix.setPolyToPoly(srcPts, 0, dstPts, 0, 3)) return;
         int save = canvas.save();
-        canvas.clipPath(triPath);
+        canvas.clipPath(path);
+        clipPathCalls++;
         canvas.concat(matrix);
+        paint.setColor(0xFFFFFFFF);
         canvas.drawBitmap(bmp, 0, 0, paint);
         canvas.restoreToCount(save);
     }
 
-    /** 0.35px outward bleed eliminates hairline seams between adjacent mesh triangles. */
     private static float expand(float v, float mid) { return v + (v >= mid ? 0.35f : -0.35f); }
 
     @Override public void drawBitmapMesh(String textureId, int meshWidth, int meshHeight, float[] verts, int color) {
@@ -162,5 +326,6 @@ public final class AndroidCharacterCanvas implements CanvasAdapter {
         if (bmp == null) return;
         paint.setColor(color);
         canvas.drawBitmapMesh(bmp, meshWidth, meshHeight, verts, 0, null, 0, paint);
+        bitmapMeshCalls++;
     }
 }

@@ -14,7 +14,7 @@
   },
   "neckPivot": {
     "x": 0.5,
-    "y": 0.44
+    "y": 0.5
   },
   "torsoMesh": {
     "columns": 4,
@@ -37,31 +37,31 @@
   "ears": [],
   "face": {
     "eyeLeft": {
-      "x": 0.445,
-      "y": 0.238
+      "x": 0.453,
+      "y": 0.254
     },
     "eyeRight": {
-      "x": 0.555,
-      "y": 0.238
+      "x": 0.559,
+      "y": 0.254
     },
     "browLeft": {
-      "x": 0.42,
-      "y": 0.185
+      "x": 0.435,
+      "y": 0.21
     },
     "browRight": {
-      "x": 0.58,
-      "y": 0.185
+      "x": 0.578,
+      "y": 0.21
     },
     "mouth": {
-      "x": 0.5,
-      "y": 0.365
+      "x": 0.504,
+      "y": 0.396
     },
     "irisTexture": "idle",
     "irisSource": {
-      "x": 0.43,
-      "y": 0.21,
-      "w": 0.06,
-      "h": 0.07
+      "x": 0.435,
+      "y": 0.232,
+      "w": 0.045,
+      "h": 0.042
     },
     "bangsRegion": {
       "x": 0.2,
@@ -77,11 +77,42 @@
       "sclera": "#FFF8F0",
       "mouth": "#7C2D44",
       "skin": "#F2D6BE",
-      "skinShadow": "#D9B79E"
+      "skinShadow": "#F2D6BE",
+      "lowerLash": "#772A2E44",
+      "eyeHighlight": "#EEFFFFFF",
+      "cheekBlush": "#FFF5A4BC",
+      "tear": "#FF9CE4FF",
+      "lidShadow": "#441C2030",
+      "tongue": "#FFEE869A",
+      "teeth": "#FFFFF8F0"
     },
     "faceShiftBounds": {
       "x": 2.0,
       "y": 1.8
+    },
+    "metrics": {
+      "eyeScleraRx": 0.24,
+      "eyeHalfHeight": 0.22,
+      "irisWidth": 0.38,
+      "irisHeight": 0.42,
+      "lashOuterX": 0.27,
+      "lashInnerX": 0.25,
+      "lashWidth": 0.085,
+      "lowerLashHalfW": 0.14,
+      "gazeMaxX": 0.08,
+      "gazeMaxY": 0.06,
+      "browOuterX": 0.26,
+      "browCtrlX": 0.06,
+      "browCtrlY": 0.09,
+      "browInnerX": 0.22,
+      "browStroke": 0.055,
+      "mouthWidthScale": 1.55,
+      "mouthMaxOpen": 0.24,
+      "mouthStroke": 0.055,
+      "drawCheekBlush": true,
+      "drawCheekHatch": false,
+      "drawDoubleLid": false,
+      "drawNose": false
     }
   },
   "bubbleAnchor": {
@@ -91,9 +122,9 @@
   "drawOrder": [
     "torso",
     "head",
+    "eyes",
     "bangs",
     "brows",
-    "eyes",
     "mouth"
   ],
   "limits": {
@@ -110,7 +141,93 @@
       "y": 0.15,
       "w": 0.4,
       "h": 0.12
-    }
+    },
+    "faceClearPolys": [
+      [
+        [
+          0.296875,
+          0.234375
+        ],
+        [
+          0.703125,
+          0.234375
+        ],
+        [
+          0.71875,
+          0.34375
+        ],
+        [
+          0.664062,
+          0.453125
+        ],
+        [
+          0.335938,
+          0.453125
+        ],
+        [
+          0.28125,
+          0.34375
+        ]
+      ]
+    ],
+    "bangsPolys": [
+      [
+        [
+          0.195312,
+          0.0625
+        ],
+        [
+          0.804688,
+          0.0625
+        ],
+        [
+          0.804688,
+          0.234375
+        ],
+        [
+          0.195312,
+          0.234375
+        ]
+      ]
+    ],
+    "browClipPolys": [
+      [
+        [
+          0.25,
+          0.161458
+        ],
+        [
+          0.75,
+          0.161458
+        ],
+        [
+          0.75,
+          0.244792
+        ],
+        [
+          0.25,
+          0.244792
+        ]
+      ]
+    ],
+    "headClipPoly": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.510417
+      ],
+      [
+        0.0,
+        0.510417
+      ]
+    ]
   },
   "springs": {
     "stiffness": 70.0,
@@ -118,5 +235,29 @@
     "maxVelocity": 34.0,
     "maxAcceleration": 240.0,
     "maxJerk": 3600.0
+  },
+  "humorAccents": {
+    "sparkAnchor": {
+      "x": 0.8,
+      "y": 0.1
+    },
+    "sweatAnchor": {
+      "x": 0.82,
+      "y": 0.28
+    },
+    "chuckleAnchor": {
+      "x": 0.82,
+      "y": 0.36
+    },
+    "scale": 0.9,
+    "sparkColor": "#FFF2C14E",
+    "sweatColor": "#FF7AD8F5",
+    "chuckleColor": "#FFF27A9E"
+  },
+  "bubbleTheme": {
+    "bg": "#F5F4F6FC",
+    "border": "#FFC4CBE0",
+    "text": "#FF1C2030",
+    "accent": "#FF4A6FA5"
   }
 }

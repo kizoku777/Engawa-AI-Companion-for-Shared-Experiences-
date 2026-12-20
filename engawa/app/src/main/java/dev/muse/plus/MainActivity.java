@@ -316,7 +316,12 @@ public final class MainActivity extends Activity {
                 checks[i] = check;
                 box.addView(check);
             }
+            box.setPadding(Ui.dp(context, 20), Ui.dp(context, 10), Ui.dp(context, 20), Ui.dp(context, 28));
             dialogView = new ScrollView(context);
+            dialogView.setVerticalScrollBarEnabled(true);
+            dialogView.setScrollbarFadingEnabled(false);
+            dialogView.setVerticalFadingEdgeEnabled(true);
+            dialogView.setFadingEdgeLength(Ui.dp(context, 20));
             dialogView.addView(box);
         }
         String mode() {
@@ -1282,15 +1287,20 @@ public final class MainActivity extends Activity {
         Switch pictures=consent("許可した画面の画像も DeepSeek へ送信",store.flag("deepseekImages"));
         box.addView(share);
         box.addView(pictures);
-        box.addView(Ui.text(this,"利用上限（米セント・0で停止）",13,Ui.MUTED));
-        EditText day=Ui.input(this,"日額",String.valueOf(store.number("dailyBudgetCents",100)));
-        EditText month=Ui.input(this,"月額",String.valueOf(store.number("monthlyBudgetCents",1000)));
+        box.addView(Ui.text(this,"利用上限（米セント・1日／1か月・0で停止）",13,Ui.MUTED));
+        EditText day=Ui.input(this,"日額（米セント）",String.valueOf(store.number("dailyBudgetCents",100)));
+        EditText month=Ui.input(this,"月額（米セント）",String.valueOf(store.number("monthlyBudgetCents",1000)));
         day.setInputType(InputType.TYPE_CLASS_NUMBER);
         month.setInputType(InputType.TYPE_CLASS_NUMBER);
-        box.addView(Ui.text(this,"1日",12,Ui.MUTED));box.addView(day);
-        box.addView(Ui.text(this,"1か月",12,Ui.MUTED));box.addView(month);
+        box.addView(Ui.text(this,"1日の上限（米セント：100 = 約150円）",12,Ui.MUTED));box.addView(day);
+        box.addView(Ui.text(this,"1か月の上限（米セント：1000 = 約1,500円）",12,Ui.MUTED));box.addView(month);
         box.addView(Ui.text(this,new UsageBudget(store).summary(),12,Ui.MUTED));
+        box.setPadding(box.getPaddingLeft(), box.getPaddingTop(), box.getPaddingRight(), Ui.dp(this, 24));
         ScrollView scroll=new ScrollView(this);
+        scroll.setVerticalScrollBarEnabled(true);
+        scroll.setScrollbarFadingEnabled(false);
+        scroll.setVerticalFadingEdgeEnabled(true);
+        scroll.setFadingEdgeLength(Ui.dp(this, 20));
         scroll.addView(box);
         var dialog=new AlertDialog.Builder(this).setTitle("DeepSeek Flash")
                 .setView(scroll).setNegativeButton("取消",null).setPositiveButton("保存",null);

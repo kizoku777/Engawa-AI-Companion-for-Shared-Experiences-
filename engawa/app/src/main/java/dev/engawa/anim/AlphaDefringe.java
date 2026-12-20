@@ -16,7 +16,13 @@ public final class AlphaDefringe {
 
     public static void defringeInPlace(int[] argb) {
         if (argb == null) return;
-        for (int i = 0; i < argb.length; i++) {
+        defringeInPlace(argb, argb.length);
+    }
+
+    public static void defringeInPlace(int[] argb, int length) {
+        if (argb == null) return;
+        int n = Math.max(0, Math.min(argb.length, length));
+        for (int i = 0; i < n; i++) {
             int p = argb[i];
             int a = (p >>> 24) & 0xff;
             int r = (p >>> 16) & 0xff, g = (p >>> 8) & 0xff, b = p & 0xff;

@@ -42,6 +42,15 @@ public final class CharacterPackRegistry {
         }
     }
 
+    /** Loads the first valid pack from a list of candidate ids (eliminates hardcoded default pack literals). */
+    public synchronized boolean loadFirstAvailable(java.util.List<String> candidatePackIds) {
+        if (candidatePackIds == null) return false;
+        for (String id : candidatePackIds) {
+            if (id != null && !id.isBlank() && load(id)) return true;
+        }
+        return false;
+    }
+
     public synchronized CharacterPack current() { return current != null ? current : lastGood; }
     public synchronized CharacterPack lastGood() { return lastGood; }
     public synchronized String lastError() { return lastError; }

@@ -5,7 +5,6 @@ import android.graphics.Canvas;
 import android.graphics.Rect;
 import dev.engawa.anim.AndroidCharacterCanvas;
 import dev.engawa.anim.CharacterPack;
-import dev.engawa.anim.CharacterPackException;
 import dev.engawa.anim.CharacterPackLoader;
 import dev.engawa.anim.CharacterPackRegistry;
 import dev.engawa.anim.CharacterPackSource;
@@ -15,6 +14,9 @@ import dev.engawa.anim.Stage4CharacterRenderer;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -30,11 +32,12 @@ final class PortableCharacterController {
     private Stage4CharacterRenderer renderer;
     private AndroidCharacterCanvas canvasAdapter;
     private String expression = "idle";
+    private String lastAppliedEmotion = "";
+    private double lastAppliedIntensity = -1.0;
     private String stage = "idle";
     private String mouth = "";
     private boolean speaking;
     private float amplitude = 1f;
-    private long lastDrawNs = -1L;
     private long lastStepMs = -1L;
     private long frames, renderFailures;
     private String selectedPackId;
@@ -54,14 +57,27 @@ final class PortableCharacterController {
         String requested = CharacterAnimationFlags.packId(store);
         PortableCharacterController c = new PortableCharacterController(assets, reg);
         if (!c.switchPack(requested)) {
-            // If the requested pack failed, fall back to bundled default if possible; otherwise inactive→LEGACY.
-            if (!"itako".equals(requested) && c.switchPack("itako")) {
-                // lastError remains available for diagnostics.
-            } else {
+            // Discover any valid bundled pack without hardcoding a character id literal.
+            List<String> discovered = discoverBundledPacks(assets, requested);
+            if (!c.switchFirstAvailable(discovered)) {
                 return null; // caller never attaches → WebpMascot legacy path stays 100% unchanged
             }
         }
         return c;
+    }
+
+    private static List<String> discoverBundledPacks(AssetManager assets, String skipId) {
+        List<String> out = new ArrayList<>();
+        try {
+            String[] dirs = assets.list("characters");
+            if (dirs != null) {
+                Arrays.sort(dirs);
+                for (String d : dirs) {
+                    if (d != null && d.matches("[a-z0-9_]+") && !d.equals(skipId)) out.add(d);
+                }
+            }
+        } catch (IOException ignored) { }
+        return out;
     }
 
     boolean active() { return pack != null && renderer != null; }
@@ -78,22 +94,36 @@ final class PortableCharacterController {
         boolean ok = registry.load(packId);
         CharacterPack p = registry.current();
         if (p == null) return false;
-        if (!ok && p == pack) return false; // last-good kept, current renderer untouched
-        if (p != pack) {
-            pack = p;
-            renderer = new Stage4CharacterRenderer(pack);
-            canvasAdapter = new AndroidCharacterCanvas(assets, pack);
-            rig.resetAll();
-            rig.setStage4Mode(true);
-            applyPackSprings();
-            expression = pack.defaultExpression;
-        }
+        if (!ok && p == pack) return false;
+        if (p != pack) attachPack(p);
         selectedPackId = packId;
         return ok;
     }
 
+    private boolean switchFirstAvailable(List<String> candidates) {
+        if (!registry.loadFirstAvailable(candidates)) return false;
+        CharacterPack p = registry.current();
+        if (p == null) return false;
+        attachPack(p);
+        selectedPackId = p.characterId;
+        return true;
+    }
+
+    private void attachPack(CharacterPack p) {
+        if (canvasAdapter != null) canvasAdapter.clearCache();
+        pack = p;
+        renderer = new Stage4CharacterRenderer(pack);
+        renderer.setUseBitmapMesh(true);
+        canvasAdapter = new AndroidCharacterCanvas(assets, pack);
+        rig.resetAll();
+        rig.setStage4Mode(true);
+        applyPackSprings();
+        expression = pack.defaultExpression;
+        lastAppliedEmotion = "";
+        lastAppliedIntensity = -1.0;
+    }
+
     private void applyPackSprings() {
-        // Pack provides physics coefficients (rig.json springs); validated finite/positive by the loader.
         rig.setStage4Mode(true);
         if (pack != null) rig.applyPackSpringConfig(pack.rig.springs);
     }
@@ -104,9 +134,14 @@ final class PortableCharacterController {
     void setMaxFps(int fps) { maxFps = fps >= 30 ? 60 : 30; }
     long frameIntervalMs() { return lowPower || maxFps <= 30 ? 33L : 16L; }
 
+    /**
+     * QA-P0-06 fix: never collapse expressions through a hardcoded whitelist and never re-call
+     * rig.setEmotion() on unchanged frames (preserves EmotionDynamics hold/decay/afterglow/interrupts).
+     */
     void update(String expression, String stage, boolean speaking, String mouth, float amplitude, long nowMs) {
         if (!active()) return;
-        this.expression = normalizeExpression(expression);
+        String resolvedExpr = normalizeExpression(expression);
+        this.expression = resolvedExpr;
         this.stage = stage == null ? "" : stage;
         this.speaking = speaking;
         this.mouth = mouth == null ? "" : mouth;
@@ -115,48 +150,60 @@ final class PortableCharacterController {
         double dt = Math.max(0.001, Math.min(0.05, (nowMs - lastStepMs) / 1000.0));
         lastStepMs = nowMs;
         if (rig.stopped || rig.paused) return;
-        rig.setEmotion(styleFor(expression), Math.max(0.2, Math.min(1.2, amplitude)));
+
+        String targetEmotion = resolveRigEmotion(expression, resolvedExpr);
+        double targetIntensity = Math.max(0.2, Math.min(1.2, this.amplitude));
+        boolean emotionChanged = !targetEmotion.equals(lastAppliedEmotion);
+        boolean intensityChanged = Math.abs(targetIntensity - lastAppliedIntensity) >= 0.08;
+        if (emotionChanged || intensityChanged) {
+            rig.setEmotion(targetEmotion, targetIntensity);
+            lastAppliedEmotion = targetEmotion;
+            lastAppliedIntensity = targetIntensity;
+        }
         double talk = speaking ? ("talk_large".equals(mouth) ? 0.9 : "talk_small".equals(mouth) ? 0.55 : 0.75) : 0.0;
         rig.talkManaged = true;
-        rig.setTalkLevel(talk * Math.max(0.25, Math.min(1.0, amplitude > 0 ? amplitude : 0.25)));
+        rig.setTalkLevel(talk * Math.max(0.25, Math.min(1.0, this.amplitude > 0 ? this.amplitude : 0.25)));
         rig.step(dt);
     }
 
     private String normalizeExpression(String raw) {
         if (pack == null) return "idle";
         if (raw == null) return pack.defaultExpression;
-        String s = raw.toLowerCase(Locale.ROOT);
+        String s = stripAssetToken(raw);
+        return PortableActionResolver.resolveExpressionStyle(pack, s);
+    }
+
+    /** Preserves all 27 rig styles (never drops angry/pout/smug/confused/excited/shy to idle). */
+    static String resolveRigEmotion(String rawExpression, String packResolvedStyle) {
+        String token = stripAssetToken(rawExpression);
+        if (!token.isEmpty() && CharacterRigState.STYLES.containsKey(token)) return token;
+        if (packResolvedStyle != null && CharacterRigState.STYLES.containsKey(packResolvedStyle)) return packResolvedStyle;
+        return "idle";
+    }
+
+    private static String stripAssetToken(String raw) {
+        if (raw == null) return "";
+        String s = raw.trim().toLowerCase(Locale.ROOT);
         int slash = s.lastIndexOf('/');
         if (slash >= 0) s = s.substring(slash + 1);
         if (s.endsWith(".webp")) s = s.substring(0, s.length() - 5);
         if (s.endsWith(".png")) s = s.substring(0, s.length() - 4);
-        // direct style -> alias -> pack fallback -> pack default (never character-specific Java)
-        return PortableActionResolver.resolveExpressionStyle(pack, s);
-    }
-
-    private String styleFor(String expr) {
-        if ("happy".equals(expr) || "laugh".equals(expr) || "blush".equals(expr)) return "happy";
-        if ("surprise".equals(expr)) return "surprise";
-        if ("sad".equals(expr) || "worry".equals(expr) || "cry".equals(expr)) return "sad";
-        if ("tear".equals(expr)) return "tear";
-        if ("sleep".equals(expr) || "sleepy".equals(expr)) return "sleep";
-        if ("relaxed".equals(expr) || "tea".equals(expr) || "rest".equals(expr)) return "relaxed";
-        if ("curious".equals(expr) || "think".equals(expr)) return "curious";
-        if ("serious".equals(expr)) return "serious";
-        if ("focus".equals(expr) || "read".equals(expr)) return "focus";
-        return "idle";
+        return s;
     }
 
     /** Applies a semantic legacy action id through the pack's own motion/fallback mapping. */
     boolean onAction(String actionId, Integer variation, long nowMs) {
         if (!active()) return false;
         var res = PortableActionResolver.apply(pack, rig, actionId, variation, true);
+        if (res != null && rig.emotion != null) {
+            lastAppliedEmotion = rig.emotion;
+            lastAppliedIntensity = rig.emotionPower;
+        }
         return res != null;
     }
 
     void draw(Canvas canvas, Rect bounds, long nowMs) {
         if (!active() || canvas == null || bounds == null || bounds.width() <= 0 || bounds.height() <= 0) return;
-        // If update() already stepped at this timestamp, do not advance time a second time for the same frame.
         double dt = 0.0;
         if (lastStepMs < 0) {
             lastStepMs = nowMs;
@@ -174,16 +221,23 @@ final class PortableCharacterController {
             frames++;
         } catch (RuntimeException error) {
             renderFailures++;
-            // Fail closed for this frame; caller keeps last rendered legacy/next frame retries.
         } finally {
             canvas.restoreToCount(save);
         }
+    }
+
+    void release() {
+        if (canvasAdapter != null) canvasAdapter.clearCache();
+        rig.stop();
+        lastAppliedEmotion = "";
+        lastAppliedIntensity = -1.0;
     }
 
     long renderFailures() { return renderFailures; }
     String selectedPackId() { return selectedPackId == null ? "" : selectedPackId; }
     float bubbleAnchorX() { return renderer == null ? 0f : renderer.bubbleAnchorX(); }
     float bubbleAnchorY() { return renderer == null ? 0f : renderer.bubbleAnchorY(); }
+    CharacterPack.BubbleTheme bubbleTheme() { return renderer == null ? null : renderer.bubbleTheme(); }
 
     /** Bounded AssetManager source restricted to characters/<packId>/; rejects path escapes and huge reads. */
     static final class AssetPackSource implements CharacterPackSource {
@@ -192,7 +246,7 @@ final class PortableCharacterController {
 
         @Override public byte[] read(String relativePath) throws IOException {
             if (!CharacterPackLoader.safeRelativePath(relativePath)) throw new IOException("unsafe path");
-            String assetPath = relativePath; // registry already prefixes characters/<packId>/
+            String assetPath = relativePath;
             try (InputStream in = assets.open(assetPath)) {
                 ByteArrayOutputStream out = new ByteArrayOutputStream();
                 byte[] buf = new byte[16384];

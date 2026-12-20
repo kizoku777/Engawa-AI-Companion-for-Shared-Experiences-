@@ -117,18 +117,21 @@ final class Veranda extends FrameLayout {
         }
     }
 
-    /** Draw a soft grounded contact shadow ellipse right beneath the character's feet before drawing actor. */
+    /** Draw a soft grounded double-layer contact shadow ellipse right beneath the character's feet. */
     @Override protected boolean drawChild(Canvas canvas, View child, long drawingTime) {
         if (child == actor && actor.getWidth() > 0 && actor.getHeight() > 0 && art != null) {
-            float cx = actor.getLeft() + actor.getWidth() * 0.5f;
+            float cx = actor.getLeft() + actor.getWidth() * 0.56f;
             float footY = actor.getTop() + actor.getHeight() * (972f / 1024f);
-            float rx = actor.getWidth() * 0.23f;
-            float ry = rx * 0.24f;
+            float rx = actor.getWidth() * 0.27f;
+            float ry = rx * 0.22f;
             int saved = canvas.save();
             canvas.translate(cx, footY);
             canvas.scale(1f, ry / Math.max(1f, rx));
-            shadowPaint.setShader(new RadialGradient(0, 0, rx, 0x523A242E, 0x003A242E, Shader.TileMode.CLAMP));
+            // Outer warm ambient penumbra + inner contact core for firm zabuton/deck grounding
+            shadowPaint.setShader(new RadialGradient(0, 0, rx, 0x663A242E, 0x003A242E, Shader.TileMode.CLAMP));
             canvas.drawCircle(0, 0, rx, shadowPaint);
+            shadowPaint.setShader(new RadialGradient(0, 0, rx * 0.58f, 0x5A2A1822, 0x002A1822, Shader.TileMode.CLAMP));
+            canvas.drawCircle(0, 0, rx * 0.58f, shadowPaint);
             shadowPaint.setShader(null);
             canvas.restoreToCount(saved);
         }

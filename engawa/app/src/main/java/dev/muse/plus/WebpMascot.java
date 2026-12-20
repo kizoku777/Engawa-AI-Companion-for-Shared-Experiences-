@@ -72,6 +72,7 @@ final class WebpMascot extends Drawable {
     private final AssetManager assets;
     private final Map<String, String> assetPaths = new HashMap<>();
     private PortableCharacterController portable;
+    PortableCharacterController portable() { return portable; }
     private final Set<String> pending = Collections.synchronizedSet(new HashSet<>());
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);

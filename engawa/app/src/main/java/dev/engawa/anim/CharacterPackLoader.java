@@ -349,19 +349,39 @@ public final class CharacterPackLoader {
         JSONObject colors = requiredObject(f, "colors");
         int ink = color(colors, "ink"), browInk = color(colors, "brow"), sclera = color(colors, "sclera");
         int mouthInner = color(colors, "mouth"), skin = color(colors, "skin"), skinShadow = color(colors, "skinShadow");
+        int lowerLashColor = optColor(colors, "lowerLash", (browInk & 0x00FFFFFF) | 0x88000000);
+        int eyeHighlightColor = optColor(colors, "eyeHighlight", 0xDDFFFDF8);
+        int cheekBlushColor = optColor(colors, "cheekBlush", 0xFFF25878);
+        int tearColor = optColor(colors, "tear", 0xFFBFE8F5);
+        int lidShadowColor = optColor(colors, "lidShadow", 0x57411830);
+        int tongueColor = optColor(colors, "tongue", 0xFFEE8388);
+        int teethColor = optColor(colors, "teeth", 0xFFFFF8EE);
         JSONObject shift = f.optJSONObject("faceShiftBounds");
         float shiftX = shift == null ? 3.0f : clampRange(shiftFloat(shift, "x", 3.0f), 0.0f, 32.0f, "faceShiftBounds.x");
         float shiftY = shift == null ? 2.8f : clampRange(shiftFloat(shift, "y", 2.8f), 0.0f, 32.0f, "faceShiftBounds.y");
         boolean preserve = f.optBoolean("preserveOriginalFace", true);
+        CharacterPack.FaceMetrics metrics = parseFaceMetrics(f.optJSONObject("metrics"));
+        List<float[]> faceClearPolys = parsePolyList(masks == null ? null : masks.optJSONArray("faceClearPolys"), "masks.faceClearPolys");
+        List<float[]> bangsPolys = parsePolyList(masks == null ? null : masks.optJSONArray("bangsPolys"), "masks.bangsPolys");
+        List<float[]> browClipPolys = parsePolyList(masks == null ? null : masks.optJSONArray("browClipPolys"), "masks.browClipPolys");
+        List<float[]> sideGuardPolys = parsePolyList(masks == null ? null : masks.optJSONArray("sideGuardPolys"), "masks.sideGuardPolys");
+        List<float[]> earErasePolys = parsePolyList(masks == null ? null : masks.optJSONArray("earErasePolys"), "masks.earErasePolys");
+        float[] headClipPoly = parsePoly(masks == null ? null : masks.optJSONArray("headClipPoly"), "masks.headClipPoly");
         CharacterPack.Face face = new CharacterPack.Face(
                 unit(el, "x"), unit(el, "y"), unit(er, "x"), unit(er, "y"),
                 unit(bl, "x"), unit(bl, "y"), unit(br, "x"), unit(br, "y"), unit(mo, "x"), unit(mo, "y"),
                 irisTex, irisX, irisY, irisW, irisH,
                 hasBangs, bangsX, bangsY, bangsW, bangsH, hasClip, clipX, clipY, clipW, clipH,
-                mouthStyle, ink, browInk, sclera, mouthInner, skin, skinShadow, shiftX, shiftY, preserve);
+                mouthStyle, ink, browInk, sclera, mouthInner, skin, skinShadow,
+                lowerLashColor, eyeHighlightColor, cheekBlushColor, tearColor, lidShadowColor, tongueColor, teethColor,
+                shiftX, shiftY, preserve, metrics,
+                faceClearPolys, bangsPolys, browClipPolys, sideGuardPolys, earErasePolys, headClipPoly);
 
         JSONObject bubble = requiredObject(r, "bubbleAnchor");
         float bubbleX = unit(bubble, "x"), bubbleY = unit(bubble, "y");
+        CharacterPack.HumorAccentConfig humorAccents = parseHumorAccents(r.optJSONObject("humorAccents"),
+                bubbleX, bubbleY, face);
+        CharacterPack.BubbleTheme bubbleTheme = parseBubbleTheme(r.optJSONObject("bubbleTheme"), ink);
         JSONObject lim = r.optJSONObject("limits");
         CharacterPack.Limits limits = new CharacterPack.Limits(
                 lim == null ? 18 : positiveRange(lim, "sway", 18),
@@ -388,9 +408,105 @@ public final class CharacterPackLoader {
                 drawOrder.add(part);
             }
         }
-        if (drawOrder.isEmpty()) drawOrder = List.of("torso", "ears", "head", "bangs", "brows", "eyes", "mouth");
+        if (drawOrder.isEmpty()) drawOrder = List.of("torso", "ears", "head", "eyes", "bangs", "brows", "mouth");
         return new CharacterPack.Rig(bw, bh, dw, dh, fx, fy, nx, ny, cols, rows, xs, ys, ears, face,
-                bubbleX, bubbleY, limits, springs, drawOrder);
+                bubbleX, bubbleY, limits, springs, drawOrder, humorAccents, bubbleTheme);
+    }
+
+    private static CharacterPack.FaceMetrics parseFaceMetrics(JSONObject m) throws CharacterPackException {
+        CharacterPack.FaceMetrics d = CharacterPack.FaceMetrics.defaults();
+        if (m == null) return d;
+        return new CharacterPack.FaceMetrics(
+                (float) finiteRange(m, "eyeScleraRx", d.eyeScleraRx, 0.05, 0.48),
+                (float) finiteRange(m, "eyeHalfHeight", d.eyeHalfHeight, 0.04, 0.45),
+                (float) finiteRange(m, "irisWidth", d.irisWidth, 0.08, 0.65),
+                (float) finiteRange(m, "irisHeight", d.irisHeight, 0.08, 0.65),
+                (float) finiteRange(m, "lashOuterX", d.lashOuterX, 0.06, 0.48),
+                (float) finiteRange(m, "lashInnerX", d.lashInnerX, 0.06, 0.48),
+                (float) finiteRange(m, "lashWidth", d.lashWidth, 0.01, 0.16),
+                (float) finiteRange(m, "lowerLashHalfW", d.lowerLashHalfW, 0.03, 0.40),
+                (float) finiteRange(m, "gazeMaxX", d.gazeMaxX, 0.01, 0.30),
+                (float) finiteRange(m, "gazeMaxY", d.gazeMaxY, 0.01, 0.30),
+                (float) finiteRange(m, "browOuterX", d.browOuterX, 0.05, 0.48),
+                (float) finiteRange(m, "browCtrlX", d.browCtrlX, 0.0, 0.35),
+                (float) finiteRange(m, "browCtrlY", d.browCtrlY, 0.0, 0.35),
+                (float) finiteRange(m, "browInnerX", d.browInnerX, 0.05, 0.45),
+                (float) finiteRange(m, "browStroke", d.browStroke, 0.008, 0.12),
+                (float) finiteRange(m, "mouthWidthScale", d.mouthWidthScale, 0.25, 2.0),
+                (float) finiteRange(m, "mouthMaxOpen", d.mouthMaxOpen, 0.04, 0.45),
+                (float) finiteRange(m, "mouthStroke", d.mouthStroke, 0.008, 0.12),
+                m.optBoolean("drawCheekBlush", d.drawCheekBlush),
+                m.optBoolean("drawCheekHatch", d.drawCheekHatch),
+                m.optBoolean("drawDoubleLid", d.drawDoubleLid),
+                m.optBoolean("drawNose", d.drawNose),
+                (float) finiteRange(m, "noseX", d.noseX, 0.0, 1.0),
+                (float) finiteRange(m, "noseY", d.noseY, 0.0, 1.0));
+    }
+
+    private static CharacterPack.HumorAccentConfig parseHumorAccents(JSONObject h, float bubbleX, float bubbleY,
+                                                                     CharacterPack.Face face) throws CharacterPackException {
+        float defSparkX = Math.min(0.92f, bubbleX + 0.18f);
+        float defSparkY = Math.max(0.06f, bubbleY + 0.04f);
+        float defSweatX = Math.min(0.92f, Math.max(face.eyeRightX + 0.14f, 0.78f));
+        float defSweatY = Math.max(0.08f, Math.min(face.browRightY, 0.34f));
+        float defChuckleX = Math.min(0.92f, Math.max(face.eyeRightX + 0.16f, 0.78f));
+        float defChuckleY = Math.max(0.10f, face.eyeRightY - 0.06f);
+        int defSparkColor = 0xFFE8A428;
+        int defSweatColor = 0xFF7AD8F5;
+        int defChuckleColor = 0xFFE66B8A;
+        if (h == null) {
+            return new CharacterPack.HumorAccentConfig(defSparkX, defSparkY, defSweatX, defSweatY,
+                    defChuckleX, defChuckleY, 1.0f, defSparkColor, defSweatColor, defChuckleColor);
+        }
+        JSONObject sp = h.optJSONObject("sparkAnchor");
+        JSONObject sw = h.optJSONObject("sweatAnchor");
+        JSONObject ch = h.optJSONObject("chuckleAnchor");
+        return new CharacterPack.HumorAccentConfig(
+                sp == null ? defSparkX : unit(sp, "x"), sp == null ? defSparkY : unit(sp, "y"),
+                sw == null ? defSweatX : unit(sw, "x"), sw == null ? defSweatY : unit(sw, "y"),
+                ch == null ? defChuckleX : unit(ch, "x"), ch == null ? defChuckleY : unit(ch, "y"),
+                (float) finiteRange(h, "scale", 1.0, 0.35, 2.5),
+                optColor(h, "sparkColor", defSparkColor),
+                optColor(h, "sweatColor", defSweatColor),
+                optColor(h, "chuckleColor", defChuckleColor));
+    }
+
+    private static CharacterPack.BubbleTheme parseBubbleTheme(JSONObject b, int ink) throws CharacterPackException {
+        if (b == null) return new CharacterPack.BubbleTheme(0xF5FAF5EC, 0xFFD9CDBF, ink, 0xFFB84737);
+        return new CharacterPack.BubbleTheme(
+                optColor(b, "bg", 0xF5FAF5EC),
+                optColor(b, "border", 0xFFD9CDBF),
+                optColor(b, "text", ink),
+                optColor(b, "accent", 0xFFB84737));
+    }
+
+    private static List<float[]> parsePolyList(JSONArray arr, String label) throws CharacterPackException {
+        if (arr == null || arr.length() == 0) return List.of();
+        if (arr.length() > 16) throw new CharacterPackException("INVALID_RIG", label + " too many polygons");
+        List<float[]> out = new ArrayList<>();
+        for (int i = 0; i < arr.length(); i++) {
+            float[] poly = parsePoly(arr.optJSONArray(i), label + "[" + i + "]");
+            if (poly != null) out.add(poly);
+        }
+        return out;
+    }
+
+    private static float[] parsePoly(JSONArray pts, String label) throws CharacterPackException {
+        if (pts == null || pts.length() == 0) return null;
+        if (pts.length() < 3 || pts.length() > 64)
+            throw new CharacterPackException("INVALID_RIG", label + " polygon must have 3..64 vertices");
+        float[] xy = new float[pts.length() * 2];
+        for (int i = 0; i < pts.length(); i++) {
+            JSONArray p = pts.optJSONArray(i);
+            if (p == null || p.length() != 2)
+                throw new CharacterPackException("INVALID_RIG", label + " vertex must be [x,y]");
+            double x = p.optDouble(0, Double.NaN), y = p.optDouble(1, Double.NaN);
+            if (!Double.isFinite(x) || !Double.isFinite(y) || x < -0.1 || x > 1.1 || y < -0.1 || y > 1.1)
+                throw new CharacterPackException("INVALID_RIG", label + " vertex out of bounds");
+            xy[i * 2] = (float) x;
+            xy[i * 2 + 1] = (float) y;
+        }
+        return xy;
     }
 
     private static boolean isFallbackTarget(String target, Map<String, CharacterPack.Motion> motions,
@@ -551,6 +667,11 @@ public final class CharacterPackLoader {
         if (!COLOR.matcher(s).matches()) throw new CharacterPackException("INVALID_COLOR", "bad color for " + key + ": " + s);
         if (s.length() == 7) return (int) (0xFF000000L | Long.parseLong(s.substring(1), 16));
         return (int) Long.parseLong(s.substring(1), 16);
+    }
+
+    private static int optColor(JSONObject obj, String key, int fallback) throws CharacterPackException {
+        if (obj == null || !obj.has(key) || obj.isNull(key)) return fallback;
+        return color(obj, key);
     }
 
     private static Set<String> stringSet(JSONArray arr, String label, int max) throws CharacterPackException {

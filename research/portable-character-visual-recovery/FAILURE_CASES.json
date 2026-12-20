@@ -1,0 +1,61 @@
+{
+  "branch": "fix/portable-character-visual-quality",
+  "base_commit": "5b66cfe3df5ee2f861ff03226808b0d79c7a3fca",
+  "resolved_p0_cases": [
+    "QA-P0-01",
+    "QA-P0-02",
+    "QA-P0-03",
+    "QA-P0-04",
+    "QA-P0-05",
+    "QA-P0-06"
+  ],
+  "caught_and_fixed_during_visual_audit": [
+    {
+      "id": "REC-CATCH-01",
+      "title": "Stray diagonal line from open mouth to (0,0) on excited/surprise/curious/cry",
+      "root_cause": "lipScratch buffer allocated 68*2 floats while buildLipPoly wrote 66*2 floats, leaving 4 trailing zeros at (0,0).",
+      "fix": "Resized lipScratch to 66*2 and added VisualQualityRecoveryRegressionTest non-(0,0) vertex guard.",
+      "status": "FIXED_AND_VISUALLY_VERIFIED"
+    },
+    {
+      "id": "REC-CATCH-02",
+      "title": "Subtle chin offset on sleep expression when swapping base bitmap under idle-calibrated faceClearPolys",
+      "root_cause": "sleep.webp head sits ~3px lower than idle.webp.",
+      "fix": "Use canonical defaultExpression texture as rig base whenever pack defines faceClearPolys.",
+      "status": "FIXED_AND_VISUALLY_VERIFIED"
+    },
+    {
+      "id": "REC-CATCH-03",
+      "title": "Visible hexagonal shading contrast on aurora_pixel flat-shaded face clear",
+      "root_cause": "aurora_pixel rig.json skinShadow (#D9B79E) differed from flat skin (#F2D6BE).",
+      "fix": "Aligned aurora_pixel skinShadow to #F2D6BE and widened mouthWidthScale to 1.55.",
+      "status": "FIXED_AND_VISUALLY_VERIFIED"
+    }
+  ],
+  "remaining_limitations_and_unverified": [
+    {
+      "id": "REM-01",
+      "severity": "MEDIUM",
+      "category": "artwork_constraint",
+      "description": "Existing Itako upper-body art keeps both hands locked holding the teacup; pointing tsukkomi, mouth-cover giggle, and fist-pump gestures require optional add-on gesture arm art (see NEW_ART_REQUIREMENTS.md)."
+    },
+    {
+      "id": "REM-02",
+      "severity": "MEDIUM",
+      "category": "verification_gap",
+      "description": "Android real Canvas (dedicated AVD) and Motorola edge 40 30-min soak / PSS / GC / stop-restart / permission-revoke are UNVERIFIED because emulator-5554 is a shared DeepSeek session emulator (strictly untouched) and Motorola edge 40 is not connected."
+    },
+    {
+      "id": "REM-03",
+      "severity": "MEDIUM",
+      "category": "verification_gap",
+      "description": "Human A/B subjective evaluation has 0 raters; subjective cuteness/naturalness/annoyance is not claimed proven."
+    },
+    {
+      "id": "REM-04",
+      "severity": "LOW",
+      "category": "legacy_compat",
+      "description": "Legacy V2 EngawaCharacterRenderer.java still retains 11 original 512px constants solely for backward-compatible V2 unit tests; portable path exclusively uses Stage4CharacterRenderer.java (0 hardcoded 512px face constants)."
+    }
+  ]
+}

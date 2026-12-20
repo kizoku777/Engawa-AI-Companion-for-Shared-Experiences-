@@ -60,6 +60,72 @@ public final class CharacterPack {
         }
     }
 
+    /** Normalized eye/brow/mouth ratios relative to inter-ocular eye spacing (character-resolution independent). */
+    public static final class FaceMetrics {
+        public final float eyeScleraRx, eyeHalfHeight, irisWidth, irisHeight;
+        public final float lashOuterX, lashInnerX, lashWidth, lowerLashHalfW;
+        public final float gazeMaxX, gazeMaxY;
+        public final float browOuterX, browCtrlX, browCtrlY, browInnerX, browStroke;
+        public final float mouthWidthScale, mouthMaxOpen, mouthStroke;
+        public final boolean drawCheekBlush, drawCheekHatch, drawDoubleLid, drawNose;
+        public final float noseX, noseY;
+
+        public FaceMetrics(float eyeScleraRx, float eyeHalfHeight, float irisWidth, float irisHeight,
+                           float lashOuterX, float lashInnerX, float lashWidth, float lowerLashHalfW,
+                           float gazeMaxX, float gazeMaxY,
+                           float browOuterX, float browCtrlX, float browCtrlY, float browInnerX, float browStroke,
+                           float mouthWidthScale, float mouthMaxOpen, float mouthStroke,
+                           boolean drawCheekBlush, boolean drawCheekHatch, boolean drawDoubleLid,
+                           boolean drawNose, float noseX, float noseY) {
+            this.eyeScleraRx = eyeScleraRx; this.eyeHalfHeight = eyeHalfHeight;
+            this.irisWidth = irisWidth; this.irisHeight = irisHeight;
+            this.lashOuterX = lashOuterX; this.lashInnerX = lashInnerX;
+            this.lashWidth = lashWidth; this.lowerLashHalfW = lowerLashHalfW;
+            this.gazeMaxX = gazeMaxX; this.gazeMaxY = gazeMaxY;
+            this.browOuterX = browOuterX; this.browCtrlX = browCtrlX;
+            this.browCtrlY = browCtrlY; this.browInnerX = browInnerX; this.browStroke = browStroke;
+            this.mouthWidthScale = mouthWidthScale; this.mouthMaxOpen = mouthMaxOpen; this.mouthStroke = mouthStroke;
+            this.drawCheekBlush = drawCheekBlush; this.drawCheekHatch = drawCheekHatch;
+            this.drawDoubleLid = drawDoubleLid; this.drawNose = drawNose;
+            this.noseX = noseX; this.noseY = noseY;
+        }
+
+        /** Proportions derived from Stage 4 JS normalized to inter-ocular eye spacing (~66px at 512px). */
+        public static FaceMetrics defaults() {
+            return new FaceMetrics(
+                    0.235f, 0.147f, 0.364f, 0.394f,
+                    0.280f, 0.265f, 0.055f, 0.129f,
+                    0.098f, 0.073f,
+                    0.273f, 0.061f, 0.098f, 0.227f, 0.026f,
+                    1.0f, 0.144f, 0.024f,
+                    true, false, true, false, 0.5f, 0.5f);
+        }
+    }
+
+    /** Pack-defined non-verbal humor accent anchors and colors (normalized 0..1 coordinates). */
+    public static final class HumorAccentConfig {
+        public final float sparkX, sparkY, sweatX, sweatY, chuckleX, chuckleY, scale;
+        public final int sparkColor, sweatColor, chuckleColor;
+
+        public HumorAccentConfig(float sparkX, float sparkY, float sweatX, float sweatY,
+                                 float chuckleX, float chuckleY, float scale,
+                                 int sparkColor, int sweatColor, int chuckleColor) {
+            this.sparkX = sparkX; this.sparkY = sparkY;
+            this.sweatX = sweatX; this.sweatY = sweatY;
+            this.chuckleX = chuckleX; this.chuckleY = chuckleY;
+            this.scale = scale;
+            this.sparkColor = sparkColor; this.sweatColor = sweatColor; this.chuckleColor = chuckleColor;
+        }
+    }
+
+    /** Pack-defined speech bubble color hints (optional, falls back to app veranda palette). */
+    public static final class BubbleTheme {
+        public final int bg, border, text, accent;
+        public BubbleTheme(int bg, int border, int text, int accent) {
+            this.bg = bg; this.border = border; this.text = text; this.accent = accent;
+        }
+    }
+
     public static final class Face {
         public final float eyeLeftX, eyeLeftY, eyeRightX, eyeRightY;
         public final float browLeftX, browLeftY, browRightX, browRightY;
@@ -72,8 +138,16 @@ public final class CharacterPack {
         public final float browClipX, browClipY, browClipW, browClipH;
         public final String mouthStyle;
         public final int ink, browInk, sclera, mouthInner, skin, skinShadow;
+        public final int lowerLashColor, eyeHighlightColor, cheekBlushColor, tearColor, lidShadowColor, tongueColor, teethColor;
         public final float shiftBoundX, shiftBoundY;
         public final boolean preserveOriginalFace;
+        public final FaceMetrics metrics;
+        public final List<float[]> faceClearPolys;
+        public final List<float[]> bangsPolys;
+        public final List<float[]> browClipPolys;
+        public final List<float[]> sideGuardPolys;
+        public final List<float[]> earErasePolys;
+        public final float[] headClipPoly;
 
         Face(float eyeLeftX, float eyeLeftY, float eyeRightX, float eyeRightY,
              float browLeftX, float browLeftY, float browRightX, float browRightY,
@@ -82,7 +156,12 @@ public final class CharacterPack {
              boolean hasBangs, float bangsX, float bangsY, float bangsW, float bangsH,
              boolean hasBrowClip, float browClipX, float browClipY, float browClipW, float browClipH,
              String mouthStyle, int ink, int browInk, int sclera, int mouthInner, int skin, int skinShadow,
-             float shiftBoundX, float shiftBoundY, boolean preserveOriginalFace) {
+             int lowerLashColor, int eyeHighlightColor, int cheekBlushColor, int tearColor,
+             int lidShadowColor, int tongueColor, int teethColor,
+             float shiftBoundX, float shiftBoundY, boolean preserveOriginalFace,
+             FaceMetrics metrics,
+             List<float[]> faceClearPolys, List<float[]> bangsPolys, List<float[]> browClipPolys,
+             List<float[]> sideGuardPolys, List<float[]> earErasePolys, float[] headClipPoly) {
             this.eyeLeftX = eyeLeftX; this.eyeLeftY = eyeLeftY; this.eyeRightX = eyeRightX; this.eyeRightY = eyeRightY;
             this.browLeftX = browLeftX; this.browLeftY = browLeftY; this.browRightX = browRightX; this.browRightY = browRightY;
             this.mouthX = mouthX; this.mouthY = mouthY; this.irisTexture = irisTexture;
@@ -92,8 +171,18 @@ public final class CharacterPack {
             this.browClipW = browClipW; this.browClipH = browClipH;
             this.mouthStyle = mouthStyle; this.ink = ink; this.browInk = browInk; this.sclera = sclera;
             this.mouthInner = mouthInner; this.skin = skin; this.skinShadow = skinShadow;
+            this.lowerLashColor = lowerLashColor; this.eyeHighlightColor = eyeHighlightColor;
+            this.cheekBlushColor = cheekBlushColor; this.tearColor = tearColor;
+            this.lidShadowColor = lidShadowColor; this.tongueColor = tongueColor; this.teethColor = teethColor;
             this.shiftBoundX = shiftBoundX; this.shiftBoundY = shiftBoundY;
             this.preserveOriginalFace = preserveOriginalFace;
+            this.metrics = metrics == null ? FaceMetrics.defaults() : metrics;
+            this.faceClearPolys = faceClearPolys == null ? List.of() : List.copyOf(faceClearPolys);
+            this.bangsPolys = bangsPolys == null ? List.of() : List.copyOf(bangsPolys);
+            this.browClipPolys = browClipPolys == null ? List.of() : List.copyOf(browClipPolys);
+            this.sideGuardPolys = sideGuardPolys == null ? List.of() : List.copyOf(sideGuardPolys);
+            this.earErasePolys = earErasePolys == null ? List.of() : List.copyOf(earErasePolys);
+            this.headClipPoly = headClipPoly;
         }
     }
 
@@ -123,11 +212,14 @@ public final class CharacterPack {
         public final Limits limits;
         public final SpringConfig springs;
         public final List<String> drawOrder;
+        public final HumorAccentConfig humorAccents;
+        public final BubbleTheme bubbleTheme;
 
         Rig(int baseWidth, int baseHeight, int displayWidth, int displayHeight,
             float footX, float footY, float neckX, float neckY, int meshColumns, int meshRows,
             float[] torsoXs, float[] torsoYs, List<Ear> ears, Face face, float bubbleX, float bubbleY,
-            Limits limits, SpringConfig springs, List<String> drawOrder) {
+            Limits limits, SpringConfig springs, List<String> drawOrder,
+            HumorAccentConfig humorAccents, BubbleTheme bubbleTheme) {
             this.baseWidth = baseWidth; this.baseHeight = baseHeight;
             this.displayWidth = displayWidth; this.displayHeight = displayHeight;
             this.footX = footX; this.footY = footY; this.neckX = neckX; this.neckY = neckY;
@@ -137,6 +229,8 @@ public final class CharacterPack {
             this.face = face; this.bubbleX = bubbleX; this.bubbleY = bubbleY;
             this.limits = limits; this.springs = springs;
             this.drawOrder = List.copyOf(drawOrder);
+            this.humorAccents = humorAccents;
+            this.bubbleTheme = bubbleTheme;
         }
     }
 
