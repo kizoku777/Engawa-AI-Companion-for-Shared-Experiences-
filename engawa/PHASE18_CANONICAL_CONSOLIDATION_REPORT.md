@@ -66,7 +66,12 @@ Phase 17 の観測分類（利用者発話・勉強/読書・ゲーム実況）�
 
 - `./gradlew :app:testDebugUnitTest`（JVM）: **149 suites / 801 tests / 0 failures / 0 errors**（#27 単体時 144/775、#28・#25 分のテストを加算）。
   - 内訳の一部: `Phase17PureIntegrationTest` 17、`Phase17ExperienceReplayTest` 1、`Phase18SearchLogicTest` 3、既存 Phase16/18 JVM テスト。
-- `./gradlew :app:compileDebugAndroidTestJavaWithJavac`: 成功（instrumentation テストは実機/エミュレータ未実行）。
+- `./gradlew :app:compileDebugAndroidTestJavaWithJavac`: 成功（instrumentation テストはローカルでは未実行）。
+- **CI 初回 android-tests の回帰と修正**: `ScreenObservationTest.autonomousEngineReactsOnTheDeviceWithoutAModel`
+  （既定設定の保持契約: 画面テキストを保存しない）が失敗。原因は本番コードではなく、`Phase17DeviceTest` /
+  `Phase17SoakDeviceTest` がプロセス共有の `muse` SharedPreferences に `narrativeMemory=true` / `history=true` 等を
+  書き込み、テスト終了時に復元していなかったこと（後続テストへ漏洩）。両テストで全 SharedPreferences を
+  スナップショット/復元するよう修正した（既定保持契約・本番コードは不変）。
 - 実機・エミュレータ、有料 API、人間評価: **未実施**（既定 OFF/LEGACY、品質凍結継続）。
 - Phase 19（YouTube・X・Web 画面理解の製品統合、別 worktree `integration/phase19-social-web-understanding`）:
   本ブランチには未取り込み。本ブランチは `Store` v6 / `UnifiedMemoryLedger` 互換 API（`putDerived` 等）を維持しているため、
