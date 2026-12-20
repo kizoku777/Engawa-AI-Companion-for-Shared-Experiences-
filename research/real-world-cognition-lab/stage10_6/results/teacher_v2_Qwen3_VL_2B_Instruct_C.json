@@ -1,0 +1,3716 @@
+{
+  "summary": {
+    "model": "Qwen/Qwen3-VL-2B-Instruct",
+    "tag": "Qwen3_VL_2B_Instruct",
+    "mode": "C",
+    "device": "cuda",
+    "gpu": "NVIDIA L4",
+    "n_records": 42,
+    "elapsed_s": 420.9,
+    "json_valid_rate": 1.0,
+    "latency_mean_s": 11.059,
+    "latency_p95_s": 13.051,
+    "vram_peak_alloc_gb": 4.527,
+    "ckpt": "/content/s106/ckpt/Qwen3_VL_2B_Instruct_C.jsonl"
+  },
+  "records": [
+    {
+      "window_id": "s106_sema_0000_anarch_023",
+      "index": 0,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"game screen shows four frames of a 3D pixel game\",\n    \"frames show a character with a white sail-like object\"\n  ],\n  \"current_state\": \"game in progress with character on a platform\",\n  \"important_events\": [\n    {\n      \"event_type\": \"normal_play\",\n      \"evidence\": \"character on platform with buildings and vehicles\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"game state unchanged, only frame progression\",\n  \"causal_candidates\": [\n    \"frame progression\",\n    \"game loop\"\n  ],\n  \"relation_to_past\": \"frames show sequential gameplay\",\n  \"win_loss_evidence\": \"none\",\n  \"importance\": 0.9,\n  \"uncertainty\": 0.1,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"normal_play\",\n  \"is_important\": true,\n  \"win_loss\": \"none\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "game screen shows four frames of a 3D pixel game",
+          "frames show a character with a white sail-like object"
+        ],
+        "current_state": "game in progress with character on a platform",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "character on platform with buildings and vehicles",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "game state unchanged, only frame progression",
+        "causal_candidates": [
+          "frame progression",
+          "game loop"
+        ],
+        "relation_to_past": "frames show sequential gameplay",
+        "win_loss_evidence": "none",
+        "importance": 0.9,
+        "uncertainty": 0.1,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "game screen shows four frames of a 3D pixel game",
+          "frames show a character with a white sail-like object"
+        ],
+        "current_state": "game in progress with character on a platform",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "character on platform with buildings and vehicles",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "normal_play"
+        ],
+        "change_since_previous": "game state unchanged, only frame progression",
+        "causal_candidates": [
+          "frame progression",
+          "game loop"
+        ],
+        "relation_to_past": "frames show sequential gameplay",
+        "win_loss_evidence": "none",
+        "importance": 0.9,
+        "uncertainty": 0.1,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 10.135
+    },
+    {
+      "window_id": "s106_sema_0001_anarch_029",
+      "index": 1,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"game screen shows 2x2 split view of pixelated game\",\n    \"game is in a dark, urban environment with buildings and lamps\"\n  ],\n  \"current_state\": \"player in a dark, urban environment with buildings and lamps\",\n  \"important_events\": [\n    {\n      \"event_type\": \"normal_play\",\n      \"evidence\": \"player is in a dark, urban environment with buildings and lamps\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"game state unchanged, no new events\",\n  \"causal_candidates\": [\n    \"player is moving forward\",\n    \"enemy is approaching\"\n  ],\n  \"relation_to_past\": \"no prior events visible\",\n  \"win_loss_evidence\": \"none visible\",\n  \"importance\": 0.9,\n  \"uncertainty\": 0.1,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"normal_play\",\n  \"is_important\": true,\n  \"win_loss\": \"none\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "game screen shows 2x2 split view of pixelated game",
+          "game is in a dark, urban environment with buildings and lamps"
+        ],
+        "current_state": "player in a dark, urban environment with buildings and lamps",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "player is in a dark, urban environment with buildings and lamps",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "game state unchanged, no new events",
+        "causal_candidates": [
+          "player is moving forward",
+          "enemy is approaching"
+        ],
+        "relation_to_past": "no prior events visible",
+        "win_loss_evidence": "none visible",
+        "importance": 0.9,
+        "uncertainty": 0.1,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "game screen shows 2x2 split view of pixelated game",
+          "game is in a dark, urban environment with buildings and lamps"
+        ],
+        "current_state": "player in a dark, urban environment with buildings and lamps",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "player is in a dark, urban environment with buildings and lamps",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "normal_play"
+        ],
+        "change_since_previous": "game state unchanged, no new events",
+        "causal_candidates": [
+          "player is moving forward",
+          "enemy is approaching"
+        ],
+        "relation_to_past": "no prior events visible",
+        "win_loss_evidence": "none visible",
+        "importance": 0.9,
+        "uncertainty": 0.1,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 10.784
+    },
+    {
+      "window_id": "s106_sema_0002_anarch_037",
+      "index": 2,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"game screen shows four frames of a pixelated 3D environment\",\n    \"game is in a corridor with walls and floor, viewed from first-person perspective\"\n  ],\n  \"current_state\": \"first-person view in a pixelated corridor with walls and floor\",\n  \"important_events\": [\n    {\n      \"event_type\": \"normal_play\",\n      \"evidence\": \"player is in a corridor with walls and floor\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"no clear change\",\n  \"causal_candidates\": [\n    \"player moves forward\",\n    \"enemy spawns\"\n  ],\n  \"relation_to_past\": \"no clear relation\",\n  \"win_loss_evidence\": \"none visible\",\n  \"importance\": 0.8,\n  \"uncertainty\": 0.1,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"normal_play\",\n  \"is_important\": true,\n  \"win_loss\": \"none\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "game screen shows four frames of a pixelated 3D environment",
+          "game is in a corridor with walls and floor, viewed from first-person perspective"
+        ],
+        "current_state": "first-person view in a pixelated corridor with walls and floor",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "player is in a corridor with walls and floor",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "no clear change",
+        "causal_candidates": [
+          "player moves forward",
+          "enemy spawns"
+        ],
+        "relation_to_past": "no clear relation",
+        "win_loss_evidence": "none visible",
+        "importance": 0.8,
+        "uncertainty": 0.1,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "game screen shows four frames of a pixelated 3D environment",
+          "game is in a corridor with walls and floor, viewed from first-person perspective"
+        ],
+        "current_state": "first-person view in a pixelated corridor with walls and floor",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "player is in a corridor with walls and floor",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "normal_play"
+        ],
+        "change_since_previous": "no clear change",
+        "causal_candidates": [
+          "player moves forward",
+          "enemy spawns"
+        ],
+        "relation_to_past": "no clear relation",
+        "win_loss_evidence": "none visible",
+        "importance": 0.8,
+        "uncertainty": 0.1,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 10.406
+    },
+    {
+      "window_id": "s106_sema_0003_anarch_052",
+      "index": 3,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"game screen shows 4 frames of a pixelated 2D game\",\n    \"top-left frame is older, bottom-right is now\"\n  ],\n  \"current_state\": \"game in a room with walls, a console, and two enemies\",\n  \"important_events\": [\n    {\n      \"event_type\": \"normal_play\",\n      \"evidence\": \"game is in progress with enemies and a console\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"the bottom-right frame shows a red line and a console, while the top-left shows a different scene\",\n  \"causal_candidates\": [\n    \"a red line appears in the bottom-right frame\",\n    \"the console is now visible in the center\"\n  ],\n  \"relation_to_past\": \"the bottom-right frame is the current state, showing a change from the top-left frame\",\n  \"win_loss_evidence\": \"none visible\",\n  \"importance\": 0.85,\n  \"uncertainty\": 0.15,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"normal_play\",\n  \"is_important\": true,\n  \"win_loss\": \"none\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "game screen shows 4 frames of a pixelated 2D game",
+          "top-left frame is older, bottom-right is now"
+        ],
+        "current_state": "game in a room with walls, a console, and two enemies",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "game is in progress with enemies and a console",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "the bottom-right frame shows a red line and a console, while the top-left shows a different scene",
+        "causal_candidates": [
+          "a red line appears in the bottom-right frame",
+          "the console is now visible in the center"
+        ],
+        "relation_to_past": "the bottom-right frame is the current state, showing a change from the top-left frame",
+        "win_loss_evidence": "none visible",
+        "importance": 0.85,
+        "uncertainty": 0.15,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "game screen shows 4 frames of a pixelated 2D game",
+          "top-left frame is older, bottom-right is now"
+        ],
+        "current_state": "game in a room with walls, a console, and two enemies",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "game is in progress with enemies and a console",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "normal_play"
+        ],
+        "change_since_previous": "the bottom-right frame shows a red line and a console, while the top-left shows a different scene",
+        "causal_candidates": [
+          "a red line appears in the bottom-right frame",
+          "the console is now visible in the center"
+        ],
+        "relation_to_past": "the bottom-right frame is the current state, showing a change from the top-left frame",
+        "win_loss_evidence": "none visible",
+        "importance": 0.85,
+        "uncertainty": 0.15,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 12.272
+    },
+    {
+      "window_id": "s106_sema_0004_anarch_067",
+      "index": 4,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"game screen shows 2x2 split view of pixelated game\",\n    \"frames show same scene with different timestamps\"\n  ],\n  \"current_state\": \"game in progress with enemy and explosion\",\n  \"important_events\": [\n    {\n      \"event_type\": \"damage\",\n      \"evidence\": \"explosion on right side of screen\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"frame 4/4 t-67.0s (NOW) shows same scene as previous frames\",\n  \"causal_candidates\": [\n    \"enemy attack\",\n    \"game loop update\"\n  ],\n  \"relation_to_past\": \"same scene, different frame timing\",\n  \"win_loss_evidence\": \"none\",\n  \"importance\": 0.9,\n  \"uncertainty\": 0.1,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"damage\",\n  \"is_important\": true,\n  \"win_loss\": \"uncertain\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "game screen shows 2x2 split view of pixelated game",
+          "frames show same scene with different timestamps"
+        ],
+        "current_state": "game in progress with enemy and explosion",
+        "important_events": [
+          {
+            "event_type": "damage",
+            "evidence": "explosion on right side of screen",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "frame 4/4 t-67.0s (NOW) shows same scene as previous frames",
+        "causal_candidates": [
+          "enemy attack",
+          "game loop update"
+        ],
+        "relation_to_past": "same scene, different frame timing",
+        "win_loss_evidence": "none",
+        "importance": 0.9,
+        "uncertainty": 0.1,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "damage",
+        "is_important": true,
+        "win_loss": "uncertain",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "game screen shows 2x2 split view of pixelated game",
+          "frames show same scene with different timestamps"
+        ],
+        "current_state": "game in progress with enemy and explosion",
+        "important_events": [
+          {
+            "event_type": "damage",
+            "evidence": "explosion on right side of screen",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "damage"
+        ],
+        "change_since_previous": "frame 4/4 t-67.0s (NOW) shows same scene as previous frames",
+        "causal_candidates": [
+          "enemy attack",
+          "game loop update"
+        ],
+        "relation_to_past": "same scene, different frame timing",
+        "win_loss_evidence": "none",
+        "importance": 0.9,
+        "uncertainty": 0.1,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "damage",
+        "is_important": true,
+        "win_loss": "uncertain",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 10.717
+    },
+    {
+      "window_id": "s106_sema_0005_anarch_083",
+      "index": 5,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"pixelated game scene with enemy and weapon\",\n    \"explosion effect in bottom-left frame\"\n  ],\n  \"current_state\": \"enemy with weapon and explosion\",\n  \"important_events\": [\n    {\n      \"event_type\": \"damage\",\n      \"evidence\": \"explosion effect\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"explosion effect in bottom-left frame\",\n  \"causal_candidates\": [\n    \"enemy attack\",\n    \"weapon activation\"\n  ],\n  \"relation_to_past\": \"enemy attack in previous frame\",\n  \"win_loss_evidence\": \"none\",\n  \"importance\": 0.95,\n  \"uncertainty\": 0.05,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"damage\",\n  \"is_important\": true,\n  \"win_loss\": \"uncertain\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "pixelated game scene with enemy and weapon",
+          "explosion effect in bottom-left frame"
+        ],
+        "current_state": "enemy with weapon and explosion",
+        "important_events": [
+          {
+            "event_type": "damage",
+            "evidence": "explosion effect",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "explosion effect in bottom-left frame",
+        "causal_candidates": [
+          "enemy attack",
+          "weapon activation"
+        ],
+        "relation_to_past": "enemy attack in previous frame",
+        "win_loss_evidence": "none",
+        "importance": 0.95,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "damage",
+        "is_important": true,
+        "win_loss": "uncertain",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "pixelated game scene with enemy and weapon",
+          "explosion effect in bottom-left frame"
+        ],
+        "current_state": "enemy with weapon and explosion",
+        "important_events": [
+          {
+            "event_type": "damage",
+            "evidence": "explosion effect",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "damage"
+        ],
+        "change_since_previous": "explosion effect in bottom-left frame",
+        "causal_candidates": [
+          "enemy attack",
+          "weapon activation"
+        ],
+        "relation_to_past": "enemy attack in previous frame",
+        "win_loss_evidence": "none",
+        "importance": 0.95,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "damage",
+        "is_important": true,
+        "win_loss": "uncertain",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 9.473
+    },
+    {
+      "window_id": "s106_sema_0006_anarch_091",
+      "index": 6,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"game screen shows 2x2 split with four frames\",\n    \"top-left frame is oldest, bottom-right is NOW\"\n  ],\n  \"current_state\": \"pixelated 2D game with player on ground, buildings, and sky\",\n  \"important_events\": [\n    {\n      \"event_type\": \"normal_play\",\n      \"evidence\": \"player in game with no visible win/loss\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"bottom-right frame is NOW, showing updated view\",\n  \"causal_candidates\": [\n    \"frame sequence shows progression\",\n    \"player position and view changed\"\n  ],\n  \"relation_to_past\": \"frames show sequential progression\",\n  \"win_loss_evidence\": \"none visible\",\n  \"importance\": 0.9,\n  \"uncertainty\": 0.1,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"normal_play\",\n  \"is_important\": true,\n  \"win_loss\": \"none\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "game screen shows 2x2 split with four frames",
+          "top-left frame is oldest, bottom-right is NOW"
+        ],
+        "current_state": "pixelated 2D game with player on ground, buildings, and sky",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "player in game with no visible win/loss",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "bottom-right frame is NOW, showing updated view",
+        "causal_candidates": [
+          "frame sequence shows progression",
+          "player position and view changed"
+        ],
+        "relation_to_past": "frames show sequential progression",
+        "win_loss_evidence": "none visible",
+        "importance": 0.9,
+        "uncertainty": 0.1,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "game screen shows 2x2 split with four frames",
+          "top-left frame is oldest, bottom-right is NOW"
+        ],
+        "current_state": "pixelated 2D game with player on ground, buildings, and sky",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "player in game with no visible win/loss",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "normal_play"
+        ],
+        "change_since_previous": "bottom-right frame is NOW, showing updated view",
+        "causal_candidates": [
+          "frame sequence shows progression",
+          "player position and view changed"
+        ],
+        "relation_to_past": "frames show sequential progression",
+        "win_loss_evidence": "none visible",
+        "importance": 0.9,
+        "uncertainty": 0.1,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 10.715
+    },
+    {
+      "window_id": "s106_sema_0007_bobs_game_puzzle_013",
+      "index": 7,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"game screen shows 2x2 frame sequence\",\n    \"game object moves from left to right\"\n  ],\n  \"current_state\": \"game object moves across screen\",\n  \"important_events\": [\n    {\n      \"event_type\": \"normal_play\",\n      \"evidence\": \"game object moves from left to right\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"game object moves from left to right\",\n  \"causal_candidates\": [\n    \"game object moves\",\n    \"game object changes position\"\n  ],\n  \"relation_to_past\": \"game object moves from left to right\",\n  \"win_loss_evidence\": \"none\",\n  \"importance\": 0.95,\n  \"uncertainty\": 0.05,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"normal_play\",\n  \"is_important\": true,\n  \"win_loss\": \"none\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "game screen shows 2x2 frame sequence",
+          "game object moves from left to right"
+        ],
+        "current_state": "game object moves across screen",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "game object moves from left to right",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "game object moves from left to right",
+        "causal_candidates": [
+          "game object moves",
+          "game object changes position"
+        ],
+        "relation_to_past": "game object moves from left to right",
+        "win_loss_evidence": "none",
+        "importance": 0.95,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "game screen shows 2x2 frame sequence",
+          "game object moves from left to right"
+        ],
+        "current_state": "game object moves across screen",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "game object moves from left to right",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "normal_play"
+        ],
+        "change_since_previous": "game object moves from left to right",
+        "causal_candidates": [
+          "game object moves",
+          "game object changes position"
+        ],
+        "relation_to_past": "game object moves from left to right",
+        "win_loss_evidence": "none",
+        "importance": 0.95,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 9.995
+    },
+    {
+      "window_id": "s106_sema_0008_bobs_game_puzzle_058",
+      "index": 8,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"game screen with Tetris-like blocks\",\n    \"frames show different time points\"\n  ],\n  \"current_state\": \"Tetris game in progress with colorful blocks falling\",\n  \"important_events\": [\n    {\n      \"event_type\": \"normal_play\",\n      \"evidence\": \"blocks falling in game\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"frames show different time points, no clear change\",\n  \"causal_candidates\": [\n    \"time progression in game\",\n    \"game loop\"\n  ],\n  \"relation_to_past\": \"frames show sequential time progression\",\n  \"win_loss_evidence\": \"none\",\n  \"importance\": 0.9,\n  \"uncertainty\": 0.1,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"normal_play\",\n  \"is_important\": true,\n  \"win_loss\": \"none\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "game screen with Tetris-like blocks",
+          "frames show different time points"
+        ],
+        "current_state": "Tetris game in progress with colorful blocks falling",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "blocks falling in game",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "frames show different time points, no clear change",
+        "causal_candidates": [
+          "time progression in game",
+          "game loop"
+        ],
+        "relation_to_past": "frames show sequential time progression",
+        "win_loss_evidence": "none",
+        "importance": 0.9,
+        "uncertainty": 0.1,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "game screen with Tetris-like blocks",
+          "frames show different time points"
+        ],
+        "current_state": "Tetris game in progress with colorful blocks falling",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "blocks falling in game",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "normal_play"
+        ],
+        "change_since_previous": "frames show different time points, no clear change",
+        "causal_candidates": [
+          "time progression in game",
+          "game loop"
+        ],
+        "relation_to_past": "frames show sequential time progression",
+        "win_loss_evidence": "none",
+        "importance": 0.9,
+        "uncertainty": 0.1,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 9.746
+    },
+    {
+      "window_id": "s106_sema_0010_junk_runner_64_083",
+      "index": 10,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"game screen shows four frames of a robot\",\n    \"robot has wheels and a repair interface\"\n  ],\n  \"current_state\": \"robot with repair interface showing 'Repair complete'\",\n  \"important_events\": [\n    {\n      \"event_type\": \"repair_complete\",\n      \"evidence\": \"Repair complete banner appears\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"repair complete message appears\",\n  \"causal_candidates\": [\n    \"robot completed repair\",\n    \"repair process finished\"\n  ],\n  \"relation_to_past\": \"repair process completed\",\n  \"win_loss_evidence\": \"Repair complete\",\n  \"importance\": 0.95,\n  \"uncertainty\": 0.05,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"repair_complete\",\n  \"is_important\": true,\n  \"win_loss\": \"win\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "game screen shows four frames of a robot",
+          "robot has wheels and a repair interface"
+        ],
+        "current_state": "robot with repair interface showing 'Repair complete'",
+        "important_events": [
+          {
+            "event_type": "repair_complete",
+            "evidence": "Repair complete banner appears",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "repair complete message appears",
+        "causal_candidates": [
+          "robot completed repair",
+          "repair process finished"
+        ],
+        "relation_to_past": "repair process completed",
+        "win_loss_evidence": "Repair complete",
+        "importance": 0.95,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "repair_complete",
+        "is_important": true,
+        "win_loss": "win",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "game screen shows four frames of a robot",
+          "robot has wheels and a repair interface"
+        ],
+        "current_state": "robot with repair interface showing 'Repair complete'",
+        "important_events": [
+          {
+            "event_type": "repair_complete",
+            "evidence": "Repair complete banner appears",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "repair_complete"
+        ],
+        "change_since_previous": "repair complete message appears",
+        "causal_candidates": [
+          "robot completed repair",
+          "repair process finished"
+        ],
+        "relation_to_past": "repair process completed",
+        "win_loss_evidence": "Repair complete",
+        "importance": 0.95,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "repair_complete",
+        "is_important": true,
+        "win_loss": "win",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 9.599
+    },
+    {
+      "window_id": "s106_sema_0011_junk_runner_64_202",
+      "index": 11,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"game screen shows four frames of a desert landscape\",\n    \"character is in a 3D environment with red rock formations\"\n  ],\n  \"current_state\": \"character standing in a desert landscape with red rock formations\",\n  \"important_events\": [\n    {\n      \"event_type\": \"normal_play\",\n      \"evidence\": \"character is stationary in a desert environment\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"character position unchanged\",\n  \"causal_candidates\": [\n    \"character remains in same position\",\n    \"no visible action or change\"\n  ],\n  \"relation_to_past\": \"no prior events visible\",\n  \"win_loss_evidence\": \"none visible\",\n  \"importance\": 0.95,\n  \"uncertainty\": 0.05,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"normal_play\",\n  \"is_important\": true,\n  \"win_loss\": \"none\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "game screen shows four frames of a desert landscape",
+          "character is in a 3D environment with red rock formations"
+        ],
+        "current_state": "character standing in a desert landscape with red rock formations",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "character is stationary in a desert environment",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "character position unchanged",
+        "causal_candidates": [
+          "character remains in same position",
+          "no visible action or change"
+        ],
+        "relation_to_past": "no prior events visible",
+        "win_loss_evidence": "none visible",
+        "importance": 0.95,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "game screen shows four frames of a desert landscape",
+          "character is in a 3D environment with red rock formations"
+        ],
+        "current_state": "character standing in a desert landscape with red rock formations",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "character is stationary in a desert environment",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "normal_play"
+        ],
+        "change_since_previous": "character position unchanged",
+        "causal_candidates": [
+          "character remains in same position",
+          "no visible action or change"
+        ],
+        "relation_to_past": "no prior events visible",
+        "win_loss_evidence": "none visible",
+        "importance": 0.95,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 10.214
+    },
+    {
+      "window_id": "s106_sema_0012_junk_runner_64_220",
+      "index": 12,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"game screen shows four frames of a desert environment\",\n    \"a small character is on the ground in the center\"\n  ],\n  \"current_state\": \"desert landscape with a character standing on the ground\",\n  \"important_events\": [\n    {\n      \"event_type\": \"enemy_spawn\",\n      \"evidence\": \"small dark figures appear on the right side of the screen\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"enemy figures appear on the right side\",\n  \"causal_candidates\": [\n    \"enemy figures appear\",\n    \"character is stationary\"\n  ],\n  \"relation_to_past\": \"enemy figures appear after the character is stationary\",\n  \"win_loss_evidence\": \"none visible\",\n  \"importance\": 0.9,\n  \"uncertainty\": 0.1,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"enemy_spawn\",\n  \"is_important\": true,\n  \"win_loss\": \"uncertain\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "game screen shows four frames of a desert environment",
+          "a small character is on the ground in the center"
+        ],
+        "current_state": "desert landscape with a character standing on the ground",
+        "important_events": [
+          {
+            "event_type": "enemy_spawn",
+            "evidence": "small dark figures appear on the right side of the screen",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "enemy figures appear on the right side",
+        "causal_candidates": [
+          "enemy figures appear",
+          "character is stationary"
+        ],
+        "relation_to_past": "enemy figures appear after the character is stationary",
+        "win_loss_evidence": "none visible",
+        "importance": 0.9,
+        "uncertainty": 0.1,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "enemy_spawn",
+        "is_important": true,
+        "win_loss": "uncertain",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "game screen shows four frames of a desert environment",
+          "a small character is on the ground in the center"
+        ],
+        "current_state": "desert landscape with a character standing on the ground",
+        "important_events": [
+          {
+            "event_type": "enemy_spawn",
+            "evidence": "small dark figures appear on the right side of the screen",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "enemy_spawn"
+        ],
+        "change_since_previous": "enemy figures appear on the right side",
+        "causal_candidates": [
+          "enemy figures appear",
+          "character is stationary"
+        ],
+        "relation_to_past": "enemy figures appear after the character is stationary",
+        "win_loss_evidence": "none visible",
+        "importance": 0.9,
+        "uncertainty": 0.1,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "enemy_spawn",
+        "is_important": true,
+        "win_loss": "uncertain",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 10.504
+    },
+    {
+      "window_id": "s106_sema_0013_junk_runner_64_240",
+      "index": 13,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"game screen shows four frames of a 2D game\",\n    \"game character is in a desert environment\"\n  ],\n  \"current_state\": \"character in desert, moving forward\",\n  \"important_events\": [\n    {\n      \"event_type\": \"normal_play\",\n      \"evidence\": \"character moving forward in desert\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"character position changed from left to right\",\n  \"causal_candidates\": [\n    \"character moving forward\",\n    \"game frame progression\"\n  ],\n  \"relation_to_past\": \"character moves from left to right\",\n  \"win_loss_evidence\": \"none\",\n  \"importance\": 0.95,\n  \"uncertainty\": 0.05,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"normal_play\",\n  \"is_important\": true,\n  \"win_loss\": \"none\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "game screen shows four frames of a 2D game",
+          "game character is in a desert environment"
+        ],
+        "current_state": "character in desert, moving forward",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "character moving forward in desert",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "character position changed from left to right",
+        "causal_candidates": [
+          "character moving forward",
+          "game frame progression"
+        ],
+        "relation_to_past": "character moves from left to right",
+        "win_loss_evidence": "none",
+        "importance": 0.95,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "game screen shows four frames of a 2D game",
+          "game character is in a desert environment"
+        ],
+        "current_state": "character in desert, moving forward",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "character moving forward in desert",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "normal_play"
+        ],
+        "change_since_previous": "character position changed from left to right",
+        "causal_candidates": [
+          "character moving forward",
+          "game frame progression"
+        ],
+        "relation_to_past": "character moves from left to right",
+        "win_loss_evidence": "none",
+        "importance": 0.95,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 10.02
+    },
+    {
+      "window_id": "s106_sema_0030_redeclipse_017",
+      "index": 30,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"game screen showing four frames of a first-person shooter\",\n    \"frames show a game in progress with a character in a building environment\"\n  ],\n  \"current_state\": \"player in a building environment with a weapon, looking at a blue door\",\n  \"important_events\": [\n    {\n      \"event_type\": \"normal_play\",\n      \"evidence\": \"player is in a building environment with a weapon\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"frame 4/4 is now, showing the same environment with a different time of day\",\n  \"causal_candidates\": [\n    \"time of day changing\",\n    \"game state progression\"\n  ],\n  \"relation_to_past\": \"frames show a sequence of gameplay\",\n  \"win_loss_evidence\": \"none\",\n  \"importance\": 0.85,\n  \"uncertainty\": 0.15,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"normal_play\",\n  \"is_important\": true,\n  \"win_loss\": \"none\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "game screen showing four frames of a first-person shooter",
+          "frames show a game in progress with a character in a building environment"
+        ],
+        "current_state": "player in a building environment with a weapon, looking at a blue door",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "player is in a building environment with a weapon",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "frame 4/4 is now, showing the same environment with a different time of day",
+        "causal_candidates": [
+          "time of day changing",
+          "game state progression"
+        ],
+        "relation_to_past": "frames show a sequence of gameplay",
+        "win_loss_evidence": "none",
+        "importance": 0.85,
+        "uncertainty": 0.15,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "game screen showing four frames of a first-person shooter",
+          "frames show a game in progress with a character in a building environment"
+        ],
+        "current_state": "player in a building environment with a weapon, looking at a blue door",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "player is in a building environment with a weapon",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "normal_play"
+        ],
+        "change_since_previous": "frame 4/4 is now, showing the same environment with a different time of day",
+        "causal_candidates": [
+          "time of day changing",
+          "game state progression"
+        ],
+        "relation_to_past": "frames show a sequence of gameplay",
+        "win_loss_evidence": "none",
+        "importance": 0.85,
+        "uncertainty": 0.15,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 11.283
+    },
+    {
+      "window_id": "s106_sema_0037_redeclipse_070",
+      "index": 37,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"player in first-person view\",\n    \"two guns in hands\",\n    \"blood on floor\",\n    \"enemy in distance\"\n  ],\n  \"current_state\": \"player shoots enemy in corridor\",\n  \"important_events\": [\n    {\n      \"event_type\": \"attack\",\n      \"evidence\": \"player fires weapon at enemy\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"enemy is now visible\",\n  \"causal_candidates\": [\n    \"enemy is attacking\",\n    \"player is shooting\"\n  ],\n  \"relation_to_past\": \"enemy is now visible\",\n  \"win_loss_evidence\": \"none\",\n  \"importance\": 0.9,\n  \"uncertainty\": 0.1,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"attack\",\n  \"is_important\": true,\n  \"win_loss\": \"none\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "player in first-person view",
+          "two guns in hands",
+          "blood on floor",
+          "enemy in distance"
+        ],
+        "current_state": "player shoots enemy in corridor",
+        "important_events": [
+          {
+            "event_type": "attack",
+            "evidence": "player fires weapon at enemy",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "enemy is now visible",
+        "causal_candidates": [
+          "enemy is attacking",
+          "player is shooting"
+        ],
+        "relation_to_past": "enemy is now visible",
+        "win_loss_evidence": "none",
+        "importance": 0.9,
+        "uncertainty": 0.1,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "attack",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "player in first-person view",
+          "two guns in hands",
+          "blood on floor",
+          "enemy in distance"
+        ],
+        "current_state": "player shoots enemy in corridor",
+        "important_events": [
+          {
+            "event_type": "attack",
+            "evidence": "player fires weapon at enemy",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "attack"
+        ],
+        "change_since_previous": "enemy is now visible",
+        "causal_candidates": [
+          "enemy is attacking",
+          "player is shooting"
+        ],
+        "relation_to_past": "enemy is now visible",
+        "win_loss_evidence": "none",
+        "importance": 0.9,
+        "uncertainty": 0.1,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "attack",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 9.594
+    },
+    {
+      "window_id": "s106_sema_0045_supertux_104",
+      "index": 45,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"game screen shows 2x2 frame split\",\n    \"four frames showing same scene\"\n  ],\n  \"current_state\": \"pixel art game scene with igloos and platform\",\n  \"important_events\": [\n    {\n      \"event_type\": \"normal_play\",\n      \"evidence\": \"no visible events or changes\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"no clear change\",\n  \"causal_candidates\": [\n    \"frame 4/4 is now\",\n    \"no new events\"\n  ],\n  \"relation_to_past\": \"no prior events visible\",\n  \"win_loss_evidence\": \"none visible\",\n  \"importance\": 0.95,\n  \"uncertainty\": 0.05,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"normal_play\",\n  \"is_important\": true,\n  \"win_loss\": \"none\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "game screen shows 2x2 frame split",
+          "four frames showing same scene"
+        ],
+        "current_state": "pixel art game scene with igloos and platform",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "no visible events or changes",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "no clear change",
+        "causal_candidates": [
+          "frame 4/4 is now",
+          "no new events"
+        ],
+        "relation_to_past": "no prior events visible",
+        "win_loss_evidence": "none visible",
+        "importance": 0.95,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "game screen shows 2x2 frame split",
+          "four frames showing same scene"
+        ],
+        "current_state": "pixel art game scene with igloos and platform",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "no visible events or changes",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "normal_play"
+        ],
+        "change_since_previous": "no clear change",
+        "causal_candidates": [
+          "frame 4/4 is now",
+          "no new events"
+        ],
+        "relation_to_past": "no prior events visible",
+        "win_loss_evidence": "none visible",
+        "importance": 0.95,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 9.833
+    },
+    {
+      "window_id": "s106_sema_0046_supertux_186",
+      "index": 46,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"Game screen shows two frames of a pixel art scene\",\n    \"Scene is an icy landscape with igloos and buildings\"\n  ],\n  \"current_state\": \"Icy landscape with igloos and buildings\",\n  \"important_events\": [\n    {\n      \"event_type\": \"normal_play\",\n      \"evidence\": \"Player character is visible in the scene\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"Frame 4/4 is now showing, with the same scene as previous frames\",\n  \"causal_candidates\": [\n    \"Player character has moved\",\n    \"Game is in a loop or repeat\"\n  ],\n  \"relation_to_past\": \"No prior events visible\",\n  \"win_loss_evidence\": \"None visible\",\n  \"importance\": 0.85,\n  \"uncertainty\": 0.15,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"normal_play\",\n  \"is_important\": true,\n  \"win_loss\": \"none\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "Game screen shows two frames of a pixel art scene",
+          "Scene is an icy landscape with igloos and buildings"
+        ],
+        "current_state": "Icy landscape with igloos and buildings",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "Player character is visible in the scene",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "Frame 4/4 is now showing, with the same scene as previous frames",
+        "causal_candidates": [
+          "Player character has moved",
+          "Game is in a loop or repeat"
+        ],
+        "relation_to_past": "No prior events visible",
+        "win_loss_evidence": "None visible",
+        "importance": 0.85,
+        "uncertainty": 0.15,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "Game screen shows two frames of a pixel art scene",
+          "Scene is an icy landscape with igloos and buildings"
+        ],
+        "current_state": "Icy landscape with igloos and buildings",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "Player character is visible in the scene",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "normal_play"
+        ],
+        "change_since_previous": "Frame 4/4 is now showing, with the same scene as previous frames",
+        "causal_candidates": [
+          "Player character has moved",
+          "Game is in a loop or repeat"
+        ],
+        "relation_to_past": "No prior events visible",
+        "win_loss_evidence": "None visible",
+        "importance": 0.85,
+        "uncertainty": 0.15,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 10.704
+    },
+    {
+      "window_id": "s106_prox_0066_0ad_alpha12_003",
+      "index": 66,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"Frame 1/4 t=1.0s\",\n    \"Frame 2/4 t=1.0s\",\n    \"Frame 3/4 t=2.0s\",\n    \"Frame 4/4 t=3.0s (NOW)\"\n  ],\n  \"current_state\": \"Game frames 1-4 displayed in sequence, with frame 4 now active.\",\n  \"important_events\": [\n    {\n      \"event_type\": \"normal_play\",\n      \"evidence\": \"Frames show sequential progression of game state.\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"Frame 4 is now active (NOW), replacing previous frames.\",\n  \"causal_candidates\": [\n    \"Frame 4 is now active\",\n    \"Game state is progressing\"\n  ],\n  \"relation_to_past\": \"Frame 4 is the current frame, following previous frames.\",\n  \"win_loss_evidence\": \"none\",\n  \"importance\": 0.95,\n  \"uncertainty\": 0.05,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"normal_play\",\n  \"is_important\": true,\n  \"win_loss\": \"none\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "Frame 1/4 t=1.0s",
+          "Frame 2/4 t=1.0s",
+          "Frame 3/4 t=2.0s",
+          "Frame 4/4 t=3.0s (NOW)"
+        ],
+        "current_state": "Game frames 1-4 displayed in sequence, with frame 4 now active.",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "Frames show sequential progression of game state.",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "Frame 4 is now active (NOW), replacing previous frames.",
+        "causal_candidates": [
+          "Frame 4 is now active",
+          "Game state is progressing"
+        ],
+        "relation_to_past": "Frame 4 is the current frame, following previous frames.",
+        "win_loss_evidence": "none",
+        "importance": 0.95,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "Frame 1/4 t=1.0s",
+          "Frame 2/4 t=1.0s",
+          "Frame 3/4 t=2.0s",
+          "Frame 4/4 t=3.0s (NOW)"
+        ],
+        "current_state": "Game frames 1-4 displayed in sequence, with frame 4 now active.",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "Frames show sequential progression of game state.",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "normal_play"
+        ],
+        "change_since_previous": "Frame 4 is now active (NOW), replacing previous frames.",
+        "causal_candidates": [
+          "Frame 4 is now active",
+          "Game state is progressing"
+        ],
+        "relation_to_past": "Frame 4 is the current frame, following previous frames.",
+        "win_loss_evidence": "none",
+        "importance": 0.95,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 12.509
+    },
+    {
+      "window_id": "s106_prox_0067_0ad_alpha12_009",
+      "index": 67,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"Frame 1/4 t=5.0s\",\n    \"Frame 2/4 t=7.0s\",\n    \"Frame 3/4 t=8.0s\",\n    \"Frame 4/4 t=9.0s (NOW)\"\n  ],\n  \"current_state\": \"Game frames 1-4 displayed, with frame 4 now active\",\n  \"important_events\": [\n    {\n      \"event_type\": \"normal_play\",\n      \"evidence\": \"Frames 1-4 show sequential progression\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"Frame 4 is now active (NOW) while previous frames are inactive\",\n  \"causal_candidates\": [\n    \"Frame 4 is now active\",\n    \"Frame 4 is the last frame shown\"\n  ],\n  \"relation_to_past\": \"Frame 4 is the current frame, following previous frames\",\n  \"win_loss_evidence\": \"none\",\n  \"importance\": 0.9,\n  \"uncertainty\": 0.1,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"normal_play\",\n  \"is_important\": true,\n  \"win_loss\": \"none\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "Frame 1/4 t=5.0s",
+          "Frame 2/4 t=7.0s",
+          "Frame 3/4 t=8.0s",
+          "Frame 4/4 t=9.0s (NOW)"
+        ],
+        "current_state": "Game frames 1-4 displayed, with frame 4 now active",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "Frames 1-4 show sequential progression",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "Frame 4 is now active (NOW) while previous frames are inactive",
+        "causal_candidates": [
+          "Frame 4 is now active",
+          "Frame 4 is the last frame shown"
+        ],
+        "relation_to_past": "Frame 4 is the current frame, following previous frames",
+        "win_loss_evidence": "none",
+        "importance": 0.9,
+        "uncertainty": 0.1,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "Frame 1/4 t=5.0s",
+          "Frame 2/4 t=7.0s",
+          "Frame 3/4 t=8.0s",
+          "Frame 4/4 t=9.0s (NOW)"
+        ],
+        "current_state": "Game frames 1-4 displayed, with frame 4 now active",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "Frames 1-4 show sequential progression",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "normal_play"
+        ],
+        "change_since_previous": "Frame 4 is now active (NOW) while previous frames are inactive",
+        "causal_candidates": [
+          "Frame 4 is now active",
+          "Frame 4 is the last frame shown"
+        ],
+        "relation_to_past": "Frame 4 is the current frame, following previous frames",
+        "win_loss_evidence": "none",
+        "importance": 0.9,
+        "uncertainty": 0.1,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 12.697
+    },
+    {
+      "window_id": "s106_prox_0068_0ad_alpha12_015",
+      "index": 68,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"Frame 1/4 t 11.0s\",\n    \"Frame 2/4 t 13.0s\",\n    \"Frame 3/4 t 14.0s\",\n    \"Frame 4/4 t 15.0s (NOW)\"\n  ],\n  \"current_state\": \"Game frames 1-4 displayed, with frame 4 now active\",\n  \"important_events\": [\n    {\n      \"event_type\": \"normal_play\",\n      \"evidence\": \"Frames 1-4 show sequential progression\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"Frame 4 is now active (NOW) while previous frames are displayed\",\n  \"causal_candidates\": [\n    \"Frame 4 is now active\",\n    \"Game is progressing through frames\"\n  ],\n  \"relation_to_past\": \"Frame 4 is the current frame, showing progression from previous frames\",\n  \"win_loss_evidence\": \"none\",\n  \"importance\": 0.9,\n  \"uncertainty\": 0.1,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"normal_play\",\n  \"is_important\": true,\n  \"win_loss\": \"none\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "Frame 1/4 t 11.0s",
+          "Frame 2/4 t 13.0s",
+          "Frame 3/4 t 14.0s",
+          "Frame 4/4 t 15.0s (NOW)"
+        ],
+        "current_state": "Game frames 1-4 displayed, with frame 4 now active",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "Frames 1-4 show sequential progression",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "Frame 4 is now active (NOW) while previous frames are displayed",
+        "causal_candidates": [
+          "Frame 4 is now active",
+          "Game is progressing through frames"
+        ],
+        "relation_to_past": "Frame 4 is the current frame, showing progression from previous frames",
+        "win_loss_evidence": "none",
+        "importance": 0.9,
+        "uncertainty": 0.1,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "Frame 1/4 t 11.0s",
+          "Frame 2/4 t 13.0s",
+          "Frame 3/4 t 14.0s",
+          "Frame 4/4 t 15.0s (NOW)"
+        ],
+        "current_state": "Game frames 1-4 displayed, with frame 4 now active",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "Frames 1-4 show sequential progression",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "normal_play"
+        ],
+        "change_since_previous": "Frame 4 is now active (NOW) while previous frames are displayed",
+        "causal_candidates": [
+          "Frame 4 is now active",
+          "Game is progressing through frames"
+        ],
+        "relation_to_past": "Frame 4 is the current frame, showing progression from previous frames",
+        "win_loss_evidence": "none",
+        "importance": 0.9,
+        "uncertainty": 0.1,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 12.863
+    },
+    {
+      "window_id": "s106_prox_0069_0ad_alpha12_021",
+      "index": 69,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"Frame 1/4 t 17.0s\",\n    \"Frame 2/4 t 19.0s\",\n    \"Frame 3/4 t 20.0s\",\n    \"Frame 4/4 t 21.0s (NOW)\"\n  ],\n  \"current_state\": \"Game frames 1-4, with frame 4 now active\",\n  \"important_events\": [\n    {\n      \"event_type\": \"normal_play\",\n      \"evidence\": \"Frames 1-4 show game progression\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"Frame 4 is now active (NOW) while previous frames are inactive\",\n  \"causal_candidates\": [\n    \"Frame 4 is now active\",\n    \"Game is progressing to the final frame\"\n  ],\n  \"relation_to_past\": \"Frame 4 is the current frame, following previous frames\",\n  \"win_loss_evidence\": \"none\",\n  \"importance\": 0.9,\n  \"uncertainty\": 0.1,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"normal_play\",\n  \"is_important\": true,\n  \"win_loss\": \"none\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "Frame 1/4 t 17.0s",
+          "Frame 2/4 t 19.0s",
+          "Frame 3/4 t 20.0s",
+          "Frame 4/4 t 21.0s (NOW)"
+        ],
+        "current_state": "Game frames 1-4, with frame 4 now active",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "Frames 1-4 show game progression",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "Frame 4 is now active (NOW) while previous frames are inactive",
+        "causal_candidates": [
+          "Frame 4 is now active",
+          "Game is progressing to the final frame"
+        ],
+        "relation_to_past": "Frame 4 is the current frame, following previous frames",
+        "win_loss_evidence": "none",
+        "importance": 0.9,
+        "uncertainty": 0.1,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "Frame 1/4 t 17.0s",
+          "Frame 2/4 t 19.0s",
+          "Frame 3/4 t 20.0s",
+          "Frame 4/4 t 21.0s (NOW)"
+        ],
+        "current_state": "Game frames 1-4, with frame 4 now active",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "Frames 1-4 show game progression",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "normal_play"
+        ],
+        "change_since_previous": "Frame 4 is now active (NOW) while previous frames are inactive",
+        "causal_candidates": [
+          "Frame 4 is now active",
+          "Game is progressing to the final frame"
+        ],
+        "relation_to_past": "Frame 4 is the current frame, following previous frames",
+        "win_loss_evidence": "none",
+        "importance": 0.9,
+        "uncertainty": 0.1,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 12.663
+    },
+    {
+      "window_id": "s106_prox_0070_0ad_alpha12_027",
+      "index": 70,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"Frame 1/4 t-23.0s\",\n    \"Frame 2/4 t-25.0s\",\n    \"Frame 3/4 t-26.0s\",\n    \"Frame 4/4 t-27.0s (NOW)\"\n  ],\n  \"current_state\": \"Game frames 1-4 displayed, with frame 4 now active\",\n  \"important_events\": [\n    {\n      \"event_type\": \"normal_play\",\n      \"evidence\": \"Frames 1-4 show game progression\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"Frame 4 is now active (NOW) while previous frames are inactive\",\n  \"causal_candidates\": [\n    \"Frame 4 is now active\",\n    \"Game is progressing through frames\"\n  ],\n  \"relation_to_past\": \"Frame 4 is the current frame, following previous frames\",\n  \"win_loss_evidence\": \"none\",\n  \"importance\": 0.95,\n  \"uncertainty\": 0.05,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"normal_play\",\n  \"is_important\": true,\n  \"win_loss\": \"none\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "Frame 1/4 t-23.0s",
+          "Frame 2/4 t-25.0s",
+          "Frame 3/4 t-26.0s",
+          "Frame 4/4 t-27.0s (NOW)"
+        ],
+        "current_state": "Game frames 1-4 displayed, with frame 4 now active",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "Frames 1-4 show game progression",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "Frame 4 is now active (NOW) while previous frames are inactive",
+        "causal_candidates": [
+          "Frame 4 is now active",
+          "Game is progressing through frames"
+        ],
+        "relation_to_past": "Frame 4 is the current frame, following previous frames",
+        "win_loss_evidence": "none",
+        "importance": 0.95,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "Frame 1/4 t-23.0s",
+          "Frame 2/4 t-25.0s",
+          "Frame 3/4 t-26.0s",
+          "Frame 4/4 t-27.0s (NOW)"
+        ],
+        "current_state": "Game frames 1-4 displayed, with frame 4 now active",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "Frames 1-4 show game progression",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "normal_play"
+        ],
+        "change_since_previous": "Frame 4 is now active (NOW) while previous frames are inactive",
+        "causal_candidates": [
+          "Frame 4 is now active",
+          "Game is progressing through frames"
+        ],
+        "relation_to_past": "Frame 4 is the current frame, following previous frames",
+        "win_loss_evidence": "none",
+        "importance": 0.95,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 12.953
+    },
+    {
+      "window_id": "s106_prox_0090_bobs_game_puzzle_012",
+      "index": 90,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"game screen shows two frames with different visual states\",\n    \"top-left frame shows a device with a blue aura\",\n    \"bottom-right frame shows a device with a purple pattern\"\n  ],\n  \"current_state\": \"game screen with two frames showing different visual states\",\n  \"important_events\": [\n    {\n      \"event_type\": \"benign_change\",\n      \"evidence\": \"visual state change from blue to purple\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"visual state changed from blue to purple\",\n  \"causal_candidates\": [\n    \"visual effect of game state change\",\n    \"game environment transition\"\n  ],\n  \"relation_to_past\": \"visual state change from previous frame\",\n  \"win_loss_evidence\": \"none visible\",\n  \"importance\": 0.9,\n  \"uncertainty\": 0.1,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"benign_change\",\n  \"is_important\": true,\n  \"win_loss\": \"none\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "game screen shows two frames with different visual states",
+          "top-left frame shows a device with a blue aura",
+          "bottom-right frame shows a device with a purple pattern"
+        ],
+        "current_state": "game screen with two frames showing different visual states",
+        "important_events": [
+          {
+            "event_type": "benign_change",
+            "evidence": "visual state change from blue to purple",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "visual state changed from blue to purple",
+        "causal_candidates": [
+          "visual effect of game state change",
+          "game environment transition"
+        ],
+        "relation_to_past": "visual state change from previous frame",
+        "win_loss_evidence": "none visible",
+        "importance": 0.9,
+        "uncertainty": 0.1,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "benign_change",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "game screen shows two frames with different visual states",
+          "top-left frame shows a device with a blue aura",
+          "bottom-right frame shows a device with a purple pattern"
+        ],
+        "current_state": "game screen with two frames showing different visual states",
+        "important_events": [
+          {
+            "event_type": "benign_change",
+            "evidence": "visual state change from blue to purple",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "benign_change"
+        ],
+        "change_since_previous": "visual state changed from blue to purple",
+        "causal_candidates": [
+          "visual effect of game state change",
+          "game environment transition"
+        ],
+        "relation_to_past": "visual state change from previous frame",
+        "win_loss_evidence": "none visible",
+        "importance": 0.9,
+        "uncertainty": 0.1,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "benign_change",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 11.026
+    },
+    {
+      "window_id": "s106_prox_0091_bobs_game_puzzle_024",
+      "index": 91,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"game screen with 2x2 frame grid\",\n    \"frames show game progression\"\n  ],\n  \"current_state\": \"game in progress with 2x2 frame display\",\n  \"important_events\": [\n    {\n      \"event_type\": \"normal_play\",\n      \"evidence\": \"game screen with 2x2 frame display\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"game state updated from previous frame\",\n  \"causal_candidates\": [\n    \"game frame update\",\n    \"time progression\"\n  ],\n  \"relation_to_past\": \"game state updated from previous frame\",\n  \"win_loss_evidence\": \"none visible\",\n  \"importance\": 0.95,\n  \"uncertainty\": 0.05,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"normal_play\",\n  \"is_important\": true,\n  \"win_loss\": \"none\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "game screen with 2x2 frame grid",
+          "frames show game progression"
+        ],
+        "current_state": "game in progress with 2x2 frame display",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "game screen with 2x2 frame display",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "game state updated from previous frame",
+        "causal_candidates": [
+          "game frame update",
+          "time progression"
+        ],
+        "relation_to_past": "game state updated from previous frame",
+        "win_loss_evidence": "none visible",
+        "importance": 0.95,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "game screen with 2x2 frame grid",
+          "frames show game progression"
+        ],
+        "current_state": "game in progress with 2x2 frame display",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "game screen with 2x2 frame display",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "normal_play"
+        ],
+        "change_since_previous": "game state updated from previous frame",
+        "causal_candidates": [
+          "game frame update",
+          "time progression"
+        ],
+        "relation_to_past": "game state updated from previous frame",
+        "win_loss_evidence": "none visible",
+        "importance": 0.95,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 10.023
+    },
+    {
+      "window_id": "s106_prox_0092_bobs_game_puzzle_055",
+      "index": 92,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"game screen with two rows of four panels\",\n    \"game in progress with colorful blocks\"\n  ],\n  \"current_state\": \"game in progress with colorful blocks on screen\",\n  \"important_events\": [\n    {\n      \"event_type\": \"normal_play\",\n      \"evidence\": \"game screen with colorful blocks on screen\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"game state unchanged\",\n  \"causal_candidates\": [\n    \"game continues\",\n    \"no clear cause visible\"\n  ],\n  \"relation_to_past\": \"no prior events visible\",\n  \"win_loss_evidence\": \"none visible\",\n  \"importance\": 0.95,\n  \"uncertainty\": 0.05,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"normal_play\",\n  \"is_important\": true,\n  \"win_loss\": \"none\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "game screen with two rows of four panels",
+          "game in progress with colorful blocks"
+        ],
+        "current_state": "game in progress with colorful blocks on screen",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "game screen with colorful blocks on screen",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "game state unchanged",
+        "causal_candidates": [
+          "game continues",
+          "no clear cause visible"
+        ],
+        "relation_to_past": "no prior events visible",
+        "win_loss_evidence": "none visible",
+        "importance": 0.95,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "game screen with two rows of four panels",
+          "game in progress with colorful blocks"
+        ],
+        "current_state": "game in progress with colorful blocks on screen",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "game screen with colorful blocks on screen",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "normal_play"
+        ],
+        "change_since_previous": "game state unchanged",
+        "causal_candidates": [
+          "game continues",
+          "no clear cause visible"
+        ],
+        "relation_to_past": "no prior events visible",
+        "win_loss_evidence": "none visible",
+        "importance": 0.95,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 9.671
+    },
+    {
+      "window_id": "s106_prox_0093_bobs_game_puzzle_079",
+      "index": 93,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"game screen shows four frames\",\n    \"top-left frame is oldest, bottom-right is NOW\"\n  ],\n  \"current_state\": \"game screen with pixelated object and glowing circles\",\n  \"important_events\": [\n    {\n      \"event_type\": \"normal_play\",\n      \"evidence\": \"game screen shows pixelated object and glowing circles\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"game state changes from older to newer frame\",\n  \"causal_candidates\": [\n    \"game frame progression\",\n    \"time-based animation\"\n  ],\n  \"relation_to_past\": \"frames show sequential progression\",\n  \"win_loss_evidence\": \"none visible\",\n  \"importance\": 0.95,\n  \"uncertainty\": 0.05,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"normal_play\",\n  \"is_important\": true,\n  \"win_loss\": \"none\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "game screen shows four frames",
+          "top-left frame is oldest, bottom-right is NOW"
+        ],
+        "current_state": "game screen with pixelated object and glowing circles",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "game screen shows pixelated object and glowing circles",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "game state changes from older to newer frame",
+        "causal_candidates": [
+          "game frame progression",
+          "time-based animation"
+        ],
+        "relation_to_past": "frames show sequential progression",
+        "win_loss_evidence": "none visible",
+        "importance": 0.95,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "game screen shows four frames",
+          "top-left frame is oldest, bottom-right is NOW"
+        ],
+        "current_state": "game screen with pixelated object and glowing circles",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "game screen shows pixelated object and glowing circles",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "normal_play"
+        ],
+        "change_since_previous": "game state changes from older to newer frame",
+        "causal_candidates": [
+          "game frame progression",
+          "time-based animation"
+        ],
+        "relation_to_past": "frames show sequential progression",
+        "win_loss_evidence": "none visible",
+        "importance": 0.95,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 10.044
+    },
+    {
+      "window_id": "s106_sema_0196_0ad_alpha12_053",
+      "index": 196,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"Frame 1/4 t=49.0s\",\n    \"Frame 2/4 t=51.0s\",\n    \"Frame 3/4 t=52.0s\",\n    \"Frame 4/4 t=53.0s (NOW)\"\n  ],\n  \"current_state\": \"Game frames 1-4 at 49.0s, 51.0s, 52.0s, 53.0s (NOW)\",\n  \"important_events\": [\n    {\n      \"event_type\": \"normal_play\",\n      \"evidence\": \"Frames 1-4 show game progression\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"Frame 4/4 is now displayed (NOW)\",\n  \"causal_candidates\": [\n    \"Frame 4/4 t=53.0s (NOW) is the current frame\",\n    \"Game is in progress with no clear event\"\n  ],\n  \"relation_to_past\": \"Frame 4/4 t=53.0s (NOW) is the latest frame\",\n  \"win_loss_evidence\": \"none visible\",\n  \"importance\": 0.95,\n  \"uncertainty\": 0.05,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"normal_play\",\n  \"is_important\": true,\n  \"win_loss\": \"none\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "Frame 1/4 t=49.0s",
+          "Frame 2/4 t=51.0s",
+          "Frame 3/4 t=52.0s",
+          "Frame 4/4 t=53.0s (NOW)"
+        ],
+        "current_state": "Game frames 1-4 at 49.0s, 51.0s, 52.0s, 53.0s (NOW)",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "Frames 1-4 show game progression",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "Frame 4/4 is now displayed (NOW)",
+        "causal_candidates": [
+          "Frame 4/4 t=53.0s (NOW) is the current frame",
+          "Game is in progress with no clear event"
+        ],
+        "relation_to_past": "Frame 4/4 t=53.0s (NOW) is the latest frame",
+        "win_loss_evidence": "none visible",
+        "importance": 0.95,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "Frame 1/4 t=49.0s",
+          "Frame 2/4 t=51.0s",
+          "Frame 3/4 t=52.0s",
+          "Frame 4/4 t=53.0s (NOW)"
+        ],
+        "current_state": "Game frames 1-4 at 49.0s, 51.0s, 52.0s, 53.0s (NOW)",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "Frames 1-4 show game progression",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "normal_play"
+        ],
+        "change_since_previous": "Frame 4/4 is now displayed (NOW)",
+        "causal_candidates": [
+          "Frame 4/4 t=53.0s (NOW) is the current frame",
+          "Game is in progress with no clear event"
+        ],
+        "relation_to_past": "Frame 4/4 t=53.0s (NOW) is the latest frame",
+        "win_loss_evidence": "none visible",
+        "importance": 0.95,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 14.846
+    },
+    {
+      "window_id": "s106_sema_0197_0ad_alpha12_065",
+      "index": 197,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"Frame 1/4 t-01.0s\",\n    \"Frame 2/4 t-03.0s\",\n    \"Frame 3/4 t-04.0s\",\n    \"Frame 4/4 t-05.0s (NOW)\"\n  ],\n  \"current_state\": \"Game frames 1-4 displayed, with frame 4 now active\",\n  \"important_events\": [\n    {\n      \"event_type\": \"normal_play\",\n      \"evidence\": \"Frames 1-4 show sequential progression\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"Frame 4 is now active (NOW) while previous frames are inactive\",\n  \"causal_candidates\": [\n    \"Frame 4 is now active\",\n    \"Game is progressing through frames\"\n  ],\n  \"relation_to_past\": \"Frame 4 is the current frame, following previous frames\",\n  \"win_loss_evidence\": \"none\",\n  \"importance\": 0.95,\n  \"uncertainty\": 0.05,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"normal_play\",\n  \"is_important\": true,\n  \"win_loss\": \"none\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "Frame 1/4 t-01.0s",
+          "Frame 2/4 t-03.0s",
+          "Frame 3/4 t-04.0s",
+          "Frame 4/4 t-05.0s (NOW)"
+        ],
+        "current_state": "Game frames 1-4 displayed, with frame 4 now active",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "Frames 1-4 show sequential progression",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "Frame 4 is now active (NOW) while previous frames are inactive",
+        "causal_candidates": [
+          "Frame 4 is now active",
+          "Game is progressing through frames"
+        ],
+        "relation_to_past": "Frame 4 is the current frame, following previous frames",
+        "win_loss_evidence": "none",
+        "importance": 0.95,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "Frame 1/4 t-01.0s",
+          "Frame 2/4 t-03.0s",
+          "Frame 3/4 t-04.0s",
+          "Frame 4/4 t-05.0s (NOW)"
+        ],
+        "current_state": "Game frames 1-4 displayed, with frame 4 now active",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "Frames 1-4 show sequential progression",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "normal_play"
+        ],
+        "change_since_previous": "Frame 4 is now active (NOW) while previous frames are inactive",
+        "causal_candidates": [
+          "Frame 4 is now active",
+          "Game is progressing through frames"
+        ],
+        "relation_to_past": "Frame 4 is the current frame, following previous frames",
+        "win_loss_evidence": "none",
+        "importance": 0.95,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 12.927
+    },
+    {
+      "window_id": "s106_sema_0198_0ad_alpha12_074",
+      "index": 198,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"Frame 1/4 t-70.0s\",\n    \"Frame 2/4 t-72.0s\",\n    \"Frame 3/4 t-73.0s\",\n    \"Frame 4/4 t-74.0s (NOW)\"\n  ],\n  \"current_state\": \"game screen with four frames, top-left oldest, bottom-right now\",\n  \"important_events\": [\n    {\n      \"event_type\": \"normal_play\",\n      \"evidence\": \"frames show game progression\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"frame 4/4 t-74.0s (NOW) is now visible\",\n  \"causal_candidates\": [\n    \"frame 4/4 t-74.0s (NOW) is the current frame\",\n    \"game is in progress\"\n  ],\n  \"relation_to_past\": \"frames show sequential progression\",\n  \"win_loss_evidence\": \"none visible\",\n  \"importance\": 0.85,\n  \"uncertainty\": 0.15,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"normal_play\",\n  \"is_important\": true,\n  \"win_loss\": \"none\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "Frame 1/4 t-70.0s",
+          "Frame 2/4 t-72.0s",
+          "Frame 3/4 t-73.0s",
+          "Frame 4/4 t-74.0s (NOW)"
+        ],
+        "current_state": "game screen with four frames, top-left oldest, bottom-right now",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "frames show game progression",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "frame 4/4 t-74.0s (NOW) is now visible",
+        "causal_candidates": [
+          "frame 4/4 t-74.0s (NOW) is the current frame",
+          "game is in progress"
+        ],
+        "relation_to_past": "frames show sequential progression",
+        "win_loss_evidence": "none visible",
+        "importance": 0.85,
+        "uncertainty": 0.15,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "Frame 1/4 t-70.0s",
+          "Frame 2/4 t-72.0s",
+          "Frame 3/4 t-73.0s",
+          "Frame 4/4 t-74.0s (NOW)"
+        ],
+        "current_state": "game screen with four frames, top-left oldest, bottom-right now",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "frames show game progression",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "normal_play"
+        ],
+        "change_since_previous": "frame 4/4 t-74.0s (NOW) is now visible",
+        "causal_candidates": [
+          "frame 4/4 t-74.0s (NOW) is the current frame",
+          "game is in progress"
+        ],
+        "relation_to_past": "frames show sequential progression",
+        "win_loss_evidence": "none visible",
+        "importance": 0.85,
+        "uncertainty": 0.15,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 13.056
+    },
+    {
+      "window_id": "s106_sema_0199_0ad_alpha12_083",
+      "index": 199,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"Frame 1/4 t-79.0s\",\n    \"Frame 2/4 t-81.0s\",\n    \"Frame 3/4 t-82.0s\",\n    \"Frame 4/4 t-83.0s (NOW)\"\n  ],\n  \"current_state\": \"Game frames 1-4 at 79.0s, 81.0s, 82.0s, 83.0s (NOW)\",\n  \"important_events\": [\n    {\n      \"event_type\": \"normal_play\",\n      \"evidence\": \"Frames 1-4 show game progression\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"Frame 4/4 t-83.0s (NOW) is the current frame\",\n  \"causal_candidates\": [\n    \"Frame 4/4 t-83.0s (NOW) is the latest frame\",\n    \"Game is in progress\"\n  ],\n  \"relation_to_past\": \"Frame 4/4 t-83.0s (NOW) is the current frame\",\n  \"win_loss_evidence\": \"none visible\",\n  \"importance\": 0.95,\n  \"uncertainty\": 0.05,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"normal_play\",\n  \"is_important\": true,\n  \"win_loss\": \"none\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "Frame 1/4 t-79.0s",
+          "Frame 2/4 t-81.0s",
+          "Frame 3/4 t-82.0s",
+          "Frame 4/4 t-83.0s (NOW)"
+        ],
+        "current_state": "Game frames 1-4 at 79.0s, 81.0s, 82.0s, 83.0s (NOW)",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "Frames 1-4 show game progression",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "Frame 4/4 t-83.0s (NOW) is the current frame",
+        "causal_candidates": [
+          "Frame 4/4 t-83.0s (NOW) is the latest frame",
+          "Game is in progress"
+        ],
+        "relation_to_past": "Frame 4/4 t-83.0s (NOW) is the current frame",
+        "win_loss_evidence": "none visible",
+        "importance": 0.95,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "Frame 1/4 t-79.0s",
+          "Frame 2/4 t-81.0s",
+          "Frame 3/4 t-82.0s",
+          "Frame 4/4 t-83.0s (NOW)"
+        ],
+        "current_state": "Game frames 1-4 at 79.0s, 81.0s, 82.0s, 83.0s (NOW)",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "Frames 1-4 show game progression",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "normal_play"
+        ],
+        "change_since_previous": "Frame 4/4 t-83.0s (NOW) is the current frame",
+        "causal_candidates": [
+          "Frame 4/4 t-83.0s (NOW) is the latest frame",
+          "Game is in progress"
+        ],
+        "relation_to_past": "Frame 4/4 t-83.0s (NOW) is the current frame",
+        "win_loss_evidence": "none visible",
+        "importance": 0.95,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 14.952
+    },
+    {
+      "window_id": "s106_sema_0202_supertux_084",
+      "index": 202,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"game screen shows two frames of a pixel art platformer\",\n    \"top frame is older, bottom frame is current\"\n  ],\n  \"current_state\": \"pixel art platformer with snow-covered mountains, platforms, and characters\",\n  \"important_events\": [\n    {\n      \"event_type\": \"normal_play\",\n      \"evidence\": \"characters on platforms, no visible win/loss\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"bottom frame shows same scene but with different timing labels\",\n  \"causal_candidates\": [\n    \"time progression in game\",\n    \"frame rate or animation delay\"\n  ],\n  \"relation_to_past\": \"same game state, different frame timing\",\n  \"win_loss_evidence\": \"none visible\",\n  \"importance\": 0.9,\n  \"uncertainty\": 0.05,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"normal_play\",\n  \"is_important\": true,\n  \"win_loss\": \"none\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "game screen shows two frames of a pixel art platformer",
+          "top frame is older, bottom frame is current"
+        ],
+        "current_state": "pixel art platformer with snow-covered mountains, platforms, and characters",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "characters on platforms, no visible win/loss",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "bottom frame shows same scene but with different timing labels",
+        "causal_candidates": [
+          "time progression in game",
+          "frame rate or animation delay"
+        ],
+        "relation_to_past": "same game state, different frame timing",
+        "win_loss_evidence": "none visible",
+        "importance": 0.9,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "game screen shows two frames of a pixel art platformer",
+          "top frame is older, bottom frame is current"
+        ],
+        "current_state": "pixel art platformer with snow-covered mountains, platforms, and characters",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "characters on platforms, no visible win/loss",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "normal_play"
+        ],
+        "change_since_previous": "bottom frame shows same scene but with different timing labels",
+        "causal_candidates": [
+          "time progression in game",
+          "frame rate or animation delay"
+        ],
+        "relation_to_past": "same game state, different frame timing",
+        "win_loss_evidence": "none visible",
+        "importance": 0.9,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 10.841
+    },
+    {
+      "window_id": "s106_sema_0212_bobs_game_puzzle_005",
+      "index": 212,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"game screen shows four frames\",\n    \"frames show a game object with a white border\"\n  ],\n  \"current_state\": \"game object with white border in a dark environment\",\n  \"important_events\": [\n    {\n      \"event_type\": \"none\",\n      \"evidence\": \"no clear event visible\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"game object position and size change\",\n  \"causal_candidates\": [\n    \"game object moves\",\n    \"game object changes size\"\n  ],\n  \"relation_to_past\": \"game object moves from left to right\",\n  \"win_loss_evidence\": \"none visible\",\n  \"importance\": 0.85,\n  \"uncertainty\": 0.15,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"normal_play\",\n  \"is_important\": true,\n  \"win_loss\": \"none\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "game screen shows four frames",
+          "frames show a game object with a white border"
+        ],
+        "current_state": "game object with white border in a dark environment",
+        "important_events": [
+          {
+            "event_type": "none",
+            "evidence": "no clear event visible",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "game object position and size change",
+        "causal_candidates": [
+          "game object moves",
+          "game object changes size"
+        ],
+        "relation_to_past": "game object moves from left to right",
+        "win_loss_evidence": "none visible",
+        "importance": 0.85,
+        "uncertainty": 0.15,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "game screen shows four frames",
+          "frames show a game object with a white border"
+        ],
+        "current_state": "game object with white border in a dark environment",
+        "important_events": [
+          {
+            "event_type": "none",
+            "evidence": "no clear event visible",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "none"
+        ],
+        "change_since_previous": "game object position and size change",
+        "causal_candidates": [
+          "game object moves",
+          "game object changes size"
+        ],
+        "relation_to_past": "game object moves from left to right",
+        "win_loss_evidence": "none visible",
+        "importance": 0.85,
+        "uncertainty": 0.15,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 9.865
+    },
+    {
+      "window_id": "s106_sema_0213_bobs_game_puzzle_030",
+      "index": 213,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"game screen with multiple frames\",\n    \"frames show a game with a central UI and colorful effects\"\n  ],\n  \"current_state\": \"game screen with a central UI and colorful effects\",\n  \"important_events\": [\n    {\n      \"event_type\": \"none\",\n      \"evidence\": \"no clear event visible\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"frames 3-4 show different UI elements\",\n  \"causal_candidates\": [\n    \"UI elements change\",\n    \"game state transition\"\n  ],\n  \"relation_to_past\": \"frames 1-2 show previous state\",\n  \"win_loss_evidence\": \"none visible\",\n  \"importance\": 0.8,\n  \"uncertainty\": 0.1,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"normal_play\",\n  \"is_important\": true,\n  \"win_loss\": \"none\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "game screen with multiple frames",
+          "frames show a game with a central UI and colorful effects"
+        ],
+        "current_state": "game screen with a central UI and colorful effects",
+        "important_events": [
+          {
+            "event_type": "none",
+            "evidence": "no clear event visible",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "frames 3-4 show different UI elements",
+        "causal_candidates": [
+          "UI elements change",
+          "game state transition"
+        ],
+        "relation_to_past": "frames 1-2 show previous state",
+        "win_loss_evidence": "none visible",
+        "importance": 0.8,
+        "uncertainty": 0.1,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "game screen with multiple frames",
+          "frames show a game with a central UI and colorful effects"
+        ],
+        "current_state": "game screen with a central UI and colorful effects",
+        "important_events": [
+          {
+            "event_type": "none",
+            "evidence": "no clear event visible",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "none"
+        ],
+        "change_since_previous": "frames 3-4 show different UI elements",
+        "causal_candidates": [
+          "UI elements change",
+          "game state transition"
+        ],
+        "relation_to_past": "frames 1-2 show previous state",
+        "win_loss_evidence": "none visible",
+        "importance": 0.8,
+        "uncertainty": 0.1,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 10.055
+    },
+    {
+      "window_id": "s106_sema_0214_bobs_game_puzzle_036",
+      "index": 214,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"game screen shows four frames\",\n    \"game is in progress with a central object\"\n  ],\n  \"current_state\": \"game in progress with a central object\",\n  \"important_events\": [\n    {\n      \"event_type\": \"normal_play\",\n      \"evidence\": \"game screen shows four frames\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"game state changes from previous frame to now\",\n  \"causal_candidates\": [\n    \"game state change\",\n    \"object movement\"\n  ],\n  \"relation_to_past\": \"game state change from previous frame to now\",\n  \"win_loss_evidence\": \"none visible\",\n  \"importance\": 0.95,\n  \"uncertainty\": 0.05,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"normal_play\",\n  \"is_important\": true,\n  \"win_loss\": \"none\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "game screen shows four frames",
+          "game is in progress with a central object"
+        ],
+        "current_state": "game in progress with a central object",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "game screen shows four frames",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "game state changes from previous frame to now",
+        "causal_candidates": [
+          "game state change",
+          "object movement"
+        ],
+        "relation_to_past": "game state change from previous frame to now",
+        "win_loss_evidence": "none visible",
+        "importance": 0.95,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "game screen shows four frames",
+          "game is in progress with a central object"
+        ],
+        "current_state": "game in progress with a central object",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "game screen shows four frames",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "normal_play"
+        ],
+        "change_since_previous": "game state changes from previous frame to now",
+        "causal_candidates": [
+          "game state change",
+          "object movement"
+        ],
+        "relation_to_past": "game state change from previous frame to now",
+        "win_loss_evidence": "none visible",
+        "importance": 0.95,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 9.887
+    },
+    {
+      "window_id": "s106_syn_003",
+      "index": 227,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"game screen with 2x2 frames\",\n    \"score 822, HP 81, mission 2/5\"\n  ],\n  \"current_state\": \"game in progress, score 822, HP 81, mission 2/5\",\n  \"important_events\": [\n    {\n      \"event_type\": \"normal_play\",\n      \"evidence\": \"game screen with 2x2 frames\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"no clear change\",\n  \"causal_candidates\": [\n    \"frame timing changed from 1.5s to 0.0s\",\n    \"game state is now at 0.0s\"\n  ],\n  \"relation_to_past\": \"frames are sequential, now at 0.0s\",\n  \"win_loss_evidence\": \"none visible\",\n  \"importance\": 0.9,\n  \"uncertainty\": 0.05,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"normal_play\",\n  \"is_important\": true,\n  \"win_loss\": \"none\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "game screen with 2x2 frames",
+          "score 822, HP 81, mission 2/5"
+        ],
+        "current_state": "game in progress, score 822, HP 81, mission 2/5",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "game screen with 2x2 frames",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "no clear change",
+        "causal_candidates": [
+          "frame timing changed from 1.5s to 0.0s",
+          "game state is now at 0.0s"
+        ],
+        "relation_to_past": "frames are sequential, now at 0.0s",
+        "win_loss_evidence": "none visible",
+        "importance": 0.9,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "game screen with 2x2 frames",
+          "score 822, HP 81, mission 2/5"
+        ],
+        "current_state": "game in progress, score 822, HP 81, mission 2/5",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "game screen with 2x2 frames",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "normal_play"
+        ],
+        "change_since_previous": "no clear change",
+        "causal_candidates": [
+          "frame timing changed from 1.5s to 0.0s",
+          "game state is now at 0.0s"
+        ],
+        "relation_to_past": "frames are sequential, now at 0.0s",
+        "win_loss_evidence": "none visible",
+        "importance": 0.9,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 11.746
+    },
+    {
+      "window_id": "s106_syn_021",
+      "index": 245,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"game screen with 2x2 frames\",\n    \"score 213, mission 3/5, HP 66\"\n  ],\n  \"current_state\": \"game in progress, score 213, mission 3/5, HP 66\",\n  \"important_events\": [\n    {\n      \"event_type\": \"damage\",\n      \"evidence\": \"target hit with crosshair and -10 damage\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"damage event occurred at frame 4/4\",\n  \"causal_candidates\": [\n    \"player attack\",\n    \"enemy attack\"\n  ],\n  \"relation_to_past\": \"damage event at frame 4/4\",\n  \"win_loss_evidence\": \"damage indicator\",\n  \"importance\": 0.95,\n  \"uncertainty\": 0.05,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"damage\",\n  \"is_important\": true,\n  \"win_loss\": \"loss\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "game screen with 2x2 frames",
+          "score 213, mission 3/5, HP 66"
+        ],
+        "current_state": "game in progress, score 213, mission 3/5, HP 66",
+        "important_events": [
+          {
+            "event_type": "damage",
+            "evidence": "target hit with crosshair and -10 damage",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "damage event occurred at frame 4/4",
+        "causal_candidates": [
+          "player attack",
+          "enemy attack"
+        ],
+        "relation_to_past": "damage event at frame 4/4",
+        "win_loss_evidence": "damage indicator",
+        "importance": 0.95,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "damage",
+        "is_important": true,
+        "win_loss": "loss",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "game screen with 2x2 frames",
+          "score 213, mission 3/5, HP 66"
+        ],
+        "current_state": "game in progress, score 213, mission 3/5, HP 66",
+        "important_events": [
+          {
+            "event_type": "damage",
+            "evidence": "target hit with crosshair and -10 damage",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "damage"
+        ],
+        "change_since_previous": "damage event occurred at frame 4/4",
+        "causal_candidates": [
+          "player attack",
+          "enemy attack"
+        ],
+        "relation_to_past": "damage event at frame 4/4",
+        "win_loss_evidence": "damage indicator",
+        "importance": 0.95,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "damage",
+        "is_important": true,
+        "win_loss": "loss",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 11.034
+    },
+    {
+      "window_id": "s106_syn_027",
+      "index": 251,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"game screen with pixel art\",\n    \"score 223, HP 73, mission 1/5\"\n  ],\n  \"current_state\": \"game in progress, boss spawn detected\",\n  \"important_events\": [\n    {\n      \"event_type\": \"boss_spawn\",\n      \"evidence\": \"red box with 'ボス!' text\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"boss spawn detected\",\n  \"causal_candidates\": [\n    \"boss appears\",\n    \"enemy appears\"\n  ],\n  \"relation_to_past\": \"boss spawn at frame 4/4\",\n  \"win_loss_evidence\": \"none\",\n  \"importance\": 0.95,\n  \"uncertainty\": 0.05,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"boss_spawn\",\n  \"is_important\": true,\n  \"win_loss\": \"uncertain\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "game screen with pixel art",
+          "score 223, HP 73, mission 1/5"
+        ],
+        "current_state": "game in progress, boss spawn detected",
+        "important_events": [
+          {
+            "event_type": "boss_spawn",
+            "evidence": "red box with 'ボス!' text",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "boss spawn detected",
+        "causal_candidates": [
+          "boss appears",
+          "enemy appears"
+        ],
+        "relation_to_past": "boss spawn at frame 4/4",
+        "win_loss_evidence": "none",
+        "importance": 0.95,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "boss_spawn",
+        "is_important": true,
+        "win_loss": "uncertain",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "game screen with pixel art",
+          "score 223, HP 73, mission 1/5"
+        ],
+        "current_state": "game in progress, boss spawn detected",
+        "important_events": [
+          {
+            "event_type": "boss_spawn",
+            "evidence": "red box with 'ボス!' text",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "boss_spawn"
+        ],
+        "change_since_previous": "boss spawn detected",
+        "causal_candidates": [
+          "boss appears",
+          "enemy appears"
+        ],
+        "relation_to_past": "boss spawn at frame 4/4",
+        "win_loss_evidence": "none",
+        "importance": 0.95,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "boss_spawn",
+        "is_important": true,
+        "win_loss": "uncertain",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 10.158
+    },
+    {
+      "window_id": "s106_syn_030",
+      "index": 254,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"game screen with four frames\",\n    \"top-left frame shows mission 1/5, score 572\",\n    \"bottom-right frame shows death screen\"\n  ],\n  \"current_state\": \"mission 1/5, score 572, HP 0, death screen\",\n  \"important_events\": [\n    {\n      \"event_type\": \"death\",\n      \"evidence\": \"death screen with '死亡' text\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"death screen appears in bottom-right frame\",\n  \"causal_candidates\": [\n    \"player character died\",\n    \"game over condition reached\"\n  ],\n  \"relation_to_past\": \"death screen is the result of previous gameplay\",\n  \"win_loss_evidence\": \"death screen\",\n  \"importance\": 0.95,\n  \"uncertainty\": 0.05,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"death\",\n  \"is_important\": true,\n  \"win_loss\": \"loss\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "game screen with four frames",
+          "top-left frame shows mission 1/5, score 572",
+          "bottom-right frame shows death screen"
+        ],
+        "current_state": "mission 1/5, score 572, HP 0, death screen",
+        "important_events": [
+          {
+            "event_type": "death",
+            "evidence": "death screen with '死亡' text",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "death screen appears in bottom-right frame",
+        "causal_candidates": [
+          "player character died",
+          "game over condition reached"
+        ],
+        "relation_to_past": "death screen is the result of previous gameplay",
+        "win_loss_evidence": "death screen",
+        "importance": 0.95,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "death",
+        "is_important": true,
+        "win_loss": "loss",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "game screen with four frames",
+          "top-left frame shows mission 1/5, score 572",
+          "bottom-right frame shows death screen"
+        ],
+        "current_state": "mission 1/5, score 572, HP 0, death screen",
+        "important_events": [
+          {
+            "event_type": "death",
+            "evidence": "death screen with '死亡' text",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "death"
+        ],
+        "change_since_previous": "death screen appears in bottom-right frame",
+        "causal_candidates": [
+          "player character died",
+          "game over condition reached"
+        ],
+        "relation_to_past": "death screen is the result of previous gameplay",
+        "win_loss_evidence": "death screen",
+        "importance": 0.95,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "death",
+        "is_important": true,
+        "win_loss": "loss",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 11.164
+    },
+    {
+      "window_id": "s106_syn_042",
+      "index": 266,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"game screen with two frames\",\n    \"mission 25, score 85, HP 15\"\n  ],\n  \"current_state\": \"mission 25, score 149, HP 15, green triangle with '逆転' (reversal) text\",\n  \"important_events\": [\n    {\n      \"event_type\": \"revive\",\n      \"evidence\": \"green triangle with '逆転' (reversal) text\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"green triangle with '逆転' (reversal) text appears\",\n  \"causal_candidates\": [\n    \"game state change due to reversal\",\n    \"player action causing reversal\"\n  ],\n  \"relation_to_past\": \"reversal event occurs\",\n  \"win_loss_evidence\": \"score changed from 85 to 149\",\n  \"importance\": 0.9,\n  \"uncertainty\": 0.05,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"revive\",\n  \"is_important\": true,\n  \"win_loss\": \"win\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "game screen with two frames",
+          "mission 25, score 85, HP 15"
+        ],
+        "current_state": "mission 25, score 149, HP 15, green triangle with '逆転' (reversal) text",
+        "important_events": [
+          {
+            "event_type": "revive",
+            "evidence": "green triangle with '逆転' (reversal) text",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "green triangle with '逆転' (reversal) text appears",
+        "causal_candidates": [
+          "game state change due to reversal",
+          "player action causing reversal"
+        ],
+        "relation_to_past": "reversal event occurs",
+        "win_loss_evidence": "score changed from 85 to 149",
+        "importance": 0.9,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "revive",
+        "is_important": true,
+        "win_loss": "win",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "game screen with two frames",
+          "mission 25, score 85, HP 15"
+        ],
+        "current_state": "mission 25, score 149, HP 15, green triangle with '逆転' (reversal) text",
+        "important_events": [
+          {
+            "event_type": "revive",
+            "evidence": "green triangle with '逆転' (reversal) text",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "revive"
+        ],
+        "change_since_previous": "green triangle with '逆転' (reversal) text appears",
+        "causal_candidates": [
+          "game state change due to reversal",
+          "player action causing reversal"
+        ],
+        "relation_to_past": "reversal event occurs",
+        "win_loss_evidence": "score changed from 85 to 149",
+        "importance": 0.9,
+        "uncertainty": 0.05,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "revive",
+        "is_important": true,
+        "win_loss": "win",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 12.273
+    },
+    {
+      "window_id": "s106_nat_242",
+      "index": 278,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"game screen shows four frames of a skiing game\",\n    \"a penguin character is on a snowy slope\"\n  ],\n  \"current_state\": \"penguin character skiing on a snowy slope with a speedometer showing 40 km/h\",\n  \"important_events\": [\n    {\n      \"event_type\": \"normal_play\",\n      \"evidence\": \"penguin character is moving forward on a snowy slope\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"penguin character's speed increases from 0 to 40 km/h\",\n  \"causal_candidates\": [\n    \"penguin character gaining speed\",\n    \"game physics simulation\"\n  ],\n  \"relation_to_past\": \"penguin character is moving forward from the start line\",\n  \"win_loss_evidence\": \"none visible\",\n  \"importance\": 0.85,\n  \"uncertainty\": 0.1,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"normal_play\",\n  \"is_important\": true,\n  \"win_loss\": \"none\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "game screen shows four frames of a skiing game",
+          "a penguin character is on a snowy slope"
+        ],
+        "current_state": "penguin character skiing on a snowy slope with a speedometer showing 40 km/h",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "penguin character is moving forward on a snowy slope",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "penguin character's speed increases from 0 to 40 km/h",
+        "causal_candidates": [
+          "penguin character gaining speed",
+          "game physics simulation"
+        ],
+        "relation_to_past": "penguin character is moving forward from the start line",
+        "win_loss_evidence": "none visible",
+        "importance": 0.85,
+        "uncertainty": 0.1,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "game screen shows four frames of a skiing game",
+          "a penguin character is on a snowy slope"
+        ],
+        "current_state": "penguin character skiing on a snowy slope with a speedometer showing 40 km/h",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "penguin character is moving forward on a snowy slope",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "normal_play"
+        ],
+        "change_since_previous": "penguin character's speed increases from 0 to 40 km/h",
+        "causal_candidates": [
+          "penguin character gaining speed",
+          "game physics simulation"
+        ],
+        "relation_to_past": "penguin character is moving forward from the start line",
+        "win_loss_evidence": "none visible",
+        "importance": 0.85,
+        "uncertainty": 0.1,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 11.315
+    },
+    {
+      "window_id": "s106_nat_243",
+      "index": 279,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"game screen shows pixel art level with ice and water\",\n    \"player character is on a platform\"\n  ],\n  \"current_state\": \"player on platform with ice and water, level with platforms and obstacles\",\n  \"important_events\": [\n    {\n      \"event_type\": \"normal_play\",\n      \"evidence\": \"player character on platform with ice and water\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"player character is on platform with ice and water\",\n  \"causal_candidates\": [\n    \"player character moves\",\n    \"platforms are static\"\n  ],\n  \"relation_to_past\": \"player character is on platform\",\n  \"win_loss_evidence\": \"none visible\",\n  \"importance\": 0.9,\n  \"uncertainty\": 0.1,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"normal_play\",\n  \"is_important\": true,\n  \"win_loss\": \"none\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "game screen shows pixel art level with ice and water",
+          "player character is on a platform"
+        ],
+        "current_state": "player on platform with ice and water, level with platforms and obstacles",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "player character on platform with ice and water",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "player character is on platform with ice and water",
+        "causal_candidates": [
+          "player character moves",
+          "platforms are static"
+        ],
+        "relation_to_past": "player character is on platform",
+        "win_loss_evidence": "none visible",
+        "importance": 0.9,
+        "uncertainty": 0.1,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "game screen shows pixel art level with ice and water",
+          "player character is on a platform"
+        ],
+        "current_state": "player on platform with ice and water, level with platforms and obstacles",
+        "important_events": [
+          {
+            "event_type": "normal_play",
+            "evidence": "player character on platform with ice and water",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "normal_play"
+        ],
+        "change_since_previous": "player character is on platform with ice and water",
+        "causal_candidates": [
+          "player character moves",
+          "platforms are static"
+        ],
+        "relation_to_past": "player character is on platform",
+        "win_loss_evidence": "none visible",
+        "importance": 0.9,
+        "uncertainty": 0.1,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 10.242
+    },
+    {
+      "window_id": "s106_nat_254",
+      "index": 290,
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "mode": "C",
+      "raw": "{\n  \"observed_facts\": [\n    \"2x2 frame composite\",\n    \"top-left oldest, bottom-right NOW\"\n  ],\n  \"current_state\": \"pixelated text and two identical pixelated characters on black background\",\n  \"important_events\": [\n    {\n      \"event_type\": \"none\",\n      \"evidence\": \"no clear event visible\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"change_since_previous\": \"no clear change\",\n  \"causal_candidates\": [\n    \"frame sequence progression\",\n    \"time-based frame update\"\n  ],\n  \"relation_to_past\": \"no prior events visible\",\n  \"win_loss_evidence\": \"none visible\",\n  \"importance\": 0.85,\n  \"uncertainty\": 0.15,\n  \"abstain\": false,\n  \"unknown\": false,\n  \"primary_event_type\": \"normal_play\",\n  \"is_important\": true,\n  \"win_loss\": \"none\",\n  \"consult_cloud_llm\": false\n}",
+      "parsed": {
+        "observed_facts": [
+          "2x2 frame composite",
+          "top-left oldest, bottom-right NOW"
+        ],
+        "current_state": "pixelated text and two identical pixelated characters on black background",
+        "important_events": [
+          {
+            "event_type": "none",
+            "evidence": "no clear event visible",
+            "confidence": 0.95
+          }
+        ],
+        "change_since_previous": "no clear change",
+        "causal_candidates": [
+          "frame sequence progression",
+          "time-based frame update"
+        ],
+        "relation_to_past": "no prior events visible",
+        "win_loss_evidence": "none visible",
+        "importance": 0.85,
+        "uncertainty": 0.15,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false
+      },
+      "norm": {
+        "valid": true,
+        "observed_facts": [
+          "2x2 frame composite",
+          "top-left oldest, bottom-right NOW"
+        ],
+        "current_state": "pixelated text and two identical pixelated characters on black background",
+        "important_events": [
+          {
+            "event_type": "none",
+            "evidence": "no clear event visible",
+            "confidence": 0.95
+          }
+        ],
+        "event_types": [
+          "none"
+        ],
+        "change_since_previous": "no clear change",
+        "causal_candidates": [
+          "frame sequence progression",
+          "time-based frame update"
+        ],
+        "relation_to_past": "no prior events visible",
+        "win_loss_evidence": "none visible",
+        "importance": 0.85,
+        "uncertainty": 0.15,
+        "abstain": false,
+        "unknown": false,
+        "primary_event_type": "normal_play",
+        "is_important": true,
+        "win_loss": "none",
+        "consult_cloud_llm": false,
+        "keys_present": [
+          "abstain",
+          "causal_candidates",
+          "change_since_previous",
+          "consult_cloud_llm",
+          "current_state",
+          "importance",
+          "important_events",
+          "is_important",
+          "observed_facts",
+          "primary_event_type",
+          "relation_to_past",
+          "uncertainty",
+          "unknown",
+          "win_loss",
+          "win_loss_evidence"
+        ]
+      },
+      "latency_s": 9.667
+    }
+  ]
+}

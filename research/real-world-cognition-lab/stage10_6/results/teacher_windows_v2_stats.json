@@ -1,0 +1,42 @@
+{
+  "schema": "engawa-stage10_6-teacher-windows-stats",
+  "n_windows": 294,
+  "bytes": 19367772,
+  "by_source": {
+    "semantic_event": 66,
+    "proxy_event": 125,
+    "semantic_negative": 33,
+    "synthetic_onset": 54,
+    "natural_proxy": 16
+  },
+  "by_split": {
+    "final_test": 93,
+    "val": 58,
+    "train": 73,
+    "synthetic_unknown_template": 54,
+    "natural_proxy": 16
+  },
+  "by_important": {
+    "1": 245,
+    "0": 49
+  },
+  "by_tier": {
+    "analyst_semantic": 99,
+    "ocr_proxy": 125,
+    "synthetic_exact": 54,
+    "stage10_natural_proxy": 16
+  },
+  "selection": {
+    "semantic_spacing_s": 6.0,
+    "proxy_spacing_s": 6.0,
+    "proxy_cap_per_video": {
+      "final_test": 8,
+      "others": 12
+    },
+    "negatives_cap_per_video": {
+      "final_test": 5,
+      "others": 6
+    }
+  },
+  "prompt_no_leakage": "labels never included in prompts; frames only up to evaluated time; past_ocr_events are automatic OCR-derived prior observations (no GT annotations); final_test split reserved for final report"
+}

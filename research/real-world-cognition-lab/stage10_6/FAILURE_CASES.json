@@ -1,0 +1,238 @@
+{
+  "schema": "engawa-stage10.6-failure-cases-v1",
+  "branch": "research/stage10.6-semantic-game-distillation",
+  "note": "Structured failure cases observed in Stage 10.5/10.6 measurements. Synthetic/virtual results are labelled; teacher-window labels are analyst/OCR-proxy, not human GT.",
+  "cases": [
+    {
+      "case_id": "FC-01",
+      "phase": "Phase 1 dataset",
+      "category": "label_quality",
+      "title": "Semantic dataset remains analyst/OCR-assisted and small in its semantic tier",
+      "description": "Only 147 analyst semantic events (63 train / 13 val / 71 final_test) exist; total 865 counts 718 automatic OCR-proxy events. Semantic tier has <=3 examples for defeat/retry/revive/comeback and no real events for several corpus titles (0 A.D., Minetest, SuperTuxKart, Gigalomania, Piano Tiles, Tux Racer Ingo).",
+      "evidence": "results/dataset_v2_stats.json: semantic_by_type defeat 2, retry 2, revive 3, comeback 3; semantic_by_split val 13.",
+      "impact": "Validation and per-class metrics have wide uncertainty; cannot claim 500-2000 semantic events (only with OCR-proxy tier).",
+      "mitigation": "Human adjudication + multi-script OCR/game telemetry + more titles/genres; proxy tier kept separate and never called human GT.",
+      "status": "open"
+    },
+    {
+      "case_id": "FC-02",
+      "phase": "Phase 2/4 evaluation",
+      "category": "split_confounding",
+      "title": "Final-test analyst AUROC is inflated by large-overlay events while validation titles collapse",
+      "description": "Frame-diff A_last and feature teachers DINOv2/SigLIP2 reach final-test analyst AUROC .968/.942/.962 but validation analyst AUROC only .462/.404/.378; ScreenChangeAnalyzer B is inversely split-dependent (val .753, final analyst .410).",
+      "evidence": "results/v2_window_eval.json, results/feature_teacher_eval.json; final_test_analyst n=38 (23 pos/15 neg) vs val_analyst n=25 (12/13).",
+      "impact": "Selecting teachers/models on final-test analyst AUROC would be misleading; final_test is report-only and cheap baselines do not generalize across titles.",
+      "mitigation": "Report every split; select on val+synthetic only; enlarge validation title set; do not adopt feature teachers.",
+      "status": "open"
+    },
+    {
+      "case_id": "FC-03",
+      "phase": "Phase 4",
+      "category": "threshold_collapse",
+      "title": "Val-tuned thresholds collapse to all-positive on final-test windows",
+      "description": "For A_max, A_last, F_max, G_imp, MLP, HGB, DT, LR, validation-tuned thresholds are ~0, producing precision .8387 (=base rate 78/93), recall 1.0, F1 .9123 on final_test_all; AUROC is only .62-.73.",
+      "evidence": "results/v2_window_eval.json thresholds: A_max 0.0, F_max -0.137, G_imp 0.0028, LR 0.0643; final_test_all tp=78 fp=15 fn=0 tn=0.",
+      "impact": "Headline F1/precision are not evidence of event detection; no student model adopted.",
+      "mitigation": "Calibrate thresholds with label-balanced validation or fixed precision constraints; report AUROC and negative recall; human negative windows needed.",
+      "status": "open"
+    },
+    {
+      "case_id": "FC-04",
+      "phase": "Phase 4",
+      "category": "subtle_event_miss",
+      "title": "HUD-only subtle events are missed or weakly ranked",
+      "description": "Validation-title semantic events (SuperTux level completion, Junk Runner crashes, Bob's game win/defeat) are poorly ranked by frame diff and embedding-change teachers; OCR cues on real frames are sparse (Stage 10.5 WinOCR 160x90 non-empty 5.7%).",
+      "evidence": "val_analyst AUROC A .4167, G .5128, DINOv2 .4038, SigLIP2 .3782; OCR cue .5064; OCR proxy events AUROC ~.51-.61.",
+      "impact": "Subtle but important changes (HP/resource loss, comeback, objective progress) remain unreliable.",
+      "mitigation": "Native-resolution HUD ROI + multilingual OCR + teacher with HUD evidence; targeted calibration; no claim from synthetic.",
+      "status": "open"
+    },
+    {
+      "case_id": "FC-05",
+      "phase": "Phase 2",
+      "category": "teacher_resource_constraint",
+      "title": "VLM teacher comparison initially blocked by GPU allocation refusal",
+      "description": "A100, L4 and T4 allocation requests returned 'Allocation refused (precondition failed)' while concurrent engawa-s11-lead held an L4 (14:00-15:38); later A100 retry returned HTTP 503 capacity error. After Stage 11 ended, an L4 session (engawa-s10.6-lead) was acquired (~15:40) and teacher runs were executed in bounded scope (mode42 / model30 subsets), then stopped. Full 294-window x 7-mode VLM evaluation was not run.",
+      "evidence": "CU_USAGE.md timeline; results/teacher_v2_scored.json status measured (8+ runs); results/teacher_v2_analysis.json",
+      "impact": "Teacher comparison delayed and limited to stratified subsets (42 / 30 windows); small-n CIs wide; full-fixture metrics unmeasured.",
+      "mitigation": "Checkpoint/resume scripts + fixture + subsets saved; exact scope recorded in FINAL_REPORT.md; 2B/4B/8B/InternVL results reported honestly with n.",
+      "status": "resolved_for_bounded_scope"
+    },
+    {
+      "case_id": "FC-06",
+      "phase": "Phase 2 pilot",
+      "category": "teacher_output_truncation",
+      "title": "Qwen3-VL-2B pilot responses exceeded max_new_tokens=240 and failed strict JSON parse",
+      "description": "Pilot of 8 final_test windows with a verbose prompt and max_new_tokens=240 produced 0/8 strict-valid JSON parses (outputs truncated mid-field, e.g., ending at '\"confidence\": '). Prompt was compacted (max items/words, no extra keys) and token budget raised: pilot2 4/4 valid JSON; full 2B modes A-G 294/294 (100%) valid JSON and 4B 30/30 valid JSON.",
+      "evidence": "results/teacher_v2_Qwen3_VL_2B_Instruct_C.json (pilot2 replaced by 42-window run, json_valid_rate 1.0); results/teacher_v2_scored.json; TEACHER_FAILURE_ANALYSIS.md section 1.1",
+      "impact": "JSON validity is prompt/token-budget sensitive; 100% valid JSON does not imply semantic competence (see FC-14..FC-16).",
+      "mitigation": "Compact prompt kept in scripts/teacher_vlm_run_v2.py; report JSON validity together with strict semantic metrics.",
+      "status": "mitigated_verified"
+    },
+    {
+      "case_id": "FC-07",
+      "phase": "Phase 3",
+      "category": "ocr_language_gap",
+      "title": "Japanese OCR unverified; Chinese synthetic-only; WinOCR English-only",
+      "description": "WinOCR has no JP/ZH language pack (0% GT contains on synthetic JP/ZH); RapidOCR default ch+en model achieves ZH 87.3% / EN 77.8% GT contains but JA only 17.8% (no Japanese rec model installed).",
+      "evidence": "results/ocr_multilingual.json; 180 synthetic frames (72 EN/45 JA/63 ZH).",
+      "impact": "Cannot claim JP/ZH OCR in product; text rules for JA/ZH unvalidated on real games.",
+      "mitigation": "Evaluate a single multilingual engine with JP model (ML Kit or Apache-2.0 engine) on real JP/ZH screens; current status explicit in report.",
+      "status": "open"
+    },
+    {
+      "case_id": "FC-08",
+      "phase": "Phase 3 cascade",
+      "category": "trigger_recall_loss",
+      "title": "Low-res change/HUD trigger budgets capture few positives",
+      "description": "On teacher_windows_v2, top-10%/20%/30%/50% trigger budgets capture only 6.4%/12.8%/12.8%/25.6% of final_test positives (analyst subset 13.0%/34.8%/34.8%/52.2%), with 6.7% negative leak at low budgets.",
+      "evidence": "results/cascade_eval.json layer2_trigger.",
+      "impact": "Aggressive ROI/OCR skipping loses most semantic events; low-res features poorly predict informative OCR frames (Stage10.5 HGB AUROC .621).",
+      "mitigation": "Use conservative OCR cadence floor + trigger; do not prune OCR to top-10% frames.",
+      "status": "open"
+    },
+    {
+      "case_id": "FC-09",
+      "phase": "Phase 7 long-run",
+      "category": "cascade_recall_tradeoff",
+      "title": "Strict persistence/abstention cascade lowers false positives but collapses recall",
+      "description": "In virtual synthetic 15/30/60/120-min streams, Stage 10.6 cascade precision .89-.92 and FP/min .13-.18 vs Stage 10 baseline .94-.95/0.20-.27, but recall drops to .22-.24 vs .65-.65, with 88/169/340/680 missed speak-worthy events and layer-2 trigger rates ~0.70 (mock OCR 21.7 calls/min).",
+      "evidence": "results/longrun_cascade_results.json.",
+      "impact": "Cascade not adopted; high trigger rate also undermines compute saving claims.",
+      "mitigation": "Tune persistence/thresholds against labelled real streams; do not equate lower FP with better companion experience when recall collapses.",
+      "status": "open"
+    },
+    {
+      "case_id": "FC-10",
+      "phase": "Phase 7 long-run",
+      "category": "memory_consistency",
+      "title": "Latest-event retrieval accuracy only ~0.63-0.69 in virtual cascade memory",
+      "description": "Deterministic structured memory kept monotonic timestamps and no future evidence, but latest stored event matched latest truth important event in only 62.5% (15 min) to 68.8% (30 min) and 66.7% (60/120 min) of sequences.",
+      "evidence": "results/longrun_cascade_results.json latest_event_retrieval_accuracy.",
+      "impact": "Memory summaries/queries would sometimes miss the latest important moment; unacceptable for narrative/humor hooks without fixes.",
+      "mitigation": "Improve event recall and sequence-end reconciliation; test retrieval/temporal consistency on real annotated streams before integration.",
+      "status": "open"
+    },
+    {
+      "case_id": "FC-11",
+      "phase": "Phase 3/5 mock",
+      "category": "mock_cloud_proposal_error",
+      "title": "Mock cloud consultation proposals still hit negative windows; not validated with real API",
+      "description": "Rule-based layer-5 proposals on final_test windows were 6/93 (6.5%) with 1/6 on a negative label (16.7% unnecessary); longrun mock proposals ~0.67/min and ~180x token reduction vs naive 2fps polling (estimate only).",
+      "evidence": "results/cascade_eval.json layer5_mock_consultation; results/longrun_cascade_results.json; API_COST_ESTIMATION.md.",
+      "impact": "No real API was called; real usefulness/cost unknown; unnecessary consultation would waste tokens and annoy users.",
+      "mitigation": "Keep mock; require opt-in/budget/privacy and human evaluation before any real cloud call.",
+      "status": "open"
+    },
+    {
+      "case_id": "FC-12",
+      "phase": "Phase 2/4",
+      "category": "feature_teacher_weight_budget",
+      "title": "Feature teachers exceed Android model budget and are slow on CPU",
+      "description": "DINOv2-small 22.06M params (228.8 ms/image CPU) and SigLIP2-base 375.19M params (319.2 ms/image CPU) cannot ship on device under the 5 MB target; they also fail validation (.40/.38 AUROC).",
+      "evidence": "results/feature_teacher_eval.json; ANDROID_INTEGRATION_HANDOFF.md.",
+      "impact": "No device teacher; use only as offline diagnostics; no distillation from them because no consistent win over baselines.",
+      "mitigation": "Teacher-only offline use; any future student must be <=5 MB total and beat baselines on val+final human labels.",
+      "status": "open"
+    },
+    {
+      "case_id": "FC-13",
+      "phase": "Phase 1 data",
+      "category": "genre_coverage_gap",
+      "title": "No real RPG/grand-strategy/simulation events in Stage 10.6 dataset",
+      "description": "Corpus still covers FPS, action/platformer, racing, RTS/strategy-artillery, puzzle, sandbox, rhythm; RPG, grand strategy and simulation titles were not added due license/time/annotation capacity.",
+      "evidence": "results/dataset_v2_stats.json semantic_by_game; OSS_TECHNOLOGY_SURVEY.md.",
+      "impact": "Target genre coverage incomplete; unknown-game generalization cannot be claimed for RPG/grand strategy/simulation.",
+      "mitigation": "Acquire permissively licensed gameplay videos for missing genres and annotate with evidence thumbnails; keep title-level splits.",
+      "status": "open"
+    },
+    {
+      "case_id": "FC-14",
+      "phase": "Phase 2 Qwen3-VL-2B mode ablation",
+      "category": "teacher_importance_overclaim",
+      "title": "Qwen3-VL-2B over-claims importance and contradicts its own primary_event_type",
+      "description": "On mode42 (42 windows, 32 pos/10 neg), modes C-G set is_important=true on 97.6-100% of windows (importance mean .86-.92) while 71-79% of primary_event_type predictions are normal_play; self-contradiction rate .714-.786. Declared precision .762 equals the base rate and recall 1.0 is an all-positive artifact; strict event-positive recall (requiring a non-normal_play/none type) is only .281-.375. Single-frame modes A/B mark fewer important (.619/.667) and abstain more (.381/.333) but declared F1 is only .724/.767.",
+      "evidence": "results/teacher_v2_analysis.json (Qwen3_VL_2B_Instruct_A..G output_stats and subset_metrics mode42); TEACHER_FAILURE_ANALYSIS.md section 1.2/2.2",
+      "impact": "2B teacher cannot supervise importance or event detection; it is not better than same-window baselines (B_max val_analyst AUROC .875/F1 .889 vs 2B best declared val F1 .800).",
+      "mitigation": "Do not distill from 2B; add strict consistency metrics and few-shot/schema-constrained prompting in future runs.",
+      "status": "open"
+    },
+    {
+      "case_id": "FC-15",
+      "phase": "Phase 2 Qwen3-VL-2B mode ablation",
+      "category": "teacher_event_type_confusion",
+      "title": "Qwen3-VL-2B event typing near chance with enum violations",
+      "description": "On the 17 semantic_event windows of mode42 (damage 6, reward 4, victory 4, comeback 1, death 1, defeat 1), event-type accuracy on important windows is 9.4-12.5% across A-G. Victory is 0/4 in A,B,C,D,F,G (E 1/4); reward 0/4 in all modes; damage 1/6 in all modes; defeat/death/comeback 0/1. Non-enum labels repair, repair_complete, flag_taken, flag_taked appear as primary_event_type.",
+      "evidence": "results/teacher_v2_analysis.json semantic_event_confusion; TEACHER_FAILURE_ANALYSIS.md section 2.3",
+      "impact": "No event-type supervision possible; companion would mislabel wins/rewards/damage.",
+      "mitigation": "No distillation; future prompt examples/enum-constrained decoding and human-labelled event types needed.",
+      "status": "open"
+    },
+    {
+      "case_id": "FC-16",
+      "phase": "Phase 2 Qwen3-VL-2B mode ablation",
+      "category": "teacher_false_win_loss_claims",
+      "title": "Qwen3-VL-2B emits unfounded win/loss claims on non-terminal windows",
+      "description": "Unfounded win/loss claims occur on 3-4 of 37 non-terminal windows per mode (8.1-10.8%). Examples: reward window s106_sema_0010_junk_runner_64_083 predicted repair_complete + win_loss=win (evidence 'Repair complete'); synthetic attack s106_syn_021 predicted damage + loss; synthetic death s106_syn_030 predicted death + loss; synthetic comeback s106_syn_042 predicted revive + win from 'score changed from 85 to 149'. Terminal win/loss accuracy is 0/5 (A,B,C,D,G) and 1/5 (E,F).",
+      "evidence": "results/teacher_v2_Qwen3_VL_2B_Instruct_C.json records; results/teacher_v2_scored.json unfounded_win_loss_claims/non_terminal_n",
+      "impact": "Unsafe for truth maintenance / companion claims; false win/loss/comeback assertions possible.",
+      "mitigation": "Keep win/loss claims gated by multi-frame explicit terminal evidence; do not distill win/loss from 2B; score unfounded claims in every teacher evaluation.",
+      "status": "open"
+    },
+    {
+      "case_id": "FC-17",
+      "phase": "Phase 2 Qwen3-VL-2B and 4B runs",
+      "category": "teacher_abstention_miscalibration",
+      "title": "Teacher abstention is mode- and scale-dependent and unusable as supervision",
+      "description": "Qwen3-VL-2B abstains on 38.1% (A) / 33.3% (B) of mode42 windows (including 34.4%/28.1% of important windows) but on 0-2.4% in multi-frame/OCR modes C-G while over-claiming. Qwen3-VL-4B (mode C, model30 30 windows) goes to the opposite extreme: abstains and marks unknown on 27/30 (90%) windows, including 10/10 final_test_analyst windows, commits on only 3 windows (1 reward correct, 1 boss_spawn correct, 1 comeback predicted menu), sets consult_cloud_llm=true on 18/30 (60%), and leaves observed_facts empty on most records (facts present 6.7%). 4B declared detection on model30: P 1.0 / R .130 / F1 .231; strict R .087.",
+      "evidence": "results/teacher_v2_analysis.json (Qwen3_VL_2B_Instruct_A..G, Qwen3_VL_4B_Instruct_C); TEACHER_FAILURE_ANALYSIS.md sections 1.2/1.3/2.4",
+      "impact": "Neither 2B over-claiming nor 4B over-abstention yields usable detection; abstention/unknown targets cannot be distilled from these outputs without calibration and human labels.",
+      "mitigation": "Report abstention separately from detection; require calibrated abstention on human-labelled validation before any distillation.",
+      "status": "open"
+    },
+    {
+      "case_id": "FC-18",
+      "phase": "Phase 4 student architectures",
+      "category": "threshold_sensitivity_and_split_confounding",
+      "title": "Tiny CNN/TCN/GRU lead on val_analyst AUROC but collapse on val_all/final_test_all and under threshold shift",
+      "description": "Tiny torch students trained on 73 windows (68 pos / 5 neg) reach val_analyst AUROC .8141/.8333/.8590 (CNN/TCN/GRU) vs A_last .4615 and B_max .7532, but val_all AUROC is only .5419/.5897/.5436 (B_max .7581), final_test_all .6970/.7244/.7038 (A_last .7252), synthetic .5337/.5536/.6488. Val-all-tuned thresholds collapse to all-positive on final_test; post-hoc val_analyst-tuned thresholds give final_test_analyst precision .889-.952 but recall .348-.696 (final_test_all recall .256-.462). Per-game val_analyst AUROC: Junk Runner 64 .833-.869, Bob's game .25-.50, SuperTux 0-1.0 (n=4).",
+      "evidence": "results/student_arch_extra.json; results/v2_window_rows.json; DISTILLATION_REPORT.md section 3",
+      "impact": "No new model adopted; the lead is fragile (n=25 val semantic windows, wide CIs) and must not be shipped.",
+      "mitigation": "Revisit only with human-adjudicated labels, more validation titles/negatives, and fixed precision-constrained calibration.",
+      "status": "open"
+    },
+    {
+      "case_id": "FC-19",
+      "phase": "Phase 2 teacher evaluation scope",
+      "category": "evaluation_scope_limits",
+      "title": "VLM teacher evaluation limited to 42/30-window stratified subsets and 480px upscaled frames",
+      "description": "Due to L4 time/CU budget (2B alone ~10.5 s/window; full 294-window x 7-mode 2B run would take ~6 h / ~16.4 CU), 2B modes A-G ran on mode42 (42 windows) and 4B/8B/InternVL on model30 (30 windows) in mode C only. Non-FPS fixture frames are upscaled from 160x90 caches (480px), which limits reading small HUD text/overlays; subsets were stratified deterministically but not powered for tight CIs. InternVL3-2B failed to load under transformers 5.24.1 custom-code path; InternVL3-8B/3.5 not attempted.",
+      "evidence": "fixtures/teacher_subsets_v2.json; results/teacher_v2_analysis.json coverage; CU_USAGE.md; TEACHER_FAILURE_ANALYSIS.md section 1.1",
+      "impact": "Teacher metrics are directional with wide CIs; full-fixture 4B/8B/InternVL and other input modes (E-G) are unmeasured.",
+      "mitigation": "Use bounded subsets for exploration, then run full fixture for the best model/mode; acquire native-resolution frames for subtle HUD events; report n/coverage everywhere.",
+      "status": "open"
+    },
+    {
+      "case_id": "FC-20",
+      "phase": "Phase 2 multi-model comparison",
+      "category": "teacher_scale_no_win",
+      "title": "Qwen3-VL-8B improves over 2B/4B calibration but still loses to baselines on validation and fails event typing",
+      "description": "On model30 (30 windows: 23 pos/7 neg, mode C), Qwen3-VL-8B-Instruct (13.19 s mean / 16.20 s p95, 17.93 GB VRAM, 100% valid JSON) abstains on 46.7% of windows (30.4% of important, 100% of negatives), declares 10/23 important (P 1.000 / R .435 / F1 .606; strict R .348), type accuracy 17.4% (4/23; victory 0/2, defeat 0/1, death 0/1, comeback 0/1, damage 1/5, reward 1/3), unfounded WL 1/27, consult_cloud 26.7%. On model30_val_analyst (9 windows) it catches only 1/6 positives (F1 .286) while B_max reaches AUROC .889 / F1 .923 at its val threshold; on model30_all baseline F1 is .78-.88 vs 8B .606; on model30_final_test_analyst (10 windows) 8B P 1.000/R .714/F1 .833 (abstains on all 3 negatives) vs C_max/G_imp F1 1.000 (tiny n) and A_max .824.",
+      "evidence": "results/teacher_v2_analysis.json (Qwen3_VL_8B_Instruct_C); results/baseline_subset_metrics.json; TEACHER_FAILURE_ANALYSIS.md section 1.3",
+      "impact": "No VLM teacher beats cheap baselines on validation; 8B is not adopted for distillation and cannot supervise event type/abstention/win-loss.",
+      "mitigation": "No distillation; if revisited, expand validation titles/negatives, use calibrated thresholds, native-resolution frames, and compare on identical subsets.",
+      "status": "open"
+    },
+    {
+      "case_id": "FC-21",
+      "phase": "Phase 2 InternVL attempt",
+      "category": "model_loading_incompatibility",
+      "title": "OpenGVLab/InternVL3-2B could not be loaded with Colab transformers 5.24.1",
+      "description": "Three loader attempts failed: (1) AutoModelForImageTextToText via teacher_vlm_run_v2.py -> ValueError: Unrecognized configuration class InternVLChatConfig for AutoModelForImageTextToText; (2) AutoModel(..., trust_remote_code=True, device_map='cuda') -> AttributeError: 'InternVLChatModel' object has no attribute 'all_tied_weights_keys'; (3) AutoModel(..., trust_remote_code=True) without device_map then .to('cuda') -> same AttributeError inside the transformers 5.24.1 loading path. No records generated. InternVL3-8B / InternVL3.5 variants not attempted.",
+      "evidence": "results/teacher_v2_InternVL3_2B_error.json; scripts/internvl_pilot_attempt.py; FINAL_REPORT.md section 4.3",
+      "impact": "InternVL comparison unmeasured; only Qwen3-VL-2B/4B/8B VLM results exist for Stage 10.6.",
+      "mitigation": "Pin a compatible transformers version (e.g., 4.49-4.52) in an isolated environment or use an updated InternVL integration, then rerun mode C on model30.",
+      "status": "open"
+    }
+  ]
+}

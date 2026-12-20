@@ -1,0 +1,480 @@
+{
+  "schema": "engawa-stage10.6-dataset-manifest-v1",
+  "created": "2026-12-20",
+  "branch": "research/stage10.6-semantic-game-distillation",
+  "base_commit": "cef05dd1ad78044e6cbfd86e3f44c5fe0549f2c1",
+  "repo": "https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-",
+  "paid_api_calls": 0,
+  "dataset_v2": {
+    "n_events_total": 865,
+    "n_semantic_events": 147,
+    "n_ocr_proxy_events": 718,
+    "n_negatives": 164,
+    "semantic_by_type": {
+      "comeback": 3,
+      "damage": 36,
+      "death": 37,
+      "defeat": 2,
+      "heal": 14,
+      "retry": 2,
+      "revive": 3,
+      "reward": 34,
+      "victory": 7,
+      "warning": 9
+    },
+    "semantic_by_split": {
+      "final_test": 71,
+      "train": 63,
+      "val": 13
+    },
+    "proxy_by_split": {
+      "final_test": 368,
+      "train": 216,
+      "val": 134
+    },
+    "events_total_by_split": {
+      "final_test": 439,
+      "train": 279,
+      "val": 147
+    },
+    "negatives_by_split": {
+      "final_test": 70,
+      "train": 29,
+      "val": 65
+    },
+    "title_splits": {
+      "train": [
+        "Xonotic",
+        "OpenArena",
+        "Hedgewars",
+        "Minetest/Luanti"
+      ],
+      "val": [
+        "SuperTux",
+        "SuperTuxKart",
+        "Junk Runner 64",
+        "Bob's game",
+        "Piano Tiles"
+      ],
+      "final_test": [
+        "0 A.D.",
+        "Tux Racer",
+        "Red Eclipse",
+        "Anarch",
+        "Gigalomania"
+      ],
+      "unit": "game title",
+      "final_test_policy": "untouched for teacher model selection and distillation tuning; report-only"
+    },
+    "label_tiers": {
+      "analyst_semantic": "Stage 10.5 146 evidence-grounded events + 1 new low-time warning; analyst/OCR-assisted, NOT human crowd/expert GT, NOT teacher labels",
+      "ocr_proxy": "automatic OCR numeric-token-change proxy events (Stage 10 y_proxy positives + Phase 1 WinOCR numeric changes on 3 extra videos); NOT human or teacher GT"
+    },
+    "leakage_controls": [
+      "title-level disjoint splits",
+      "final_test titles not used for teacher selection/hyperparameter/distillation tuning",
+      "Stage 10.6 teacher/eval windows enforce >= 6 s separation and no overlap between windows of same video",
+      "event timestamp windows use only frames <= t (no future frames in prompts); OCR evidence uses current/previous only"
+    ],
+    "label_provenance": {
+      "analyst_semantic": "Stage 10.5 146 analyst/OCR-assisted evidence-grounded events + 1 new low-time warning (Red Eclipse t=64); NOT human crowd/expert GT; NOT teacher labels",
+      "ocr_proxy": "automatic OCR numeric-token-change proxy events; NOT human or teacher GT",
+      "synthetic_exact": "Stage 10 simulator overlays (teacher fixture only; never counted as real-game GT)",
+      "stage10_natural_proxy": "Stage 10 natural-proxy fixture windows (teacher fixture only)",
+      "vlm_teacher_outputs": "if present in results/teacher_v2_*: generated pseudo-labels, NOT human GT; metadata only in repo (JSON), raw frames not committed"
+    },
+    "genre_coverage_note": "FPS/action-platformer/racing/RTS/strategy-artillery/puzzle/sandbox/rhythm covered; no real RPG/grand-strategy/simulation event titles added in Stage 10.6",
+    "human_gt": false
+  },
+  "teacher_windows_v2": {
+    "n_windows": 294,
+    "by_source": {
+      "semantic_event": 66,
+      "proxy_event": 125,
+      "semantic_negative": 33,
+      "synthetic_onset": 54,
+      "natural_proxy": 16
+    },
+    "by_split": {
+      "final_test": 93,
+      "val": 58,
+      "train": 73,
+      "synthetic_unknown_template": 54,
+      "natural_proxy": 16
+    },
+    "by_important": {
+      "1": 245,
+      "0": 49
+    },
+    "by_tier": {
+      "analyst_semantic": 99,
+      "ocr_proxy": 125,
+      "synthetic_exact": 54,
+      "stage10_natural_proxy": 16
+    },
+    "selection": {
+      "semantic_spacing_s": 6.0,
+      "proxy_spacing_s": 6.0,
+      "proxy_cap_per_video": {
+        "final_test": 8,
+        "others": 12
+      },
+      "negatives_cap_per_video": {
+        "final_test": 5,
+        "others": 6
+      }
+    },
+    "prompt_no_leakage": "labels never included in prompts; frames only up to evaluated time; past_ocr_events are automatic OCR-derived prior observations (no GT annotations); final_test split reserved for final report",
+    "bytes": 19367772
+  },
+  "teacher_subsets_v2": {
+    "mode42": {
+      "n": 42,
+      "description": "42-window stratified subset for Qwen3-VL-2B modes A-G; includes 4 pilot windows of final_test semantic_event"
+    },
+    "model30": {
+      "n": 30,
+      "description": "30-window nested subset of mode42 for heavier VLM models (4B/8B/InternVL)"
+    }
+  },
+  "teacher_scoring_status": {
+    "status": "measured",
+    "n_measured_runs": 9,
+    "pending_reason": null
+  },
+  "files": [
+    {
+      "path": "inputs/semantic_events_v2.json",
+      "kind": "inputs",
+      "bytes": 828362,
+      "sha256": "2054cf4cc664de0ab8a2f11e9f598be33590ac38eea2095b11958349d39bd7e8",
+      "description": "Tier 1 analyst_semantic (147) + Tier 2 ocr_proxy (718) events + 164 negatives with title-level splits and evidence references; no raw frames"
+    },
+    {
+      "path": "fixtures/teacher_subsets_v2.json",
+      "kind": "fixtures",
+      "bytes": 3367,
+      "sha256": "3eb43932dae9c7be93f4dabfaf18f868323833d9cbb15b91cec27d0a4a8263e4",
+      "description": "Deterministic stratified GPU budget subsets: mode42 (42 windows, 2B modes A-G), model30 (30 windows, nested, 4B/8B/InternVL)"
+    },
+    {
+      "path": "fixtures/teacher_windows_v2.npz",
+      "kind": "fixtures",
+      "bytes": 19367772,
+      "sha256": "334b9fb4e61d29ae57000ef2bff54ebc4ae8053433b711d9f0a1694fa97267b3",
+      "description": "294 teacher/eval windows: meta_json, frames_jpeg[294,4], frame_now_hi_jpeg[294]; no labels in prompts; research-only (underlying public video licenses)"
+    },
+    {
+      "path": "results/baseline_subset_metrics.json",
+      "kind": "results",
+      "bytes": 17513,
+      "sha256": "b90626751153f31132d3c6dd7924ecf6e6d29fd1ff9442d27dd783097ef923b6",
+      "description": ""
+    },
+    {
+      "path": "results/cascade_eval.json",
+      "kind": "results",
+      "bytes": 4540,
+      "sha256": "8c8a9f9992586b7f946173437472de4484cea84210d78792607d2367e78ba8f6",
+      "description": "Five-layer cascade CPU evaluation: L2 trigger budgets, L4 state machine, L5 mock cloud proposals (0 API calls)"
+    },
+    {
+      "path": "results/dataset_v2_stats.json",
+      "kind": "results",
+      "bytes": 2801,
+      "sha256": "2c29ce024a0cc52e50475dd9b15b959d8a7f18435a685536ecf721af0f6e84c5",
+      "description": "Dataset v2 counts, splits, label tiers, leakage controls"
+    },
+    {
+      "path": "results/feature_teacher_eval.json",
+      "kind": "results",
+      "bytes": 12164,
+      "sha256": "0d26d8388009921815f873eb65552fd3cf257fc2f028849d51509a65bf3b3a5f",
+      "description": "CPU feature-teacher evaluation (DINOv2-small, SigLIP2-base) on 294 windows; weights not committed"
+    },
+    {
+      "path": "results/longrun_cascade_results.json",
+      "kind": "results",
+      "bytes": 6887,
+      "sha256": "d7b2db5f053f3f9b0621a6c3871f66319ebc8924caed1f09f67ab3e72f87b385",
+      "description": "15/30/60/120-min virtual synthetic stream evaluation (Stage 10 baseline vs 10.6 cascade; mock OCR/cloud/memory)"
+    },
+    {
+      "path": "results/ocr_multilingual.json",
+      "kind": "results",
+      "bytes": 4140,
+      "sha256": "8d395a44b9524dbe1c86bfb25a71fd474ca630571fa951c398df30e211e3211e",
+      "description": "Synthetic multilingual OCR benchmark (180 frames EN/JA/ZH; WinOCR EN-only + RapidOCR ch+en)"
+    },
+    {
+      "path": "results/ocr_multilingual_winocr.json",
+      "kind": "results",
+      "bytes": 3119,
+      "sha256": "87e22df4e7deed49a41c8b8f5362e1e931d0b484aba69546561ab87614f1a899",
+      "description": "Raw WinOCR per-frame results for the synthetic multilingual benchmark"
+    },
+    {
+      "path": "results/student_arch_extra.json",
+      "kind": "results",
+      "bytes": 54972,
+      "sha256": "1887517014e14fa6bdb13a8e06b5821b9193f938f6ec9e7bb0674f2367867b5c",
+      "description": ""
+    },
+    {
+      "path": "results/teacher_v2_analysis.json",
+      "kind": "results",
+      "bytes": 236755,
+      "sha256": "0974110a5858c7aaf9da6277e981966e6a6f2e781cd6b1b660bc1e419051930e",
+      "description": ""
+    },
+    {
+      "path": "results/teacher_v2_InternVL3_2B_error.json",
+      "kind": "results",
+      "bytes": 1583,
+      "sha256": "add2ac5161f8968e7c419d598bf17635fd25187f4e31b092dcdf32365f70f5fb",
+      "description": ""
+    },
+    {
+      "path": "results/teacher_v2_Qwen3_VL_2B_Instruct_A.json",
+      "kind": "results",
+      "bytes": 134593,
+      "sha256": "c4fec1f2179bbc68b0c2920600e71ea2703bacab39b80a3149489fce620f8e45",
+      "description": ""
+    },
+    {
+      "path": "results/teacher_v2_Qwen3_VL_2B_Instruct_B.json",
+      "kind": "results",
+      "bytes": 135084,
+      "sha256": "1771d2e99cbb325865c5b439aabb52b16bccb0d0dea5973e34863b20ea7894cb",
+      "description": ""
+    },
+    {
+      "path": "results/teacher_v2_Qwen3_VL_2B_Instruct_C.json",
+      "kind": "results",
+      "bytes": 154868,
+      "sha256": "a91b57d201ee74672639612ad5062492bce682689b4b0abe262164fc68b65d18",
+      "description": ""
+    },
+    {
+      "path": "results/teacher_v2_Qwen3_VL_2B_Instruct_D.json",
+      "kind": "results",
+      "bytes": 149454,
+      "sha256": "008ebb2e79d8106592040f96ef44b3a2dcf2ba441c72d563e3ee2523f16c0d80",
+      "description": ""
+    },
+    {
+      "path": "results/teacher_v2_Qwen3_VL_2B_Instruct_E.json",
+      "kind": "results",
+      "bytes": 155723,
+      "sha256": "c1d83dcb5afa845cd402c8b4ff21a709d903ccbc075e10c7d8bb743f23ee6dd5",
+      "description": ""
+    },
+    {
+      "path": "results/teacher_v2_Qwen3_VL_2B_Instruct_F.json",
+      "kind": "results",
+      "bytes": 157270,
+      "sha256": "e68260c458aa11f5feb47b3e162a6a566d92a6e2df317b7048a9c95600256795",
+      "description": ""
+    },
+    {
+      "path": "results/teacher_v2_Qwen3_VL_2B_Instruct_G.json",
+      "kind": "results",
+      "bytes": 158460,
+      "sha256": "5516b3ee7c34528795a80b2d1ec0b1602887bf1cc9c1058f3de9899e5c3db53e",
+      "description": ""
+    },
+    {
+      "path": "results/teacher_v2_Qwen3_VL_4B_Instruct_C.json",
+      "kind": "results",
+      "bytes": 72394,
+      "sha256": "71b7ad51ac747598ce8ee8fe14937292117d2b8c1d3d63d55e5b942dea01a678",
+      "description": ""
+    },
+    {
+      "path": "results/teacher_v2_Qwen3_VL_8B_Instruct_C.json",
+      "kind": "results",
+      "bytes": 95384,
+      "sha256": "3632e6eec9c714653acd74e4fba0ca1c100113cbd0e93e592b379d9a1bfd475a",
+      "description": ""
+    },
+    {
+      "path": "results/teacher_v2_scored.json",
+      "kind": "results",
+      "bytes": 156448,
+      "sha256": "f772daa989096834e25573bb9859db7252a2f510912b6e91ea7c2803f45e9dee",
+      "description": "VLM teacher scoring summary; status measured or PENDING_GPU_ALLOCATION with reason"
+    },
+    {
+      "path": "results/teacher_windows_v2_stats.json",
+      "kind": "results",
+      "bytes": 1065,
+      "sha256": "fd7a5a86ba396e6b01c1237473dccb197acd6540b3e5349d6c15c66cb8e4c36c",
+      "description": "Teacher window counts by source/split/tier/importance and selection policy"
+    },
+    {
+      "path": "results/v2_window_eval.json",
+      "kind": "results",
+      "bytes": 27607,
+      "sha256": "a4a48404ebcf24e6d0f88c3e241f9e840acebe099e7277473b9c9b8a359c4bf6",
+      "description": "Same-window baselines and supervised CPU student candidates (train fit, val threshold, final_test report-only)"
+    },
+    {
+      "path": "results/v2_window_rows.json",
+      "kind": "results",
+      "bytes": 194143,
+      "sha256": "7e6a55291e13bb85018d075c2f39b9dbf85bd98e2bc69eef4b1a6b4506c269b2",
+      "description": "Per-window cheap features (A/B/F, C/D/G frozen, OCR cues) for 294 windows; no images"
+    },
+    {
+      "path": "scripts/analyze_teacher_outputs.py",
+      "kind": "scripts",
+      "bytes": 7652,
+      "sha256": "6c71a3db051290d009f791dcbe104710c508ab93ec12e8596d622a71f075ace1",
+      "description": ""
+    },
+    {
+      "path": "scripts/build_dataset_v2.py",
+      "kind": "scripts",
+      "bytes": 12046,
+      "sha256": "0ada7ad86d3861d87ee1b90bcf6644ab3a249a933910265acb7906a409a27999",
+      "description": ""
+    },
+    {
+      "path": "scripts/build_manifest.py",
+      "kind": "scripts",
+      "bytes": 6416,
+      "sha256": "e7467a4edf5cae848678164ac91a30c81af1d1f621d7aaec33acfcd46c6b6cb3",
+      "description": ""
+    },
+    {
+      "path": "scripts/build_sha256sums.py",
+      "kind": "scripts",
+      "bytes": 912,
+      "sha256": "8b1ca766e71831aa38221fb48fe40649bd83b7c7a7f78027d59a9d250821b4c3",
+      "description": ""
+    },
+    {
+      "path": "scripts/build_stage10_6_tables.py",
+      "kind": "scripts",
+      "bytes": 31087,
+      "sha256": "8dbd423a1704467f5d655775069736cafbe2f31fb37f2df1667d6089bcb942f6",
+      "description": ""
+    },
+    {
+      "path": "scripts/build_teacher_subsets.py",
+      "kind": "scripts",
+      "bytes": 3819,
+      "sha256": "d9c1f744031c9753e961818e2afe46471e64b0bf5ab1c7c7ad0363626b4cbbbe",
+      "description": ""
+    },
+    {
+      "path": "scripts/build_teacher_windows_v2.py",
+      "kind": "scripts",
+      "bytes": 10139,
+      "sha256": "55863fc2cd4a4655b8d3b4f428849833af765962c7341c79a42f1c1001304886",
+      "description": ""
+    },
+    {
+      "path": "scripts/cascade_eval.py",
+      "kind": "scripts",
+      "bytes": 7582,
+      "sha256": "88f0f24b0d3d147164d30ecaaeaf01e3c262615a4ed2e65400187ce943e41e5d",
+      "description": ""
+    },
+    {
+      "path": "scripts/eval_v2_windows.py",
+      "kind": "scripts",
+      "bytes": 9874,
+      "sha256": "7ff37fd0e1d79885ca73dfd3d994694e8fa4ea97f4ca27d25896bb0e52939bf3",
+      "description": ""
+    },
+    {
+      "path": "scripts/feature_teacher_eval.py",
+      "kind": "scripts",
+      "bytes": 7782,
+      "sha256": "3c0e6ba16395d82c2a741024393bf601523a6e3f03ec29004b3118f15e194400",
+      "description": ""
+    },
+    {
+      "path": "scripts/internvl_pilot_attempt.py",
+      "kind": "scripts",
+      "bytes": 5431,
+      "sha256": "3de1af0039c3fd9230e137b9d963df56b53454dd12cd41a6e0423075334c7a5a",
+      "description": ""
+    },
+    {
+      "path": "scripts/ocr_multilingual_eval.py",
+      "kind": "scripts",
+      "bytes": 3313,
+      "sha256": "75c19e4e57232b67ef71938679a5aa7a4e559f359b858f0459d442ac9421e5ca",
+      "description": ""
+    },
+    {
+      "path": "scripts/phase7_longrun.py",
+      "kind": "scripts",
+      "bytes": 17292,
+      "sha256": "f3717f3c1ed8f55ccf91e00979e454893db624804f28035e93b6ce8468909497",
+      "description": ""
+    },
+    {
+      "path": "scripts/rapid_ocr_multilingual_batch.py",
+      "kind": "scripts",
+      "bytes": 1042,
+      "sha256": "6f14a1932900b48299f697eb78c8456125f7a94a3d563b58eceb7f4517a03f68",
+      "description": ""
+    },
+    {
+      "path": "scripts/s10_6_common.py",
+      "kind": "scripts",
+      "bytes": 2298,
+      "sha256": "ffe7ab9330f331d054a07743f58c0430d8529715819434e8bf1a2c5d2ca4fd73",
+      "description": ""
+    },
+    {
+      "path": "scripts/score_teacher_v2.py",
+      "kind": "scripts",
+      "bytes": 7265,
+      "sha256": "89b627df1b6d33f0d702b0c0a8b79dd3c586198e3e0e15a227e8b76b94d756d7",
+      "description": ""
+    },
+    {
+      "path": "scripts/subset_baseline_eval.py",
+      "kind": "scripts",
+      "bytes": 3159,
+      "sha256": "17e6283d644b7c444e14aa78df6b6e3d1b1495f10ea6f18723d77c2546f3f263",
+      "description": ""
+    },
+    {
+      "path": "scripts/summarize_teacher_runs.py",
+      "kind": "scripts",
+      "bytes": 4804,
+      "sha256": "3825e297cb6708eabaa7fb10811613eacd06c109b1a7876c5a39359b7b06b8d9",
+      "description": ""
+    },
+    {
+      "path": "scripts/teacher_vlm_run_v2.py",
+      "kind": "scripts",
+      "bytes": 19315,
+      "sha256": "fcdfc7082ba5e73bc56f62a758514369fda35cf6804caff0d962b3dce94521cd",
+      "description": ""
+    },
+    {
+      "path": "scripts/train_small_arch_students.py",
+      "kind": "scripts",
+      "bytes": 9090,
+      "sha256": "54a41dbe720063220b21f7b7069db4cce1d2c9ebd801d2261e1b0d7fdf6699ea",
+      "description": ""
+    },
+    {
+      "path": "tests/test_stage10_6.py",
+      "kind": "tests",
+      "bytes": 10281,
+      "sha256": "ffa6a98ccee85b0044febe00cfdee5a9aa52010f7b8b2c170580379cba6d2202",
+      "description": ""
+    }
+  ],
+  "n_files": 47,
+  "weights_committed": [],
+  "raw_videos_committed": [],
+  "notes": "All heavy weights/teacher outputs remain in local caches or Colab session only; no raw gameplay video committed; derived compact fixture/rows carry underlying public video licenses (see LICENSE_AUDIT.md). SHA256SUMS.txt covers all committed Stage 10.6 files including docs and this manifest."
+}

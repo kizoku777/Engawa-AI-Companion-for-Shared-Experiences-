@@ -1,0 +1,147 @@
+{
+  "schema": "engawa-stage10.6-ocr-multilingual-eval-v1",
+  "engines": {
+    "winocr": "Windows.Media.Ocr English pack only",
+    "rapidocr": "RapidOCR default PP-OCRv3 Chinese+English model (WSL CPU)"
+  },
+  "n_frames": 180,
+  "by_lang": {
+    "en": {
+      "n": 72,
+      "rapidocr_nonempty_rate": 0.9861,
+      "rapidocr_gt_contains_rate": 0.7778,
+      "rapidocr_exact_rate": 0.1111,
+      "rapidocr_ms_p50": 687.0,
+      "rapidocr_ms_mean": 812.7,
+      "winocr_nonempty_rate": 0.9028,
+      "winocr_gt_contains_rate": 0.6528,
+      "winocr_exact_rate": 0.375
+    },
+    "ja": {
+      "n": 45,
+      "rapidocr_nonempty_rate": 0.6667,
+      "rapidocr_gt_contains_rate": 0.1778,
+      "rapidocr_exact_rate": 0.0,
+      "rapidocr_ms_p50": 828.0,
+      "rapidocr_ms_mean": 838.7,
+      "winocr_nonempty_rate": 0.3111,
+      "winocr_gt_contains_rate": 0.0,
+      "winocr_exact_rate": 0.0
+    },
+    "zh": {
+      "n": 63,
+      "rapidocr_nonempty_rate": 0.9524,
+      "rapidocr_gt_contains_rate": 0.873,
+      "rapidocr_exact_rate": 0.127,
+      "rapidocr_ms_p50": 724.0,
+      "rapidocr_ms_mean": 793.5,
+      "winocr_nonempty_rate": 0.2857,
+      "winocr_gt_contains_rate": 0.0,
+      "winocr_exact_rate": 0.0
+    }
+  },
+  "samples": [
+    {
+      "file": "test_unknown_00_warning_ja.png",
+      "event": "warning",
+      "lang": "ja",
+      "gt_text": "警告",
+      "winocr_text": "",
+      "rapidocr_text": ""
+    },
+    {
+      "file": "test_unknown_00_death_ja.png",
+      "event": "death",
+      "lang": "ja",
+      "gt_text": "死亡",
+      "winocr_text": "HPO",
+      "rapidocr_text": "HPO 死亡"
+    },
+    {
+      "file": "test_unknown_00_revive_ja.png",
+      "event": "revive",
+      "lang": "ja",
+      "gt_text": "復活",
+      "winocr_text": "HP5T",
+      "rapidocr_text": "HP57"
+    },
+    {
+      "file": "test_unknown_00_victory_ja.png",
+      "event": "victory",
+      "lang": "ja",
+      "gt_text": "勝利",
+      "winocr_text": "32",
+      "rapidocr_text": "★★★★★"
+    },
+    {
+      "file": "test_unknown_00_defeat_ja.png",
+      "event": "defeat",
+      "lang": "ja",
+      "gt_text": "敗北",
+      "winocr_text": "HPO",
+      "rapidocr_text": "HPO"
+    },
+    {
+      "file": "test_unknown_00_reward_ja.png",
+      "event": "reward",
+      "lang": "ja",
+      "gt_text": "報酬",
+      "winocr_text": "HP93 +100",
+      "rapidocr_text": "HP93 +100"
+    },
+    {
+      "file": "test_unknown_00_menu_ja.png",
+      "event": "menu",
+      "lang": "ja",
+      "gt_text": "メニュー",
+      "winocr_text": "",
+      "rapidocr_text": ""
+    },
+    {
+      "file": "test_unknown_00_loading_ja.png",
+      "event": "loading",
+      "lang": "ja",
+      "gt_text": "読み込み中",
+      "winocr_text": "",
+      "rapidocr_text": ""
+    },
+    {
+      "file": "test_unknown_00_comeback_ja.png",
+      "event": "comeback",
+      "lang": "ja",
+      "gt_text": "逆転",
+      "winocr_text": "",
+      "rapidocr_text": "HD61"
+    },
+    {
+      "file": "test_unknown_01_warning_zh.png",
+      "event": "warning",
+      "lang": "zh",
+      "gt_text": "警告",
+      "winocr_text": "",
+      "rapidocr_text": ""
+    },
+    {
+      "file": "test_unknown_01_death_zh.png",
+      "event": "death",
+      "lang": "zh",
+      "gt_text": "你死了",
+      "winocr_text": "",
+      "rapidocr_text": "分效 825 生命0 任务1/5 你死了"
+    },
+    {
+      "file": "test_unknown_01_revive_zh.png",
+      "event": "revive",
+      "lang": "zh",
+      "gt_text": "复活",
+      "winocr_text": "60",
+      "rapidocr_text": "分数741 生命60 任2/5 复活"
+    }
+  ],
+  "notes": [
+    "Synthetic Stage 10 templates rendered at 160x90 and upscaled 4x; not real-game GT.",
+    "Japanese model is NOT installed in RapidOCR default (Chinese+English); JA kana/kanji recognition is unmeasured/unsupported by the executed engines.",
+    "WinOCR has no JP/ZH language pack on this machine; 0% GT hits on JP/ZH.",
+    "No real-game JP/ZH OCR accuracy claim is made."
+  ]
+}

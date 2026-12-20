@@ -1,0 +1,748 @@
+{
+  "schema": "engawa-stage10.6-baseline-subset-metrics-v1",
+  "note": "Baselines from v2_window_rows.json restricted to teacher GPU subsets; thresholds from results/v2_window_eval.json (tuned on full val split); AUROC threshold-free. Small n (5-42 windows): CIs wide.",
+  "subsets": {
+    "mode42_all": {
+      "n": 42,
+      "pos": 32,
+      "neg": 10,
+      "baselines": {
+        "A_max": {
+          "auroc": 0.7562,
+          "threshold_val_full": 0.0,
+          "precision": 0.7619,
+          "recall": 1.0,
+          "f1": 0.8649,
+          "tp": 32,
+          "fp": 10,
+          "fn": 0,
+          "tn": 0
+        },
+        "A_last": {
+          "auroc": 0.7063,
+          "threshold_val_full": 0.0,
+          "precision": 0.7619,
+          "recall": 1.0,
+          "f1": 0.8649,
+          "tp": 32,
+          "fp": 10,
+          "fn": 0,
+          "tn": 0
+        },
+        "B_max": {
+          "auroc": 0.6094,
+          "threshold_val_full": 0.2277,
+          "precision": 0.7647,
+          "recall": 0.8125,
+          "f1": 0.7879,
+          "tp": 26,
+          "fp": 8,
+          "fn": 6,
+          "tn": 2
+        },
+        "F_max": {
+          "auroc": 0.7281,
+          "threshold_val_full": -0.137,
+          "precision": 0.7619,
+          "recall": 1.0,
+          "f1": 0.8649,
+          "tp": 32,
+          "fp": 10,
+          "fn": 0,
+          "tn": 0
+        },
+        "C_max": {
+          "auroc": 0.7281,
+          "threshold_val_full": 0.0002,
+          "precision": 0.8182,
+          "recall": 0.8438,
+          "f1": 0.8308,
+          "tp": 27,
+          "fp": 6,
+          "fn": 5,
+          "tn": 4
+        },
+        "D_max": {
+          "auroc": 0.5375,
+          "threshold_val_full": 0.001,
+          "precision": 0.7805,
+          "recall": 1.0,
+          "f1": 0.8767,
+          "tp": 32,
+          "fp": 9,
+          "fn": 0,
+          "tn": 1
+        },
+        "G_imp_max": {
+          "auroc": 0.6687,
+          "threshold_val_full": 0.0028,
+          "precision": 0.8438,
+          "recall": 0.8438,
+          "f1": 0.8438,
+          "tp": 27,
+          "fp": 5,
+          "fn": 5,
+          "tn": 5
+        },
+        "ocr_cue": {
+          "auroc": 0.5312,
+          "threshold_val_full": 0.0,
+          "precision": 0.7619,
+          "recall": 1.0,
+          "f1": 0.8649,
+          "tp": 32,
+          "fp": 10,
+          "fn": 0,
+          "tn": 0
+        },
+        "ocr_nnum": {
+          "auroc": 0.4391,
+          "threshold_val_full": 0.0,
+          "precision": 0.7619,
+          "recall": 1.0,
+          "f1": 0.8649,
+          "tp": 32,
+          "fp": 10,
+          "fn": 0,
+          "tn": 0
+        }
+      }
+    },
+    "mode42_val_analyst": {
+      "n": 12,
+      "pos": 8,
+      "neg": 4,
+      "baselines": {
+        "A_max": {
+          "auroc": 0.5312,
+          "threshold_val_full": 0.0,
+          "precision": 0.6667,
+          "recall": 1.0,
+          "f1": 0.8,
+          "tp": 8,
+          "fp": 4,
+          "fn": 0,
+          "tn": 0
+        },
+        "A_last": {
+          "auroc": 0.4062,
+          "threshold_val_full": 0.0,
+          "precision": 0.6667,
+          "recall": 1.0,
+          "f1": 0.8,
+          "tp": 8,
+          "fp": 4,
+          "fn": 0,
+          "tn": 0
+        },
+        "B_max": {
+          "auroc": 0.875,
+          "threshold_val_full": 0.2277,
+          "precision": 0.8,
+          "recall": 1.0,
+          "f1": 0.8889,
+          "tp": 8,
+          "fp": 2,
+          "fn": 0,
+          "tn": 2
+        },
+        "F_max": {
+          "auroc": 0.75,
+          "threshold_val_full": -0.137,
+          "precision": 0.6667,
+          "recall": 1.0,
+          "f1": 0.8,
+          "tp": 8,
+          "fp": 4,
+          "fn": 0,
+          "tn": 0
+        },
+        "C_max": {
+          "auroc": 0.4375,
+          "threshold_val_full": 0.0002,
+          "precision": 0.6667,
+          "recall": 1.0,
+          "f1": 0.8,
+          "tp": 8,
+          "fp": 4,
+          "fn": 0,
+          "tn": 0
+        },
+        "D_max": {
+          "auroc": 0.3438,
+          "threshold_val_full": 0.001,
+          "precision": 0.7273,
+          "recall": 1.0,
+          "f1": 0.8421,
+          "tp": 8,
+          "fp": 3,
+          "fn": 0,
+          "tn": 1
+        },
+        "G_imp_max": {
+          "auroc": 0.0625,
+          "threshold_val_full": 0.0028,
+          "precision": 0.6667,
+          "recall": 1.0,
+          "f1": 0.8,
+          "tp": 8,
+          "fp": 4,
+          "fn": 0,
+          "tn": 0
+        },
+        "ocr_cue": {
+          "auroc": 0.625,
+          "threshold_val_full": 0.0,
+          "precision": 0.6667,
+          "recall": 1.0,
+          "f1": 0.8,
+          "tp": 8,
+          "fp": 4,
+          "fn": 0,
+          "tn": 0
+        },
+        "ocr_nnum": {
+          "auroc": 0.5625,
+          "threshold_val_full": 0.0,
+          "precision": 0.6667,
+          "recall": 1.0,
+          "f1": 0.8,
+          "tp": 8,
+          "fp": 4,
+          "fn": 0,
+          "tn": 0
+        }
+      }
+    },
+    "mode42_final_test_analyst": {
+      "n": 13,
+      "pos": 9,
+      "neg": 4,
+      "baselines": {
+        "A_max": {
+          "auroc": 1.0,
+          "threshold_val_full": 0.0,
+          "precision": 0.6923,
+          "recall": 1.0,
+          "f1": 0.8182,
+          "tp": 9,
+          "fp": 4,
+          "fn": 0,
+          "tn": 0
+        },
+        "A_last": {
+          "auroc": 1.0,
+          "threshold_val_full": 0.0,
+          "precision": 0.6923,
+          "recall": 1.0,
+          "f1": 0.8182,
+          "tp": 9,
+          "fp": 4,
+          "fn": 0,
+          "tn": 0
+        },
+        "B_max": {
+          "auroc": 0.5,
+          "threshold_val_full": 0.2277,
+          "precision": 0.5556,
+          "recall": 0.5556,
+          "f1": 0.5556,
+          "tp": 5,
+          "fp": 4,
+          "fn": 4,
+          "tn": 0
+        },
+        "F_max": {
+          "auroc": 0.8889,
+          "threshold_val_full": -0.137,
+          "precision": 0.6923,
+          "recall": 1.0,
+          "f1": 0.8182,
+          "tp": 9,
+          "fp": 4,
+          "fn": 0,
+          "tn": 0
+        },
+        "C_max": {
+          "auroc": 1.0,
+          "threshold_val_full": 0.0002,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 4
+        },
+        "D_max": {
+          "auroc": 1.0,
+          "threshold_val_full": 0.001,
+          "precision": 0.6923,
+          "recall": 1.0,
+          "f1": 0.8182,
+          "tp": 9,
+          "fp": 4,
+          "fn": 0,
+          "tn": 0
+        },
+        "G_imp_max": {
+          "auroc": 1.0,
+          "threshold_val_full": 0.0028,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 4
+        },
+        "ocr_cue": {
+          "auroc": 0.5,
+          "threshold_val_full": 0.0,
+          "precision": 0.6923,
+          "recall": 1.0,
+          "f1": 0.8182,
+          "tp": 9,
+          "fp": 4,
+          "fn": 0,
+          "tn": 0
+        },
+        "ocr_nnum": {
+          "auroc": 0.2222,
+          "threshold_val_full": 0.0,
+          "precision": 0.6923,
+          "recall": 1.0,
+          "f1": 0.8182,
+          "tp": 9,
+          "fp": 4,
+          "fn": 0,
+          "tn": 0
+        }
+      }
+    },
+    "mode42_synthetic": {
+      "n": 5,
+      "pos": 4,
+      "neg": 1,
+      "baselines": {
+        "A_max": {
+          "auroc": 1.0,
+          "threshold_val_full": 0.0,
+          "precision": 0.8,
+          "recall": 1.0,
+          "f1": 0.8889,
+          "tp": 4,
+          "fp": 1,
+          "fn": 0,
+          "tn": 0
+        },
+        "A_last": {
+          "auroc": 1.0,
+          "threshold_val_full": 0.0,
+          "precision": 0.8,
+          "recall": 1.0,
+          "f1": 0.8889,
+          "tp": 4,
+          "fp": 1,
+          "fn": 0,
+          "tn": 0
+        },
+        "B_max": {
+          "auroc": 1.0,
+          "threshold_val_full": 0.2277,
+          "precision": 0.8,
+          "recall": 1.0,
+          "f1": 0.8889,
+          "tp": 4,
+          "fp": 1,
+          "fn": 0,
+          "tn": 0
+        },
+        "F_max": {
+          "auroc": 0.5,
+          "threshold_val_full": -0.137,
+          "precision": 0.8,
+          "recall": 1.0,
+          "f1": 0.8889,
+          "tp": 4,
+          "fp": 1,
+          "fn": 0,
+          "tn": 0
+        },
+        "C_max": {
+          "auroc": 0.75,
+          "threshold_val_full": 0.0002,
+          "precision": 0.8,
+          "recall": 1.0,
+          "f1": 0.8889,
+          "tp": 4,
+          "fp": 1,
+          "fn": 0,
+          "tn": 0
+        },
+        "D_max": {
+          "auroc": 0.25,
+          "threshold_val_full": 0.001,
+          "precision": 0.8,
+          "recall": 1.0,
+          "f1": 0.8889,
+          "tp": 4,
+          "fp": 1,
+          "fn": 0,
+          "tn": 0
+        },
+        "G_imp_max": {
+          "auroc": 1.0,
+          "threshold_val_full": 0.0028,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1
+        },
+        "ocr_cue": {
+          "auroc": 0.5,
+          "threshold_val_full": 0.0,
+          "precision": 0.8,
+          "recall": 1.0,
+          "f1": 0.8889,
+          "tp": 4,
+          "fp": 1,
+          "fn": 0,
+          "tn": 0
+        },
+        "ocr_nnum": {
+          "auroc": 0.5,
+          "threshold_val_full": 0.0,
+          "precision": 0.8,
+          "recall": 1.0,
+          "f1": 0.8889,
+          "tp": 4,
+          "fp": 1,
+          "fn": 0,
+          "tn": 0
+        }
+      }
+    },
+    "model30_all": {
+      "n": 30,
+      "pos": 23,
+      "neg": 7,
+      "baselines": {
+        "A_max": {
+          "auroc": 0.7267,
+          "threshold_val_full": 0.0,
+          "precision": 0.7667,
+          "recall": 1.0,
+          "f1": 0.8679,
+          "tp": 23,
+          "fp": 7,
+          "fn": 0,
+          "tn": 0
+        },
+        "A_last": {
+          "auroc": 0.7143,
+          "threshold_val_full": 0.0,
+          "precision": 0.7667,
+          "recall": 1.0,
+          "f1": 0.8679,
+          "tp": 23,
+          "fp": 7,
+          "fn": 0,
+          "tn": 0
+        },
+        "B_max": {
+          "auroc": 0.6429,
+          "threshold_val_full": 0.2277,
+          "precision": 0.7826,
+          "recall": 0.7826,
+          "f1": 0.7826,
+          "tp": 18,
+          "fp": 5,
+          "fn": 5,
+          "tn": 2
+        },
+        "F_max": {
+          "auroc": 0.7764,
+          "threshold_val_full": -0.137,
+          "precision": 0.7667,
+          "recall": 1.0,
+          "f1": 0.8679,
+          "tp": 23,
+          "fp": 7,
+          "fn": 0,
+          "tn": 0
+        },
+        "C_max": {
+          "auroc": 0.7019,
+          "threshold_val_full": 0.0002,
+          "precision": 0.8261,
+          "recall": 0.8261,
+          "f1": 0.8261,
+          "tp": 19,
+          "fp": 4,
+          "fn": 4,
+          "tn": 3
+        },
+        "D_max": {
+          "auroc": 0.6398,
+          "threshold_val_full": 0.001,
+          "precision": 0.7931,
+          "recall": 1.0,
+          "f1": 0.8846,
+          "tp": 23,
+          "fp": 6,
+          "fn": 0,
+          "tn": 1
+        },
+        "G_imp_max": {
+          "auroc": 0.6584,
+          "threshold_val_full": 0.0028,
+          "precision": 0.8636,
+          "recall": 0.8261,
+          "f1": 0.8444,
+          "tp": 19,
+          "fp": 3,
+          "fn": 4,
+          "tn": 4
+        },
+        "ocr_cue": {
+          "auroc": 0.5435,
+          "threshold_val_full": 0.0,
+          "precision": 0.7667,
+          "recall": 1.0,
+          "f1": 0.8679,
+          "tp": 23,
+          "fp": 7,
+          "fn": 0,
+          "tn": 0
+        },
+        "ocr_nnum": {
+          "auroc": 0.4876,
+          "threshold_val_full": 0.0,
+          "precision": 0.7667,
+          "recall": 1.0,
+          "f1": 0.8679,
+          "tp": 23,
+          "fp": 7,
+          "fn": 0,
+          "tn": 0
+        }
+      }
+    },
+    "model30_val_analyst": {
+      "n": 9,
+      "pos": 6,
+      "neg": 3,
+      "baselines": {
+        "A_max": {
+          "auroc": 0.5556,
+          "threshold_val_full": 0.0,
+          "precision": 0.6667,
+          "recall": 1.0,
+          "f1": 0.8,
+          "tp": 6,
+          "fp": 3,
+          "fn": 0,
+          "tn": 0
+        },
+        "A_last": {
+          "auroc": 0.5,
+          "threshold_val_full": 0.0,
+          "precision": 0.6667,
+          "recall": 1.0,
+          "f1": 0.8,
+          "tp": 6,
+          "fp": 3,
+          "fn": 0,
+          "tn": 0
+        },
+        "B_max": {
+          "auroc": 0.8889,
+          "threshold_val_full": 0.2277,
+          "precision": 0.8571,
+          "recall": 1.0,
+          "f1": 0.9231,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0,
+          "tn": 2
+        },
+        "F_max": {
+          "auroc": 0.8889,
+          "threshold_val_full": -0.137,
+          "precision": 0.6667,
+          "recall": 1.0,
+          "f1": 0.8,
+          "tp": 6,
+          "fp": 3,
+          "fn": 0,
+          "tn": 0
+        },
+        "C_max": {
+          "auroc": 0.5,
+          "threshold_val_full": 0.0002,
+          "precision": 0.6667,
+          "recall": 1.0,
+          "f1": 0.8,
+          "tp": 6,
+          "fp": 3,
+          "fn": 0,
+          "tn": 0
+        },
+        "D_max": {
+          "auroc": 0.4444,
+          "threshold_val_full": 0.001,
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1": 0.8571,
+          "tp": 6,
+          "fp": 2,
+          "fn": 0,
+          "tn": 1
+        },
+        "G_imp_max": {
+          "auroc": 0.1111,
+          "threshold_val_full": 0.0028,
+          "precision": 0.6667,
+          "recall": 1.0,
+          "f1": 0.8,
+          "tp": 6,
+          "fp": 3,
+          "fn": 0,
+          "tn": 0
+        },
+        "ocr_cue": {
+          "auroc": 0.6667,
+          "threshold_val_full": 0.0,
+          "precision": 0.6667,
+          "recall": 1.0,
+          "f1": 0.8,
+          "tp": 6,
+          "fp": 3,
+          "fn": 0,
+          "tn": 0
+        },
+        "ocr_nnum": {
+          "auroc": 0.5833,
+          "threshold_val_full": 0.0,
+          "precision": 0.6667,
+          "recall": 1.0,
+          "f1": 0.8,
+          "tp": 6,
+          "fp": 3,
+          "fn": 0,
+          "tn": 0
+        }
+      }
+    },
+    "model30_final_test_analyst": {
+      "n": 10,
+      "pos": 7,
+      "neg": 3,
+      "baselines": {
+        "A_max": {
+          "auroc": 1.0,
+          "threshold_val_full": 0.0,
+          "precision": 0.7,
+          "recall": 1.0,
+          "f1": 0.8235,
+          "tp": 7,
+          "fp": 3,
+          "fn": 0,
+          "tn": 0
+        },
+        "A_last": {
+          "auroc": 1.0,
+          "threshold_val_full": 0.0,
+          "precision": 0.7,
+          "recall": 1.0,
+          "f1": 0.8235,
+          "tp": 7,
+          "fp": 3,
+          "fn": 0,
+          "tn": 0
+        },
+        "B_max": {
+          "auroc": 0.5,
+          "threshold_val_full": 0.2277,
+          "precision": 0.5714,
+          "recall": 0.5714,
+          "f1": 0.5714,
+          "tp": 4,
+          "fp": 3,
+          "fn": 3,
+          "tn": 0
+        },
+        "F_max": {
+          "auroc": 0.8571,
+          "threshold_val_full": -0.137,
+          "precision": 0.7,
+          "recall": 1.0,
+          "f1": 0.8235,
+          "tp": 7,
+          "fp": 3,
+          "fn": 0,
+          "tn": 0
+        },
+        "C_max": {
+          "auroc": 1.0,
+          "threshold_val_full": 0.0002,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 7,
+          "fp": 0,
+          "fn": 0,
+          "tn": 3
+        },
+        "D_max": {
+          "auroc": 1.0,
+          "threshold_val_full": 0.001,
+          "precision": 0.7,
+          "recall": 1.0,
+          "f1": 0.8235,
+          "tp": 7,
+          "fp": 3,
+          "fn": 0,
+          "tn": 0
+        },
+        "G_imp_max": {
+          "auroc": 1.0,
+          "threshold_val_full": 0.0028,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 7,
+          "fp": 0,
+          "fn": 0,
+          "tn": 3
+        },
+        "ocr_cue": {
+          "auroc": 0.5,
+          "threshold_val_full": 0.0,
+          "precision": 0.7,
+          "recall": 1.0,
+          "f1": 0.8235,
+          "tp": 7,
+          "fp": 3,
+          "fn": 0,
+          "tn": 0
+        },
+        "ocr_nnum": {
+          "auroc": 0.2857,
+          "threshold_val_full": 0.0,
+          "precision": 0.7,
+          "recall": 1.0,
+          "f1": 0.8235,
+          "tp": 7,
+          "fp": 3,
+          "fn": 0,
+          "tn": 0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "schema": "engawa-stage10_6-dataset-v2-stats",
+  "n_semantic_events": 147,
+  "n_ocr_proxy_events": 718,
+  "n_events_total": 865,
+  "n_negatives": 164,
+  "semantic_by_type": {
+    "comeback": 3,
+    "damage": 36,
+    "death": 37,
+    "defeat": 2,
+    "heal": 14,
+    "retry": 2,
+    "revive": 3,
+    "reward": 34,
+    "victory": 7,
+    "warning": 9
+  },
+  "semantic_by_split": {
+    "final_test": 71,
+    "train": 63,
+    "val": 13
+  },
+  "semantic_by_game": {
+    "Anarch": 11,
+    "Bob's game": 3,
+    "Hedgewars": 1,
+    "Junk Runner 64": 7,
+    "OpenArena": 31,
+    "Red Eclipse": 58,
+    "SuperTux": 3,
+    "Tux Racer": 2,
+    "Xonotic": 31
+  },
+  "proxy_by_split": {
+    "final_test": 368,
+    "train": 216,
+    "val": 134
+  },
+  "proxy_by_game": {
+    "0 A.D.": 135,
+    "Anarch": 44,
+    "Bob's game": 11,
+    "Gigalomania": 27,
+    "Hedgewars": 34,
+    "Junk Runner 64": 6,
+    "Minetest/Luanti": 5,
+    "OpenArena": 88,
+    "Piano Tiles": 14,
+    "Red Eclipse": 80,
+    "SuperTux": 46,
+    "SuperTuxKart": 57,
+    "Tux Racer": 82,
+    "Xonotic": 89
+  },
+  "events_total_by_split": {
+    "final_test": 439,
+    "train": 279,
+    "val": 147
+  },
+  "negatives_by_split": {
+    "final_test": 70,
+    "train": 29,
+    "val": 65
+  },
+  "negatives_by_tier": {
+    "analyst_event_free": 98,
+    "proxy_negative": 66
+  },
+  "title_splits": {
+    "train": [
+      "Xonotic",
+      "OpenArena",
+      "Hedgewars",
+      "Minetest/Luanti"
+    ],
+    "val": [
+      "SuperTux",
+      "SuperTuxKart",
+      "Junk Runner 64",
+      "Bob's game",
+      "Piano Tiles"
+    ],
+    "final_test": [
+      "0 A.D.",
+      "Tux Racer",
+      "Red Eclipse",
+      "Anarch",
+      "Gigalomania"
+    ],
+    "unit": "game title",
+    "final_test_policy": "untouched for teacher model selection and distillation tuning; report-only"
+  },
+  "label_tiers": {
+    "analyst_semantic": "Stage 10.5 146 evidence-grounded events + 1 new low-time warning; analyst/OCR-assisted, NOT human crowd/expert GT, NOT teacher labels",
+    "ocr_proxy": "automatic OCR numeric-token-change proxy events (Stage 10 y_proxy positives + Phase 1 WinOCR numeric changes on 3 extra videos); NOT human or teacher GT"
+  },
+  "leakage_controls": [
+    "title-level disjoint splits",
+    "final_test titles not used for teacher selection/hyperparameter/distillation tuning",
+    "Stage 10.6 teacher/eval windows enforce >= 6 s separation and no overlap between windows of same video",
+    "event timestamp windows use only frames <= t (no future frames in prompts); OCR evidence uses current/previous only"
+  ],
+  "new_events_note": "Red Eclipse t=64 warning added from 'one minute remains' overlay; no synthetic events added to real tiers"
+}

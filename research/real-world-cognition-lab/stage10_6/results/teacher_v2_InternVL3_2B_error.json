@@ -1,0 +1,21 @@
+{
+  "model": "OpenGVLab/InternVL3-2B",
+  "device": "cuda",
+  "error": "ValueError(\"Unrecognized configuration class <class 'transformers_modules.OpenGVLab.InternVL3_hyphen_2B.899155015275a9b7338c7f4677e19c784e0e5a21.configuration_internvl_chat.InternVLChatConfig'> for this kind of AutoModel: AutoModelForImageTextToText.\\nModel type should be one of Apertus1p5Config, AriaConfig, AyaVisionConfig, BlipConfig, Blip2Config, ChameleonConfig, Cohere2VisionConfig, CohereComp",
+  "attempts": [
+    {
+      "loader": "AutoModelForImageTextToText via teacher_vlm_run_v2.py (trust_remote_code=True, device_map=cuda)",
+      "error": "ValueError: Unrecognized configuration class InternVLChatConfig for AutoModelForImageTextToText"
+    },
+    {
+      "loader": "AutoModel via run_internvl_pilot.py (trust_remote_code=True, device_map=cuda)",
+      "error": "AttributeError: 'InternVLChatModel' object has no attribute 'all_tied_weights_keys'"
+    },
+    {
+      "loader": "AutoModel via run_internvl_pilot.py (trust_remote_code=True, no device_map, then .to('cuda'))",
+      "error": "AttributeError: 'InternVLChatModel' object has no attribute 'all_tied_weights_keys'"
+    }
+  ],
+  "environment": "Colab torch 2.14.1+cu130, transformers 5.24.1, NVIDIA L4",
+  "conclusion": "InternVL3-2B custom remote code is incompatible with the Colab transformers 5.24.1 loading path (all_tied_weights_keys); no records generated. Would need pinned older transformers (e.g. 4.49-4.52) or an updated integration. InternVL3-8B/3.5 variants not attempted. Not counted as executed."
+}

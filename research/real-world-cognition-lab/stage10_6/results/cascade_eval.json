@@ -1,0 +1,128 @@
+{
+  "schema": "engawa-stage10.6-cascade-eval-v1",
+  "protocol": "CPU evaluation on 294 teacher_windows_v2 windows; train fits, val selects thresholds, final_test report-only; labels are analyst semantic or OCR-proxy, NOT human GT; OCR layer numbers from Stage 10.5 Phase 1 + Stage 10.6 multilingual synthetic benchmark; Layer 5 is a rule-based mock with 0 API calls",
+  "layer1_lowres": {
+    "resolution": "160x90 RGB",
+    "feature_ms_p50": 1.734,
+    "note": "Stage 10.5 Phase 1 measured 160x90 A/B/F feature pass p50 1.73 ms / p95 3.82 ms (local CPU); 320x180 2.81/5.26 ms"
+  },
+  "layer2_trigger": {
+    "top_10pct": {
+      "budget_call_fraction_on_val": 0.1,
+      "threshold": 1.0143,
+      "val_call_fraction": 0.1034,
+      "final_test_call_fraction": 0.0645,
+      "final_test_positive_capture": 0.0641,
+      "final_test_analyst_positive_capture": 0.1304,
+      "final_test_negative_leak": 0.0667
+    },
+    "top_20pct": {
+      "budget_call_fraction_on_val": 0.2,
+      "threshold": 0.9998,
+      "val_call_fraction": 0.2069,
+      "final_test_call_fraction": 0.1183,
+      "final_test_positive_capture": 0.1282,
+      "final_test_analyst_positive_capture": 0.3478,
+      "final_test_negative_leak": 0.0667
+    },
+    "top_30pct": {
+      "budget_call_fraction_on_val": 0.3,
+      "threshold": 0.9987,
+      "val_call_fraction": 0.3103,
+      "final_test_call_fraction": 0.1183,
+      "final_test_positive_capture": 0.1282,
+      "final_test_analyst_positive_capture": 0.3478,
+      "final_test_negative_leak": 0.0667
+    },
+    "top_50pct": {
+      "budget_call_fraction_on_val": 0.5,
+      "threshold": 0.9703,
+      "val_call_fraction": 0.5,
+      "final_test_call_fraction": 0.2258,
+      "final_test_positive_capture": 0.2564,
+      "final_test_analyst_positive_capture": 0.5217,
+      "final_test_negative_leak": 0.0667
+    }
+  },
+  "layer3_ocr": {
+    "real_english_engine": "winocr (English only)",
+    "synthetic_multilingual": {
+      "en": {
+        "n": 72,
+        "rapidocr_nonempty_rate": 0.9861,
+        "rapidocr_gt_contains_rate": 0.7778,
+        "rapidocr_exact_rate": 0.1111,
+        "rapidocr_ms_p50": 687.0,
+        "rapidocr_ms_mean": 812.7,
+        "winocr_nonempty_rate": 0.9028,
+        "winocr_gt_contains_rate": 0.6528,
+        "winocr_exact_rate": 0.375
+      },
+      "ja": {
+        "n": 45,
+        "rapidocr_nonempty_rate": 0.6667,
+        "rapidocr_gt_contains_rate": 0.1778,
+        "rapidocr_exact_rate": 0.0,
+        "rapidocr_ms_p50": 828.0,
+        "rapidocr_ms_mean": 838.7,
+        "winocr_nonempty_rate": 0.3111,
+        "winocr_gt_contains_rate": 0.0,
+        "winocr_exact_rate": 0.0
+      },
+      "zh": {
+        "n": 63,
+        "rapidocr_nonempty_rate": 0.9524,
+        "rapidocr_gt_contains_rate": 0.873,
+        "rapidocr_exact_rate": 0.127,
+        "rapidocr_ms_p50": 724.0,
+        "rapidocr_ms_mean": 793.5,
+        "winocr_nonempty_rate": 0.2857,
+        "winocr_gt_contains_rate": 0.0,
+        "winocr_exact_rate": 0.0
+      }
+    },
+    "phase1_english_summary": "160x90 nonempty 5.7% -> 960x540 52.0% -> native ROI 64.4%; digit frames 2.25% -> 50.9% native ROI; numeric-change proxy AUROC .706 (960x540)/.683 (native ROI); OCR p50 140/155 ms local CPU loaded"
+  },
+  "layer4_state_machine": {
+    "score_definition": "max(A_max/q95_train_A, F_max/q95_train_F, G_imp_max)",
+    "threshold_val": 0.0028,
+    "final_test_all": {
+      "n": 93,
+      "pos": 78,
+      "auroc": 0.685,
+      "precision": 0.8387,
+      "recall": 1.0,
+      "f1": 0.9123,
+      "tp": 78,
+      "fp": 15,
+      "fn": 0,
+      "tn": 0,
+      "threshold": 0.0028
+    },
+    "final_test_analyst": {
+      "n": 38,
+      "pos": 23,
+      "auroc": 0.9043,
+      "precision": 0.6053,
+      "recall": 1.0,
+      "f1": 0.7541,
+      "tp": 23,
+      "fp": 15,
+      "fn": 0,
+      "tn": 0,
+      "threshold": 0.0028
+    }
+  },
+  "layer5_mock_consultation": {
+    "rule": "propose cloud consultation when Layer-4 score >= val threshold with precision>=0.8 (or val q90 fallback); 0 actual API calls; mock budget only",
+    "final_test_windows": 93,
+    "proposed_windows": 6,
+    "proposal_rate_of_final_test": 0.0645,
+    "unnecessary_proposals_on_negatives": 1,
+    "unnecessary_proposal_rate": 0.1667,
+    "mock_tokens_per_proposal": 1450,
+    "mock_total_tokens_final_test": 8700,
+    "naive_all_windows_tokens_final_test": 134850,
+    "token_reduction_ratio_est": 15.5
+  }
+}
