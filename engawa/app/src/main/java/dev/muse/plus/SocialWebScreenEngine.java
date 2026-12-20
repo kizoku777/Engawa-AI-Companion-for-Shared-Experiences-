@@ -181,7 +181,20 @@ final class SocialWebScreenEngine {
             + "|(?:引用元|引用ツイート|引用|リポスト|轉推|转发|转推)" + CJK_CUE_END
             + ").*");
     private static final Pattern YT_META = Pattern.compile("(?i)(?:高評価|低評価|チャンネル登録|視聴回数|回視聴|再生回数|回再生|subscribers?|views?|watch\\s+later|觀看次數|观看次数|播放|訂閱|订阅|コメント\\s*\\d+)");
-    private static final Pattern BOILER = Pattern.compile("(?i)(cookie|プライバシー|利用規約|ログイン|sign\\s*in|log\\s*in|accept\\s+all|同意|ニュースレター|newsletter|all\\s+rights\\s+reserved|©|著作権|無断転載|会員登録|新規登録|アカウント作成)");
+    private static final Pattern BOILER = Pattern.compile("(?i)(cookie|プライバシー|利用規約|ログイン|sign\\s*in|log\\s*in|accept\\s+all|ニュースレター|newsletter|all\\s+rights\\s+reserved|©|著作権|無断転載|会員登録|新規登録|アカウント作成)");
+    // C2-F03: "同意" alone used to be in BOILER, so short prose such as 「市民は計画に同意した。」 was dropped.
+    // Consent is now chrome only when the whole short line is a label/button form (not a sentence with a predicate).
+    private static final String CONSENT_UI_TOKEN = "(?:(?:すべての?|全ての?|一括で?)?同意"
+            + "(?:する|します|しない|しません|して(?:続行|続ける|進む|閉じる|受け入れる|同意する|進める|許可する|次へ|開始|利用する|保存する|確定|送信))?"
+            + "|(?:すべての?|全ての?)?(?:cookie|クッキー|プライバシー(?:ポリシー)?|利用規約|規約|個人情報(?:の取扱い)?)に同意"
+            + "(?:する|します|しない|しません|して(?:続行|閉じる|進む|受け入れる))?"
+            + "|同意(?:の)?(?:設定|管理|を管理|を設定)(?:する)?"
+            + "|(?:accept|agree|allow|consent)(?:\\s+(?:all|cookies?|everything|and\\s+continue))?"
+            + "|(?:i\\s+)?agree(?:\\s+to\\s+(?:all|cookies?|terms|privacy(?:\\s+policy)?))?"
+            + "|(?:reject|decline)(?:\\s+(?:all|cookies?))"
+            + "|manage\\s+(?:cookies?|preferences|settings|consent))";
+    private static final Pattern CONSENT_UI_LABEL = Pattern.compile(
+            "(?i)^" + CONSENT_UI_TOKEN + "(?:[\\s/|・,，、]+" + CONSENT_UI_TOKEN + ")*$");
     private static final Pattern EVIDENCE = Pattern.compile("(?i)(\\d+(?:\\.\\d+)?\\s*%|(?:19|20)\\d{2}\\s*年|によると|調査|研究|データ|統計|報告|根拠|出典|according\\s+to|study|survey|report|data|statistics|because|therefore|したがって|そのため|なぜなら|source\\s*:|https?://)");
     private static final Pattern ASSERTIVE = Pattern.compile("(?i)(です|ます|だ。|である|と発表|と述べ|による|を示|が必要|べき|期待|予測|claims?|believes?|expects?|features?|is\\s+|are\\s+|will\\s+|should\\s+)");
     private static final Pattern EN_STOP = Pattern.compile("(?i)^(a|an|the|is|are|was|were|be|to|of|in|on|for|with|by|at|from|as|and|or|but|if|not|this|that|it|its|they|we|you|i)$");
@@ -999,6 +1012,10 @@ final class SocialWebScreenEngine {
         // Stricter than the Phase 16 broad substring helper: an article/post title may legitimately contain
         // words like "保存" or "再生"; only label-like chrome lines are dropped in the Phase 19 engine.
         String label = low.replaceAll("[\\s·・:：|\\-–—]+", " ").replaceAll("\\s*\\d[\\d,.]*\\s*(?:件|個|万|千|k|m)?$", "").strip();
+        String consentLabel = low.replaceAll("^[「『【\\[(（<>＜\\-–—・·|｜:：\\s]+|[」』】\\])）>＞\\-–—・·|｜:：\\s]+$", "")
+                .replaceAll("[\\s·・:：|\\-–—/]+", " ")
+                .replaceAll("\\s*\\d[\\d,.]*\\s*(?:件|個|万|千|k|m)?$", "").strip();
+        if (s.length() <= 40 && CONSENT_UI_LABEL.matcher(consentLabel).matches()) return true;
         if (s.length() <= 28 && label.matches("(?:ログイン|新規登録|会員登録|チャンネル登録|高評価|低評価|共有|保存|おすすめ|ホーム|検索|メニュー|設定|フォロー|フォロワー|タイムライン|再生|次へ|前へ|もっと見る|sign in|subscribe|share|like|save|home|search|settings|follow|open app|mute|unmute)")) return true;
         if (s.length() <= 80 && BOILER.matcher(s).find() && s.length() <= 70) {
             // A long article sentence that merely mentions "privacy" must not be dropped; boilerplate lines are label-like.

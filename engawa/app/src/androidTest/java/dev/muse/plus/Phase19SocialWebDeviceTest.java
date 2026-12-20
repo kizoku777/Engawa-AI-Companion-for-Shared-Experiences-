@@ -148,14 +148,23 @@ public final class Phase19SocialWebDeviceTest {
             assertNull(store.memoryRow(id2));
             // Consent withdrawal target contract: rows are identifiable both by source=screen19 and by
             // event_key=shared:<kind>:obs_*. The live overlay path clears them via forgetScreenMemories -> Store.delete.
-            // Fixture avoids the engine's boilerplate label word "同意" so the article body stays content.
-            SocialWebScreenEngine.Observation thirdObs = webObservation("撤回確認テスト", "三つ目の記事は撤回確認で削除される対象である。", now + 120_000);
+            // Fixture body contains the word "同意" inside an ordinary sentence (C2-F03 regression): it must stay
+            // article content, be persisted/searchable, and be removed on consent withdrawal.
+            String consentBody = "市民は計画に同意した。撤回確認で削除される対象の記事である。";
+            SocialWebScreenEngine.Observation thirdObs = webObservation("撤回確認テスト", consentBody, now + 120_000);
+            assertTrue("consent prose stays content", thirdObs.lines().stream()
+                    .anyMatch(l -> l.text().equals(consentBody)
+                            && (l.role() == UnifiedPerceptionRouter.Role.BODY || l.role() == UnifiedPerceptionRouter.Role.HEADING)));
             long id3 = SocialWebExperienceBridge.remember(store, thirdObs, "撤回確認テスト", now + 120_000);
             assertTrue(id3 > 0);
             JSONObject thirdRow = store.memoryRow(id3);
             assertNotNull(thirdRow);
             assertEquals("screen19", thirdRow.optString("source"));
             assertTrue(thirdRow.optString("event_key").startsWith("shared:web:obs_"));
+            assertTrue("consent-containing body persisted", thirdRow.optString("body").contains("市民は計画に同意した"));
+            assertTrue("consent-containing memory searchable",
+                    store.searchMemories("市民 計画 同意", SqliteMemorySearch.Filter.all(), 10, true).stream()
+                            .anyMatch(h -> h.doc().id == id3));
             store.withdrawNarrativeConsent();
             // Store-level deletion of shared:* rows is the concurrent Store contract; once integrated the row is
             // already gone here. If still present (this isolated branch), the overlay cleanup must delete it.

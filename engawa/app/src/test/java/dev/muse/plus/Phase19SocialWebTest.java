@@ -582,6 +582,60 @@ public class Phase19SocialWebTest {
         assertEquals(SocialWebScreenEngine.Consult.TEXT_ONLY, afterHour.consultation());
     }
 
+    @Test public void consentUiLabelsAreChromeWhileConsentProseStaysContent() {
+        // Consent banners/buttons stay chrome(NAV) and never leak into memory/prompt.
+        List<SocialWebScreenEngine.AxNode> uiAx = List.of(
+                ax("灯台の歴史", 10, true),
+                ax("灯台は1890年に建設され、保存活動が続いている。", 35, false),
+                ax("同意", 60, false),
+                ax("同意する", 85, false),
+                ax("すべて同意", 110, false),
+                ax("Cookieに同意", 135, false),
+                ax("同意して続行", 160, false),
+                ax("すべて同意する", 185, false),
+                ax("同意しない", 210, false),
+                ax("Accept all", 235, false));
+        SocialWebScreenEngine.Observation uiObs = new SocialWebScreenEngine().observe(new SocialWebScreenEngine.Input(NOW)
+                .platform(UnifiedPerceptionRouter.Platform.WEB).app("com.android.chrome")
+                .pageTitle("灯台の歴史 | 地域ニュース").url("https://news.example.org/lighthouse-consent-ui")
+                .axNodes(uiAx).consent(true, true));
+        for (String label : List.of("同意", "同意する", "すべて同意", "Cookieに同意", "同意して続行",
+                "すべて同意する", "同意しない", "Accept all")) {
+            assertTrue(label + " is chrome(NAV)", uiObs.lines().stream()
+                    .anyMatch(l -> l.text().equals(label) && l.role() == UnifiedPerceptionRouter.Role.NAV));
+        }
+        String uiMemory = SocialWebExperienceBridge.memorySummary(uiObs);
+        String uiHint = SocialWebExperienceBridge.promptHint(uiObs);
+        assertFalse("UI labels excluded from memory", uiMemory.contains("同意"));
+        assertFalse("UI labels excluded from prompt hint", uiHint.contains("同意"));
+        assertTrue("article content still remembered", uiMemory.contains("灯台の歴史"));
+
+        // Short prose/headings containing 同意 are content and must not be dropped (C2-F03).
+        List<SocialWebScreenEngine.AxNode> proseAx = List.of(
+                ax("市民は計画に同意した。", 10, true),
+                ax("被験者は同意書に署名した", 40, false));
+        SocialWebScreenEngine.Observation proseObs = new SocialWebScreenEngine().observe(new SocialWebScreenEngine.Input(NOW + 1_000)
+                .platform(UnifiedPerceptionRouter.Platform.WEB).app("com.android.chrome")
+                .pageTitle("地域ニュース").url("https://news.example.org/consent-prose")
+                .axNodes(proseAx).consent(true, true));
+        assertTrue("consent heading kept as HEADING", proseObs.lines().stream()
+                .anyMatch(l -> l.text().equals("市民は計画に同意した。") && l.role() == UnifiedPerceptionRouter.Role.HEADING));
+        assertTrue("consent prose kept as BODY", proseObs.lines().stream()
+                .anyMatch(l -> l.text().equals("被験者は同意書に署名した") && l.role() == UnifiedPerceptionRouter.Role.BODY));
+        assertTrue("consent heading in important points", proseObs.importantPoints().stream()
+                .anyMatch(l -> l.text().contains("市民は計画に同意した")));
+        assertTrue("consent prose in important points", proseObs.importantPoints().stream()
+                .anyMatch(l -> l.text().contains("被験者は同意書に署名した")));
+        String memory = SocialWebExperienceBridge.memorySummary(proseObs);
+        String hint = SocialWebExperienceBridge.promptHint(proseObs);
+        assertTrue("memory keeps consent heading", memory.contains("市民は計画に同意した"));
+        assertTrue("memory keeps consent-document prose", memory.contains("被験者は同意書に署名した"));
+        assertTrue("prompt hint keeps consent heading", hint.contains("市民は計画に同意した"));
+        assertTrue("prompt hint keeps consent-document prose", hint.contains("被験者は同意書に署名した"));
+        assertTrue(proseObs.hasContent());
+        assertNotEquals(SocialWebScreenEngine.Consult.SILENT, proseObs.consultation());
+    }
+
     @Test public void cjkCueRegexesUseExplicitBoundariesOnJdk17And21() {
         // Reply cue in Japanese: JDK 21's ASCII \b used to fail immediately after CJK tokens.
         SocialWebScreenEngine.Observation reply = new SocialWebScreenEngine().observe(new SocialWebScreenEngine.Input(NOW)
