@@ -1,0 +1,343 @@
+package dev.muse.plus;
+
+import android.content.Context;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
+import dev.engawa.policy.PrivacySanitizer;
+import java.util.ArrayList;
+import java.util.List;
+import org.json.JSONObject;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import static org.junit.Assert.*;
+
+/**
+ * Phase 18/19 consent-withdrawal device test: withdrawing narrative memory consent must delete
+ * Phase 18 runtime screen observations (event_key shared:&lt;kind&gt;:obs_*) and Phase 19 screen-understanding
+ * entries (source screen19), their derived closure and SQLite search-index rows in the same durable generation,
+ * record only IDs + 16-hex text hashes in tombstones, keep unrelated/user/history/diary data, and stay deleted
+ * across restart, crash-recovery marker replay and backup re-import. Synthetic text only; no API/network call.
+ */
+@RunWith(AndroidJUnit4.class)
+public class Phase18ConsentWithdrawalDeviceTest {
+    private Context context;
+    private final List<String> dbs = new ArrayList<>();
+
+    @Before public void setUp() {
+        context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+    }
+
+    @After public void tearDown() {
+        for (String name : dbs) try { context.deleteDatabase(name); } catch (RuntimeException ignored) {}
+    }
+
+    private String db(String tag) {
+        String name = "phase18-consent-" + tag + "-" + System.nanoTime() + ".db";
+        dbs.add(name);
+        return name;
+    }
+
+    private static long scalar(Store store, String sql, String... args) {
+        try (Cursor c = store.getReadableDatabase().rawQuery(sql, args)) {
+            return c.moveToFirst() ? c.getLong(0) : -1L;
+        }
+    }
+
+    private static long searchRows(Store store, int count, String... args) {
+        return scalar(store, "SELECT COUNT(*) FROM " + MemorySearchIndex.POSTINGS_TABLE + " WHERE entry_id IN ("
+                + placeholders(count) + ")", args);
+    }
+
+    private static long docRows(Store store, int count, String... args) {
+        return scalar(store, "SELECT COUNT(*) FROM " + MemorySearchIndex.DOCS_TABLE + " WHERE entry_id IN ("
+                + placeholders(count) + ")", args);
+    }
+
+    private static String placeholders(int count) {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < count; i++) { if (i > 0) b.append(','); b.append('?'); }
+        return b.toString();
+    }
+
+    private static boolean hasTombstone(List<JSONObject> tombstones, String targetId, String hash16) {
+        for (JSONObject t : tombstones) {
+            if (targetId.equals(t.optString("target_id")) && hash16.equals(t.optString("text_hash16"))) return true;
+        }
+        return false;
+    }
+
+    private static String sqlString(String raw) {
+        return raw.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n");
+    }
+
+    @Test public void withdrawDeletesScreenObservationsDerivedIndexAndKeepsUnrelatedData() throws Exception {
+        String name = db("withdraw");
+        long now = 1_800_000_000_000L;
+        long obs18, obs19, normal, history, nonObsShared;
+        long derObs18, derObs19, derNarrative, derNormal;
+        String body18, body19;
+        Store store = new Store(context, name);
+        try {
+            // Initialize the archive first so observation bodies would also enter archive:blob if not cleaned up.
+            store.memoryArchive();
+            obs18 = SharedExperienceMemory.record(store, SharedExperienceMemory.Kind.WEB_FINDING,
+                    "星のスープの投稿", "obs_phase18_secret", "画面観測テストの星のスープ 秘密の合図", "",
+                    3, 80, false, now, List.of());
+            assertTrue("Phase 18 observation stored", obs18 > 0);
+            JSONObject row18 = store.memoryRow(obs18);
+            assertNotNull(row18);
+            assertEquals("shared:web:obs_phase18_secret", row18.optString("event_key"));
+            body18 = row18.optString("body");
+
+            obs19 = store.add("memory", "[画面観測:web] 画面理解テストの月の地図 忘却対象", "screen19", 3);
+            assertTrue("Phase 19 screen observation stored", obs19 > 0);
+            body19 = store.memoryRow(obs19).optString("body");
+
+            normal = store.add("episode", "通常のユーザー記憶 残すべき灯台の記録", "user", 4);
+            history = store.addDetailed("episode", "[会話] 履歴スコープの会話 残すべき話し合い", "ai", 3, 85,
+                    "星のスープの投稿", "shared:conversation:conv_phase18_keep", List.of(), false);
+            nonObsShared = SharedExperienceMemory.recordWatchedVideo(store, "星のスープの投稿", "ep_keep",
+                    "通常の共有体験 残す記憶", "", 3, 80, true, now, List.of());
+            assertTrue(normal > 0 && history > 0 && nonObsShared > 0);
+
+            store.narrative().write("work:星のスープの投稿", "{\"title\":\"星のスープの投稿\"}");
+            store.narrative().write("bond", "{\"work\":\"星のスープの投稿\"}");
+            store.narrative().write("predictions", "{}");
+            store.narrative().write("world:v1", "{}");
+            store.narrative().write("diary:2026-12-21", "{\"body\":\"日記は別スコープ\"}");
+
+            long gen = store.deletionGeneration();
+            derObs18 = store.addDerived(gen, "reflection", "memory", "星のスープの投稿",
+                    "画面観測の派生要約 秘密の合図", List.of("entry:" + obs18));
+            UnifiedMemoryLedger.Derived ledgerDerived = UnifiedMemoryLedger.putDerived(store.narrative(),
+                    "screen_understanding", "画面理解の派生要約 月の地図", List.of("entry:" + obs19),
+                    "星のスープの投稿", now, 40, false);
+            assertNotNull("Phase 19 ledger derived stored", ledgerDerived);
+            derObs19 = Long.parseLong(ledgerDerived.id());
+            derNarrative = store.addDerived(gen, "summary", "narrativeMemory", "星のスープの投稿",
+                    "物語スコープ要約 秘密の合図", List.of("entry:" + normal));
+            derNormal = store.addDerived(gen, "inside_joke", "memory", "灯台", "通常記憶の派生 残すネタ",
+                    List.of("entry:" + normal));
+            assertTrue(derObs18 > 0 && derObs19 > 0 && derNarrative > 0 && derNormal > 0);
+
+            // Before withdrawal, both observation forms are searchable and the Phase 18 form is recallable.
+            assertFalse(store.searchMemories("秘密の合図", SqliteMemorySearch.Filter.all(), 10, true).isEmpty());
+            assertFalse(store.searchMemories("月の地図", SqliteMemorySearch.Filter.all(), 10, true).isEmpty());
+            assertTrue(SharedExperienceMemory.recall(store, "秘密の合図", "", now + 1000, 5).stream()
+                    .anyMatch(r -> r.memory().id() == obs18));
+
+            long generationBefore = store.deletionGeneration();
+            long withdrawalGeneration = store.withdrawNarrativeConsent();
+            assertEquals("same durable generation advances once", generationBefore + 1, withdrawalGeneration);
+
+            // Narrative rows deleted; diary scope retained.
+            assertNull(store.narrative().read("work:星のスープの投稿"));
+            assertNull(store.narrative().read("bond"));
+            assertNull(store.narrative().read("predictions"));
+            assertNull(store.narrative().read("world:v1"));
+            assertNotNull("diary scope retained", store.narrative().read("diary:2026-12-21"));
+
+            // Primary observation entries and all their search-index rows are gone.
+            assertNull(store.memoryRow(obs18));
+            assertNull(store.memoryRow(obs19));
+            assertEquals(0, scalar(store, "SELECT COUNT(*) FROM entries WHERE id IN (?,?)",
+                    Long.toString(obs18), Long.toString(obs19)));
+            assertEquals(0, searchRows(store, 2, Long.toString(obs18), Long.toString(obs19)));
+            assertEquals(0, docRows(store, 2, Long.toString(obs18), Long.toString(obs19)));
+            assertTrue(store.searchMemories("秘密の合図", SqliteMemorySearch.Filter.all(), 10, true).isEmpty());
+            assertTrue(store.searchMemories("月の地図", SqliteMemorySearch.Filter.all(), 10, true).isEmpty());
+            assertTrue(store.related("秘密の合図").stream().noneMatch(r -> r.optLong("id") == obs18));
+            assertTrue(store.like("月の地図", 10).isEmpty());
+            assertTrue(SharedExperienceMemory.recall(store, "秘密の合図", "", now + 2000, 5).stream()
+                    .noneMatch(r -> r.memory().id() == obs18));
+
+            // Derived rows tied to the observation entries (and narrativeMemory scope) are gone; unrelated remains.
+            assertTrue(store.derivedMemories("reflection", null, null).stream().noneMatch(o -> o.optLong("id") == derObs18));
+            assertTrue(store.derivedMemories("screen_understanding", null, null).isEmpty());
+            assertTrue(store.derivedMemories("summary", null, null).stream().noneMatch(o -> o.optLong("id") == derNarrative));
+            assertTrue("unrelated memory-scope derived retained",
+                    store.derivedMemories("inside_joke", null, null).stream().anyMatch(o -> o.optLong("id") == derNormal));
+            assertEquals(0, scalar(store, "SELECT COUNT(*) FROM derived_memories WHERE id IN (?,?,?)",
+                    Long.toString(derObs18), Long.toString(derObs19), Long.toString(derNarrative)));
+
+            // Unrelated entries (normal user, history conversation, non-observation shared) remain searchable.
+            assertNotNull(store.memoryRow(normal));
+            assertNotNull(store.memoryRow(history));
+            assertNotNull(store.memoryRow(nonObsShared));
+            assertTrue(store.searchMemories("残すべき灯台", SqliteMemorySearch.Filter.all(), 10, true).stream()
+                    .anyMatch(h -> h.doc().id == normal));
+            assertTrue(store.searchMemories("履歴スコープ", SqliteMemorySearch.Filter.all(), 10, true).stream()
+                    .anyMatch(h -> h.doc().id == history));
+            assertTrue(store.searchMemories("通常の共有体験", SqliteMemorySearch.Filter.all(), 10, true).stream()
+                    .anyMatch(h -> h.doc().id == nonObsShared));
+            assertTrue(store.memoryArchive().search("秘密の合図", MemoryArchive.Filter.all(now + 10_000), 5).isEmpty());
+            assertTrue(store.memoryArchive().search("月の地図", MemoryArchive.Filter.all(now + 10_000), 5).isEmpty());
+            assertTrue(store.memoryArchive().search("残すべき灯台", MemoryArchive.Filter.all(now + 10_000), 5).stream()
+                    .anyMatch(h -> h.item().id() == normal));
+
+            // Tombstones keep only entry IDs + 16-hex text hashes, never raw observation text.
+            List<JSONObject> tombstones = store.deletionTombstones();
+            assertTrue(hasTombstone(tombstones, "entry:" + obs18, PrivacySanitizer.textHash16(body18)));
+            assertTrue(hasTombstone(tombstones, "entry:" + obs19, PrivacySanitizer.textHash16(body19)));
+            String tombText = tombstones.toString();
+            assertFalse("no raw Phase 18 body in tombstones", tombText.contains("秘密の合図"));
+            assertFalse("no raw Phase 19 body in tombstones", tombText.contains("月の地図"));
+            assertFalse("no raw observation fragment in tombstones", tombText.contains("画面観測") || tombText.contains("画面理解"));
+            for (JSONObject t : tombstones) {
+                String hash = t.optString("text_hash16", "");
+                if (hash.isEmpty()) continue;
+                assertTrue("text_hash16 must stay a 16-hex prefix", hash.matches("[0-9a-f]{16}"));
+            }
+
+            // Backup re-import of deleted observation text is rejected; a fresh different memory imports fine.
+            store.importMemories("[{\"kind\":\"episode\",\"body\":\"" + sqlString(body18)
+                    + "\",\"source\":\"user\",\"weight\":4},{\"kind\":\"episode\",\"body\":\"" + sqlString(body19)
+                    + "\",\"source\":\"user\",\"weight\":4}]");
+            assertEquals(0, store.rows("memory", 1000).stream()
+                    .filter(r -> r.optString("body").equals(body18) || r.optString("body").equals(body19)).count());
+            store.importMemories("[{\"kind\":\"episode\",\"body\":\"同意撤回後の新しい記憶 朝日\",\"source\":\"user\",\"weight\":3}]");
+            assertTrue(store.rows("memory", 1000).stream().anyMatch(r -> r.optString("body").equals("同意撤回後の新しい記憶 朝日")));
+
+            // A second withdrawal stays monotonic and idempotent (no resurrection, no raw tombstones).
+            long genBeforeSecond = store.deletionGeneration();
+            long secondGeneration = store.withdrawNarrativeConsent();
+            assertTrue(secondGeneration > genBeforeSecond);
+            assertEquals(0, scalar(store, "SELECT COUNT(*) FROM entries WHERE id IN (?,?)",
+                    Long.toString(obs18), Long.toString(obs19)));
+            assertNotNull(store.memoryRow(normal));
+            assertNotNull(store.memoryRow(history));
+            assertFalse(store.deletionTombstones().toString().contains("秘密の合図"));
+            assertEquals("unrelated memory-scope derived still present",
+                    1L, store.derivedMemories("inside_joke", null, null).stream()
+                            .filter(o -> o.optLong("id") == derNormal).count());
+        } finally { store.close(); }
+
+        Store reopened = new Store(context, name);
+        try {
+            assertNull("Phase 18 observation stays gone after restart", reopened.memoryRow(obs18));
+            assertNull("Phase 19 observation stays gone after restart", reopened.memoryRow(obs19));
+            assertTrue(reopened.searchMemories("秘密の合図", SqliteMemorySearch.Filter.all(), 10, true).isEmpty());
+            assertTrue(reopened.searchMemories("月の地図", SqliteMemorySearch.Filter.all(), 10, true).isEmpty());
+            assertTrue(SharedExperienceMemory.recall(reopened, "秘密の合図", "", now + 5000, 5).isEmpty());
+            assertFalse("unrelated user memory searchable after restart",
+                    reopened.searchMemories("残すべき灯台", SqliteMemorySearch.Filter.all(), 10, true).isEmpty());
+            assertFalse("history conversation searchable after restart",
+                    reopened.searchMemories("履歴スコープ", SqliteMemorySearch.Filter.all(), 10, true).isEmpty());
+            assertEquals(0, searchRows(reopened, 2, Long.toString(obs18), Long.toString(obs19)));
+            assertEquals(0, docRows(reopened, 2, Long.toString(obs18), Long.toString(obs19)));
+            assertTrue(reopened.derivedMemories("reflection", null, null).stream().noneMatch(o -> o.optLong("id") == derObs18));
+            assertTrue(reopened.derivedMemories("screen_understanding", null, null).isEmpty());
+            assertTrue(reopened.derivedMemories("inside_joke", null, null).stream().anyMatch(o -> o.optLong("id") == derNormal));
+            assertNotNull(reopened.narrative().read("diary:2026-12-21"));
+            String tombText = reopened.deletionTombstones().toString();
+            assertTrue(tombText.contains("entry:" + obs18));
+            assertTrue(tombText.contains("entry:" + obs19));
+            assertFalse(tombText.contains("秘密の合図") || tombText.contains("月の地図"));
+            // Re-import after restart is still refused by the persisted hash tombstones.
+            reopened.importMemories("[{\"kind\":\"episode\",\"body\":\"" + sqlString(body18)
+                    + "\",\"source\":\"user\",\"weight\":4}]");
+            assertEquals(0, reopened.rows("memory", 1000).stream().filter(r -> r.optString("body").equals(body18)).count());
+        } finally { reopened.close(); }
+    }
+
+    @Test public void crashRecoveryMarkerCompletesSameDeletionIdempotently() throws Exception {
+        String name = db("recovery");
+        long now = 1_800_000_000_000L;
+        long obs18, obs19, normal, derObs18, derNarrative, derNormal, markerGeneration;
+        String body18, body19;
+        Store store = new Store(context, name);
+        try {
+            obs18 = SharedExperienceMemory.record(store, SharedExperienceMemory.Kind.WEB_FINDING,
+                    "回復作品", "obs_recovery_secret", "回復テストの観測 灯台の秘密", "", 3, 80, false, now, List.of());
+            obs19 = store.add("memory", "[画面観測:web] 回復テストの画面理解 月の地図", "screen19", 3);
+            normal = store.add("episode", "回復後も残る通常記憶 港の灯", "user", 4);
+            assertTrue(obs18 > 0 && obs19 > 0 && normal > 0);
+            body18 = store.memoryRow(obs18).optString("body");
+            body19 = store.memoryRow(obs19).optString("body");
+            store.narrative().write("work:回復作品", "{\"title\":\"回復作品\"}");
+            store.narrative().write("bond", "{\"work\":\"回復作品\"}");
+            store.narrative().write("diary:2026-12-21", "{\"body\":\"日記は別スコープ\"}");
+            long generation = store.deletionGeneration();
+            derObs18 = store.addDerived(generation, "reflection", "memory", "回復作品",
+                    "回復テストの画面観測派生", List.of("entry:" + obs18));
+            derNarrative = store.addDerived(generation, "summary", "narrativeMemory", "回復作品",
+                    "回復テストの物語派生", List.of("entry:" + normal));
+            derNormal = store.addDerived(generation, "inside_joke", "memory", "港", "回復後も残る派生",
+                    List.of("entry:" + normal));
+            assertTrue(derObs18 > 0 && derNarrative > 0 && derNormal > 0);
+
+            // Emulate the durable marker commit window: marker + generation + consent tombstone are committed,
+            // then the process dies before applyConsentScope physically erases anything.
+            markerGeneration = generation + 1;
+            SQLiteDatabase db = store.getWritableDatabase();
+            db.beginTransaction();
+            try {
+                db.execSQL("UPDATE deletion_state SET value=? WHERE key='generation'",
+                        new Object[]{Long.toString(markerGeneration)});
+                db.execSQL("INSERT INTO deletion_state(key,value) VALUES(?,?)",
+                        new Object[]{"consent_withdraw:" + markerGeneration, "{\"scope\":\"narrativeMemory\"}"});
+                db.execSQL("INSERT INTO deletion_tombstones(generation,scope,target_id,text_hash16,deleted_at,reason) "
+                                + "VALUES(?,?,?,?,?,?)",
+                        new Object[]{markerGeneration, "consent", "narrativeMemory", "", now, "consent_withdraw"});
+                db.setTransactionSuccessful();
+            } finally { db.endTransaction(); }
+            assertNotNull("rows still exist in the crash window", store.memoryRow(obs18));
+            assertNotNull(store.memoryRow(obs19));
+            assertFalse(store.derivedMemories(null, null, null).isEmpty());
+        } finally { store.close(); }
+
+        Store recovered = new Store(context, name);
+        try {
+            assertNull("Phase 18 observation removed by startup recovery", recovered.memoryRow(obs18));
+            assertNull("Phase 19 observation removed by startup recovery", recovered.memoryRow(obs19));
+            assertNotNull("unrelated memory survives recovery", recovered.memoryRow(normal));
+            assertTrue(recovered.searchMemories("回復テスト", SqliteMemorySearch.Filter.all(), 10, true).isEmpty());
+            assertTrue(recovered.searchMemories("通常記憶", SqliteMemorySearch.Filter.all(), 10, true).stream()
+                    .anyMatch(h -> h.doc().id == normal));
+            assertEquals(0, searchRows(recovered, 2, Long.toString(obs18), Long.toString(obs19)));
+            assertEquals(0, docRows(recovered, 2, Long.toString(obs18), Long.toString(obs19)));
+            assertNull(recovered.narrative().read("work:回復作品"));
+            assertNull(recovered.narrative().read("bond"));
+            assertNotNull(recovered.narrative().read("diary:2026-12-21"));
+            assertTrue(recovered.derivedMemories("reflection", null, null).stream().noneMatch(o -> o.optLong("id") == derObs18));
+            assertTrue(recovered.derivedMemories("summary", null, null).stream().noneMatch(o -> o.optLong("id") == derNarrative));
+            assertTrue(recovered.derivedMemories("inside_joke", null, null).stream().anyMatch(o -> o.optLong("id") == derNormal));
+            List<JSONObject> tombstones = recovered.deletionTombstones();
+            assertTrue(hasTombstone(tombstones, "entry:" + obs18, PrivacySanitizer.textHash16(body18)));
+            assertTrue(hasTombstone(tombstones, "entry:" + obs19, PrivacySanitizer.textHash16(body19)));
+            assertFalse(tombstones.toString().contains("灯台の秘密") || tombstones.toString().contains("月の地図"));
+            assertEquals("marker completed by recovery", 0L,
+                    scalar(recovered, "SELECT COUNT(*) FROM deletion_state WHERE key LIKE 'consent_withdraw:%'"));
+            assertEquals("recovery does not advance generation", markerGeneration, recovered.deletionGeneration());
+            recovered.importMemories("[{\"kind\":\"episode\",\"body\":\"" + sqlString(body18)
+                    + "\",\"source\":\"user\",\"weight\":4},{\"kind\":\"episode\",\"body\":\"" + sqlString(body19)
+                    + "\",\"source\":\"user\",\"weight\":4}]");
+            assertEquals(0, recovered.rows("memory", 1000).stream()
+                    .filter(r -> r.optString("body").equals(body18) || r.optString("body").equals(body19)).count());
+
+            // Re-running recovery with the same marker (another kill/replay) is idempotent.
+            List<JSONObject> beforeReplay = recovered.deletionTombstones();
+            SQLiteDatabase replayDb = recovered.getWritableDatabase();
+            replayDb.execSQL("INSERT INTO deletion_state(key,value) VALUES(?,?)",
+                    new Object[]{"consent_withdraw:" + markerGeneration, "{\"scope\":\"narrativeMemory\"}"});
+            recovered.close();
+
+            Store replay = new Store(context, name);
+            try {
+                assertNull(replay.memoryRow(obs18));
+                assertNull(replay.memoryRow(obs19));
+                assertNotNull(replay.memoryRow(normal));
+                assertEquals("generation unchanged on replay", markerGeneration, replay.deletionGeneration());
+                assertEquals("tombstones unchanged on replay", beforeReplay.toString(), replay.deletionTombstones().toString());
+                assertEquals(0L, scalar(replay, "SELECT COUNT(*) FROM deletion_state WHERE key LIKE 'consent_withdraw:%'"));
+                assertNotNull(replay.narrative().read("diary:2026-12-21"));
+            } finally { replay.close(); }
+        } finally {
+            try { recovered.close(); } catch (RuntimeException ignored) {}
+        }
+    }
+}

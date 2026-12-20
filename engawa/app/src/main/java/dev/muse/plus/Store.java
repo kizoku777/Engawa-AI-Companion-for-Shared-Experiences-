@@ -1044,8 +1044,10 @@ final class Store extends SQLiteOpenHelper {
     }
     /**
      * PS-02 consent withdrawal: commits a durable generation/marker first, invalidates in-flight narrative
-     * handles, and synchronously deletes story/relationship/prediction/world rows. Idempotent; a crash between
-     * marker commit and row deletion is reconciled by {@link #recoverPendingConsentWithdrawals()} on next open.
+     * handles, and synchronously deletes story/relationship/prediction/world rows plus Phase 18/19 screen
+     * observation entries, their derived closure, search-index rows and ID/hash-only tombstones. Idempotent;
+     * a crash between marker commit and row deletion is reconciled by
+     * {@link #recoverPendingConsentWithdrawals()} on next open.
      */
     synchronized long withdrawNarrativeConsent() {
         SQLiteDatabase db = getWritableDatabase();
@@ -1059,20 +1061,91 @@ final class Store extends SQLiteOpenHelper {
         return generation;
     }
 
-    private static void applyConsentScope(SQLiteDatabase db, String scope, long generation) {
-        if ("narrativeMemory".equals(scope)) {
-            db.beginTransaction();
-            try {
+    private void applyConsentScope(SQLiteDatabase db, String scope, long generation) {
+        boolean narrative = "narrativeMemory".equals(scope);
+        List<Long> removedObservationIds = new ArrayList<>();
+        List<String> removedObservationBodies = new ArrayList<>();
+        if (narrative) {
+            // Phase 18 runtime screen observations use the stable event-key form shared:<kind>:obs_*;
+            // Phase 19 screen-understanding memories use source='screen19'. History conversations use
+            // shared:<kind>:conv_* and are intentionally outside this consent scope.
+            try (Cursor c = db.query("entries", new String[]{"id", "body"},
+                    "source=? OR event_key LIKE ? ESCAPE '\\'",
+                    new String[]{"screen19", "shared:%:obs\\_%"}, null, null, "id")) {
+                while (c.moveToNext()) {
+                    removedObservationIds.add(c.getLong(0));
+                    removedObservationBodies.add(c.getString(1));
+                }
+            } catch (RuntimeException ignored) {}
+        }
+        long now = System.currentTimeMillis();
+        db.beginTransaction();
+        try {
+            Set<Long> derivedIds = new LinkedHashSet<>();
+            try (Cursor c = db.rawQuery("SELECT id FROM derived_memories WHERE scope=?", new String[]{scope})) {
+                while (c.moveToNext()) derivedIds.add(c.getLong(0));
+            }
+            if (narrative) {
                 db.delete("narrative", "key LIKE ? ESCAPE '\\' OR key IN ('bond','predictions','world:v1')",
                         new String[]{"work:%"});
-                db.setTransactionSuccessful();
-            } finally { db.endTransaction(); }
+                List<String> roots = new ArrayList<>();
+                for (int i = 0; i < removedObservationIds.size(); i++) {
+                    long id = removedObservationIds.get(i);
+                    String body = removedObservationBodies.get(i);
+                    roots.add("entry:" + id);
+                    recordTombstone(db, generation, "entry", "entry:" + id,
+                            dev.engawa.policy.PrivacySanitizer.textHash16(body == null ? "" : body),
+                            now, "consent_withdraw");
+                }
+                // Removes both narrativeMemory-scoped derived rows and every derived row sourced from the
+                // deleted screen-observation entries (including Phase 18/19 summaries/reflections), in the
+                // same durable transaction as the primary entry/index deletion.
+                eraseDerivedRows(db, derivedIds, roots, "", generation, "consent_" + scope);
+                for (long id : removedObservationIds) {
+                    db.delete("entries", "id=?", new String[]{Long.toString(id)});
+                    removeSearchEntry(db, id);
+                }
+            } else {
+                eraseDerivedRows(db, derivedIds, List.of(), "", generation, "consent_" + scope);
+            }
+            db.setTransactionSuccessful();
+        } finally { db.endTransaction(); }
+        if (narrative) {
+            // Any archive loaded before withdrawal holds a handle from the previous consent epoch (its
+            // writes fail closed now), so drop it; observation cleanup reloads through a fresh handle.
+            archive = null;
+            if (!removedObservationIds.isEmpty()) {
+                NarrativeMemory.Persistence fresh = narrative();
+                MemoryArchive cleanup = null;
+                try {
+                    if (fresh.read(MemoryArchive.BLOB) != null || fresh.read(MemoryArchive.TOMBS) != null
+                            || fresh.read(MemoryArchive.META) != null) {
+                        cleanup = new MemoryArchive(fresh);
+                    }
+                } catch (RuntimeException ignored) { cleanup = null; }
+                for (int i = 0; i < removedObservationIds.size(); i++) {
+                    long id = removedObservationIds.get(i);
+                    String body = removedObservationBodies.get(i);
+                    if (cleanup != null) {
+                        try { cleanup.delete(id); } catch (RuntimeException ignored) {}
+                    }
+                    try { Phase16DeletionHooks.onEntryDeleted(narrative(), id, body, now); } catch (RuntimeException ignored) {}
+                }
+                if (cleanup != null && cleanup.isDirty()) {
+                    try { cleanup.flush(); } catch (RuntimeException ignored) {}
+                }
+            }
         }
-        Set<Long> derivedIds = new LinkedHashSet<>();
-        try (Cursor c = db.rawQuery("SELECT id FROM derived_memories WHERE scope=?", new String[]{scope})) {
-            while (c.moveToNext()) derivedIds.add(c.getLong(0));
+    }
+
+    private void removeSearchEntry(SQLiteDatabase db, long entryId) {
+        try {
+            searchIndex.remove(db, entryId);
+        } catch (RuntimeException ignored) {
+            // Fail-closed fallback: even if index caches/stats are damaged, deleted text must not stay indexed.
+            try { db.delete("memory_search_postings", "entry_id=?", new String[]{Long.toString(entryId)}); } catch (RuntimeException ignoredToo) {}
+            try { db.delete("memory_search_docs", "entry_id=?", new String[]{Long.toString(entryId)}); } catch (RuntimeException ignoredToo) {}
         }
-        eraseDerivedRows(db, derivedIds, List.of(), "", generation, "consent_" + scope);
     }
 
     private synchronized void completeConsentWithdrawal(long generation) {
