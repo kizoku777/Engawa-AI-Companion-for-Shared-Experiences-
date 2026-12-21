@@ -1,5 +1,8 @@
 # Screen Understanding Acceptance — Phase 19 (Issue #26 / Milestone 1 P0)
 
+**2026-12-21 JST：Phase 19 まで main 統合済み**（PR [#29](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/29)・[#33](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/33)、製品統合基点 [`38c044b`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/38c044baf6055791f667dd92d2d71b284ea43e3b)）。第一段階の実装と固定代理評価は到達。Issue [#26](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/26) の実機・人間による受入は未完了。公開凍結・実験機能の既定 OFF / LEGACY・DISTILLED 未解禁は維持。
+
+
 更新: cycle 2 / 統合候補（PR #33 更新、2026-12-21）/ 対象ブランチ `t3/integrate-approved-engawa-work`（基点 main `3a5ba66`）
 
 > **Cycle 2 追記（2026-12-21）**: PR #33 に承認済み3ブランチ（`t3/chatpanel-consent-persistence` a9cca7a、`t3/fix-consent-withdrawal-deletion` ec9e722、`t3/phase18-memory-context` c8b875b）を統合。ローカル JDK21 全 JVM は **153 suites / 849 tests / 0 failures / 0 errors / 0 skipped**、`lintDebug` 0 errors / 51 warnings、`compileDebugAndroidTestJavaWithJavac`・`assembleDebug` 成功（コンパイルのみ）。Cycle 2 で追加された AdaptiveProfile の NFKC 正規化削除（disabled/journal/cold-start）と Store.delete/deleteWork・同意撤回回復経路の adaptation purge は JVM 回帰で検証済みだが、Android 計装テスト（`ChatPanelConsentDeviceTest` 4組合せ・`Phase18ConsentWithdrawalDeviceTest`・`Phase19SocialWebDeviceTest`）と `upgrade-from-051` はローカル未実行で CI 確認待ち。以下の Cycle 1 記録は履歴として保持する。

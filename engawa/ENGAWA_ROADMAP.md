@@ -1,33 +1,24 @@
-# Engawa ロードマップ（2026-12-20）
+# Engawa ロードマップ
 
-[現在地](DEVELOPMENT_STATUS.md) · [研究一覧](REPOSITORY_INDEX.md)
+**2026-12-21 JST：Phase 19 まで main 統合済み**（PR [#29](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/29)・[#33](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/33)、製品統合基点 [`38c044b`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/38c044baf6055791f667dd92d2d71b284ea43e3b)）。第一段階の実装と固定代理評価は到達。Issue [#26](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/26) の実機・人間による受入は未完了。公開凍結・実験機能の既定 OFF / LEGACY・DISTILLED 未解禁は維持。
 
-**目的：ゲーム・アニメ・勉強・日常で一緒に見て、感じて、考えて、覚えている存在。** 認識精度と人間が感じる自然さを両立させる。設定を増やしすぎない。
+## 第一段階（P0）
+- [x] Phase 15〜19 の製品統合と正本化、同意・削除・復旧・予算回帰。
+- [x] YouTube/X/Web の固定代理評価各90%以上。
+- [ ] 各分野の実機・評価者採点90%以上、棄権90%以上。要点抽出と失敗例を改善。
+- [ ] 30/60/120分の実機連続利用、画面/再生音、描画、電池/発熱、停止・削除・再開。
+- [ ] 月2時間/日×30日＝60時間、500円以内の実請求に基づく検証（有料APIは別承認）。
+- [ ] 継続署名・旧版移行・権利・公開のオーナー判断。第一段階の完成と公開は別。
 
-> **品質修復フェーズ：下記新機能・UI/UX・schema v6等の計画は保留。** Issue #21修正、全回帰、継続署名、main RC、実機30分の確認を先行する。詳細は[品質ゲート](../QUALITY_FREEZE.md)。既存の安全性を維持し、品質修復に必要な最小限の変更のみ行う。
->
-> **Phase 15.1 進捗（2026-12-20）:** Issue #21 の5件は専用 fix ブランチで修正し、JVM 647/647、Android 15 全回帰 64 passed / 0 failed / 10既存skip、privacy 12/12、fault 25/25、kill/再起動、31分ソークを確認。**main 未マージ・署名鍵未登録・実機未実施・公開未実施のため凍結は継続**。詳細は [Phase 15.1 レポート](PHASE15_1_QUALITY_RECOVERY_REPORT.md)。
+[受入 Issue #26](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/26) · [実機チェック](REAL_DEVICE_CHECKLIST.md)
 
-| 優先 | 作業・受入条件 |
-| --- | --- |
-| P0 | [5件のAndroid回帰修正](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/21): `fix/phase15-release-reliability` で修正・専用エミュレーター/プローブ検証済み（**レビュー・main マージ待ち**）。残り: 継続署名鍵登録と署名 APK・同一鍵更新、main RC、Motorola edge40 30/60/120分（実機未実施）、電池/発熱/FPS/PSS/録音許可/DRM/停止・削除・再起動・移行の実機確認、配布確認 |
-| P0 | schema v6 source_ids/work_key・削除伝播、派生要約・内輪ネタ・検索キャッシュの復活防止、独立監査 |
-| P1 | ゲーム画面理解：実タイトル・ジャンル分割の独立ラベル、OCR多言語、状態機械とフレーム差分の強いbaseline、重大誤断定の保留。Stage9/10を無条件採用しない |
-| P1 | 環境音：Stage11最終報告の監査、実音でprecision/recall/誤発火/min、ASR/VADとの分離・欠損ゲート |
-| P1 | ユーモア：拒否・反復・文脈の安全ゲート、内輪ネタ、ツッコミのタイミング、無言表情。人間A/Bで面白さ・しつこさを検証 |
-| P1 | 共同体験記憶・忘却・自発考察：独立検索・棄権、出典付き仮説と反証、小型モデルと構造化保存。大型常駐LLMを避ける |
-| P1 | 表現：Animation V2 + Stage4 の製品統合は**品質修復終了まで凍結**（未統合ブランチ `feature/portable-character-animation` に保存）。再開時も 53 ID互換、口形優先、旧描画即時ロールバック、素材パック独立化を要件とする |
-| P1 | UX：縁側背景（朝昼夕夜・雨、同じ家の連続性）、時間色・昼の変化、簡潔な初回導線、観察と送信の同意、会話吹き出しの間・読みやすさ・邪魔にならない動作。承認方針 [Issue #5](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/5) を確認。未確認のUX実装は完成としない |
-| P2 | 22特徴の実分布校正、SHADOW・人手評価、必要なら再蒸留。十分な試験後のみDISTILLED段階解禁 |
-| P2 | RR-03共通prefixと既存Aiの予算・single-flight経路の統合、実API試験は予算承認後、運用費用再測定 |
+## 第一段階受入後
+| 優先 | 作業 | 方針 |
+| --- | --- | --- |
+| P1 | API最適化 | 時系列圧縮・記憶検索・相談判定、キャッシュ、同等品質で削減。GPUは改善が期待できる課題のみ |
+| P1 | 体験品質 | 人間評価でタイミング・自然さ・ユーモアを検証。素材交換性、縁側・吹き出し・オンボーディングを確認 |
+| P1 | 生活/学習管理 | 人格・カスタム指示タブの生活管理と学習管理、利用者主導、静かなサポート（[#5](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/5)） |
+| P2 | ゲーム・音響認識 | 実データと失敗要因に基づく選択的改善。教師優位なしの蒸留・重みは不採用 |
+| 保留 | PC連携 | [#20](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/20)。音声出力の新規開発も当面対象外 |
 
-### 素材交換性（次の実装要件）
-
-キャラクターの絵・体型・耳/髪/尾などを描画コード、認知・感情・会話から分離する。安定した意味的な動作ID（既存53種）とバージョン付きmanifest、正規化座標、接地・関節・口形・レイヤー、任意部位、動作fallbackを持つ。PNG/WebP等の現行素材と将来の素材パックが互換または明示的な移行を持つこと。別素材へ変更しても認知・記憶を壊さず、素材なし/破損/不明スキーマでは既存表示に戻す。最終判断は [キャラクター仕様](CHARACTER_SPEC.md) と [動画引継ぎ](VIDEO_ANIMATION_HANDOFF.md) を参照。現時点では将来の設計要求であり、実装済みではない。
-
-### 統合ルール
-
-- 新規作業は最新の main から独立ブランチへ。未統合の研究は査読と個別移植を行い、研究ブランチを丸ごと製品に混ぜない。
-- フラグは既定 OFF/LEGACY、通常設定不増、同意・停止・削除・予算の回帰を維持。
-- 「実装」「合成/代理評価」「エミュレーター」「物理端末」「人手評価」「公開」を区別。CI成功だけで一般利用可としない。
-- ソフトウェア、素材、学習データ、モデル、名称の配布条件を別々に確認。
+開発は最新 main を基点の個別 worktree、重複排除、独立レビュー、CI緑、PR経由。公開・既定ONは別承認。[品質条件](../QUALITY_FREEZE.md)。過去の計画は [整理前](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/38c044baf6055791f667dd92d2d71b284ea43e3b/engawa/ENGAWA_ROADMAP.md)。
