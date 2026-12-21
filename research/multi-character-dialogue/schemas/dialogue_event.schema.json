@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MCD DialogueEvent",
+  "type": "object",
+  "required": [
+    "speakerId",
+    "text",
+    "emotion",
+    "deliveryStyle",
+    "priority",
+    "interruptible",
+    "generationId",
+    "worldRevision"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "speakerId": {
+      "enum": [
+        "A",
+        "B"
+      ]
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "emotion": {
+      "type": "string"
+    },
+    "deliveryStyle": {
+      "type": "string"
+    },
+    "priority": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2
+    },
+    "interruptible": {
+      "type": "boolean"
+    },
+    "generationId": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "worldRevision": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

@@ -1,0 +1,168 @@
+{
+  "schema": "engawa-multi-character-dialogue-state-v1",
+  "updated": "2026-12-22",
+  "branch": "research/multi-character-dialogue",
+  "base_commit": "fbf6253",
+  "main_at_start": "0c027390cbf95728ce527a886decdae35a83a698",
+  "status": "stage_a_pilot_complete_pending_stage_b_and_owner_review",
+  "research_guidelines": "README.md (weights updated per 2026-12-22 prompt), cost_model.py, QUALITY_FREEZE.md, Issue #31, Glimmer no_distillation lesson",
+  "gpu": {
+    "used": true,
+    "provider": "Google Colab official CLI via WSL Ubuntu ADC",
+    "requested": "A100 -> HTTP 503",
+    "actual": "NVIDIA L4 22.03GB",
+    "session": "engawa-multidialogue",
+    "start_jst": "2026-12-22T01:45:45+09:00",
+    "stop_jst": "2026-12-22T01:54:14+09:00",
+    "balance_before_cu": 271.46,
+    "balance_after_cu": 271.29,
+    "cu_used": 0.17,
+    "rate_cu_per_hr": 2.73,
+    "active_after_stop": 0,
+    "usage_rate_after_stop": "0.00/hr",
+    "gpu_memory_peak_gb": 0.023,
+    "train_seconds": 32.0,
+    "session_stopped": true
+  },
+  "api": {
+    "paid_calls": 0,
+    "usd_spent": 0.0,
+    "stage_b_approved": false,
+    "stage_b_requested_approval": "see FINAL_REPORT.md section 3 (max 30-100 JPY proposed, awaiting owner)"
+  },
+  "evaluation": {
+    "protocol_frozen": true,
+    "rubric": {
+      "naturalness": 20,
+      "banter_fun": 25,
+      "tempo": 20,
+      "screen_consistency": 15,
+      "persona_consistency": 10,
+      "relationship_memory": 10
+    },
+    "scenarios": 16,
+    "split": "group_key=topic|pair; train1337/dev509/test554; group overlap 0",
+    "future_leak_tests": true,
+    "deletion_propagation_tests": true,
+    "human_gt_count": 0,
+    "llm_judge_count": 0
+  },
+  "dataset": {
+    "pilot_items": 2400,
+    "synthetic_ratio": "100% authored synthetic",
+    "external_teacher_outputs": 0,
+    "path": "data/pilot/"
+  },
+  "models": {
+    "teacher": "authored deterministic oracle",
+    "gpu_trained": "L4 CUDA, 3 seeds, 32s",
+    "adoption_status": "adopt_candidate_on_synthetic_pilot_only",
+    "headline_test": {
+      "turn_rule_acc": 0.6588,
+      "turn_mlp_acc": 0.917,
+      "turn_mcnemar_p": 1.79e-29,
+      "quality_rule_top1": 0.6588,
+      "quality_ridge_top1": 0.9621,
+      "quality_mlp_top1": 0.8556,
+      "replan_rule_acc": 0.6137,
+      "replan_mlp_acc": 0.9404,
+      "replan_gbdt_acc": 0.9946,
+      "replan_mcnemar_p": 7.57e-44,
+      "memory_rule_f1": 0.7726,
+      "memory_mlp_f1": 0.8908,
+      "memory_ridge_f1": 0.9874,
+      "persona_diff_agreement": 0.9188,
+      "rel_delta_ridge_mae": 0.00058
+    },
+    "onnx_models": 13,
+    "onnx_max_abs_diff": 1.53e-05,
+    "int8_quantization": "turn 2.15x acc 0.917->0.9188; replan 1.79x acc 0.9404->0.9368"
+  },
+  "simulation": {
+    "configs": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "genres": 5,
+    "runs": 33,
+    "measurement_note": "fake SSE simulation model estimates only; not real API/human",
+    "long_horizon_E": {
+      "30min": {
+        "lines": 1363,
+        "api_calls": 384,
+        "est_cost_yen": 16.309,
+        "stale_line_rate": 0.0
+      },
+      "60min": {
+        "lines": 2742,
+        "api_calls": 776,
+        "est_cost_yen": 32.957,
+        "stale_line_rate": 0.0
+      },
+      "180min": {
+        "lines": 8165,
+        "api_calls": 2323,
+        "est_cost_yen": 98.66,
+        "stale_line_rate": 0.0
+      }
+    },
+    "action_10min_E": {
+      "lines": 458,
+      "api_calls": 129,
+      "stale_line_rate": 0.0,
+      "line_gap_ms_p50": 246.0,
+      "event_utterance_p50_ms": 775.0,
+      "interrupt_success_rate": 1.0,
+      "est_cost_yen": 5.4788
+    },
+    "action_10min_A": {
+      "lines": 521,
+      "api_calls": 522,
+      "stale_line_rate": 0.071,
+      "est_cost_yen": 14.0564
+    }
+  },
+  "android_prototype": {
+    "debug_only_default_off": true,
+    "flag": "multiCharacterDialoguePrototype",
+    "classes": [
+      "dev.engawa.dialogue.DialogueEvent",
+      "SpeechOutputAdapter",
+      "MultiSpeakerStreamParser",
+      "LookaheadQueue",
+      "SemanticDeltaReplanner",
+      "ThreeEdgeRelationship",
+      "DialogueMemoryStore",
+      "MultiCharacterDialogueController",
+      "dev.muse.plus.MultiCharacterFlags"
+    ],
+    "autonomy_host_factory": "AutonomyHost.multiCharacterPrototype(Store, SpeechOutput) default OFF/null",
+    "junit_targeted": "9 tests passed",
+    "full_jvm_regression": "861 tests, 0 failures, 0 errors, 0 skipped, BUILD SUCCESSFUL",
+    "tts": "SpeechOutputAdapter boundary only; Irodori-TTS not included",
+    "existing_budget_privacy_flags_unchanged": true
+  },
+  "handoff_required": true,
+  "handoffs": [
+    "handoffs/HANDOFF_NEON_ARCHITECTURE.md",
+    "handoffs/HANDOFF_NEON_GPU_AUDIT.md",
+    "handoffs/HANDOFF_NEON_ANDROID_REPLAN.md"
+  ],
+  "not_completed": [
+    "Stage B real DeepSeek API validation (requires approval)",
+    "human GT / LLM judge evaluation",
+    "real device performance/privacy/SQLite deletion end-to-end",
+    "real Android screen/game recognition commentary benchmark",
+    "full JVM/Android CI regression run",
+    "AutonomyHost live observation-loop wiring (prototype is isolated default-OFF factory)"
+  ],
+  "next_priority": [
+    "Owner approval for Stage B cost cap, then measure real latency/cache/usage",
+    "Neon independent architecture & GPU/statistical audit",
+    "Full Android JVM/device regression and live debug wiring behind default-OFF flag",
+    "Expand dataset to main only after pilot gaps are fixed with licensed/human data"
+  ]
+}

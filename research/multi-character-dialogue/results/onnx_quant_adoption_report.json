@@ -1,0 +1,163 @@
+{
+  "onnx": {
+    "turn_control_mlp": {
+      "file": "turn_control_mlp.onnx",
+      "bytes": 21641,
+      "checker": "ok",
+      "max_abs_diff_vs_torch": 1.0728836059570312e-06
+    },
+    "turn_response_type_mlp": {
+      "file": "turn_response_type_mlp.onnx",
+      "bytes": 21509,
+      "checker": "ok",
+      "max_abs_diff_vs_torch": 4.76837158203125e-07
+    },
+    "dialogue_quality_ranker_mlp": {
+      "file": "dialogue_quality_ranker_mlp.onnx",
+      "bytes": 12396,
+      "checker": "ok",
+      "max_abs_diff_vs_torch": 3.814697265625e-06
+    },
+    "lookahead_replanning_mlp": {
+      "file": "lookahead_replanning_mlp.onnx",
+      "bytes": 13848,
+      "checker": "ok",
+      "max_abs_diff_vs_torch": 1.1920928955078125e-07
+    },
+    "replan_prep_next_api_mlp": {
+      "file": "replan_prep_next_api_mlp.onnx",
+      "bytes": 13584,
+      "checker": "ok",
+      "max_abs_diff_vs_torch": 2.384185791015625e-07
+    },
+    "memory_recall_ranker_mlp": {
+      "file": "memory_recall_ranker_mlp.onnx",
+      "bytes": 12660,
+      "checker": "ok",
+      "max_abs_diff_vs_torch": 4.76837158203125e-07
+    },
+    "char_A_emotion_mlp": {
+      "file": "char_A_emotion_mlp.onnx",
+      "bytes": 18073,
+      "checker": "ok",
+      "max_abs_diff_vs_torch": 2.980232238769531e-07
+    },
+    "char_A_stance_mlp": {
+      "file": "char_A_stance_mlp.onnx",
+      "bytes": 17809,
+      "checker": "ok",
+      "max_abs_diff_vs_torch": 9.5367431640625e-07
+    },
+    "char_B_emotion_mlp": {
+      "file": "char_B_emotion_mlp.onnx",
+      "bytes": 18073,
+      "checker": "ok",
+      "max_abs_diff_vs_torch": 2.384185791015625e-07
+    },
+    "char_B_stance_mlp": {
+      "file": "char_B_stance_mlp.onnx",
+      "bytes": 17809,
+      "checker": "ok",
+      "max_abs_diff_vs_torch": 2.384185791015625e-07
+    },
+    "relationship_delta_mlp": {
+      "file": "relationship_delta_mlp.onnx",
+      "bytes": 21773,
+      "checker": "ok",
+      "max_abs_diff_vs_torch": 2.9802322387695312e-08
+    },
+    "turn_start_delay_mlp": {
+      "file": "turn_start_delay_mlp.onnx",
+      "bytes": 21113,
+      "checker": "ok",
+      "max_abs_diff_vs_torch": 1.52587890625e-05
+    },
+    "turn_gap_after_mlp": {
+      "file": "turn_gap_after_mlp.onnx",
+      "bytes": 21113,
+      "checker": "ok",
+      "max_abs_diff_vs_torch": 1.52587890625e-05
+    }
+  },
+  "quantization": {
+    "turn_control_mlp": {
+      "fp32_param_bytes": 23821,
+      "int8_state_bytes": 11065,
+      "compression_x": 2.15,
+      "fp32_acc": 0.917,
+      "int8_acc": 0.9188
+    },
+    "lookahead_replanning_mlp": {
+      "fp32_param_bytes": 16013,
+      "int8_state_bytes": 8953,
+      "compression_x": 1.79,
+      "fp32_acc": 0.9404,
+      "int8_acc": 0.9368
+    }
+  },
+  "adoption": {
+    "turn_control": {
+      "rule_acc": 0.6588,
+      "mlp_acc": 0.917,
+      "delta_pp": 25.81,
+      "rule_macro_f1": 0.6544,
+      "mlp_macro_f1": 0.9283,
+      "adopt": true,
+      "mcnemar_p": 1.793704328333836e-29
+    },
+    "dialogue_quality_ranker": {
+      "rule_top1": 0.6588,
+      "mlp_top1": 0.8556,
+      "ridge_top1": 0.9621,
+      "gbdt_top1": 0.9386,
+      "best_student": "ridge",
+      "mlp_adopt": true
+    },
+    "lookahead_replanning": {
+      "rule_acc": 0.6137184115523465,
+      "mlp_acc": 0.9404332129963899,
+      "gbdt_acc": 0.9945848375451264,
+      "logistic_acc": 0.8411552346570397,
+      "mcnemar_p": 7.565350036140671e-44,
+      "adopt": true
+    },
+    "memory_recall": {
+      "rule_f1": 0.7726,
+      "mlp_f1": 0.8908,
+      "gbdt_f1": 0.9919,
+      "ridge_f1": 0.9874,
+      "mlp_adopt": true
+    },
+    "char_A_emotion": {
+      "rule_acc": 0.0,
+      "mlp_acc": 0.8574007220216606,
+      "gbdt_acc": 0.9097472924187726,
+      "delta_pp": 85.74
+    },
+    "char_A_stance": {
+      "rule_acc": 0.12815884476534295,
+      "mlp_acc": 0.8916967509025271,
+      "gbdt_acc": 0.9097472924187726,
+      "delta_pp": 76.35
+    },
+    "char_B_emotion": {
+      "rule_acc": 0.15162454873646208,
+      "mlp_acc": 0.8826714801444043,
+      "gbdt_acc": 0.9223826714801444,
+      "delta_pp": 73.1
+    },
+    "char_B_stance": {
+      "rule_acc": 0.04693140794223827,
+      "mlp_acc": 0.9133574007220217,
+      "gbdt_acc": 0.9494584837545126,
+      "delta_pp": 86.64
+    },
+    "relationship_delta": {
+      "zero_mae": 0.016787,
+      "ridge_mae": 0.000579,
+      "mlp_mae": 0.007642,
+      "ridge_sign_acc": 0.9907,
+      "mlp_sign_acc": 0.8933
+    }
+  }
+}

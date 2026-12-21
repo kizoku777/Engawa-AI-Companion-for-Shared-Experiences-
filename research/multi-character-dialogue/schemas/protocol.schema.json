@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MCD compact multi-speaker stream",
+  "type": "object",
+  "required": [
+    "v"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "v": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 3,
+        "prefixItems": [
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1
+          },
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7
+          }
+        ],
+        "items": false
+      }
+    }
+  },
+  "notes": "Wire chunks are UTF-8 bytes of this JSON object; records are emitted only when complete; fail closed on malformed/truncated/oversized."
+}
