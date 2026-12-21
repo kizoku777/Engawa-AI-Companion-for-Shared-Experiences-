@@ -1,22 +1,28 @@
 {
   "cycle": 5,
   "agent": 3,
-  "task": "Limited re-port of Stage 15 temporal context and grounding from origin/engawa/t3-backend d9591b3 onto PR #33 Method C/v6 canonical base",
+  "task": "Limited re-port of Stage 15 temporal context and grounding from origin/engawa/t3-backend d9591b3 onto PR #33 Method C/v6 canonical base (Round 1 review fixes)",
   "model": "opencode-go/deepseek-v4.1-flash",
   "base": "470708dc9fe14332a14daa6cfc8ad8c8ca8f2ed4",
+  "round1ReviewFixes": [
+    "Duration range quarantine is API-limited/unconnected in product because existing product paths have no known media duration source; product improvement claims corrected.",
+    "Removed unused Stage15TemporalContext.substanceLength; used inWatchedRange in bridge watched-range validation.",
+    "Injected lines are META before classification; injected raws excluded from title/attribution/handles/category/combinedText/headings/longestVisible and X thread snippet; regression tests added."
+  ],
   "filesChanged": [
     "engawa/app/src/main/java/dev/muse/plus/SocialWebScreenEngine.java",
     "engawa/app/src/main/java/dev/muse/plus/SocialWebExperienceBridge.java",
     "engawa/app/src/main/java/dev/muse/plus/Stage15TemporalContext.java",
     "engawa/app/src/test/java/dev/muse/plus/Phase19SocialWebTest.java",
-    "engawa/app/src/test/java/dev/muse/plus/Phase19Stage15CognitionTest.java"
+    "engawa/app/src/test/java/dev/muse/plus/Phase19Stage15CognitionTest.java",
+    "engawa/app/src/androidTest/java/dev/muse/plus/Phase19SocialWebDeviceTest.java"
   ],
   "tests": {
-    "targetedJdk17": "Phase19SocialWebTest 19/0/0/0; Phase19Stage15CognitionTest 4/0/0/0",
-    "targetedJdk21": "Phase19SocialWebTest 19/0/0/0; Phase19Stage15CognitionTest 4/0/0/0",
-    "fullJvmJdk21": "154 suites / 860 tests / 0 failures / 0 errors / 0 skipped",
-    "fullJvmJdk17": "154 suites / 860 tests / 0 failures / 0 errors / 0 skipped",
-    "androidTestCompile": "BUILD SUCCESSFUL (compile only, not executed)",
+    "targetedJdk17": "Phase19SocialWebTest 20/0/0/0; Phase19Stage15CognitionTest 4/0/0/0; AndroidTest compile SUCCESS",
+    "targetedJdk21": "Phase19SocialWebTest 20/0/0/0; Phase19Stage15CognitionTest 4/0/0/0; AndroidTest compile SUCCESS",
+    "fullJvmJdk21": "154 suites / 861 tests / 0 failures / 0 errors / 0 skipped; AndroidTest compile SUCCESS",
+    "fullJvmJdk17": "154 suites / 861 tests / 0 failures / 0 errors / 0 skipped",
+    "androidInstrumentation": "compile only, not executed",
     "lintJdk21": "BUILD SUCCESSFUL, 0 errors / 51 warnings"
   },
   "proxyEvaluation": {
@@ -34,5 +40,6 @@
   "gpuUsed": false,
   "newDependencies": [],
   "dbSchemaChanged": false,
-  "emulatorUsed": false
+  "emulatorUsed": false,
+  "durationRangeProductConnection": "API-limited/unconnected: product AutonomyHost.phase19Input and Bridge.fromFrame leave durationMs=0 (no known media duration source)"
 }

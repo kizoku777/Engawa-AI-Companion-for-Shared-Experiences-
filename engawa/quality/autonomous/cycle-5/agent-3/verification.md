@@ -17,7 +17,12 @@
 2. `SocialWebScreenEngine.java`
    - Optional known `duration(ms)` input. Out-of-range timestamps become `META` (excluded from
      subtitle/dialogue/important/claims/body/memory) and record `sw_time_out_of_range`.
-   - Injected lines are quarantined as `META` (existing sanitize/injection flag preserved).
+     **Round 1 correction:** existing product paths (`AutonomyHost.phase19Input` / `SocialWebExperienceBridge.fromFrame`)
+     have no known media duration source and leave `durationMs=0`; this range feature is API-limited/unconnected in
+     production and is NOT claimed as a product-path improvement.
+   - Injected lines are quarantined as `META` before classification; injected raw lines are excluded from
+     title/attribution/category-handle extraction, `combinedText`, headings/longestVisible, watched range and
+     X thread snippets. (Round 1 privacy fix.)
    - Records `sw_temporal_window=<5s|30s|2m|5m>` from `session.previousAt` and
      `sw_temporal_context_reset` from `state.lastAt` (> 5 min gap clears accumulated observed/watched range).
    - Important-point candidates use existing Method C `importantScore` unchanged, with meaningful-unit filter
