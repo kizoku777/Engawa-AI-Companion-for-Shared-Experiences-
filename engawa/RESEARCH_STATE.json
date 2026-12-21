@@ -66,17 +66,17 @@
       ],
       "sync_branch": "t3/sync-pr36-latest-main",
       "pr_number": 36,
-      "head_commit": "63c6e0454d20418ca77ca062dd5c8edca9686b8a (pre-Cycle-2 PR #36 head; Cycle 2 integration commits 525562c / fc81097 / 5032306 merged into integration/engawa-auto-a9bf6034-c1, post-push head and CI pending confirmation)",
+      "head_commit": "5f73dbabade37f8f9b1b19ba8f52735d6039b26f (Cycle 3 repair code/whitespace head verified by CI run 50756399997; --no-ff merge 3d19e4f9faac9dcbf4cce43bbd0dcdfa29339b78 merged approved 525562c onto preserved 16dc342; docs-only follow-up commit follows)",
       "status": "open_draft_pr_not_merged_owner_approval_pending",
-      "pr_state": "OPEN Draft / MERGEABLE / UNSTABLE",
-      "ci_run": 50734277569,
-      "ci_conclusion": "failure_pre_cycle2_fix",
+      "pr_state": "OPEN Draft / MERGEABLE / CLEAN",
+      "ci_run": 50756399997,
+      "ci_conclusion": "success",
       "ci_jobs": {
-        "debug-apk": "success",
-        "upgrade-from-051": "success",
-        "android-tests": "historical pre-fix failure: 106 passed / 1 failed / 21 skipped; Phase19SocialWebDeviceTest.mockOverlayV3PathRunsPhase19OnStoresCanonicalMemoryAndShadowIsWriteFree timeout; fixed in t3/fix-android-tests-timeout-1 (branch CI run 50751146502 success 110 passed / 0 failed / 18 skipped); PR #36 post-push CI pending",
+        "debug-apk": "pass",
+        "upgrade-from-051": "pass",
+        "android-tests": "pass: 130 tests = 109 passed / 0 failed / 21 skipped on run 50756399997 (head 5f73dba; screen fixture passed; periodic captions passed); historical pre-repair failure run 50753853721 on 16dc342 was 108 passed / 1 failed / 21 skipped (mockOverlay timeout) and run 50734277569 on 63c6e04 was 106 passed / 1 failed / 21 skipped; fix branch run 50751146502 was 110 passed / 0 failed / 18 skipped (128 tests)",
         "release-signed-apk": "skipped",
-        "eval_run_50734231402": "skipped"
+        "eval_run_50756391326": "skipped"
       },
       "approved_branches": [
         "t3/sanitize-phone-detection@6cf96a01dafc05c114c3fd16c7145614d05a57ca",
@@ -85,8 +85,8 @@
         "t3/sync-pr36-latest-main@fc810972eaa22537a8c883e8ffc800c4d78930b1",
         "t3/workkey-scoped-memory-recall@503230661b0ebc439c721dbba3feb3d1ce6e7566"
       ],
-      "local_verification": "Cycle 1: JDK17/JDK21 full JVM 154 suites / 864 tests; Cycle 2 integrated: JDK17 full JVM 154 suites / 868 tests / 0 failures / 0 errors / 0 skipped + compileDebugAndroidTestJavaWithJavac success; JDK21 targeted 5 suites / 71 tests / 0 failures + AndroidTest compile success; lintDebug 0 errors / 51 warnings; AndroidTest compile only (not executed); proxy unchanged X 0.9429 / YouTube 0.9424 / Web 0.9571 (synthetic JVM DOM-proxy only)",
-      "doc_updates": "2026-12-21 Cycle 2 integration: approved branches t3/fix-android-tests-timeout-1 525562c, t3/sync-pr36-latest-main fc81097 and t3/workkey-scoped-memory-recall 5032306 merged into PR #36 branch (fast-forward from pre-Cycle-2 head 63c6e04 then --no-ff merge of workKey branch, no conflicts); latest origin/main 0c02739 remains ancestor; Phase17Coordinator.chatPromptContext workKey is now wired to scoped recall with bounded cross-work fallback and JVM/device-compile regressions; Android instrumentation not locally executed; post-push CI pending",
+      "local_verification": "Cycle 1: JDK17/JDK21 full JVM 154 suites / 864 tests; Cycle 2 integrated: JDK17 full JVM 154 suites / 868 tests / 0 failures / 0 errors / 0 skipped + compileDebugAndroidTestJavaWithJavac success; JDK21 targeted 5 suites / 71 tests / 0 failures + AndroidTest compile success; lintDebug 0 errors / 51 warnings; Cycle 3 repair re-verification on 5f73dba: JDK17 full JVM 154 suites / 868 tests / 0 failures / 0 errors / 0 skipped + AndroidTest compile success, JDK21 targeted 5 suites / 71 tests / 0 failures + AndroidTest compile success, screen-fixture assembleDebug success, git diff --check exit 0; AndroidTest compile only locally (not executed); proxy unchanged X 0.9429 / YouTube 0.9424 / Web 0.9571 (synthetic JVM DOM-proxy only)",
+      "doc_updates": "2026-12-21 Cycle 3 repair: audit found PR #36 head 16dc342 did not have approved t3/fix-android-tests-timeout-1 0996d41/525562c as ancestors and post-push run 50753853721 failed android-tests, contradicting Cycle 2 docs. Merged 525562c with --no-ff merge commit 3d19e4f on top of preserved 16dc342 (no rewrite/force/rebase), stripped trailing whitespace from four cycle-2 logs in 5f73dba, verified ancestry 525562c/0996d41 exit 0 and git diff --check exit 0; mockOverlay v3 fixture now uses Reader separateLines with visible source URL/Web category and grounded-body assertion, existing assertions and Stage15 uncertain suppression/product code unchanged; post-repair PR #36 CI run 50756399997 success (android-tests 130 tests = 109 passed / 0 failed / 21 skipped); docs/PR body corrected to measured facts",
       "cycle2_integration": {
         "pr_branch": "integration/engawa-auto-a9bf6034-c1",
         "pre_cycle2_head": "63c6e0454d20418ca77ca062dd5c8edca9686b8a",
@@ -98,13 +98,30 @@
         "branch_ci_evidence": "workflow_dispatch run 50751146502 on t3/fix-android-tests-timeout-1 @ 525562c: all jobs success; android-tests 110 passed / 0 failed / 18 skipped (128 total)",
         "local_tests": "JDK17 full JVM 154 suites / 868 tests / 0 failures / 0 errors / 0 skipped; JDK21 targeted 5 suites / 71 tests / 0 failures; compileDebugAndroidTestJavaWithJavac success on both; lintDebug 0 errors / 51 warnings",
         "android_instrumentation": "not executed locally (no emulator/physical device); Phase17DeviceTest new scoping/fallback/deletion tests compiled only",
-        "ci_status": "pending_confirmation_after_push"
+        "ci_status": "success_run_50756399997_after_cycle3_repair"
+      },
+      "cycle3_repair": {
+        "merge_commit": "3d19e4f9faac9dcbf4cce43bbd0dcdfa29339b78",
+        "merge_parents": [
+          "16dc34202f6a871a5ba1969a9dcd7d0693365a28",
+          "525562c0e748c0276fd13c4d380cf61fe0e0a051"
+        ],
+        "whitespace_commit": "5f73dbabade37f8f9b1b19ba8f52735d6039b26f",
+        "ancestry_525562c": "exit 0",
+        "ancestry_0996d41": "exit 0",
+        "diff_check": "git diff --check origin/main..5f73dba exit 0",
+        "ci_run": 50756399997,
+        "ci_conclusion": "success",
+        "android_tests": "130 tests = 109 passed / 0 failed / 21 skipped; screen fixture passed; periodic captions passed",
+        "baseline_ci_run": 50753853721,
+        "baseline_failure": "android-tests 108 passed / 1 failed / 21 skipped (mockOverlay timeout) on 16dc342",
+        "note": "Existing 16dc342 head was not rewritten; no force push/rebase; whitespace-only log cleanup."
       },
       "unresolved": [
         "main merge / owner approval pending; Draft PR only",
-        "PR #36 post-Cycle-2 push CI pending confirmation; historical run 50734277569 failure was fixed in t3/fix-android-tests-timeout-1 (branch run 50751146502 green) but PR #36 branch CI must be confirmed",
+        "PR #36 docs-only follow-up commit after run 50756399997; code/whitespace head 5f73dba run 50756399997 succeeded (android-tests 130 tests = 109 passed / 0 failed / 21 skipped); final head CI is recorded in PR #36 checks/body",
         "main run 50734115746 failure is Maven Central HTTP 429 external transient (upgrade-from-051/android-tests), not code/test cause",
-        "Android instrumentation tests compile-only locally (emulator not used / no physical device); Phase17DeviceTest new workKey scoping/fallback/deletion tests and Phase19SocialWebDeviceTest not locally executed",
+        "Android instrumentation tests compile-only locally (emulator not used / no physical device); Phase17DeviceTest including new workKey scoping/fallback/deletion tests and Phase19SocialWebDeviceTest ran in PR #36 CI emulator run 50756399997, not locally",
         "workKey scoped recall verified by pure-JVM tests and source review plus device-test compilation; real Store end-to-end prompt and real API token reduction unmeasured",
         "Stage15 duration range quarantine is API-limited and unconnected in product paths (no media duration source -> durationMs=0)",
         "PrivacySanitizer representative non-JP shapes only; unlabeled compact non-JP 10-digit and other group shapes intentionally not detected",
