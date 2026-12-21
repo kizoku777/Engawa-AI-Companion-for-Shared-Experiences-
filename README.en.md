@@ -2,40 +2,101 @@
 
 [日本語](README.md) | **English**
 
-**AI Companion for Shared Experiences** — Android 14+, unofficial free noncommercial fan project.
+**AI Companion for Shared Experiences**
 
-Engawa shares everyday smartphone experiences, watching permitted screen and playback-audio signals, recalling shared memories and choosing brief comments, expressive gestures or quiet presence.
+An AI companion for Android 14+ that shares everyday smartphone experiences. An unofficial, free, noncommercial personal project.
 
-## Current development status (2026-12-21 JST)
+Rather than simply answering questions, Engawa aims to understand permitted screen and playback-audio signals, recall shared experiences, and choose comments, expressive gestures, or quiet presence.
 
-Phase 18 canonical memory/character/UX and Phase 19 screen understanding are merged into `main` ([#29](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/29), [#33](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/33), product baseline [`38c044b`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/38c044baf6055791f667dd92d2d71b284ea43e3b)). **Implementation and fixed proxy milestone reached; real-device/human acceptance is still pending.** Release freeze, LEGACY defaults and debug-only experimental opt-ins remain unchanged. DISTILLED is disabled.
+## The experience we are aiming for
 
-| Domain | Answerable proxy accuracy | Target |
-| --- | ---: | ---: |
-| YouTube | 131/139 (94.24%) | 90% |
-| X / SNS | 132/140 (94.29%) | 90% |
-| Web | 134/140 (95.71%) | 90% |
+- Watch YouTube together and react to the content and earlier scenes.
+- Share observations about X posts and web articles, recalling relevant memories.
+- Build a relationship through shared memories and recurring inside jokes.
+- Support study and reading without needlessly interrupting.
+- Choose speech bubbles, expressions, gestures, or silence according to the situation.
 
-Each domain abstained on 32/32 unanswerable proxy cases. Key-point coverage remains below 90% (YouTube 85.45%, X 87.50%, Web 89.29%). These are not native Android or human-rated accuracy figures. See [acceptance criteria](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/26) and [scorecard](engawa/SCORECARD.csv).
+These are product goals and design directions. The development version integrates the foundations below; actual experience quality is still being evaluated.
 
-## What's in main
+## Current status
 
-- Accessibility + ML Kit OCR, visible title/URL and Phase 19 social/web context; YAMNet, SenseVoice and VAD acoustic evidence.
-- Canonical SQLite schema v6, persistent memory retrieval, provenance, deletion/cold-start recovery, bounded context and consent guards.
-- Reflection, personality, humor/rejection management and speech-versus-gesture arbitration; new paths remain experimental.
-- Existing 53 action IDs, portable character packs, veranda and onboarding improvements; actual device visual quality is unverified.
-- DeepSeek monthly ¥500 guard at conservative 165 JPY/USD; actual billing for 60 hours/month remains unverified.
-- No new always-resident large language model. Rejected teacher/student models remain research records. Advanced game understanding and human humor quality are not proven.
+**2026-12-21 JST · 0.6.0-dev / Phase 19 integrated**
+
+- **Product:** Phase 18 and Phase 19 are merged into [main](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/main) ([#29](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/29), [#33](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/33)); product baseline [`38c044b`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/38c044baf6055791f667dd92d2d71b284ea43e3b).
+- **Repository:** [#34](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/34) and [#35](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/35) are merged. Retired Kiro specifications were removed from the current tree; research is grouped and indexed in [research/](research/README.md).
+- **First milestone:** Each of the three domains exceeds 90% on a fixed proxy evaluation. **Real-device and human acceptance remains incomplete** ([#26](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/26)).
+- **Release:** Development build only. Release freeze, LEGACY defaults, debug-only experimental opt-ins, and disabled DISTILLED remain unchanged.
+
+### First-milestone evaluation
+
+| Domain | Answerable proxy accuracy | Key-point coverage | Target |
+| --- | ---: | ---: | ---: |
+| YouTube | 131/139 (94.24%) | 85.45% | 90% |
+| X / SNS | 132/140 (94.29%) | 87.50% | 90% |
+| Web | 134/140 (95.71%) | 89.29% | 90% |
+
+Each domain abstained on 32/32 unanswerable cases. These are fixed proxy results using DOM and related fixtures, **not actual Android screen understanding or human-rated accuracy**. Key-point coverage still needs improvement.
+
+[Acceptance criteria](engawa/SCREEN_UNDERSTANDING_ACCEPTANCE.md) · [Scorecard](engawa/SCORECARD.csv)
+
+## Features and technology
+
+| Area | Integrated technology |
+| --- | --- |
+| Screen understanding | Accessibility, ML Kit OCR, title/URL and temporal evidence, Phase 19 SocialWebScreenEngine. New understanding path is debug opt-in only |
+| Audio and speech activity | YAMNet, SenseVoice, Silero VAD, Stage 11 acoustic gate. Playback-audio recognition and voice output are separate |
+| Long-term memory | SQLite v6, source-linked shared experiences, persistent BM25 retrieval, retention, deletion propagation, consent withdrawal and restart recovery |
+| Personality, reflection and humor | Evidence and counterevidence, appraisal, reflection, personality evolution, inside jokes and speech/gesture arbitration. New paths are experimental and default OFF |
+| Character and UX | 53 actions, replaceable character packs, Canvas rendering, veranda, speech bubbles and onboarding |
+| API and privacy | DeepSeek, monthly ¥500 budget guard at conservative 165 JPY/USD, pre-call reservations, privacy filtering, consent, stop and deletion controls |
+
+Use on-device signals, decisions and retrieval where possible; delegate necessary language reasoning to the cloud. No additional always-resident large language model. Rejected distilled models remain research records.
+
+Advanced game recognition, natural video/environmental audio understanding, humor quality and long real-device sessions remain unproven or unverified. The budget target is **¥500 or less for 2 hours/day × 30 days (60 hours/month)**; actual billing reconciliation is pending. New voice-output development is not currently planned.
+
+[Technology and research adoption](engawa/TECHNOLOGY.md) · [Active execution paths](engawa/ACTIVE_EXECUTION_PATHS.md)
 
 ## Try or develop
 
-- [Old public preview v0.5.1-preview](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/releases/tag/v0.5.1-preview) does not include the latest repairs.
-- [Main](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/main) and [Actions](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions): development builds, not a new public release.
-- [PR #33 CI](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/50695173604): debug/JVM, Android and 0.5.1 migration passed; Android 106 passed, 0 failed, 21 existing conditional skips.
-- [Android guide](engawa/README.md) / [signing and upgrades](engawa/SIGNING.md). JDK 21, Android SDK 35, Gradle wrapper 8.10.2.
+- **Old public preview:** [v0.5.1-preview](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/releases/tag/v0.5.1-preview). Does not contain the latest fixes and integration.
+- **Development version:** [main](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/main) · [GitHub Actions](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions). Not a new public release. Read the [signing and upgrade guide](engawa/SIGNING.md) before installing APKs with different signatures.
+- **Build:** Android 14+ (minSdk 34), SDK 35, JDK 21, Gradle wrapper 8.10.2. [Android guide](engawa/README.md)
 
-## Documentation
+### Verification
 
-[Current status](engawa/DEVELOPMENT_STATUS.md) · [Roadmap](engawa/ENGAWA_ROADMAP.md) · [Technology](engawa/TECHNOLOGY.md) · [Repository index](engawa/REPOSITORY_INDEX.md) · [Release freeze](QUALITY_FREEZE.md) · [Autonomous development ledger](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/31) · [Maintenance](REPOSITORY_MAINTENANCE.md)
+| Check | Result |
+| --- | --- |
+| [Product integration PR #33](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/50695173604) | JVM/build, Android regression and 0.5.1 migration passed; Android 106 passed, 0 failed, 21 existing conditional skips |
+| [Cleanup PR #35](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/50733197995) | debug-apk, android-tests and upgrade-from-051 all passed |
+| [Post-cleanup main CI](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/50734115746) | debug-apk passed. Android regression and migration were blocked by Maven Central HTTP 429 during dependency resolution; require re-verification |
+| Physical device and human acceptance | Not performed/completed. Motorola edge 40 30/60/120-minute operation, understanding, rendering, thermal/battery, deletion recovery and billing remain to be measured |
 
-Consent, deletion and stop controls are present but sensitive-data detection is not perfect. Tohoku Itako © SSS LLC. Software licenses do not grant rights to third-party artwork. See [rights and distribution](RIGHTS_AND_DISTRIBUTION.md), [asset terms](ASSET_LICENSE.md), and [third-party notices](engawa/THIRD_PARTY_NOTICES.md).
+## Repository layout
+
+```text
+engawa/                      Android product, tests and developer docs
+research/
+  perception-lab/            Perception research
+  autonomous-engine/         Autonomous cognition / Colab notebook
+  spontaneous-speech-gate/   Speech-gate evaluation and reproduction
+  README.md                  Research index and independent branches
+.github/workflows/           CI
+```
+
+Research files were relocated without changing their contents. Independent research weights, evaluations and failed experiments remain accessible through the index, without unnecessarily duplicating research artifacts in the product. Old development branches have not been deleted.
+
+| Documentation | Purpose |
+| --- | --- |
+| [Current status](engawa/DEVELOPMENT_STATUS.md) | Integrated, unverified and deferred work |
+| [Roadmap](engawa/ENGAWA_ROADMAP.md) | First-milestone acceptance, API optimization, UX, life/study management and research |
+| [Research index](research/README.md) | Studies, evaluation, reproduction and pinned commits |
+| [Repository index](engawa/REPOSITORY_INDEX.md) | Product, research, issues and PRs |
+| [Quality and release gates](QUALITY_FREEZE.md) | Safety, signing and publication conditions |
+| [Autonomous development ledger #31](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/31) | Tasks, failed attempts and handovers |
+| [Maintenance](REPOSITORY_MAINTENANCE.md) | Retired documents and branch cleanup |
+
+## Safety and rights
+
+Screen observation, playback audio, cloud transmission and retention are subject to consent. Sensitive-data detection is not perfect; raw inputs and exports also require care.
+
+Tohoku Itako © SSS LLC. Software and artwork licenses are separate. [Rights and distribution](RIGHTS_AND_DISTRIBUTION.md) · [Asset terms](ASSET_LICENSE.md) · [Third-party notices](engawa/THIRD_PARTY_NOTICES.md)
