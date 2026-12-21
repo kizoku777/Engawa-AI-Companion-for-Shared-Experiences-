@@ -48,7 +48,8 @@
 | [リポジトリ索引](engawa/REPOSITORY_INDEX.md) | main・研究・旧ブランチ・PR/Issue の案内 |
 | [品質・公開条件](QUALITY_FREEZE.md) | 安全性、署名、実機、公開ゲート |
 | [自律開発台帳 #31](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/31) | 継続作業、失敗、引き継ぎ |
-| [整理記録](REPOSITORY_MAINTENANCE.md) | 過去の開発資料と Kiro の退避先 |
+| [研究成果一覧](research/README.md) | 研究・学習モデル・評価資料の参照先 |
+| [整理記録](REPOSITORY_MAINTENANCE.md) | 旧開発資料と整理方針 |
 
 ## 安全性・権利
 

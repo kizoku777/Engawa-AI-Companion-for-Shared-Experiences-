@@ -53,7 +53,7 @@
 ## 4. 検証結果（Phase 14）
 
 - JVM: `ShadowEvaluationLogTest` **7/7 成功**、`SpontaneousSpeechIntegrationTest` **14/14 成功**、`Stage8GateSignalStateTest` **15/15 成功**（UT-11 含む）、全体 **623/623 成功**（119 クラス、失敗 0・エラー 0・スキップ 0）。
-- Python 公式検証器: `python spontaneous-speech-gate/evaluation/shadow_spec_validate.py engawa/app/build/phase14/shadow_sample.jsonl` → `{"total": 5, "invalid": 0, "errors": []}`（サンプルは Java の `ShadowEvaluationLog` が実際に生成した JSONL）。
+- Python 公式検証器: `python research/spontaneous-speech-gate/evaluation/shadow_spec_validate.py engawa/app/build/phase14/shadow_sample.jsonl` → `{"total": 5, "invalid": 0, "errors": []}`（サンプルは Java の `ShadowEvaluationLog` が実際に生成した JSONL）。
 - Android 15 エミュレーター（`emulator-5556`、AVD `MuseCI10`、他セッションの instrumentation/アプリプロセスなしを確認して使用）: `Phase14DeviceTest` **3/3 成功**（SHADOW ログの実ファイル・2,000 件上限・`Store.clearAll`/`setDeveloperMode` 消去・`observe` 配線）、既存回帰サブセット **21/21 成功**（`ConsentDeviceTest`, `StoreTest`, `Phase13CognitiveCompanionDeviceTest`, `Phase12PersonalCompanionDeviceTest`, `ActivityTest`, `PerceptionTest`, `Phase10MemoryDeviceTest`, `Phase11MemoryStage2DeviceTest`）。計 24 テスト。
 - 72 時間仮想テスト: SHADOW 評価 51,840 回・リセット 17 回・全ての legacy 決定不変・例外なし。ログへの影響は数値ファイルのみ。
 - 有料 API 呼び出し 0 回。実機での動作・電池・長時間連続は未検証。

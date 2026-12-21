@@ -12,7 +12,7 @@
 | 認知・機能の構成 | [技術](TECHNOLOGY.md) / [実行経路](ACTIVE_EXECUTION_PATHS.md) |
 | 確認済み／未確認 | [画面理解受入](SCREEN_UNDERSTANDING_ACCEPTANCE.md) / [品質ゲート](../QUALITY_FREEZE.md) |
 | 自律開発 | [Issue #31](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/31) |
-| 旧設計 | [Kiro アーカイブ](../docs/archive/kiro/) / [研究履歴](RESEARCH_HISTORY.md) / [旧全ブランチ棚卸し](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/38c044baf6055791f667dd92d2d71b284ea43e3b/engawa/REPOSITORY_INDEX.md) |
+| 旧設計 | [旧Kiro仕様（固定履歴）](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/c361391dc7a5fe362fe5549c2dcb80ac5da42f39/docs/archive/kiro/) / [研究履歴](RESEARCH_HISTORY.md) / [旧全ブランチ棚卸し](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/38c044baf6055791f667dd92d2d71b284ea43e3b/engawa/REPOSITORY_INDEX.md) |
 
 ## 統合成果と研究（コード正本と混同しない）
 
@@ -24,7 +24,7 @@
 | 記憶・人格研究 | [人格・共同記憶](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/research/personality-shared-memory-gpu-lab) |
 | 描画・UX | [Stage4](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/research/character-visual-consistency-stage4) / [独立描画監査](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/research/character-experience-visual-qa) / [素材仕様](CHARACTER_PACK_SPEC.md) |
 | 教師・GPU | [Glimmer/Nemotron](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/research/glimmer-nemotron-cognitive-distillation)（別研究、採用は未確認） |
-| その他 | [全ブランチ](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/branches/all) / [研究フォルダ](../research/) / [証跡](quality/) |
+| その他 | [全ブランチ](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/branches/all) / [研究成果一覧](../research/README.md) / [証跡](quality/) |
 
 ## Issue / PR の使い分け
 - [#26](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/26)：第一段階の実機受入。代理評価達成でも閉じない。

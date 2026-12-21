@@ -22,7 +22,7 @@ import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 # Allow importing the feature schema only (not the teacher oracle).
-SG = ROOT / "spontaneous-speech-gate"
+SG = ROOT / "research" / "spontaneous-speech-gate"
 sys.path.insert(0, str(SG))
 from features import FEATURE_NAMES, IGNORE, LABELS, SILENT_EMBODIED, SPEAK  # noqa: E402
 

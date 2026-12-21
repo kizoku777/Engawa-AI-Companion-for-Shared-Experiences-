@@ -36,6 +36,6 @@ Each domain abstained on 32/32 unanswerable proxy cases. Key-point coverage rema
 
 ## Documentation
 
-[Current status](engawa/DEVELOPMENT_STATUS.md) · [Roadmap](engawa/ENGAWA_ROADMAP.md) · [Technology](engawa/TECHNOLOGY.md) · [Repository index](engawa/REPOSITORY_INDEX.md) · [Release freeze](QUALITY_FREEZE.md) · [Autonomous development ledger](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/31) · [Maintenance](REPOSITORY_MAINTENANCE.md)
+[Current status](engawa/DEVELOPMENT_STATUS.md) · [Roadmap](engawa/ENGAWA_ROADMAP.md) · [Technology](engawa/TECHNOLOGY.md) · [Repository index](engawa/REPOSITORY_INDEX.md) · [Research index](research/README.md) · [Release freeze](QUALITY_FREEZE.md) · [Autonomous development ledger](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/31) · [Maintenance](REPOSITORY_MAINTENANCE.md)
 
 Consent, deletion and stop controls are present but sensitive-data detection is not perfect. Tohoku Itako © SSS LLC. Software licenses do not grant rights to third-party artwork. See [rights and distribution](RIGHTS_AND_DISTRIBUTION.md), [asset terms](ASSET_LICENSE.md), and [third-party notices](engawa/THIRD_PARTY_NOTICES.md).
