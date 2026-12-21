@@ -1,0 +1,63 @@
+{
+  "judge_model": "Qwen2.5-14B-Instruct (4bit)",
+  "n": 180,
+  "note": "LLM judge scores are synthetic, not human GT.",
+  "condition_separation": {
+    "good_mean": 3.4786,
+    "bad_mean": 2.8571,
+    "good_n": 117,
+    "bad_n": 63,
+    "good_gt_bad_rate": 0.5575,
+    "mannwhitney_p": 3.391725626866591e-07,
+    "dimension_means": {
+      "naturalness": {
+        "good": 3.675,
+        "bad": 3.032
+      },
+      "banter_fun": {
+        "good": 2.624,
+        "bad": 1.952
+      },
+      "context_fit": {
+        "good": 3.855,
+        "bad": 3.127
+      },
+      "persona_consistency": {
+        "good": 4.53,
+        "bad": 3.968
+      },
+      "memory_use": {
+        "good": 3.496,
+        "bad": 2.714
+      },
+      "overall": {
+        "good": 3.479,
+        "bad": 2.857
+      }
+    }
+  },
+  "judge_rows_by_split": {
+    "train": 120,
+    "dev": 60
+  },
+  "distill_dense_text_ridge": {
+    "train_n": 120,
+    "dev_n": 60,
+    "dev_spearman": 0.4669,
+    "dev_pair_agreement": 0.7381,
+    "n_pairs": 1088,
+    "trained_on_train_judge_subset": true
+  },
+  "distill_ruri_ridge": {
+    "train_n": 120,
+    "dev_n": 60,
+    "dev_spearman": 0.2579,
+    "dev_pair_agreement": 0.6278
+  },
+  "distill_e5_ridge": {
+    "train_n": 120,
+    "dev_n": 60,
+    "dev_spearman": 0.447,
+    "dev_pair_agreement": 0.727
+  }
+}

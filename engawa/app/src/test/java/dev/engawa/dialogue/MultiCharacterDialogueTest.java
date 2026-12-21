@@ -106,4 +106,33 @@ public class MultiCharacterDialogueTest {
         assertEquals(1, c.onUserInterrupt());
         c.stop();
     }
+
+    @Test public void debugQualityStudentSeparatesGoodAndDegeneratePlansAndIsOptIn() {
+        DialogueQualityStudent qs = new DialogueQualityStudent();
+        String ctx = "近所の喫茶店で一息ついている。 店員がおすすめの季節限定スイーツを運んできた。 メニューに不思議な名前のパフェがある。 先週一緒に桜を見に行った。 世話好きで面倒見がよい。心配性だが、いざという時は頼れる。 感情派で共感力が高い。相手の気持ちを察して優しい言葉を選ぶ。";
+        List<String> goodSp = List.of("A", "B", "A", "B", "A");
+        List<String> goodTx = List.of("桜の季節にこんなパフェがあるの？", "見たことないけど、さわやかそうだよね。", "5日前の桜並木で一緒に写真も撮ったし…", "あそこは綺麗だったよね。", "このスイーツ、ちょっと試してみる？");
+        List<String> badSp = List.of("A", "B", "A", "B", "A", "B", "A", "B");
+        List<String> badTx = List.of("ゲーム終わった？", "うん。", "スタッフロール流れてる", "そう。", "静かな場所、苦手だった", "わかってる", "でも今日は…", "…");
+        double goodScore = qs.score(goodSp, goodTx, ctx);
+        double badScore = qs.score(badSp, badTx, ctx);
+        assertTrue("good should outscore degenerate: " + goodScore + " vs " + badScore, goodScore > badScore + 0.5);
+        assertTrue(goodScore >= DialogueQualityStudent.DEFAULT_THRESHOLD);
+        assertTrue(badScore < DialogueQualityStudent.DEFAULT_THRESHOLD);
+        Sink sink = new Sink();
+        MultiCharacterDialogueController guarded = new MultiCharacterDialogueController(sink);
+        guarded.enableDebugQualityStudent(qs);
+        List<LookaheadQueue.Candidate> badGroup = new ArrayList<>();
+        for (int i = 0; i < badSp.size(); i++) badGroup.add(new LookaheadQueue.Candidate(1, 0, 999999, badSp.get(i), badTx.get(i), "neutral", "normal", true));
+        assertFalse(guarded.offerLookaheadGroupIfQuality(badGroup, ctx));
+        assertEquals(0, guarded.lookahead().size());
+        List<LookaheadQueue.Candidate> goodGroup = new ArrayList<>();
+        for (int i = 0; i < goodSp.size(); i++) goodGroup.add(new LookaheadQueue.Candidate(1, 0, 999999, goodSp.get(i), goodTx.get(i), "neutral", "normal", true));
+        assertTrue(guarded.offerLookaheadGroupIfQuality(goodGroup, ctx));
+        assertEquals(goodSp.size(), guarded.lookahead().size());
+        // default-off path remains unchanged: bad group is still offered when no quality student is enabled
+        MultiCharacterDialogueController plain = new MultiCharacterDialogueController(new Sink());
+        assertTrue(plain.offerLookaheadGroupIfQuality(badGroup, ctx));
+        assertEquals(badSp.size(), plain.lookahead().size());
+    }
 }

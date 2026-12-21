@@ -1,0 +1,164 @@
+{
+  "memory_selection": {
+    "rule_char_overlap": {
+      "dev": {
+        "n_queries": 134,
+        "recall@1": 0.4328,
+        "mrr": 0.5719,
+        "recall@4": 0.7015
+      }
+    },
+    "logistic_learner": {
+      "dev": {
+        "n_queries": 134,
+        "recall@1": 0.4925,
+        "mrr": 0.6,
+        "recall@4": 0.6567
+      },
+      "test_sealed_once": {
+        "n_queries": 127,
+        "recall@1": 0.4882,
+        "mrr": 0.5824,
+        "recall@4": 0.5906
+      },
+      "n_train_pairs": 17983
+    },
+    "torch_mlp_ranker": {
+      "dev": {
+        "n_queries": 134,
+        "recall@1": 0.6493,
+        "mrr": 0.7399,
+        "recall@4": 0.7985
+      },
+      "test_sealed_once": {
+        "n_queries": 127,
+        "recall@1": 0.6063,
+        "mrr": 0.6972,
+        "recall@4": 0.7795
+      }
+    }
+  },
+  "onnx_memory": {
+    "file": "a2_memory_ranker_mlp.onnx",
+    "bytes": 2019,
+    "max_abs_diff": 4.76837158203125e-07
+  },
+  "persona_pair_from_text": {
+    "tfidf_logreg": {
+      "dev": {
+        "n": 388,
+        "acc": 0.4794,
+        "macro_f1": 0.49,
+        "classes_in_split": 10
+      },
+      "labels": [
+        "pair00",
+        "pair01",
+        "pair02",
+        "pair03",
+        "pair04",
+        "pair05",
+        "pair06",
+        "pair07",
+        "pair08",
+        "pair09"
+      ],
+      "test_sealed_once": {
+        "n": 370,
+        "acc": 0.5757,
+        "macro_f1": 0.5932,
+        "classes_in_split": 10
+      }
+    },
+    "note": "Labels are authored context metadata (pair_id/relationship stage); teacher dialogues were conditioned on them, so this measures whether text reveals conditioning, not teacher-judged persona quality.",
+    "masked_style_tics_logreg": {
+      "dev": {
+        "n": 388,
+        "acc": 0.4897,
+        "macro_f1": 0.4993
+      }
+    }
+  },
+  "relationship_stage_from_text": {
+    "tfidf_logreg": {
+      "dev": {
+        "n": 388,
+        "acc": 0.3763,
+        "macro_f1": 0.3674,
+        "classes_in_split": 4
+      },
+      "labels": [
+        "初対面",
+        "親しい友人",
+        "長年の相棒",
+        "顔見知り"
+      ],
+      "test_sealed_once": {
+        "n": 370,
+        "acc": 0.3919,
+        "macro_f1": 0.3979,
+        "classes_in_split": 4
+      }
+    },
+    "note": "Labels are authored context metadata (pair_id/relationship stage); teacher dialogues were conditioned on them, so this measures whether text reveals conditioning, not teacher-judged persona quality.",
+    "masked_style_tics_logreg": {
+      "dev": {
+        "n": 388,
+        "acc": 0.3892,
+        "macro_f1": 0.3806
+      }
+    }
+  },
+  "speaker_id_from_utterance": {
+    "dev": {
+      "n": 2484,
+      "acc": 0.7303,
+      "macro_f1": 0.7299,
+      "per_class": {
+        "A": 0.7405,
+        "B": 0.7192
+      }
+    },
+    "n_train_utterances": 20278,
+    "test_sealed_once": {
+      "n": 2365,
+      "acc": 0.7336,
+      "macro_f1": 0.7329,
+      "per_class": {
+        "A": 0.7468,
+        "B": 0.719
+      }
+    }
+  },
+  "speaker_id_from_utterance_masked": {
+    "dev": {
+      "n": 2484,
+      "acc": 0.7291,
+      "macro_f1": 0.7288,
+      "per_class": {
+        "A": 0.7368,
+        "B": 0.7209
+      }
+    },
+    "n_train_utterances": 20278,
+    "test_sealed_once": {
+      "n": 2365,
+      "acc": 0.7319,
+      "macro_f1": 0.7312,
+      "per_class": {
+        "A": 0.745,
+        "B": 0.7175
+      }
+    }
+  },
+  "unseen_heldout_pairs": {
+    "n": 352,
+    "pair_ids": [
+      "held00",
+      "held01",
+      "held02",
+      "held03"
+    ],
+    "note": "Heldout pairs are unseen classes by construction; in-distribution probability/similarity and qualitative samples saved under reports."
+  }
+}

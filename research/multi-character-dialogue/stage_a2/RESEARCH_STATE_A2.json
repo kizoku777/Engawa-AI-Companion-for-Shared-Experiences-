@@ -1,0 +1,253 @@
+{
+  "stage": "A2",
+  "date": "2026-12-22 JST",
+  "branch": "research/multi-character-dialogue",
+  "stage_a_baseline_commit": "7af0417af0a36014837e0b8879abf4941d20d0b1",
+  "paid_api_calls": 0,
+  "paid_api_usd": 0.0,
+  "additional_purchases": 0,
+  "merged_to_main": false,
+  "default_on_release": false,
+  "handoff_required": true,
+  "gpu": {
+    "provider": "Colab L4 22.03GB",
+    "cu_start": 271.07,
+    "cu_end": 263.18,
+    "cu_used": 7.89,
+    "budget_max": 50.0,
+    "reserve_min": 30.0,
+    "session_stopped": true,
+    "active_after_stop": 0,
+    "rate_after_stop": 0.0,
+    "final_balance": 263.18,
+    "sessions_after_stop": "none",
+    "notes": "Colab sessions were reclaimed by service twice; final verification no active sessions, active0/rate0.00"
+  },
+  "teacher": {
+    "selected": "Qwen/Qwen3-8B",
+    "license": "Apache-2.0",
+    "quantization": "4bit nf4",
+    "judge": "Qwen2.5-14B-Instruct 4bit (Apache-2.0)"
+  },
+  "dataset": {
+    "target_candidate_pilot": 10000,
+    "generated_raw": 4032,
+    "parse_ok": 3895,
+    "dedup_final": 3892,
+    "train": 3134,
+    "dev": 388,
+    "test": 370,
+    "group_overlaps": 0,
+    "target_10k_reached": false,
+    "expansion_50k_done": false,
+    "expansion_100k_300k_done": false,
+    "extras": {
+      "unseen": 360,
+      "turntaking": 96,
+      "nopersona": 32,
+      "replan_labels": 576,
+      "judge_samples": 180
+    }
+  },
+  "results": {
+    "quality_full": {
+      "test_n": 370,
+      "best_pairwise_ranknet": {
+        "acc": 0.9676,
+        "pairwise_acc": 0.9957,
+        "auc": 0.9938
+      },
+      "finetuned_ruri30m": {
+        "acc": 0.9703,
+        "pairwise_acc": 0.9914,
+        "auc": 0.989
+      },
+      "rule": {
+        "acc": 0.8405,
+        "pairwise_acc": 0.7888,
+        "auc": 0.79
+      },
+      "cross_encoder_zeroshot": {
+        "acc": 0.6541,
+        "pairwise_acc": 0.444
+      }
+    },
+    "judge_synthetic": {
+      "n": 180,
+      "good_mean": 3.4786,
+      "bad_mean": 2.8571,
+      "mannwhitney_p": 3.3917e-07,
+      "human_gt": false
+    },
+    "replan": {
+      "mlp_test_acc": 0.8194,
+      "mlp_test_macro_f1": 0.8054,
+      "rule_test_acc": 0.3889
+    },
+    "memory_selection": {
+      "mlp_test_recall_at_1": 0.6063,
+      "mlp_test_recall_at_4": 0.7795,
+      "rule_dev_recall_at_1": 0.4328
+    },
+    "speaker_id": {
+      "test_acc": 0.7336,
+      "masked_test_acc": 0.7319
+    },
+    "pair_id": {
+      "test_acc": 0.5757,
+      "chance": 0.1
+    },
+    "relationship_stage": {
+      "test_acc": 0.3919,
+      "chance": 0.25
+    },
+    "talkmatrix": {
+      "matrix_cells": 16,
+      "candidates": 178,
+      "single_sum": 0.6736,
+      "talkmatrix_greedy_sum": 0.7848,
+      "quality_aug_sum": 0.6763,
+      "distilled_student_sum": 0.6166
+    },
+    "dialoglab": {
+      "valid_conversations": 65,
+      "non_alternating_rate": 0.8923,
+      "turn_pred_tfidf_test": 0.6875,
+      "alternation_rule_test": 0.8047
+    },
+    "auto_iterate": {
+      "cycles": 3,
+      "dev_iter_acc": [
+        0.969,
+        0.9922,
+        0.9961
+      ],
+      "fresh_dev_acc": [
+        0.9462,
+        0.9538,
+        0.9538
+      ],
+      "saturation_stopped": true
+    },
+    "commentary": {
+      "virtual_mode": "accelerated_virtual_simulation",
+      "virtual_hours": 10.0,
+      "rendered_hours": 2.0,
+      "schemes": {
+        "sequential": {
+          "p50_sim_s": 0.361,
+          "stale": 0.0,
+          "comments": 256,
+          "proxy_yen_per_virtual_hour": 0.7623
+        },
+        "fixed_batch": {
+          "p50_sim_s": 98.498,
+          "stale": 1.0,
+          "comments": 208,
+          "proxy_yen_per_virtual_hour": 0.9637
+        },
+        "screen_aware_batch": {
+          "p50_sim_s": 59.942,
+          "stale": 1.0,
+          "comments": 172,
+          "proxy_yen_per_virtual_hour": 0.9419
+        },
+        "lookahead_stream": {
+          "p50_sim_s": 0.48,
+          "stale": 0.0,
+          "cache_hits": 17,
+          "displayed_comments": 257,
+          "proxy_yen_per_virtual_hour": 0.9328
+        },
+        "lookahead_distilled_replan": {
+          "p50_sim_s": 0.493,
+          "stale": 0.0,
+          "cache_hits": 3,
+          "suppressed": 117,
+          "comments": 243,
+          "proxy_yen_per_virtual_hour": 0.9316
+        }
+      },
+      "rendered_screen": {
+        "virtual_hours": 2.0,
+        "ocr_mean_conf": 0.9995,
+        "event_match_rate": 1.0,
+        "screen_consistency_proxy": 0.4153
+      },
+      "realtime": {
+        "observed_wall_minutes": 29.65,
+        "planned_minutes": 30.0,
+        "complete_30min": false,
+        "events_released": 222,
+        "events_planned": 225,
+        "comments": 642,
+        "parse_ok_rate": 0.9907,
+        "wall_latency_mean_s": 4.193,
+        "wall_latency_p50_s": 3.583,
+        "wall_latency_p95_s": 7.293,
+        "user_interrupt_events": 37,
+        "reply_to_user": 0,
+        "api_proxy_yen": 2.2185,
+        "note": "Colab VM reclaimed just before final 30min summary; per-event JSONL captured continuously; not a full 30.0min claim"
+      },
+      "videos": [
+        "videos/compare_stageA_template_vs_A2_teacher_30s.mp4",
+        "videos/before_stageA_template_action_60s.mp4",
+        "videos/after_A2_sequential_action_60s.mp4",
+        "videos/after_A2_lookahead_distilled_replan_action_60s.mp4",
+        "videos/commentary_10min_continuous_demo.mp4"
+      ]
+    }
+  },
+  "android": {
+    "quality_student_integrated": true,
+    "debug_only": true,
+    "default_off": true,
+    "jvm_tests": 862,
+    "jvm_failures": 0,
+    "jvm_errors": 0,
+    "jvm_skipped": 0,
+    "device_measured": false,
+    "power_measured": false
+  },
+  "human_eval": {
+    "sheet": "human_eval/human_scoring_sheet.csv",
+    "samples": 40,
+    "scores_filled": false
+  },
+  "unresolved": [
+    "real device measurement",
+    "human evaluation",
+    "independent Neon audit",
+    "10k/50k/large-scale expansion",
+    "good-vs-good banter preference",
+    "LiveCC/VideoLLM-online execution",
+    "multi-task/temporal models",
+    "TRL production training",
+    "on-device quantization"
+  ],
+  "oss_reproduction": {
+    "talkmatrix_executed": true,
+    "distilabel_executed": true,
+    "dialoglab_local_adaptation": true,
+    "sotopia_local_adaptation": true,
+    "livecc_executed": false,
+    "videollm_online_executed": false,
+    "characterbench_used": false,
+    "vllm_sglang_executed": false,
+    "trl_production_training": false
+  },
+  "tokens": {
+    "teacher_input_total": 2381931,
+    "teacher_generated_total": 619622,
+    "main_generation_input": 1650408,
+    "main_generation_output": 458804,
+    "unique_input_token_ids": 1084,
+    "unique_output_token_ids": 3434,
+    "neural_finetune_epoch_processed": 413191,
+    "train_corpus_unique_tokens_approx": 323735,
+    "dev_tokens_approx": 40782,
+    "test_tokens_approx": 39146,
+    "total_used_approx": 3414744
+  }
+}

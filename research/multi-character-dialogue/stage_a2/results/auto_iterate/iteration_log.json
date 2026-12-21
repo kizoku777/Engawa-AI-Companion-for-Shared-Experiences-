@@ -1,0 +1,222 @@
+{
+  "data_pipeline": {
+    "train": 3134,
+    "dev": 388,
+    "dev_iter": 258,
+    "fresh_dev": 130,
+    "test_sealed_untouched": true,
+    "parse_failures": 137
+  },
+  "cycles": [
+    {
+      "cycle": 0,
+      "train_n": 3134,
+      "models": {
+        "feature_mlp": {
+          "dev_iter": {
+            "n": 258,
+            "acc": 0.969,
+            "f1": 0.9774,
+            "auc": 0.9923,
+            "pairwise_acc": 0.9938,
+            "pair_top1_acc": 1.0
+          },
+          "fresh_dev": {
+            "n": 130,
+            "acc": 0.9462,
+            "f1": 0.9609,
+            "auc": 0.9844,
+            "pairwise_acc": 1.0,
+            "pair_top1_acc": 1.0
+          }
+        },
+        "tfidf_rule_lr": {
+          "dev_iter": {
+            "n": 258,
+            "acc": 0.9186,
+            "f1": 0.9415,
+            "auc": 0.959,
+            "pairwise_acc": 0.9563,
+            "pair_top1_acc": 0.975
+          },
+          "fresh_dev": {
+            "n": 130,
+            "acc": 0.9,
+            "f1": 0.9297,
+            "auc": 0.9669,
+            "pairwise_acc": 0.9875,
+            "pair_top1_acc": 1.0
+          }
+        }
+      },
+      "selected_model": "feature_mlp",
+      "selected_dev_iter": {
+        "n": 258,
+        "acc": 0.969,
+        "f1": 0.9774,
+        "auc": 0.9923,
+        "pairwise_acc": 0.9938,
+        "pair_top1_acc": 1.0
+      },
+      "selected_fresh_dev": {
+        "n": 130,
+        "acc": 0.9462,
+        "f1": 0.9609,
+        "auc": 0.9844,
+        "pairwise_acc": 1.0,
+        "pair_top1_acc": 1.0
+      },
+      "seconds": 18.5,
+      "failure_extraction": {
+        "false_negatives_good": 5,
+        "false_positives_bad": 3,
+        "failure_categories": {
+          "bad_unnatural": 1,
+          "bad_flat": 1,
+          "good": 5,
+          "bad_offtopic": 1
+        },
+        "uncertain_selected": 12
+      }
+    },
+    {
+      "cycle": 1,
+      "train_n": 3150,
+      "models": {
+        "feature_mlp": {
+          "dev_iter": {
+            "n": 258,
+            "acc": 0.9922,
+            "f1": 0.9944,
+            "auc": 1.0,
+            "pairwise_acc": 1.0,
+            "pair_top1_acc": 1.0
+          },
+          "fresh_dev": {
+            "n": 130,
+            "acc": 0.9538,
+            "f1": 0.9663,
+            "auc": 0.9875,
+            "pairwise_acc": 1.0,
+            "pair_top1_acc": 1.0
+          }
+        },
+        "tfidf_rule_lr": {
+          "dev_iter": {
+            "n": 258,
+            "acc": 0.9302,
+            "f1": 0.95,
+            "auc": 0.9796,
+            "pairwise_acc": 0.9875,
+            "pair_top1_acc": 1.0
+          },
+          "fresh_dev": {
+            "n": 130,
+            "acc": 0.9,
+            "f1": 0.9297,
+            "auc": 0.9669,
+            "pairwise_acc": 0.9875,
+            "pair_top1_acc": 1.0
+          }
+        }
+      },
+      "selected_model": "feature_mlp",
+      "selected_dev_iter": {
+        "n": 258,
+        "acc": 0.9922,
+        "f1": 0.9944,
+        "auc": 1.0,
+        "pairwise_acc": 1.0,
+        "pair_top1_acc": 1.0
+      },
+      "selected_fresh_dev": {
+        "n": 130,
+        "acc": 0.9538,
+        "f1": 0.9663,
+        "auc": 0.9875,
+        "pairwise_acc": 1.0,
+        "pair_top1_acc": 1.0
+      },
+      "seconds": 16.5,
+      "failure_extraction": {
+        "false_negatives_good": 0,
+        "false_positives_bad": 2,
+        "failure_categories": {
+          "bad_flat": 1,
+          "bad_offtopic": 1
+        },
+        "uncertain_selected": 12
+      }
+    },
+    {
+      "cycle": 2,
+      "train_n": 3154,
+      "models": {
+        "feature_mlp": {
+          "dev_iter": {
+            "n": 258,
+            "acc": 0.9961,
+            "f1": 0.9972,
+            "auc": 1.0,
+            "pairwise_acc": 1.0,
+            "pair_top1_acc": 1.0
+          },
+          "fresh_dev": {
+            "n": 130,
+            "acc": 0.9538,
+            "f1": 0.9663,
+            "auc": 0.9869,
+            "pairwise_acc": 1.0,
+            "pair_top1_acc": 1.0
+          }
+        },
+        "tfidf_rule_lr": {
+          "dev_iter": {
+            "n": 258,
+            "acc": 0.938,
+            "f1": 0.9556,
+            "auc": 0.9828,
+            "pairwise_acc": 0.9875,
+            "pair_top1_acc": 1.0
+          },
+          "fresh_dev": {
+            "n": 130,
+            "acc": 0.9,
+            "f1": 0.9297,
+            "auc": 0.9664,
+            "pairwise_acc": 1.0,
+            "pair_top1_acc": 1.0
+          }
+        }
+      },
+      "selected_model": "feature_mlp",
+      "selected_dev_iter": {
+        "n": 258,
+        "acc": 0.9961,
+        "f1": 0.9972,
+        "auc": 1.0,
+        "pairwise_acc": 1.0,
+        "pair_top1_acc": 1.0
+      },
+      "selected_fresh_dev": {
+        "n": 130,
+        "acc": 0.9538,
+        "f1": 0.9663,
+        "auc": 0.9869,
+        "pairwise_acc": 1.0,
+        "pair_top1_acc": 1.0
+      },
+      "seconds": 16.2,
+      "failure_extraction": {
+        "false_negatives_good": 0,
+        "false_positives_bad": 1,
+        "failure_categories": {
+          "bad_offtopic": 1
+        },
+        "uncertain_selected": 12
+      }
+    }
+  ],
+  "saturation_stopped": true,
+  "stop_reason": "fresh_dev delta 0.0pp < 0.2pp at cycle 2"
+}

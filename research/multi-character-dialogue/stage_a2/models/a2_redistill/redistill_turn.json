@@ -1,0 +1,114 @@
+{
+  "task": "turn_control_A2",
+  "n_train": 10516,
+  "n_dev": 1285,
+  "n_test": 1226,
+  "models": {
+    "alternation_rule": {
+      "dev": {
+        "n": 1285,
+        "acc": 0.9977,
+        "macro_f1": 0.9976,
+        "per_class": {
+          "A_SPEAK": 0.0,
+          "B_SPEAK": 0.0,
+          "END": 0.0
+        },
+        "non_end_acc": 0.9977,
+        "always_next_speaker_majority_acc": 0.9977
+      },
+      "test_sealed_once": {
+        "n": 1226,
+        "acc": 0.9984,
+        "macro_f1": 0.9983,
+        "per_class": {
+          "A_SPEAK": 0.0,
+          "B_SPEAK": 0.0,
+          "END": 0.0
+        },
+        "non_end_acc": 0.9984,
+        "always_next_speaker_majority_acc": 0.9984
+      }
+    },
+    "tfidf_logreg": {
+      "dev": {
+        "n": 1285,
+        "acc": 0.9798,
+        "macro_f1": 0.9793,
+        "per_class": {
+          "A_SPEAK": 0.0,
+          "B_SPEAK": 0.0,
+          "END": 0.0
+        },
+        "non_end_acc": 0.9798,
+        "always_next_speaker_majority_acc": 0.9977
+      },
+      "train": {
+        "n": 10516,
+        "acc": 0.9954,
+        "macro_f1": 0.9953,
+        "per_class": {
+          "A_SPEAK": 0.0,
+          "B_SPEAK": 0.0,
+          "END": 0.0
+        },
+        "non_end_acc": 0.9954,
+        "always_next_speaker_majority_acc": 0.9991
+      },
+      "test_sealed_once": {
+        "n": 1226,
+        "acc": 0.9804,
+        "macro_f1": 0.9799,
+        "per_class": {
+          "A_SPEAK": 0.0,
+          "B_SPEAK": 0.0,
+          "END": 0.0
+        },
+        "non_end_acc": 0.9804,
+        "always_next_speaker_majority_acc": 0.9984
+      }
+    },
+    "dense_mlp_svd_text": {
+      "dev": {
+        "n": 1285,
+        "acc": 0.9977,
+        "macro_f1": 0.9976,
+        "per_class": {
+          "A_SPEAK": 0.0,
+          "B_SPEAK": 0.0,
+          "END": 0.0
+        },
+        "non_end_acc": 0.9977,
+        "always_next_speaker_majority_acc": 0.9977
+      },
+      "dense_cols": [
+        "last_speaker_is_A",
+        "n_prev_lines",
+        "prev_same_speaker",
+        "ends_question",
+        "last_len",
+        "mean_len",
+        "user_present"
+      ],
+      "svd_dim": 48,
+      "test_sealed_once": {
+        "n": 1226,
+        "acc": 0.9984,
+        "macro_f1": 0.9983,
+        "per_class": {
+          "A_SPEAK": 0.0,
+          "B_SPEAK": 0.0,
+          "END": 0.0
+        },
+        "non_end_acc": 0.9984,
+        "always_next_speaker_majority_acc": 0.9984
+      }
+    }
+  },
+  "onnx_turn": {
+    "file": "a2_turn_control_mlp.onnx",
+    "bytes": 41917,
+    "max_abs_diff": 9.5367431640625e-07
+  },
+  "unseen_turn_note": "unseen turn evaluation requires refitting vectorizers; unseen dialogue generalization reported via quality/persona models and commentary perception; see final report."
+}

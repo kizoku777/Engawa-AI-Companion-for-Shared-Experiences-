@@ -13,6 +13,7 @@ public final class MultiCharacterDialogueController {
     private final ThreeEdgeRelationship relationship = new ThreeEdgeRelationship();
     private final DialogueMemoryStore memory = new DialogueMemoryStore(relationship, lookahead);
     private final SemanticDeltaReplanner replanner = new SemanticDeltaReplanner();
+    private DialogueQualityStudent debugQualityStudent;
     private MultiSpeakerStreamParser parser;
     private long generationId = -1;
     private long worldRevision = 0;
@@ -77,6 +78,23 @@ public final class MultiCharacterDialogueController {
         return n;
     }
     public synchronized void offerLookahead(LookaheadQueue.Candidate c) { lookahead.offer(c); }
+    /** Debug-only opt-in: attach the A2 distilled surface-text quality student (default null = disabled). */
+    public synchronized void enableDebugQualityStudent(DialogueQualityStudent student) { this.debugQualityStudent = student; }
+    /**
+     * Offer a multi-line lookahead plan only if the opt-in A2 quality student accepts the whole dialogue.
+     * Default behavior (student disabled) is unchanged. Returns true if offered.
+     */
+    public synchronized boolean offerLookaheadGroupIfQuality(java.util.List<LookaheadQueue.Candidate> candidates, String contextText) {
+        if (candidates == null || candidates.isEmpty()) return false;
+        if (debugQualityStudent != null) {
+            java.util.List<String> speakers = new java.util.ArrayList<>();
+            java.util.List<String> texts = new java.util.ArrayList<>();
+            for (LookaheadQueue.Candidate c : candidates) { speakers.add(c.speakerId); texts.add(c.text); }
+            if (!debugQualityStudent.accepts(speakers, texts, contextText)) { discardedCount += candidates.size(); return false; }
+        }
+        for (LookaheadQueue.Candidate c : candidates) lookahead.offer(c);
+        return true;
+    }
     public synchronized DialogueEvent nextDeliverable(long nowMs) {
         List<LookaheadQueue.Candidate> ready = lookahead.poll(nowMs, worldRevision);
         if (ready.isEmpty()) return null;

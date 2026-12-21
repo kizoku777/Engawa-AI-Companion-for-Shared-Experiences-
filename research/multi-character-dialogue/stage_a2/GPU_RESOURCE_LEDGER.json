@@ -1,0 +1,104 @@
+{
+  "provider": "Google Colab",
+  "gpu": "NVIDIA L4 22.03 GiB (A100 attempt returned HTTP 503 earlier)",
+  "rate_cu_per_hr_measured": 2.73,
+  "cu_start": 271.07,
+  "cu_end": 263.18,
+  "cu_used_total": 7.89,
+  "cu_budget_max": 50.0,
+  "reserve_requirement_min": 30.0,
+  "reserve_ok": true,
+  "budget_ok": true,
+  "paid_api_calls": 0,
+  "paid_api_usd": 0.0,
+  "additional_purchases": 0,
+  "usage_checkpoints": [
+    {
+      "time_jst": "2026-12-22T02:34:43+09:00",
+      "balance_cu": 271.07,
+      "rate_cu_per_hr": 0.0,
+      "active": 0,
+      "note": "Stage A2 start; L4 session created 02:37; teacher pilots"
+    },
+    {
+      "time_jst": "2026-12-22T02:50:00+09:00",
+      "balance_cu": 270.38,
+      "rate_cu_per_hr": 2.73,
+      "active": 1,
+      "note": "after teacher pilots/restarts; recorded via usage check"
+    },
+    {
+      "time_jst": "2026-12-22T03:27:24+09:00",
+      "balance_cu": 269.01,
+      "rate_cu_per_hr": 2.73,
+      "active": 1,
+      "note": "during Qwen3-8B dialogue generation (2640 records)"
+    },
+    {
+      "time_jst": "2026-12-22T04:42:57+09:00",
+      "balance_cu": 266.06,
+      "rate_cu_per_hr": 2.73,
+      "active": 1,
+      "note": "first L4 session engawa-mcd-a2 still active; realtime attempt started; session later reclaimed by service before summary capture (logs lost)"
+    },
+    {
+      "time_jst": "2026-12-22T05:15:46+09:00",
+      "balance_cu": 264.47,
+      "rate_cu_per_hr": 2.73,
+      "active": 1,
+      "note": "engawa-mcd-a2r created (L4); re-run realtime 30min; previous session no longer in sessions list"
+    },
+    {
+      "time_jst": "2026-12-22T05:48:29+09:00",
+      "balance_cu": 263.18,
+      "rate_cu_per_hr": 0.0,
+      "active": 0,
+      "note": "no active sessions; engawa-mcd-a2r reclaimed by Colab just before final summary; partial realtime log captured 29.65min"
+    },
+    {
+      "time_jst": "2026-12-22T05:49:57+09:00",
+      "balance_cu": 263.18,
+      "rate_cu_per_hr": 0.0,
+      "active": 0,
+      "note": "final verification: sessions none, active 0, rate 0.00/hr"
+    }
+  ],
+  "phases": [
+    {
+      "phase": "A2-0 audit (local CPU)",
+      "cu": 0.0,
+      "note": "no GPU"
+    },
+    {
+      "phase": "A2-1 teacher pilots",
+      "note": "L4 session start; pilots + failed bf16/attempts; included in total CU"
+    },
+    {
+      "phase": "A2-2 generation",
+      "note": "Qwen3-8B 4bit 4032 conversations; generation_seconds=2734.8; interrupted at 4032 due time-box"
+    },
+    {
+      "phase": "A2-2 extras/replan labels",
+      "note": "unseen 360, turntaking 96 rerun, nopersona 32, replan labels 576"
+    },
+    {
+      "phase": "A2-3 independent judge",
+      "note": "Qwen2.5-14B-Instruct 4bit 180 samples (204.7s generation)"
+    },
+    {
+      "phase": "A2-5 dynamic commentary",
+      "note": "virtual 10h target + rendered-screen ablation + realtime 30min run"
+    },
+    {
+      "phase": "A2-3/A2-6/A2-7 local CPU training/eval",
+      "cu": 0.0,
+      "note": "no GPU; embeddings/transformer fine-tune on local CPU"
+    }
+  ],
+  "session_stop_verification": "verified 2026-12-22T05:49:57+09:00: colab sessions -> none; usage -> balance 263.18, rate 0.00/hr, active assignments 0. First session engawa-mcd-a2 and second session engawa-mcd-a2r were reclaimed/expired by Colab; no active sessions remain.",
+  "notes": [
+    "CU consumption is computed from measured Colab balance difference (start 271.07 -> final balance), matching `colab usage` checkpoints.",
+    "Only one active Colab session was permitted by the account; a parallel session attempt was refused (no extra CU).",
+    "Local CPU measurements are desktop CPU results, not Android device latency."
+  ]
+}

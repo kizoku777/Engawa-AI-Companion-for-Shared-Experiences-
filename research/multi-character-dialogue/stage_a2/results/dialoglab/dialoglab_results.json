@@ -1,0 +1,143 @@
+{
+  "source": "data\\gen_turntaking.jsonl",
+  "raw_records": 96,
+  "valid_records": 65,
+  "turn_statistics": {
+    "mean_turns_per_dialogue": 8.22,
+    "strictly_alternating_dialogues": 7,
+    "non_alternating_dialogues": 58,
+    "non_alternating_dialogue_rate": 0.8923,
+    "same_speaker_consecutive_rate": 0.2068,
+    "top_patterns": [
+      {
+        "pattern": "ABBABABA",
+        "count": 12
+      },
+      {
+        "pattern": "ABBABAB",
+        "count": 10
+      },
+      {
+        "pattern": "ABBABABAB",
+        "count": 10
+      },
+      {
+        "pattern": "ABBAABBA",
+        "count": 5
+      },
+      {
+        "pattern": "ABBABBAB",
+        "count": 4
+      },
+      {
+        "pattern": "ABABABAB",
+        "count": 4
+      },
+      {
+        "pattern": "ABABABABA",
+        "count": 2
+      },
+      {
+        "pattern": "ABBABAAB",
+        "count": 2
+      },
+      {
+        "pattern": "ABBABBABBA",
+        "count": 2
+      },
+      {
+        "pattern": "ABBAABBAB",
+        "count": 2
+      },
+      {
+        "pattern": "ABBABABABA",
+        "count": 2
+      },
+      {
+        "pattern": "ABBBAAABB",
+        "count": 1
+      }
+    ],
+    "types": {
+      "main": 331,
+      "backchannel": 104,
+      "interrupt": 43,
+      "silence_end": 56
+    },
+    "backchannel_rate": 0.1948,
+    "interrupt_rate": 0.0805,
+    "silence_end_rate": 0.1049,
+    "emotion_diversity": 54,
+    "top_emotions": [
+      [
+        "neutral",
+        168
+      ],
+      [
+        "excited",
+        53
+      ],
+      [
+        "confused",
+        31
+      ],
+      [
+        "annoyed",
+        26
+      ],
+      [
+        "surprised",
+        26
+      ],
+      [
+        "suspicious",
+        25
+      ],
+      [
+        "serious",
+        22
+      ],
+      [
+        "calm",
+        22
+      ]
+    ],
+    "timing_ms_p50": 250.0,
+    "timing_ms_p95": 1200.0,
+    "short_gap_100_500ms_fraction": 0.8858,
+    "long_gap_800_1500ms_fraction": 0.1142,
+    "reply_to_present_rate": 0.2303
+  },
+  "turn_prediction": {
+    "n_examples": 469,
+    "split": {
+      "train": 299,
+      "dev": 42,
+      "test": 128
+    },
+    "alternation_rule": {
+      "dev_acc": 0.7619,
+      "test_acc": 0.8047,
+      "dev_macro_f1": 0.7614
+    },
+    "tfidf_logreg": {
+      "dev_acc": 0.7143,
+      "dev_macro_f1": 0.7136,
+      "test_acc": 0.6875,
+      "test_macro_f1": 0.6875,
+      "dev_same_speaker_pred_rate": 0.4286
+    }
+  },
+  "scheduler_simulation": {
+    "note": "Playback timing simulation only; uses observed turn timing_ms distribution. Not a network/API latency measurement.",
+    "fixed_1200ms_slot": {
+      "mean_latency_ms": 1200.0,
+      "over_900ms_rate": 1.0
+    },
+    "adaptive_timing_policy": {
+      "mean_latency_ms": 317.1,
+      "over_900ms_rate": 0.0547,
+      "p95_latency_ms": 1000.0
+    }
+  }
+}

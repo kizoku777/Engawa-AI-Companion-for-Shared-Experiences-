@@ -1,0 +1,64 @@
+{
+  "stage_a_baseline_commit": "7af0417af0a36014837e0b8879abf4941d20d0b1",
+  "dataset": {
+    "train": 1337,
+    "dev": 509,
+    "test": 554,
+    "group_overlaps": [
+      0,
+      0,
+      0
+    ],
+    "all_scenarios_in_all_splits": true,
+    "future_leaks": 0,
+    "deleted_memory_leaks": 0
+  },
+  "mcnemar_corrections": {
+    "turn_control": {
+      "saved_labels_swapped": true,
+      "p_value_unchanged": 1.793704328333836e-29,
+      "corrected_mlp_only_correct": 162,
+      "corrected_rule_only_correct": 19,
+      "corrected_delta_correct": 143,
+      "note": "Stage A JSON labels rule_only_correct/mlp_only_correct were swapped; p-value is symmetric and unchanged. A2 reports use corrected labels."
+    },
+    "lookahead_replanning": {
+      "saved_labels_swapped": true,
+      "p_value_unchanged": 7.565350036140671e-44,
+      "corrected_mlp_only_correct": 192,
+      "corrected_rule_only_correct": 11,
+      "corrected_delta_correct": 181,
+      "note": "Stage A JSON labels rule_only_correct/mlp_only_correct were swapped; p-value is symmetric and unchanged. A2 reports use corrected labels."
+    }
+  },
+  "template_dependence": {
+    "stage_a_line_templates_unique": 33,
+    "total_template_lines": 33,
+    "mean_chars": 11.3,
+    "note": "Stage A generated commentary from a small authored template bank, not from a language model; not evidence of natural language quality."
+  },
+  "feature_label_circularity": {
+    "scenario_only_majority_acc_on_oracle_test": 0.796,
+    "note": "Authored oracle labels are deterministic formulas over the exact 42 features given to students; high scores measure oracle imitation, not real dialogue capability."
+  },
+  "baseline_gap": {
+    "stage_a_rule": "Python heuristic approximation (baseline_turn_rule) using 5 classes and 10 simplified features",
+    "actual_engawa": "SpontaneousSpeechGate 22-feature 3-class distilled MLP + deterministic safety guard (research/spontaneous-speech-gate/weights.json); MLP weights and input distribution differ; Stage A numbers are NOT actual Engawa baseline performance.",
+    "action": "A2 adds separate actual-gate reference check and evaluates models on teacher-generated text data."
+  },
+  "capacity_vs_speed": {
+    "stage_a_reported": "ONNX size 12-22KB and INT8 compression 2.15x/1.79x with accuracy; no latency measured except compression ratio",
+    "local_cpu_fp32_ms_per_64_batch": 0.1009,
+    "local_cpu_int8_ms_per_64_batch": 0.2705,
+    "note": "Local desktop CPU microbenchmark only; not Android device latency and not a claim of speedup from model size alone."
+  },
+  "fixes_for_a2": [
+    "Use teacher LM-generated Japanese dialogue as primary data, not authored oracle features",
+    "Keep final test sealed during iterations; use dev/fresh-dev only; evaluate test once at end",
+    "Report corrected McNemar direction and n01/n10 explicitly",
+    "Include stronger actual-gate baseline or clearly separate it from simplified heuristic",
+    "Evaluate text-native models (TF-IDF/embedding/cross-encoder) with independent judge/human sample",
+    "Do not claim Android runtime from ONNX export/size; measure local CPU and mark device unmeasured",
+    "Include human-evaluation sample file and leave human scores empty until user rates"
+  ]
+}
