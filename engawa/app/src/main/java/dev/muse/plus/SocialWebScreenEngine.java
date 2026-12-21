@@ -50,9 +50,9 @@ final class SocialWebScreenEngine {
         RuntimeBudget.Tier tier = RuntimeBudget.Tier.FULL;
         boolean userSpeaking, mediaDialogue, tense;
         /**
-         * Optional known media duration in milliseconds (0 = unknown) for Stage 15 range abstention.
-         * Only supplied through this explicit API today; product paths (AutonomyHost/Bridge.fromFrame) currently
-         * have no known-media-duration source and leave this at 0 (feature is API-limited in production).
+         * Optional explicit media duration in milliseconds (0 = unknown) for Stage 15 range abstention.
+         * When positive it takes precedence over any duration parsed from the screen; when 0, YouTube/ANIME
+         * observations fall back to a strictly parsed on-screen playback clock ("current / total").
          */
         long durationMs;
 
@@ -162,6 +162,10 @@ final class SocialWebScreenEngine {
     private static final Pattern HANDLE = Pattern.compile("(?<![A-Za-z0-9._%+-])@([A-Za-z0-9_.-]{2,40}(?:@[A-Za-z0-9.-]+)?)");
     private static final Pattern URL = Pattern.compile("(?i)https?://[^\\s<>\"'）)】]+");
     private static final Pattern TIMESTAMP = Pattern.compile("^\\s*(\\d{1,2}):(\\d{2})(?::(\\d{2}))?\\s*(.*)$");
+    // Strict whole-line playback clock ("current / total") for YouTube/ANIME, each side m:ss or h:mm:ss.
+    // Subtitles/dialogues that merely contain timestamps or a slash never match.
+    private static final Pattern PLAYBACK_DISPLAY = Pattern.compile(
+            "^(\\d{1,3}):(\\d{2})(?::(\\d{2}))?\\s*/\\s*(\\d{1,3}):(\\d{2})(?::(\\d{2}))?$");
     private static final Pattern SPEAKER = Pattern.compile("^[^:：\\n]{1,12}[:：]\\s*\\S.*");
     private static final Pattern TIME_AMPM = Pattern.compile("(?i)^\\s*\\d{1,2}:\\d{2}\\s*(?:am|pm)?\\b.*");
     private static final Pattern AD_LINE = Pattern.compile("(?i)^\\s*(?:\\[?(?:広告|廣告|广告|スポンサー|sponsored|promoted|advertisement|ad|promo|pr)\\]?)(?:\\s*[:：|・\\-]|\\s+|$).*");
@@ -349,6 +353,11 @@ final class SocialWebScreenEngine {
         else if ("other".equals(category) && categoryHint == UnifiedPerceptionRouter.Platform.WEB) category = "web";
         UnifiedPerceptionRouter.Platform platform = platform(in, category, titleRaw, url);
 
+        // Stage 15 product-path duration: an explicit Input.duration wins; otherwise YouTube/ANIME screens
+        // may expose a strict on-screen playback clock ("current / total"). Unknown/invalid stays 0, which
+        // keeps all timestamps allowed as before.
+        long durationMs = in.durationMs > 0 ? in.durationMs : observedPlaybackDurationMs(in, platform, raws);
+
         // Title and attribution (C configuration: page title/URL for Web; handle for SNS/YouTube).
         // An observable profile/post URL is authoritative for the SNS handle when it carries one (e.g. Mastodon
         // /@user@host or x.com/<user>/status/...); otherwise the first visible handle is the fallback.
@@ -450,7 +459,7 @@ final class SocialWebScreenEngine {
                 tsRest = tm.group(4).strip();
             }
             // Stage 15: a timestamp beyond the known media duration is out-of-range data, never content.
-            boolean outOfRange = timestamp && !Stage15TemporalContext.timestampInBounds(ts, in.durationMs);
+            boolean outOfRange = timestamp && !Stage15TemporalContext.timestampInBounds(ts, durationMs);
             if (outOfRange) {
                 outOfRangeAny = true;
                 ts = -1;
@@ -880,6 +889,59 @@ final class SocialWebScreenEngine {
                 List.copyOf(related), readRange, watched, threadCtx, duplicate, duplicateOf, hash, injectedAny,
                 List.copyOf(missing), uncertain, consult, consultReason, audioObserved, List.copyOf(labels),
                 in.userSpeaking, in.tense, List.copyOf(reasons));
+    }
+
+    /**
+     * Finds a strictly formatted playback display in observed non-injected AX/OCR/visible text for video
+     * platforms only. Returns total duration in ms, or 0 when no unambiguous display exists.
+     */
+    private static long observedPlaybackDurationMs(Input in, UnifiedPerceptionRouter.Platform platform, List<RawLine> raws) {
+        if (platform != UnifiedPerceptionRouter.Platform.YOUTUBE && platform != UnifiedPerceptionRouter.Platform.ANIME) return 0L;
+        for (RawLine r : raws) {
+            if (r == null || r.injected || r.text == null) continue;
+            long duration = parsePlaybackDisplayDurationMs(r.text);
+            if (duration > 0) return duration;
+        }
+        if (in.visibleText != null && !in.visibleText.isBlank()) {
+            for (String part : in.visibleText.split("\\r?\\n")) {
+                if (part == null || part.isBlank()) continue;
+                String[] san = AutonomyPerception.sanitize(part);
+                if ("1".equals(san[1])) continue;
+                long duration = parsePlaybackDisplayDurationMs(san[0]);
+                if (duration > 0) return duration;
+            }
+        }
+        return 0L;
+    }
+
+    /** Parses a whole-line "m:ss / m:ss" or "h:mm:ss / h:mm:ss" clock after NFKC; invalid forms return 0. */
+    static long parsePlaybackDisplayDurationMs(String text) {
+        if (text == null) return 0L;
+        String s = Normalizer.normalize(text, Normalizer.Form.NFKC).strip();
+        if (s.isEmpty()) return 0L;
+        Matcher m = PLAYBACK_DISPLAY.matcher(s);
+        if (!m.matches()) return 0L;
+        try {
+            long current = clockSeconds(m.group(1), m.group(2), m.group(3));
+            long total = clockSeconds(m.group(4), m.group(5), m.group(6));
+            if (current < 0 || total <= 0 || current > total) return 0L;
+            return total * 1000L;
+        } catch (NumberFormatException e) {
+            return 0L;
+        }
+    }
+
+    private static long clockSeconds(String first, String second, String third) {
+        int a = Integer.parseInt(first);
+        int b = Integer.parseInt(second);
+        if (b >= 60) return -1L;
+        if (third != null) {
+            int c = Integer.parseInt(third);
+            if (c >= 60) return -1L;
+            return a * 3600L + b * 60L + c;
+        }
+        if (a >= 60) return -1L;
+        return a * 60L + b;
     }
 
     // ------------------------------------------------------------------ rules
