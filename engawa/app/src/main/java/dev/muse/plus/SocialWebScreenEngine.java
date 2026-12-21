@@ -258,9 +258,12 @@ final class SocialWebScreenEngine {
         if (titleInjected) {
             injectedAny = true;
         }
-        String titleRaw = pageTitleLine == null ? "" : pageTitleLine.text.strip();
-        if (titleRaw.isEmpty() && windowTitleLine != null && !windowTitleLine.text.isBlank()
-                && !genericWindowTitle(windowTitleLine.text)) {
+        // Injected page/window titles never contribute to titleRaw/cleanTitle/category/attribution/sourceId:
+        // only non-injected title lines are eligible, and when both are injected titleRaw stays empty.
+        String titleRaw = "";
+        if (pageTitleLine != null && !pageTitleLine.injected) titleRaw = pageTitleLine.text.strip();
+        if (titleRaw.isEmpty() && windowTitleLine != null && !windowTitleLine.injected
+                && !windowTitleLine.text.isBlank() && !genericWindowTitle(windowTitleLine.text)) {
             titleRaw = windowTitleLine.text.strip();
         }
         String cleanTitle = cleanSiteTitle(titleRaw);
