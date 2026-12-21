@@ -1,0 +1,32 @@
+{
+  "rife_probe": {
+    "status": 400,
+    "body": "{\n  \"code\": \"comfy_offline\",\n  \"error\": \"ComfyUIが起動していないか、PNGALから接続できません。\",\n  \"action\": \"start.batを実行し、ComfyUI is onlineと表示されてから再試行してください。\",\n  \"detail\": \"http://127.0.0.1:8188\"\n}"
+  },
+  "face_variant_probe": {
+    "error": "HTTPConnectionPool(host='127.0.0.1', port=7866): Read timed out. (read timeout=20)",
+    "note": "HTTP probe timed out at 20s client timeout; PNGAL server logs show POST /api/pipeline/comfy-face-variants 400 then 500 without ComfyUI running (expected fail-closed, not GPU inference)."
+  },
+  "server_encode_probe": {
+    "status": 200,
+    "content_type": "video/webm",
+    "encoder": "opencv-VP90",
+    "bytes": 524
+  },
+  "status_snapshot": {
+    "layerEditorAvailable": true,
+    "seeThroughReady": false,
+    "comfyOnline": false,
+    "comfyEndpoint": "http://127.0.0.1:8188",
+    "rifeReady": false,
+    "rifeNodesReady": false,
+    "rifeModel": "rife_v4.25.safetensors",
+    "rifeModels": [],
+    "faceGenerationModels": []
+  },
+  "qwen_profiles_ready": {
+    "fp8": false,
+    "gguf": false
+  },
+  "spritesheet_export_note": "Spritesheet+JSON ZIP exported successfully (36.1MB): 72 PNG frames 512x512 @24fps 3s + 1 spritesheet PNG (17.75MB, not committed) + pngal_animation.json + README_Unity.md/README_Godot.md. Sheet+metadata extracted to pngal/outputs."
+}

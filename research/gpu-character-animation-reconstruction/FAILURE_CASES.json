@@ -66,6 +66,14 @@
       "finding": "Authenticated Colab CLI returned HTTP 503 while allocating A100 (2 attempts) and L4 (7 attempts) between 2026-12-21 23:10 and 23:45 JST; balance stayed 271.46 CU, usage rate 0.00/hr, active assignments 0, no active sessions.",
       "impact": "No GPU image editing, SAM2 part segmentation or Wan2.2 video generation executed; no GPU-generated assets exist.",
       "action": "Stop after bounded retries per instruction; preserve state, scripts/gpu pipeline and CU log; resume when A100/L4 capacity is available. T4 fallback, paid APIs, external GPU and distillation not used."
+    },
+    {
+      "id": "GCA-F009",
+      "severity": "limitation",
+      "area": "Expert pipeline (See-through/Anime2.5DRig/PNGAL)",
+      "finding": "See-through demo PSD omits small ornaments (red hair balls restored from canonical pixels), emits low-alpha noise and ~26px hair-top silhouette drift (clipped to canonical silhouette), fuses teacup into topwear (no separate object layer), and tblr -l/-r names are unrecognized by Anime2.5DRig (merged to canonical names). PNGAL Qwen face-variant generation and RIFE interpolation require NVIDIA CUDA+ComfyUI (unavailable locally; comfy_offline/ready=false).",
+      "impact": "8 prototype actions and outputs are usable for review; separable teacup arm rigging, GPU face generation/interpolation, and automatic replacement of hand-drawn existing expressions are not achieved.",
+      "action": "Owner review of expert-pipeline/comparisons before any adoption; separate teacup by mask inpainting, refine expression layers, run PNGAL GPU features only on NVIDIA environment if needed; do not install candidate pack into app/main yet."
     }
   ]
 }

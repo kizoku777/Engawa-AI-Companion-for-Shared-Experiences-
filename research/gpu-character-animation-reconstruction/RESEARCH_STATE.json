@@ -1,6 +1,6 @@
 {
   "schema": "engawa-gpu-character-animation-research-state-v1",
-  "updated": "2026-12-21",
+  "updated": "2026-12-22",
   "branch": "research/gpu-character-animation-reconstruction",
   "base_branch": "main",
   "base_commit": "0c027390cbf95728ce527a886decdae35a83a698",
@@ -157,5 +157,76 @@
     ],
     "readme": "scripts/gpu/README.md",
     "notes": "Ready-to-run pipeline for Qwen-Image-Edit-2511 GGUF + SAM2.1 + Wan2.2-TI2V-5B; unexecuted on GPU (HTTP 503). Model revisions/licensing checked via HF API."
+  },
+  "expert_pipeline": {
+    "dir": "expert-pipeline/",
+    "report": "expert-pipeline/EXPERT_PIPELINE_REPORT.md",
+    "status": "prototype_complete_owner_review_required_not_merged",
+    "see_through": {
+      "space": "24yearsold/see-through-demo",
+      "revision": "1353d30ff7d150c8eba6c8037dc8694151e85498",
+      "license": "MIT (space) / Apache-2.0 (core repo)",
+      "resolution": 768,
+      "seed": 42,
+      "tblr_split": true,
+      "raw_psd": "expert-pipeline/see_through/itako_seethrough_raw.psd",
+      "fixed_psd": "expert-pipeline/see_through/itako_seethrough_fixed_masked.psd",
+      "fixed_vs_ref_mae": 5.35,
+      "fixed_vs_ref_psnr": 23.17,
+      "defects_found": [
+        "low-alpha noise",
+        "missing red hair ornaments (restored from canonical pixels)",
+        "top hair silhouette +26px drift (clipped to canonical silhouette)",
+        "tblr -l/-r layer names merged for rigger compatibility",
+        "teacup fused into topwear (limitation)"
+      ]
+    },
+    "anime25drig": {
+      "repo_commit": "7ddbd9943ea3152561b3dc8348fd752c850f3e95",
+      "license": "MIT",
+      "clips_dir": "expert-pipeline/anime25drig/clips/",
+      "actions": [
+        "01_idle",
+        "02_blink",
+        "03_breathing",
+        "04_head_tilt",
+        "05_joy",
+        "06_surprise",
+        "07_tsukkomi",
+        "08_laugh"
+      ],
+      "format": "transparent VP9 alpha WebM 768x768 ~3s",
+      "rig": "20 parts / 11 physics chains",
+      "expression_layers": "reused existing canonical blink/happy/laugh_big/surprise/pout face diffs"
+    },
+    "pngal": {
+      "repo_commit": "7a00caec16e8e9d6734f3ee5264118f44aec157c",
+      "license": "Apache-2.0",
+      "verified_live": [
+        "PSD load",
+        "preview render",
+        "WebM HQ/standard",
+        "MP4 HQ",
+        "GIF",
+        "Spritesheet+JSON",
+        "settings TXT",
+        "PSD export",
+        "server encode opencv-VP90"
+      ],
+      "not_executed_gpu": "Qwen face variant generation and RIFE interpolation require NVIDIA CUDA+ComfyUI (not available); API/UI fail-closed verified (comfy_offline)"
+    },
+    "comparisons": {
+      "dir": "expert-pipeline/comparisons/",
+      "reel": "expert-pipeline/comparisons/EXPERT_8ACTIONS_COMPARISON.mp4",
+      "board": "expert-pipeline/comparisons/EXPERT_COMPARISON_BOARD.png"
+    },
+    "character_pack": {
+      "candidate": "expert-pipeline/character_pack_candidate/itako_expert_pipeline",
+      "validated": "OK schema 1.0, 11 files, 6 textures, 6 expressions, 59 motions, 2 ears",
+      "generic_test": "expert-pipeline/character_pack_candidate/aurora_pipeline_test (OK schema 1.0, 9 files, 4 textures, 4 expressions, 15 motions, 0 ears)",
+      "installed_to_app": false,
+      "merged_to_main": false
+    },
+    "quality_summary": "Continuous head tilt/breathing/hair physics and transparent export are strengths; existing hand-drawn surprise/laugh_big remain more expressive; not auto-replacement quality; owner approval required before expansion"
   }
 }
