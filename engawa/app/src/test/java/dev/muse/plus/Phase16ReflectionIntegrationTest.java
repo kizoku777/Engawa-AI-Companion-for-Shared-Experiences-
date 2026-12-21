@@ -224,4 +224,107 @@ public class Phase16ReflectionIntegrationTest {
         p.write(StructuredReflectionLedger.KEY, "{broken");
         assertTrue(StructuredReflectionLedger.live(p, NOW).isEmpty());
     }
+
+    // ------------------------------------------------------------------ runtime execution path regressions
+    // Phase16Reflection alone is debug opt-in. These tests exercise the same pure decision/reflection path
+    // called from AutonomyHost.step and MuseOverlay.rememberFrame instead of asserting source strings.
+
+    @Test public void reflectionOptInAloneReachesCanonicalWriterAndKeepsLegacyFallback() {
+        // Standalone reflection needs its own canonical source entry; all-OFF keeps the old no-write path.
+        assertFalse(AutonomyHost.runtimeExperienceSourceEnabled(false, false, false));
+        assertTrue("phase16Reflection alone must be able to write the source entry",
+                AutonomyHost.runtimeExperienceSourceEnabled(false, true, false));
+        assertTrue(AutonomyHost.runtimeExperienceSourceEnabled(true, false, false));
+        assertTrue(AutonomyHost.runtimeExperienceSourceEnabled(false, false, true));
+
+        assertFalse(AutonomyHost.canonicalReflectionEnabled(false, false));
+        assertTrue(AutonomyHost.canonicalReflectionEnabled(true, false));
+        assertTrue(AutonomyHost.canonicalReflectionEnabled(false, true));
+
+        // phase16Reflection alone + permitted observation text: canonical path is grounded and owns reflection.
+        assertTrue(AutonomyHost.canonicalReflectionGrounded(true, false, false, true, true, true, false,
+                false, false, false, "灯台は内側から開いた光景", "", "", false));
+        // No canonical source (short observation, no live memory): legacy Phase 11 reflection stays available.
+        assertFalse(AutonomyHost.canonicalReflectionGrounded(true, false, false, true, true, true, false,
+                false, false, false, "短い", "", "", false));
+        // Existing live canonical memory grounds the canonical path even without a new source write.
+        assertTrue(AutonomyHost.canonicalReflectionGrounded(true, false, false, true, true, true, false,
+                false, false, false, "短い", "", "", true));
+        // All flags OFF or no consent never suppresses legacy reflection.
+        assertFalse(AutonomyHost.canonicalReflectionGrounded(false, false, false, true, true, true, false,
+                false, false, false, "灯台は内側から開いた光景", "", "", true));
+        assertFalse(AutonomyHost.canonicalReflectionGrounded(true, false, false, true, false, false, false,
+                false, false, false, "灯台は内側から開いた光景", "", "", true));
+        assertFalse(AutonomyHost.canonicalReflectionGrounded(true, false, false, true, true, true, true,
+                false, false, false, "灯台は内側から開いた光景", "", "", true));
+    }
+
+    @Test public void standaloneReflectionSourceResolutionUsesMemoryEntryOrLiveRecall() {
+        assertEquals(42L, AutonomyHost.reflectionSourceEntryId(42L, List.of(7L, 8L)));
+        assertEquals("memoryEntryId=-1 falls back to a live recalled canonical entry",
+                7L, AutonomyHost.reflectionSourceEntryId(-1L, List.of(7L, 8L)));
+        assertEquals(-1L, AutonomyHost.reflectionSourceEntryId(-1L, List.of()));
+        assertEquals(-1L, AutonomyHost.reflectionSourceEntryId(0L, null));
+        assertNull("no source id must never persist an ungrounded reflection",
+                AutonomyHost.persistStructuredReflection(new Phase16TestSupport.MemoryPersistence(), -1L,
+                        "workA", "根拠のない観察", NOW, null, null, null, null, new ReflectionTiming(),
+                        false, false, false, false, false, false, false));
+    }
+
+    @Test public void reflectionDebounceKeepsSixtySecondWindow() {
+        assertTrue(AutonomyHost.reflectionDebounced("worka|q", "worka|q", 100_000L, 40_001L));
+        assertFalse(AutonomyHost.reflectionDebounced("worka|q", "worka|q", 100_000L, 40_000L));
+        assertFalse(AutonomyHost.reflectionDebounced("worka|q2", "worka|q", 100_000L, 99_999L));
+        assertFalse(AutonomyHost.reflectionDebounced(null, null, 100_000L, 99_999L));
+    }
+
+    @Test public void standaloneReflectionIsCitedToLiveSourceAndPurgedBySourceWorkAndTombstone() {
+        var p = new Phase16TestSupport.MemoryPersistence();
+        var out = AutonomyHost.persistStructuredReflection(p, 42L, "workA", "灯台は内側から開いた光景", NOW,
+                null, null, null, null, new ReflectionTiming(),
+                false, false, false, false, false, false, false);
+        assertNotNull("standalone canonical reflection is generated from the live source entry", out);
+        assertTrue(out.speakEligible());
+        assertEquals(StructuredReflectionLedger.INFERENCE, out.record().kind);
+        assertEquals(List.of("entry:42"), out.record().sourceIds);
+        assertEquals(List.of("entry:42"), out.record().evidenceFor);
+        assertEquals(1, StructuredReflectionLedger.live(p, NOW + 1).size());
+        List<UnifiedMemoryLedger.Derived> derived = UnifiedMemoryLedger.liveDerived(p, NOW + 1);
+        assertEquals(1, derived.size());
+        assertEquals("reflection", derived.get(0).kind());
+        assertTrue(derived.get(0).sourceIds().contains("entry:42"));
+        assertTrue(ReflectionIntegration.promptContext(p, NOW + 1, 2).contains("entry:42"));
+        String claim = out.record().claim;
+
+        // Source entry deletion: both structured record and derived memory row disappear.
+        UnifiedMemoryLedger.onEntryDeleted(p, 42L, "灯台は内側から開いた光景", NOW + 10);
+        Phase16DeletionHooks.onEntryDeleted(p, 42L, "灯台は内側から開いた光景", NOW + 10);
+        assertTrue(StructuredReflectionLedger.live(p, NOW + 20).isEmpty());
+        assertTrue(UnifiedMemoryLedger.liveDerived(p, NOW + 20).isEmpty());
+        assertNull("deleted/tombstoned source cannot be reused",
+                AutonomyHost.persistStructuredReflection(p, 42L, "workA", "灯台は内側から開いた光景", NOW + 21,
+                        null, null, null, null, new ReflectionTiming(),
+                        false, false, false, false, false, false, false));
+        // Tombstone recovery blocks recreating the deleted claim from a fresh source entry.
+        UnifiedMemoryLedger.onEntryDeleted(p, 43L, claim, NOW + 22);
+        assertNull("tombstoned claim must not resurrect from a new live source",
+                AutonomyHost.persistStructuredReflection(p, 44L, "workA", "灯台は内側から開いた光景", NOW + 23,
+                        null, null, null, null, new ReflectionTiming(),
+                        false, false, false, false, false, false, false));
+        assertTrue(StructuredReflectionLedger.live(p, NOW + 30).isEmpty());
+        assertTrue(UnifiedMemoryLedger.liveDerived(p, NOW + 30).isEmpty());
+
+        // Work deletion: reflection bound to the work is purged from both ledgers.
+        var p2 = new Phase16TestSupport.MemoryPersistence();
+        var workOut = AutonomyHost.persistStructuredReflection(p2, 9L, "workB", "別作品の結論", NOW,
+                null, null, null, null, new ReflectionTiming(),
+                false, false, false, false, false, false, false);
+        assertNotNull(workOut);
+        assertEquals(1, StructuredReflectionLedger.live(p2, NOW + 1).size());
+        assertEquals(1, UnifiedMemoryLedger.liveDerived(p2, NOW + 1).size());
+        UnifiedMemoryLedger.onWorkDeleted(p2, "workB", "作品B", NOW + 10);
+        Phase16DeletionHooks.onWorkDeleted(p2, "workB", "作品B", NOW + 10);
+        assertTrue(StructuredReflectionLedger.live(p2, NOW + 20).isEmpty());
+        assertTrue(UnifiedMemoryLedger.liveDerived(p2, NOW + 20).isEmpty());
+    }
 }

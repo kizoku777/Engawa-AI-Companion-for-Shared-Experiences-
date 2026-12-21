@@ -449,7 +449,7 @@ final class AutonomyHost {
             if (memoryEntryId <= 0) memoryEntryId = recordRuntimeExperience(o, wallNow, userTurnNow);
         }
         ReflectionIntegration.Outcome reflection = null;
-        try { reflection = maybeCanonicalReflection(o, memoryEntryId, wallNow, uptime); }
+        try { reflection = maybeCanonicalReflection(o, memoryEntryId, wallNow, uptime, unifiedActive); }
         catch (RuntimeException ignored) {}
         if (unifiedActive) {
             try {
@@ -510,7 +510,13 @@ final class AutonomyHost {
 
     /** Runtime writes into the canonical schema v6 shared-experience memory (debug opt-in only). */
     private long recordRuntimeExperience(AutonomyBridge.Observation o, long wallNow, boolean userTurnNow) {
-        if (store == null || o == null || !Phase18Flags.enabled(store, Phase18Flags.SHARED_MEMORY)) return -1;
+        if (store == null || o == null) return -1;
+        // Phase 16/18 reflection needs a canonical source entry; a standalone reflection opt-in therefore writes
+        // the same source-grounded observation entry as phase18SharedMemory, with the same consent/dedupe checks.
+        if (!runtimeExperienceSourceEnabled(
+                Phase18Flags.enabled(store, Phase18Flags.SHARED_MEMORY),
+                Phase16Flags.enabled(store, Phase16Flags.REFLECTION),
+                Phase18Flags.enabled(store, Phase18Flags.REFLECTION_MEMORY))) return -1;
         try {
             if (Phase18Flags.enabled(store, Phase18Flags.RETENTION)) {
                 try { SharedExperienceMemory.consolidate(store, wallNow, MemoryRetention.Policy.ADAPTIVE); } catch (RuntimeException ignored) {}
@@ -547,22 +553,107 @@ final class AutonomyHost {
         } catch (RuntimeException ignored) { return -1; }
     }
 
+    /** Canonical reflection flags (debug opt-in); pure helper shared by runtime and JVM regression tests. */
+    static boolean canonicalReflectionEnabled(boolean phase16Reflection, boolean phase18ReflectionMemory) {
+        return phase16Reflection || phase18ReflectionMemory;
+    }
+
+    /** Phase 16/18 reflection may create its own canonical source entry when standalone opt-in. */
+    static boolean runtimeExperienceSourceEnabled(boolean sharedMemory, boolean phase16Reflection,
+                                                   boolean phase18ReflectionMemory) {
+        return sharedMemory || phase16Reflection || phase18ReflectionMemory;
+    }
+
     /**
-     * Canonical ReflectionIntegration/MemoryCognitionBridge runtime write path (debug opt-in). Writes one
-     * evidence-cited derived reflection per changed observation signature (60 s debounce) and returns the
-     * outcome so the unified controller can decide whether to speak it under the same ReflectionTiming gate.
+     * Whether the canonical reflection path owns this observation and suppresses the legacy Phase 11
+     * reflection speech. When false (flags OFF or no canonical source can exist), legacy behaves unchanged.
      */
+    static boolean canonicalReflectionGrounded(boolean phase16Reflection, boolean phase18ReflectionMemory,
+                                               boolean sharedMemory, boolean permitted, boolean narrativeMemory,
+                                               boolean history, boolean confidential, boolean userTurn,
+                                               boolean chatTurn, boolean localSave, String screenText,
+                                               String subtitle, String userText, boolean hasLiveCanonicalMemory) {
+        if (!runtimeExperienceSourceEnabled(sharedMemory, phase16Reflection, phase18ReflectionMemory)) return false;
+        if (!canonicalReflectionEnabled(phase16Reflection, phase18ReflectionMemory)) return false;
+        if (!permitted || confidential) return false;
+        if (!(narrativeMemory || history)) return false;
+        String screen = screenText == null ? "" : screenText.strip();
+        String sub = subtitle == null ? "" : subtitle.strip();
+        String user = userText == null ? "" : userText.strip();
+        boolean userWrite = userTurn && !user.isEmpty() && automaticUserTurnWrite(chatTurn, localSave, history);
+        boolean observationWrite = !userWrite && narrativeMemory && (screen.length() + sub.length() >= 8);
+        String text = userWrite ? user : (sub.isEmpty() || screen.contains(sub) ? screen : screen + " / " + sub);
+        boolean canWrite = (userWrite || observationWrite) && text.length() >= 4;
+        return canWrite || hasLiveCanonicalMemory;
+    }
+
+    /** Chooses the live canonical entry cited by a reflection; -1 when no live source is available. */
+    static long reflectionSourceEntryId(long memoryEntryId, List<Long> recalledIds) {
+        if (memoryEntryId > 0) return memoryEntryId;
+        if (recalledIds != null) for (Long id : recalledIds) if (id != null && id > 0) return id;
+        return -1L;
+    }
+
+    /** 60 s per-signature debounce shared by the standalone and unified canonical reflection paths. */
+    static boolean reflectionDebounced(String sig, String lastSig, long wallNow, long lastSampledAt) {
+        return sig != null && sig.equals(lastSig) && wallNow - lastSampledAt < 60_000L;
+    }
+
+    /**
+     * Pure-JVM core of the direct cited reflection fallback used by {@link #maybeCanonicalReflection}; also
+     * exercised by JVM regression tests so the standalone execution path is verified without source-string checks.
+     */
+    static ReflectionIntegration.Outcome persistStructuredReflection(
+            NarrativeMemory.Persistence p, long sourceEntryId, String work, String evidenceText, long wallNow,
+            TruthMaintenanceLayer truth, WorldModelSession world, OccAppraisal occ, AdaptiveProfile profile,
+            ReflectionTiming timing, boolean speaking, boolean answering, boolean bubbleVisible,
+            boolean userSpeaking, boolean mediaDialogue, boolean tense, boolean conservePower) {
+        if (p == null || sourceEntryId <= 0) return null;
+        try {
+            String source = "entry:" + sourceEntryId;
+            String evidence = evidenceText == null ? "" : evidenceText.strip();
+            if (evidence.length() > 44) evidence = evidence.substring(0, 43) + "\u2026";
+            String claim = "\u5171\u6709\u4f53\u9a8c\u300c" + evidence + "\u300d\u304b\u3089\u6c17\u3065\u304d\u304c\u3042\u3063\u305f";
+            String safeWork = work == null ? "" : work;
+            ReflectionIntegration.Input in = new ReflectionIntegration.Input(wallNow, claim)
+                    .kind(StructuredReflectionLedger.INFERENCE).work(safeWork)
+                    .target(MemoryKeys.workKey(safeWork))
+                    .forEvidence(source).sources(source).confidence(0.6)
+                    .timing(speaking, answering, bubbleVisible, userSpeaking, mediaDialogue, tense, conservePower);
+            return ReflectionIntegration.reflect(p, in, truth, null, world, occ, profile, timing);
+        } catch (RuntimeException ignored) { return null; }
+    }
+
     private ReflectionIntegration.Outcome maybeCanonicalReflection(AutonomyBridge.Observation o, long memoryEntryId,
-                                                                  long wallNow, long uptime) {
-        if (store == null || o == null || memoryEntryId <= 0) return null;
-        if (!(Phase16Flags.enabled(store, Phase16Flags.REFLECTION)
-                || Phase18Flags.enabled(store, Phase18Flags.REFLECTION_MEMORY))) return null;
+                                                                  long wallNow, long uptime, boolean unifiedActive) {
+        if (store == null || o == null) return null;
+        if (!canonicalReflectionEnabled(Phase16Flags.enabled(store, Phase16Flags.REFLECTION),
+                Phase18Flags.enabled(store, Phase18Flags.REFLECTION_MEMORY))) return null;
+        // Non-unified Phase 17 opt-in already persists its own structured reflection; keep one writer.
+        if (!unifiedActive && Phase17Flags.optIn(store)) return null;
+        if (!o.permitted()) return null;
         String work = o.work() == null ? "" : o.work();
         String query = runtimeQuery(o);
         if (query.isBlank()) query = work;
         if (query.isBlank()) return null;
+        String screen = o.screenText() == null ? "" : o.screenText().strip();
+        String sub = o.subtitle() == null ? "" : o.subtitle().strip();
+        String user = o.userText() == null ? "" : o.userText().strip();
+        if (Rules.confidential(screen + " " + sub + " " + user)) return null;
+        if (!(store.flag("narrativeMemory") || store.flag("history"))) return null;
+        long sourceEntryId = memoryEntryId;
+        if (sourceEntryId <= 0) {
+            List<Long> recalledIds = new ArrayList<>();
+            try {
+                for (SharedExperienceMemory.Recalled r : SharedExperienceMemory.recall(store, query, work, wallNow, 1)) {
+                    if (r != null && r.memory() != null && r.memory().id() > 0) recalledIds.add(r.memory().id());
+                }
+            } catch (RuntimeException ignored) {}
+            sourceEntryId = reflectionSourceEntryId(memoryEntryId, recalledIds);
+        }
+        if (sourceEntryId <= 0) return null;
         String sig = MemoryKeys.workKey(work) + "|" + query;
-        if (sig.equals(lastReflectionSig) && wallNow - lastReflectionAt < 60_000L) return null;
+        if (reflectionDebounced(sig, lastReflectionSig, wallNow, lastReflectionAt)) return null;
         lastReflectionSig = sig;
         lastReflectionAt = wallNow;
         WorldModelSession wm = stage == null ? null : stage.worldModelForPhase17();
@@ -581,24 +672,13 @@ final class AutonomyHost {
                     reflectionTruth, null, wm, occ, store.adaptation(), reflectionTiming);
         } catch (RuntimeException ignored) {}
         if (outcome != null) { evalReflections++; return outcome; }
-        // Fallback: write an inference reflection directly cited to the memory row just observed.
-        try {
-            String source = "entry:" + memoryEntryId;
-            String evidence = o.screenText() != null && !o.screenText().isBlank()
-                    ? o.screenText().strip() : (o.userText() == null ? "" : o.userText().strip());
-            if (evidence.length() > 44) evidence = evidence.substring(0, 43) + "\u2026";
-            String claim = "\u5171\u6709\u4f53\u9a13\u300c" + evidence + "\u300d\u304b\u3089\u6c17\u3065\u304d\u304c\u3042\u3063\u305f";
-            ReflectionIntegration.Input in = new ReflectionIntegration.Input(wallNow, claim)
-                    .kind(StructuredReflectionLedger.INFERENCE).work(work)
-                    .target(MemoryKeys.workKey(work))
-                    .forEvidence(source).sources(source).confidence(0.6)
-                    .timing(speaking, answering, bubbleVisible, o.userSpeaking(), o.mediaDialogue(),
-                            o.tense(), conservePower);
-            ReflectionIntegration.Outcome written = ReflectionIntegration.reflect(store.narrative(), in,
-                    reflectionTruth, null, wm, occ, store.adaptation(), reflectionTiming);
-            if (written != null) evalReflections++;
-            return written;
-        } catch (RuntimeException ignored) { return null; }
+        // Fallback: write an inference reflection directly cited to the live source entry.
+        ReflectionIntegration.Outcome written = persistStructuredReflection(store.narrative(), sourceEntryId, work,
+                !screen.isEmpty() ? screen : user, wallNow, reflectionTruth, wm, occ, store.adaptation(),
+                reflectionTiming, speaking, answering, bubbleVisible, o.userSpeaking(), o.mediaDialogue(),
+                o.tense(), conservePower);
+        if (written != null) evalReflections++;
+        return written;
     }
 
     private void handleCanonicalFeedback(AutonomyBridge.Observation o, boolean userTurnNow, long wallNow) {

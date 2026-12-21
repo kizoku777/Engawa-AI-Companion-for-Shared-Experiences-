@@ -2421,6 +2421,15 @@ public final class MuseOverlay extends Service {
     }
     private long lastHomePlay;
     private boolean atHome;
+    /** True when at least one live canonical memory entry can support a structured reflection. */
+    private boolean hasLiveCanonicalMemory() {
+        try {
+            for (org.json.JSONObject row : store.rows("memory", 8)) {
+                if (row.optInt("disabled", 0) == 0 && row.optInt("archived", 0) == 0) return true;
+            }
+        } catch (RuntimeException ignored) {}
+        return false;
+    }
     private void rememberFrame(ScreenAccess.Frame frame) {
         synchronized(observationStamps){
             observationStamps.addLast(SystemClock.uptimeMillis());
@@ -2588,9 +2597,18 @@ public final class MuseOverlay extends Service {
             String adaptActivity = viewingStatus();
             double adaptFocus = ("読書".equals(adaptActivity) || "勉強".equals(adaptActivity)) ? 0.85 : 0.3;
             // Canonical ReflectionIntegration owns structured reflection writes/speech when its opt-in flags
-            // are on; keep the legacy Phase 11 spontaneous-reflection line single-sourced (no double speech).
-            boolean canonicalReflection = Phase16Flags.enabled(store, Phase16Flags.REFLECTION)
+            // are on and a live canonical source can ground it; keep the legacy Phase 11 spontaneous-
+            // reflection line single-sourced (no double speech) and fall back to it when no source exists.
+            boolean canonicalReflectionFlags = Phase16Flags.enabled(store, Phase16Flags.REFLECTION)
                     || Phase18Flags.enabled(store, Phase18Flags.REFLECTION_MEMORY);
+            boolean canonicalReflection = canonicalReflectionFlags && AutonomyHost.canonicalReflectionGrounded(
+                    Phase16Flags.enabled(store, Phase16Flags.REFLECTION),
+                    Phase18Flags.enabled(store, Phase18Flags.REFLECTION_MEMORY),
+                    Phase18Flags.enabled(store, Phase18Flags.SHARED_MEMORY),
+                    obs.permitted(), store.flag("narrativeMemory"), store.flag("history"),
+                    Rules.confidential((frame.text() == null ? "" : frame.text()) + " "
+                            + (frame.lower() == null ? "" : frame.lower())),
+                    false, false, false, frame.text(), frame.lower(), "", hasLiveCanonicalMemory());
             if (world != null && autonomous() && !canonicalReflection
                     && store.prefs.getBoolean("worldModelReflect", true)
                     && adaptationPort.allowDuringFocus("observation", adaptFocus)
