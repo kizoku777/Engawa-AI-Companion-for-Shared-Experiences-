@@ -4,6 +4,13 @@
 
 以下は各作業時点の歴史記録です。過去の「未マージ」「Draft」は現在の状態ではありません。最新状況は [DEVELOPMENT_STATUS](DEVELOPMENT_STATUS.md)。
 
+## Cycle 2 統合候補（統合担当・2026-12-21、PR #36 更新・main 未マージ・オーナー承認待ち）
+
+- 基点: 既存 Draft 統合候補 PR #36 の head ブランチ `integration/engawa-auto-a9bf6034-c1`（`63c6e04`）を fetch し、承認済み3ブランチを統合して同一ブランチへ fast-forward push（force push なし）。`t3/sync-pr36-latest-main` fc81097（`t3/fix-android-tests-timeout-1` 525562c と最新 `origin/main` `0c02739` を祖先に含む）へ fast-forward した後、`t3/workkey-scoped-memory-recall` 5032306 を `--no-ff` でマージ。コンフリクトなし。最新 `origin/main` `0c02739`（PR #35 の `cf5f455`、Kiro 廃止・`research/` 整理・PR #37 の README 更新を保持）を祖先に持つ。既存 PR/ブランチの削除・既存成果物の削除・rebase・force push・main への push は行っていない。
+- 変更: (1) `Phase19SocialWebDeviceTest` の mockOverlay v3 fixture を可視出典URLと Web カテゴリを持つ非 uncertain の記事表示へ変更し、`Reader` に各行を別 AX ノード化する `separateLines` を追加。Stage15 の uncertain 記憶抑止（`SocialWebExperienceBridge` / `SocialWebScreenEngine`）は不変のまま、`source=screen19` 保存を成立させ既存断言（event_key・出典/言語/欠損・本文根拠保持・削除・SHADOW 書込みなし・decision 非改変）を削除・弱化せず維持。事前分岐 CI run 50751146502（head `525562c`）は全ジョブ success、android-tests 110 passed / 0 failed / 18 skipped（skip 減少3件は音声 PCM/VAD fixture 実行・通過によるもので skip 追加・削除なし）。(2) 既存同期ブランチの文書・CSV・末尾空白修正を保持（`MASTER_INTEGRATION_MATRIX.csv` は R61-R63 追加後も全データ行が厳密 CSV で 8 列、`git diff --check` clean）。(3) `Phase17Coordinator.chatPromptContext` が `workKey` を `MemoryKeys.workKey` で正規化して作品スコープ想起を先に実行し、残枠のみ非スコープ想起を作品跨ぎフォールバックに使用。ID/正規化本文の重複排除、4件上限、recallSection 90/560 文字・joinSections 800 文字、LEGACY/SHADOW 空返却、同意撤回・削除・tombstone 契約を維持。純 JVM 回帰4件（Phase18MemoryPersonalityJvmTest 16件）と実 Store 計装回帰2件（Phase17DeviceTest 8件、コンパイルのみ）を追加。
+- 検証（ローカル、`--offline --no-daemon`）: JDK17 全 JVM **154 suites / 868 tests / 0 failures / 0 errors / 0 skipped** および `compileDebugAndroidTestJavaWithJavac` 成功。JDK21 対象 JVM（Phase18MemoryPersonalityJvmTest・Phase19SocialWebTest・Phase19Stage15CognitionTest・PrivacySanitizerTest・RulesTest）**5 suites / 71 tests / 0 failures / 0 errors / 0 skipped** および `compileDebugAndroidTestJavaWithJavac` 成功。JDK21 `lintDebug` **0 errors / 51 warnings**。JSON 妥当性、厳密 CSV 8列（61行）、`git diff --check` clean、`origin/main` 祖先確認。有料 API 0 回・GPU 0・新規依存 0・スキーマ変更なし、モデル固定 `opencode-go/deepseek-v4.1-flash`。
+- 未実施・申し送り: push 後 CI は確認待ち（本節作成時点で未確認、旧 run 50734277569 は修正前 head の履歴）。Android 計装はローカルではコンパイルのみ（エミュレーター不使用・実機なし）。実機 Motorola edge 40・実画面/OCR・人間評価・実 DeepSeek API・Issue #26 受諾は未実施。main マージ・タグ・リリース・既定 ON はオーナー承認待ち。証跡は `quality/autonomous/cycle-2/integration-pr36-c2/` と各承認ブランチの `quality/autonomous/cycle-2/agent-3-*/`。
+
 ## PR #36 最新 main 同期・文書正本化（独立監査・品質検証、2026-12-21）
 
 - 基点: PR #36（`integration/engawa-auto-a9bf6034-c1`、head `63c6e04`、merge-base `c361391`）。同期ブランチで最新 `origin/main` `0c02739`（PR #35 の `cf5f455` を含み、Kiro 廃止・`research/` 構成整理と PR #37 の README 更新を保持）を `--no-ff` でマージし、コンフリクトなし。rebase / force push / main への push は行っていない。
@@ -46,7 +53,7 @@
 - 改善: ChatPanel ローカル保存OFF時の AdaptiveProfile 観測・永続化を停止しON時は明示経路で1回観測。AdaptiveProfile は NFKC 正規化照合で disabled/journal/cold-start でも削除本文由来の観測・topic・派生明示値を消去し rollbackTo 復活を防止、Store.delete/deleteWork と同意撤回回復経路で永続 adaptation を purge。Phase18 記憶 context は重複除去・token 上限・行単位組み立てを回収。
 - 検証: JDK21 全 JVM **153 suites / 849 tests / 0 failures / 0 errors / 0 skipped**（Cycle 1 152/830 比 +19）、対象 `MemoryConsentRetentionTest` 13、`PersonalAdaptationPhase12Test` 11、`Phase13CognitiveCompanionTest` 7、`Phase18MemoryPersonalityJvmTest` 12 すべて成功。`lintDebug` 0 errors / 51 warnings、`compileDebugAndroidTestJavaWithJavac`・`assembleDebug` 成功（APK 113,749,293 bytes）。有料 API 0・GPU 0・新規依存 0、モデル固定 `opencode-go/deepseek-v4.1-flash`。
 - 未実施・未達・申し送り: Android エミュレーター未使用のため `connectedDebugAndroidTest`（ChatPanel 4組合せ・Phase18/19 計装）未実行、`upgrade-from-051` 未実行、push 後 CI の `android-tests`（失敗0・既存 skip 21 不変）と `upgrade-from-051` 確認待ち。`AdaptiveProfile.textMatches`/`stripSettingsMap` の逆包含 `n.contains(c)` は汎用短語で無関係な観測・設定を過剰削除し得る非ブロッカー残課題、`SocialWebScreenEngine` の `同意` BOILER 判定も残課題。実 API token 削減は未計測（JVM 契約のみ）。main マージ・公開・タグ・リリースはオーナー承認待ち。
-- 証跡: `quality/autonomous/cycle-2/integration-c2/`（`verification.md`、`test-summary.json`、Gradle ログ）、各承認ブランチの `quality/autonomous/cycle-2/agent-*/`。
+- 証跡: `quality/autonomous/cycle-2/integration-pr36-c2/`（`verification.md`、`test-summary.json`、Gradle ログ）、各承認ブランチの `quality/autonomous/cycle-2/agent-*/`。
 
 ## Cycle 1 統合候補（2026-12-21、main 未マージ・オーナー承認待ち）
 
