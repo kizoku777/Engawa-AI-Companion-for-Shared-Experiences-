@@ -148,10 +148,20 @@ def main() -> None:
             "Teacher outputs are distillation targets/diagnostics, never ground-truth labels for final evaluation; all evaluation references are prior weak/authored references (human GT=0).",
             "Personal screens, DRM/paid content, and new login-gated captures are excluded; all media/data is prior public/CC or authored synthetic.",
         ],
+        "pilot_execution": {
+            "status": "completed_on_L4_24GB_2026-12-21",
+            "compute": {"gpu": "NVIDIA L4 23.66GB", "cu_consumed": 2.93, "balance_after": 71.46, "paid_api_calls": 0},
+            "nemotron": {"n_items": 538, "accuracy": "results/nemotron/accuracy_predictions.jsonl", "throughput": "results/nemotron/throughput_predictions.jsonl", "eval": "results/nemotron/eval_summary.json", "errors": 0},
+            "glimmer_screen": {"n_items": 79, "predictions": "results/glimmer/screen_predictions.jsonl", "eval": "results/glimmer/screen_eval.json", "parsed": 79, "parse_errors": 0},
+            "glimmer_video": {"n_items_core": 36, "predictions": "results/glimmer/video_core_predictions.jsonl", "eval": "results/glimmer/video_eval.json", "parsed": 33, "parse_errors": 3},
+            "glimmer_vision_only_ablation": "incomplete_output_not_retrieved (partial log logs/l4_pilot/glimmer_vision_only.log)",
+            "adopted_students": 0,
+            "notes": "Inputs/references remain frozen as built in P0; teacher outputs are stored separately and never used as ground-truth labels.",
+        },
         "outputs_location": {
             "teacher_outputs": "results/",
-            "evaluation_vectors": "results/",
-            "candidate_students": "models/ (only if teacher superiority precondition met)",
+            "evaluation_vectors": "results/ and results/nemotron/predictions_eval.csv",
+            "candidate_students": "models/ (none: pre-registered teacher superiority precondition not met; 0 bytes)",
             "raw_teacher_weights": "not stored in repo",
         },
     }

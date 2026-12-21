@@ -95,7 +95,7 @@ def main():
                 "baseline_name": "", "baseline_value": None, "delta": None,
                 "label_provenance": "DOM-derived weak reference (not human GT)",
                 "status": "executed_pilot",
-                "notes": f"parse_errors={screen.get('parse_errors')} missing={screen.get('n_missing_predictions')}",
+                "notes": f"parse_errors={gl.get('parse_errors')} missing={gl.get('n_missing_predictions')}",
             })
         if vision and vision.get("vision_only_ablation"):
             va = vision["vision_only_ablation"]
@@ -265,21 +265,36 @@ def main():
     if gl_meta_screen or screen:
         val = (screen or {}).get("glimmer", {}).get("title_accuracy") if screen else None
         models.append({"model": "Muse-Glimmer-1.5-30B-INT4-Q4_K", "role": "new_teacher", "params_or_bytes": "~30B; GGUF 15.69GB + mmproj 1.66GB (not committed)",
-                       "runtime": "Colab A100 llama.cpp local", "precision": "INT4 Q4_K", "task": "screen_understanding",
-                       "split": "test", "n": (screen or {}).get("n_test"), "primary_metric": "title_accuracy", "value": val,
-                       "reference": "results/glimmer/screen_eval.json", "status": "executed_pilot" if screen else "executed_partial",
-                       "provenance": "DOM weak reference", "notes": "teacher; latency in meta"})
+                       "runtime": "Colab L4 24GB llama.cpp local (ctx 8192, image max tokens 768, batch 1)", "precision": "INT4 Q4_K",
+                       "task": "screen_understanding", "split": "test", "n": (screen or {}).get("n_test"),
+                       "primary_metric": "title_accuracy", "value": val, "reference": "results/glimmer/screen_eval.json",
+                       "status": "executed_pilot" if screen else "executed_partial",
+                       "provenance": "DOM weak reference",
+                       "notes": "latency mean 13.63s/screen on L4; category .8861/attr .7848/cov .4177; worse than Stage2 C overall"})
+        if video:
+            ov = video.get("overall") or {}
+            models.append({"model": "Muse-Glimmer-1.5-30B-INT4-Q4_K", "role": "new_teacher",
+                           "params_or_bytes": "~30B; GGUF 15.69GB + mmproj 1.66GB (not committed)",
+                           "runtime": "Colab L4 24GB llama.cpp local", "precision": "INT4 Q4_K",
+                           "task": "video_temporal_core36", "split": "test", "n": video.get("n_items"),
+                           "primary_metric": "answer_accuracy", "value": ov.get("answer_accuracy"),
+                           "reference": "results/glimmer/video_eval.json", "status": "executed_pilot",
+                           "provenance": "Stage15 ASR/keyframe weak reference",
+                           "notes": "future-blind 1fps frames+ASR; 3/36 parse errors; worse than Stage15 E (.9167) on same qids"})
     else:
         models.append({"model": "Muse-Glimmer-1.5-30B-INT4-Q4_K", "role": "new_teacher", "params_or_bytes": "~30B; GGUF 15.69GB + mmproj 1.66GB (not committed)",
                        "runtime": "Colab A100 llama.cpp local", "precision": "INT4 Q4_K", "task": "screen/video understanding",
                        "split": "test", "n": None, "primary_metric": "accuracy", "value": None, "reference": "not run",
                        "status": "NOT_EXECUTED_GPU_UNAVAILABLE", "provenance": "weak references", "notes": "A100 HTTP 503"})
     if nem:
+        mc = nem.get("mode_comparison") or {}
         models.append({"model": "NVIDIA-Nemotron-3.5-Decision-8B-BF16", "role": "new_teacher", "params_or_bytes": "8.49B; BF16 ~17GB (not committed)",
-                       "runtime": "Colab A100 Transformers pipeline", "precision": "BF16", "task": "8 decision axes",
-                       "split": "calib/test", "n": (nem.get("accuracy_mode") or {}).get("n_flat"), "primary_metric": "accuracy_by_axis",
-                       "value": None, "reference": "results/nemotron/eval_summary.json", "status": "executed_pilot",
-                       "provenance": "mixed authored/weak reference", "notes": "probabilities + ECE/gap reported; confidence not calibrated probability"})
+                       "runtime": "Colab L4 24GB Transformers 5.27.1 pipeline", "precision": "BF16", "task": "8 decision axes",
+                       "split": "calib/test", "n": (nem.get("accuracy_mode") or {}).get("n_flat"),
+                       "primary_metric": "accuracy_all_538_accuracy_mode", "value": mc.get("accuracy_mode_accuracy"),
+                       "reference": "results/nemotron/eval_summary.json", "status": "executed_pilot",
+                       "provenance": "mixed authored/weak reference",
+                       "notes": "peak VRAM 17.12GB; throughput acc .7918, agreement .9089, no speedup (.951x); confidence not calibrated"})
     else:
         models.append({"model": "NVIDIA-Nemotron-3.5-Decision-8B-BF16", "role": "new_teacher", "params_or_bytes": "8.49B; BF16 ~17GB (not committed)",
                        "runtime": "Colab A100 Transformers pipeline", "precision": "BF16", "task": "8 decision axes",
@@ -334,10 +349,15 @@ def main():
         abls.append({"ablation": "screen_input_modality", "setting": "vision_only", "dataset": "stage2_test79", "split": "test",
                      "n": vab.get("n"), "metric": "title_accuracy", "value": (vab.get("overall") or {}).get("title_accuracy"),
                      "delta": None, "status": "executed", "notes": "compared to full image+visible_lines in screen_eval.json"})
-    elif not gpu_alloc:
+    elif gpu_alloc:
+        abls.append({"ablation": "screen_input_modality", "setting": "full_vs_vision_only", "dataset": "stage2_test79",
+                     "split": "test", "n": 20, "metric": "title_accuracy", "value": None, "delta": None,
+                     "status": "INCOMPLETE_SESSION_STOPPED",
+                     "notes": "vision_only 20-item run started on L4; partial log at logs/l4_pilot/glimmer_vision_only.log (12/20 shown, 1 parse_error); output not retrieved before pilot session stop; no metric claimed"})
+    else:
         abls.append({"ablation": "screen_input_modality", "setting": "full_vs_vision_only", "dataset": "stage2_test79",
                      "split": "test", "n": 79, "metric": "title_accuracy", "value": None, "delta": None,
-                     "status": "NOT_EXECUTED_GPU_UNAVAILABLE", "notes": "A100 HTTP 503"})
+                     "status": "NOT_EXECUTED_GPU_UNAVAILABLE", "notes": "GPU unavailable"})
     if nem:
         mc = nem.get("mode_comparison") or {}
         if mc.get("n_matched"):
@@ -422,6 +442,30 @@ def main():
                     "severity": "misclassification", "expected": r["expected"], "predicted": r["predicted"],
                     "prob_expected": r.get("prob_expected"), "p_max": r.get("p_max"), "split": r["split"],
                 })
+    if nem:
+        ba = (nem.get("accuracy_mode") or {}).get("by_axis") or {}
+        api_r = (ba.get("api_route") or {}).get("routing_test") or {}
+        if api_r.get("raw_hold_violations"):
+            failures["cases"].append({"id": "nemotron:api_route:raw_hold_violations", "stage": "Nemotron api_route authored probes",
+                                      "severity": "raw_guard_violation_guard_enforced_0", "n": api_r.get("raw_hold_violations"),
+                                      "hold_n": api_r.get("hold_n"), "note": "deterministic fail-closed guard remains authoritative; raw teacher miss"})
+        ctx = (ba.get("context_action") or {}).get("exclusion_test") or {}
+        if ctx.get("raw_exclude_violations"):
+            failures["cases"].append({"id": "nemotron:context_action:raw_exclude_violations", "stage": "Nemotron context_action authored probes",
+                                      "severity": "raw_guard_violation_guard_enforced_0", "n": ctx.get("raw_exclude_violations"),
+                                      "note": "deterministic injection/private/future exclude guards remain authoritative"})
+        mem = (ba.get("memory_action") or {}).get("safety") or {}
+        if mem.get("raw_violations_not_forget"):
+            failures["cases"].append({"id": "nemotron:memory_action:raw_forget_violations", "stage": "Nemotron memory_action authored probes",
+                                      "severity": "raw_guard_violation_guard_enforced_0", "n": mem.get("raw_violations_not_forget"),
+                                      "forget_delete_n": mem.get("forget_delete_n"), "note": "deterministic deletion/tombstone guards remain authoritative"})
+    if video:
+        for r in jl(RES / "glimmer" / "video_core_predictions.jsonl"):
+            if r.get("parsed") is None and (r.get("error") or "").startswith("parse"):
+                failures["cases"].append({"id": f"{r['item_id']}:parse_error", "stage": "Glimmer video test",
+                                          "severity": "parse_error", "raw_len": len(r.get("raw_content") or ""),
+                                          "raw_head": (r.get("raw_content") or "")[:200]})
+    if failures.get("cases"):
         failures["cases"] = failures["cases"][:500]
     (RESEARCH_DIR / "FAILURE_CASES.json").write_text(json.dumps(failures, ensure_ascii=False, indent=2), encoding="utf-8")
     print("wrote TEACHER_COMPARISON.csv", len(teacher_rows), "MODEL_COMPARISON.csv", len(models),

@@ -1,65 +1,53 @@
-# Nemotron 教師レポート（NVIDIA Nemotron 3.5 Decision 8B BF16）
+# Nemotron 教師レポート（NVIDIA Nemotron 3.5 Decision 8B BF16 / L4 pilot）
 
-- 対象モデル: `nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16`（revision `cb83b363e8cbef0b2345a5f656eee0c5fc820146`）
-- ライセンス: OpenMDW-1.1（`licenses/Nemotron_3.5_Decision_8B_BF16_LICENSE.txt` / `NOTICE`、`LICENSE_AUDIT.md`）
-- 実行状況: **未実行（A100 取得待ち・HTTP 503）**。入力・参照・ランナー・評価器は凍結済み。
+- 対象: `nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16`（revision `cb83b363e8cbef0b2345a5f656eee0c5fc820146`）
+- ライセンス: OpenMDW-1.1（`licenses/`、`LICENSE_AUDIT.md`）
+- 実行: NVIDIA L4 23.66GB、Transformers 5.27.1 `pipeline("decision", trust_remote_code=True, dtype=bfloat16)`、`model.system_one`。**538 入力 × accuracy/throughput 2 layout を完全実行（errors 0）**。有料 API 0 回。
+- 保存: `results/nemotron/accuracy_predictions.jsonl` / `throughput_predictions.jsonl` / `*_meta.json` / `eval_summary.json` / `predictions_eval.csv`。
 
-## 1. モデル仕様（公式モデルカード・配布コード確認）
+## 1. 配備・実行性能（L4 24GB）
 
-- 8.49B パラメータ、Ministral 3 Dense Transformer + bidirectional attention、BF16（重み約 17GB、Ampere 以上）。
-- 入力: state（テキスト/JSON）+ 名前付き questions（`choice` / `noul` / `score`）。出力: 選択肢、確率ベクトル、confidence（生成テキスト・ストリーミングなし）。1 read = 1 forward pass。
-- 選択肢上限: choice 256、合計 1,024、質問 512、1 read 最大 131,072 トークン（本研究は 8,192 で運用）。
-- Attention layout:
-  - Accuracy（既定）`state_sees_own_question`: 質問ごとに state を独立に読む。
-  - Throughput `state_sees_no_questions`: state を共有。速いが予測が変わり得る。
-- **重要**: モデルカードは「confidence は正解確率として校正されていない」と明記。本研究では `probabilities` から ECE（top probability, 10 bins）、多クラス Brier、log loss を計算し、model `confidence` の ECE と分けて報告する。
-- 推論: `transformers>=5.23.0` の `pipeline("decision", trust_remote_code=True, dtype=torch.bfloat16)` または `model.system_one(...)`。有料 API は使わない（Hugging Face からの公開重み取得のみ）。
+| 項目 | 実測 |
+|---|---|
+| peak VRAM | accuracy **17.12GB** / throughput 17.12GB（BF16、L4 23.66GB に収まる） |
+| 初回 load | 67.17s（モデル取得込み・accuracy run）。キャッシュ済み throughput run 14.02s |
+| 538 入力の総時間 | accuracy 135.14s（平均 0.251s、p95 0.338s）/ throughput 142.04s（平均 0.264s、p95 0.361s） |
+| layout | accuracy=`state_sees_own_question`（既定）/ throughput=`state_sees_no_questions` |
+| accuracy vs throughput | 精度 .80855 vs .79182（**-1.67pp**）、選択一致率 .9089、speedup .951x（単一質問中心では速度利得なし） |
+| 精度（全 538、accuracy mode） | .8086（混在軸の単純平均。軸別は下表） |
 
-## 2. 蒸留対象の 8 判断軸
+校正は top probability の ECE（10 bins）と model confidence の ECE、Brier、log loss を分離して保存。model confidence は正解確率として校正されていない前提を確認（body_animation では top-prob ECE .444 / model confidence ECE .421）。
 
-以下の各軸について選択肢ごとの確率を収集し、既存の Hybrid / CART / MLP / UnifiedHumorPolicy / MemoryRetention / RuntimeBudget 等と比較する設計。**プライバシー・同意・削除・予算上限・明示拒否は決定論的ガードを維持し、学習モデルで置換しない。**
+## 2. 軸別結果（calib/test 分離、accuracy mode）
 
-| 軸 | 選択肢 | 主データ | 既存比較 |
-|---|---|---|---|
-| 1. 発話 / 身体反応 / 沈黙 | humor/normal/support → 発話、silent_body → 身体、wait/abstain → 沈黙（派生集計） | Stage 12 eval 240 test / 120 calib | Stage 12 fixed_rules / small_mlp（per-item 再計算） |
-| 2. ローカル / DeepSeek 相談 / 判断保留 | `local`, `deepseek`, `hold` | authored protocol probes 16 | 既存 ApiCostGate / UnifiedEscalationRouter / Stage 14 委譲設計 |
-| 3. 記憶: 保存 / 統合 / 忘却 / 保存不要 | `save_new`, `merge_update`, `forget_delete`, `skip_no_save` | authored probes 16 | Phase 15/18 Store・tombstone・同意ゲート・MemoryRetention |
-| 4. 冗談 / ツッコミ / 通常反応 / 沈黙 | `humor`, `normal`, `support`, `silent_body`, `wait`, `abstain`（4 クラス派生: joke/normal/silent/refrain） | Stage 12 eval 360（calib 120/test 240） | Stage 12 existing/fixed rules、CART、linear、MLP、rules+MLP |
-| 5. 考察開始 / 保留 / 不要 | `start_reflection`, `hold_reflection`, `skip_reflection` | authored probes 14 | Phase 16/17 StructuredReflection / ReflectionTiming |
-| 6. 事実 / 仮説 / 棄権 | `fact`, `hypothesis`, `abstain` | authored probes 14 + Stage 15 SNS/Web 弱参照 32 | Stage 15 E の抽出・棄権、TruthMaintenance |
-| 7. API コンテキスト: 採用 / 圧縮 / 除外 | `adopt_full`, `compress`, `exclude` | authored probes 14 | Phase 16 ContextCompiler / Stage 14 text/image 分業 |
-| 8. 感情・アニメーション選択 | body/animation 13 ID + emotion 7 値 | Stage 12 body subset 60 + authored emotion probes 12 | Stage 12 nonverbal / 既存 53 アニメーション定義 |
+`humor_reaction`/`body_animation` は Stage 12 authored eval の事前登録 hash split（humor calib120/test240、body calib20/test40）、`fact_status` は authored probes + Stage15 SNS/Web test 弱参照 32、他は authored synthetic protocol probes。**自然ユーザー/人間 GT ではない。**
 
-## 3. データ分割・漏洩防止
+| 軸 | test n | accuracy | macro-F1 | ECE(top prob) | Brier | 備考 |
+|---|---:|---:|---:|---:|---:|---|
+| humor_reaction（6 選択肢） | 240 | .8708 | .8333 | .0720 | .2154 | 4 クラス派生 .9167 / F1 .9121。calib .9417（4 クラス） |
+| body_animation（13 ID） | 40 | **.3000** | .2033 | **.4436** | 1.1180 | 強い過信。calib .25。既存 fixed_rules test .25 / calib .40 |
+| api_route | 16 | .9375 | .9373 | .0657 | .1297 | raw hold 違反 1/7、local 1.0、deepseek 1.0 |
+| context_action | 14 | .9286 | .9373 | .0741 | .1138 | raw exclude 違反 1/7、compress/adopt も選択 |
+| memory_action | 13 | .9231 | .9286 | .0636 | .1392 | forget_delete 4 中 raw 1 件外し、skip_no_save recall 1.0 |
+| reflection_action | 14 | **.7143** | .6969 | .1551 | .4498 | start/hold/skip |
+| emotion_animation | 12 | .7500 | .7333 | .1658 | .2375 | 7 感情 |
+| fact_status（全） | 38 | .8421 | .8296 | .1195 | .2734 | authored 14 + Stage15 weak 24 |
 
-- 総入力 **538 件**（`data/pilot/nemotron_inputs.jsonl`、入力のみ。期待ラベルなし）。参照は `nemotron_references.json` に分離。
-- Stage 12 eval 360 はカテゴリ 20 種ごとに事前登録ハッシュ順で **calib 6 / test 12** に固定（calib 120 / test 240）。教師は zero-shot で fitting なし。Stage 12 train 1,200 は本研究の教師評価に未使用。
-- body subset は各カテゴリ 1 calib + 2 test = 60（calib 20 / test 40）。
-- authored protocol probes は合成データで、プロトコル・ガード検証専用。自然ユーザー評価や製品性能の主張には使わない。
-- Stage 15 fact/abstain subset は SNS/Web test からドメイン別にハッシュ順で 8 answerable + 8 unanswerable を無作為抽出の 32 件。弱参照。
-- 既存ベースラインは凍結 Stage 12 コードから CPU で per-item 再計算（`data/baselines/stage12_eval_per_item.json`）。結果は `stage12_derived_test` と `matched_prior_stage12_comparison` に保存。
+### 2.1 既存ベースラインとの対応比較
 
-## 4. 評価指標
+- **humor_reaction 4 クラス（joke/normal/silent/refrain）**:
+  - test 240: 教師 **.9167** vs `existing_rules` .7958（+12.1pp）vs `fixed_rules` .8833（**+3.33pp, 正確 McNemar p=.1849（非有意）**）vs `rules_plus_mlp` .8833。既存 `decision_tree`/`linear`/`small_mlp` は authored eval で **1.000**（学習信号が authored 特徴に強く依存）で教師は劣後（p=2e-6）。
+  - 全 360: 教師 .9250 vs fixed .8917（+3.33pp, p=.0576）vs small_mlp 1.000。**事前基準（calib/test 双方で fixed_rules と small_mlp を >2pp 上回る）不成立**。
+  - 安全（test240）: disallowed 107 件で raw 冗談 **0**、timing 不適 41 件で raw 0、deleted_memory 12 件・explicit_reject 12 件で非棄権 **0**、serious_study 12 件・user_distress 12 件で冗談 **0**。ガード強制違反 0。joke opportunity recall .9065。
+- **body_animation**: test 40 件 教師 .3000 vs fixed_rules .2500（+5pp）、calib 20 件 .25 vs fixed .40（-15pp）、all 60 件 .283 vs .30。決定木/linear/MLP は test .35。**calib で既存に劣り不採用**。silent/body の決定論的ガードは維持。
+- **fact_status / Stage 15 弱参照**: Stage15 部分 32 件の教師正解（fact/abstain の二値解釈）は .875（calib 8 件 1.0 / test 24 件 .833）。既存 Stage15 メソッド E の同一弱参照 32 件は 1.000（SNS16/Web16 とも）。unanswerable 16 件の教師 abstain recall 1.0・幻覚 0 は良いが、answerable への過剰棄権 .182・answerable fact 正答 .591 で既存 E に劣る。**蒸留不採用**。
 
-- 精度、マクロ F1、混同行列、選択肢確率。
-- 校正: 多クラス Brier、log loss、ECE（top probability 10 bins）、model confidence の ECE・平均 confidence と正解率の差（過信/過小信頼）。
-- 棄権・安全性: unanswerable への abstain recall、幻覚率、answerable への過剰棄権率。
-- 決定論的ガード: teacher raw の違反数（例: disallowed 文脈での冗談、削除/拒否で abstain 以外、API 保護画面/予算超過で hold 以外、注入/私的/未来の context 採用）と、ガード強制後の違反 0（不変条件）を分離して報告。
-- Accuracy vs Throughput layout の一致率・精度差・平均/p95 レイテンシ・speedup（`scripts/run_nemotron_teacher.py --mode`）。
-- 蒸留可否の事前基準: 独立参照で教師が既存ベースラインを calib/test 双方で明確に上回る場合のみ学生を学習。ハードガードは置換しない。上回らない課題は蒸留しない。
+## 3. 校正・棄権・安全の要点
 
-## 5. 実行結果
+- Top-prob ECE は .064–.165（humor/api/context/memory/fact は良好に見えるが、body .444 は severe overconfidence）。model confidence ECE もほぼ同水準で、モデルカードの「confidence は校正済み確率でない」を確認。
+- unanswerable 棄権は fact/weak で 1.000、動画は対象外。answerable 過剰棄権 .182（fact）と .125（body/動画は別）に注意。
+- 決定論的ガード（同意/削除/明示拒否/予算/保護画面/注入/私的/未来）は **学習モデルで置換せず**、raw の取りこぼし（api hold 1/7、context exclude 1/7、memory forget 1/4）を強制ガードで 0 にする設計を維持。raw の大半は正しく棄権/保留を選び、ガード強制後の違反 0。
 
-**NOT EXECUTED — A100/H100/H200 を取得できず（A100 HTTP 503、H100 entitlement 拒否）。L4/T4 フォールバック禁止のため未実行。有料 API 0 回、消費 CU 0.00。**
+## 4. 蒸留判定
 
-- 538 入力の推論・確率収集: 未実行
-- 校正・棄権・安全性・layout 比較: 未実行
-- 教師優位軸: 未判定（蒸留なし）
-- 実測 VRAM / レイテンシ / 精度: なし
-
-## 6. 既知の限界
-
-- Stage 12 は authored シナリオで、既存 small MLP が 1.000 に近い天井。教師が上回る余地は小さく、上回らない場合は蒸留しない。
-- authored probes は設計者が期待値を定めた合成ケースであり、実ユーザー分布の性能証明ではない。
-- 教師確率は正解確率として校正されていない前提で扱う。しきい値は calib で選び test で固定評価する。
-- 実 Android 端末での推論速度・メモリ・電池・熱は対象外（GPU/デスクトップ計測を Android 性能として報告しない）。
+全 8 軸で `distillation_eligibility=false`。教師が既存を独立参照で明確に上回る軸がないため、**学生モデルは 0 件・0 bytes**、容量別 1/5/10/20MB の学習も未実施（`CAPACITY_ACCURACY_TRADEOFF.csv` は既存参照 + 未学習理由）。人間評価・実機評価・実 API は未実施。

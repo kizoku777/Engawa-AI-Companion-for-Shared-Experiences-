@@ -167,12 +167,21 @@ def screen_eval(pred_path: Path, vision_only_path: Path | None = None) -> dict:
             }
         comparisons[name] = comp
 
+    glimmer_summary = dict(ev["overall"])
+    glimmer_summary.update({
+        "parse_errors": ev["parse_errors"],
+        "n_missing_predictions": ev["n_missing_predictions"],
+        "n_available_predictions": ev["n_available_predictions"],
+    })
     out = {
         "schema": "engawa_glimmer_screen_eval_v1",
         "split": "test",
         "n_test": len(test_screens),
         "label_provenance": "Stage 2 DOM-derived weak reference, not human GT; baseline frozen from prior commit 57f0497",
-        "glimmer": {k: v for k, v in ev.items() if k != "items"},
+        "glimmer": glimmer_summary,
+        "by_category": ev["by_category"],
+        "by_language": ev["by_language"],
+        "by_split": ev["by_split"],
         "glimmer_items": ev["items"],
         "matched_comparisons": comparisons,
         "result_file": str(pred_path),

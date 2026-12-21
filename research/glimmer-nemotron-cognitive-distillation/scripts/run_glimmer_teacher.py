@@ -43,8 +43,9 @@ Rules:
 - category: "sns" for X/Twitter/Mastodon-style social posts; "youtube" for YouTube watch/shorts pages; "web" for articles/Wikipedia/news/docs; "other" for unknown site or other app.
 - source: visible account handle (@name), channel name, or site/article attribution; null if not visible.
 - title: single visible article/video/headline title; null if not visible.
-- important_points: up to 4 concise verbatim or near-verbatim visible points preserving names, numbers, claims, and key entities; no commentary or speculation.
+- important_points: 2 to 3 very concise verbatim/near-verbatim visible points (target <=30 Japanese chars or <=12 English words each), preserving names, numbers, claims, and key entities; no commentary, speculation, or repeated boilerplate.
 - uncertain: true if visible evidence is insufficient or the screen cannot be grounded; false otherwise.
+Keep the entire JSON compact and complete; always close the JSON object.
 """
 
 VIDEO_SYSTEM = """You are Engawa's temporal video-understanding research teacher.
@@ -263,7 +264,7 @@ def main() -> None:
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--prompt-mode", choices=["full", "vision_only"], default="full")
     ap.add_argument("--max-image-side", type=int, default=448)
-    ap.add_argument("--max-tokens", type=int, default=300)
+    ap.add_argument("--max-tokens", type=int, default=340)
     ap.add_argument("--temperature", type=float, default=0.0)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--reasoning-effort", default="low", choices=["none", "low", "medium", "high", "xhigh"])
@@ -302,7 +303,7 @@ def main() -> None:
     done = set()
     if out_path.exists() and not args.overwrite:
         for r in load_jsonl(out_path):
-            if r.get("parsed") is not None or r.get("error"):
+            if r.get("parsed") is not None:
                 done.add(r["item_id"])
     print(f"kind={args.kind} items={len(items)} already_done={len(done)} prompt_mode={args.prompt_mode}", flush=True)
 

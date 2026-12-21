@@ -94,10 +94,12 @@ def main() -> None:
         cap = torch.cuda.get_device_capability()
         status.update({"gpu": name, "vram_gb": vram_gb, "cap": list(cap), "torch": torch.__version__})
         log(f"GPU {name} VRAM={vram_gb:.1f}GB cap={cap} torch={torch.__version__}")
-        if not any(x in name for x in ("A100", "H100", "H200")):
-            raise RuntimeError(f"GPU is not A100/H100/H200: {name}")
+        if not any(x in name for x in ("A100", "H100", "H200", "L4")):
+            raise RuntimeError(f"GPU is not A100/H100/H200/L4 (T4 forbidden): {name}")
         if cap[0] < 8:
             raise RuntimeError(f"GPU capability < 8.0: {cap}")
+        if "L4" in name and vram_gb < 22.0:
+            raise RuntimeError(f"L4 VRAM below 22GB: {vram_gb:.1f}")
 
         # Disk / RAM probe
         du = shutil.disk_usage("/content")

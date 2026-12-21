@@ -74,7 +74,8 @@ def main() -> None:
     p.add_argument("--timeout", type=int, default=120)
 
     p = sub.add_parser("launch")
-    p.add_argument("--cmd-json", required=True)
+    p.add_argument("--cmd-json", default=None)
+    p.add_argument("--cmd-b64", default=None)
     p.add_argument("--log", default="/content/gl/logs/job.log")
     p.add_argument("--wait", action="store_true")
     p.add_argument("--timeout", type=int, default=1800)
@@ -112,7 +113,7 @@ def main() -> None:
                 print("MISSING", lp)
                 continue
             t0 = time.time()
-            r = colab(["upload", "--session", SESSION, str(lp), remote], timeout=600)
+            r = colab(["upload", "--session", SESSION, wsl_path(lp), remote], timeout=600)
             print(f"upload {local_name} ({lp.stat().st_size} B) rc={r.returncode} {time.time()-t0:.1f}s :: {r.stdout[-300:]}")
             if r.returncode != 0:
                 sys.exit(1)
@@ -131,7 +132,10 @@ def main() -> None:
         print(r.stdout)
 
     elif args.cmd == "launch":
-        cmd = json.loads(args.cmd_json)
+        if args.cmd_b64:
+            cmd = json.loads(base64.b64decode(args.cmd_b64).decode("utf-8"))
+        else:
+            cmd = json.loads(args.cmd_json)
         b64 = base64.b64encode(json.dumps(cmd).encode("utf-8")).decode("ascii")
         r = exec_remote(SCRIPTS / "colab_launch.py", env={"GL_CMD_B64": b64, "GL_LOG": args.log}, timeout=60)
         print(r.stdout)
@@ -166,6 +170,7 @@ def main() -> None:
         r = exec_remote(SCRIPTS / "colab_pack_outputs.py", timeout=180)
         print(r.stdout)
         out = RESEARCH_DIR / "results" / "_remote_outputs.zip"
+        out.parent.mkdir(parents=True, exist_ok=True)
         out.parent.mkdir(parents=True, exist_ok=True)
         r2 = colab(["download", "--session", SESSION, "/content/gl_outputs.zip", wsl_path(out)], timeout=600)
         print("download rc=", r2.returncode, r2.stdout[-1000:])

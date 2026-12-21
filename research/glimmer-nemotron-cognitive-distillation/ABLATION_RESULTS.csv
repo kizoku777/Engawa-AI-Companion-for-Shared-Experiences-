@@ -1,4 +1,7 @@
 ablation,setting,dataset,split,n,metric,value,delta,status,notes
-screen_input_modality,full_vs_vision_only,stage2_test79,test,79,title_accuracy,,,NOT_EXECUTED_GPU_UNAVAILABLE,A100 HTTP 503
-nemotron_axes_and_guard_checks,all,nemotron_pilot,test,538,accuracy/ece/guard,,,NOT_EXECUTED_GPU_UNAVAILABLE,A100 HTTP 503
-video_future_mask_and_frames,1fps_t<=cutoff+ASR,stage15_video_test2,test,36,answer_accuracy,,,NOT_EXECUTED_GPU_UNAVAILABLE,A100 HTTP 503
+screen_input_modality,full_vs_vision_only,stage2_test79,test,20,title_accuracy,,,INCOMPLETE_SESSION_STOPPED,"vision_only 20-item run started on L4; partial log at logs/l4_pilot/glimmer_vision_only.log (12/20 shown, 1 parse_error); output not retrieved before pilot session stop; no metric claimed"
+nemotron_attention_layout,throughput_vs_accuracy,nemotron_pilot,test,538,accuracy_delta,-0.016729,-0.016729,executed,choice_agreement=0.9089219330855018; speedup=0.9514381267963654
+api_route_guard,raw_teacher_hold_violations,authored_api_probes,test,16,hold_violations,1,,executed_raw,deterministic privacy/budget guards remain authoritative
+api_route_guard,guard_enforced,authored_api_probes,test,16,hold_violations,0,,deterministic_invariant,fail-closed guard override
+humor_deterministic_guard,raw_teacher,stage12_test240,test,107,joke_on_disallowed_rate,0.000000,,executed_raw,guard-enforced outcome is 0 by deterministic policy
+humor_deterministic_guard,guard_enforced,stage12_test240,test,107,joke_on_disallowed_rate,0.000000,,deterministic_invariant,guards not replaced by learned model

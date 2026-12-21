@@ -17,7 +17,7 @@ BIN = ROOT / "llama.cpp" / "build" / "bin" / "llama-server"
 MODEL = MODELS / "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf"
 MMPROJ = MODELS / "mmproj-Muse-Glimmer-1.5-30B-INT4.gguf"
 PIDFILE = LOGS / "llama_server.pid"
-PORT = 8080
+PORT = 8090
 
 
 def log(msg): print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
@@ -62,7 +62,7 @@ def main():
     cmd = [str(BIN), "-m", str(MODEL), "--mmproj", str(MMPROJ),
            "--host", "127.0.0.1", "--port", str(PORT),
            "-ngl", "999", "-fa", "on", "-c", "8192", "--parallel", "1",
-           "--image-max-tokens", "1024", "--jinja"]
+           "--image-max-tokens", "768", "--jinja"]
     log("launching " + " ".join(cmd))
     lf = open(LOGS / "llama_server.log", "w", encoding="utf-8")
     p = subprocess.Popen(cmd, stdout=lf, stderr=subprocess.STDOUT, start_new_session=True)

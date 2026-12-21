@@ -1,35 +1,27 @@
-# 時系列・動画理解パイロットレポート
+# 時系列・動画理解パイロットレポート（実測・L4 pilot）
 
-- 実行状況: **NOT EXECUTED — A100 未取得（HTTP 503）**。
-- 目的: Glimmer 1.5 30B を、ネイティブ動画入力が使えない A100 40GB 環境で「cutoff 以下の時系列順キーフレーム + 字幕 + 可視テキスト」の代替入力として評価し、既存 Stage 15 の意味・時系列理解と比較する。
+- 実行状況: **完了（Glimmer 1.5 30B INT4 Q4_K + mmproj、L4 24GB、Stage 15 test 2 動画 core 36 問）**。
+- 入力: `4-H_and_NASA`（63.3s）/`SpaceToGround`（97.1s）の 1fps フレームを cutoff 以下だけ提示し、同時刻以前の ASR 字幕を時系列で添付。未来フレーム・未来字幕・キャプション・正解は遮断（単体テストで検証）。ネイティブ動画/音声/OCR は使わない。
+- 参照: Stage 15 の ASR/キーフレーム由来弱参照（人間 GT 0）。同一 qid の Stage 15 メソッド E 記録と対応比較。
 
-## 1. 対象と未来遮断
+## 1. 結果
 
-- Stage 15 test 動画 2 本: `4-H_and_NASA`（63.3s, Public Domain/CC0 NASA）、`SpaceToGround`（97.1s, 同）。raw 動画は repo 非同梱、`scripts/prepare_pilot_assets.py` で再取得し 1fps フレーム 160 枚を一時生成（取得済み）。
-- 検証問題 65 件（事前登録 core 36 件）:
-  - current_topic 16、claim_evidence 14、visual_frame 10、past_connection 5、unanswerable_future 8、unanswerable_absent 8、odd_one_out 4。
-- 入力は cutoff 以下のフレーム時刻のみ、字幕は `start <= cutoff` のセグメントのみ。未来字幕・未来フレーム・キーフレームキャプション・gold は教師に渡さない（`tests/test_pilot_integrity.py` で検証）。
-- 字幕は Stage 15 の既存 ASR（faster-whisper small.en）メタデータを再利用。音響イベント認識に Glimmer は使わない。
+| 指標 | Glimmer core36 | Stage15 E（同一 qid） |
+|---|---:|---:|
+| answer accuracy | .6667 | **.9167** |
+| evidence accuracy | .6667 | .9167 |
+| attr/evidence | .6667 | .9167 |
+| important coverage | .6979 | .9167 |
+| unanswerable abstain recall | 1.000（12/12） | 1.000 |
+| hallucination rate unanswerable | 0.000 | 0.000 |
+| over-abstention answerable | .125 | .000 |
+| parse error（最終 unique） | 3/36 | — |
 
-## 2. 予測・評価
+タスク別: `past_connection` 3/3、`odd_one_out` 3/3、`claim_evidence` .833（6）、`current_topic` .667（6）、`visual_frame` **.167**（6、evidence 0）、`unanswerable_future`/`unanswerable_absent` は各 6/6 棄権。**既存 E を明確に下回り、蒸留不採用**。
 
-- 出力 JSON: `{abstain, answer, evidence_ids, confidence, reason_code}`。
-- 評価（`scripts/evaluate_glimmer.py --kind video`）:
-  - answerable: answer token coverage ≥0.5（Stage 15 互換）、evidence overlap、弱参照。
-  - unanswerable: abstain recall、幻覚率、answerable への過剰棄権。
-  - 同一 qid の Stage 15 メソッド E（best C 構成）・A/B/C の凍結 per-item 記録と matched 比較。
-- 弱参照の限界: ASR タイムスタンプとキーフレームキャプション由来であり、人間の重要場面/因果判断 GT ではない。Stage 15 報告の test 数値（video answer .950, abstain 1.000）と混同しない。
+## 2. 実行・未来遮断・失敗
 
-## 3. 実行結果
-
-**未実行（A100 HTTP 503）。精度・未来リーク率・応答時間の実測値なし。**
-
-- Glimmer video core 36 件: 未実行
-- 残り 29 件: 未実行
-- 蒸留: 行わない（教師優位未確認）
-
-## 4. 将来の評価課題
-
-- ネイティブ動画/音声トラックを含む実視聴ログでの長期時系列（30/60 分）、伏線回収、過去区間想起、重要イベント選択。
-- 未来情報遮断の実 LLM 実行でのリーク率（本 pilot は入力段階の遮断を検証。生成文への未来混入は追加評価が必要）。
-- ゲーム・アニメは既存権利と Stage 13 DINOv2（AUROC .9269）が強いため、Glimmer 単独の差分価値が出る場合に限る。
+- 実行: 再開後 34 件（既に成功した 2 件はローカル保存から再利用）で平均 10.31s/件（p95 14.42s）。初回 max_tokens 140 で parse error 多発 → 240 で再試行し、unique 36 件中 parsed 33・parse error 3。再試行前後は `video_core_retry_attempts.jsonl` に保存。
+- 未来遮断: 入力生成時点で `frame_seconds <= cutoff` と `segment.start <= cutoff` を強制（テストで全件検証）。unanswerable 12 件は全件 abstain（未来/欠損への幻覚 0）。ただし LLM のオフスクリーン捏造を実動画で測った評価ではなく、入力遮断の遵守が主証跡。
+- 主な失敗: `visual_frame` で映像のみから重要な視覚内容・根拠を答えられず 1/6。`current_topic`/`claim_evidence` でも短い answer の弱トークンカバレッジ不足。parse error 3 件は未回答扱い（評価で abstention 方向に倒れる）。
+- 限界: test 2 本の短編 NASA 動画・core 36 のみ。全 65 問・他動画/calib/OOD・長編 30/60 分・ネイティブ動画・音声トラックは未評価。L4 の数値を Android 性能として扱わない。

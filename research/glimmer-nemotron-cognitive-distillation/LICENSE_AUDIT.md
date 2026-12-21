@@ -55,7 +55,14 @@
 - 利用を想定する OSS: `transformers`（Apache-2.0）、`accelerate`（Apache-2.0）、`safetensors`（Apache-2.0）、`llama.cpp`（MIT、ローカルビルドのみ）、`rapidfuzz`（MIT）、`scikit-learn`（BSD-3-Clause、CPU 評価のみ）、`torch`（BSD-3-Clause）、`Pillow`（HPND）、`requests`（Apache-2.0）。いずれも重み・バイナリを repo に同梱しない。
 - 既存研究コードの参照コピーは来歴（commit/パス/SHA-256）を `inputs/prior/PRIOR_MANIFEST.json` に記録し、再配布条件に注意する。
 
-## 5. 判定
+## 5. 実行後の追記（2026-12-21 14:32 JST）
+
+- ユーザー更新により **L4 24GB の研究利用が許可**された（優先順位 A100 80GB/H100+ → A100 40GB → L4。T4 禁止）。L4 上で Glimmer 公式 INT4 Q4_K GGUF（Apache-2.0 + Usage Policy）と Nemotron BF16（OpenMDW-1.1）を実行した。ライセンス条件は GPU 種別で変わらず、L4 実行も同じ条件に従う。
+- 教師出力（`results/nemotron/*`, `results/glimmer/*`）は教師信号・弱参照として保存。モデル出力の利用条件に従い、参照データの権利を侵害する画像/動画本体は保存・コミットしていない。
+- 蒸留学生は 0 件（教師優位未確認）。採用候補重みの配布がないため派生物ライセンス表示の追加対象なし。教師重み（GGUF/mmproj/BF16 safetensors）は Colab VM の一時領域のみで、セッション停止により削除され、GitHub に含めない。
+- 実行 A100 試行・L4 使用の記録は `CU_USAGE.md`、`logs/a100_retry.log`、`logs/l4_pilot/` に保存。有料 API 0 回。
+
+## 6. 判定
 
 - 教師モデルの研究利用・出力収集・蒸留研究は、上記ライセンス範囲で実施可能と判断する（法的助言ではない）。
 - **製品統合・公開・既定有効化は本監査の対象外**であり、別途オーナー承認・法務/プライバシー確認・実機検証を必要とする。

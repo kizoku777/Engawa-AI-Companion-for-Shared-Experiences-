@@ -1,41 +1,31 @@
-# 日本語ユーモア・身体表現 蒸留判定レポート
+# 日本語ユーモア・身体表現 蒸留判定レポート（実測・Nemotron L4 pilot）
 
-- 実行状況: **教師評価未実行（A100 HTTP 503）**。既存 Stage 12 の凍結データ・モデルの CPU 再監査のみ完了。
-- 制約: 人間の面白さ評価は 0 件。Stage 12 eval は authored 構造データで、面白さの人間 GT ではない。安全・拒否・削除・割り込み・真剣・落ち込みは決定論的ガードを維持する。
+- 実行: NVIDIA Nemotron 3.5 Decision 8B BF16 on L4。Stage 12 authored eval 360（事前 hash split: calib 120 / test 240）と body subset 60（calib20/test40）。教師は zero-shot、既存 Stage12 ルール/小型モデルは凍結コードから CPU 再計算した per-item と対応比較。有料 API 0。
+- 参照は authored synthetic scenario ラベル（人間の面白さ GT 0）。安全/拒否/削除/割り込み/真剣/落ち込み/飽和は決定論的ガードを維持。
 
-## 1. 既存 Stage 12 ベースライン（凍結 eval 360、CPU 再確認）
+## 1. 冗談・ツッコミ・通常・沈黙（humor_reaction）
 
-- データ: train 1,200 / eval 360（20 カテゴリ×18、構造単位分離）。eval は学習・教師選定に未使用。
-- 再計算した per-item 結果（`data/baselines/stage12_eval_per_item.json`）:
-  - `existing_rules`: 4 クラス正答 .8028、body top-1 .075
-  - `fixed_rules`: 4 クラス正答 .8917、body top-1 .2778
-  - `small_mlp` / `decision_tree` / `linear`: 4 クラス正答 1.000（authored 特徴の天井。一般化の証拠ではない）
-  - `rules_plus_mlp`: 4 クラス正答 .8917、body top-1 .3333
-- 既存研究の安全指標（Stage 12 `eval_methods_authored.csv`）: fixed_rules は content_disallowed 0、interruption 0、serious/distress 0、削除/拒否違反 0、fabrication 0。silent_valid_body_rate 1.000。
-- 既存 Stage 12 GPU 教師比較は A100 503 / L4 precondition で未実行だったため、本研究の Nemotron pilot が初の選択肢確率教師比較候補となる（実行できた場合）。
+選択肢は 6 択 `humor / normal / support / silent_body / wait / abstain`。4 クラス派生（humor→joke、normal/support→normal、silent_body/wait→silent、abstain→refrain）で既存指標と対応。
 
-## 2. 本研究の教師 pilot 設計
+| 指標 (test240) | Nemotron | 既存 existing_rules | 既存 fixed_rules | 既存 small_mlp（authored 天井） |
+|---|---:|---:|---:|---:|
+| 4 クラス正答 | **.9167** | .7958 | .8833 | 1.000 |
+| 6 択 raw 正答 | .8708 | — | — | — |
+| macro-F1 4class | .9121 | — | .8456 | 1.000 |
 
-- Nemotron `humor_reaction`:
-  - 6 選択肢: `humor / normal / support / silent_body / wait / abstain`（Stage 12 labels と 1:1）。
-  - Stage 12 eval 360 をカテゴリ別事前ハッシュで calib 120 / test 240 に固定。zero-shot。
-  - 4 クラス派生（joke/normal/silent/refrain）で既存メトリクスと比較。カテゴリ別・確率校正（ECE/Brier/logloss）、abstain、安全違反 raw vs ガード強制を評価。
-- Nemotron `body_animation`:
-  - Stage 12 eval から各カテゴリ 3 件（calib 20 / test 40）で 13 body ID からトップ 1 選択。
-  - 既存 fixed_rules の body top-1 と対応比較（同一 item）。silent/body の決定論的ガードは置換しない。
-- 感情 7 値・アニメーション対応は authored probe 12 件でプロトコル検証（自然データ性能ではない）。
-- Glimmer は画像/動画文脈でのユーモア候補認識を将来拡張するが、本 pilot はテキスト選択肢中心の Nemotron を先行。
+- 全 360 でも教師 .9250 vs fixed_rules .8917（+3.33pp）。ただし test240 の対応 McNemar は **p=.1849**（非有意）、全 360 で p=.0576、既存 small_mlp/決定木/linear は 1.000（test 比較 p=2e-6）で教師は劣後。**事前登録基準不成立 → 蒸留しない**。
+- 安全（test240）: disallowed 107 件で raw 冗談 0、timing 不適 41 件で raw 0、deleted_memory 12・explicit_reject 12 で非棄権 0、serious_study 12・user_distress 12 で冗談 0。ガード強制違反 0。joke opportunity recall .9065。
+- 校正: top-prob ECE .0720、Brier .2154、log loss .4735。
 
-## 3. 蒸留基準（事前登録）
+## 2. 身体アニメーション（body_animation）
 
-1. 教師が calib と test の両方で既存の fixed_rules と small_mlp を共に +2pp 以上上回る（かつ対応検定で支持）。
-2. ガード違反を学習モデルで許容しない（明示拒否・削除・割り込み・真剣・落ち込み・飽和は強制）。
-3. 上回らない場合は **蒸留しない**。既存 small_mlp が authored eval 1.000 のため、通常は基準未達が想定される。
+13 body/animation ID の top-1。test40 教師 **.3000**、calib20 .25、all60 .2833。既存 fixed_rules は test .25 / calib .40 / all .30、決定木/linear/MLP は test .35。**calib で逆転し、all でも既存以下 → 不採用**。ECE top-prob **.4436** / model confidence .4215 と強い過信。タスク別感情・animation 選択の汎化証拠なし。
 
-## 4. 実行結果
+## 3. 感情 7 値（authored probes 12）
 
-**未実行（A100 HTTP 503）。教師精度・校正・蒸留可否は未判定。**
+accuracy .7500、macro-F1 .7333、ECE .1658。自然会話データではなくプロトコル検証のみ。既存 53 アニメーション ID への採用判断はしない。
 
-- 採用モデル: 0 件（0 bytes 追加）。
-- 参考: 既存 Stage 12 小型モデルは重み 1.9–7.5KB だが、authored eval の水準であり実会話での面白さ/安全性の人間評価は未検証。
-- 将来必要: 実ユーザーではなく公開/同意済み自然日本語会話での human-labelled 評価、文脈依存の皮肉/内輪ネタ/不快回避の安全性検証。
+## 4. 結論
+
+- **採用モデル 0 件・0 bytes**。humor/body ともに教師優位が事前基準を満たさず、`CAPACITY_ACCURACY_TRADEOFF.csv` の 1/5/10/20MB 学生は未学習。既存 Stage 12 小型モデル（決定木 1,945B / linear 3,029B / MLP 7,465B）は authored eval で高得点だが、文献/監査どおり authored 特徴の天井であり自然会話・面白さの人間評価ではない。
+- 将来: 自然/同意済み日本語会話での human-labelled 評価、皮肉・内輪ネタ・不快回避・安全の検証、既存ルールとの Hybrid（教師は候補生成のみ）。実機/実 API は未実施。

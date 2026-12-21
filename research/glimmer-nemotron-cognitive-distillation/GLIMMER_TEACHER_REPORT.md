@@ -1,66 +1,76 @@
-# Glimmer 教師レポート（Muse Glimmer 1.5 30B）
+# Glimmer 教師レポート（Muse Glimmer 1.5 30B / L4 INT4 pilot）
 
-- 対象モデル: `meta-models/Muse-Glimmer-1.5-30B`（revision `4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa`）
+- 対象: `meta-models/Muse-Glimmer-1.5-30B`（revision `4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa`）
+- 実行形態: `meta-models/Muse-Glimmer-1.5-30B-GGUF` の公式 INT4 Q4_K + mmproj を llama.cpp CUDA（localhost, port 8090）で実行
+- GPU: NVIDIA L4 23.66GB（sm89）。A100 は HTTP 503 のため、ユーザー更新で許可された L4 を使用。T4 未使用。
 - ライセンス: Apache-2.0 + Muse Glimmer Usage Policy（`licenses/`、`LICENSE_AUDIT.md`）
-- 実行状況: **未実行（A100 取得待ち・HTTP 503）**。本ファイルは準備・仕様・評価設計を記録し、実行後に結果を追記する。
+- 実行結果: **完了（画面 79/79、動画 core 36/36 unique、vision_only 20 は未回収）**。有料 API 0 回。
 
-## 1. モデル仕様（公式モデルカード確認）
+## 1. 配備・実行条件
 
-- 約 29.6B パラメータの Dense 因果 Transformer + 知覚エンコーダ（ViT-G/14 約 1.8B）。
-- 入力: テキスト・画像・動画（ネイティブ動画対応）。出力: テキスト。**音声入出力は非対応**（Glimmer を音響認識モデルとして扱わない）。
-- コンテキスト: 1M+ 対応だが、最初から確保せず 8K から開始（本研究の server は `-c 8192`）。必要なら 16K/32K へ実測調整。
-- 元 BF16 重みは 59.6GB で A100 40GB に載らない。A100 40GB では公式推奨の `Muse-Glimmer-1.5-30B-GGUF`（INT4 Q4_K 15.69GB + mmproj 1.66GB）を llama.cpp（PR #35153 merged into master 2026-12-18）で使う方針。80GB 以上なら BF16 も候補だが、本 pilot では公式 INT4 を優先し、量子化差分は未計測と明記する。
-- 公式推奨の推論設定: temperature 1.0, top_p 0.95, top_k 64, reasoning_effort low/medium/high/xhigh。本研究では構造化 JSON の再現性のため temperature 0 / seed 42 / reasoning_effort low で固定し、設定を meta に保存する（モデルカード推奨との差を明記）。
-- 取得ファイルと SHA-256:
-  - `Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf` 15,686,273,440 B `ded20b3bb3e98b9872a53e6e4c59b4b2e4c77d793c9559ac5c534d415addeb91`
-  - `mmproj-Muse-Glimmer-1.5-30B-INT4.gguf` 1,664,293,760 B `7b7ccaf0d05732d42c6c41add16616086cffdf426c7c55b9460db82429da2827`
+| 項目 | 実測/設定 |
+|---|---|
+| 重み | `Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf` 15,686,273,440 B（SHA-256 `ded20b3bb3e98b9872a53e6e4c59b4b2e4c77d793c9559ac5c534d415addeb91`）+ `mmproj-Muse-Glimmer-1.5-30B-INT4.gguf` 1,664,293,760 B（`7b7ccaf0d05732d42c6c41add16616086cffdf426c7c55b9460db82429da2827`） |
+| llama.cpp | master（Glimmer 1.5 vision/video 対応 PR #35153 が 2026-12-18 にマージ済み）。ソースを CUDA (`GGML_CUDA=ON`, sm89) でビルド、`llama-server` target 成功。ビルド+GGUF 取得は並列で約 13 分（04:28:38–04:41:36 UTC）。 |
+| server 設定 | `-ngl 999 -fa on -c 8192 --parallel 1 --image-max-tokens 768 --jinja`、localhost 8090（8080 は使用中）。起動〜health まで 56.1s。 |
+| draft | 使用しない（Draft/DFlash-2 は初期段階で省略。速度は後述）。 |
+| プロンプト | `gl-screen-v1+video-v1`。temperature 0.0、seed 42、reasoning_effort low、画像最大辺 448px JPEG。画面は画像 + AX/OCR 可視行（最大 120 行）、動画は cutoff 以下の 1fps フレーム + ASR 字幕。 |
+| コンテキスト/バッチ | 8192 tokens、batch=1。BF16 59.6GB は L4 24GB に非搭載、A100 40GB でも不能のため公式 INT4 を採用（BF16 比の量子化影響は未計測）。 |
 
-## 2. 蒸留対象能力（本研究で扱う範囲）
+## 2. 画面理解 pilot（Stage 2 実画面 test 79、凍結データ再利用）
 
-1. 画面・映像理解:
-   - YouTube: 字幕と画面の対応、話者・話題・重要場面（Stage 15 動画 + 既存画面参照）
-   - X・SNS: 投稿構造、ミーム・皮肉、重要点（Stage 2 実画面 test の x_sns 32 画面）
-   - Web: 記事本文・広告・コメント分離、見出し・主張・根拠（Stage 2 Web 17 画面 + 未知サイト 11 画面）
-   - ゲーム: Stage 13 fixture（DINOv2 が強いため、差分価値が確認できた場合のみ小規模追加）
-   - アニメ: 既存権利データなし。未知場面での棄権設計と将来課題として扱う
-2. 認知・文脈理解: 時系列、因果/共起、伏線、自発考察候補、重要情報、既存記憶関連、関心推定、会話圧縮
-3. ユーモア・感情・身体表現: 日本語の冗談・皮肉・ツッコミ候補、不適切/拒否/反復抑制、53 アニメ ID との対応（既存定義を再利用）
-4. 将来拡張: 学習つまずき、勉強/集中/休憩、数式・図表重要性（UI 実装はせず認識研究のみ）
+入力: `data/pilot/glimmer_screen_inputs.jsonl` の test 79（x_sns 32 / youtube 19 / web 17 / unknown_site 11; ja 17 / en 35 / zh-Hant 16 / zh-Hans 11）。参照: DOM 弱参照（人間 GT 0）。ランナーは 1 件ごとに JSONL 追記・flush、成功済みは再開スキップ。
 
-## 3. 入力パイロット設計
+### 2.1 実行・レイテンシ
 
-### 3.1 画面（Stage 2 実画面 test 79、既存弱参照と同一比較）
+- 実行: 13:47:59–14:05:56 JST、**79/79 parsed・0 error**（初回 220 token で parse error が出たためプロンプトを簡潔化し max_tokens 340 で再実行）。
+- レイテンシ: 平均 **13.63 s/件**、中央値 13.33s、p95 18.45s（L4、INT4、画像 448px、768 image tokens、出力最大 340 tokens）。これは Android 実機性能ではない。
 
-- 入力: 1 枚のスクリーンショット + 端末で得られる AX/OCR 可視行（`dom.lines` 順序、最大 120 行）。画像は最大辺 448px JPEG。
-- プロンプト（`scripts/run_glimmer_teacher.py`, `gl-screen-v1`）: 画面カテゴリ（sns/youtube/web/other）、帰属 source、タイトル、最大 4 つの重要点（可視言語・逐語寄り）、不確実フラグを厳格 JSON で要求。参照テキスト・正解・答えトークンは渡さない。
-- 評価: Stage 2 の `stage2_eval.evaluate_predictions` をそのまま再利用。category/attribution/title 正答率、important_coverage、point_grounded_rate、mean_unsupported_token_rate、uncertain_rate。既存ルール C（`C_ax_ocr_title_rules`）と Qwen3-VL-2B の凍結 per-item 結果に matched 比較（対応のある McNemar、bootstrap 差）。
-- 参考既存値（test 79、弱参照）: C は category .9747 / attribution 1.000 / title .8987 / important_coverage .6013 / grounded .7061 / unsupported .2542。Qwen3-VL-2B は category .6456 / attribution .6329 / title .5316 / grounded .2500。人間 GT 0。
-- 劣化入力 ablation: `--prompt-mode vision_only`（可視行なし画像のみ）を 20 件（余力があれば全 79 件）で比較予定。
+### 2.2 結果（`results/glimmer/screen_eval.json`）
 
-### 3.2 動画時系列（Stage 15 test 2 本・future-blind）
+| 指標 | Glimmer INT4 | 既存 Stage2 C（rules） | 差 |
+|---|---:|---:|---:|
+| category accuracy | **.8861** | .9747 | -8.86pp（McNemar p=.0156） |
+| attribution accuracy | **.7848** | 1.0000 | -21.52pp（p=1.5e-5） |
+| title accuracy | **.6329** | .8987 | -26.58pp（p=1.9e-5） |
+| important coverage | **.4177** | .6013 | -18.35pp（bootstrap CI [-.269, -.101]） |
+| point grounded rate | .6835（n=74 で .7207） | .7061 | 有意差なし |
+| mean unsupported token rate | .2833 | .2542 | やや悪化（対応 subset .2631 vs .2542） |
+| uncertain rate | .0127 | 0.0000 | — |
 
-- 対象: 最短 test 動画 2 本 `4-H_and_NASA`（63.3s）、`SpaceToGround`（97.1s）。test 65 問（current_topic 16 / claim_evidence 14 / visual_frame 10 / unanswerable_future 8 / unanswerable_absent 8 / past_connection 5 / odd_one_out 4）。事前登録 core 36 問を主 pilot とする。
-- ネイティブ動画入力の代替: 1fps フレームから cutoff 以下の時刻だけを選択し、cutoff 以前の字幕セグメント（ASR）と共に時系列順で提示。**cutoff より後の字幕・フレーム・未来情報は一切与えない**。OCR は字幕/可視テキストに限定。
-- プロンプト（`gl-video-v1`）: `{abstain, answer, evidence_ids, confidence, reason_code}` の厳格 JSON。unanswerable_future/absent は棄権、visual_frame は見えるもののみ、odd_one_out は options から選択。
-- 評価: Stage 15 の answer/evidence/abstain 指標を再実装し、同一 qid の Stage 15 メソッド E（および A/B/C）の凍結 per-item 記録と比較。answer_correct は gold_answer_tokens のカバレッジ ≥0.5、unanswerable は abstain 正解/幻覚。弱参照であり人間 GT ではない。
+カテゴリ別: YouTube category/attr/title 1.0/0.842/1.0、X/SNS 1.0/1.0/**.281**、Web 1.0/**.353**/1.0、未知サイト **.182**/.727/.455、重要カバレッジは Web **.103**・YouTube .526・SNS .477・未知 .545。言語別: ja category .765 / title .471 / grounded .980 / unsupported .037、en title .657 / grounded .352 / unsupported **.554**、zh-Hans category .818 / title .818 / grounded 1.0、zh-Hant category .875 / title .625 / grounded .875。
+**結論: 画面意味理解で Glimmer 30B INT4 は既存ルールを上回らず、単独置換・蒸留の根拠にならない。**
 
-## 4. 実行予定コマンド
+## 3. 動画時系列 pilot（Stage 15 最短 test 2 本、core 36 問）
 
-`REPRODUCE.md` §5 の通り。`scripts/colab_setup_glimmer.py` が llama.cpp CUDA ビルドと公式 GGUF ダウンロードを並列実行し、`scripts/colab_start_glimmer_server.py` が `127.0.0.1:8080` で起動・health 確認。`scripts/run_glimmer_teacher.py` は resumable に結果 JSONL と meta（latency/usage/画像 SHA-256）を保存する。
+入力: `4-H_and_NASA`（63.3s）/`SpaceToGround`（97.1s）、cutoff 以下の 1fps フレーム + 同時刻以前の ASR 字幕、未来フレーム・未来字幕・キーフレームキャプション・gold は遮断。ネイティブ動画/音声/OCR なし。
 
-## 5. 実行結果
+### 3.1 実行・レイテンシ
 
-**NOT EXECUTED — A100/H100/H200 を取得できず（A100 HTTP 503、H100 entitlement 拒否）。L4/T4 フォールバックは禁止のため未実行。有料 API 0 回、消費 CU 0.00。**
+- 実行: 13:55–14:14 JST 頃（初回 max_tokens 140 で parse error 多数 → 240 で失敗 item を再試行、成功済み 2 件は再利用）。最終 unique **36 件中 parsed 33・parse error 3**（`video_core_retry_attempts.jsonl` に初回失敗の記録）。再開分 34 件の平均 10.31s/件（p95 14.42s）。
+- 入力遮断: `tests/test_pilot_integrity.py` で全 frame_seconds/字幕開始が cutoff 以下であることを検証。`unanswerable_*` には未来/欠損情報を与えていない。
+- 注: この動画評価は core 36 のみ。事前登録 core の範囲で比較し、全 65 問の外挿はしない。
 
-- 画面 pilot: 未実行
-- 動画 pilot: 未実行
-- vision_only ablation: 未実行
-- 教師優位の判定: 未判定（蒸留前提を満たさない）
-- 実測 VRAM / レイテンシ / 精度: なし（推測値を実測として記載しない）
+### 3.2 結果（`results/glimmer/video_eval.json`）
 
-## 6. 既知の限界
+| 指標 | Glimmer (n=36) | Stage15 E（同一 qid 36） |
+|---|---:|---:|
+| answer accuracy | **.6667** | **.9167** |
+| evidence accuracy | **.6667** | .9167 |
+| attr/evidence一致 | .6667 | .9167 |
+| important coverage | **.6979** | .9167 |
+| unanswerable abstention recall | **1.000** (12/12) | 1.000 |
+| hallucination rate unanswerable | **0.000** | 0.000 |
+| over-abstention rate answerable | **.125** | .000 |
 
-- 弱参照（DOM/ASR/キーフレーム由来）に対する評価であり、人間の意味理解・面白さ・重要度評価ではない。
-- INT4 Q4_K の量子化劣化は BF16 比で未計測。A100 40GB で BF16 は不可。
-- 実 YouTube/X アプリのネイティブ画面・字幕・DRM は扱わない。Stage 2 公開画面参照と NASA 公共動画のみ。
-- 動画はネイティブ動画入力ではなく 1fps フレーム + ASR 代替。フレーム間の細かい動き・音響感情は扱わず、音響は既存研究に委ねる。
+タスク別: past_connection 3/3、odd_one_out 3/3 は良好。claim_evidence .833、current_topic .667 だが、**visual_frame は .167（evidence 0）**、unknown/future ではない answerable visual の失敗が大きい。parse error 3 件は未回答扱い（評価で棄権に倒す）。**結論: 教師は既存 Stage15 E を上回らず、蒸留不採用。**
+
+## 4. vision_only ablation（未完了）
+
+20 件（test 先頭）で AX/OCR 可視行を除く画像のみモードを開始したが、pilot 上限 CU 内での session 停止までに出力を回収できなかった。`logs/l4_pilot/glimmer_vision_only.log` に 12/20 時点（parse_error 1）までの部分ログのみ保存。**ablation の数値は主張しない。**
+
+## 5. 限界・再評価提案
+
+- BF16・A100 80GB・ネイティブ動画・高解像度画像・別プロンプトでの結果ではない。Q4_K の量子化影響、画像トークン 768 制限、重要点を 2–3 個に絞った指示（カバレッジ低下の一因）、reasoning_effort low/temp 0 の影響は未分離。
+- 既存 C は Stage 2 の DOM/AX+OCR ルールで、Glimmer は可視行を入力に持つ。教師の強みは assigned-language の一部や grounded 日本語にあるが、総合・未知レイアウト・タイトル/帰属/重要点で劣る。
+- 実 UI スクリーンは既存研究の一時画像を評価のみに使用（画像は未コミット）。人間評価は 0 件。L4 の結果を Android 実機・製品性能として扱わない。

@@ -1,0 +1,24 @@
+0.00.039.277 I srv  llama_server: initializing ...
+0.00.039.301 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.041.617 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.050.735 I srv    load_model: loading model '/content/gl/models/Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf'
+0.01.100.285 W load: setting token '<|message|>' (200023) attribute to USER_DEFINED (16), old attributes: 8
+0.01.104.524 W load: setting token '<|start|>' (200022) attribute to USER_DEFINED (16), old attributes: 8
+0.49.780.810 I cmn          init: llama threadpool init, n_threads = 6
+0.54.846.506 I srv    load_model: loaded multimodal model, '/content/gl/models/mmproj-Muse-Glimmer-1.5-30B-INT4.gguf'
+0.54.914.862 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 8192, kv_unified = 'false'
+0.54.914.975 I srv    load_model: prompt sharing between slots is disabled: single slot
+0.54.947.868 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+0.54.948.053 I srv  server_run_i: model loaded
+0.54.948.600 I srv  server_on_li: listening on http://localhost:8090
+1.31.919.960 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+1.31.920.353 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+1.39.651.378 I slot print_timing: id  0 | task 0 | n_gen =    100, tg =  15.69 t/s, tg_3s =  15.85 t/s
+1.42.707.533 I slot print_timing: id  0 | task 0 | n_gen =    148, tg =  15.70 t/s, tg_3s =  15.71 t/s
+1.45.765.017 I slot print_timing: id  0 | task 0 | n_gen =    196, tg =  15.70 t/s, tg_3s =  15.70 t/s
+1.47.231.309 I slot print_timing: id  0 | task 0 | prompt eval time =    1422.68 ms /   724 tokens (    1.97 ms per token,   508.90 tokens per second)
+1.47.231.322 I slot print_timing: id  0 | task 0 |        eval time =   13888.15 ms /   219 tokens (   63.71 ms per token,    15.70 tokens per second)
+1.47.231.323 I slot print_timing: id  0 | task 0 |       total time =   15310.84 ms /   943 tokens
+1.47.231.353 I slot print_timing: id  0 | task 0 |    graphs reused =        217
+1.47.231.354 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+1.47.231.513 I slot      release: id  0 | task 0 | stop processing: n_tokens = 942, truncated = 0

@@ -59,8 +59,9 @@ def main() -> None:
     print(f"GPU={gpu_name} VRAM={vram_gb:.1f}GB cap={cap} cuda={torch.cuda.is_available()}", flush=True)
     if cap[0] < 8:
         raise SystemExit("GPU compute capability below 8.0 (Ampere); refusing unsupported runtime.")
-    if ("A100" not in gpu_name) and ("H100" not in gpu_name) and ("H200" not in gpu_name):
-        raise SystemExit(f"GPU is not A100/H100/H200: {gpu_name}; L4/T4 fallback is forbidden.")
+    allowed_gpu = any(x in gpu_name for x in ("A100", "H100", "H200", "L4"))
+    if not allowed_gpu or ("L4" in gpu_name and vram_gb < 22.0):
+        raise SystemExit(f"GPU not allowed (A100/H100/H200/L4 24GB only; T4 forbidden): {gpu_name} {vram_gb:.1f}GB")
 
     items = load_jsonl(Path(args.inputs))
     if args.split:

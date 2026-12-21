@@ -2,46 +2,31 @@
 
 すべて JST 基準（UTC 併記箇所あり）。
 
-## 2026-12-21 06:20 JST（開始〜待機中）
+## 2026-12-21 06:20 JST（初回・P0 完了〜A100 待機）
 
-### 完了
-- リポジトリ状態・main（`3a5ba66`）・Issue #31・PR 一覧（#33 Draft、#32 docs、#30/#25/#23 conflicting）・並行研究/Phase 14–19 の監査を実施し、`EXISTING_RESEARCH_AUDIT.md` を作成。
-- 研究ブランチ `research/glimmer-nemotron-cognitive-distillation` を `origin/main` から独立 worktree に作成。main・製品コード・既存研究ブランチ・他 worktree は未変更。
-- 既存研究の凍結コピー 143 ファイル（Stage 2/12/13/14/15 の入力・参照・既存結果・コード）を `inputs/prior/` に保存し、SHA-256 マニフェストを生成。
-- 教師可視入力と参照を分離した pilot データを作成:
-  - Glimmer screen: 302 画面（train 168 / calib 55 / test 79; test は x_sns 32, youtube 19, web 17, unknown_site 11; ja/en/zh-Hant/zh-Hans）
-  - Glimmer video: Stage 15 test 動画 2 本（4-H_and_NASA 63.3s、SpaceToGround 97.1s）の 65 問、事前登録 core 36 問
-  - Nemotron: 538 入力（Stage 12 eval 360、body subset 60、authored protocol probes 86、Stage 15 fact/abstain subset 32）
-- 既存 Stage 12 ベースラインの per-item 決定を凍結コードから CPU 再計算（fixed_rules acc4 .8917、body top-1 .2778、small_mlp acc4 1.000 等）。
-- NASA 短編 2 本を再取得し 1fps フレーム 160 枚を一時領域に生成（repo 非同梱）。Stage 2 一時画像 302 枚の SHA-256 は 302/302 一致。
-- 再現用コード、Colab セットアップ/起動/評価スクリプト、単体テスト 11 件を作成し全件成功。
-- ライセンス全文・モデルカード・利用条件を `licenses/` に保存し `LICENSE_AUDIT.md` を作成。
-- 教師モデル用 Colab バンドル（コード 7.2MB、動画/frames 19.5MB、画面画像 20.0MB、任意 s14-data 26.6MB）を作成。
+- 既存研究監査、研究ブランチ独立作成、凍結入力 143 ファイル、pilot 入力/参照分離、CPU ベースライン再計算、動画/画面一時アセット、ライセンス監査、再現コード/テスト 11 件、全成果物の雛形を作成。
+- A100 を 3 回試行（2026-12-20 20:53Z / 21:17Z / 21:40Z、20 分間隔）したがすべて HTTP 503。commit `8752da69` として保存・push・Issue #31 追記済み（0 CU、有料 API 0）。
 
-### GPU 待機・障害
-- CU 開始残高 74.39 CU、usage 0.00/hr、active 0。
-- `engawa-glimmer-pilot` で A100 確保を試行:
-  - 2026-12-20 20:53:50–20:57:18 UTC（attempt 1/3）: HTTP 503（A100 capacity unavailable）。セッション未作成。
-  - 2026-12-20 21:02Z 頃: H100 試行 -> アカウントの quota/entitlement で拒否。
-  - 2026-12-20 21:05Z 頃: A100 --high-mem 試行 -> HTTP 503。
-  - 2026-12-20 21:17:18–21:20:41 UTC（attempt 2/3、20 分後）: HTTP 503。
-  - 2026-12-20 21:40:41–21:44:04 UTC（attempt 3/3、20 分後）: HTTP 503。スクリプト EXHAUSTED、セッション未作成。
-- L4/T4 へのフォールバックは行っていない。GPU 研究（教師推論・蒸留学習）は未開始。
-- 再試行は軽量スクリプト `scripts/colab_a100_retry.ps1`（20 分間隔、最大 3 回）のみで、待機中の LLM 推論は行っていない。他セッションへの干渉なし。
-- 最終確認（21:45Z / 06:45 JST）: 残高 74.39 CU、Usage rate 0.00/hr、Active assignments 0、sessions なし、消費 CU 0.00、有料 API 0 回。ログは `logs/a100_retry.log`。
+## 2026-12-21 12:53–14:32 JST（再開・GPU 方針更新・L4 pilot）
 
-### 次の作業（A100 確保後）
-1. Colab にバンドルをアップロードし bootstrap。
-2. Nemotron BF16 を accuracy/throughput で 538 入力に実行。
-3. Glimmer 1.5 30B 公式 INT4 GGUF + llama.cpp CUDA を準備し、screen test 79（full、余力で vision_only ablation）と video core 36 を実行。
-4. 結果を回収・評価し、CU 使用を記録して自セッションを停止。
-5. 教師優位が確認された軸のみ容量別蒸留候補を検討。結果を各レポート/CSV に反映し commit/push/Issue #31 追記。
+1. **再開・P0 繰り返さず**: `RESEARCH_STATE.json` / `REPRODUCE.md` / 前回 GPU 記録を確認。凍結済み `data/pilot`・`inputs/prior` は再生成せず再利用。
+2. **A100 追加試行**: 12:53 JST に A100 を 1 回再試行 → HTTP 503。ユーザー指示で **L4 24GB 許可**（優先順 A10080/H100+ → A10040 → L4、T4 禁止）を受領。実行中の A100 リトライを停止。
+3. **L4 セッション確保**: `engawa-glimmer-pilot-l4` 作成成功（NVIDIA L4 23.66GB, sm89, 12 vCPU, 252GB disk, rate 2.73 CU/hr, 残高 74.39 CU）。教師同時常駐なしで順次実行。
+4. **バンドル/データ展開**: 凍結研究コード・凍結入力・Glimmer/Nemotron 用資産（NASA 2 動画・1fps 160 フレーム、Stage 2 一時画面 302 枚）を Colab にアップロード、bootstrap で展開（302 画面・フレームあり）。
+5. **Nemotron BF16 実行**:
+   - 依存準備成功（transformers 5.27.1 / torch 2.14.1+cu130、L4）。
+   - accuracy mode 538 件（13:32:11–13:34:26 JST）: errors 0、平均 0.251s/件、peak VRAM 17.12GB、load 67.17s（初回取得込み）。
+   - throughput mode 538 件（13:36:02–13:38:24 JST）: errors 0、平均 0.264s/件、load 14.02s（キャッシュ）。accuracy 精度 .8086 vs .7918、一致率 .9089、speedup .951x。
+   - 結果・meta をダウンロード、CPU で評価（`results/nemotron/eval_summary.json`, `predictions_eval.csv`）。
+6. **Glimmer INT4 GGUF 準備**: llama.cpp master（PR #35153 merged）を CUDA sm89 でビルド + 公式 `INT4-Q4_K` 15.69GB と `mmproj` 1.66GB を並列取得、SHA/size 検証（約 13 分）。
+7. **Glimmer server 起動**: port 8080 使用中のため 8090、ctx 8192 / batch 1 / image-max-tokens 768 / `--jinja`、draft なし。health 56.1s。
+8. **Glimmer 画面 test 79**: 初回 220 token で parse error が出たためプロンプト簡潔化・max_tokens 340 で削除/再実行。13:47:59–14:05:56 JST、79/79 parsed・0 error、平均 13.63s/件。評価: category .8861 / attr .7848 / title .6329 / coverage .4177 で既存 Stage2 C に有意に劣後。
+9. **Glimmer 動画 core 36**: max_tokens 140 で parse error 多発 → 240 で再試行・成功済み再利用。unique 36（parsed 33 / parse error 3）、再開分 34 件平均 10.31s/件。answer .6667 / evidence .6667 / abstain 1.0 vs Stage15 E 同一 qid .9167/.9167/1.0。未来遮断入力のテスト済み。
+10. **vision_only ablation 20**: 開始したが L4 session 停止までに出力を回収できず未完了（部分ログ 12/20 のみ `logs/l4_pilot/glimmer_vision_only.log`）。数値主張しない。
+11. **セッション停止**: 14:32:12 JST に `colab stop -s engawa-glimmer-pilot-l4`。停止後 `sessions` なし、active 0、rate 0.00/hr、残高 **71.46 CU**、消費 **2.93 CU**（pilot 上限 3 CU 内、残高 30 CU 以上）。
+12. **蒸留判定**: 全 8 軸で教師優位の事前基準未達 → 新規学生 0 件・0 bytes。容量 1/5/10/20MB は未学習として記録。
+13. **成果物更新**: 各レポート/CSV/失敗事例/状態/CU/README/REPRODUCE/ライセンス/ログを更新。`tests` 15 件成功、`SHA256SUMS.txt` 230 エントリ再生成・検証。commit/push/Issue #31 追記を実施。
 
-### 現在の状態
-**`blocked_gpu_unavailable`（3 回の A100 リトライが HTTP 503、GPU 研究未開始・0 CU・有料 API 0 回）。状態保存して停止。**
-A100 確保後の再開は `REPRODUCE.md` §2–§6 の通り。バックグラウンドの GPU セッション・再試行プロセスは残していない。
+## 現在の状態
 
-### 2026-12-21 06:45 JST（ブロック確定・成果物確定）
-- 最終テスト 11 件成功、全必須成果物を作成、`scripts/make_checksums.py` / `verify_sums.py` で SHA-256 を検証。
-- 教師出力・評価ベクトル・採用候補モデルは未生成（0 bytes・捏造なし）。`results/README.md` と `models/README.md` に状態を明記。
-- commit / push / Issue #31 追記 / remote SHA 一致確認を実施（結果は最終回答と Issue #31 を参照）。
+**`pilot_completed_no_distillation`**。L4 pilot 完了、教師出力・評価・ログ保存済み、追加候補モデルなし（0 bytes）。有料 API 0 回、消費 2.93 CU、自セッション停止済み（active 0）。次回は別予算・別承認で A100 80GB/BF16、ネイティブ動画、natural 評価を検討する。

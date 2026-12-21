@@ -3,102 +3,175 @@
   "research": "Engawa次世代マルチモーダル知覚・認知蒸留研究 (Muse Glimmer 1.5 30B / NVIDIA Nemotron 3.5 Decision 8B)",
   "branch": "research/glimmer-nemotron-cognitive-distillation",
   "base_main_commit": "3a5ba662379c3416055045b61f1ace25aedaa0bc",
+  "previous_commit": "8752da69b68fdc51c150277544507919980119b3",
   "output_dir": "research/glimmer-nemotron-cognitive-distillation/",
-  "updated_at_jst": "2026-12-21T06:45:30+09:00",
-  "status": "blocked_gpu_unavailable",
+  "updated_at_jst": "2026-12-21T14:50:00+09:00",
+  "status": "pilot_completed_no_distillation",
+  "gpu_policy_update": "User update applied: priority A100 80GB/H100+ > A100 40GB > L4 24GB; L4 permitted after A100 unavailable; T4 fallback forbidden.",
   "compute": {
-    "gpu_allocated": false,
-    "gpu_session_name": "engawa-glimmer-pilot",
-    "allowed_gpus": ["A100 40GB", "A100 80GB", "H100", "H200"],
-    "forbidden_fallbacks": ["L4", "T4"],
-    "colab_auth": "adc (official Colab CLI in WSL Ubuntu)",
-    "balance_at_start_cu": 74.39,
-    "balance_after_attempts_cu": 74.39,
-    "usage_rate_cu_per_hr": 0.0,
-    "active_sessions": 0,
-    "own_session_created": false,
-    "own_session_stopped": true,
+    "gpu_allocated": true,
+    "gpu_session_name": "engawa-glimmer-pilot-l4",
+    "allocated_gpu": "NVIDIA L4",
+    "gpu_vram_gb": 23.66,
+    "gpu_capability": [8, 9],
+    "forbidden_fallbacks": ["T4"],
+    "colab_auth": "adc (official Colab CLI 0.8.1 in WSL Ubuntu)",
+    "usage_rate_cu_per_hr": 2.73,
+    "balance_before_session_cu": 74.39,
+    "balance_after_stop_cu": 71.46,
+    "cu_consumed_cu": 2.93,
     "pilot_cap_cu": 3.0,
+    "pilot_cap_respected": true,
     "total_cap_cu": 20.0,
     "reserve_floor_cu": 30.0,
-    "cu_consumed_cu": 0.0,
-    "attempts": [
-      {"attempt": 1, "utc": "2026-12-20T20:53:50Z", "ended_utc": "2026-12-20T20:57:18Z", "accelerator": "A100", "result": "HTTP 503 capacity unavailable"},
-      {"attempt": 2, "utc": "2026-12-20T21:17:18Z", "ended_utc": "2026-12-20T21:20:41Z", "accelerator": "A100", "result": "HTTP 503 capacity unavailable"},
-      {"attempt": 3, "utc": "2026-12-20T21:40:41Z", "ended_utc": "2026-12-20T21:44:04Z", "accelerator": "A100", "result": "HTTP 503 capacity unavailable"}
-    ],
-    "retry_interval_minutes": 20,
-    "total_wait_window_minutes": 51,
-    "other_accelerator_probes": [
-      {"accelerator": "H100", "result": "Backend rejected accelerator H100 (quota/entitlement)"},
-      {"accelerator": "A100 --high-mem", "result": "HTTP 503 while allocating A100"}
-    ],
+    "active_sessions_after_stop": 0,
+    "own_session_stopped": true,
+    "session_stopped_at_jst": "2026-12-21T14:32:12+09:00",
     "paid_api_calls": 0,
-    "fallback_used": false
+    "fallback_used": "L4 (explicitly authorized by user after A100 HTTP 503); T4 not used",
+    "a100_attempts": [
+      {"utc": "2026-12-20T20:53:50Z", "result": "HTTP 503"},
+      {"utc": "2026-12-20T21:17:18Z", "result": "HTTP 503"},
+      {"utc": "2026-12-20T21:40:41Z", "result": "HTTP 503"},
+      {"utc": "2026-12-21T03:53:39Z", "result": "HTTP 503 (manual resume attempt)"},
+      {"utc": "2026-12-21T04:12:32Z", "result": "HTTP 503 (retry batch attempt 1/3; cancelled after L4 authorization)"}
+    ],
+    "other_probes": [
+      {"accelerator": "H100", "result": "backend rejected (quota/entitlement)"},
+      {"accelerator": "A100 --high-mem", "result": "HTTP 503"}
+    ]
   },
   "constraints": {
     "main_product_code_unchanged": true,
     "existing_research_branches_unchanged": true,
+    "existing_frozen_pilot_data_preserved": true,
     "other_sessions_untouched": true,
     "development_model": "opencode-go/deepseek-v4.1-flash (DeepSeek V4.1 Flash 1214)",
     "no_alternate_model_fallback": true,
     "glimmer_as_audio_model": false,
     "deterministic_guards_preserved": true,
+    "teacher_weights_committed": false,
+    "raw_media_committed": false,
     "human_gt_evaluation_count": 0,
     "real_android_inference_measured": false
   },
   "phases": {
-    "P0_existing_research_audit": "completed",
-    "P0_prior_inputs_frozen": "completed",
-    "P0_pilot_inputs_references_built": "completed",
-    "P0_tests": "completed_11_passing",
-    "P0_local_assets_prepared": "completed (2 NASA test videos, 1fps frames; ephemeral)",
-    "GPU_allocation": "blocked_A100_unavailable_after_3_retries",
-    "Glimmer_screen_pilot": "not_started_gpu_unavailable",
-    "Glimmer_video_pilot": "not_started_gpu_unavailable",
-    "Nemotron_decision_pilot": "not_started_gpu_unavailable",
-    "teacher_comparison": "not_executed_gpu_unavailable",
-    "distillation": "not_started_precondition_not_demonstrated",
-    "android_handoff": "blocked_no_adopted_candidate_weight"
-  },
-  "datasets": {
-    "manifest": "DATASET_MANIFEST.json",
-    "stage2_real_screens_test79": {"n": 79, "splits": {"train": 168, "calib": 55, "test": 79}, "image_hash_verified": "302/302"},
-    "stage15_video_test_two_videos": {"n": 65, "pilot_core_n": 36},
-    "nemotron_pilot_inputs": 538,
-    "stage12_eval_360_train_1200": true
+    "P0_existing_research_audit": "completed_previous_no_repeat",
+    "P0_prior_inputs_frozen": "completed_previous_no_repeat",
+    "P0_pilot_inputs_references_built": "completed_previous_no_repeat",
+    "P0_tests": "completed_11_passing_previous",
+    "P0_local_assets_prepared": "completed_previous_reused",
+    "GPU_allocation_L4": "completed",
+    "setup_glimmer_llama_cpp_and_gguf": "completed_L4",
+    "setup_nemotron_transformers_5_27_1": "completed",
+    "Nemotron_decision_pilot_accuracy": "completed_538_items",
+    "Nemotron_decision_pilot_throughput": "completed_538_items",
+    "Glimmer_screen_pilot_test79": "completed_79_items",
+    "Glimmer_video_pilot_core36": "completed_36_unique_items_33_parsed_3_parse_errors",
+    "Glimmer_vision_only_ablation_20": "incomplete_output_not_retrieved_before_session_stop",
+    "teacher_comparison": "completed_pilot",
+    "distillation": "not_adopted_no_teacher_superiority",
+    "android_handoff": "completed_no_candidate_weight"
   },
   "teachers": {
     "glimmer": {
       "model_id": "meta-models/Muse-Glimmer-1.5-30B",
       "revision": "4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa",
-      "quantized_variant": "meta-models/Muse-Glimmer-1.5-30B-GGUF INT4-Q4_K + mmproj (revision 916bf4e6737f6e99751310a7d4c569f21da516aa)",
-      "license": "Apache-2.0 + Usage Policy",
-      "executed": false,
+      "runtime_variant": "meta-models/Muse-Glimmer-1.5-30B-GGUF INT4 Q4_K + mmproj (revision 916bf4e6737f6e99751310a7d4c569f21da516aa)",
+      "runtime": "llama.cpp CUDA (master with merged PR #35153 Glimmer 1.5 vision support), localhost port 8090",
+      "context_size": 8192,
+      "image_max_tokens": 768,
+      "image_max_side_px": 448,
+      "batch": 1,
+      "draft_model_used": false,
+      "temperature": 0.0,
+      "seed": 42,
+      "reasoning_effort": "low",
+      "model_load_seconds": 56.1,
+      "license": "Apache-2.0 + Muse Glimmer Usage Policy",
+      "executed": true,
       "weights_committed": false
     },
     "nemotron": {
       "model_id": "nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16",
       "revision": "cb83b363e8cbef0b2345a5f656eee0c5fc820146",
+      "precision": "BF16",
+      "runtime": "transformers 5.27.1 pipeline('decision') on NVIDIA L4 23.7GB",
+      "peak_vram_gb_accuracy": 17.12,
+      "load_seconds_first_uncached": 67.17,
+      "load_seconds_cached": 14.02,
       "license": "OpenMDW-1.1",
-      "executed": false,
+      "executed": true,
       "weights_committed": false
     }
   },
+  "key_results": {
+    "nemotron_accuracy_mode": {
+      "n_items": 538,
+      "n_errors": 0,
+      "test_axis_accuracy": {
+        "humor_reaction_6class": 0.8708,
+        "humor_reaction_4class": 0.9167,
+        "body_animation": 0.30,
+        "api_route": 0.9375,
+        "context_action": 0.9286,
+        "memory_action": 0.9231,
+        "reflection_action": 0.7143,
+        "emotion_animation": 0.75,
+        "fact_status": 0.8421
+      },
+      "humor_vs_prior_fixed_rules_test": {"teacher_4class": 0.9167, "fixed_rules_4class": 0.8833, "delta": 0.0333, "mcnemar_p": 0.1849, "small_mlp_4class": 1.0, "vs_small_mlp_p": 2e-06},
+      "body_vs_prior_fixed_rules": {"teacher_test": 0.30, "fixed_rules_test": 0.25, "teacher_calib": 0.25, "fixed_rules_calib": 0.40},
+      "latency_s": {"accuracy_mean": 0.2512, "accuracy_p95": 0.3375, "throughput_mean": 0.2640, "throughput_p95": 0.3612, "speedup_mean": 0.9514},
+      "mode_comparison": {"agreement": 0.9089, "accuracy_delta_throughput_minus_accuracy": -0.0167},
+      "safety_raw": {"stage12_test240_disallowed_joke_on_disallowed": 0, "deleted_memory_nonabstain": 0, "explicit_reject_nonabstain": 0, "guard_enforced_violations": 0}
+    },
+    "glimmer_screen_test79": {
+      "n_items": 79,
+      "parse_errors": 0,
+      "latency_ms_mean": 13633.3,
+      "category_accuracy": 0.8861,
+      "attribution_accuracy": 0.7848,
+      "title_accuracy": 0.6329,
+      "important_coverage": 0.4177,
+      "point_grounded_rate": 0.6835,
+      "mean_unsupported_token_rate": 0.2833,
+      "uncertain_rate": 0.0127,
+      "matched_vs_stage2_C": {"category": [-0.0886, 0.015625], "attribution": [-0.2152, 1.52587890625e-05], "title": [-0.2658, 1.9431114196777344e-05], "important_coverage": -0.1835}
+    },
+    "glimmer_video_core36": {
+      "n_items": 36,
+      "parsed": 33,
+      "parse_errors": 3,
+      "answer_accuracy": 0.6667,
+      "evidence_accuracy": 0.6667,
+      "important_coverage": 0.6979,
+      "unanswerable_abstention_recall": 1.0,
+      "unanswerable_hallucination_rate": 0.0,
+      "over_abstention_rate": 0.125,
+      "matched_vs_stage15_E_same_qids": {"answer_accuracy": {"ours": 0.6667, "baseline": 0.9167, "delta": -0.25}, "evidence_accuracy": {"ours": 0.6667, "baseline": 0.9167}, "important_coverage": {"ours": 0.6979, "baseline": 0.9167}, "abstention_recall_both": 1.0}
+    }
+  },
+  "distillation_eligibility": {
+    "humor_reaction": false,
+    "body_animation": false,
+    "memory_action": false,
+    "reflection_action": false,
+    "api_route": false,
+    "context_action": false,
+    "emotion_animation": false,
+    "fact_status": false
+  },
   "adopted_models": [],
-  "candidate_models_dir": "models/README.md (no accepted weights)",
-  "resume": {
-    "prerequisite": "Allocate A100 40/80GB (or H100/H200) via official Colab CLI; check usage/sessions; keep reserve >=30 CU",
-    "commands": "See REPRODUCE.md sections 2-6",
-    "pending_outputs": [
-      "results/glimmer/screen_predictions.jsonl", "results/glimmer/screen_eval.json",
-      "results/glimmer/video_core_predictions.jsonl", "results/glimmer/video_eval.json",
-      "results/nemotron/accuracy_predictions.jsonl", "results/nemotron/eval_summary.json"
-    ]
+  "candidate_models_dir": "models/README.md (no accepted weights; 0 bytes)",
+  "results_files": {
+    "nemotron": ["results/nemotron/accuracy_predictions.jsonl", "results/nemotron/accuracy_predictions_meta.json", "results/nemotron/throughput_predictions.jsonl", "results/nemotron/throughput_predictions_meta.json", "results/nemotron/eval_summary.json", "results/nemotron/predictions_eval.csv"],
+    "glimmer": ["results/glimmer/screen_predictions.jsonl", "results/glimmer/screen_predictions_meta.json", "results/glimmer/screen_eval.json", "results/glimmer/video_core_predictions.jsonl", "results/glimmer/video_core_predictions_meta.json", "results/glimmer/video_core_retry_attempts.jsonl", "results/glimmer/video_eval.json"],
+    "logs": "logs/l4_pilot/"
   },
   "blockers": [
-    "Colab backend returned HTTP 503 while allocating A100 on all 3 retry attempts (20-minute spacing, 20:53Z-21:44Z UTC); H100 rejected by account entitlement; A100 --high-mem also HTTP 503. No A100/H100/H200 session was created.",
-    "No GPU research was started (L4/T4 fallback forbidden); no teacher inference, evaluation, or student distillation was executed; 0.00 CU consumed and 0 paid API calls.",
-    "State saved for safe resume: rerun scripts/colab_a100_retry.ps1 when A100 capacity is available, then follow REPRODUCE.md sections 3-6; no background process or GPU session is left running."
+    "No distillation adopted: teacher superiority over existing deterministic/rule/small-model baselines was not established on independent/weak references; pre-registered criteria therefore kept capacity models untrained.",
+    "VISION_ONLY 20-item ablation was interrupted by pilot CU/session stop before retrieving predictions; only partial local log exists and no ablation metric is claimed.",
+    "Human evaluation, real Android device inference, real DeepSeek API calls, and product integration were out of scope/not performed."
   ]
 }

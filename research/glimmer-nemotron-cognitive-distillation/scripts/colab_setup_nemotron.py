@@ -22,8 +22,12 @@ def main() -> None:
         name = torch.cuda.get_device_name(0)
         cap = torch.cuda.get_device_capability()
         status.update({"gpu": name, "torch": torch.__version__, "cuda": torch.version.cuda, "cap": list(cap)})
-        if not any(x in name for x in ("A100", "H100", "H200")) or cap[0] < 8:
-            raise RuntimeError(f"GPU not allowed: {name} cap={cap}")
+        vram_gb = torch.cuda.get_device_properties(0).total_memory / 1e9
+        if not any(x in name for x in ("A100", "H100", "H200", "L4")) or cap[0] < 8:
+            raise RuntimeError(f"GPU not allowed (T4 forbidden): {name} cap={cap}")
+        if "L4" in name and vram_gb < 22.0:
+            raise RuntimeError(f"L4 VRAM below 22GB: {vram_gb:.1f}")
+        status["vram_gb"] = vram_gb
         # Install Transformers 5.23+ (pipeline 'decision'); do not reinstall torch.
         r = subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-U", "transformers>=5.23.0",
                            "accelerate", "safetensors", "rapidfuzz"],
