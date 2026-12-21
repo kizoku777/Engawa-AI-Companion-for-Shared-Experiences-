@@ -1,6 +1,6 @@
 {
   "schema": "engawa-gpu-character-animation-manifest-v1",
-  "generated_at": "2026-12-21T11:18:48.893787+00:00",
+  "generated_at": "2026-12-21T14:47:17.928078+00:00",
   "branch": "research/gpu-character-animation-reconstruction",
   "base_commit": "0c027390cbf95728ce527a886decdae35a83a698",
   "reference_original": {
@@ -10,6 +10,18 @@
   },
   "gpu_used": false,
   "cu_used": 0.0,
+  "gpu_acquisition": {
+    "status": "failed_http_503_capacity_unavailable",
+    "attempts": {
+      "A100": 2,
+      "L4": 7
+    },
+    "session_created": false,
+    "balance_before_cu": 271.46,
+    "balance_after_cu": 271.46,
+    "active_sessions": 0,
+    "window_jst": "2026-12-21 23:10-23:45"
+  },
   "checksum_basis": "git blob bytes (LF-normalized via .gitattributes)",
   "files": [
     {
@@ -54,8 +66,8 @@
     },
     {
       "path": "CHARACTER_DESIGN_LOCK.md",
-      "sha256": "18a95e4c0847a953d63142dba1b38ca6435b2252ce9c758c4ca451b450ae3308",
-      "bytes": 4418,
+      "sha256": "a362df03367e7a534e1c25951c3ce81a310197baac0d92a65bf1c0d0865a6125",
+      "bytes": 4809,
       "category": "document_or_metadata",
       "generation": "cpu_audit_or_documentation",
       "gpu_generated": false,
@@ -94,8 +106,8 @@
     },
     {
       "path": "CU_USAGE.md",
-      "sha256": "f38ba5b35cdd23ddd74e00bf6b0e829d058cb3620074e1e86198745fdc5f7995",
-      "bytes": 1952,
+      "sha256": "ebc95dc013e3820d822fcc474994c580b8f7ca0e7394e356e9b6c1d08afc1582",
+      "bytes": 3813,
       "category": "document_or_metadata",
       "generation": "cpu_audit_or_documentation",
       "gpu_generated": false,
@@ -134,8 +146,8 @@
     },
     {
       "path": "FAILURE_CASES.json",
-      "sha256": "bc69251ee1cb3e8a82beed898fbc5b2676690be8c957c4197da4e98c3212a174",
-      "bytes": 4189,
+      "sha256": "83c1e61ea0d48fce676161bb12c29a00a05a8e56f4b37d1032a31fecc41d763f",
+      "bytes": 5344,
       "category": "document_or_metadata",
       "generation": "cpu_audit_or_documentation",
       "gpu_generated": false,
@@ -144,8 +156,8 @@
     },
     {
       "path": "FINAL_REPORT.md",
-      "sha256": "76760ff7f5421423cddc304ce88dd25d6ae8d40605fa70f1f01d0717b392e3ac",
-      "bytes": 8060,
+      "sha256": "94d14350dbea09f00bd113a7d1701de1d8ed469ec2d234b6e87b34d6ba66c953",
+      "bytes": 9245,
       "category": "document_or_metadata",
       "generation": "cpu_audit_or_documentation",
       "gpu_generated": false,
@@ -214,8 +226,8 @@
     },
     {
       "path": "PROGRESS.md",
-      "sha256": "aba40ce7001f28f28175579ecae37eeb6177532a4e9dd43dd54553c52fda8594",
-      "bytes": 1717,
+      "sha256": "3f166fc62be824c7105137460503ac760c0dc8db300d5502e45b9b529d01ad22",
+      "bytes": 2736,
       "category": "document_or_metadata",
       "generation": "cpu_audit_or_documentation",
       "gpu_generated": false,
@@ -244,8 +256,8 @@
     },
     {
       "path": "REPRODUCE.md",
-      "sha256": "c08125ddb6762e3bf0ea14b1a13ea6e1fe8fcc022049063c3cd68014323da0ce",
-      "bytes": 2527,
+      "sha256": "8a7ddac2f3be34e243f2b52e8ffd918c4ab97b86afaa723f8ae2e017fcaa2e9b",
+      "bytes": 3800,
       "category": "document_or_metadata",
       "generation": "cpu_audit_or_documentation",
       "gpu_generated": false,
@@ -254,8 +266,8 @@
     },
     {
       "path": "RESEARCH_STATE.json",
-      "sha256": "75a2002920da54e5d5db07231605a210984de9bd9455a39dc47dd2fb1cac72f0",
-      "bytes": 4069,
+      "sha256": "6cd1a95e88b0c31c867b995cf37fd82e18ae7eaa3b0946a2d53973983f28c0dc",
+      "bytes": 5795,
       "category": "document_or_metadata",
       "generation": "cpu_audit_or_documentation",
       "gpu_generated": false,
@@ -290,6 +302,146 @@
       "generation": "source_code_not_executed_gpu",
       "gpu_generated": false,
       "source": "this study",
+      "license_note": "Repository license / see LICENSE_AUDIT.md"
+    },
+    {
+      "path": "scripts/gpu/build_parts.py",
+      "sha256": "8eb90fba6966277935fc22d00f66f76c30ff13c3e4518ad2407ade445b7656aa",
+      "bytes": 17763,
+      "category": "gpu_pipeline_script_prepared",
+      "generation": "source_code_not_executed_on_gpu",
+      "gpu_generated": false,
+      "source": "this study (prepared during 2026-12-21 GPU resume attempt)",
+      "license_note": "Repository license / see LICENSE_AUDIT.md"
+    },
+    {
+      "path": "scripts/gpu/colab_jobcheck.py",
+      "sha256": "1e8ee205df8591d37d6b32298e4365d69696eea8677cdfebe24e526a8f99d905",
+      "bytes": 661,
+      "category": "gpu_pipeline_script_prepared",
+      "generation": "source_code_not_executed_on_gpu",
+      "gpu_generated": false,
+      "source": "this study (prepared during 2026-12-21 GPU resume attempt)",
+      "license_note": "Repository license / see LICENSE_AUDIT.md"
+    },
+    {
+      "path": "scripts/gpu/colab_launch.py",
+      "sha256": "dc4ef16b9ed7cbb8a68f77a02d2a8d24115a68f84c23b9033c7e5e6ff3496667",
+      "bytes": 899,
+      "category": "gpu_pipeline_script_prepared",
+      "generation": "source_code_not_executed_on_gpu",
+      "gpu_generated": false,
+      "source": "this study (prepared during 2026-12-21 GPU resume attempt)",
+      "license_note": "Repository license / see LICENSE_AUDIT.md"
+    },
+    {
+      "path": "scripts/gpu/itako_ctl.py",
+      "sha256": "602abddb30718acc93a1e24c6f2f47529874fd58f2c6ef97838e386f9e483bf6",
+      "bytes": 5371,
+      "category": "gpu_pipeline_script_prepared",
+      "generation": "source_code_not_executed_on_gpu",
+      "gpu_generated": false,
+      "source": "this study (prepared during 2026-12-21 GPU resume attempt)",
+      "license_note": "Repository license / see LICENSE_AUDIT.md"
+    },
+    {
+      "path": "scripts/gpu/local_composite.py",
+      "sha256": "f1e745e3783d97ead54b4d74bcbabaa912271c5ae160494832a5497270164acb",
+      "bytes": 8169,
+      "category": "gpu_pipeline_script_prepared",
+      "generation": "source_code_not_executed_on_gpu",
+      "gpu_generated": false,
+      "source": "this study (prepared during 2026-12-21 GPU resume attempt)",
+      "license_note": "Repository license / see LICENSE_AUDIT.md"
+    },
+    {
+      "path": "scripts/gpu/make_video_assets.py",
+      "sha256": "4ebeae1f17c5c264c8fe30db1bd3454e7eff5569fe53200ed63cf61ba34d1aa1",
+      "bytes": 10294,
+      "category": "gpu_pipeline_script_prepared",
+      "generation": "source_code_not_executed_on_gpu",
+      "gpu_generated": false,
+      "source": "this study (prepared during 2026-12-21 GPU resume attempt)",
+      "license_note": "Repository license / see LICENSE_AUDIT.md"
+    },
+    {
+      "path": "scripts/gpu/prep_ref.py",
+      "sha256": "0b46160abe82616d470d8b99589f5bc7dc174c8b1717cb36a476db30599108ad",
+      "bytes": 1473,
+      "category": "gpu_pipeline_script_prepared",
+      "generation": "source_code_not_executed_on_gpu",
+      "gpu_generated": false,
+      "source": "this study (prepared during 2026-12-21 GPU resume attempt)",
+      "license_note": "Repository license / see LICENSE_AUDIT.md"
+    },
+    {
+      "path": "scripts/gpu/probe.py",
+      "sha256": "277d398056bdf10b0a420f215b150d9d988ca24526b04d7e33def8db6ab48fb4",
+      "bytes": 2370,
+      "category": "gpu_pipeline_script_prepared",
+      "generation": "source_code_not_executed_on_gpu",
+      "gpu_generated": false,
+      "source": "this study (prepared during 2026-12-21 GPU resume attempt)",
+      "license_note": "Repository license / see LICENSE_AUDIT.md"
+    },
+    {
+      "path": "scripts/gpu/qwen_pilot.py",
+      "sha256": "8c2c9f3409f8fbed17f54c6c894970499e05d6ca9be242d33c823e15e2e792a3",
+      "bytes": 7737,
+      "category": "gpu_pipeline_script_prepared",
+      "generation": "source_code_not_executed_on_gpu",
+      "gpu_generated": false,
+      "source": "this study (prepared during 2026-12-21 GPU resume attempt)",
+      "license_note": "Repository license / see LICENSE_AUDIT.md"
+    },
+    {
+      "path": "scripts/gpu/README.md",
+      "sha256": "8c4f1bfa0e89149a0a89a64fdfa84d2331727adfd687937e7bb2e337c8b896c7",
+      "bytes": 6819,
+      "category": "script",
+      "generation": "source_code_not_executed_gpu",
+      "gpu_generated": false,
+      "source": "this study",
+      "license_note": "Repository license / see LICENSE_AUDIT.md"
+    },
+    {
+      "path": "scripts/gpu/sam2_parts.py",
+      "sha256": "b431be3013ffe08276ed57a72e7c232422dfecefabfaca24d221ecbe6849d1bf",
+      "bytes": 7123,
+      "category": "gpu_pipeline_script_prepared",
+      "generation": "source_code_not_executed_on_gpu",
+      "gpu_generated": false,
+      "source": "this study (prepared during 2026-12-21 GPU resume attempt)",
+      "license_note": "Repository license / see LICENSE_AUDIT.md"
+    },
+    {
+      "path": "scripts/gpu/setup_qwen.py",
+      "sha256": "007e566c94161fe60ea285619627205f9994c156e5f4f88737668b12869a4e76",
+      "bytes": 3805,
+      "category": "gpu_pipeline_script_prepared",
+      "generation": "source_code_not_executed_on_gpu",
+      "gpu_generated": false,
+      "source": "this study (prepared during 2026-12-21 GPU resume attempt)",
+      "license_note": "Repository license / see LICENSE_AUDIT.md"
+    },
+    {
+      "path": "scripts/gpu/setup_wan.py",
+      "sha256": "2afa8d4aa0f1e4395128b0613ed55227b64c6932581aaa1746df249e18c2c273",
+      "bytes": 1098,
+      "category": "gpu_pipeline_script_prepared",
+      "generation": "source_code_not_executed_on_gpu",
+      "gpu_generated": false,
+      "source": "this study (prepared during 2026-12-21 GPU resume attempt)",
+      "license_note": "Repository license / see LICENSE_AUDIT.md"
+    },
+    {
+      "path": "scripts/gpu/wan_pilot.py",
+      "sha256": "211af961aad14a9032deab3ddb38109aed8b4fb1708039768b1af70d6737bb5b",
+      "bytes": 8827,
+      "category": "gpu_pipeline_script_prepared",
+      "generation": "source_code_not_executed_on_gpu",
+      "gpu_generated": false,
+      "source": "this study (prepared during 2026-12-21 GPU resume attempt)",
       "license_note": "Repository license / see LICENSE_AUDIT.md"
     },
     {

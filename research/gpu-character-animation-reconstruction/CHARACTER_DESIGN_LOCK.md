@@ -2,7 +2,7 @@
 
 更新: 2026-12-21  
 研究ブランチ: `research/gpu-character-animation-reconstruction`  
-モデル: 調査・CPU処理のみ。GPU生成は未実行（後述の環境ブロッカー参照）。
+モデル: 調査・CPU処理のみ。GPU生成は未実行（認証済みColab CLIでA100/L4割当を試行したがHTTP 503で未取得。後述参照）。
 
 ## 1. 基準原画（正本・変更禁止）
 
@@ -40,4 +40,4 @@
 
 ## 5. 現在の制約（品質に関する誠実な注記）
 
-本環境ではColabブラウザ/API接続およびNVIDIA GPUが利用できず、Qwen-Image-Edit-2511等による画像編集は**未実行**（CU 0.00）。したがって本ファイルに新しいGPU基本原画候補は存在せず、`REFERENCE_BOARD.png` と `DESIGN_COMPARISON.png` は既存デザインの監査・比較ベースラインのみである。デザイン逸脱の評価は、GPU実行後に元原画監査と人間目視で行う。
+2026-12-21 23:06〜23:45 JST、認証済みColab CLI（WSL Ubuntu `/home/sou/.local/bin/colab --auth adc`）で残高271.46 CU・他セッション0を確認したが、A100×2回・L4×7回のセッション割当はすべてHTTP 503（容量不足）で失敗し、NVIDIA GPUもローカルにないため、Qwen-Image-Edit-2511等による画像編集は**未実行**（CU 0.00、セッション未作成）。したがって本ファイルに新しいGPU基本原画候補は存在せず、`REFERENCE_BOARD.png` と `DESIGN_COMPARISON.png` は既存デザインの監査・比較ベースラインのみである。デザイン逸脱の評価は、GPU実行後に元原画監査と人間目視で行う。GPU実行用パイプラインは `scripts/gpu/` に準備済み（未実行）。

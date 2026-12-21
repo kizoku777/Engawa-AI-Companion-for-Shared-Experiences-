@@ -1,13 +1,15 @@
 # FINAL_REPORT — Engawa GPU Character & Animation Reconstruction
 
-更新: 2026-12-21  
-ブランチ: `research/gpu-character-animation-reconstruction`（基点 `origin/main` `0c02739`）  
-モデル: `opencode-go/deepseek-v4.1-flash`  
-**CU使用: 0.00 / GPU生成: 未実行**
+更新: 2026-12-21 23:45 JST
+ブランチ: `research/gpu-character-animation-reconstruction`（基点 `origin/main` `0c02739`）
+モデル: `opencode-go/deepseek-v4.1-flash`
+**CU使用: 0.00 / GPU生成: 未実行（GPU割当HTTP 503・セッション未作成）**
 
 ## 1. 結論（先に事実）
 
-本研究のGPU必須部分（画像編集モデルによる基本原画制作、SAM2パーツ分割、Wan2.2 Image-to-Video、外部リグ比較用の新規素材）は、**Colabブラウザ/API接続がなく、CU残高・稼働中セッション・GPU/VRAMを確認できないため実行していない**。ローカルにNVIDIA GPUもない（AMD Radeon 760M 2GB、torch CPUのみ、diffusersなし）。予算・予備残高・他セッション非干渉の制約を守るため、GPUセッションは作成していない（0.00 CU、停止対象なし）。
+本研究のGPU必須部分（画像編集モデルによる基本原画制作、SAM2パーツ分割、Wan2.2 Image-to-Video、外部リグ比較用の新規素材）は、**認証済みColab CLIでA100×2回・L4×7回の割当を試行したが、すべてバックエンドHTTP 503（容量不足）でセッションを作成できず実行していない**。ライブ確認ではCU残高 **271.46 CU**、Usage rate 0.00/hr、Active assignments 0、稼働中セッション0（他担当セッションなし）。ローカルにNVIDIA GPUもない（AMD Radeon 760M 2GB、torch CPUのみ、diffusersなし）。23:45 JST時点で残高271.46のまま（消費0.00 CU）、停止対象セッションなし。指示「GPUを取得できない場合は状態保存して停止する。CPUによる代替研究を大量に行わない」に従い、GPU生成をCPUで代替せず状態を保存して停止した。
+
+GPU実行用パイプラインは `scripts/gpu/` に準備済み（[README](scripts/gpu/README.md)）: Qwen-Image-Edit-2511（Apache-2.0、Q4_K_M GGUF transformer + base encoder/VAE）、SAM2.1 hiera-large（Apache-2.0）、Wan2.2-TI2V-5B Diffusers（Apache-2.0）、およびローカルのマスク合成/パーツ排他分割・再合成検査/マット・アニメWebP・既存版比較MP4生成。**実GPUでは未実行**（生成時間・VRAMピーク・出力画質は未検証）。
 
 そのため、**GPU生成素材・新規リグ・目視で明確な品質向上を確認できるGPU比較映像は未完成**である。これは失敗として明記し、ベースラインCPU動画をGPU成果と偽装しない。
 
@@ -40,8 +42,9 @@
 - [ANDROID_INTEGRATION_HANDOFF.md](ANDROID_INTEGRATION_HANDOFF.md): 既存 `CHARACTER_PACK_SPEC.md` schema 1.0・既存53動作・LEGACYフォールバックを維持するハイブリッド統合設計。API呼び出し増加なし。
 - [CHARACTER_PACK_CANDIDATE.md](CHARACTER_PACK_CANDIDATE.md): 次段階のパック候補構成案（新規GPU素材未制作のため実パックではない）。
 - [PERFORMANCE_REPORT.md](PERFORMANCE_REPORT.md): CPU作業の実測と、実機性能未検証の明記。
-- [CU_USAGE.md](CU_USAGE.md): 0.00 CU、セッション未作成、残高/セッション確認不能の記録。
-- [FAILURE_CASES.json](FAILURE_CASES.json): GCA-F001〜F007（GPU/Colab未接続、ローカルGPUなし、未実行工程、ライセンス制約、ベースライン限界）。
+- [CU_USAGE.md](CU_USAGE.md): ライブ確認（残高271.46 CU・他セッション0）、A100/L4 HTTP 503試行ログ、0.00 CU・セッション未作成・停止対象なしの記録。
+- [FAILURE_CASES.json](FAILURE_CASES.json): GCA-F001〜F008（Colab CLI接続済みだがGPU割当HTTP 503、ローカルGPUなし、未実行工程、ライセンス制約、ベースライン限界）。
+- `scripts/gpu/`: GPU実行用パイプライン一式（[README](scripts/gpu/README.md)、実GPU未実行）。
 - [REPRODUCE.md](REPRODUCE.md): CPU再生成コマンドとGPU再開手順。
 - [ANTIGRAVITY_ART_QA_HANDOFF.md](ANTIGRAVITY_ART_QA_HANDOFF.md): 美術品質・描画品質確認をAntigravityへ引き継ぐためのチェックリストと現状サマリー。
 
@@ -54,8 +57,8 @@
 
 ## 4. 未達・次回再開時の優先事項
 
-1. **Colab A100以上/L4 24GBを確保**（開始前にCU残高・他セッション・GPU/VRAM・RAM/ディスク確認、pilot≤3CU・総≤15CU・予備≥30CU維持）。
-2. Qwen-Image-Edit-2511で基準原画を元に基本原画6種（正面ニュートラル、湯呑みなし待機、左傾き、右傾き、身を乗り出す、引く）を、同一姿勢/表情/解像度・複数seed・マスク合成で比較。FLUX.1-Kontext-devは非商用・gatedのため製品候補から除外。SDXL+ControlNet+IP-Adapterも比較。
+1. **Colab A100以上/L4 24GBを再取得**（`colab --auth adc usage/sessions`で残高・他セッション確認後、A100優先/L4可を有界試行。503継続なら再度状態保存して停止。pilot≤3CU・総≤15CU・予備≥30CU維持）。
+2. `scripts/gpu/setup_qwen.py` → `qwen_pilot.py` を1件ベンチマーク後に6種（湯呑みなし基本姿勢、自然な微笑み、首傾げ、身を乗り出す、手を使ったツッコミ、大笑い）を複数seed・マスク合成で比較。FLUX.1-Kontext-devは非商用・gatedのため製品候補から除外。蒸留LoRA不使用。
 3. SAM2.1で顔・瞳・まぶた・眉・口・前髪・横髪・後ろ髪・狐耳・髪飾り・首・胴体・腕・手・小物を分割・Inpaintingし、透過原本＋関節/描画順/マスクを保存。原画との再合成差分を目視検査。
 4. Wan2.2-TI2V-5Bで待機・瞬き/視線・首傾げ・微笑み・無言ツッコミ等3〜5動作のpilot生成、フレーム単位で同一性・破綻検査。破綻は不採用。
 5. 1024px原本→512/768/1024、WebP/PNG連番/スプライト/独立パーツ、容量5/10/20/30MB、fps12/24/30/60を比較し、Motorola edge 40実機で性能・電池・発熱を測定。
