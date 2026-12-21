@@ -89,6 +89,42 @@ public class Reader extends Activity {
             setContentView(column);
             return;
         }
+        String articleTitle = getIntent().getStringExtra("title");
+        String articleSource = getIntent().getStringExtra("source");
+        if (articleTitle != null || articleSource != null) {
+            // Web-article fixture mode: observable heading, source/citation line and article lines as separate AX nodes.
+            if (articleTitle != null && !articleTitle.isBlank()) setTitle(articleTitle);
+            android.widget.LinearLayout article = new android.widget.LinearLayout(this);
+            article.setOrientation(android.widget.LinearLayout.VERTICAL);
+            article.setFitsSystemWindows(true);
+            int top = (int)(125 * getResources().getDisplayMetrics().density);
+            article.setPadding(24, top, 24, 24);
+            if (articleTitle != null && !articleTitle.isBlank()) {
+                TextView heading = new TextView(this);
+                heading.setText(articleTitle);
+                heading.setTextSize(26);
+                heading.setAccessibilityHeading(true);
+                article.addView(heading);
+            }
+            if (articleSource != null && !articleSource.isBlank()) {
+                TextView citation = new TextView(this);
+                citation.setText(articleSource);
+                citation.setTextSize(16);
+                article.addView(citation);
+            }
+            String bodyText = getIntent().getStringExtra("text");
+            if (bodyText != null) {
+                for (String line : bodyText.split("\\r?\\n")) {
+                    if (line.isBlank()) continue;
+                    TextView paragraph = new TextView(this);
+                    paragraph.setText(line);
+                    paragraph.setTextSize(22);
+                    article.addView(paragraph);
+                }
+            }
+            setContentView(article);
+            return;
+        }
         TextView text = new TextView(this);
         text.setText(getIntent().getStringExtra("text"));
         text.setPadding(36, 140, 36, 30);

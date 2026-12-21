@@ -294,7 +294,9 @@ public final class Phase19SocialWebDeviceTest {
             Thread.sleep(1200);
             context.startActivity(new Intent().setClassName("dev.muse.fixture", "dev.muse.fixture.Reader")
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)
-                    .putExtra("text", "灯台の歴史\n灯台は1890年に建設され、現在も保存活動が続いている。\n広告 半額"));
+                    .putExtra("title", "灯台の歴史")
+                    .putExtra("source", "出典: 地域ニュース https://news.example.org/lighthouse-history")
+                    .putExtra("text", "灯台は1890年に建設され、現在も保存活動が続いている。\n広告 半額"));
             await("phase19 on report and canonical memory", () -> {
                 if (MuseOverlay.active == null || !MuseOverlay.active.debugReport().contains("画面理解19 mode=on")) return false;
                 boolean hasRow = store.rows("memory", 500).stream().anyMatch(r -> "screen19".equals(r.optString("source")));
@@ -338,7 +340,9 @@ public final class Phase19SocialWebDeviceTest {
             Thread.sleep(1200);
             context.startActivity(new Intent().setClassName("dev.muse.fixture", "dev.muse.fixture.Reader")
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)
-                    .putExtra("text", "別の記事のタイトル\n本文のサンプルがここに表示されています。"));
+                    .putExtra("title", "別の記事のタイトル")
+                    .putExtra("source", "出典: 地域ニュース https://news.example.org/another-article")
+                    .putExtra("text", "本文のサンプルがここに表示されています。"));
             await("phase19 shadow counters", () -> Phase19Flags.summaryJson().contains("\"calls\":")
                     && !Phase19Flags.summaryJson().contains("\"calls\":0"), 40000);
             assertTrue("overlay debug report exposes shadow diagnostics",
