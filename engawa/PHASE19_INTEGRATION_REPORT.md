@@ -4,9 +4,11 @@
 - **ブランチ:** `t3/phase19-screen-understanding`（基点 `origin/main` = `3a5ba66` / PR #29 Phase 18 canonical memory 統合済み）
 - **実装モデル:** `opencode-go/deepseek-v4.1-flash` 固定
 - **制約:** 有料 API 0 回、GPU なし、新規外部依存 0、新規通常ユーザー設定 0、新規 DB テーブル/列/schema 変更 0、`Store.java` / `SharedExperienceMemory.java` 変更なし
-- **注意:** 本レポートの数値は **固定オフライン JVM DOM-proxy fixture 上のプロキシ評価** であり、実機 Motorola edge 40・人間ラベル/人間評価・実 DeepSeek API 請求の達成ではない。Issue #26 の受入完了や公開可を主張しない。
+- **注意:** 本レポートの数値は **固定オフライン JVM DOM-proxy fixture 上のプロキシ評価** であり、実機 Motorola edge 40・実画面 Accessibility/ML Kit OCR・実データ・人間ラベル/人間評価・実 DeepSeek API 請求の達成ではない。Issue #26 の正式受入完了や公開可を主張しない。
 
-> **Cycle 1 統合候補での更新（2026-12-21）:** PR #33 `t3/integrate-approved-engawa-work` に `t3/fix-phase19-ci-regressions`（CJK cue 境界の JDK17/21 修正と計装テスト修正）および `t3/narrative-diary-consent-cleanup`（`Store.applyConsentScope` の画面観測・派生・索引・ミラー・日記/adaptation 出典単位削除）を統合した。現在地は [SCREEN_UNDERSTANDING_ACCEPTANCE.md](SCREEN_UNDERSTANDING_ACCEPTANCE.md) と `quality/autonomous/cycle-1/integration-c1/` を参照。以下は本ブランチ時点の履歴。
+> **Cycle 4 最新状態（2026-12-21）:** PR #33 `t3/integrate-approved-engawa-work` の head は `470708dc9fe14332a14daa6cfc8ad8c8ca8f2ed4`（OPEN / Draft / MERGEABLE / CLEAN / **main 未マージ**・オーナー承認待ち）。最新 CI は **Engawa APK run 50695173604**（同 head、conclusion success、updated 2026-12-20T23:39:25Z）で `debug-apk` / `upgrade-from-051` / `android-tests` success（Android 15 emulator-5556、**106 passed / 0 failed / 21 skipped**、screen fixture passed、periodic captions passed）、`release-signed-apk` skipped、別 workflow `eval` run `50695169754` skipped。ローカル JDK17 全 JVM **153 suites / 852 tests / 0 failures / 0 errors / 0 skipped**、`lintDebug` 0 errors / 51 warnings、`assembleDebug`・`compileDebugAndroidTestJavaWithJavac` 成功（ローカル計装はコンパイルのみ）。プロキシ参考値は X 132/140=0.9429、YouTube 131/139=0.9424、Web 134/140=0.9571、棄権 32/32 各、再訪 84/84 のまま（固定 JVM DOM-proxy fixture のみ）。**実機 Motorola edge 40・実画面/OCR・人間ラベル/人間評価・実 DeepSeek API・Issue #26 正式受入は未実施（0件）**。以下 §1〜§6 は初回前方移植時の履歴であり、最新の受入状況は [SCREEN_UNDERSTANDING_ACCEPTANCE.md](SCREEN_UNDERSTANDING_ACCEPTANCE.md)・[FIRST_MILESTONE_CHECKLIST.md](FIRST_MILESTONE_CHECKLIST.md)・[MAIN_MERGE_READINESS.md](MAIN_MERGE_READINESS.md) を参照。
+>
+> **Cycle 1〜4 での更新:** Cycle 1 で `t3/fix-phase19-ci-regressions`（CJK cue 境界の JDK17/21 修正と計装テスト修正）および `t3/narrative-diary-consent-cleanup`（`Store.applyConsentScope` の画面観測・派生・索引・ミラー・日記/adaptation 出典単位削除）を統合。Cycle 2 で同意撤回 adaptation purge・Phase 18 memory context 回収、Cycle 3 で fixture/TOMBSTONE/逆包含精度修正、Cycle 4 で fixture generation 行修正・CI 証跡・C2-F03 同意 UI ラベル限定（`CONSENT_UI_LABEL`）を統合した。docs-only 正本化は別ブランチ `t3/pr33-ci-integration-readiness` で行い、run 50695173604 は本 docs コミットを含まない。
 
 ## 1. PR #30 成果の前方移植（再実装なし）
 
@@ -89,10 +91,19 @@ PR #30（`origin/integration/phase19-social-web-understanding` / 基点 `11cde2a
 - Android 計装テスト実行: **未実施**。サイクル指示「Android エミュレーターは使わない」に従い、専用 AVD / 実機での `connectedDebugAndroidTest` は実行していない（`unresolved` に申し送り）。
 - 有料 API 0 回、GPU なし、新規依存 0。
 
-## 6. 未解決・統合担当への申し送り
+## 6. 未解決・統合担当への申し送り（初回前方移植時点の記録。最新は §7）
 
-1. **Android 計装テスト未実行:** `Phase19SocialWebDeviceTest` はコンパイル済み。専用 AVD または実機で `connectedDebugAndroidTest` を実行し、ON の実 v3 経路保存・Store.delete/deleteWorkEntries/同意撤回・SHADOW 書込み 0 を確認する必要がある。
-2. **Store 同意撤回の直接契約:** `Store.withdrawNarrativeConsent()` が `source=screen19` / `shared:<kind>:obs_*` 行を削除する変更は `Store.java`（並行担当）側の統合が必要。本ブランチは対象契約に合わせた行を作成し、`MuseOverlay.clearNarrativeConsent()` 経由のクリーンアップのみ実装済み。
-3. **実機・人間・実 API 未実施:** Motorola edge 40、人間ラベル/人間評価、実 DeepSeek API 請求突合は 0 件。プロキシ 90% を Issue #26 受入や公開可とみなさない。
-4. **残存プロキシ失敗 22 件:** weak-reference ノイズ（タイムスタンプ/視聴回数/破損 OCR 参照）が中心。人間評価データでの再測定が必要。
-5. **ネイティブ Android 抽出品質:** 実 Accessibility ツリー・ML Kit OCR 行・ブラウザ URL 候補の取得率は実機未計測。
+1. **Android 計装テスト未実行（初回時点）:** `Phase19SocialWebDeviceTest` はコンパイル済み。その後 Cycle 1 以降で計装 fixture を修正し、PR #33 head `470708d` の CI run `50695173604` `android-tests`（Android 15 エミュレーター、106 passed / 0 failed / 21 skipped）で成功を確認した。ただし**実機 Motorola edge 40 では未実行**であり、実機で ON の実 v3 経路保存・`Store.delete`/`deleteWorkEntries`/同意撤回・SHADOW 書込み 0 を確認する必要がある。
+2. **Store 同意撤回の直接契約（更新済み）:** 初回時点の未解決事項は Cycle 1 の `t3/narrative-diary-consent-cleanup`（`67eddca`）および Cycle 2/3/4 の修正により PR #33 で解消済み。`Store.applyConsentScope` が `source=screen19` / `shared:<kind>:obs_*` 行と派生・索引・ミラー・日記/adaptation を削除し、CI エミュレーター `android-tests` で確認済み。実機での確認は未実施。
+3. **実機・人間・実 API 未実施（継続）:** Motorola edge 40、実画面 Accessibility/ML Kit OCR、実データ・人間ラベル/人間評価、実 DeepSeek API 請求突合は 0 件。プロキシ参考値（X 0.9429 / YouTube 0.9424 / Web 0.9571、棄権 32/32 各、再訪 84/84）を Issue #26 正式受入や公開可とみなさない。
+4. **残存プロキシ失敗 22 件（継続）:** weak-reference ノイズ（タイムスタンプ/視聴回数/破損 OCR 参照）が中心。人間評価データでの再測定が必要。
+5. **ネイティブ Android 抽出品質（継続）:** 実 Accessibility ツリー・ML Kit OCR 行・ブラウザ URL 候補の取得率は実機未計測。
+6. **C2-F03 同意 UI 判定の限界（継続）:** `CONSENT_UI_LABEL` は 40 文字以下の全体一致ラベルを対象とする形状ヒューリスティックで、実画面バナー表現の網羅は未検証。同意含有本文・見出しは content として保持するよう修正済み（`Phase19SocialWebTest` 15 tests）。
+
+## 7. Cycle 4 / PR #33 最新検証（2026-12-21）
+
+- **PR 状態:** PR #33 `t3/integrate-approved-engawa-work`、head `470708dc9fe14332a14daa6cfc8ad8c8ca8f2ed4`、base `main`（`origin/main` `3a5ba662379c3416055045b61f1ace25aedaa0bc` を祖先に維持）、OPEN / Draft / `mergeable=MERGEABLE` / `mergeStateStatus=CLEAN` / **main 未マージ** / オーナー承認待ち。
+- **最新 CI:** Engawa APK run `50695173604`（head `470708d`、conclusion success、updated 2026-12-20T23:39:25Z）: `debug-apk` success（156431191114）、`upgrade-from-051` success（156431191312）、`android-tests` success（156431191350、Android 15 `emulator-5556`、106 passed / 0 failed / 21 skipped、screen fixture passed、periodic captions passed）、`release-signed-apk` skipped（156432454944）。別 workflow `Engawa expression eval` run `50695169754`（同 head）は skipped。前回 run `50694195391`（head `17bc98f`）も success。旧 failure run `50690149282`（head `b91fd28`、android-tests 127 tests = 105 passed / 1 failed / 21 skipped、line604）は fixture 修正 `8781455` 統合後に解消。
+- **ローカル検証（Cycle 4、JDK17 OpenJDK 17.0.20.1 Microsoft、`--offline --no-daemon --rerun-tasks`）:** 全 JVM **153 suites / 852 tests / 0 failures / 0 errors / 0 skipped**（`Phase19SocialWebTest` 15/15）、`lintDebug` 0 errors / 51 warnings、`assembleDebug` success（APK 113,749,293 bytes、SHA-256 `0A29B48C40C005DB3AE769F600BF525B0631D6B418BCA4AC24D79A0720B1EF47`）、`compileDebugAndroidTestJavaWithJavac` success（コンパイルのみ）。ローカル `connectedDebugAndroidTest`・`upgrade-from-051` は未実行（エミュレーター未使用・実機なし）。
+- **プロキシ参考値:** X 132/140 = 0.9429、YouTube 131/139 = 0.9424、Web 134/140 = 0.9571、棄権 32/32 各、再訪 84/84（固定 JVM DOM-proxy fixture のみ。実画面・人間評価・実 API・Issue #26 受入ではない）。証跡: `quality/autonomous/cycle-4/integration-c4/verification.md`、`quality/autonomous/cycle-4/agent-3/proxy-scorecard-after.json`、`engawa/SCORECARD.csv`、`engawa/quality/autonomous/cycle-1/agent-2/phase19/scorecard.json`。
+- **有料 API 0 回・GPU なし・新規依存 0・schema 変更 0。** 実機・実画面/OCR・人間評価・実 API・公開/署名鍵・main マージは未実施または承認待ち。

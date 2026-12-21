@@ -1,9 +1,10 @@
 {
-  "schema": "engawa-phase15-research-state-v1",
-  "updated": "2026-12-20",
-  "phase": "Phase 15 Privacy & Persistence Hardening",
-  "branch": "fix/phase14-privacy-persistence",
-  "worktree": "C:/Users/junca/AppData/Local/Temp/opencode/phase14-privacy-fix",
+  "schema": "engawa-research-state-v2",
+  "updated": "2026-12-21",
+  "phase": "Phase 19 Method C integration candidate on PR #33 (Phase 18 schema v6 canonical memory on main)",
+  "branch": "t3/pr33-ci-integration-readiness",
+  "worktree": "C:/Users/junca/.t3/worktrees/engawa-dev/t3-0f8cdf40-3eb578caf3837d92",
+  "current_state_note": "Top-level implementation/evaluation/verification/residual_risks below are the historical Phase 15 snapshot kept for history; current verified state is in current_integration_candidate and phase15_1_quality_recovery. This file update is docs-only: no code, test, schema or flag changes.",
   "base_commits": {
     "eb378c5": "integration/phase13-embodied-speech-gate-2 (structural base)",
     "4e84057": "integration/phase13-embodied-speech-gate (comparison)",
@@ -13,22 +14,41 @@
     "7b54684": "research/active-perception-stage8 (final read-only reconciliation)",
     "505e3eb": "research/continuous-independent-audit (read-only reference)",
     "23bd0be": "research/runtime-reliability-replay (read-only reference)",
-    "83cbfe0": "research/personality-shared-memory-lab (read-only reference)"
+    "83cbfe0": "research/personality-shared-memory-lab (read-only reference)",
+    "3a5ba662379c3416055045b61f1ace25aedaa0bc": "origin/main (PR #29 Phase 18 canonical memory / schema v6 merged)",
+    "470708dc9fe14332a14daa6cfc8ad8c8ca8f2ed4": "PR #33 integration candidate head (Cycle 4, Draft/MERGEABLE/CLEAN, not merged to main)",
+    "17bc98f3470c05546210eb76db9a4bc4515ff365": "PR #33 previous head (Cycle 4 integration, CI run 50694195391 success)",
+    "b91fd2818ba57a81005d7251836ad15edf037a50": "PR #33 Cycle 3 head (CI run 50690149282 failure, resolved)",
+    "d9591b3": "origin/engawa/t3-backend Stage 15 cognition / JDK21 cue fix (other branch D, tip 1e79e0a, not merged)",
+    "bdf18d1": "origin/engawa/t3-qa Phase 20 plan / Agent 3 QA handoff (other branch D, docs/QA, not merged)",
+    "5f173a4077d0ce3d00e849080827301c65b9b081": "origin/t3-frontend recovered into PR #33 via c8b875b",
+    "8752da69b68fdc51c150277544507919980119b3": "research/glimmer-nemotron-cognitive-distillation frozen pilot (research E, blocked_gpu_unavailable, 0 CU, no model weights)"
   },
   "missing_reference": "fix/privacy-audit-high3 (absent locally and in 84 remote branches)",
-  "status": "phase15_privacy_persistence_hardening_complete_pending_integration_and_real_device_validation",
+  "status": "pr33_integration_candidate_ci_green_awaiting_owner_main_merge_approval_not_merged_proxy_only_not_issue26_acceptance",
   "constraints_observed": {
     "paid_api_calls": 0,
     "gpu_training": false,
     "new_external_dependencies": 0,
+    "schema_changes_in_pr33": 0,
     "normal_user_settings_added": 0,
     "default_gate_mode": "LEGACY",
+    "phase19_default_mode": "LEGACY; SHADOW and EXPLICIT_OPT_IN are debug-only opt-in; release resolves to LEGACY fail-closed",
     "shadow_reachable_only_in_debug_developer_settings": true,
     "distilled_selectable_in_product": false,
     "existing_tests_deleted": 0,
+    "existing_assertions_weakened_or_skipped": false,
     "main_modified": false,
+    "main_merged": false,
     "research_branches_modified": false,
-    "force_push": false
+    "existing_branches_or_prs_deleted_or_closed": false,
+    "force_push": false,
+    "release_or_tag_created": false,
+    "signing_key_changed": false,
+    "physical_device_evaluated": false,
+    "human_evaluation_run": false,
+    "real_api_billing_reconciled": false,
+    "issue26_formal_acceptance": false
   },
   "deliverables": [
     "engawa/PRIVACY_HARDENING_REPORT.md",
@@ -38,8 +58,177 @@
     "engawa/FAILURE_CASES_AFTER_FIX.json",
     "engawa/REPRODUCE_PRIVACY_FIX.md",
     "engawa/PROGRESS.md",
-    "engawa/RESEARCH_STATE.json"
+    "engawa/RESEARCH_STATE.json",
+    "engawa/MAIN_MERGE_READINESS.md",
+    "engawa/FIRST_MILESTONE_CHECKLIST.md",
+    "engawa/MASTER_INTEGRATION_MATRIX.csv",
+    "engawa/ACTIVE_EXECUTION_PATHS.md",
+    "QUALITY_FREEZE.md",
+    "engawa/API_BUDGET_REPORT.md",
+    "engawa/REAL_DEVICE_CHECKLIST.md",
+    "engawa/SCREEN_UNDERSTANDING_ACCEPTANCE.md",
+    "engawa/PHASE19_INTEGRATION_REPORT.md",
+    "engawa/quality/autonomous/cycle-4/integration-c4/verification.md"
   ],
+  "current_integration_candidate": {
+    "updated": "2026-12-21",
+    "pr": {
+      "number": 33,
+      "url": "https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/33",
+      "title": "[Draft] Cycle 3 integration candidate: Phase18 search contract + consent recovery tombstone SQL fix + profile forget precision (PR #33)",
+      "title_note": "PR title still uses Cycle 3 wording; head includes Cycle 4 work. Do not merge or close from this docs task.",
+      "branch": "t3/integrate-approved-engawa-work",
+      "base": "main",
+      "head_sha": "470708dc9fe14332a14daa6cfc8ad8c8ca8f2ed4",
+      "short_head": "470708d",
+      "state": "OPEN",
+      "is_draft": true,
+      "mergeable": "MERGEABLE",
+      "merge_state_status": "CLEAN",
+      "merged_to_main": false,
+      "owner_approval": "pending",
+      "base_main_sha": "3a5ba662379c3416055045b61f1ace25aedaa0bc"
+    },
+    "latest_ci": {
+      "workflow": "Engawa APK",
+      "run_id": 50695173604,
+      "head_sha": "470708dc9fe14332a14daa6cfc8ad8c8ca8f2ed4",
+      "status": "completed",
+      "conclusion": "success",
+      "updated_at": "2026-12-20T23:39:25Z",
+      "jobs": {
+        "debug-apk": { "conclusion": "success", "database_id": 156431191114 },
+        "upgrade-from-051": { "conclusion": "success", "database_id": 156431191312 },
+        "android-tests": {
+          "conclusion": "success",
+          "database_id": 156431191350,
+          "passed": 106,
+          "failed": 0,
+          "skipped": 21,
+          "notes": "Android 15 emulator-5556; screen fixture passed; periodic captions passed; existing skips 21 unchanged"
+        },
+        "release-signed-apk": { "conclusion": "skipped", "database_id": 156432454944 }
+      },
+      "separate_expression_eval": {
+        "workflow": "Engawa expression eval",
+        "run_id": 50695169754,
+        "head_sha": "470708dc9fe14332a14daa6cfc8ad8c8ca8f2ed4",
+        "conclusion": "skipped"
+      },
+      "previous_run": {
+        "run_id": 50694195391,
+        "head_sha": "17bc98f3470c05546210eb76db9a4bc4515ff365",
+        "conclusion": "success",
+        "android_tests": "106 passed / 0 failed / 21 skipped"
+      },
+      "prior_failure_resolved": {
+        "run_id": 50690149282,
+        "head_sha": "b91fd2818ba57a81005d7251836ad15edf037a50",
+        "failure": "Phase18ConsentWithdrawalDeviceTest.java:604 fixture generation row",
+        "resolved_by": "t3/fix-crash-recovery-generation-fixture 8781455"
+      },
+      "limit": "CI Android 15 emulator only; not physical device or human evaluation. This docs-only audit commit is on branch t3/pr33-ci-integration-readiness and is not covered by run 50695173604."
+    },
+    "local_verification": {
+      "jdk": "OpenJDK 17.0.20.1 Microsoft",
+      "command": ".\\gradlew.bat --offline --no-daemon --rerun-tasks :app:testDebugUnitTest :app:compileDebugAndroidTestJavaWithJavac :app:assembleDebug",
+      "jvm_suites": 153,
+      "jvm_tests": 852,
+      "jvm_failures": 0,
+      "jvm_errors": 0,
+      "jvm_skipped": 0,
+      "lint_errors": 0,
+      "lint_warnings": 51,
+      "android_test_compile": "success (compile only)",
+      "debug_apk_bytes": 113749293,
+      "debug_apk_sha256": "0A29B48C40C005DB3AE769F600BF525B0631D6B418BCA4AC24D79A0720B1EF47",
+      "local_connected_debug_android_test": "not executed (emulator prohibited; no physical device)",
+      "local_upgrade_from_051": "not executed (CI only)"
+    },
+    "proxy_evaluation": {
+      "kind": "fixed offline JVM DOM-proxy fixture only; NOT real screen, human labels, human evaluation, real API or Issue #26 acceptance",
+      "x": "132/140 = 0.9429",
+      "youtube": "131/139 = 0.9424",
+      "web": "134/140 = 0.9571",
+      "abstain": "32/32 each",
+      "revisit_suppression": "84/84",
+      "evidence": [
+        "engawa/SCORECARD.csv",
+        "engawa/quality/autonomous/cycle-1/agent-2/phase19/scorecard.json",
+        "engawa/quality/autonomous/cycle-4/agent-3/proxy-scorecard-after.json"
+      ]
+    },
+    "not_executed_or_not_accepted": [
+      "physical Motorola edge 40 (real device, 30/60/120 min, thermal/battery/performance)",
+      "real-screen Accessibility + ML Kit OCR extraction and accuracy on X/YouTube/Web",
+      "real data with human labels and human evaluation",
+      "live DeepSeek API and billing reconciliation (0 paid API calls; estimates are not bills)",
+      "Issue #26 formal acceptance (proxy 90% is not acceptance)",
+      "release signing key, release-signed APK, tag/public release (release freeze continues, NO-GO)",
+      "main merge of PR #33 (owner approval pending)"
+    ],
+    "constraints": {
+      "paid_api_calls": 0,
+      "gpu_used": false,
+      "new_dependencies": 0,
+      "schema_changes": 0,
+      "new_models": 0,
+      "default_gate_mode": "LEGACY",
+      "phase19_debug_only_opt_in": true,
+      "release_fail_closed_to_legacy": true,
+      "main_merge_performed": false,
+      "main_push_performed": false,
+      "force_push": false,
+      "tags_or_release_created": false,
+      "signing_key_changed": false,
+      "default_flag_on": false,
+      "destructive_db_migration": false,
+      "existing_branches_prs_or_artifacts_deleted_or_modified": false,
+      "code_tests_schema_flags_changed": false
+    },
+    "classification_legend": {
+      "A": "main executable / default product path",
+      "B": "default OFF / debug-only opt-in on main",
+      "C": "on PR #33 integration candidate (not merged to main)",
+      "D": "other branch (unmerged; reference or source recovered elsewhere)",
+      "E": "research only (not product-integrated)",
+      "F": "not adopted",
+      "G": "unwired / not connected to execution path"
+    },
+    "matrix_rows_added": "R59-R71 in engawa/MASTER_INTEGRATION_MATRIX.csv",
+    "docs_updated": [
+      "engawa/MAIN_MERGE_READINESS.md",
+      "engawa/FIRST_MILESTONE_CHECKLIST.md",
+      "README.md",
+      "README.en.md",
+      "engawa/README.md",
+      "engawa/DEVELOPMENT_STATUS.md",
+      "engawa/PROGRESS.md",
+      "engawa/ENGAWA_ROADMAP.md",
+      "QUALITY_FREEZE.md",
+      "engawa/MASTER_INTEGRATION_MATRIX.csv",
+      "engawa/ACTIVE_EXECUTION_PATHS.md",
+      "engawa/RESEARCH_STATE.json",
+      "engawa/REAL_DEVICE_CHECKLIST.md",
+      "engawa/API_BUDGET_REPORT.md",
+      "engawa/SCREEN_UNDERSTANDING_ACCEPTANCE.md",
+      "engawa/PHASE19_INTEGRATION_REPORT.md",
+      "engawa/quality/autonomous/cycle-4/integration-c4/verification.md"
+    ],
+    "other_branches": {
+      "origin/engawa/t3-backend": "d9591b3 (tip 1e79e0a); Stage 15 temporal/search additions + alternate JDK21 cue fix; not ancestor of PR #33; D (other branch)",
+      "origin/engawa/t3-qa": "bdf18d1; Phase 20 plan / Agent 3 QA handoff on engawa/T3_PARALLEL_DEVELOPMENT.md and engawa/quality/t3-parallel/AGENT3_INTEGRATION_QA_HANDOFF.md; D (docs/QA other branch)",
+      "origin/t3-frontend": "5f173a4; recovered into PR #33 via c8b875b; C (on PR #33 via recovery)",
+      "research/glimmer-nemotron-cognitive-distillation": "8752da6; frozen pilot, A100 3x HTTP 503, 0 CU, no model weights; E (research)"
+    },
+    "old_prs_not_closed": {
+      "30": "OPEN Draft CONFLICTING; Method C assets forward-ported to PR #33; close candidate after PR #33 integration",
+      "25": "OPEN Draft CONFLICTING; PersonalityEvolution preserved on main via PR #29; close candidate",
+      "23": "OPEN Draft CONFLICTING; PrivacySanitizer fix ported to main via PR #29; close candidate",
+      "3": "OPEN MERGEABLE; historical narrative-memory; close candidate",
+      "32": "OPEN MERGEABLE; docs-only branch overlapping PR #33 docs reconciliation; owner to choose canonical docs update"
+    }
+  },
   "implementation": {
     "phase1_reconciliation": "eb378c5 structure retained; 4e84057 projection preserved only as sealed projectForDistilled; no duplicate bridge class or duplicate developer toggle",
     "phase2_features": {

@@ -8,14 +8,12 @@ Celebrate a game's turning point together. Recall a theory from an earlier episo
 
 Engawa is an independent Android AI companion designed to share everyday experiences through conversation, gestures, emotional expressions and memories.
 
-> **Development preview — 0.6.0-dev, Phase 15**  
-> Android 14+. Updated 2026-12-20. The verified product baseline is [`a30a2b8`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/a30a2b817def9eb6842e1ba6017395c5aeff7b8b). This is not a stable public release or a physical-device-validated build.
+> **Development — 0.6.0-dev**
+> Android 14+. Updated 2026-12-21. The current `main` baseline is [`3a5ba66`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/3a5ba662379c3416055045b61f1ace25aedaa0bc) (PR #29 Phase 18 canonical memory / schema v6 merged). The current main integration candidate is **Draft PR #33** `t3/integrate-approved-engawa-work`, head [`470708d`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/470708dc9fe14332a14daa6cfc8ad8c8ca8f2ed4) (OPEN / Draft / MERGEABLE / CLEAN / **not merged to main** / owner approval pending). PR #33 contains the Phase 19 Method C screen understanding forward port, consent gate, consent-withdrawal deletion, reuse of schema v6 canonical memory, C2-F03 consent UI label restriction, and the Cycle 4 fixture fix. Latest CI: Engawa APK run `50695173604` (head `470708d`) passed `debug-apk` / `upgrade-from-051` / `android-tests` (106 passed / 0 failed / 21 skipped); `release-signed-apk` skipped; separate workflow `eval` run `50695169754` skipped. See [main merge readiness](engawa/MAIN_MERGE_READINESS.md) and [First Milestone checklist](engawa/FIRST_MILESTONE_CHECKLIST.md). This is not a stable public release or a physical-device-validated build.
 
-> **Quality-repair status (merged to main via PR #22 as `2c83d36`):** `fix/phase15-release-reliability` (base `147f6db`, fix `39e8cb0`) fixes all five [Issue #21](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/21) Android 15 regressions. Dedicated Android 15 emulator full regression: **64 passed / 0 failed / 10 skipped (existing opt-in skips)**; JVM **647/647**; lint **0 errors / 40 warnings**; privacy probes **12/12**; fault probes **25/25**; process-kill/restart recovery passed; 31分連続稼働成功（実時間1,860.529秒・620 frames・API 0回）; 0.5.1移行・同一試験鍵更新経路は成功（リリース署名鍵は未登録）. Persistent signing keys are still not configured, no physical-device run was performed, and main merge/RC/public release remain pending. The quality freeze and release hold continue. See the [Phase 15.1 report](engawa/PHASE15_1_QUALITY_RECOVERY_REPORT.md).
->
-> Earlier main CI [run 50588679530](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/50588679530) (main `a81a3cb`) passed JVM/lint/debug APK and upgrade checks but had 59 passed / 5 failed / 10 skipped on Android 15; that remains the historical baseline until this fix is reviewed and merged.
+> **Quality-repair status (merged to main via PR #22 as `2c83d36`):** `fix/phase15-release-reliability` (base `147f6db`, fix `39e8cb0`) fixed the five [Issue #21](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/21) Android 15 regressions and is merged to main. At that time, dedicated Android 15 emulator full regression was **64 passed / 0 failed / 10 skipped (existing opt-in skips)**; JVM **647/647**; lint **0 errors / 40 warnings**; privacy probes **12/12**; fault probes **25/25**; process-kill/restart recovery passed; 31-minute soak passed (real time 1,860.529 s, 620 frames, 0 API calls); 0.5.1 migration/same-test-key update path passed (persistent release signing key not registered). No physical-device run was performed; the public-release freeze and hold continue. See the [Phase 15.1 report](engawa/PHASE15_1_QUALITY_RECOVERY_REPORT.md).
 
-> **Quality repair freeze:** the five [Issue #21](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/21) regressions are fixed and verified on the quality-repair branch, but are **not merged to main** yet. Feature/UI work and research adoption into the product remain paused; no release until the remaining quality gates and owner approval. [Quality freeze / release gates (Japanese)](QUALITY_FREEZE.md).
+> **Quality and public-release freeze (continuing):** Issue #21 regressions are fixed and merged, but public releases (e.g. 0.6.0-preview), tags, signing-key registration/changes and default-ON flags remain frozen until explicit owner approval. Feature/UI additions and unapproved research integration remain paused; work is limited to reviewing, documenting and verifying the PR #33 integration candidate. Physical Motorola edge 40 validation, human evaluation, live DeepSeek API billing reconciliation and formal Issue #26 acceptance are not executed; public release remains **NO-GO**. [Quality freeze / release gates (Japanese)](QUALITY_FREEZE.md).
 
 ## Features and status
 
@@ -23,7 +21,8 @@ Engawa is an independent Android AI companion designed to share everyday experie
 | --- | --- |
 | Screen, subtitle and playback audio observation | Implemented with user consent, ML Kit OCR, accessibility, SenseVoice and YAMNet; real-game generalization remains under study |
 | Character expressions | Existing 53 motion IDs, WebP rendering, lip-sync and embodied arbitration; experimental body flags default off |
-| Memory and cognition | SQLite, episodic memory, work-specific narrative, predictions, truth maintenance and OCC appraisal |
+| Memory and cognition | SQLite schema v6 canonical memory on `main` via PR #29 (`entries`, `derived_memories`, `deletion_tombstones`), episodic memory, work-specific narrative, predictions, truth maintenance and OCC appraisal; Phase 16/18 experimental flags are debug-only opt-in, default OFF |
+| Phase 19 Method C screen understanding / consent gate | **PR #33 integration candidate (Draft, not merged to main, CI green)**. `SocialWebScreenEngine` / `SocialWebExperienceBridge` / `Phase19Flags`, default LEGACY, release fail-closed, runtime memory consent gate and consent-withdrawal deletion. Proxy reference X 0.9429 / YouTube 0.9424 / Web 0.9571 is fixed JVM DOM-proxy fixture only, not real-screen, human evaluation or Issue #26 acceptance |
 | Autonomous speech | On-device v3 engine. LEGACY is the default; the distilled gate is debug-only SHADOW and DISTILLED is disabled |
 | Privacy and recovery | Central sanitizer, deletion generations, durable recovery, app exclusions, usage budgets; not a guarantee of complete PII detection |
 | New perception models, humor, long-term forgetting and continuous mesh animation | Research candidates, **not shipped**. `feature/portable-character-animation` (`5b66cfe`) is a frozen, unintegrated candidate. See the [research index](engawa/REPOSITORY_INDEX.md) |
@@ -32,9 +31,9 @@ Engawa prioritizes local lightweight processing and selectively consults a cloud
 
 ## Verification and distribution
 
-The Phase 15 baseline reports **645/645 JVM tests**, lint **0 errors / 40 warnings**, 25/25 independent fault probes and a dedicated Android 15 emulator kill/restart recovery test. Physical Motorola edge 40 performance, human-rated quality and real-world model accuracy are not verified. Synthetic results are not production accuracy.
+**Latest integration candidate (PR #33 head `470708d`)**: local JDK 17 full JVM **153 suites / 852 tests / 0 failures / 0 errors / 0 skipped**, `lintDebug` **0 errors / 51 warnings**, `assembleDebug` passed (APK 113,749,293 bytes, SHA-256 `0A29B48C40C005DB3AE769F600BF525B0631D6B418BCA4AC24D79A0720B1EF47`), `compileDebugAndroidTestJavaWithJavac` passed (**compile only**). **CI** Engawa APK run `50695173604` (head `470708d`) passed `debug-apk` / `upgrade-from-051` / `android-tests` (Android 15 emulator: 106 passed / 0 failed / 21 skipped, screen fixture passed, periodic captions passed); `release-signed-apk` skipped; separate workflow `eval` run `50695169754` skipped. Local `connectedDebugAndroidTest` and `upgrade-from-051` were not executed (no emulator/device locally). **Physical Motorola edge 40, real-screen Accessibility/ML Kit OCR, human labels/evaluation and live DeepSeek API billing reconciliation, and formal Issue #26 acceptance are not executed (0 cases)**; proxy reference values (X 132/140=0.9429, YouTube 131/139=0.9424, Web 134/140=0.9571, abstain 32/32 each, revisit 84/84) are not real-data 90% achievement or formal acceptance. See [MAIN_MERGE_READINESS.md](engawa/MAIN_MERGE_READINESS.md), [FIRST_MILESTONE_CHECKLIST.md](engawa/FIRST_MILESTONE_CHECKLIST.md), [SCREEN_UNDERSTANDING_ACCEPTANCE.md](engawa/SCREEN_UNDERSTANDING_ACCEPTANCE.md).
 
-Quality-repair branch `fix/phase15-release-reliability` (unmerged) reports **647/647 JVM tests** (645 preserved + 2 regression tests), lint **0 errors / 40 warnings**, dedicated Android 15 emulator **74 tests / 64 passed / 0 failed / 10 skipped (same existing opt-in skips)**, privacy probes **12/12**, fault probes **25/25** (runtime replay 28/28; 24h/72h virtual safety violations 0), kill/restart recovery passed, 31分連続稼働成功（実時間1,860.529秒・620 frames・API 0回）, 0.5.1移行・同一試験鍵更新経路は成功（リリース署名鍵は未登録）. Signing keys, physical-device evaluation, main merge, RC and public release remain pending.
+Historical Phase 15 baseline (`a30a2b8`) / Phase 15.1 (merged to main via PR #22 `2c83d36`) report: **647/647 JVM tests**, lint **0 errors / 40 warnings**, 25/25 independent fault probes, 12/12 privacy probes, dedicated Android 15 emulator kill/restart recovery, 0.5.1 migration/same-test-key update path passed (release signing key not registered). Persistent signing key, physical-device evaluation and public release remain pending. Synthetic results are not production accuracy.
 
 - [v0.5.1-preview](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/releases/tag/v0.5.1-preview) is the older public preview, not Phase 15. It is also used by the upgrade compatibility workflow.
 - [Actions](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions) contains development-build results and time-limited artifacts; those are not public releases.
@@ -50,6 +49,10 @@ cd engawa
 
 - [Technology and architecture (Japanese)](engawa/TECHNOLOGY.md)
 - [Current development status](engawa/DEVELOPMENT_STATUS.md)
+- [Main merge readiness (PR #33 / CI run 50695173604)](engawa/MAIN_MERGE_READINESS.md)
+- [First Milestone checklist (Issue #26)](engawa/FIRST_MILESTONE_CHECKLIST.md)
+- [Screen understanding acceptance (proxy vs device/human/API)](engawa/SCREEN_UNDERSTANDING_ACCEPTANCE.md)
+- [Integration matrix A–G](engawa/MASTER_INTEGRATION_MATRIX.csv) / [active execution paths](engawa/ACTIVE_EXECUTION_PATHS.md) / [API budget report (estimates, not bills)](engawa/API_BUDGET_REPORT.md) / [real-device checklist (not executed)](engawa/REAL_DEVICE_CHECKLIST.md)
 - [Research and branch index](engawa/REPOSITORY_INDEX.md)
 - [Roadmap](engawa/ENGAWA_ROADMAP.md)
 - [Privacy hardening](engawa/PRIVACY_HARDENING_REPORT.md) / [persistence recovery](engawa/PERSISTENCE_RECOVERY_REPORT.md)
@@ -61,7 +64,9 @@ Screen and audio access, memory persistence and cloud sharing are separately con
 Tohoku Itako © SSS LLC. Unofficial, noncommercial, free fan project; software licenses do not grant rights to character artwork or third-party assets.
 
 
-## Phase 16 integration status (2026-12-20, branch `integration/phase16-unified-experience`, not merged to main)
+## Phase 16 integration status (historical 2026-12-20 record; merged to main via PR #24. The Phase 16/18 sections below are history)
+
+> The sections below are historical integration records. The current source of truth is `main` `3a5ba66` (through PR #29) and Draft PR #33 integration candidate (head `470708d`, CI run `50695173604` green, not merged to main). See [DEVELOPMENT_STATUS.md](engawa/DEVELOPMENT_STATUS.md) and [MAIN_MERGE_READINESS.md](engawa/MAIN_MERGE_READINESS.md).
 
 Phase 16 connects validated research and existing Engawa modules into the existing memory, cognition, speech, embodiment, screen/audio, DeepSeek coordination and budget paths. **Every new capability is debug-only and OFF by default**; LEGACY, the existing 53 actions and existing consent/deletion/budget contracts are preserved. No paid API call, GPU, new research, new DB/schema or new bundled model was added.
 
@@ -74,10 +79,11 @@ Phase 16 connects validated research and existing Engawa modules into the existi
 - Details: `engawa/INTEGRATED_FEATURES_REPORT.md`, `engawa/UNIFIED_ARCHITECTURE.md`, `engawa/ACTIVE_EXECUTION_PATHS.md`, `engawa/MASTER_INTEGRATION_MATRIX.csv`, `engawa/REGRESSION_REPORT.md`, `engawa/REAL_DEVICE_CHECKLIST.md`.
 
 
-## Phase 18 — Long-Term Shared Memory Integration (review branch, debug flags OFF)
+## Phase 18 — Long-Term Shared Memory Integration (merged to main via PR #29 `3a5ba66`; history below)
 
 Branch: `integration/phase18-memory-intelligence` (base `integration/phase16-unified-experience` `745e355`).
-Main is untouched; this is a review branch only. All new Phase 18 flags are debug-only and OFF by default;
+PR #29 was merged to main; the PR #33 integration candidate reuses this schema v6 canonical memory and adds the Phase 19 Method C screen understanding forward port plus consent gate / consent-withdrawal deletion.
+All new Phase 18 flags are debug-only and OFF by default;
 no paid API, GPU, release, signing-key or other-team character/UX change was made.
 
 - **One canonical memory ledger:** schema v6 (`derived_memories` / `derived_sources` /
@@ -103,10 +109,9 @@ no paid API, GPU, release, signing-key or other-team character/UX change was mad
   [MEMORY_INTEGRATION_REPORT.md](engawa/MEMORY_INTEGRATION_REPORT.md), [API_BUDGET_REPORT.md](engawa/API_BUDGET_REPORT.md),
   [MEMORY_SEARCH_BENCHMARK.csv](engawa/MEMORY_SEARCH_BENCHMARK.csv), [REGRESSION_REPORT.md](engawa/REGRESSION_REPORT.md),
   [FAILURE_CASES.json](engawa/FAILURE_CASES.json), [REPRODUCE.md](engawa/REPRODUCE.md), and `engawa/quality/phase18/`.
-- **Quality freeze continues:** no physical-device validation, no release/RC, no main merge until owner
-  review and real-device/human evaluation.
+- **Quality freeze continues:** no physical-device validation, no release/RC. At the time of this record no main merge was performed; PR #29 was later merged to main `3a5ba66`, and Draft PR #33 (head `470708d`) is the current integration candidate with physical-device/human evaluation still unexecuted.
 
-## Phase 18 character & UX final integration (2026-12-20, branch `integration/phase18-character-experience`, not merged to main)
+## Phase 18 character & UX final integration (historical 2026-12-20 record; merged to main via PR #29 `3a5ba66`)
 
 Uses PR #24 (`745e355`, `integration/phase16-unified-experience`) as the sole source of truth for all intelligence layers and selectively merges only the Phase 17 portable character renderer, character packs, immersive veranda/time-theme/bubble/onboarding UX, and API 35 screen-fixture fix with zero duplicate intelligence modules. **All experimental flags remain OFF by default**, original artwork is untouched, 0 paid API calls, no GPU, and `QUALITY_FREEZE.md` remains in effect.
 

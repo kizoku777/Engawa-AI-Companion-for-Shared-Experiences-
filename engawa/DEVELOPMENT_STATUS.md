@@ -2,9 +2,9 @@
 
 [トップ](../README.md) · [技術](TECHNOLOGY.md) · [全ブランチ](REPOSITORY_INDEX.md) · [次の作業](ENGAWA_ROADMAP.md)
 
-> **品質修復フェーズ**：Issue #21の全回帰5件を最優先に修正。新機能・UI・研究成果統合・公開は凍結中。[品質ゲート](../QUALITY_FREEZE.md)。
+> **現在地（2026-12-21）**：main は `3a5ba66`（PR #29 Phase 18 canonical memory / schema v6 統合済み）。現在の main 統合候補は **Draft PR #33** `t3/integrate-approved-engawa-work`、head `470708d`（OPEN / Draft / MERGEABLE / CLEAN / **main 未マージ**・オーナー承認待ち）で、Phase 19 Method C・同意ゲート・同意撤回削除・schema v6 正本記憶再利用・C2-F03・Cycle 4 fixture 修正を含む。最新 CI は Engawa APK run `50695173604`（head `470708d`）で `debug-apk` / `upgrade-from-051` / `android-tests` success（106 passed / 0 failed / 21 skipped）、`release-signed-apk` skipped、別 workflow `eval` run `50695169754` skipped。Issue #21 回帰は Phase 15.1（PR #22 `2c83d36`）で修正・main 統合済みだが、公開リリース凍結は継続。実機 Motorola edge 40・実画面/OCR・人間ラベル/人間評価・実 DeepSeek API 請求突合・Issue #26 正式受入は未実施（0件）。詳細は [MAIN_MERGE_READINESS.md](MAIN_MERGE_READINESS.md) と [FIRST_MILESTONE_CHECKLIST.md](FIRST_MILESTONE_CHECKLIST.md)。
 
-## Cycle 4 統合候補（2026-12-21、Draft PR #33 更新・main 未マージ・オーナー承認待ち）
+## Cycle 4 統合候補（2026-12-21、Draft PR #33 head `470708d`・MERGEABLE / CLEAN・main 未マージ・オーナー承認待ち）
 
 - ブランチ: `t3/integrate-approved-engawa-work`（Draft PR #33 を fast-forward 更新、基点 `origin/main` = `3a5ba662379c3416055045b61f1ace25aedaa0bc` を祖先に維持、Cycle 4 前 head `b91fd2818ba57a81005d7251836ad15edf037a50`）。
 - 統合内容: 独立レビュー round 1 承認済みの3ブランチを `--no-ff` で統合、コンフリクトなし（変更ファイル重複なし）。
@@ -16,11 +16,12 @@
   - `compileDebugAndroidTestJavaWithJavac` 成功（コンパイルのみ）、`assembleDebug` 成功（`app-debug.apk` 113,749,293 bytes、SHA-256 `0A29B48C40C005DB3AE769F600BF525B0631D6B418BCA4AC24D79A0720B1EF47`）、`lintDebug` 成功（0 errors / 51 warnings）。
   - Proxy 評価: 承認ブランチ3証跡の JVM DOM-proxy は X 132/140 = 0.9429、YouTube 131/139 = 0.9424、Web 134/140 = 0.9571、abstain 32/32 each、revisit suppression 84/84 で Cycle 3 baseline と同一（合成 proxy のみ、実画面・人間評価ではない）。
 - CI（push 後、Engawa APK）:
-  - **run 50694195391**（head `17bc98f3470c05546210eb76db9a4bc4515ff365`、status completed、conclusion **success**、updated 2026-12-20T23:29:12Z）: `debug-apk` success（156428089317）、`upgrade-from-051` success（156428089160）、`android-tests` success（156428089375、emulator-5556 Android 15、Starting 127 tests = **106 passed / 0 failed / 21 skipped**、既存 skip 21 不変、screen fixture/periodic captions passed）、`release-signed-apk` skipped（156429586100）。別 workflow Engawa expression eval run 50694189598 は skipped。
-  - これにより Cycle 3 run 50690149282 の唯一の失敗 line604（fixture 不備）は解消し、0 failed・21 skipped を確認。ただし CI はエミュレーター検証であり実機・人間評価ではない。
+  - **最新: run 50695173604**（head `470708dc9fe14332a14daa6cfc8ad8c8ca8f2ed4`、status completed、conclusion **success**、updated 2026-12-20T23:39:25Z）: `debug-apk` success（156431191114）、`upgrade-from-051` success（156431191312）、`android-tests` success（156431191350、Android 15 `emulator-5556`、**106 passed / 0 failed / 21 skipped**、screen fixture passed、periodic captions passed、既存 skip 21 不変）、`release-signed-apk` skipped（156432454944）。別 workflow Engawa expression eval run **50695169754**（同 head）は skipped。
+  - 前回 run 50694195391（head `17bc98f3470c05546210eb76db9a4bc4515ff365`、conclusion success、updated 2026-12-20T23:29:12Z）も `debug-apk` / `upgrade-from-051` / `android-tests` success（106 passed / 0 failed / 21 skipped）、`release-signed-apk` skipped。これにより Cycle 3 run 50690149282 の唯一の失敗 line604（fixture 不備）は解消し、0 failed・21 skipped を確認。CI はエミュレーター検証であり実機・人間評価ではない。
+  - 本書を含む docs-only 正本化は別ブランチ `t3/pr33-ci-integration-readiness` で行うため、PR #33 head `470708d` の CI 結果は本 docs コミットを含まない。
 - 未実施・未達・リスク・承認待ち:
-  - 実機 Motorola edge 40 での `connectedDebugAndroidTest`・実画面/OCR/実 DeepSeek API・人間評価・Issue #26 受諾・有料サービス・研究 GPU は未実施。`Phase17Coordinator.chatPromptContext` workKey 未使用、Phase18 記憶 context の推定 token 上限は純 JVM 契約のみ。C2-F01 の保持精度は列挙シナリオと CI green の範囲で、全 generic value/domain の網羅保証ではない。C2-F03 の同意UI判定はラベル形状ヒューリスティックで実画面バナー表現の網羅は未検証。
-  - 既定フラグは `LEGACY`・Phase 19 は debug 限定 opt-in のまま。main マージ・公開・タグ・リリース・force push は行わずオーナー承認待ち。既存オープン PR（#32, #30, #25, #23, #3 等）とブランチは変更・クローズ・削除していない。
+  - 実機 Motorola edge 40 での `connectedDebugAndroidTest`・実画面/OCR/実 DeepSeek API・人間ラベル/人間評価・Issue #26 正式受入・有料サービス・研究 GPU は未実施（0件）。CI の Android 15 エミュレーター検証（106 passed / 0 failed / 21 skipped）と `upgrade-from-051` success は実機評価ではない。`Phase17Coordinator.chatPromptContext` workKey 未使用、Phase18 記憶 context の推定 token 上限は純 JVM 契約のみ。C2-F01 の保持精度は列挙シナリオと CI green の範囲で、全 generic value/domain の網羅保証ではない。C2-F03 の同意UI判定はラベル形状ヒューリスティックで実画面バナー表現の網羅は未検証。
+  - 既定フラグは `LEGACY`・Phase 16/18/19 は debug 限定 opt-in のまま。main マージ・公開・タグ・リリース・force push は行わずオーナー承認待ち。既存オープン PR（#32, #30, #25, #23, #3 等）とブランチは変更・クローズ・削除していない。旧 PR の包含関係とクローズ候補は [MAIN_MERGE_READINESS.md](MAIN_MERGE_READINESS.md) §6、A–G 分類は [MASTER_INTEGRATION_MATRIX.csv](MASTER_INTEGRATION_MATRIX.csv) R59〜R71。
 - 証跡: `quality/autonomous/cycle-4/integration-c4/verification.md`、`quality/autonomous/cycle-4/integration-c4/test-summary.json`、同ディレクトリの Gradle/Java ログ、各承認ブランチの `quality/autonomous/cycle-4/agent-*/`、Cycle 3 証跡への追記。Cycle 3 以前の記録は下記に履歴として保持。
 
 ## Cycle 3 統合候補（2026-12-21、Draft PR #33 更新・main 未マージ・オーナー承認待ち）
@@ -75,7 +76,7 @@
   - 既存の他オープン PR（#32, #30, #25, #23, #3 等）およびブランチは変更・クローズ・削除していない。
 - 証跡: `quality/autonomous/cycle-1/integration-c1/verification.md`、`quality/autonomous/cycle-1/integration-c1/test-summary.json`、既存の `quality/autonomous/cycle-1/integration-r1/` および各担当の `quality/autonomous/cycle-1/agent-*/`。
 
-## Phase 15.1 品質修復（2026-12-20、レビュー待ち・main 未マージ）
+## Phase 15.1 品質修復（2026-12-20 当時の記録、PR #22 `2c83d36` として main 統合済み・履歴）
 
 - ブランチ: `fix/phase15-release-reliability`（基点 `origin/main` = `147f6db`、修正コミット `39e8cb0`）。
 - 原因: **QR-01** `PrivacySanitizer` の 12 桁 MyNumber 検出が、日本語語に連結した通常の 12 桁 ID（起動直後のエミュレーターでは `System.nanoTime()` が 12 桁）を誤爆し、AI 記憶の保存拒否・インポート本文の伏字化を起こした。**QR-02** Phase 15 の編集で `CompanionMemory.java` の棄権文・legacy ラベルが `?` に文字化けした。
@@ -89,7 +90,7 @@
   - 31分連続稼働（`CoViewingProductDeviceTest`、31分設定・オフライン計数モデル）: 実時間 1,860.529 秒、620 frames / decisions、engineMeanMs 3.737、modelRequests 44、actualApiCalls 0、PSS 35,539→37,342 kB、Java 2,776→3,720 kB、native 6,213→6,751 kB、`OK (1 test)`（`quality/phase15_1/after/soak-coving-31min-*`）。
   - 0.5.1-preview 移行・同一鍵更新経路（一時試験鍵、`ci/prepare-upgrade.sh` 相当）: 公開 v0.5.1-preview APK（SHA-256 一致）を一時試験鍵で `SeedFrom051` により実行し旧データ6件を JSON 書き出し、別鍵 0.6 の上書き拒否、同一試験鍵での上書き更新・初回起動移行（`updatedOver051` OK）、強制停止後の再起動（`restartedAfterForceStop` OK）、新規インストール + 0.5.1 JSON インポート（6件復元・重複なし、`reinstalledAndImported051Export` OK）を確認（`quality/phase15_1/after/upgrade-check.log`, `upgrade-051-seed/`）。試験鍵は一時ディレクトリのみで使用・削除。継続署名鍵は未登録のため、リリース署名 APK・リリース鍵での上書き更新は未実施。
   - APK 監査: `research` / `portable` / `character-animation` / `stage4` / `fixture` / `androidTest` / `qwen` / `llama` / `gguf` / `yamnet` / `pcm` 等の不要・研究物エントリは 0。新規アセット・テスト APK・証跡は非同梱。
-- **未完了・保留**: 継続署名鍵の Actions Secrets 登録、署名 APK とリリース鍵での同一署名更新、main へのレビュー後マージ、main のみからの RC、Motorola edge 40 実機 30/60/120 分（[実機チェックリスト](PHASE15_1_REAL_DEVICE_CHECKLIST.md)）、0.6.0-preview の公開・タグ・品質凍結解除。すべてオーナー判断待ち。
+- **未完了・保留（当時。その後 PR #22 として main 統合済み）**: 継続署名鍵の Actions Secrets 登録、署名 APK とリリース鍵での同一署名更新、Motorola edge 40 実機 30/60/120 分（[実機チェックリスト](PHASE15_1_REAL_DEVICE_CHECKLIST.md)）、0.6.0-preview の公開・タグ・品質凍結解除は引き続きオーナー判断待ち。当時の main レビュー後マージは PR #22 `2c83d36` で完了し、現在は main `3a5ba66` と Draft PR #33（head `470708d`、CI run `50695173604` green、main 未マージ）が現在地。
 - 証跡・詳細: [Phase 15.1 品質回復レポート](PHASE15_1_QUALITY_RECOVERY_REPORT.md)、[再現手順](REPRODUCE_PHASE15_1.md)、[失敗事例](FAILURE_CASES_PHASE15_1.json)、[回復マトリクス](QUALITY_RECOVERY_MATRIX.csv)、`quality/phase15_1/`。
 
 
@@ -97,8 +98,10 @@
 
 | 区分 | 固定コミット・状態 |
 | --- | --- |
-| 開発版 | 0.6.0-dev / Phase 15 [a30a2b8](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/a30a2b817def9eb6842e1ba6017395c5aeff7b8b) |
-| 先行統合 | Phase 14 [9b9745e](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/9b9745e96f0a9539ba8987e569b0092eb11f888f) |
+| main 現在地 | Phase 18 canonical memory / schema v6 統合済み [`3a5ba66`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/3a5ba662379c3416055045b61f1ace25aedaa0bc)（PR #29 マージ、Phase 16 PR #24 `11cde2a`・Phase 15.1 PR #22 `2c83d36` を含む） |
+| main 統合候補 | Draft PR #33 `t3/integrate-approved-engawa-work` head [`470708d`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/470708dc9fe14332a14daa6cfc8ad8c8ca8f2ed4)（OPEN / Draft / MERGEABLE / CLEAN / main 未マージ・CI run `50695173604` success・オーナー承認待ち） |
+| 開発版（履歴） | 0.6.0-dev / Phase 15 [a30a2b8](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/a30a2b817def9eb6842e1ba6017395c5aeff7b8b) |
+| 先行統合（履歴） | Phase 14 [9b9745e](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/9b9745e96f0a9539ba8987e569b0092eb11f888f) |
 | 旧公開版 | [v0.5.1-preview](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/releases/tag/v0.5.1-preview)（1bf2881、Phase 15 ではない） |
 | 旧 main 文書の履歴 | [4a61653](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/4a61653882805e7526fa840fd94554c04d16cf7c) |
 | 配布 | 開発APKはActions Artifact。安定リリース、継続署名鍵の登録・実機移行成功は未確認 |
@@ -124,11 +127,11 @@
 ## 重要事項
 
 - PS-01/02/03：代表的なPII検出、削除マーカーの永続化と世代ガードで独立プローブの残存不具合を修正。PS-05/06ほかにも対処。ただし非JPローカル電話形式・曖昧な数字・画像等の取りこぼし、ユーザー入力の生保存/エクスポート、フラッシュの完全消去は保証しない。
-- schema v5。将来の安定 work_key/source_ids、派生記憶・内輪ネタ・埋め込み・嗜好への削除伝播は [契約](PHASE15_MEMORY_DELETION_CONTRACT.md) の段階。schema v6 未実装。
+- schema v6 は main（PR #29 `3a5ba66`）で実装・統合済み（`entries` の安定キー、`derived_memories` / `derived_sources` / `deletion_tombstones`、削除世代ガード、検索索引）。PR #33 は schema 変更なしでこの正本記憶を再利用する。将来の安定 work_key/source_ids 移行・追加派生データ削除伝播の詳細は [契約](PHASE15_MEMORY_DELETION_CONTRACT.md) を参照。
 - 既定 LEGACY、SHADOW は開発者設定（比較のみ）、DISTILLED 未解禁。研究候補のAPI削減率を現在の請求額に適用しない。
 - Stage 8/9 CNN、HGB8、GameUI-Net、Stage12ユーモア候補、階層記憶モデル、Stage4連続メッシュ描画は非同梱/未統合。既存画面変化・OCR・ASR/音響で動く。
 - RR-03：DeepSeekContextBridge は実送信未接続。既存 Ai のペルソナprefix、single-flight、予算予約・精算の経路を維持する。
-- 月額試算は仮定・既存価格表での参考（Astra独立監査の1日3h/30日：LEGACY 166円、50%キャッシュ102円；Phase15候補144円/88円）。実料金、現在の単価・トークン・キャッシュ実測ではない。
+- 月額試算は仮定・既存価格表での参考（Astra独立監査の1日3h/30日：LEGACY 166円、50%キャッシュ102円；Phase15候補144円/88円、あるいはPhase16/18の予算シミュレーション）。実料金、現在の単価・トークン・キャッシュ実測ではなく、実請求額ではない（有料 API 0回）。[API_BUDGET_REPORT.md](API_BUDGET_REPORT.md) を参照。
 - 継続署名、実機電力/熱、統合人間評価、ライセンス配布条件、ASR/OCRの多言語実データ検証が公開前の課題。
 
 ## 過去版と関連PR
