@@ -95,10 +95,11 @@ public final class PrivacySanitizer {
 
     // Explicit phone shapes; validation below checks the digit count. Plain decimals are kept: dotted phones
     // require exactly three groups (zero-leading local 0X...X.XXXX.XXXX or non-JP 3.3.4) inside strict dot
-    // boundaries, so decimals, dates, IPv4 addresses, versions and timestamps are not matched. Non-JP local
-    // 3.3.4 numbers need fixed hyphen/space grouping or parentheses (a tel/phone/電話/call label is required for
-    // ambiguous compact 10-digit forms), and fixed group counts stop a phone match from swallowing a following
-    // year/number token ("090-1234-5678 2026").
+    // boundaries, so decimals, dates, IPv4 addresses, versions and timestamps are not matched. A trailing
+    // sentence period is allowed, while a dot followed by another number/letter still continues the numeric token.
+    // Non-JP local 3.3.4 numbers need fixed hyphen/space grouping or parentheses (a tel/phone/電話/call label is
+    // required for ambiguous compact 10-digit forms), and fixed group counts stop a phone match from swallowing a
+    // following year/number token ("090-1234-5678 2026").
     private static final Pattern PHONE_CANDIDATE = Pattern.compile(
             "(?<![0-9A-Za-z+])(?:"
                     + "\\(0\\d{1,3}\\)[ \\-]?\\d{1,4}[ \\-]?\\d{3,4}"                 // (03) 1234-5678
@@ -112,7 +113,7 @@ public final class PrivacySanitizer {
             "(?<![0-9A-Za-z.+])(?:"
                     + "0\\d{1,3}\\.\\d{1,4}\\.\\d{3,4}"                                // 090.1234.5678 / 03.1234.5678
                     + "|[1-9]\\d{2}\\.\\d{3}\\.\\d{4}"                                 // 415.555.2671
-                    + ")(?![0-9A-Za-z.])");
+                    + ")(?![0-9A-Za-z]|\\.[0-9A-Za-z])");
     private static final String PHONE_LABEL =
             "(?:(?<![A-Za-z])(?:telephone|mobile|phone|cell|call|tel)(?![A-Za-z])"
                     + "|連絡先|電話番号|電話|携帯電話|携帯)";

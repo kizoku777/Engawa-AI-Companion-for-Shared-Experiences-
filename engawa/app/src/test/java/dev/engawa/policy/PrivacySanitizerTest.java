@@ -244,7 +244,11 @@ public class PrivacySanitizerTest {
                 "(415) 555-2671",
                 "415 555 2671",
                 "415.555.2671",
+                "415.555.2671.",
                 "090.1234.5678",
+                "090.1234.5678.",
+                "Call me at 415.555.2671.",
+                "連絡先 090.1234.5678.",
                 "03.1234.5678",
                 "tel 4155552671",
                 "phone: 4155552671",
@@ -294,7 +298,9 @@ public class PrivacySanitizerTest {
                 "4155552671",
                 "order 4155552671",
                 "phone: 482913",
-                "0.1234.5678"
+                "0.1234.5678",
+                "415.555.2671.2",
+                "090.1234.5678.9"
         };
         for (String text : safe) {
             assertFalse("must not be sensitive: " + text, PrivacySanitizer.containsSensitive(text));
