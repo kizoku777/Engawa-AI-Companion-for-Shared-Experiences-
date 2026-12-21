@@ -1,0 +1,55 @@
+{
+  "cycle": 3,
+  "agent": 1,
+  "task": "PR #33 android-tests residual failure: Phase18ConsentWithdrawalDeviceTest.crashRecovery deletion-only search contract",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "baseCommit": "268fc73",
+  "changeScope": [
+    "engawa/app/src/androidTest/java/dev/muse/plus/Phase18ConsentWithdrawalDeviceTest.java"
+  ],
+  "rootCause": {
+    "failure": "Phase18ConsentWithdrawalDeviceTest.crashRecoveryMarkerCompletesSameDeletionIdempotently line 559: searchMemories(\"回復テスト\").isEmpty() returned false",
+    "detail": "Deleted fixtures and retained fixtures shared the bigram 回復 and Han unigrams 回/復. MemoryIndex emits CJK bigrams plus Han unigrams, and SqliteMemorySearch accepted retained docs whose informative coverage for 回復テスト was 1.0 (>= MIN_COVERAGE 0.45). The failing assertion therefore measured a fixture vocabulary collision, not deletion."
+  },
+  "fix": [
+    "Deleted target fixtures (obs18, obs19, derObs18, derNarrative) now use the deletion-only marker 撤去テスト; retained fixtures intentionally keep 回復 in their bodies.",
+    "Crash window now asserts 撤去テスト hits both obs18 and obs19 before recovery posts the deletion.",
+    "Post-recovery asserts 撤去テスト hits are empty, obs18/obs19 ids are absent from hits for 撤去テスト/灯台の秘密/月の地図/回復, retained normal is searchable for 通常記憶 and 回復, and existing history/conversation-derived retention assertions remain.",
+    "Replay phase additionally asserts 撤去テスト stays unsearchable, obs18/obs19 stay absent from hits, normal and historyObs stay searchable, and deleted derived rows stay absent while retained derived rows remain.",
+    "No test deleted, skipped, or weakened; all assertions after the previous line 559 remain and are now reachable."
+  ],
+  "baseline": {
+    "source": "PR #33 head 268fc73 CI run 50685780194 job 156401419411",
+    "androidTests": "104 passed / 1 failed / 21 skipped; FAILED Phase18ConsentWithdrawalDeviceTest.crashRecoveryMarkerCompletesSameDeletionIdempotently AssertionError",
+    "harnessCoverageForRetainedNormalAfterOldQuery": "query 回復テスト -> 1.0 (false-positive hit)"
+  },
+  "after": {
+    "localVerification": {
+      "command": ".\\gradlew.bat --offline --no-daemon :app:compileDebugAndroidTestJavaWithJavac :app:testDebugUnitTest",
+      "androidTestCompile": "SUCCESS (:app:compileDebugAndroidTestJavaWithJavac)",
+      "jvm": "153 suites / 849 tests / 0 failures / 0 errors / 0 skipped",
+      "log": "gradle-jvm-and-androidtest-compile.log"
+    },
+    "harnessCoverage": {
+      "query 回復テスト": {
+        "retainedNormal": 1.0,
+        "oldDeletedObsBody": 1.0,
+        "newDeletedObsBody": 0.0
+      },
+      "query 撤去テスト": {
+        "retainedNormal": 0.0,
+        "oldDeletedObsBody": 0.0,
+        "newDeletedObsBody": 1.0
+      },
+      "log": "search-term-coverage-harness.log"
+    },
+    "androidInstrumentation": {
+      "executedLocally": false,
+      "reason": "Android emulator use prohibited by task; no physical device CI run available locally. Push integration candidate and confirm CI android-tests 0 failed / 21 skipped (126 tests)."
+    }
+  },
+  "sideEffects": "Gradle unit tests rewrite tracked SCORECARD/quality fixture outputs; those incidental modifications were reverted and are not part of this change.",
+  "apiCalls": 0,
+  "gpuUsed": false,
+  "newDependencies": []
+}

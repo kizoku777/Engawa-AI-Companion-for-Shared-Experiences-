@@ -496,12 +496,44 @@ final class CompanionMemory {
 
     // ------------------------------------------------------------------ writes from runtime paths
 
+    /**
+     * Pure consent gate for runtime episodic writes (Android-free and JVM-testable). Automatic screen-derived
+     * memories require the narrativeMemory consent; automatic turns require the history consent. Explicit saves
+     * from the chat panel's local switch are already consented, but blank or confidential text is never retained.
+     */
+    static boolean retainWrite(boolean explicit, boolean narrativeMemory, boolean history,
+                               boolean screenDerived, String text) {
+        if (text == null || text.isBlank()) return false;
+        if (Rules.confidential(text)) return false;
+        if (explicit) return true;
+        return screenDerived ? narrativeMemory : history;
+    }
+
+    /** Screen-derived categories per the retention contract: scene turns, OBSERVED provenance, SHARED_EXPERIENCE. */
+    static boolean screenDerived(String layer, MemoryRecord.Provenance provenance, String speaker) {
+        if ("scene".equalsIgnoreCase(speaker)) return true;
+        if (provenance == MemoryRecord.Provenance.OBSERVED) return true;
+        return layer != null && "SHARED_EXPERIENCE".equalsIgnoreCase(layer);
+    }
+
     void observeTurn(String speaker, String text, long at, String work, String personId) {
+        observeTurn(speaker, text, at, work, personId, false);
+    }
+
+    /** Explicit chat-panel save (its local "会話を残す" switch is ON); does not consult/change global history. */
+    void observeTurnExplicit(String speaker, String text, long at, String work, String personId) {
+        observeTurn(speaker, text, at, work, personId, true);
+    }
+
+    private void observeTurn(String speaker, String text, long at, String work, String personId, boolean explicit) {
+        final boolean screenText = screenDerived(null, null, speaker);
+        if (!retainWrite(explicit, store.flag("narrativeMemory"), store.flag("history"), screenText, text)) return;
         final long epoch = store.clearEpoch();
         final String safeText = Rules.redact(text);
         if (safeText.isBlank()) return;
         worker.execute(() -> {
             if (store.clearEpoch() != epoch) return;
+            if (!retainWrite(explicit, store.flag("narrativeMemory"), store.flag("history"), screenText, text)) return;
             try {
                 EpisodicMemoryEngine eng = engineForUse();
                 eng.observeTurn(speaker, safeText, at, work, personId);
@@ -514,6 +546,23 @@ final class CompanionMemory {
     long remember(String layer, String text, MemoryRecord.Provenance provenance, String work, String person, String personId,
                   int importance, int confidence, String slotKey, String slotValue, long mediaMs, long now,
                   String sourceRef) {
+        return remember(layer, text, provenance, work, person, personId, importance, confidence, slotKey, slotValue,
+                mediaMs, now, sourceRef, false);
+    }
+
+    /** Explicit chat-panel save (its local "会話を残す" switch is ON); does not consult/change global history. */
+    long rememberExplicit(String layer, String text, MemoryRecord.Provenance provenance, String work, String person,
+                          String personId, int importance, int confidence, String slotKey, String slotValue,
+                          long mediaMs, long now, String sourceRef) {
+        return remember(layer, text, provenance, work, person, personId, importance, confidence, slotKey, slotValue,
+                mediaMs, now, sourceRef, true);
+    }
+
+    private long remember(String layer, String text, MemoryRecord.Provenance provenance, String work, String person,
+                          String personId, int importance, int confidence, String slotKey, String slotValue,
+                          long mediaMs, long now, String sourceRef, boolean explicit) {
+        final boolean screenText = screenDerived(layer, provenance, null);
+        if (!retainWrite(explicit, store.flag("narrativeMemory"), store.flag("history"), screenText, text)) return -1;
         final long epoch = store.clearEpoch();
         final String safeText = Rules.redact(text);
         final String safeSlot = slotValue == null ? null : Rules.redact(slotValue);
@@ -521,6 +570,8 @@ final class CompanionMemory {
         try {
             return worker.submit(() -> {
                 if (store.clearEpoch() != epoch) return -1L;
+                if (!retainWrite(explicit, store.flag("narrativeMemory"), store.flag("history"), screenText, text))
+                    return -1L;
                 EpisodicMemoryEngine eng = engineForUse();
                 RememberRequest req = RememberRequest.of(toLayer(layer), safeText, provenance)
                         .importance(importance).confidence(confidence).work(work).person(person, personId)

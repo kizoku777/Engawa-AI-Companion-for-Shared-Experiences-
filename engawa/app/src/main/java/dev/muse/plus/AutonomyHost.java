@@ -73,6 +73,8 @@ final class AutonomyHost {
     private final Phase17Coordinator phase17;
     /** Canonical Phase 16/18 opt-in orchestration executed from this single v3 host path. */
     private final UnifiedExperienceController unified;
+    /** Phase 19 SHADOW diagnostics engine (separate so it never touches the ON-mode session). */
+    private final SocialWebScreenEngine phase19Shadow = new SocialWebScreenEngine();
     private final TruthMaintenanceLayer reflectionTruth = new TruthMaintenanceLayer();
     private final ReflectionTiming reflectionTiming = new ReflectionTiming();
     private long lastRuntimeMemoryAt;
@@ -90,8 +92,12 @@ final class AutonomyHost {
     private final long openedEpoch;
     private volatile boolean discarded;
     private volatile String image = "", predictionNote = "", currentNote = "";
+    private volatile ScreenAccess.Layout currentLayout = ScreenAccess.Layout.EMPTY;
     private volatile AutonomyBridge.Observation current;
     private volatile boolean userTurn;
+    /** Non-null while a user turn came from ChatPanel: its local save switch decides whether any automatic write runs. */
+    private volatile Boolean chatPanelTurnSave;
+    private long evalPhase19Memories;
 
     AutonomyHost(Context context, Store store, Stage stage) {
         this.store = store;
@@ -156,7 +162,7 @@ final class AutonomyHost {
     }
 
     /** A screen moment. Dropped when the previous one is still being processed. */
-    void observe(AutonomyBridge.Observation o, String frameImage) { observe(o, frameImage, ""); }
+    void observe(AutonomyBridge.Observation o, String frameImage) { observe(o, frameImage, "", ScreenAccess.Layout.EMPTY); }
 
     /**
      * {@code note}: the prediction instructions and open predictions (NarrativeLink.prompt), appended to a think request
@@ -164,7 +170,9 @@ final class AutonomyHost {
      */
     private boolean stale() { return discarded || store.clearEpoch() != openedEpoch; }
 
-    void observe(AutonomyBridge.Observation o, String frameImage, String note) {
+    void observe(AutonomyBridge.Observation o, String frameImage, String note) { observe(o, frameImage, note, ScreenAccess.Layout.EMPTY); }
+
+    void observe(AutonomyBridge.Observation o, String frameImage, String note, ScreenAccess.Layout layout) {
         if (closed || stale() || !busy.compareAndSet(false, true)) return;
         worker.execute(() -> {
             try {
@@ -172,20 +180,46 @@ final class AutonomyHost {
                 image = frameImage == null ? "" : frameImage;
                 predictionNote = note == null ? "" : note;
                 currentNote = predictionNote;
+                currentLayout = layout == null ? ScreenAccess.Layout.EMPTY : layout;
                 current = o;
                 step(o);
-            } finally { image = ""; predictionNote = ""; currentNote = ""; current = null; busy.set(false); }
+            } finally {
+                image = ""; predictionNote = ""; currentNote = ""; current = null;
+                currentLayout = ScreenAccess.Layout.EMPTY; busy.set(false);
+            }
         });
     }
 
     /** What the user typed. The reply itself comes from the existing conversation panel; the engine only learns. */
-    void userSaid(AutonomyBridge.Observation o) {
+    void userSaid(AutonomyBridge.Observation o) { enqueueUserSaid(o, null); }
+
+    /**
+     * ChatPanel user utterance with its local "会話を残す" switch state. The local switch is authoritative for
+     * this turn: OFF suppresses automatic CompanionMemory/canonical writes even when global history=true, and ON
+     * leaves the single write to ChatPanel's explicit save APIs so the automatic path cannot duplicate it.
+     */
+    void userSaid(AutonomyBridge.Observation o, boolean localSave) {
+        enqueueUserSaid(o, Boolean.valueOf(localSave));
+    }
+
+    private void enqueueUserSaid(AutonomyBridge.Observation o, Boolean chatLocalSave) {
         if (closed || stale()) return;
         worker.execute(() -> {
             if (stale()) return;
             userTurn = true;
-            try { step(o); } finally { userTurn = false; }
+            chatPanelTurnSave = chatLocalSave;
+            try { step(o); } finally { userTurn = false; chatPanelTurnSave = null; }
         });
+    }
+
+    /**
+     * Whether the automatic CompanionMemory user-turn write may run. Non-ChatPanel paths keep the global history
+     * consent unchanged. ChatPanel turns never write automatically: local save OFF must retain nothing even with
+     * history=true, and local save ON already has one explicit writer in ChatPanel (no duplicate turn/memory row).
+     */
+    static boolean automaticUserTurnWrite(boolean chatPanelTurn, boolean localSave, boolean history) {
+        if (chatPanelTurn) return false;
+        return history;
     }
 
     /** The conversation panel's reply, so that the arc, repetition checks and topic turns know it. */
@@ -195,6 +229,7 @@ final class AutonomyHost {
         worker.execute(() -> {
             if (closed || stale()) return;
             try { unified.reset(); } catch (RuntimeException ignored) {}
+            try { phase19Shadow.reset(); } catch (RuntimeException ignored) {}
         });
     }
 
@@ -333,11 +368,15 @@ final class AutonomyHost {
             String work = o.work() == null ? "" : o.work();
             String screen = clipMemory(o.screenText(), 180);
             String sub = clipMemory(o.subtitle(), 120);
+            boolean chatTurn = chatPanelTurnSave != null;
+            boolean localSave = chatTurn && chatPanelTurnSave;
             if (Rules.confidential(screen + " " + sub + " " + o.userText())) return;
             if (o.userText() != null && !o.userText().isBlank()) {
-                memory.observeTurn("user", o.userText(), wall, work, "");
-                memory.remember("EPISODIC", o.userText(), dev.engawa.episodic.MemoryRecord.Provenance.USER_STATED, work,
-                        "", "", 60, 100, "", "", 0, wall, "turn:" + wall);
+                if (automaticUserTurnWrite(chatTurn, localSave, store.flag("history"))) {
+                    memory.observeTurn("user", o.userText(), wall, work, "");
+                    memory.remember("EPISODIC", o.userText(), dev.engawa.episodic.MemoryRecord.Provenance.USER_STATED, work,
+                            "", "", 60, 100, "", "", 0, wall, "turn:" + wall);
+                }
             } else if (!screen.isBlank() || !sub.isBlank()) {
                 memory.observeTurn("scene", (screen + " " + sub).strip(), wall, work, "");
             }
@@ -385,9 +424,19 @@ final class AutonomyHost {
         long wallNow = System.currentTimeMillis();
         long uptime = android.os.SystemClock.uptimeMillis();
         boolean userTurnNow = userTurn || (o.userText() != null && !o.userText().isBlank());
-        boolean unifiedActive = Phase16Flags.enabled(store, Phase16Flags.EXPERIENCE);
+        Phase19Flags.Mode p19mode = Phase19Flags.mode(store);
+        boolean phase19On = p19mode == Phase19Flags.Mode.EXPLICIT_OPT_IN;
+        // Phase 19 SHADOW (debug-only): numeric/short-code diagnostics only. Never changes the decision, memory,
+        // budget, body, or API calls; the LEGACY/Phase16/17/18 paths below are byte-for-byte unaffected.
+        if (p19mode == Phase19Flags.Mode.SHADOW && o.permitted() && !userTurnNow) {
+            try { phase19ShadowObserve(o, wallNow); } catch (RuntimeException ignored) {}
+        }
+        boolean unifiedActive = Phase16Flags.enabled(store, Phase16Flags.EXPERIENCE) || phase19On;
         long memoryEntryId = -1;
-        if (!unifiedActive && Phase17Flags.mode(store) != Phase17Flags.Mode.LEGACY) {
+        // ChatPanel turns never auto-record canonical user memories: local save OFF retains nothing and local save
+        // ON is written once by the panel's explicit APIs. Non-ChatPanel paths and SHADOW diagnostics are unchanged.
+        boolean skipChatPhase17Writes = chatPanelTurnSave != null && Phase17Flags.optIn(store);
+        if (!skipChatPhase17Writes && !unifiedActive && Phase17Flags.mode(store) != Phase17Flags.Mode.LEGACY) {
             try {
                 finalDecision = phase17.process(o, reviewed, userTurnNow, currentNote, stage.worldModelForPhase17(), wallNow);
                 if (Phase17Flags.optIn(store)) {
@@ -471,7 +520,10 @@ final class AutonomyHost {
             String sub = o.subtitle() == null ? "" : o.subtitle().strip();
             String user = o.userText() == null ? "" : o.userText().strip();
             if (Rules.confidential(screen + " " + sub + " " + user)) return -1;
-            boolean userWrite = userTurnNow && !user.isEmpty() && store.flag("history");
+            boolean chatTurn = chatPanelTurnSave != null;
+            boolean localSave = chatTurn && chatPanelTurnSave;
+            boolean userWrite = userTurnNow && !user.isEmpty()
+                    && automaticUserTurnWrite(chatTurn, localSave, store.flag("history"));
             boolean observationWrite = !userWrite && store.flag("narrativeMemory") && (screen.length() + sub.length() >= 8);
             if (!userWrite && !observationWrite) return -1;
             String text = userWrite ? user : (sub.isEmpty() || screen.contains(sub) ? screen : screen + " / " + sub);
@@ -613,6 +665,9 @@ final class AutonomyHost {
         }
         boolean deviceOnly = Ai.DEVICE.equals(store.text("mode", Ai.DEFAULT_MODE)) || store.flag("offline");
         boolean imageAvailable = image != null && !image.isEmpty();
+        Phase19Flags.Mode p19mode = Phase19Flags.mode(store);
+        boolean phase19On = p19mode == Phase19Flags.Mode.EXPLICIT_OPT_IN;
+        SocialWebScreenEngine.Input phase19Input = phase19Input(o, wallNow);
         UnifiedEscalationRouter.Input escalation = new UnifiedEscalationRouter.Input(wallNow)
                 .importance(Math.max(0.0, Math.min(1.0, situation.importance() / 100.0)))
                 .ambiguity(Math.max(0.0, Math.min(1.0, situation.novelty() / 100.0)))
@@ -644,7 +699,8 @@ final class AutonomyHost {
                 .deepseekImages(store.flag("deepseekImages"))
                 .audio(store.flag("audioContext"), stage.playbackAudioAvailable(), stage.vadSpeechNow())
                 .userSpeaking(o.userSpeaking())
-                .tier(stage.runtimeTier());
+                .tier(stage.runtimeTier())
+                .phase19(p19mode, phase19Input);
         UnifiedExperienceController.StepInput step = new UnifiedExperienceController.StepInput(wallNow)
                 .perception(perception)
                 .embodied(embodiedIn)
@@ -654,11 +710,69 @@ final class AutonomyHost {
                 .escalation(escalation)
                 .reflection(reflection)
                 .reflectionFirst(reflection != null)
-                .flags(Phase16Flags.enabled(store, Phase16Flags.PERCEPTION),
+                .flags(Phase16Flags.enabled(store, Phase16Flags.PERCEPTION) || phase19On,
                         Phase16Flags.enabled(store, Phase16Flags.HUMOR),
                         Phase16Flags.enabled(store, Phase16Flags.ESCALATION))
                 .workKey(MemoryKeys.workKey(work));
         return new UnifiedBundle(step, situation, gate, runtimeHumor, remaining);
+    }
+
+    /** Structured Phase 19 input from the current frame's Accessibility/OCR layout (empty when unavailable). */
+    private SocialWebScreenEngine.Input phase19Input(AutonomyBridge.Observation o, long nowMs) {
+        ScreenAccess.Layout layout = currentLayout == null ? ScreenAccess.Layout.EMPTY : currentLayout;
+        java.util.List<SocialWebScreenEngine.AxNode> ax = new ArrayList<>();
+        java.util.List<SocialWebScreenEngine.OcrLine> ocr = new ArrayList<>();
+        try {
+            if (layout.nodes() != null) for (ScreenAccess.AxNode n : layout.nodes()) {
+                if (n == null) continue;
+                ax.add(new SocialWebScreenEngine.AxNode(n.text(), n.left(), n.top(), n.right(), n.bottom(),
+                        n.heading(), n.clickable()));
+            }
+            if (layout.ocrLines() != null) for (ScreenAccess.OcrLine line : layout.ocrLines()) {
+                if (line == null) continue;
+                ocr.add(new SocialWebScreenEngine.OcrLine(line.text(), line.left(), line.top(), line.right(),
+                        line.bottom(), line.confidence()));
+            }
+        } catch (RuntimeException ignored) { ax.clear(); ocr.clear(); }
+        String windowTitle = layout.windowTitle() == null ? "" : layout.windowTitle();
+        String url = layout.urlCandidate() == null ? "" : layout.urlCandidate();
+        String titleHint = windowTitle.isBlank() ? (o.work() == null ? "" : o.work()) : windowTitle;
+        UnifiedPerceptionRouter.Platform hint = UnifiedPerceptionRouter.detectPlatform(o.app(), o.activity(), titleHint);
+        if (hint == UnifiedPerceptionRouter.Platform.UNKNOWN) {
+            String low = (url + " " + titleHint).toLowerCase(java.util.Locale.ROOT);
+            if (low.contains("x.com/") || low.contains("twitter.com/") || low.contains("mastodon")) hint = UnifiedPerceptionRouter.Platform.X;
+            else if (low.contains("youtube.com/") || low.contains("youtu.be/")) hint = UnifiedPerceptionRouter.Platform.YOUTUBE;
+        }
+        boolean deviceOnly = Ai.DEVICE.equals(store.text("mode", Ai.DEFAULT_MODE)) || store.flag("offline");
+        boolean hasImage = image != null && !image.isEmpty();
+        return new SocialWebScreenEngine.Input(nowMs)
+                .platform(hint).app(o.app()).activity(o.activity())
+                .windowTitle(windowTitle).pageTitle(windowTitle).url(url)
+                .text(o.screenText() == null ? "" : o.screenText())
+                .axNodes(ax).ocrLines(ocr)
+                .availability(!ax.isEmpty(), !ocr.isEmpty(), layout.layoutAvailable())
+                .consent(store.flag("observe"), store.flag("shareContext"))
+                .mode(store.flag("offline"), deviceOnly)
+                .image(hasImage, store.flag("cloudVision"), store.flag("deepseekImages"), store.flag("localVision"))
+                .tier(stage == null ? RuntimeBudget.Tier.FULL : stage.runtimeTier())
+                .social(o.userSpeaking(), o.mediaDialogue(), o.tense());
+    }
+
+    /** SHADOW diagnostics: pure observation + numeric counters, no writes and no decision feedback. */
+    private void phase19ShadowObserve(AutonomyBridge.Observation o, long nowMs) {
+        if (o == null || o.screenText() == null || o.screenText().isBlank()) return;
+        SocialWebScreenEngine.Observation sw = phase19Shadow.observe(phase19Input(o, nowMs));
+        Phase19Flags.shadowObserved(sw.platform().name(), !sw.attribution().isEmpty(), sw.duplicateSuppressed(),
+                sw.uncertain(), sw.consultation().name(), sw.injectionQuarantined());
+    }
+
+    /** Canonical schema v6 memory write for Phase 19 ON (agreement of explicit opt-in, observation and memory consent). */
+    private long rememberPhase19(AutonomyBridge.Observation o, SocialWebScreenEngine.Observation sw, long nowMs) {
+        if (o == null || sw == null || !o.permitted()) return -1;
+        String work = o.work() != null && !o.work().isBlank() ? o.work() : sw.title();
+        long id = SocialWebExperienceBridge.remember(store, sw, work, nowMs);
+        if (id > 0) evalPhase19Memories++;
+        return id;
     }
 
     /** Canonical Phase 16/18 opt-in orchestration from the v3 host path; never runs in release/default mode. */
@@ -675,6 +789,14 @@ final class AutonomyHost {
         } catch (RuntimeException ignored) {}
         UnifiedExperienceController.Decision d = unified.step(bundle.input());
         if (d == null) return base;
+        // Phase 19 ON: persist the canonical screen-understanding summary (explicit opt-in + observation/memory
+        // consent + permitted non-duplicate observation). SHADOW/LEGACY never reach this path.
+        try {
+            UnifiedPerceptionRouter.Plan pp = d.perception();
+            if (pp != null && pp.socialWebActive() && pp.socialWeb() != null) {
+                rememberPhase19(o, pp.socialWeb(), wallNow);
+            }
+        } catch (RuntimeException ignored) {}
         evalUnifiedSteps++;
         if (d.speaks() && !d.apiCall()) evalUnifiedLocalSpeaks++;
         if (d.embodiedOnly()) {
@@ -740,12 +862,14 @@ final class AutonomyHost {
         }
         List<String> reasons = new ArrayList<>(base.reasons() == null ? List.of() : base.reasons());
         reasons.add("phase16_unified:" + u.classification() + ":" + u.reason());
+        if ("screen_understanding".equals(u.classification())) reasons.add("phase19_screen_understanding");
         if (reasons.size() > 8) reasons = new ArrayList<>(reasons.subList(reasons.size() - 8, reasons.size()));
         List<String> used = new ArrayList<>(base.usedMemoryIds() == null ? List.of() : base.usedMemoryIds());
         if (u.humor() != null) for (String id : u.humor().memoryIds()) if (!used.contains(id)) used.add(id);
         List<String> recalled = new ArrayList<>(base.recalled() == null ? List.of() : base.recalled());
         if (!text.isBlank() && !recalled.contains(text) && recalled.size() < 8) recalled.add(text);
-        return new AutonomyTypes.Decision(base.tickId(), base.tSec(), base.sessionId(), action, voice, "PHASE16_UNIFIED",
+        return new AutonomyTypes.Decision(base.tickId(), base.tSec(), base.sessionId(), action, voice,
+                "screen_understanding".equals(u.classification()) ? "PHASE19_SCREEN_UNDERSTANDING" : "PHASE16_UNIFIED",
                 reasons, text, base.innerThought(), emotion, animation, intent, base.topicKey(), base.salience(),
                 base.thinkStrength(), base.thoughtScore(), base.momentum(), base.moodValence(), base.moodArousal(),
                 base.stagedCount(), base.activeOpinions(), base.reflected(), base.opinionRevised(),

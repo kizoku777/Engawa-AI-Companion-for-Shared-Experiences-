@@ -174,8 +174,10 @@ final class ChatPanel {
         if (message.isEmpty()) return;
         if (message.length() > 4000) { status.setText("メッセージは4000文字までです"); return; }
         stop();
-        try { store.adaptation().observeUserMessage(message, System.currentTimeMillis()); } catch (RuntimeException ignored) {}
-        if (MuseOverlay.active != null) { MuseOverlay.active.userSpeaking(); MuseOverlay.active.userText(message); }
+        if (MuseOverlay.active != null) {
+            MuseOverlay.active.userSpeaking();
+            MuseOverlay.active.userText(message, save.isChecked());
+        }
         int attempt = generation;
         PhoneRequest action=PhoneRequest.parse(message);
         if(action!=null){
@@ -250,13 +252,17 @@ final class ChatPanel {
                 + (adaptationHint.isBlank() ? "" : "\n[接し方の好み（ユーザー設定・端末内学習）]\n" + adaptationHint)
                 + (phase17Context.isBlank() ? "" : "\n" + phase17Context);
         boolean remember = save.isChecked();
-        if (remember) try {
-            var memory = CompanionMemory.get(store.context());
-            String work = ViewingSession.clean(store.text("workTitle", ""));
-            memory.observeTurn("user", message, System.currentTimeMillis(), work, "");
-            memory.remember("EPISODIC", message, dev.engawa.episodic.MemoryRecord.Provenance.USER_STATED, work, "", "",
-                    60, 100, "", "", 0, System.currentTimeMillis(), "chat:" + System.currentTimeMillis());
-        } catch (RuntimeException ignored) {}
+        if (remember) {
+            // Local save OFF must not persist adaptation signals either; ON observes once on this explicit path.
+            try { store.adaptation().observeUserMessage(message, System.currentTimeMillis()); } catch (RuntimeException ignored) {}
+            try {
+                var memory = CompanionMemory.get(store.context());
+                String work = ViewingSession.clean(store.text("workTitle", ""));
+                memory.observeTurnExplicit("user", message, System.currentTimeMillis(), work, "");
+                memory.rememberExplicit("EPISODIC", message, dev.engawa.episodic.MemoryRecord.Provenance.USER_STATED, work, "", "",
+                        60, 100, "", "", 0, System.currentTimeMillis(), "chat:" + System.currentTimeMillis());
+            } catch (RuntimeException ignored) {}
+        }
         setInput("");
         addLine("あなた", message);
         pending = addLine(name(), "考え中…");
@@ -276,19 +282,19 @@ final class ChatPanel {
                     lastAnswer = answer;
                     reply(answer, true);
                     if (MuseOverlay.active != null) MuseOverlay.active.assistantReplied(answer);
-                    if (remember) try {
-                        CompanionMemory.get(store.context()).observeTurn("assistant", answer,
+                    if (remember && save.isChecked()) try {
+                        CompanionMemory.get(store.context()).observeTurnExplicit("assistant", answer,
                                 System.currentTimeMillis(), ViewingSession.clean(store.text("workTitle", "")), "");
                     } catch (RuntimeException ignored) {}
                     rememberForSession("あなた", message);
                     rememberForSession(name(), answer);
                     status.setText(label());
-                    if (remember) {
+                    if (remember && save.isChecked()) {
                         if (view.getContext() instanceof MuseOverlay overlay) overlay.sharedComment(message);
                         store.add("chat", message, "user", 2);
                         store.add("chat", frame == null ? answer : "画面を参照した回答（本文は保存しません）", "assistant", 2);
                     }
-                    if (remember && frame == null && store.flag("extract") && !store.text("mode", Ai.DEFAULT_MODE).equals("mock") && Ai.generative(store)) {
+                    if (remember && save.isChecked() && frame == null && store.flag("extract") && !store.text("mode", Ai.DEFAULT_MODE).equals("mock") && Ai.generative(store)) {
                         extract(message, answer, attempt);
                     }
                 }, error -> {

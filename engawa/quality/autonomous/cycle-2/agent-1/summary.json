@@ -1,0 +1,33 @@
+{
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "branch": "t3/chatpanel-consent-persistence",
+  "baseline_commit": "7cb598cf6f54a153d35d82301f39be72567228a4",
+  "baseline": {
+    "android_tests_ci": "99 passed / 5 failed / 21 skipped (run 50676965765 job 156373663540)",
+    "chatpanel_consent_device_test": "FAILED: local ON/history ON must not duplicate automatic+explicit episodic hits expected:<1> but was:<2>",
+    "chatpanel_adaptive_leak": "ChatPanel.java:177 observeUserMessage called unconditionally before save.isChecked() gate"
+  },
+  "changes": [
+    "engawa/app/src/main/java/dev/muse/plus/ChatPanel.java",
+    "engawa/app/src/androidTest/java/dev/muse/plus/ChatPanelConsentDeviceTest.java",
+    "engawa/app/src/test/java/dev/muse/plus/MemoryConsentRetentionTest.java"
+  ],
+  "root_cause": {
+    "adaptive_leak": "ChatPanel.send observed every message regardless of local save switch; moved into explicit remember block.",
+    "on_on_second_hit": "Test reused the same random suffix across all 4 combinations so ON/ON recall matched the earlier ON/OFF memory; temporary JVM probe showed 2 hits from 2 explicit records (scores 0.972/0.854), not an automatic duplicate write. Device test now uses wholly unique token+topic per combination and exact count assertions."
+  },
+  "verification": {
+    "jvm_targeted_jdk17": "MemoryConsentRetentionTest tests=13 failures=0 errors=0 skipped=0",
+    "jvm_full_jdk21": "152 suites / 832 tests / 0 failures / 0 errors / 0 skipped",
+    "android_test_compile": "BUILD SUCCESSFUL (:app:compileDebugAndroidTestJavaWithJavac)",
+    "debug_apk": "BUILD SUCCESSFUL (:app:assembleDebug)",
+    "android_instrumentation_executed": false,
+    "paid_api_calls": 0,
+    "emulator_used": false
+  },
+  "unresolved": [
+    "ChatPanelConsentDeviceTest real Android runner not executed locally (emulator prohibited); confirm 4 combinations on PR #33 CI after branch integration.",
+    "upgrade-from-051 requires device/emulator CI confirmation after integration.",
+    "Other baseline android-tests failures (Phase18ConsentWithdrawalDeviceTest x3, Phase19SocialWebDeviceTest x1) are outside this task's files and still need their separate fixes for full 0-failure android-tests."
+  ]
+}

@@ -1,0 +1,161 @@
+{
+  "cycle": "cycle-3",
+  "date": "2026-12-21",
+  "branch": "t3/integrate-approved-engawa-work",
+  "localCandidateBranch": "t3/integrate-approved-engawa-work-c3",
+  "baseMain": "3a5ba662379c3416055045b61f1ace25aedaa0bc",
+  "previousPrHead": "268fc732a00b37fbdc957bbec47d6af0a1803d13",
+  "mergedBranches": [
+    {
+      "branch": "t3/phase18-deletion-search-contract",
+      "headSha": "f3b508714ba7663ca535b35564de962fabe3d9fe"
+    },
+    {
+      "branch": "t3/fix-consent-tombstone-recovery",
+      "headSha": "bc3dbff4194a6944b9be6a5a6c9969ade38d7151"
+    },
+    {
+      "branch": "t3/preserve-profile-on-forget",
+      "headSha": "57c457ed5724f891fece5ef54b1969901bad4f08"
+    }
+  ],
+  "conflicts": false,
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "paidApiCalls": 0,
+  "gpuUsed": false,
+  "newDependencies": 0,
+  "emulatorUsed": false,
+  "jvm": {
+    "jdk": "OpenJDK 17.0.20.1 Microsoft",
+    "command": ".\\gradlew.bat --offline --no-daemon --rerun-tasks :app:testDebugUnitTest :app:compileDebugAndroidTestJavaWithJavac :app:assembleDebug",
+    "result": "BUILD SUCCESSFUL",
+    "suites": 153,
+    "tests": 851,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "baselineSuites": 153,
+    "baselineTests": 849,
+    "delta": 2
+  },
+  "targetedClasses": {
+    "PersonalAdaptationPhase12Test": {
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "androidTestCompile": "compileDebugAndroidTestJavaWithJavac SUCCESS (compile only)",
+  "debugApk": {
+    "bytes": 113749293,
+    "sha256": "E04C5CB77D8C923E1DF54CAF05A30B3093D3D0FAF854516CA7A07EA46FEB1BCF"
+  },
+  "lint": {
+    "command": ".\\gradlew.bat --offline --no-daemon :app:lintDebug",
+    "result": "BUILD SUCCESSFUL",
+    "errors": 0,
+    "warnings": 51
+  },
+  "notExecuted": [
+    "connectedDebugAndroidTest / real Android runner locally (emulator prohibited; physical device unavailable)",
+    "upgrade-from-051 locally (requires device/emulator/CI; CI run 50694195391 job upgrade-from-051 succeeded)",
+    "release-signed-apk and Engawa expression eval (skipped in run 50690149282 / 50690146025 and run 50694195391 / 50694189598)"
+  ],
+  "logs": [
+    "gradle-full-jvm-android-build.log",
+    "gradle-lint.log",
+    "java-version.log"
+  ],
+  "ci": {
+    "workflow": "Engawa APK",
+    "runId": 50690149282,
+    "headSha": "b91fd2818ba57a81005d7251836ad15edf037a50",
+    "shortHeadSha": "b91fd28",
+    "status": "completed",
+    "conclusion": "failure",
+    "updatedAt": "2026-12-20T22:49:52Z",
+    "jobs": {
+      "debug-apk": {
+        "conclusion": "success",
+        "databaseId": 156415287228
+      },
+      "upgrade-from-051": {
+        "conclusion": "success",
+        "databaseId": 156415287037
+      },
+      "android-tests": {
+        "conclusion": "failure",
+        "databaseId": 156415287239,
+        "total": 127,
+        "passed": 105,
+        "failed": 1,
+        "skipped": 21,
+        "notes": "screen fixture: passed; periodic captions: passed"
+      },
+      "release-signed-apk": {
+        "conclusion": "skipped",
+        "databaseId": 156416798771
+      }
+    },
+    "expressionEval": {
+      "workflow": "Engawa expression eval",
+      "runId": 50690146025,
+      "headSha": "b91fd2818ba57a81005d7251836ad15edf037a50",
+      "conclusion": "skipped"
+    },
+    "androidTestsFailure": {
+      "testClass": "dev.muse.plus.Phase18ConsentWithdrawalDeviceTest",
+      "testMethod": "crashRecoveryMarkerCompletesSameDeletionIdempotently",
+      "line": 604,
+      "message": "recovery does not advance generation expected:<1> but was:<0>",
+      "cause": "fixture UPDATE at Phase18ConsentWithdrawalDeviceTest.java:533 and :850 targets deletion_state generation row that does not exist on a fresh Store (row is created only by first deletion), so UPDATE affects 0 rows and markerGeneration is not persisted; assertion at :604 observes 0 instead of 1",
+      "fixtureLines": [
+        533,
+        850
+      ],
+      "classification": "test_fixture_defect"
+    },
+    "postFixCi": {
+      "status": "verified_success",
+      "note": "Cycle 4 integrated approved fix t3/fix-crash-recovery-generation-fixture 8781455 (fixture lines 533/850 changed from UPDATE to INSERT OR REPLACE; assertions/skips/product code unchanged) with t3/update-pr33-ci-evidence dd6c20f and t3/socialweb-consent-context 3f090f1 into PR #33 branch and pushed head 17bc98f3470c05546210eb76db9a4bc4515ff365.",
+      "workflow": "Engawa APK",
+      "runId": 50694195391,
+      "headSha": "17bc98f3470c05546210eb76db9a4bc4515ff365",
+      "shortHeadSha": "17bc98f",
+      "statusResult": "completed",
+      "conclusion": "success",
+      "updatedAt": "2026-12-20T23:29:12Z",
+      "jobs": {
+        "debug-apk": {
+          "conclusion": "success",
+          "databaseId": 156428089317
+        },
+        "upgrade-from-051": {
+          "conclusion": "success",
+          "databaseId": 156428089160
+        },
+        "android-tests": {
+          "conclusion": "success",
+          "databaseId": 156428089375,
+          "total": 127,
+          "passed": 106,
+          "failed": 0,
+          "skipped": 21,
+          "notes": "emulator-5556 Android 15; screen fixture: passed; periodic captions: passed"
+        },
+        "release-signed-apk": {
+          "conclusion": "skipped",
+          "databaseId": 156429586100
+        }
+      },
+      "expressionEval": {
+        "workflow": "Engawa expression eval",
+        "runId": 50694189598,
+        "headSha": "17bc98f3470c05546210eb76db9a4bc4515ff365",
+        "conclusion": "skipped"
+      },
+      "limit": "CI emulator green only; physical device, human evaluation, real DeepSeek API, main merge and release remain unexecuted and owner approval pending."
+    }
+  }
+}

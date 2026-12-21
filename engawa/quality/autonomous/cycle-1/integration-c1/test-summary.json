@@ -1,0 +1,49 @@
+{
+  "cycle": "1",
+  "date": "2026-12-21",
+  "base_main": "3a5ba662379c3416055045b61f1ace25aedaa0bc",
+  "branch": "t3/integrate-approved-engawa-work",
+  "pr": 33,
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "merged_branches": [
+    {"name": "t3/memory-consent-gate", "head": "9ed13d5", "status": "already in PR #33"},
+    {"name": "t3/phase19-screen-understanding", "head": "f769b0f", "status": "already in PR #33"},
+    {"name": "t3/fix-phase19-ci-regressions", "head": "a19c841", "status": "fast-forward"},
+    {"name": "t3/prevent-chat-memory-leaks", "head": "1050286", "merge_commit": "0545cca"},
+    {"name": "t3/narrative-diary-consent-cleanup", "head": "67eddca", "base_tip": "58b28ab", "merge_commit": "6891c70"}
+  ],
+  "targeted_jvm_jdk17": {
+    "suites": 2,
+    "tests": 25,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "detail": {
+      "Phase19SocialWebTest": 14,
+      "MemoryConsentRetentionTest": 11
+    }
+  },
+  "full_jvm_jdk21": {
+    "suites": 152,
+    "tests": 830,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "detail": {
+      "baseline_pr33": 827,
+      "added_cjk_boundary_regression": 1,
+      "added_chatpanel_consent_contract": 2
+    }
+  },
+  "lint_debug": {"result": "BUILD SUCCESSFUL", "errors": 0, "warnings": 51},
+  "compile_debug_android_test": "BUILD SUCCESSFUL (compiled only; not executed)",
+  "compile_release_java": "BUILD SUCCESSFUL",
+  "assemble_debug": "BUILD SUCCESSFUL",
+  "android_instrumentation_executed": false,
+  "ci_after_push": "pending",
+  "paid_api_calls": 0,
+  "gpu_used": false,
+  "new_dependencies": 0,
+  "new_external_services": 0,
+  "voice_output_development": false
+}

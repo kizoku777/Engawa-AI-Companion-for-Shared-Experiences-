@@ -22,25 +22,43 @@ import com.google.mlkit.vision.text.chinese.ChineseTextRecognizerOptions;
 import com.google.mlkit.vision.text.japanese.JapaneseTextRecognizerOptions;
 import java.io.ByteArrayOutputStream;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 import java.util.function.Consumer;
+import java.util.regex.Pattern;
 
 public final class ScreenAccess extends AccessibilityService {
     record Target(int id, String app) {}
+    /** Phase 19: one visible Accessibility node kept only in memory for the current frame. */
+    record AxNode(String text, String viewId, String className, int left, int top, int right, int bottom,
+                  boolean clickable, boolean heading, boolean editable) {}
+    /** Phase 19: one existing ML Kit OCR line (no new OCR engine). */
+    record OcrLine(String text, int left, int top, int right, int bottom, float confidence) {}
+    /** Phase 19: structured observation inputs; empty when unavailable (explicit missing-data contract). */
+    record Layout(List<AxNode> nodes, List<OcrLine> ocrLines, String windowTitle, String urlCandidate,
+                  boolean layoutAvailable, boolean ocrReused) {
+        static final Layout EMPTY = new Layout(List.of(), List.of(), "", "", false, false);
+    }
     /**
      * One captured frame. Beyond the dHash and text, pure-Java visual statistics (research Tier 1C) are carried:
      * border red ratio, centre gold ratio, Laplacian motion variance, brightness and the composed motionScore that
      * feeds AutonomyTypes.Frame instead of the hardcoded 0.0. Older constructors keep zeroed stats.
      */
     record Frame(String app, String text, long hash, String image, long capturedAt, String lower,
-                 VisualStats.Stats stats, ScreenChangeAnalyzer.Grid grid) {
+                 VisualStats.Stats stats, ScreenChangeAnalyzer.Grid grid, Layout layout) {
+        Frame(String app, String text, long hash, String image, long capturedAt, String lower,
+              VisualStats.Stats stats, ScreenChangeAnalyzer.Grid grid) {
+            this(app, text, hash, image, capturedAt, lower, stats, grid, Layout.EMPTY);
+        }
         Frame(String app, String text, long hash, String image, long capturedAt, String lower, VisualStats.Stats stats) {
-            this(app, text, hash, image, capturedAt, lower, stats, ScreenChangeAnalyzer.Grid.EMPTY);
+            this(app, text, hash, image, capturedAt, lower, stats, ScreenChangeAnalyzer.Grid.EMPTY, Layout.EMPTY);
         }
         Frame(String app, String text, long hash, String image, long capturedAt, String lower) {
-            this(app, text, hash, image, capturedAt, lower, VisualStats.Stats.EMPTY, ScreenChangeAnalyzer.Grid.EMPTY);
+            this(app, text, hash, image, capturedAt, lower, VisualStats.Stats.EMPTY, ScreenChangeAnalyzer.Grid.EMPTY, Layout.EMPTY);
         }
         Frame(String app, String text, long hash, String image, long capturedAt) {
-            this(app, text, hash, image, capturedAt, null, VisualStats.Stats.EMPTY, ScreenChangeAnalyzer.Grid.EMPTY);
+            this(app, text, hash, image, capturedAt, null, VisualStats.Stats.EMPTY, ScreenChangeAnalyzer.Grid.EMPTY, Layout.EMPTY);
         }
         double motionScore() { return stats.motionScore(); }
         double borderRedRatio() { return stats.borderRedRatio(); }
@@ -97,6 +115,7 @@ public final class ScreenAccess extends AccessibilityService {
     private int[] signaturePixels = new int[0];
     private String lastOcrText = "";
     private String lastOcrLower = null;
+    private List<OcrLine> lastOcrLines = List.of();
     private long lastOcrAt;
     private int ocrSkipsInRow;
     // Runtime optimization D(5): 1 s playbackSafe cache, invalidated on permission/app change.
@@ -455,13 +474,14 @@ public final class ScreenAccess extends AccessibilityService {
                     ocrSkipsInRow++;
                     scaled.recycle();
                     completeFrame(started, timeout, target, structure, lastOcrText, lastOcrLower, hash, image, stats, grid,
-                            success, failure);
+                            lastOcrLines, true, success, failure);
                     return;
                 }
                 ocrSkipsInRow = 0;
                 Runnable textFallback = () -> {
                     haveOcrCache = false;
-                    completeFrame(started, timeout, target, structure, "", null, hash, image, stats, grid, success, failure);
+                    completeFrame(started, timeout, target, structure, "", null, hash, image, stats, grid,
+                            List.of(), false, success, failure);
                 };
                 main.postDelayed(textFallback, 5500);
                 try {
@@ -480,15 +500,24 @@ public final class ScreenAccess extends AccessibilityService {
                         scaled.recycle();
                         String recognized = result.isSuccessful() ? result.getResult().getText() : "";
                         var lines=new java.util.LinkedHashSet<String>();
+                        List<OcrLine> structuredOcr = new ArrayList<>();
                         if(result.isSuccessful())for(var block:result.getResult().getTextBlocks())
                             for(var line:block.getLines()){
                                 var box=line.getBoundingBox();
+                                String lineText = line.getText();
+                                if (lineText != null && !lineText.isBlank()) {
+                                    Float c = line.getConfidence();
+                                    structuredOcr.add(new OcrLine(lineText, box == null ? 0 : box.left, box == null ? 0 : box.top,
+                                            box == null ? 0 : box.right, box == null ? 0 : box.bottom, c == null ? -1f : c));
+                                }
                                 if(box!=null && box.centerY()*5>=height*3)
                                     lines.add(line.getText().replaceAll("\\s+",""));
                             }
+                        List<OcrLine> ocrSnapshot = List.copyOf(structuredOcr);
                         String lower = result.isSuccessful() ? String.join(" ", lines) : null;
                         if (result.isSuccessful() && signature != null) {
                             lastOcrText = recognized; lastOcrLower = lower; lastOcrHash = hash;
+                            lastOcrLines = ocrSnapshot;
                             lastOcrSignature = signature;
                             lastOcrAt = SystemClock.uptimeMillis(); haveOcrCache = true;
                         } else {
@@ -496,13 +525,14 @@ public final class ScreenAccess extends AccessibilityService {
                             lastOcrSignature = null;
                         }
                         completeFrame(started, timeout, target, structure, recognized, lower, hash, image, stats, grid,
-                                success, failure);
+                                ocrSnapshot, false, success, failure);
                     });
                 } catch (RuntimeException error) {
                     main.removeCallbacks(textFallback);
                     haveOcrCache = false;
                     scaled.recycle();
-                    completeFrame(started, timeout, target, structure, "", null, hash, image, stats, grid, success, failure);
+                    completeFrame(started, timeout, target, structure, "", null, hash, image, stats, grid,
+                            List.of(), false, success, failure);
                 }
             }
         }); } catch (SecurityException | IllegalStateException error) {
@@ -613,7 +643,8 @@ public final class ScreenAccess extends AccessibilityService {
 
     private void completeFrame(long started, Runnable timeout, Target target, String structure,
                                String recognized, String lower, long hash, String image, VisualStats.Stats stats,
-                               ScreenChangeAnalyzer.Grid grid, Consumer<Frame> success, Consumer<String> failure) {
+                               ScreenChangeAnalyzer.Grid grid, List<OcrLine> ocrLines, boolean ocrReused,
+                               Consumer<Frame> success, Consumer<String> failure) {
         if (!pending(started)) return;
         finish(timeout);
         if (!target.equals(target()) || treeText(target.id()) == null) {
@@ -622,7 +653,76 @@ public final class ScreenAccess extends AccessibilityService {
         }
         String text = structure + "\n" + recognized;
         if (Rules.confidential(text)) { haveOcrCache = false; failure.accept("機密情報を検出したため観察を休止"); return; }
-        success.accept(new Frame(target.app(), text.substring(0, Math.min(text.length(), 4500)), hash, image, started, lower, stats, grid));
+        Layout layout = captureLayout(target.id(), ocrLines, ocrReused);
+        success.accept(new Frame(target.app(), text.substring(0, Math.min(text.length(), 4500)), hash, image, started, lower,
+                stats, grid, layout));
+    }
+
+    private static final Pattern URL_CANDIDATE = Pattern.compile(
+            "(?i)^(?:https?://)?(?:[a-z0-9-]+\\.)+[a-z]{2,}(?::\\d{2,5})?(?:/[^\\s?#]*)?(?:\\?[^\\s#]*)?$");
+
+    /**
+     * Phase 19: read-only structured snapshot of the same visible window whose text treeText() already reads.
+     * Password/focused-editable windows fail closed exactly like treeText(). The URL candidate is only taken from a
+     * non-password editable address-bar-like node matching a strict domain/URL shape, with query/fragment stripped
+     * and PII redacted; it is never merged into the legacy frame text. Missing structures return Layout.EMPTY.
+     */
+    private Layout captureLayout(int id, List<OcrLine> ocrLines, boolean ocrReused) {
+        try {
+            for (AccessibilityWindowInfo window : getWindows()) {
+                if (window.getId() != id) continue;
+                AccessibilityNodeInfo root = window.getRoot();
+                if (root == null) return new Layout(List.of(), ocrLines == null ? List.of() : List.copyOf(ocrLines), "", "", false, ocrReused);
+                // Redact PII here; prompt-injection quarantine + handle anonymization happen in
+                // SocialWebScreenEngine.observe (rawOf) so its injected flag still sees title injections.
+                String rawWindowTitle = window.getTitle() == null ? "" : window.getTitle().toString();
+                String title = Rules.redact(rawWindowTitle).strip();
+                List<AxNode> nodes = new ArrayList<>();
+                String url = "";
+                ArrayDeque<AccessibilityNodeInfo> queue = new ArrayDeque<>();
+                queue.add(root);
+                boolean layout = false;
+                int count = 0;
+                while (!queue.isEmpty() && count++ < 600) {
+                    AccessibilityNodeInfo node = queue.removeFirst();
+                    if (node.isPassword()) continue;
+                    Rect box = new Rect();
+                    node.getBoundsInScreen(box);
+                    if (node.isVisibleToUser()) {
+                        boolean editable = node.isEditable();
+                        CharSequence label = node.getText();
+                        if (label == null) label = node.getContentDescription();
+                        if (editable && url.isEmpty() && label != null && !(node.isFocused())) {
+                            String candidate = label.toString().strip();
+                            if (candidate.length() <= 300 && URL_CANDIDATE.matcher(candidate).matches()) {
+                                String cleaned = candidate.replaceAll("[?#].*$", "");
+                                url = Rules.redact(cleaned);
+                            }
+                        }
+                        if (label != null && !editable && label.length() > 0 && nodes.size() < 400) {
+                            String value = label.toString().strip();
+                            if (!value.isEmpty()) {
+                                String viewId = node.getViewIdResourceName() == null ? "" : node.getViewIdResourceName();
+                                String cls = node.getClassName() == null ? "" : node.getClassName().toString();
+                                boolean heading;
+                                try { heading = node.isHeading(); } catch (RuntimeException oldApi) { heading = false; }
+                                nodes.add(new AxNode(value, viewId, cls, box.left, box.top, box.right, box.bottom,
+                                        node.isClickable(), heading, false));
+                                if (box.width() > 0 && box.height() > 0) layout = true;
+                            }
+                        }
+                    }
+                    for (int i = 0; i < Math.min(node.getChildCount(), 100); i++) {
+                        AccessibilityNodeInfo child = node.getChild(i);
+                        if (child != null) queue.addLast(child);
+                    }
+                }
+                List<OcrLine> safeOcr = ocrLines == null ? List.of() : List.copyOf(ocrLines);
+                if (!safeOcr.isEmpty()) layout = true;
+                return new Layout(List.copyOf(nodes), safeOcr, title, url, layout, ocrReused);
+            }
+        } catch (RuntimeException ignored) {}
+        return new Layout(List.of(), ocrLines == null ? List.of() : List.copyOf(ocrLines), "", "", false, ocrReused);
     }
 
     private boolean pending(long started) { return captureInFlight && started == lastCapture; }

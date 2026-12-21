@@ -268,6 +268,30 @@ public class Phase13CognitiveCompanionTest {
         assertEquals("dislike", item(new AdaptiveProfile(legacy), "topic:映画").value());
     }
 
+    @Test public void forgetScrubsJournalStatesAndKeepsHashChainRollbackSafe() {
+        MapEnv env = new MapEnv(); env.enabled = true;
+        AdaptiveProfile ap = new AdaptiveProfile(env);
+        assertEquals(1, ap.observeUserMessage("音楽が好きです", T));
+        ap.observeSignal(AdaptiveProfile.TOPIC_PREFIX + "星のスープ", "like", "direct", 0.9,
+                "星のスープ 秘密の合図", "作品A", T + 10);
+        long before = ap.journalSeq();
+        assertTrue("fixture journal records deleted note",
+                env.extras.getOrDefault(AdaptiveProfile.KEY_JOURNAL, "").contains("秘密の合図"));
+        assertEquals(1, ap.forgetText("星のスープ 秘密の合図", T + 20));
+        assertTrue("journal remains integrity-valid", ap.journalHealthy());
+        assertFalse("root excludes deleted note", env.root.contains("秘密の合図"));
+        assertFalse("journal excludes deleted note",
+                env.extras.getOrDefault(AdaptiveProfile.KEY_JOURNAL, "").contains("秘密の合図"));
+        assertNotNull("unrelated learned topic retained", item(ap, "topic:音楽"));
+        AdaptiveProfile restarted = new AdaptiveProfile(env);
+        assertTrue("restarted journal is integrity-valid", restarted.journalHealthy());
+        restarted.rollbackTo(before, T + 30);
+        assertNull("pre-forget rollback cannot restore deleted observation", item(restarted, "topic:星のスープ"));
+        assertFalse("post-rollback root/journal have no deleted text",
+                env.root.contains("秘密の合図") || env.extras.getOrDefault(AdaptiveProfile.KEY_JOURNAL, "").contains("秘密の合図"));
+        assertEquals("unrelated topic still learned after rollback/forget", "like", item(restarted, "topic:音楽").value());
+    }
+
     @Test public void companionOffIsIdenticalAndOnStaysBoundedWithoutSuppressingBaselineReactions() {
         MapPersistence store = new MapPersistence();
         WorldModelSession plain = new WorldModelSession(store);
