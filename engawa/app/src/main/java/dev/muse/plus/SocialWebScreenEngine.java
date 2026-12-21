@@ -49,6 +49,8 @@ final class SocialWebScreenEngine {
         boolean observe, shareContext, offline, deviceOnly, hasImage, cloudVision, deepseekImages, localVision;
         RuntimeBudget.Tier tier = RuntimeBudget.Tier.FULL;
         boolean userSpeaking, mediaDialogue, tense;
+        /** Optional known media duration in milliseconds (0 = unknown); used for Stage 15 range abstention. */
+        long durationMs;
 
         Input(long nowMs) { this.nowMs = nowMs; }
         Input platform(UnifiedPerceptionRouter.Platform v) { platformHint = v == null ? UnifiedPerceptionRouter.Platform.UNKNOWN : v; return this; }
@@ -74,6 +76,7 @@ final class SocialWebScreenEngine {
         Input social(boolean userSpeakingNow, boolean mediaDialogueNow, boolean tenseNow) {
             userSpeaking = userSpeakingNow; mediaDialogue = mediaDialogueNow; tense = tenseNow; return this;
         }
+        Input duration(long ms) { durationMs = Math.max(0L, ms); return this; }
 
         private static String safe(String v) { return v == null ? "" : v; }
     }
@@ -412,6 +415,7 @@ final class SocialWebScreenEngine {
         // Sanitize / classify lines.
         List<ScreenLine> lines = new ArrayList<>();
         boolean inComments = false, inRelated = false, isReply = false, isQuote = false, quotedActive = false;
+        boolean outOfRangeAny = false;
         String replyTo = "", quotedAuthor = "";
         int idx = 0;
         boolean titleSeen = false;
@@ -434,7 +438,14 @@ final class SocialWebScreenEngine {
                 }
                 tsRest = tm.group(4).strip();
             }
-            boolean subtitleTimestamp = timestamp && !tsRest.isEmpty()
+            // Stage 15: a timestamp beyond the known media duration is out-of-range data, never content.
+            boolean outOfRange = timestamp && !Stage15TemporalContext.timestampInBounds(ts, in.durationMs);
+            if (outOfRange) {
+                outOfRangeAny = true;
+                ts = -1;
+                tsRest = "";
+            }
+            boolean subtitleTimestamp = !outOfRange && timestamp && !tsRest.isEmpty()
                     && (platform == UnifiedPerceptionRouter.Platform.YOUTUBE || platform == UnifiedPerceptionRouter.Platform.ANIME);
 
             if (subtitleTimestamp) {
@@ -504,6 +515,12 @@ final class SocialWebScreenEngine {
             }
             if (role == UnifiedPerceptionRouter.Role.HEADING || role == UnifiedPerceptionRouter.Role.BODY) quotedActive = false;
             if (knownHandleCount >= 2) quoted = quoted || role == UnifiedPerceptionRouter.Role.QUOTE;
+            // Untrusted injected lines and out-of-range timed lines are quarantined as metadata: they never
+            // enter content body, important points, claims, memory summaries or the thread context.
+            if (r.injected || outOfRange) {
+                role = UnifiedPerceptionRouter.Role.META;
+                quoted = false;
+            }
 
             ScreenLine line = new ScreenLine("L" + (idx + 1), idx + 1, truncate(r.text, MAX_LINE_CHARS), role, r.source,
                     r.left, r.top, r.right, r.bottom, r.confidence, ts, r.injected, false, quoted);
@@ -569,12 +586,14 @@ final class SocialWebScreenEngine {
         List<ScreenLine> candidates = new ArrayList<>();
         for (ScreenLine l : lines) {
             if (!isContentRole(l.role()) || l.role() == UnifiedPerceptionRouter.Role.QUOTE || l.role() == UnifiedPerceptionRouter.Role.REPLY) continue;
-            if (l.timestampSec() >= 0) continue;
+            if (l.injected() || l.timestampSec() >= 0) continue;
+            if (!Stage15TemporalContext.isMeaningfulUnit(l.text())) continue;
             int len = compact(l.text()).length();
             if (len < 8) continue;
             if (!title.isEmpty() && compact(l.text()).equals(compact(title))) continue;
             candidates.add(l);
         }
+        candidates = Stage15TemporalContext.dedupeByCompact(candidates, ScreenLine::text);
         // Stable deterministic ranking: info score desc, then earlier visual/reading position, then id.
         candidates.sort((a, b) -> {
             int c = Double.compare(importantScore(b), importantScore(a));
@@ -589,11 +608,17 @@ final class SocialWebScreenEngine {
             important.add(c);
         }
         if (important.size() <= 1) {
+            List<ScreenLine> fallback = new ArrayList<>();
             for (ScreenLine l : lines) {
-                if (important.size() >= MAX_IMPORTANT) break;
                 if (isContentRole(l.role()) && l.role() != UnifiedPerceptionRouter.Role.QUOTE && l.role() != UnifiedPerceptionRouter.Role.REPLY
+                        && !l.injected() && Stage15TemporalContext.isMeaningfulUnit(l.text())
                         && compact(l.text()).length() >= 6 && (title.isEmpty() || !compact(l.text()).equals(compact(title)))
-                        && !isDuplicatePoint(l, important)) important.add(l);
+                        && !isDuplicatePoint(l, important)) fallback.add(l);
+            }
+            fallback = Stage15TemporalContext.dedupeByCompact(fallback, ScreenLine::text);
+            for (ScreenLine l : fallback) {
+                if (important.size() >= MAX_IMPORTANT) break;
+                if (!isDuplicatePoint(l, important)) important.add(l);
             }
         }
 
@@ -607,10 +632,9 @@ final class SocialWebScreenEngine {
         String lastClaimLine = "";
         for (ScreenLine l : lines) {
             if (l.role() != UnifiedPerceptionRouter.Role.BODY && l.role() != UnifiedPerceptionRouter.Role.HEADING) continue;
+            if (l.injected()) continue;
             if (claims.size() >= 8) break;
-            String[] sentences = l.text().split("(?<=[。．.!?！？])|\\s*\\|\\s*");
-            for (String s : sentences) {
-                String sentence = s == null ? "" : s.strip();
+            for (String sentence : Stage15TemporalContext.sentenceUnits(l.text())) {
                 if (compact(sentence).length() < 8) continue;
                 boolean evidence = EVIDENCE.matcher(sentence).find();
                 boolean claim = !evidence && (ASSERTIVE.matcher(sentence).find() || compact(sentence).length() >= 12);
@@ -643,6 +667,9 @@ final class SocialWebScreenEngine {
         String sourceId = sourceId(platform, url, host, title, attributionHash, hashText, in.appPackage);
         boolean duplicate = false, duplicateContent = false;
         String duplicateOf = "";
+        Stage15TemporalContext.Window previousTemporalWindow = session.previousAt > Long.MIN_VALUE / 8
+                ? Stage15TemporalContext.windowFor(now - session.previousAt) : null;
+        boolean temporalContextReset = false;
         Session.SourceState state = sourceId.isEmpty() ? null : session.sources.get(sourceId);
         if (state != null && !state.bodyKey.isEmpty() && compactHashText.length() >= 8
                 && state.bodyKey.equals(bodyKey)) {
@@ -681,6 +708,14 @@ final class SocialWebScreenEngine {
                     String drop = session.sources.keySet().iterator().next();
                     session.sources.remove(drop);
                 }
+            }
+            // Stage 15: only the last 5 minutes extend the accumulated observation range; a longer gap
+            // starts a fresh context window while the source/body identity (duplicate detection) is kept.
+            if (state.lastAt > 0 && Stage15TemporalContext.shouldResetContext(now - state.lastAt)) {
+                state.observed.clear();
+                state.watchedFrom = -1;
+                state.watchedTo = -1;
+                temporalContextReset = true;
             }
             if (!duplicate) {
                 state.bodyHash = hash;
@@ -778,7 +813,12 @@ final class SocialWebScreenEngine {
         } else {
             boolean lowConfidence = uncertain || attributionType.endsWith("fallback") || "other".equals(category) || !containsContent(lines);
             int compactLen = compact(bodyText).length();
-            if (lowConfidence) {
+            // Local-only modes can never use a cloud consultation, so do not consume the hourly quota or
+            // surface a consultation request for them (Stage 15/Phase 19 unnecessary-API reduction).
+            // High-confidence screens still resolve to DEVICE_ONLY; duplicates stay SILENT.
+            if ((in.offline || in.deviceOnly) && (lowConfidence || compactLen > 1800)) {
+                consult = Consult.SILENT; consultReason = "offline_or_device_only_no_cloud";
+            } else if (lowConfidence) {
                 if ((platform == UnifiedPerceptionRouter.Platform.X || platform == UnifiedPerceptionRouter.Platform.YOUTUBE)
                         && in.hasImage && (in.cloudVision || in.deepseekImages)) {
                     consult = Consult.ONE_IMAGE_PLUS_TEXT; consultReason = "low_confidence_image_and_text";
@@ -806,6 +846,9 @@ final class SocialWebScreenEngine {
         reasons.add("sw_category=" + category);
         if (duplicate) reasons.add(duplicateContent ? "sw_near_duplicate_content" : "sw_revisit_suppressed");
         if (injectedAny) reasons.add("sw_injection_quarantined");
+        if (outOfRangeAny) reasons.add("sw_time_out_of_range");
+        if (previousTemporalWindow != null) reasons.add("sw_temporal_window=" + previousTemporalWindow.label);
+        if (temporalContextReset) reasons.add("sw_temporal_context_reset");
         if (uncertain) reasons.add("sw_uncertain");
         reasons.add("sw_consult=" + consult.name().toLowerCase(Locale.ROOT));
         if (!missing.isEmpty()) reasons.add("sw_missing=" + String.join("+", missing));
