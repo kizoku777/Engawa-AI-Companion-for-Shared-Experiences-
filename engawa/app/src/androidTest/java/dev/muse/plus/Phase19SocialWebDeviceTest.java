@@ -292,9 +292,12 @@ public final class Phase19SocialWebDeviceTest {
             ins.runOnMainSync(() -> ActivityTest.click(a1.getWindow().getDecorView(), "一緒に過ごす"));
             await("overlay active", () -> MuseOverlay.active != null, 20000);
             Thread.sleep(1200);
+            // Observable web source/category info (visible 出典 URL) keeps this realistic article observation
+            // non-uncertain; Stage 15 uncertain suppression itself stays covered by Phase19SocialWebTest.
             context.startActivity(new Intent().setClassName("dev.muse.fixture", "dev.muse.fixture.Reader")
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)
-                    .putExtra("text", "灯台の歴史\n灯台は1890年に建設され、現在も保存活動が続いている。\n広告 半額"));
+                    .putExtra("separateLines", true)
+                    .putExtra("text", "灯台の歴史\n出典: https://news.example.org/lighthouse\n灯台は1890年に建設され、現在も保存活動が続いている。\n広告 半額"));
             await("phase19 on report and canonical memory", () -> {
                 if (MuseOverlay.active == null || !MuseOverlay.active.debugReport().contains("画面理解19 mode=on")) return false;
                 boolean hasRow = store.rows("memory", 500).stream().anyMatch(r -> "screen19".equals(r.optString("source")));
@@ -311,6 +314,8 @@ public final class Phase19SocialWebDeviceTest {
             String body = screenRow.optString("body");
             assertTrue("memory summary cites source and language/missing",
                     body.contains("出典:") && body.contains("言語:") && body.contains("欠損:"));
+            assertTrue("memory summary keeps grounded article body",
+                    body.contains("灯台は1890年に建設され"));
             // The v3 path delivered either a grounded local SPEAK (screen_understanding) or SILENT/IGNORE;
             // either way it must not have made a paid API call (mode=offline).
             boolean traced = false;
