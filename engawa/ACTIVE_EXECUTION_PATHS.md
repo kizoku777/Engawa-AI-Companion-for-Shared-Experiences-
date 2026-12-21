@@ -1,8 +1,8 @@
-# Phase 16/18 Active Execution Paths (updated for PR #29 P0 repairs)
+# Phase 16/18/19 Active Execution Paths (updated for PR #33 integration candidate and PR #29 P0 repairs)
 
-This document is the source-of-truth call-path map after the core-product P0 repairs. All experimental
-Phase 16/17/18 features default **OFF** and are debug-only. With every flag OFF, the existing LEGACY/product
-paths run unchanged.
+Updated 2026-12-21. This document is the source-of-truth call-path map for the current main baseline (`3a5ba66`, PR #29 merged) and the Draft PR #33 integration candidate (`t3/integrate-approved-engawa-work`, head `470708d`, CI run `50695173604` success, **not merged to main**, owner approval pending). All experimental
+Phase 16/17/18/19 features default **OFF** / `LEGACY` and are debug-only. With every flag OFF, the existing LEGACY/product
+paths run unchanged. Phase 19 Method C (`SocialWebScreenEngine` / `SocialWebExperienceBridge` / `Phase19Flags`) is present on PR #33 (not on main), uses the existing schema v6 canonical memory (`source=screen19`, `event_key=shared:<kind>:obs_*`) with no new tables/columns/schema changes, and is debug-only `EXPLICIT_OPT_IN` / `SHADOW`; release resolves to `LEGACY` fail-closed. No new dependencies, no paid API calls (0), no GPU, no physical-device execution. CI run `50695173604` (PR #33 head `470708d`) passed `debug-apk` / `upgrade-from-051` / `android-tests` (106 passed / 0 failed / 21 skipped on Android 15 emulator-5556); `release-signed-apk` skipped; separate `eval` run `50695169754` skipped. Local verification (JDK17): 153 suites / 852 tests / 0 failures / 0 errors / 0 skipped, lint 0 errors / 51 warnings, AndroidTest compile only. Physical device, real-screen Accessibility/ML Kit OCR, human evaluation, real DeepSeek API billing reconciliation and Issue #26 formal acceptance remain unexecuted. A–G integration classification is defined in `MAIN_MERGE_READINESS.md` §5 and `MASTER_INTEGRATION_MATRIX.csv` R59–R71.
 
 ## 1. Observation / unified experience path (`phase16Experience`)
 
@@ -72,6 +72,38 @@ MuseOverlay frame observation (autonomous() true in device and cloud+deepseek mo
 - **Evidence:** `CoreProductP0RepairTest.p0RuntimeCallPathsAndRemovedHardcodedBudgetAreWired` and
   `Phase18CanonicalRuntimeDeviceTest` (device + cloud/deepseek offline modes; opt-in writes and default-off inertness).
 
+## 1b. Phase 19 Method C screen-understanding path (PR #33 only; default LEGACY / debug-only opt-in)
+
+```
+Phase19Flags.mode(store)  // PREF_MODE=phase19Mode, PREF_OPT_IN=phase19ExplicitOptIn
+  |-- LEGACY (default, and always in release: BuildConfig.DEBUG required) -> no Phase19 work; existing path unchanged
+  |-- SHADOW (debug only) -> AutonomyHost Phase19 shadow engine observes and updates numeric/short-code counters only
+  |     (no decision/memory/budget/API/body/DecisionTrace write, no API call)
+  |-- EXPLICIT_OPT_IN (debug + explicit opt-in) ->
+        MuseOverlay observation -> AutonomyHost (single v3 worker path)
+          -> phase19Input(observation): AX nodes + OCR lines + title/URL candidates + consent flags
+          -> UnifiedPerceptionRouter.Plan (phase19 mode + SocialWebScreenEngine.Observation)
+          -> UnifiedExperienceController:
+               SocialWebExperienceBridge.localReaction -> local SPEAK or SILENT/IGNORE
+               DEVICE_ONLY / SILENT consultation blocks extra API escalation
+          -> SocialWebExperienceBridge.remember(store, sw, work, now):
+               only when observe consent + narrativeMemory consent + permitted app + non-duplicate
+               Store.addDetailedAt(..., "episode", summary, "screen19",
+                                    eventKey = shared:<kind>:obs_*, ...)
+               (existing schema v6 entries; no new tables/columns/schema)
+          -> SocialWebExperienceBridge localReaction / promptHint / memorySummary
+             (Rules.redact, handle anonymization, ad/nav/comment exclusion, duplicateSuppressed suppression)
+Consent withdrawal / deletion:
+  Store.applyConsentScope -> deletes source=screen19 and shared:<kind>:obs_* rows,
+  derived closure, postings index, episodic mirror, entry-derived diary/adaptation (manual/out-of-scope/history preserved)
+  SocialWebExperienceBridge.forgetScreenMemories = best-effort UI path cleanup
+Consent OFF: SocialWebScreenEngine returns blockedObservation (no content, Consult.SILENT, sw_consent_denied);
+  UnifiedPerceptionRouter / bridge / controller emit no Phase19 speech, API call or memory write (fail-closed).
+```
+
+- **Not executed / limits:** proxy evaluation only on fixed JVM DOM-proxy fixture: X `132/140 = 0.9429`, YouTube `131/139 = 0.9424`, Web `134/140 = 0.9571`, abstain `32/32` each, revisit suppression `84/84`. This is not real-screen Accessibility/ML Kit OCR, human labels, human evaluation, real API, physical-device validation, or Issue #26 formal acceptance. `MAX_CONSULTS_PER_HOUR = 120` is an in-engine session consult cap, not a real API-call cap. C2-F03 `CONSENT_UI_LABEL` is a label-shape heuristic; real banner coverage is unverified.
+- **Non-merged other branch:** `origin/engawa/t3-backend` `d9591b3` (Stage 15 temporal context / memory search adapter and JDK21 cue fix) is not an ancestor of PR #33 and is classified D (other branch) in the matrix; it is not part of the PR #33 execution path.
+
 ## 2. Prompt/context path (memory, reflection, humor)
 
 ```
@@ -106,10 +138,15 @@ Store.delete(id)
   -> MemoryArchive/Diary/NarrativeMemory/WorldModel/Adaptation/Autonomy/EventTimeline unchanged
   -> MemorySink removes episodic mirror (existing)
 Store.deleteWorkEntries(title, workKey) -> per-row cascade + onWorkDeleted
+Store.applyConsentScope (narrative consent withdrawal) -> entry tombstones + derived closure +
+  search index / episodic mirror / entry-derived diary & adaptation; Phase 19 rows identified by
+  source=screen19 and event_key=shared:<kind>:obs_*
 Store.importMemories / write(source=import) -> tombstoned text skipped/rejected (no resurrection)
 Store.clearAll / recoverPendingFullWipe -> durable wipe markers; v6 derived/Ledger erased
 EpisodicMemoryEngine.loadState -> finite/dimension-validated vectors only
 ```
+
+Runtime episodic memory writes are consent-gated (narrativeMemory/observe flags); ChatPanel local-save OFF does not write `AdaptiveProfile` observations (on-main via PR #29, extended on PR #33). No schema change is introduced by PR #33; schema is v6 on main and reused.
 
 `PrivacySanitizer.addCardFindings` rescans from `m.start() + 1` after a rejected candidate so a phone number
 immediately followed by a card number still redacts the PAN (`PrivacySanitizerTest.phoneFollowedByCardStillRedactsCardNumber`).
@@ -176,3 +213,4 @@ Phase17Budget compatibility planner uses 165.0 and also checks UnifiedBudgetGuar
 
 Deletion eligibility is always derived from `source_ids`; utterances without sources are marked `none_generated`.
 See `CORE_PRODUCT_INTEGRATION_REPORT.md` for P0 before/after evidence and `quality/phase18/p0-repair/` for logs.
+See `MAIN_MERGE_READINESS.md` for PR #33 CI state, unexecuted gates and owner approvals; `REAL_DEVICE_CHECKLIST.md` for the unchecked physical-device/human-evaluation items; `API_BUDGET_REPORT.md` for estimated (not billed) token/cost figures; and `MASTER_INTEGRATION_MATRIX.csv` R59–R71 for A–G classification (A main executable / B default OFF / C on PR #33 / D other branch / E research / F not adopted / G unwired).

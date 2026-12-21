@@ -1,36 +1,45 @@
-# 品質修復フェーズ / Release freeze（2026-12-21 更新）
+# 品質・公開凍結 / Release freeze（2026-12-21 更新）
 
 ## 現在の状況
 
-- **公開リリース（0.6.0-preview 等）は引き続き凍結中。** オーナーの明示判断まで、公開・タグ作成・署名鍵の登録/変更・既定フラグの有効化を行わない。
-- **Issue #21 の Android 15 回帰5件は修正・main 統合済み**（PR #22 `2c83d36`、PR #24 `11cde2a`）。main の製品基点は PR #24 マージ後の `11cde2a` 以降。Phase 15 の PII サニタイズ、deletion generation、tombstone、起動時回復、停止・同意撤回、旧ゲート既定は維持。
-- **Phase 18/19 統合作業は PR #29（`integration/phase18-canonical-memory`）を唯一の統合候補として許可された範囲で実施中。** PR #28（記憶/schema v6）、PR #27（キャラクター/UX）、PR #25 の固有資産 `PersonalityEvolution` を取り込み済み。旧 PR #23 / #25 は直接マージせず、PR #23 の `PrivacySanitizer` 修正と PR #25 の必要部分のみ移植した。
-- schema v6・Phase 18 記憶・キャラクター UX・PR #29 の P0 修正は、すべて **デバッグビルド限定の実験的オプトイン（既定 OFF）** であり、公開ビルドの既定機能ではない。通常ユーザー向け設定は追加していない。
-- 独立監査 `research/core-product-acceptance-audit @ 87a2fd0` の P0 のうち、本 PR で解消可能なもの（MB-P0-01〜05, MB-P0-07）と音響ゲート、DUP-01〜11 の実行経路整理を実施。詳細な前後比較は [CORE_PRODUCT_INTEGRATION_REPORT.md](CORE_PRODUCT_INTEGRATION_REPORT.md)。
+- **公開リリース（0.6.0-preview 等）は引き続き凍結中。** オーナーの明示判断まで、公開・タグ作成・継続署名鍵の登録/変更・既定フラグの有効化・公開ビルドでの実験機能 ON を行わない。main への直接 push・force push・破壊的 DB 移行も行わない。
+- **main の現在地は `3a5ba66`**（PR #29 `integration/phase18-canonical-memory` 統合済み。PR #22 `2c83d36` Phase 15.1、PR #24 `11cde2a` Phase 16、PR #27/#28/#29 Phase 18 を含む）。main には Phase 15 の PII サニタイズ、deletion generation、tombstone、起動時回復、停止・同意撤回、旧ゲート既定、schema v6 正本記憶（`entries` / `derived_memories` / `derived_sources` / `deletion_tombstones`）が統合済み。
+- **現在の main 統合候補は Draft PR #33（`t3/integrate-approved-engawa-work` → `main`）**。head `470708dc9fe14332a14daa6cfc8ad8c8ca8f2ed4`（短縮 `470708d`）、state OPEN / **Draft** / `mergeable=MERGEABLE` / `mergeStateStatus=CLEAN` / **main 未マージ** / オーナー承認待ち。PR タイトルは Cycle 3 時点の古い表記だが、head は Cycle 1〜4 の承認済み成果を含む。
+- **Phase 19 Method C は PR #33 に前方移植済み（main 未マージ）**: `SocialWebScreenEngine` / `SocialWebExperienceBridge` / `Phase19Flags` を main の Phase 18 schema v6 正本記憶・`AutonomyHost` 単一 v3 経路へ接続。既定 `LEGACY`、`SHADOW` は数値/短コード診断のみ、`EXPLICIT_OPT_IN` は debug + 明示同意（`observe` + `narrativeMemory` + 許可アプリ + 非重複）時のみ。release は `LEGACY` へ fail-closed。`source=screen19` / `event_key=shared:<kind>:obs_*` を既存 schema v6 `entries` に保存し、新規テーブル・列・schema 変更なし。
+- **同意ゲート・同意撤回削除**: ランタイム episodic 記憶書き込みは同意フラグでゲート。ChatPanel ローカル保存 OFF 時は `AdaptiveProfile` 観測・自動保存を停止。同意撤回時は `Store.applyConsentScope` が `source=screen19` / `shared:<kind>:obs_*` の画面観測・派生・検索索引・ミラー・削除対象 entry 由来の日記/adaptation を出典単位で削除。C2-F03 の同意 UI 判定は 40 文字以下の全体一致ラベル `CONSENT_UI_LABEL` に限定。
+- **最新 CI（PR #33 head `470708d`）**: Engawa APK run `50695173604`（conclusion **success**、updated 2026-12-20T23:39:25Z）で `debug-apk` / `upgrade-from-051` / `android-tests` が **success**（`android-tests` は Android 15 `emulator-5556` で **106 passed / 0 failed / 21 skipped**、screen fixture passed、periodic captions passed）、`release-signed-apk` は **skipped**。別 workflow Engawa expression eval run `50695169754`（同 head）は **skipped**。前回 run `50694195391`（head `17bc98f`）も success。Cycle 3 run `50690149282`（head `b91fd28`）の line604 failure（fixture 不備）は承認済み修正 `8781455` の統合後に解消。
+- **ローカル検証（Cycle 4）**: JDK17 OpenJDK 17.0.20.1 Microsoft、`--offline --no-daemon --rerun-tasks` で全 JVM **153 suites / 852 tests / 0 failures / 0 errors / 0 skipped**、`lintDebug` **0 errors / 51 warnings**、`assembleDebug` success（APK 113,749,293 bytes、SHA-256 `0A29B48C40C005DB3AE769F600BF525B0631D6B418BCA4AC24D79A0720B1EF47`）、`compileDebugAndroidTestJavaWithJavac` success（**コンパイルのみ**）。ローカル `connectedDebugAndroidTest`・`upgrade-from-051` は未実行（エミュレーター未使用・実機なし）。
+- **プロキシ参考値は実評価ではない**: X `132/140 = 0.9429`、YouTube `131/139 = 0.9424`、Web `134/140 = 0.9571`、回答不能棄権 `32/32` 各、再訪抑制 `84/84` は固定オフライン JVM DOM-proxy fixture 上の値。実画面 Accessibility/ML Kit OCR、実データ・人間ラベル・人間評価、実 DeepSeek API 請求突合、実機 Motorola edge 40、Issue #26 正式受入は **未実施/未達**。
+- **本書を含む正本化は docs-only の別ブランチ `t3/pr33-ci-integration-readiness`** で行う。PR #33 head `470708d` の run `50695173604` は本 docs コミットを含まない。統合担当が取り込む場合は取り込み後 head で CI を再確認する。A–G 分類と旧 PR 整理は [engawa/MAIN_MERGE_READINESS.md](engawa/MAIN_MERGE_READINESS.md) §5–§6、[engawa/MASTER_INTEGRATION_MATRIX.csv](engawa/MASTER_INTEGRATION_MATRIX.csv) R59〜R71 を参照。
 
 ## 凍結範囲と許可範囲
 
-- **引き続き停止:** main への直接 push、公開リリース・RC・タグ作成、署名鍵の登録/変更、公開ビルドでの実験フラグ既定 ON、通常ユーザー向けの新設定追加。
-- **許可（PR #29 のレビュー・受入準備まで）:** P0 修正、回帰テスト、プライバシー/削除契約の維持、ドキュメントの実態整合、CI 緑化、レビュー対応。
-- **本 PR に含めない:** YouTube/X/Web 内容理解 Method C の移植（Phase 19 担当）、GPU 研究（別担当）、有料 API による請求突合、実機 Motorola edge 40 での人間評価。
-- 共有 worktree・他担当のセッション・他エミュレーター（`emulator-5596` / `emulator-5598`）は操作しない。専用エミュレーターは `emulator-5580`（Phase15QA）。
+- **引き続き停止:** main への直接 push / マージ、force push、公開リリース・RC・タグ作成、署名鍵の登録/変更、公開ビルドでの実験フラグ既定 ON、破壊的 DB 移行、通常ユーザー向けの新設定追加、新規外部依存/有料 API/GPU（正式許可済み Colab GPU 研究を除く）、既存ブランチ/PR/成果物の削除。
+- **許可（PR #33 のレビュー・main 統合判断準備まで）:** P0/回帰修正（承認済み差分の範囲）、ドキュメントの実態整合、CI 確認、独立監査・正本化、レビュー対応。本作業は docs-only で、コード・テスト・スキーマ・フラグを変更していない。
+- **本 PR #33 に含めない（別ゲート）:** 実機 Motorola edge 40 での人間評価・性能/電力評価、実 DeepSeek API による請求突合（有料 API 0 回）、GPU 研究の製品統合（Glimmer/Nemotron 研究は A100 HTTP 503 で凍結・CU 0.00・モデル重みなし）、継続署名鍵の登録、公開リリース。
+- 共有 worktree・他担当のセッション・他エミュレーター（`emulator-5580` / `emulator-5600` 等）は操作しない。本 docs 作業ではエミュレーターを使用していない。
 
-## PR #29 P0 修正の受入条件と検証状況
+## 受入条件と検証状況
 
-- [x] **MB-P0-01:** `AutonomyHost` へ `UnifiedExperienceController` / `UnifiedPerceptionRouter` / `SpontaneousEmbodiedRouter` / `SpontaneousSpeechIntegration` を一本化接続。`MuseOverlay` の重複コントローラーと `unifiedExperienceStep` を削除し、`autonomous()` 早期リターンは v3 経路のまま維持（バイパス解消）。device / deepseek 両モードの Android 統合テストで `PHASE16_UNIFIED` 実行を確認。
-- [x] **MB-P0-02:** 実行時書込み経路を接続（`SharedExperienceMemory.record` / `MemoryCognitionBridge.runtimeHumor` / `ReflectionIntegration.reflect` / `HumorIntegration.recordUse` / `onFeedback` / `onExplicitReject`）。Android 統合テストで記憶・振り返り・ユーモア使用・明示拒否の永続化を両モードで確認。
-- [x] **MB-P0-03:** PR #23 `PrivacySanitizer.addCardFindings` の電話番号直後 PAN 再スキャン修正と回帰テストを移植。
-- [x] **MB-P0-04:** `PersonalityEvolution` を保持し `Phase17Coordinator` 経路で検証（Phase17 device/JVM テスト通過）。
-- [x] **MB-P0-05:** 月 500 円契約を既定へ反映（`UsageBudget.DEFAULT_MONTHLY_BUDGET_CENTS=303`、保守為替 165 円/USD、`Ai.online` の DeepSeek ガード常時 ON、実残予算 `UnifiedBudgetGuard.remainingFraction` 連携、固定 `0.8` 削除）。有料 API 呼び出しは 0 回。
-- [x] **音響ゲート:** 単一 `Stage11AcousticGate` へ再生音声可否と Silero VAD を実配線し、`UnifiedPerceptionRouter` と共有。`AcousticEventStateMachine` はテストソースのみへ移動。
-- [x] **MB-P0-07:** 本書の古い事実記載（Issue #21 未マージ、schema v6/UI 凍結の矛盾）を現状へ更新。公開リリース凍結は解除しない。
-- [x] **MB-P0-06:** 未解決のまま（Phase 19 / 別担当）。Method C 未移植、内容理解 90% 目標・実機人間評価・実 API 請求突合は未達であり、公開判定は **NO-GO 継続**。
-- [x] **PR #29 ローカル回帰（オフライン、専用 Android 15 エミュレーター）:** JVM **150 suites / 805 tests / 0 failed / 0 errors / 0 skipped**、lint **0 errors / 51 warnings**（既存 UI/ locale/accessibility 警告、新規修正ファイルに警告なし）、`assembleDebug` / `assembleDebugAndroidTest` / `compileReleaseJavaWithJavac` 成功。Android 15 full device suite（fixture、`UpgradeFrom051Test` 除外）**114 tests / 93 passed / 0 failed / 21 skipped**（skip は既存の opt-in soak/benchmark/eval/deletion-restart 仮定のみ。新規 skip・削除なし）。`ScreenObservationTest` 4/4 成功（既定保持の画面テキスト非保存を含む）。新規 `Phase18CanonicalRuntimeDeviceTest` 3/3 成功。証跡: `quality/phase18/p0-repair/`。
-- [x] **CI 成功:** プッシュ後の PR #29 CI（run `50650072881`、commit `b102c7e`）で **debug-apk / android-tests / upgrade-from-051 がすべて success**（`release-signed-apk` は pull_request のため skipped）。証跡コミット追加後の再実行も PR #29 checks で確認する。
-- [x] **0.5.1-preview → 0.6 実機インプレース更新:** CI `upgrade-from-051`（公開 0.5.1-preview のデータ書込み、同一鍵インプレース更新、強制停止、アンインストール + JSON インポート）が success。ローカルでは未実行。
-- [ ] **署名鍵:** オーナーが安全に作成・保管し GitHub Actions Secrets に登録。署名 APK の証明書 SHA-256 / APK SHA-256 / 同一鍵上書き更新を検証。鍵やパスワードはリポジトリ・ログ・チャットに保存しない（[手順](SIGNING.md)）。
-- [ ] **Motorola edge 40 実機 30 分以上:** 発熱・電池、クラッシュ/ANR、画面アクセス・権限拒否/停止、記憶復旧、再起動、プライバシー、旧版移行を評価（エミュレーター数値とは区別）。
-- [ ] **有料 API 請求突合:** 承認された少額実 API テストで DeepSeek 実請求と保守的予算ガード（165 円/USD、月 500 円）を突合（本 PR では 0 回）。
-- [ ] **公開判断:** 全ゲート成功後にオーナーが 0.6.0-preview 昇格を判断。非商用無料プレビューと商用配布を区別し、権利・配布条件を確認。
+### PR #33 統合候補（最新）
 
-現時点で署名鍵登録、実機試験、新規 RC、公開は未実施。品質凍結の解除はオーナーの明示判断後のみ。
+- [x] **統合状態**: head `470708d`、`mergeable=MERGEABLE`、`mergeStateStatus=CLEAN`、base `main`、**main 未マージ**。`origin/main` `3a5ba66` を祖先に維持。Cycle 4 の承認済み3ブランチ（`t3/fix-crash-recovery-generation-fixture` `8781455`、`t3/update-pr33-ci-evidence` `dd6c20f`、`t3/socialweb-consent-context` `3f090f1`）を `--no-ff` 統合、コンフリクトなし。
+- [x] **CI 緑（run `50695173604`）**: `debug-apk` success（156431191114）、`upgrade-from-051` success（156431191312）、`android-tests` success（156431191350、106 passed / 0 failed / 21 skipped）、`release-signed-apk` skipped（156432454944）。別 workflow `eval` run `50695169754` skipped。前回 run `50694195391`（head `17bc98f`）も success。
+- [x] **ローカル JVM / build / lint**: JDK17 全 JVM **153 suites / 852 tests / 0 failures / 0 errors / 0 skipped**、lint **0 errors / 51 warnings**、`assembleDebug`・`compileDebugAndroidTestJavaWithJavac`（コンパイルのみ）成功。ローカル `connectedDebugAndroidTest`・`upgrade-from-051` は未実行。
+- [x] **既定 LEGACY / debug 限定 opt-in**: Phase 16/18/19 の実験機能は debug 限定 opt-in・既定 OFF、`DISTILLED` 封印、release fail-closed。新規通常設定 0、新規依存 0、schema 変更 0、有料 API 0、GPU なし。
+- [x] **Phase 19 Method C 前方移植（PR #33 上）**: `SocialWebScreenEngine` / `SocialWebExperienceBridge` / `Phase19Flags` を schema v6 正本記憶・`AutonomyHost` 単一 v3 経路へ接続。`source=screen19` / `shared:<kind>:obs_*`。同意 OFF は fail-closed。C2-F03 同意 UI ラベル限定を反映。
+- [x] **同意撤回削除**: `Store.applyConsentScope` が画面観測・派生・索引・ミラー・日記/adaptation を出典単位で削除。CI `android-tests`（Android 15 エミュレーター）で計装回帰を確認。実機確認は未実施。
+- [ ] **MB-P0-06 / Issue #26 正式受入**: Method C は PR #33 上に実装・プロキシ評価済みだが、**実画面・人間ラベル・人間評価・実 API・実機評価は未実施/未達**。プロキシ参考値 X 0.9429 / YouTube 0.9424 / Web 0.9571 は正式受入の代替にならない。公開判定は **NO-GO 継続**。
+- [ ] **オーナー承認・main マージ**: PR #33 の差分レビュー、Draft 解除・タイトル更新、本 docs-only 正本化の取り込み可否、main マージ判断は未実施（本作業では実行しない）。
+- [ ] **実機 Motorola edge 40 30 分以上**: 発熱・電池、クラッシュ/ANR、画面アクセス・権限拒否/停止、記憶復旧、再起動、プライバシー、旧版移行を実機で評価（[engawa/REAL_DEVICE_CHECKLIST.md](engawa/REAL_DEVICE_CHECKLIST.md) 全項目未チェック）。
+- [ ] **有料 API 請求突合**: 承認された少額実 API テストで DeepSeek 実請求と保守的予算ガード（165 円/USD、月 500 円）を突合（本作業・PR #33 では 0 回）。推定 token/予算は実請求ではない（[engawa/API_BUDGET_REPORT.md](engawa/API_BUDGET_REPORT.md)）。
+- [ ] **署名鍵**: オーナーが安全に作成・保管し GitHub Actions Secrets に登録。署名 APK の証明書 SHA-256 / APK SHA-256 / 同一鍵上書き更新を検証（[SIGNING.md](engawa/SIGNING.md)）。鍵やパスワードはリポジトリ・ログ・チャットに保存しない。
+- [ ] **公開判断**: 全ゲート成功後にオーナーが 0.6.0-preview 昇格を判断。非商用無料プレビューと商用配布を区別し、権利・配布条件を確認。
+
+### 履歴: PR #29（main `3a5ba66` として統合済み）
+
+- PR #29（`integration/phase18-canonical-memory`）の P0 修正（MB-P0-01〜05, MB-P0-07）と音響ゲート、DUP 整理、`PersonalityEvolution` 保持、PR #23 `PrivacySanitizer` 修正の移植、月 500 円予算既定、schema v6 正本記憶・`AutonomyHost` 単一経路は main に統合済み。
+- 当時の検証: ローカル JVM **150 suites / 805 tests / 0 failed / 0 errors / 0 skipped**、lint 0 errors / 51 warnings、専用 Android 15 エミュレーター 114 tests / 93 passed / 0 failed / 21 skipped、PR #29 CI run `50650072881` / `50651086860`（head `b102c7e` / `8e91f74`）で `debug-apk` / `android-tests` / `upgrade-from-051` success。当時の記録は [engawa/CORE_PRODUCT_INTEGRATION_REPORT.md](engawa/CORE_PRODUCT_INTEGRATION_REPORT.md) と `engawa/quality/phase18/p0-repair/` を参照。
+- 当時 `release-signed-apk` は署名鍵未登録のため skipped。継続署名鍵・実機・実 API 請求突合・公開は未実施。
+
+現時点で継続署名鍵登録、実機試験、新規 RC、公開は未実施。品質・公開凍結の解除はオーナーの明示判断後のみ。

@@ -1,4 +1,6 @@
-# Phase 16 API / DeepSeek Coordination & Budget Report
+# Engawa API / DeepSeek Coordination & Budget Report
+
+Updated 2026-12-21. Status: PR #33 integration candidate (head `470708d`, CI run `50695173604` success, main not merged, owner approval pending) on main baseline `3a5ba66` (PR #29 merged, schema v6 canonical memory). **No paid API calls were made (0 calls).** All token counts, cost figures and budget simulations in this document are **estimates or local simulations, not provider invoices or real billing**. **No new dependencies, no schema changes, no new models, no GPU** were added by PR #33. Local verification (JDK17) 153 suites / 852 tests / 0 failures / 0 errors / 0 skipped; CI `android-tests` 106 passed / 0 failed / 21 skipped on Android 15 emulator; `release-signed-apk` skipped. Physical device, human evaluation, live DeepSeek API and billing reconciliation remain unexecuted. See [MAIN_MERGE_READINESS.md](MAIN_MERGE_READINESS.md), [FIRST_MILESTONE_CHECKLIST.md](FIRST_MILESTONE_CHECKLIST.md), [ACTIVE_EXECUTION_PATHS.md](ACTIVE_EXECUTION_PATHS.md), and [MASTER_INTEGRATION_MATRIX.csv](MASTER_INTEGRATION_MATRIX.csv) R59–R71 for A–G classification.
 
 ## 1. Scope
 
@@ -169,3 +171,12 @@ reservation and actual usage**:
   Local full Android 15 regression 93 passed / 0 failed / 21 existing opt-in skips. CI run 50650072881 on `b102c7e`
   passed debug-apk / android-tests / upgrade-from-051. Still zero paid API calls; real billing reconciliation
   requires an approved paid test and is recorded as residual risk `P29-F03`.
+
+---
+
+# Current addendum (2026-12-21, PR #33 / Cycle 4)
+
+- **Execution path:** DeepSeek calls remain through `Ai.online(...)` with `UnifiedBudgetGuard` always ON for DeepSeek and legacy `UsageBudget` settlement in `finally` (conservative 165 JPY/USD, monthly cap ¥500, default 303 cents; legacy `ApiUsage.JPY_PER_USD=150.0` only for legacy rows/display). Phase 19 Method C local reactions / consultation planning add no paid API call path; `DEVICE_ONLY` / `SILENT` plans suppress extra escalation. Phase 18/19 flags remain debug-only opt-in / default OFF / `LEGACY`. No new dependency, schema change, model weights, GPU, or paid service was added.
+- **Token/budget values are estimates, not bills:** Phase 18 context estimates (≤3 items / 240 estimated tokens via `CallBudget.estimateTokens`; 120 synthetic comparisons avg added 36.825 tokens, max 70; 60-hour budget simulation delta +¥10.4976) are local pure-JVM estimates/simulations. They are **not** provider-reported token counts, real API usage, or actual charges. Phase 19 proxy scores (X `132/140=0.9429`, YouTube `131/139=0.9424`, Web `134/140=0.9571`, abstain `32/32` each, revisit `84/84`) are fixed offline JVM DOM-proxy fixture only and have no billing implication.
+- **Verification:** Local JDK17 JVM 153 suites / 852 tests / 0 failures / 0 errors / 0 skipped, `lintDebug` 0 errors / 51 warnings, `assembleDebug` success (113,749,293 bytes; SHA-256 `0A29B48C40C005DB3AE769F600BF525B0631D6B418BCA4AC24D79A0720B1EF47`), `compileDebugAndroidTestJavaWithJavac` success (compile only). CI run `50695173604` (head `470708d`): `debug-apk` / `upgrade-from-051` / `android-tests` success (106 passed / 0 failed / 21 skipped), `release-signed-apk` skipped, separate `eval` run `50695169754` skipped. These are build/test results, not live API billing checks.
+- **Unexecuted / owner gates:** paid API calls remain **0**; live DeepSeek request/streaming compatibility, real cache-hit measurement, actual provider token counts, invoice/card FX/tax reconciliation, and a human/real-device evaluation remain unverified. Any live API test requires explicit owner approval and a separate budget validation; estimated monthly costs must not be presented as actual bills. `RR-03` (`DeepSeekContextBridge` prefix unification / runtime routing) remains unwired (classification G). See `MAIN_MERGE_READINESS.md` §4 and §7.
