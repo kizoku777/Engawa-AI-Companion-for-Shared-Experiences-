@@ -12,7 +12,7 @@ import numpy as np
 
 THIS_DIR = pathlib.Path(__file__).resolve().parent
 ROOT = THIS_DIR.parents[2]
-SG = ROOT / "spontaneous-speech-gate"
+SG = ROOT / "research" / "spontaneous-speech-gate"
 EVAL_DIR = SG / "evaluation"
 for p in (str(EVAL_DIR), str(SG)):
     if p not in sys.path:

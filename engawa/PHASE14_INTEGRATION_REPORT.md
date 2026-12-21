@@ -102,7 +102,7 @@
 1. `integration/phase14-unified-companion` を remote から取得し、統合先ブランチ（例: 次期統合ブランチ）へ `--no-ff` でマージする。**`main` へは直接マージしない。**
 2. 競合が想定されるのは `MainActivity.java`（`developerSettings`）・`MuseOverlay.java`（フィールド、`acoustic`/`words`/`vad`/screen change/`evaluate`/`resetScene`/`onDestroy`）・`Store.java`（`clearAll`）。`BRANCH_RECONCILIATION.md` の方針（単一の `SpontaneousSpeechIntegration`、単一のモード pref、単一の開発者設定ボタン＋数値ログ opt-in）を維持する。
 3. オフラインで `ANDROID_HOME` を設定し、`.\gradlew.bat --offline :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest :app:compileReleaseJavaWithJavac --console=plain` を実行。JVM 623 テスト・lint 0 errors を確認する。
-4. `python spontaneous-speech-gate/evaluation/shadow_spec_validate.py` で SHADOW サンプル JSONL を検証し、`tools/phase14` の評価スクリプトで parity を再確認する。APK の SHA-256 を `REGRESSION_REPORT.md` と照合する。
+4. `python research/spontaneous-speech-gate/evaluation/shadow_spec_validate.py` で SHADOW サンプル JSONL を検証し、`tools/phase14` の評価スクリプトで parity を再確認する。APK の SHA-256 を `REGRESSION_REPORT.md` と照合する。
 5. エミュレーターで `Phase14DeviceTest` と既存回帰サブセットを実行（競合確認必須）。実機検証は別承認・実機接続後に `STAGE9_INTEGRATION_HANDOFF.md` §5 と `STAGE8_ANDROID_INTEGRATION_SPEC.md` §12 に従って行う。
 6. PS-01/02/03 の修正は別ブランチで行い、本統合の完了条件に含める前にプライバシー監査の再検証を通す。
 
