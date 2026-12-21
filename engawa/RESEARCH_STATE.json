@@ -7,7 +7,10 @@
       22,
       24,
       29,
-      33
+      33,
+      34,
+      35,
+      37
     ],
     "implementation": "integrated_through_phase19",
     "proxy_answerable_accuracy": {
@@ -18,8 +21,31 @@
     "proxy_all_domains_90pct": true,
     "milestone_1_real_device_human_acceptance": "pending_not_achieved",
     "milestone_issue": 26,
-    "main_ci_run": 50729300988,
-    "main_ci_status": "success",
+    "main_ci_run": 50734115746,
+    "main_ci_status": "failure_external_maven_central_429_not_code",
+    "main_ci_head": "cf5f455aeecb0b90a491b578082916a37890054f",
+    "main_ci_note": "PR #35 merge main run: debug-apk and release-signed-apk success; upgrade-from-051 and android-tests failed on Maven Central HTTP 429 Too Many Requests dependency fetch (external transient, not code/test cause).",
+    "main_ci_last_success_runs": [
+      {
+        "run": 50732462153,
+        "head": "c361391dc7a5fe362fe5549c2dcb80ac5da42f39",
+        "conclusion": "success"
+      },
+      {
+        "run": 50729300988,
+        "head": "38c044baf6055791f667dd92d2d71b284ea43e3b",
+        "conclusion": "success"
+      }
+    ],
+    "pr_state_observed": {
+      "as_of": "2026-12-21 JST",
+      "merged": [33, 34, 35, 37],
+      "open": [
+        {"number": 36, "draft": true, "mergeable": "MERGEABLE", "merge_state_status": "UNSTABLE"},
+        {"number": 3, "draft": false}
+      ],
+      "closed": [30, 25, 23, 32]
+    },
     "release_freeze": true,
     "experimental_defaults": "LEGACY/debug-only default OFF; DISTILLED disabled",
     "monthly_budget_guard_jpy": 500,
@@ -33,15 +59,36 @@
     "integration_candidate": {
       "branch": "integration/engawa-auto-a9bf6034-c1",
       "base_main": "c361391dc7a5fe362fe5549c2dcb80ac5da42f39",
+      "synced_main": "0c027390cbf95728ce527a886decdae35a83a698",
+      "synced_main_contains": [
+        "cf5f455aeecb0b90a491b578082916a37890054f (PR #35)",
+        "06de837c63c0cedd9c0feff8bc2cfcb5db0359bf / 0c02739 (PR #37)"
+      ],
+      "sync_branch": "t3/sync-pr36-latest-main",
+      "pr_number": 36,
+      "head_commit": "63c6e0454d20418ca77ca062dd5c8edca9686b8a",
       "status": "open_draft_pr_not_merged_owner_approval_pending",
+      "pr_state": "OPEN Draft / MERGEABLE / UNSTABLE",
+      "ci_run": 50734277569,
+      "ci_conclusion": "failure",
+      "ci_jobs": {
+        "debug-apk": "success",
+        "upgrade-from-051": "success",
+        "android-tests": "failure: 106 passed / 1 failed / 21 skipped; Phase19SocialWebDeviceTest.mockOverlayV3PathRunsPhase19OnStoresCanonicalMemoryAndShadowIsWriteFree java.lang.AssertionError: timeout: phase19 on report and canonical memory",
+        "release-signed-apk": "skipped",
+        "eval_run_50734231402": "skipped"
+      },
       "approved_branches": [
         "t3/sanitize-phone-detection@6cf96a01dafc05c114c3fd16c7145614d05a57ca",
         "t3/stage15-temporal-grounding@28a10867a7f2116b058eda1d56fdf7b7fba4511b"
       ],
       "local_verification": "JDK17/JDK21 full JVM 154 suites / 864 tests / 0 failures / 0 errors / 0 skipped; lintDebug 0 errors / 51 warnings; AndroidTest compile only (not executed); proxy unchanged X 0.9429 / YouTube 0.9424 / Web 0.9571 (synthetic JVM DOM-proxy only)",
+      "doc_updates": "2026-12-21 sync: latest origin/main 0c02739 merged --no-ff; PR state and CI facts corrected; MASTER_INTEGRATION_MATRIX.csv all data rows 8 columns under strict CSV parser (R54 quoted); 15 cycle-5 log trailing whitespace files cleaned; docs/CSV/whitespace only, no product code/test/dependency/schema changes",
       "unresolved": [
         "main merge / owner approval pending; Draft PR only",
-        "Android instrumentation tests compile-only (emulator not used / no physical device)",
+        "PR #36 android-tests run 50734277569 failure (Phase19SocialWebDeviceTest timeout) remains unfixed and out of scope for docs sync",
+        "main run 50734115746 failure is Maven Central HTTP 429 external transient (upgrade-from-051/android-tests), not code/test cause",
+        "Android instrumentation tests compile-only locally (emulator not used / no physical device)",
         "Stage15 duration range quarantine is API-limited and unconnected in product paths (no media duration source -> durationMs=0)",
         "PrivacySanitizer representative non-JP shapes only; unlabeled compact non-JP 10-digit and other group shapes intentionally not detected",
         "t3/pr33-ci-integration-readiness excluded (unapproved; stale PR status records)"
