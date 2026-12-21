@@ -5,6 +5,8 @@
 
 更新: cycle 2 / 統合候補（PR #33 更新、2026-12-21）/ 対象ブランチ `t3/integrate-approved-engawa-work`（基点 main `3a5ba66`）
 
+> **Cycle 1 統合候補（統合担当 `a9bf6034`、2026-12-21、Draft・main 未マージ）**: 最新 `origin/main` `c361391` から新規ブランチ `integration/engawa-auto-a9bf6034-c1` を作成し、承認済み2ブランチ（`t3/sanitize-phone-detection` 6cf96a0、`t3/stage15-temporal-grounding` 28a1086）を統合。Stage15 の時間窓・範囲隔離・grounded point/claim・offline/deviceOnly consult 抑制を Method C/v6 正本へ限定再移植し、注入済み pageTitle/windowTitle と注入 AX/OCR 行を隔離。PrivacySanitizer は非JPローカル電話の代表形状とドット区切り電話を検出。ローカル JDK17/JDK21 全 JVM **154 suites / 864 tests / 0 failures / 0 errors / 0 skipped**、`lintDebug` 0 errors / 51 warnings、AndroidTest はコンパイルのみ（計装未実行）。固定プロキシ再測定は同一 fixture で X 0.9429 / YouTube 0.9424 / Web 0.9571（低下なし・プロキシ限定）。duration 範囲隔離は既知メディア長取得元が無く API 限定・製品未接続（durationMs=0）、未ラベルコンパクト非JP 10桁は意図的に未検出。実機・人間評価・実API は未実施で、main マージ・受入完了は主張しない。
+
 > **Cycle 2 追記（2026-12-21）**: PR #33 に承認済み3ブランチ（`t3/chatpanel-consent-persistence` a9cca7a、`t3/fix-consent-withdrawal-deletion` ec9e722、`t3/phase18-memory-context` c8b875b）を統合。ローカル JDK21 全 JVM は **153 suites / 849 tests / 0 failures / 0 errors / 0 skipped**、`lintDebug` 0 errors / 51 warnings、`compileDebugAndroidTestJavaWithJavac`・`assembleDebug` 成功（コンパイルのみ）。Cycle 2 で追加された AdaptiveProfile の NFKC 正規化削除（disabled/journal/cold-start）と Store.delete/deleteWork・同意撤回回復経路の adaptation purge は JVM 回帰で検証済みだが、Android 計装テスト（`ChatPanelConsentDeviceTest` 4組合せ・`Phase18ConsentWithdrawalDeviceTest`・`Phase19SocialWebDeviceTest`）と `upgrade-from-051` はローカル未実行で CI 確認待ち。以下の Cycle 1 記録は履歴として保持する。
 
 

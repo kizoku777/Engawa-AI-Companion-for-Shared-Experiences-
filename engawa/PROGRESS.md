@@ -4,6 +4,14 @@
 
 以下は各作業時点の歴史記録です。過去の「未マージ」「Draft」は現在の状態ではありません。最新状況は [DEVELOPMENT_STATUS](DEVELOPMENT_STATUS.md)。
 
+## Cycle 1 統合候補（統合担当 `a9bf6034`、2026-12-21、新規 Draft PR・main 未マージ・オーナー承認待ち）
+
+- 既存統合候補 PR #33 は main へマージ済み（`38c044b`）、PR #34 は文書整理としてマージ済み（`c361391`）で、オープンな Draft 統合候補 PR がないため、最新 `origin/main` `c361391` から `integration/engawa-auto-a9bf6034-c1` を新規作成し、承認済み2ブランチ（`t3/sanitize-phone-detection` 6cf96a0、`t3/stage15-temporal-grounding` 28a1086）を `--no-ff` で統合。コンフリクトなし。未承認・blocker 未解決の `t3/pr33-ci-integration-readiness` は統合せず、既存オープン PR（#30, #25, #23, #3 等）とブランチは変更・クローズ・削除していない。
+- 改善: (1) `PrivacySanitizer` が非JPローカル電話の代表形状（`415-555-2671`、`(415) 555-2671` 等）とドット区切り電話（`090.1234.5678`、`415.555.2671`、文末ピリオド付き）を PHONE 検出・`[REDACTED_PHONE]` 伏字化。ラベル付きコンパクト非JP 10桁のみ検出し、小数・日付・IPv4・バージョン・タイムスタンプ・スコア・桁区切り数値・未ラベル10桁は非検出を維持。既存JP/+国際/カード/PAN再スキャン/MyNumber/OTP の優先順位と冪等性を維持。(2) `origin/engawa/t3-backend` d9591b3 の Stage15 時間文脈・grounded point/claim を PR #33 Method C/v6 正本へ限定再移植（`Stage15TemporalContext` 追加、注入済み pageTitle/windowTitle と注入 AX/OCR 行の隔離、grounded 要点のみ bridge へ渡す、uncertain 画面の推測記憶抑止、offline/deviceOnly consult の quota 非消費）。旧 v5 adapter / Phase16 並列記憶層は取り込まず、v6 同意 fail-closed・C2-F03・source=screen19 削除契約は不変。
+- 検証: ローカル JDK17 および JDK21 全 JVM **154 suites / 864 tests / 0 failures / 0 errors / 0 skipped**（`--rerun-tasks`、対象 `PrivacySanitizerTest` 12、`Phase15PrivacyIntegrationTest` 6、`RulesTest` 18、`Phase19SocialWebTest` 21、`Phase19Stage15CognitionTest` 4 を含む）。JDK21 `lintDebug` 0 errors / 51 warnings、`compileDebugAndroidTestJavaWithJavac` 成功（コンパイルのみ・計装未実行）。合成 vector benchmark は positives 55/55 detection 1.0、negatives 41/41、FP 0、mean <25ms。固定プロキシ再測定は同一 fixture で X 0.9429 / YouTube 0.9424 / Web 0.9571（低下なし、合成 JVM DOM-proxy 限定）。有料 API 0 回・GPU 0・新規依存 0・スキーマ変更なし、モデル固定 `opencode-go/deepseek-v4.1-flash`。
+- 未実施・未達・申し送り: Android エミュレーター未使用のため Android 計装テストはコンパイルのみ（実行は CI/実機待ち）。実機 Motorola edge 40・実データ/実PII・人間評価・実 DeepSeek API は未実施。Stage15 の duration 範囲隔離は製品経路に既知メディア長取得元が無く API 限定・製品未接続（durationMs=0）。PrivacySanitizer は代表形状のみで、未ラベルコンパクト非JP 10桁・その他グループ形状は意図的に未検出。実機/人間受入・Issue #26 完了・公開・リリースは主張しない。main マージ・タグ・リリースはオーナー承認待ち。
+- 証跡: `quality/autonomous/cycle-1/integration-a9bf6034-c1/`（`verification.md`、`summary.json`、JDK17/JDK21 ログ）、各承認ブランチの `quality/autonomous/cycle-1/agent-2-phone/` と `quality/autonomous/cycle-5/agent-3/`。
+
 ## Cycle 4 統合候補（2026-12-21、Draft PR #33 更新・main 未マージ・オーナー承認待ち）
 
 - PR #33 `t3/integrate-approved-engawa-work` に承認済み3ブランチ（`t3/fix-crash-recovery-generation-fixture` 8781455、`t3/update-pr33-ci-evidence` dd6c20f、`t3/socialweb-consent-context` 3f090f1）を `--no-ff` で追加統合。最新 `origin/main` `3a5ba66` を祖先に維持、コンフリクトなし。

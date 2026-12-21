@@ -30,6 +30,23 @@
       "approved live billing reconciliation; release signing and owner decision"
     ],
     "autonomous_ledger_issue": 31,
+    "integration_candidate": {
+      "branch": "integration/engawa-auto-a9bf6034-c1",
+      "base_main": "c361391dc7a5fe362fe5549c2dcb80ac5da42f39",
+      "status": "open_draft_pr_not_merged_owner_approval_pending",
+      "approved_branches": [
+        "t3/sanitize-phone-detection@6cf96a01dafc05c114c3fd16c7145614d05a57ca",
+        "t3/stage15-temporal-grounding@28a10867a7f2116b058eda1d56fdf7b7fba4511b"
+      ],
+      "local_verification": "JDK17/JDK21 full JVM 154 suites / 864 tests / 0 failures / 0 errors / 0 skipped; lintDebug 0 errors / 51 warnings; AndroidTest compile only (not executed); proxy unchanged X 0.9429 / YouTube 0.9424 / Web 0.9571 (synthetic JVM DOM-proxy only)",
+      "unresolved": [
+        "main merge / owner approval pending; Draft PR only",
+        "Android instrumentation tests compile-only (emulator not used / no physical device)",
+        "Stage15 duration range quarantine is API-limited and unconnected in product paths (no media duration source -> durationMs=0)",
+        "PrivacySanitizer representative non-JP shapes only; unlabeled compact non-JP 10-digit and other group shapes intentionally not detected",
+        "t3/pr33-ci-integration-readiness excluded (unapproved; stale PR status records)"
+      ]
+    },
     "notice": "This current status supersedes historical unmerged/draft statuses in older snapshots; those records are retained as evidence."
   },
   "schema": "engawa-phase15-research-state-v1",
@@ -477,7 +494,7 @@
       "id": "PS-01",
       "severity": "High",
       "status": "fixed",
-      "summary": "Central PrivacySanitizer covers structured PII/secrets across storage/import/prompts/diary/logs/API boundary; current chat user_input preserved by design (UI warning UI/spec change); non-JP local phones without + and dot-separated phones not detected; bare generic code word not OTP; images governed by consent"
+      "summary": "Central PrivacySanitizer covers structured PII/secrets across storage/import/prompts/diary/logs/API boundary; current chat user_input preserved by design (UI warning UI/spec change); non-JP local phone representative forms (hyphen/paren/space 3-3-4) and dotted phone forms (JP 0-leading and non-JP 3.3.4) plus label-gated compact non-JP 10-digit are detected as of cycle-1 integration candidate branch (Draft, not merged); decimals/dates/IPv4/versions/timestamps remain excluded; unlabeled compact non-JP 10-digit and other group shapes remain intentionally undetected; bare generic code word not OTP; images governed by consent"
     },
     {
       "id": "PS-02",
@@ -545,7 +562,7 @@
     "Physical Motorola edge 40 validation (thermal/battery/RAM/real OCR/ASR/AudioPlaybackCapture/DRM/human evaluation)",
     "Schema v6 stable work_key/source_ids backfill and future derived-data implementation per PHASE15_MEMORY_DELETION_CONTRACT.md",
     "RR-03 bridge prefix unification and Ai.run routing before any DISTILLED network enablement (keep SHADOW debug-only/network-free)",
-    "Optional UX/spec items: warning for current user_input secrets, per-locale phone formats, decision on export redaction"
+    "Optional UX/spec items: warning for current user_input secrets, remaining per-locale phone shapes beyond representative non-JP forms, decision on export redaction"
   ],
   "phase14_snapshot": {
     "schema": "engawa-phase14-research-state-v1",

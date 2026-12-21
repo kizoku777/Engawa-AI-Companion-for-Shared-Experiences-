@@ -12,6 +12,7 @@
 - [main 統合 CI](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/50729300988)：最新ジョブ状態は Actions で確認。
 - 固定代理評価：X 94.29%、YouTube 94.24%、Web 95.71%。根拠・棄権・要点の詳細は [受入報告](SCREEN_UNDERSTANDING_ACCEPTANCE.md)。
 - 予算ガードは500円/月、保守為替165円/USD。実請求・実機・人間評価は未実施。
+- 未マージ統合候補: ブランチ `integration/engawa-auto-a9bf6034-c1`（基点 main `c361391`）に承認済み `t3/sanitize-phone-detection` と `t3/stage15-temporal-grounding` を統合した Draft PR を作成。ローカル JDK17/JDK21 全 JVM 154 suites / 864 tests / 0 failures / 0 errors / 0 skipped、lint 0 errors / 51 warnings、AndroidTest はコンパイルのみ。実機・人間評価・実 API・main マージは未実施でオーナー承認待ち。詳細は [PROGRESS.md](PROGRESS.md) と `quality/autonomous/cycle-1/integration-a9bf6034-c1/`。
 
 ## 第一段階の残作業
 1. Motorola edge 40 で各分野100以上の実場面、回答不能30以上を固定、評価者採点で毎分野90%以上を確認（[#26](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/26)）。
