@@ -1,6 +1,6 @@
-# Cycle 4 integration candidate verification (2026-12-21)
+# Cycle 4 integration verification (PR #33 merged to main as 38c044b; 2026-12-21)
 
-- Candidate branch: `t3/integrate-approved-engawa-work` (existing Draft PR #33, updated via local branch `t3/integrate-approved-engawa-work-c4`)
+- Resulting integration branch: `t3/integrate-approved-engawa-work` (PR #33, merged to main as `38c044baf6055791f667dd92d2d71b284ea43e3b` on 2026-12-21T04:36:37Z; merge source head `470708d`)
 - Base: `origin/main` `3a5ba662379c3416055045b61f1ace25aedaa0bc` (ancestor of PR #33 head `b91fd2818ba57a81005d7251836ad15edf037a50`)
 - Previous PR #33 head: `b91fd2818ba57a81005d7251836ad15edf037a50`
 - Model: `opencode-go/deepseek-v4.1-flash` (fixed; no fallback)
@@ -32,27 +32,35 @@
 
 ## Post-push CI verification
 
-> **Latest update (2026-12-21, docs-only audit branch `t3/pr33-ci-integration-readiness`):** PR #33 branch head advanced to `470708dc9fe14332a14daa6cfc8ad8c8ca8f2ed4` (`docs: record Cycle 4 integration and green CI run 50694195391`). The latest authoritative CI is below; `test-summary.json` in this directory was written before that push and its `notExecuted` entry `"CI android-tests green after Cycle 4 integration push (pending)"` is a historical pre-push snapshot, superseded by the verified run records here (the JSON evidence file is left unchanged). This docs-only audit commit itself is on a separate branch and is not covered by run `50695173604`.
+> **Latest update (2026-12-21, round 2 review reflected, docs-only audit branch `t3/pr33-ci-integration-readiness`):** PR #33 was merged to main as `38c044baf6055791f667dd92d2d71b284ea43e3b` (mergedAt 2026-12-21T04:36:37Z; merge source head `470708dc9fe14332a14daa6cfc8ad8c8ca8f2ed4`). The latest authoritative CI is now **main run `50729300988`** (below); run `50695173604` on pre-merge head `470708d` is retained as history. `test-summary.json` in this directory was written before the Cycle 4 push and its `notExecuted` entry `"CI android-tests green after Cycle 4 integration push (pending)"` is a historical pre-push snapshot, superseded by run `50695173604` and main run `50729300988` (the JSON evidence file is left unchanged). This docs-only audit branch itself is unmerged and is not covered by run `50729300988`.
 
-### Latest run `50695173604` (head `470708d`, authoritative)
+### Latest main run `50729300988` (head `38c044b`, authoritative after PR #33 merge)
 
-Source: `gh run view 50695173604 --json ...`, `gh run view 50695173604 --log` and `gh pr view 33 --json ...` (2026-12-21).
+Source: `gh run view 50729300988 --json ...`, `gh run view 50729300988 --log`, `gh pr view 33 --json ...` and `gh run list --commit 38c044b` (2026-12-21).
 
-- PR #33: OPEN / **Draft** / `mergeable=MERGEABLE` / `mergeStateStatus=CLEAN` / base `main` / **not merged** / owner approval pending. PR title still says "Cycle 3 integration candidate" (stale label; head includes Cycle 4).
-- Workflow: **Engawa APK**, run ID **50695173604**, head SHA `470708dc9fe14332a14daa6cfc8ad8c8ca8f2ed4`, status `completed`, conclusion **success**, updated 2026-12-20T23:39:25Z.
+- PR #33: **MERGED** (`state=MERGED`, `isDraft=false`, mergedAt `2026-12-21T04:36:37Z`, merge commit `38c044baf6055791f667dd92d2d71b284ea43e3b`, merge source head `470708d`, base `main`). PR title still shows old Cycle 3 wording but the PR is closed as merged.
+- Main: `origin/main` = `38c044b` (parents `3a5ba66` and `470708d`; tree identical to `470708d`). Phase 19 Method C / consent gate / schema v6 reuse are now on main (existing default paths class A; debug-only opt-in/LEGACY experimental features class B).
+- Workflow: **Engawa APK**, run ID **50729300988**, head SHA `38c044baf6055791f667dd92d2d71b284ea43e3b`, status `completed`, conclusion **success**, updated 2026-12-21T04:43:56Z.
 
-| Job | Conclusion | Job ID |
-| --- | --- | --- |
-| `debug-apk` | **success** | 156431191114 |
-| `upgrade-from-051` | **success** | 156431191312 |
-| `android-tests` | **success** | 156431191350 |
-| `release-signed-apk` | skipped | 156432454944 |
+| Job | Conclusion | Job ID | Notes |
+| --- | --- | --- | --- |
+| `debug-apk` | **success** | 156539250012 | JVM/lint/assembleDebug |
+| `upgrade-from-051` | **success** | 156539249979 | 0.5.1 update path on CI emulator |
+| `android-tests` | **success** | 156539249745 | Android 15 `emulator-5556`: 106 passed / 0 failed / 21 skipped; screen fixture passed; periodic captions passed |
+| `release-signed-apk` | success (no signed APK; PR checks rollup shows skipped) | 156540463641 | Log states persistent signing-key Secrets (`ENGAWA_KEYSTORE_B64` / `ENGAWA_KEYSTORE_PASSWORD`) are unregistered, so no signed APK was created |
 
-- Separate workflow: Engawa expression eval run **50695169754** (same head `470708d`) conclusion **skipped**.
-- `android-tests` notice: **106 passed / 0 failed / 21 skipped** on Android 15 `emulator-5556`; screen fixture: passed; periodic captions: passed. Starting 127 tests / 0 failed at completion; existing skips 21 unchanged. CI emulator evidence only; not physical device or human evaluation.
+- `gh run list --commit 38c044b` returned only Engawa APK `50729300988`; PR #33 check rollup shows `eval` SKIPPED. No separate expression eval success is claimed for main.
 - Local verification remains JDK17 153 suites / 852 tests / 0 failures / 0 errors / 0 skipped, lint 0 errors / 51 warnings, `compileDebugAndroidTestJavaWithJavac` success (compile only), `assembleDebug` success (113,749,293 bytes, SHA-256 `0A29B48C40C005DB3AE769F600BF525B0631D6B418BCA4AC24D79A0720B1EF47`). Local `connectedDebugAndroidTest` / `upgrade-from-051` not executed (no emulator; no physical device). Physical device Motorola edge 40, real-screen Accessibility/ML Kit OCR, human labels/human evaluation, real DeepSeek API and Issue #26 formal acceptance remain unexecuted (0 cases). See `../../../../MAIN_MERGE_READINESS.md`, `../../../../FIRST_MILESTONE_CHECKLIST.md`, `../../../../SCREEN_UNDERSTANDING_ACCEPTANCE.md`.
 
-### Previous run `50694195391` (head `17bc98f`, historical, also success)
+### Previous pre-merge run `50695173604` (head `470708d`, historical, success)
+
+Source: `gh run view 50695173604 --json ...`, `gh run view 50695173604 --log` and `gh pr view 33 --json ...` (verified before PR #33 merge).
+
+- Workflow: **Engawa APK**, run ID **50695173604**, head SHA `470708dc9fe14332a14daa6cfc8ad8c8ca8f2ed4`, status `completed`, conclusion **success**, updated 2026-12-20T23:39:25Z.
+- Jobs: `debug-apk` success (156431191114), `upgrade-from-051` success (156431191312), `android-tests` success (156431191350, 106 passed / 0 failed / 21 skipped), `release-signed-apk` skipped (156432454944).
+- Separate workflow: Engawa expression eval run **50695169754** (same head `470708d`) conclusion **skipped**.
+
+### Earlier pre-merge run `50694195391` (head `17bc98f`, historical, success)
 
 Source: `gh run view 50694195391 --json ...` and `gh run view 50694195391 --log` against PR #33 head `17bc98f3470c05546210eb76db9a4bc4515ff365` (Cycle 4 integration of approved branches `t3/fix-crash-recovery-generation-fixture` 8781455, `t3/update-pr33-ci-evidence` dd6c20f and `t3/socialweb-consent-context` 3f090f1, plus local verification evidence).
 
@@ -68,11 +76,11 @@ Source: `gh run view 50694195391 --json ...` and `gh run view 50694195391 --log`
 
 - Separate workflow: Engawa expression eval run **50694189598** (same head `17bc98f`) conclusion **skipped**.
 - `android-tests` result: **Starting 127 tests** on emulator-5556 Android 15; final notice **106 passed / 0 failed / 21 skipped** (screen fixture: passed; periodic captions: passed). Existing skips 21 unchanged; line604 crash-recovery test and the full Phase18/StoreTest/Phase19/ChatPanel/ObservationRetention instrumentation suite completed with 0 failures. CI emulator evidence only.
-- Local note: the repository docs/evidence commit containing these recorded results is a docs-only follow-up head after `17bc98f`; its own CI result is tracked in the final handoff/PR checks, not back-dated into this file. That follow-up head is now `470708d` and its run `50695173604` is recorded above.
+- Local note: the repository docs/evidence commit containing these recorded results is a docs-only follow-up head after `17bc98f`; its own CI result was later recorded as run `50695173604` on head `470708d` (above), and PR #33 was then merged to main as `38c044b` with main CI run `50729300988`.
 
 ## Not executed / unresolved (not treated as success)
 
-- `connectedDebugAndroidTest` / real Android runner: **not executed locally** (emulator prohibited by task; no physical device). `Phase18ConsentWithdrawalDeviceTest`, `StoreTest`, `ChatPanelConsentDeviceTest`, `Phase19SocialWebDeviceTest` and `ObservationRetentionDeviceTest` are compile-verified locally; CI runs `50694195391` and `50695173604` executed the instrumentation suite green on Android 15 emulator-5556 (106 passed / 0 failed / 21 skipped). Real-device run remains unexecuted.
-- `upgrade-from-051`: not executed locally; CI runs `50694195391` and `50695173604` job `upgrade-from-051` **succeeded**.
-- `release-signed-apk` and `Engawa expression eval`: skipped in both runs (signing key not registered; eval skipped).
-- Physical device (Motorola edge 40), real-screen Accessibility/ML Kit OCR, human labels/human evaluation, real DeepSeek API, paid services and research GPU remain unexecuted (0 cases). Issue #26 formal acceptance is not granted (proxy values X 132/140=0.9429, YouTube 131/139=0.9424, Web 134/140=0.9571, abstain 32/32 each, revisit 84/84 are fixed JVM DOM-proxy fixture only). Main merge, release, tags and force push are not performed; default remains `LEGACY` with Phase 16/18/19 debug-only opt-in, owner approval pending.
+- `connectedDebugAndroidTest` / real Android runner: **not executed locally** (emulator prohibited by task; no physical device). `Phase18ConsentWithdrawalDeviceTest`, `StoreTest`, `ChatPanelConsentDeviceTest`, `Phase19SocialWebDeviceTest` and `ObservationRetentionDeviceTest` are compile-verified locally; CI runs `50694195391`, `50695173604` and main run `50729300988` executed the instrumentation suite green on Android 15 emulator-5556 (106 passed / 0 failed / 21 skipped). Real-device run remains unexecuted.
+- `upgrade-from-051`: not executed locally; CI runs `50694195391`, `50695173604` and main run `50729300988` job `upgrade-from-051` **succeeded**.
+- `release-signed-apk` and `Engawa expression eval`: pre-merge runs skipped (`50695173604` release-signed-apk skipped; eval run `50695169754` skipped). On main run `50729300988`, release-signed-apk job concluded success but **no signed APK was generated** because signing-key Secrets are unregistered (PR checks rollup shows skipped); no separate eval success is claimed.
+- Physical device (Motorola edge 40), real-screen Accessibility/ML Kit OCR, human labels/human evaluation, real DeepSeek API, paid services and research GPU remain unexecuted (0 cases). Issue #26 formal acceptance is not granted (proxy values X 132/140=0.9429, YouTube 131/139=0.9424, Web 134/140=0.9571, abstain 32/32 each, revisit 84/84 are fixed JVM DOM-proxy fixture only). PR #33 is merged to main as `38c044b`; no release, tags or force push were performed by this docs task; default remains `LEGACY` with Phase 16/18/19 debug-only opt-in, public release remains frozen (NO-GO). This docs-only reconciliation branch remains unmerged.

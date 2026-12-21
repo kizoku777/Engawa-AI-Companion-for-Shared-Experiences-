@@ -1,8 +1,7 @@
-# Phase 16/18/19 Active Execution Paths (updated for PR #33 integration candidate and PR #29 P0 repairs)
+# Phase 16/18/19 Active Execution Paths (updated for merged PR #33 / main 38c044b and PR #29 P0 repairs)
 
-Updated 2026-12-21. This document is the source-of-truth call-path map for the current main baseline (`3a5ba66`, PR #29 merged) and the Draft PR #33 integration candidate (`t3/integrate-approved-engawa-work`, head `470708d`, CI run `50695173604` success, **not merged to main**, owner approval pending). All experimental
-Phase 16/17/18/19 features default **OFF** / `LEGACY` and are debug-only. With every flag OFF, the existing LEGACY/product
-paths run unchanged. Phase 19 Method C (`SocialWebScreenEngine` / `SocialWebExperienceBridge` / `Phase19Flags`) is present on PR #33 (not on main), uses the existing schema v6 canonical memory (`source=screen19`, `event_key=shared:<kind>:obs_*`) with no new tables/columns/schema changes, and is debug-only `EXPLICIT_OPT_IN` / `SHADOW`; release resolves to `LEGACY` fail-closed. No new dependencies, no paid API calls (0), no GPU, no physical-device execution. CI run `50695173604` (PR #33 head `470708d`) passed `debug-apk` / `upgrade-from-051` / `android-tests` (106 passed / 0 failed / 21 skipped on Android 15 emulator-5556); `release-signed-apk` skipped; separate `eval` run `50695169754` skipped. Local verification (JDK17): 153 suites / 852 tests / 0 failures / 0 errors / 0 skipped, lint 0 errors / 51 warnings, AndroidTest compile only. Physical device, real-screen Accessibility/ML Kit OCR, human evaluation, real DeepSeek API billing reconciliation and Issue #26 formal acceptance remain unexecuted. A–G integration classification is defined in `MAIN_MERGE_READINESS.md` §5 and `MASTER_INTEGRATION_MATRIX.csv` R59–R71.
+Updated 2026-12-21 (round 2 review reflected). This document is the source-of-truth call-path map for the current main baseline `38c044baf6055791f667dd92d2d71b284ea43e3b` (PR #33 merged 2026-12-21T04:36:37Z; merge source head `470708d`; parent `3a5ba66` = PR #29 merged). All experimental
+Phase 16/17/18/19 features default **OFF** / `LEGACY` and are debug-only (classification **B** on main); existing default paths are classification **A** and run unchanged with flags OFF. Phase 19 Method C (`SocialWebScreenEngine` / `SocialWebExperienceBridge` / `Phase19Flags`) is integrated on main, uses the existing schema v6 canonical memory (`source=screen19`, `event_key=shared:<kind>:obs_*`) with no new tables/columns/schema changes, and is debug-only `EXPLICIT_OPT_IN` / `SHADOW`; release resolves to `LEGACY` fail-closed. No new dependencies, no paid API calls (0), no GPU, no physical-device execution. Main CI run `50729300988` (head `38c044b`) passed `debug-apk` / `upgrade-from-051` / `android-tests` (106 passed / 0 failed / 21 skipped on Android 15 emulator-5556); `release-signed-apk` job success but no signed APK because signing-key Secrets are unregistered (PR checks rollup shows skipped). Pre-merge PR #33 run `50695173604` (head `470708d`) also passed debug-apk/upgrade-from-051/android-tests; separate `eval` run `50695169754` was skipped. Local verification (JDK17): 153 suites / 852 tests / 0 failures / 0 errors / 0 skipped, lint 0 errors / 51 warnings, AndroidTest compile only. Physical device, real-screen Accessibility/ML Kit OCR, human evaluation, real DeepSeek API billing reconciliation and Issue #26 formal acceptance remain unexecuted. This docs-only reconciliation branch `t3/pr33-ci-integration-readiness` is unmerged. A–G integration classification is defined in `MAIN_MERGE_READINESS.md` §5 and `MASTER_INTEGRATION_MATRIX.csv` R59–R72.
 
 ## 1. Observation / unified experience path (`phase16Experience`)
 
@@ -72,7 +71,7 @@ MuseOverlay frame observation (autonomous() true in device and cloud+deepseek mo
 - **Evidence:** `CoreProductP0RepairTest.p0RuntimeCallPathsAndRemovedHardcodedBudgetAreWired` and
   `Phase18CanonicalRuntimeDeviceTest` (device + cloud/deepseek offline modes; opt-in writes and default-off inertness).
 
-## 1b. Phase 19 Method C screen-understanding path (PR #33 only; default LEGACY / debug-only opt-in)
+## 1b. Phase 19 Method C screen-understanding path (main integrated via PR #33 38c044b; classification B: default LEGACY / debug-only opt-in)
 
 ```
 Phase19Flags.mode(store)  // PREF_MODE=phase19Mode, PREF_OPT_IN=phase19ExplicitOptIn
@@ -102,7 +101,7 @@ Consent OFF: SocialWebScreenEngine returns blockedObservation (no content, Consu
 ```
 
 - **Not executed / limits:** proxy evaluation only on fixed JVM DOM-proxy fixture: X `132/140 = 0.9429`, YouTube `131/139 = 0.9424`, Web `134/140 = 0.9571`, abstain `32/32` each, revisit suppression `84/84`. This is not real-screen Accessibility/ML Kit OCR, human labels, human evaluation, real API, physical-device validation, or Issue #26 formal acceptance. `MAX_CONSULTS_PER_HOUR = 120` is an in-engine session consult cap, not a real API-call cap. C2-F03 `CONSENT_UI_LABEL` is a label-shape heuristic; real banner coverage is unverified.
-- **Non-merged other branch:** `origin/engawa/t3-backend` `d9591b3` (Stage 15 temporal context / memory search adapter and JDK21 cue fix) is not an ancestor of PR #33 and is classified D (other branch) in the matrix; it is not part of the PR #33 execution path.
+- **Non-merged other branch:** `origin/engawa/t3-backend` `d9591b3` (tip `1e79e0a`; Stage 15 temporal context / memory search adapter and alternate JDK21 cue fix) is not an ancestor of main `38c044b` / PR #33 and is classified D (other branch) in the matrix; it is not part of the main execution path. `origin/engawa/t3-qa` `bdf18d1` is docs/QA-only other branch (D).
 
 ## 2. Prompt/context path (memory, reflection, humor)
 
@@ -146,7 +145,7 @@ Store.clearAll / recoverPendingFullWipe -> durable wipe markers; v6 derived/Ledg
 EpisodicMemoryEngine.loadState -> finite/dimension-validated vectors only
 ```
 
-Runtime episodic memory writes are consent-gated (narrativeMemory/observe flags); ChatPanel local-save OFF does not write `AdaptiveProfile` observations (on-main via PR #29, extended on PR #33). No schema change is introduced by PR #33; schema is v6 on main and reused.
+Runtime episodic memory writes are consent-gated (narrativeMemory/observe flags); ChatPanel local-save OFF does not write `AdaptiveProfile` observations (on main via PR #29 and PR #33 `38c044b`). No schema change was introduced by PR #33; schema v6 on main is reused.
 
 `PrivacySanitizer.addCardFindings` rescans from `m.start() + 1` after a rejected candidate so a phone number
 immediately followed by a card number still redacts the PAN (`PrivacySanitizerTest.phoneFollowedByCardStillRedactsCardNumber`).
@@ -213,4 +212,4 @@ Phase17Budget compatibility planner uses 165.0 and also checks UnifiedBudgetGuar
 
 Deletion eligibility is always derived from `source_ids`; utterances without sources are marked `none_generated`.
 See `CORE_PRODUCT_INTEGRATION_REPORT.md` for P0 before/after evidence and `quality/phase18/p0-repair/` for logs.
-See `MAIN_MERGE_READINESS.md` for PR #33 CI state, unexecuted gates and owner approvals; `REAL_DEVICE_CHECKLIST.md` for the unchecked physical-device/human-evaluation items; `API_BUDGET_REPORT.md` for estimated (not billed) token/cost figures; and `MASTER_INTEGRATION_MATRIX.csv` R59–R71 for A–G classification (A main executable / B default OFF / C on PR #33 / D other branch / E research / F not adopted / G unwired).
+See `MAIN_MERGE_READINESS.md` for main integrated state (PR #33 `38c044b`), main CI run `50729300988`, unexecuted gates and approval status; `REAL_DEVICE_CHECKLIST.md` for the unchecked physical-device/human-evaluation items; `API_BUDGET_REPORT.md` for estimated (not billed) token/cost figures; and `MASTER_INTEGRATION_MATRIX.csv` R59–R72 for A–G classification (A main executable / B main default OFF / C PR #33上（履歴・現在該当なし） / D other branch / E research / F not adopted / G unwired).

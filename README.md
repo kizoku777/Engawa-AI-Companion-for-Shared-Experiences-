@@ -9,11 +9,11 @@
 Engawa（縁側）は、スマートフォンで毎日の体験を共有する Android 向け AI コンパニオンです。質問への返答だけでなく、状況に合わせて会話・表情・身振り・静観を選ぶことを目指しています。
 
 > **開発中 / 0.6.0-dev** · Android 14+ · 非公式・非商用・無料の個人開発
-> 2026-12-21 更新。main の基点は [`3a5ba66`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/3a5ba662379c3416055045b61f1ace25aedaa0bc)（PR #29 Phase 18 canonical memory / schema v6 統合済み）。現在の main 統合候補は **Draft PR #33** `t3/integrate-approved-engawa-work`、head [`470708d`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/470708dc9fe14332a14daa6cfc8ad8c8ca8f2ed4)（OPEN / Draft / MERGEABLE / CLEAN / **main 未マージ**・オーナー承認待ち）。PR #33 は Phase 19 Method C 画面理解、同意ゲート、同意撤回削除、schema v6 正本記憶再利用、C2-F03 同意 UI ラベル限定、Cycle 4 fixture 修正を含みます。最新 CI は Engawa APK run `50695173604`（head `470708d`）で `debug-apk` / `upgrade-from-051` / `android-tests` success（106 passed / 0 failed / 21 skipped）、`release-signed-apk` skipped、別 workflow `eval` run `50695169754` skipped。詳細は [main 統合準備](engawa/MAIN_MERGE_READINESS.md) と [First Milestone チェックリスト](engawa/FIRST_MILESTONE_CHECKLIST.md) を参照。一般利用向け安定版・実機検証済み版ではありません。
+> 2026-12-21 更新。main の基点は [`38c044b`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/38c044baf6055791f667dd92d2d71b284ea43e3b)（PR #33 を main へマージ済み。マージ元 head [`470708d`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/470708dc9fe14332a14daa6cfc8ad8c8ca8f2ed4)、mergedAt 2026-12-21T04:36:37Z）。main の最新 CI は Engawa APK run `50729300988`（head `38c044b`）で `debug-apk` / `upgrade-from-051` / `android-tests` success（Android 15 エミュレーターで 106 passed / 0 failed / 21 skipped、screen fixture passed、periodic captions passed）。`release-signed-apk` はジョブ success だが継続署名鍵 Secrets 未登録のため署名 APK は未生成。PR #33 で Phase 19 Method C 画面理解（既定 LEGACY・release fail-closed、debug 限定 opt-in）、同意ゲート、同意撤回削除、schema v6 正本記憶再利用、C2-F03 同意 UI ラベル限定、Cycle 4 fixture 修正が main に統合されました。詳細は [main 統合状態](engawa/MAIN_MERGE_READINESS.md) と [First Milestone チェックリスト](engawa/FIRST_MILESTONE_CHECKLIST.md) を参照。一般利用向け安定版・実機検証済み版ではありません。
 
 > **品質修復（Phase 15.1、PR #22 として main にマージ済み `2c83d36`）:** `fix/phase15-release-reliability`（基点 `147f6db`、修正 `39e8cb0`）で [Issue #21](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/21) の Android 15 回帰5件を根本修正し、PR #22 として main に統合済みです。当時の専用 Android 15 エミュレーター全回帰 **64 passed / 0 failed / 10 skipped（既存スキップ）**、JVM **647/647**、lint **0 errors / 40 warnings**、privacy probes **12/12**、fault probes **25/25**、プロセス kill/再起動成功、31分連続稼働成功（実時間1,860.529秒・620 frames・API 0回）（[Phase 15.1 品質回復レポート](engawa/PHASE15_1_QUALITY_RECOVERY_REPORT.md)）。継続署名鍵は未登録、実機未実施であり、**公開リリース凍結と公開保留は継続**しています。
 
-> **品質・公開凍結（継続中）:** Issue #21 の回帰は修正・main 統合済みですが、公開リリース（0.6.0-preview 等）・タグ・署名鍵登録/変更・既定フラグ ON はオーナーの明示判断まで行いません。新機能・UI の追加開発と未承認の研究統合も停止し、現在は PR #33 統合候補のレビュー・正本化・CI 確認の範囲で進めます。実機 Motorola edge 40・人間評価・実 DeepSeek API 請求突合・Issue #26 正式受入は未実施で、公開判定は **NO-GO 継続**です。[品質修復・リリースゲート](QUALITY_FREEZE.md)。
+> **品質・公開凍結（継続中）:** Issue #21 の回帰は修正・main 統合済みですが、公開リリース（0.6.0-preview 等）・タグ・署名鍵登録/変更・既定フラグ ON はオーナーの明示判断まで行いません。新機能・UI の追加開発と未承認の研究統合も停止し、現在は PR #33 の main 統合（`38c044b`）後レビュー・本docs-only正本化・残ゲート確認の範囲で進めます。実機 Motorola edge 40・人間評価・実 DeepSeek API 請求突合・Issue #26 正式受入は未実施で、公開判定は **NO-GO 継続**です。[品質修復・リリースゲート](QUALITY_FREEZE.md)。
 
 ## どんなアプリ？
 
@@ -31,7 +31,7 @@ Engawa（縁側）は、スマートフォンで毎日の体験を共有する A
 | 領域 | 状態 |
 | --- | --- |
 | Phase 13–18 認知・身体性・安全性・記憶 | **main 統合済み（PR #22 / #24 / #29）**。TruthMaintenanceLayer、NarrativeUnderstanding、OccAppraisal、EmbodiedBody、削除世代ガードと起動時回復、schema v6 正本記憶（`entries` / `derived_memories` / `deletion_tombstones`）、同意ゲート。Phase 16/18 の実験フラグは debug 限定 opt-in・既定 OFF |
-| Phase 19 Method C 画面理解・同意撤回削除・Cycle 4 修正 | **PR #33 統合候補（Draft / main 未マージ / CI 緑）**。`SocialWebScreenEngine` / `SocialWebExperienceBridge` / `Phase19Flags`、既定 LEGACY・release fail-closed、同意ゲート、同意撤回時の画面観測・派生・日記/adaptation 削除。プロキシ参考値 X 0.9429 / YouTube 0.9424 / Web 0.9571 は固定 JVM DOM-proxy fixture のみで、実画面・人間評価・Issue #26 正式受入ではない |
+| Phase 19 Method C 画面理解・同意撤回削除・Cycle 4 修正 | **main 統合済み（PR #33 merge commit `38c044b`）**。`SocialWebScreenEngine` / `SocialWebExperienceBridge` / `Phase19Flags`、既定 LEGACY・release fail-closed、同意ゲート、同意撤回時の画面観測・派生・日記/adaptation 削除。実験機能は debug 限定 opt-in（分類 B）、既存既定経路は分類 A。プロキシ参考値 X 0.9429 / YouTube 0.9424 / Web 0.9571 は固定 JVM DOM-proxy fixture のみで、実画面・人間評価・Issue #26 正式受入ではない |
 | 自発発話の蒸留と Hybrid | **SHADOW/封印候補**。LEGACY 既定、SHADOW はデバッグ限定、DISTILLED は未解禁 |
 | Stage 8–10 ゲーム・動画理解 | **研究のみ／一部契約実装**。Stage 9 CNN の制御映像評価は改善、未知ゲームへの転移未達。モデル重み未同梱 |
 | Stage 11 環境音理解 | **研究中**。最終成果未確認 |
@@ -43,7 +43,7 @@ Engawa（縁側）は、スマートフォンで毎日の体験を共有する A
 
 ## 検証状況
 
-**最新の統合候補（PR #33 head `470708d`）**: ローカル JDK17 全 JVM **153 suites / 852 tests / 0 failures / 0 errors / 0 skipped**、`lintDebug` **0 errors / 51 warnings**、`assembleDebug` success（APK 113,749,293 bytes、SHA-256 `0A29B48C40C005DB3AE769F600BF525B0631D6B418BCA4AC24D79A0720B1EF47`）、`compileDebugAndroidTestJavaWithJavac` success（**コンパイルのみ**）。**CI** Engawa APK run `50695173604`（head `470708d`）は `debug-apk` / `upgrade-from-051` / `android-tests` success（Android 15 エミュレーターで 106 passed / 0 failed / 21 skipped、screen fixture passed、periodic captions passed）、`release-signed-apk` skipped、別 workflow `eval` run `50695169754` skipped。ローカル `connectedDebugAndroidTest`・`upgrade-from-051` は未実行（エミュレーター未使用・実機なし）。**実機 Motorola edge 40・実画面 Accessibility/ML Kit OCR・人間ラベル/人間評価・実 DeepSeek API 請求突合・Issue #26 正式受入は未実施（0件）**で、プロキシ参考値（X 132/140=0.9429、YouTube 131/139=0.9424、Web 134/140=0.9571、棄権 32/32 各、再訪 84/84）を実データ 90% 達成や受入完了とみなしません。詳細: [MAIN_MERGE_READINESS.md](engawa/MAIN_MERGE_READINESS.md)、[FIRST_MILESTONE_CHECKLIST.md](engawa/FIRST_MILESTONE_CHECKLIST.md)、[SCREEN_UNDERSTANDING_ACCEPTANCE.md](engawa/SCREEN_UNDERSTANDING_ACCEPTANCE.md)。
+**最新の main（PR #33 merge commit `38c044b` / マージ元 head `470708d`）**: ローカル JDK17 全 JVM **153 suites / 852 tests / 0 failures / 0 errors / 0 skipped**、`lintDebug` **0 errors / 51 warnings**、`assembleDebug` success（APK 113,749,293 bytes、SHA-256 `0A29B48C40C005DB3AE769F600BF525B0631D6B418BCA4AC24D79A0720B1EF47`）、`compileDebugAndroidTestJavaWithJavac` success（**コンパイルのみ**）。**main 最新 CI** Engawa APK run `50729300988`（head `38c044b`、updated 2026-12-21T04:43:56Z）は `debug-apk` / `upgrade-from-051` / `android-tests` success（Android 15 エミュレーターで 106 passed / 0 failed / 21 skipped、screen fixture passed、periodic captions passed）。`release-signed-apk` はジョブ success だが継続署名鍵 Secrets 未登録のため **署名 APK 未生成**。ローカル `connectedDebugAndroidTest`・`upgrade-from-051` は未実行（エミュレーター未使用・実機なし）。**実機 Motorola edge 40・実画面 Accessibility/ML Kit OCR・人間ラベル/人間評価・実 DeepSeek API 請求突合・Issue #26 正式受入は未実施（0件）**で、プロキシ参考値（X 132/140=0.9429、YouTube 131/139=0.9424、Web 134/140=0.9571、棄権 32/32 各、再訪 84/84）を実データ 90% 達成や受入完了とみなしません。詳細: [MAIN_MERGE_READINESS.md](engawa/MAIN_MERGE_READINESS.md)、[FIRST_MILESTONE_CHECKLIST.md](engawa/FIRST_MILESTONE_CHECKLIST.md)、[SCREEN_UNDERSTANDING_ACCEPTANCE.md](engawa/SCREEN_UNDERSTANDING_ACCEPTANCE.md)。
 
 Phase 15 基点 `a30a2b8` / Phase 15.1（PR #22 `2c83d36` で main 統合済み）の当時報告：**JVM 647/647**、lint **0 errors / 40 warnings**、独立回帰25/25 fault probes、修正後プライバシープローブ12/12、専用 Android 15 エミュレーターのプロセス終了・再起動回復試験成功、0.5.1移行・同一試験鍵更新経路は成功（リリース署名鍵は未登録）。継続署名鍵未登録・実機未実施のため公開ゲートは未完了です。研究の合成評価値は実利用精度を保証しません。
 
@@ -62,7 +62,7 @@ Phase 15 基点 `a30a2b8` / Phase 15.1（PR #22 `2c83d36` で main 統合済み�
 | [技術ガイド](engawa/TECHNOLOGY.md) | 認識・記憶・発話・描画・安全性・API |
 | [リポジトリ索引](engawa/REPOSITORY_INDEX.md) | ブランチと固定コミット、採用・保留・不採用 |
 | [開発状況](engawa/DEVELOPMENT_STATUS.md) | 現在の基点、検証、残る不具合、費用 |
-| [main 統合準備](engawa/MAIN_MERGE_READINESS.md) | PR #33 head 470708d / CI run 50695173604、未実施・承認待ち、旧 PR 整理 |
+| [main 統合状態](engawa/MAIN_MERGE_READINESS.md) | PR #33 main 統合（38c044b）/ CI run 50729300988、未実施・承認待ち、旧 PR 実状態 |
 | [First Milestone チェックリスト](engawa/FIRST_MILESTONE_CHECKLIST.md) | Issue #26 受入状況、プロキシと実機/人間評価の区別 |
 | [画面理解受入状況](engawa/SCREEN_UNDERSTANDING_ACCEPTANCE.md) | Phase 19 Method C、プロキシ参考値、未実施の実機/人間/API |
 | [統合マトリクス](engawa/MASTER_INTEGRATION_MATRIX.csv) | A–G 分類（main実行可/既定OFF/PR #33上/他ブランチ/研究/不採用/未接続） |
@@ -86,7 +86,7 @@ Phase 15 基点 `a30a2b8` / Phase 15.1（PR #22 `2c83d36` で main 統合済み�
 
 ## Phase 16 統合状況（2026-12-20 当時の記録、PR #24 として main 統合済み。以下の Phase 16/18 節は履歴）
 
-> 以下は当時の統合記録です。現在の正本は main `3a5ba66`（PR #29 まで統合済み）と Draft PR #33 統合候補（head `470708d`、CI run `50695173604` green、main 未マージ）です。最新状況は [DEVELOPMENT_STATUS.md](engawa/DEVELOPMENT_STATUS.md) と [MAIN_MERGE_READINESS.md](engawa/MAIN_MERGE_READINESS.md) を参照してください。
+> 以下は当時の統合記録です。現在の正本は main `38c044b`（PR #33 統合済み、マージ元 head `470708d`）と main 最新 CI run `50729300988` success です。本docs-only正本化ブランチ `t3/pr33-ci-integration-readiness` は未マージです。最新状況は [DEVELOPMENT_STATUS.md](engawa/DEVELOPMENT_STATUS.md) と [MAIN_MERGE_READINESS.md](engawa/MAIN_MERGE_READINESS.md) を参照してください。
 
 Phase 16 は検証済み研究と既存製品モジュールを接続し、既存の記憶・認知・発話・身体・画面音声・DeepSeek調整・予算経路に統合しました。**すべての新機能はデバッグ限定・既定 OFF**で、LEGACY・既存53動作・既存の同意/削除/予算契約を維持します。有料API呼び出し・GPU・新規研究・新規DB/スキーマ・新規モデル同梱はありません。
 
@@ -102,7 +102,7 @@ Phase 16 は検証済み研究と既存製品モジュールを接続し、既�
 ## Phase 18 — Long-Term Shared Memory Integration（PR #29 として main `3a5ba66` に統合済み。以下は履歴）
 
 Branch: `integration/phase18-memory-intelligence` (base `integration/phase16-unified-experience` `745e355`).
-PR #29 として main に統合済みです。現在は PR #33 統合候補がこの schema v6 正本記憶を再利用し、Phase 19 Method C 画面理解と同意ゲート/同意撤回削除を追加しています。
+PR #29 として main に統合済みです。PR #33 が main `38c044b` としてこの schema v6 正本記憶を再利用し、Phase 19 Method C 画面理解と同意ゲート/同意撤回削除を追加しました。
 All new Phase 18 flags are debug-only and OFF by default;
 no paid API, GPU, release, signing-key or other-team character/UX change was made.
 
@@ -129,7 +129,7 @@ no paid API, GPU, release, signing-key or other-team character/UX change was mad
   [MEMORY_INTEGRATION_REPORT.md](engawa/MEMORY_INTEGRATION_REPORT.md), [API_BUDGET_REPORT.md](engawa/API_BUDGET_REPORT.md),
   [MEMORY_SEARCH_BENCHMARK.csv](engawa/MEMORY_SEARCH_BENCHMARK.csv), [REGRESSION_REPORT.md](engawa/REGRESSION_REPORT.md),
   [FAILURE_CASES.json](engawa/FAILURE_CASES.json), [REPRODUCE.md](engawa/REPRODUCE.md), and `engawa/quality/phase18/`.
-- **品質・公開凍結は継続:** 実機検証なし、公開/RC なし。当時は main 未マージでしたが、その後 PR #29 は main `3a5ba66` に統合済みで、現在の統合候補は Draft PR #33（head `470708d`、CI run `50695173604` green、main 未マージ）です。実機・人間評価は引き続き未実施です。
+- **品質・公開凍結は継続:** 実機検証なし、公開/RC なし。当時は main 未マージでしたが、その後 PR #29 は main `3a5ba66` に、PR #33 は main `38c044b` に統合済みです（main 最新 CI run `50729300988` success）。本docs-only正本化ブランチ `t3/pr33-ci-integration-readiness` は未マージで、実機・人間評価は引き続き未実施です。
 
 ## Phase 18 キャラクター・UX 最終統合（2026-12-20 当時の記録、PR #29 `3a5ba66` として main 統合済み・履歴）
 

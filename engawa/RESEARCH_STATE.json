@@ -1,10 +1,10 @@
 {
   "schema": "engawa-research-state-v2",
   "updated": "2026-12-21",
-  "phase": "Phase 19 Method C integration candidate on PR #33 (Phase 18 schema v6 canonical memory on main)",
+  "phase": "Phase 19 Method C integrated on main via PR #33 merge 38c044b (Phase 18 schema v6 canonical memory preserved)",
   "branch": "t3/pr33-ci-integration-readiness",
   "worktree": "C:/Users/junca/.t3/worktrees/engawa-dev/t3-0f8cdf40-3eb578caf3837d92",
-  "current_state_note": "Top-level implementation/evaluation/verification/residual_risks below are the historical Phase 15 snapshot kept for history; current verified state is in current_integration_candidate and phase15_1_quality_recovery. This file update is docs-only: no code, test, schema or flag changes.",
+  "current_state_note": "Top-level implementation/evaluation/verification/residual_risks below are the historical Phase 15 snapshot kept for history; current verified state is in current_integration_candidate (PR #33 merged to main as 38c044b) and phase15_1_quality_recovery. This file update is docs-only: no code, test, schema or flag changes.",
   "base_commits": {
     "eb378c5": "integration/phase13-embodied-speech-gate-2 (structural base)",
     "4e84057": "integration/phase13-embodied-speech-gate (comparison)",
@@ -15,17 +15,18 @@
     "505e3eb": "research/continuous-independent-audit (read-only reference)",
     "23bd0be": "research/runtime-reliability-replay (read-only reference)",
     "83cbfe0": "research/personality-shared-memory-lab (read-only reference)",
-    "3a5ba662379c3416055045b61f1ace25aedaa0bc": "origin/main (PR #29 Phase 18 canonical memory / schema v6 merged)",
-    "470708dc9fe14332a14daa6cfc8ad8c8ca8f2ed4": "PR #33 integration candidate head (Cycle 4, Draft/MERGEABLE/CLEAN, not merged to main)",
+    "3a5ba662379c3416055045b61f1ace25aedaa0bc": "origin/main before PR #33 (PR #29 Phase 18 canonical memory / schema v6 merged; parent of 38c044b)",
+    "38c044baf6055791f667dd92d2d71b284ea43e3b": "origin/main after PR #33 merge (merge commit; mergedAt 2026-12-21T04:36:37Z; tree identical to 470708d; main CI run 50729300988 success)",
+    "470708dc9fe14332a14daa6cfc8ad8c8ca8f2ed4": "PR #33 merge source head (Cycle 4; pre-merge CI run 50695173604 success)",
     "17bc98f3470c05546210eb76db9a4bc4515ff365": "PR #33 previous head (Cycle 4 integration, CI run 50694195391 success)",
     "b91fd2818ba57a81005d7251836ad15edf037a50": "PR #33 Cycle 3 head (CI run 50690149282 failure, resolved)",
-    "d9591b3": "origin/engawa/t3-backend Stage 15 cognition / JDK21 cue fix (other branch D, tip 1e79e0a, not merged)",
-    "bdf18d1": "origin/engawa/t3-qa Phase 20 plan / Agent 3 QA handoff (other branch D, docs/QA, not merged)",
-    "5f173a4077d0ce3d00e849080827301c65b9b081": "origin/t3-frontend recovered into PR #33 via c8b875b",
+    "d9591b3": "origin/engawa/t3-backend Stage 15 cognition / JDK21 cue fix (other branch D, tip 1e79e0a, not merged to main)",
+    "bdf18d1": "origin/engawa/t3-qa Phase 20 plan / Agent 3 QA handoff (other branch D, docs/QA, not merged to main)",
+    "5f173a4077d0ce3d00e849080827301c65b9b081": "origin/t3-frontend recovered via c8b875b; now on main via PR #33 merge 38c044b (class B)",
     "8752da69b68fdc51c150277544507919980119b3": "research/glimmer-nemotron-cognitive-distillation frozen pilot (research E, blocked_gpu_unavailable, 0 CU, no model weights)"
   },
   "missing_reference": "fix/privacy-audit-high3 (absent locally and in 84 remote branches)",
-  "status": "pr33_integration_candidate_ci_green_awaiting_owner_main_merge_approval_not_merged_proxy_only_not_issue26_acceptance",
+  "status": "pr33_merged_to_main_as_38c044b_main_ci_run_50729300988_success_release_freeze_continues_proxy_only_not_issue26_acceptance_docs_branch_unmerged",
   "constraints_observed": {
     "paid_api_calls": 0,
     "gpu_training": false,
@@ -34,14 +35,16 @@
     "normal_user_settings_added": 0,
     "default_gate_mode": "LEGACY",
     "phase19_default_mode": "LEGACY; SHADOW and EXPLICIT_OPT_IN are debug-only opt-in; release resolves to LEGACY fail-closed",
+    "pr33_merged_to_main": true,
+    "pr33_merged_by_owner": true,
+    "this_docs_task_modified_main": false,
+    "docs_branch_merged": false,
     "shadow_reachable_only_in_debug_developer_settings": true,
     "distilled_selectable_in_product": false,
     "existing_tests_deleted": 0,
     "existing_assertions_weakened_or_skipped": false,
-    "main_modified": false,
-    "main_merged": false,
     "research_branches_modified": false,
-    "existing_branches_or_prs_deleted_or_closed": false,
+    "existing_branches_or_prs_deleted_or_closed_by_this_task": false,
     "force_push": false,
     "release_or_tag_created": false,
     "signing_key_changed": false,
@@ -76,46 +79,59 @@
       "number": 33,
       "url": "https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/33",
       "title": "[Draft] Cycle 3 integration candidate: Phase18 search contract + consent recovery tombstone SQL fix + profile forget precision (PR #33)",
-      "title_note": "PR title still uses Cycle 3 wording; head includes Cycle 4 work. Do not merge or close from this docs task.",
+      "title_note": "PR title still uses Cycle 3 wording but the PR is MERGED (not Draft) as 38c044b on 2026-12-21T04:36:37Z.",
       "branch": "t3/integrate-approved-engawa-work",
       "base": "main",
       "head_sha": "470708dc9fe14332a14daa6cfc8ad8c8ca8f2ed4",
       "short_head": "470708d",
-      "state": "OPEN",
-      "is_draft": true,
-      "mergeable": "MERGEABLE",
-      "merge_state_status": "CLEAN",
-      "merged_to_main": false,
-      "owner_approval": "pending",
-      "base_main_sha": "3a5ba662379c3416055045b61f1ace25aedaa0bc"
+      "state": "MERGED",
+      "is_draft": false,
+      "merged_at": "2026-12-21T04:36:37Z",
+      "merge_commit": "38c044baf6055791f667dd92d2d71b284ea43e3b",
+      "merged_to_main": true,
+      "owner_approval": "PR #33 merged by owner; this docs-only reconciliation branch remains unmerged and needs review/integration decision",
+      "base_main_sha": "3a5ba662379c3416055045b61f1ace25aedaa0bc",
+      "main_sha_after_merge": "38c044baf6055791f667dd92d2d71b284ea43e3b",
+      "classification_on_main": "PR #33 outcomes reclassified A/B: existing default paths A; Phase 16/18/19 debug-only opt-in/LEGACY experimental features B"
     },
     "latest_ci": {
       "workflow": "Engawa APK",
-      "run_id": 50695173604,
-      "head_sha": "470708dc9fe14332a14daa6cfc8ad8c8ca8f2ed4",
+      "run_id": 50729300988,
+      "head_sha": "38c044baf6055791f667dd92d2d71b284ea43e3b",
       "status": "completed",
       "conclusion": "success",
-      "updated_at": "2026-12-20T23:39:25Z",
+      "updated_at": "2026-12-21T04:43:56Z",
       "jobs": {
-        "debug-apk": { "conclusion": "success", "database_id": 156431191114 },
-        "upgrade-from-051": { "conclusion": "success", "database_id": 156431191312 },
+        "debug-apk": { "conclusion": "success", "database_id": 156539250012 },
+        "upgrade-from-051": { "conclusion": "success", "database_id": 156539249979 },
         "android-tests": {
           "conclusion": "success",
-          "database_id": 156431191350,
+          "database_id": 156539249745,
           "passed": 106,
           "failed": 0,
           "skipped": 21,
           "notes": "Android 15 emulator-5556; screen fixture passed; periodic captions passed; existing skips 21 unchanged"
         },
-        "release-signed-apk": { "conclusion": "skipped", "database_id": 156432454944 }
+        "release-signed-apk": {
+          "conclusion": "success",
+          "database_id": 156540463641,
+          "notes": "Job concluded success but log states persistent signing-key Secrets ENGAWA_KEYSTORE_B64 / ENGAWA_KEYSTORE_PASSWORD are unregistered, so no signed APK was created; PR check rollup shows skipped"
+        }
       },
-      "separate_expression_eval": {
-        "workflow": "Engawa expression eval",
-        "run_id": 50695169754,
+      "expression_eval": "No separate expression-eval run success is claimed for main commit 38c044b; PR #33 check rollup shows eval SKIPPED.",
+      "pre_merge_run": {
+        "run_id": 50695173604,
         "head_sha": "470708dc9fe14332a14daa6cfc8ad8c8ca8f2ed4",
-        "conclusion": "skipped"
+        "conclusion": "success",
+        "android_tests": "106 passed / 0 failed / 21 skipped",
+        "release_signed_apk": "skipped",
+        "separate_expression_eval": {
+          "run_id": 50695169754,
+          "head_sha": "470708dc9fe14332a14daa6cfc8ad8c8ca8f2ed4",
+          "conclusion": "skipped"
+        }
       },
-      "previous_run": {
+      "earlier_run": {
         "run_id": 50694195391,
         "head_sha": "17bc98f3470c05546210eb76db9a4bc4515ff365",
         "conclusion": "success",
@@ -127,7 +143,7 @@
         "failure": "Phase18ConsentWithdrawalDeviceTest.java:604 fixture generation row",
         "resolved_by": "t3/fix-crash-recovery-generation-fixture 8781455"
       },
-      "limit": "CI Android 15 emulator only; not physical device or human evaluation. This docs-only audit commit is on branch t3/pr33-ci-integration-readiness and is not covered by run 50695173604."
+      "limit": "CI Android 15 emulator only; not physical device or human evaluation. release-signed-apk produced no signed APK because signing secrets are unregistered. This docs-only audit branch t3/pr33-ci-integration-readiness is unmerged and is not covered by run 50729300988."
     },
     "local_verification": {
       "jdk": "OpenJDK 17.0.20.1 Microsoft",
@@ -164,8 +180,8 @@
       "real data with human labels and human evaluation",
       "live DeepSeek API and billing reconciliation (0 paid API calls; estimates are not bills)",
       "Issue #26 formal acceptance (proxy 90% is not acceptance)",
-      "release signing key, release-signed APK, tag/public release (release freeze continues, NO-GO)",
-      "main merge of PR #33 (owner approval pending)"
+      "release signing key, signed APK, tag/public release (release freeze continues, NO-GO)",
+      "merge of docs-only reconciliation branch t3/pr33-ci-integration-readiness (unmerged; PR #33 itself is already merged as 38c044b)"
     ],
     "constraints": {
       "paid_api_calls": 0,
@@ -176,26 +192,28 @@
       "default_gate_mode": "LEGACY",
       "phase19_debug_only_opt_in": true,
       "release_fail_closed_to_legacy": true,
-      "main_merge_performed": false,
-      "main_push_performed": false,
+      "pr33_main_merged": true,
+      "pr33_main_merge_performed_by_owner": true,
+      "this_docs_task_modified_main": false,
+      "docs_branch_merged": false,
       "force_push": false,
       "tags_or_release_created": false,
       "signing_key_changed": false,
       "default_flag_on": false,
       "destructive_db_migration": false,
-      "existing_branches_prs_or_artifacts_deleted_or_modified": false,
+      "existing_branches_prs_or_artifacts_deleted_or_modified_by_this_task": false,
       "code_tests_schema_flags_changed": false
     },
     "classification_legend": {
       "A": "main executable / default product path",
-      "B": "default OFF / debug-only opt-in on main",
-      "C": "on PR #33 integration candidate (not merged to main)",
-      "D": "other branch (unmerged; reference or source recovered elsewhere)",
+      "B": "main default OFF / debug-only opt-in / LEGACY default",
+      "C": "on PR #33 integration candidate (historical: PR #33 merged to main as 38c044b; no current items, reclassified A/B)",
+      "D": "other branch (unmerged; reference or source recovered elsewhere, including closed unmerged PRs)",
       "E": "research only (not product-integrated)",
       "F": "not adopted",
       "G": "unwired / not connected to execution path"
     },
-    "matrix_rows_added": "R59-R71 in engawa/MASTER_INTEGRATION_MATRIX.csv",
+    "matrix_rows_added": "R59-R72 in engawa/MASTER_INTEGRATION_MATRIX.csv (R59/R62/R69 reclassified to A/B main integrated; R64/R65/R66 closed unmerged; R72 PR #34 open docs branch)",
     "docs_updated": [
       "engawa/MAIN_MERGE_READINESS.md",
       "engawa/FIRST_MILESTONE_CHECKLIST.md",
@@ -216,17 +234,20 @@
       "engawa/quality/autonomous/cycle-4/integration-c4/verification.md"
     ],
     "other_branches": {
-      "origin/engawa/t3-backend": "d9591b3 (tip 1e79e0a); Stage 15 temporal/search additions + alternate JDK21 cue fix; not ancestor of PR #33; D (other branch)",
+      "origin/engawa/t3-backend": "d9591b3 (tip 1e79e0a); Stage 15 temporal/search additions + alternate JDK21 cue fix; not ancestor of main 38c044b / PR #33; D (other branch)",
       "origin/engawa/t3-qa": "bdf18d1; Phase 20 plan / Agent 3 QA handoff on engawa/T3_PARALLEL_DEVELOPMENT.md and engawa/quality/t3-parallel/AGENT3_INTEGRATION_QA_HANDOFF.md; D (docs/QA other branch)",
-      "origin/t3-frontend": "5f173a4; recovered into PR #33 via c8b875b; C (on PR #33 via recovery)",
+      "origin/t3-frontend": "5f173a4; recovered via c8b875b and now on main via PR #33 merge 38c044b; B (main integrated, debug-only opt-in memory context)",
       "research/glimmer-nemotron-cognitive-distillation": "8752da6; frozen pilot, A100 3x HTTP 503, 0 CU, no model weights; E (research)"
     },
-    "old_prs_not_closed": {
-      "30": "OPEN Draft CONFLICTING; Method C assets forward-ported to PR #33; close candidate after PR #33 integration",
-      "25": "OPEN Draft CONFLICTING; PersonalityEvolution preserved on main via PR #29; close candidate",
-      "23": "OPEN Draft CONFLICTING; PrivacySanitizer fix ported to main via PR #29; close candidate",
-      "3": "OPEN MERGEABLE; historical narrative-memory; close candidate",
-      "32": "OPEN MERGEABLE; docs-only branch overlapping PR #33 docs reconciliation; owner to choose canonical docs update"
+    "old_prs_status": {
+      "33": "MERGED as 38c044b at 2026-12-21T04:36:37Z (owner performed; isDraft false)",
+      "30": "CLOSED at 2026-12-21T04:45:12Z without merge; Method C assets forward-ported to PR #33/main; D (as-is merge F)",
+      "25": "CLOSED at 2026-12-21T04:45:11Z without merge; PersonalityEvolution preserved on main via PR #29; D",
+      "23": "CLOSED at 2026-12-21T04:45:12Z without merge; PrivacySanitizer fix ported to main via PR #29; D",
+      "3": "OPEN CLEAN MERGEABLE; historical narrative-memory; close decision left to owner; D",
+      "32": "OPEN DIRTY CONFLICTING; docs-only branch; close/canonical docs decision left to owner; D",
+      "34": "OPEN UNSTABLE MERGEABLE; docs/phase19-repository-cleanup by another owner (head a873292); not inspected or modified by this task; D",
+      "note": "None of #30/#25/#23/#3/#32/#34 were closed or modified by this docs task; #30/#25/#23 closures are external facts verified via gh."
     }
   },
   "implementation": {
