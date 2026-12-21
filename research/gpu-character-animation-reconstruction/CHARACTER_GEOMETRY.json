@@ -1,0 +1,216 @@
+{
+  "schema": "engawa-character-geometry-v1",
+  "coordinate_space": "normalized 0..1 relative to baseResolution; pixels_512 are derived display coordinates",
+  "reference": {
+    "asset": "engawa/app/src/main/assets/characters/itako/textures/idle.webp",
+    "sha256": "27a28d62830c237a4646fa19433df3ce76455de91f713b8126c0f2fbe4be8eaa",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA"
+  },
+  "measured_alpha_bbox_512": {
+    "x0": 146,
+    "y0": 56,
+    "x1": 445,
+    "y1": 487,
+    "width": 299,
+    "height": 431
+  },
+  "measured_alpha_center_512": {
+    "x": 295.5,
+    "y": 271.5
+  },
+  "footAnchor": {
+    "normalized": {
+      "x": 0.603516,
+      "y": 0.951172
+    },
+    "pixels_512": {
+      "x": 309.0,
+      "y": 487.0
+    }
+  },
+  "neckPivot": {
+    "normalized": {
+      "x": 0.599609,
+      "y": 0.535156
+    },
+    "pixels_512": {
+      "x": 307.0,
+      "y": 274.0
+    }
+  },
+  "torsoMesh": {
+    "columns": 4,
+    "rows": 4,
+    "xs": [
+      0.285156,
+      0.439453,
+      0.603516,
+      0.751953,
+      0.871094
+    ],
+    "ys": [
+      0.519531,
+      0.625,
+      0.738281,
+      0.847656,
+      0.953125
+    ]
+  },
+  "ears": [
+    {
+      "id": "left_fox_ear",
+      "side": -1,
+      "bounds": {
+        "x0": 0.355469,
+        "y0": 0.109375,
+        "x1": 0.53125,
+        "y1": 0.316406
+      },
+      "pivot": {
+        "x": 0.472656,
+        "y": 0.261719
+      },
+      "pixels_512": {
+        "x0": 182.0,
+        "y0": 56.0,
+        "x1": 272.0,
+        "y1": 162.0,
+        "pivot": {
+          "x": 242.0,
+          "y": 134.0
+        }
+      }
+    },
+    {
+      "id": "right_fox_ear",
+      "side": 1,
+      "bounds": {
+        "x0": 0.65625,
+        "y0": 0.109375,
+        "x1": 0.808594,
+        "y1": 0.316406
+      },
+      "pivot": {
+        "x": 0.691406,
+        "y": 0.257812
+      },
+      "pixels_512": {
+        "x0": 336.0,
+        "y0": 56.0,
+        "x1": 414.0,
+        "y1": 162.0,
+        "pivot": {
+          "x": 354.0,
+          "y": 132.0
+        }
+      }
+    }
+  ],
+  "face": {
+    "eyeLeft": {
+      "normalized": {
+        "x": 0.541016,
+        "y": 0.443359
+      },
+      "pixels_512": {
+        "x": 277.0,
+        "y": 227.0
+      }
+    },
+    "eyeRight": {
+      "normalized": {
+        "x": 0.669922,
+        "y": 0.435547
+      },
+      "pixels_512": {
+        "x": 343.0,
+        "y": 223.0
+      }
+    },
+    "browLeft": {
+      "normalized": {
+        "x": 0.535156,
+        "y": 0.378906
+      },
+      "pixels_512": {
+        "x": 274.0,
+        "y": 194.0
+      }
+    },
+    "browRight": {
+      "normalized": {
+        "x": 0.664062,
+        "y": 0.378906
+      },
+      "pixels_512": {
+        "x": 340.0,
+        "y": 194.0
+      }
+    },
+    "mouth": {
+      "normalized": {
+        "x": 0.611328,
+        "y": 0.494141
+      },
+      "pixels_512": {
+        "x": 313.0,
+        "y": 253.0
+      }
+    },
+    "irisSource": {
+      "x": 0.644531,
+      "y": 0.410156,
+      "w": 0.052734,
+      "h": 0.052734
+    },
+    "bangsRegion": {
+      "x": 0.486328,
+      "y": 0.330078,
+      "w": 0.238281,
+      "h": 0.103516
+    },
+    "colors": {
+      "ink": "#300E20",
+      "brow": "#482032",
+      "sclera": "#FFF7EF",
+      "mouth": "#842940",
+      "skin": "#FEE9DE",
+      "skinShadow": "#F4D9CE",
+      "lowerLash": "#887E3948",
+      "eyeHighlight": "#DDFFFDF8",
+      "cheekBlush": "#FFF25878",
+      "tear": "#FFBFE8F5",
+      "lidShadow": "#57411830",
+      "tongue": "#FFEE8388",
+      "teeth": "#FFFFF8EE"
+    }
+  },
+  "drawOrder": [
+    "torso",
+    "ears",
+    "head",
+    "eyes",
+    "bangs",
+    "brows",
+    "mouth"
+  ],
+  "limits": {
+    "sway": 18.0,
+    "bob": 20.0,
+    "tilt": 14.0,
+    "turn": 14.0,
+    "nod": 14.0,
+    "ear": 1.5
+  },
+  "springs": {
+    "stiffness": 74.0,
+    "damping": 17.5,
+    "maxVelocity": 36.0,
+    "maxAcceleration": 260.0,
+    "maxJerk": 3800.0
+  },
+  "source": "engawa/app/src/main/assets/characters/itako/rig.json (schema 1.0) + measured alpha bbox of idle.webp",
+  "note": "This file locks the existing design geometry; it is not a new character design. GPU-derived part geometry is not available (blocked)."
+}

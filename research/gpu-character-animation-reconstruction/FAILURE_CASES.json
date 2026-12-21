@@ -1,0 +1,63 @@
+{
+  "schema": "engawa-gpu-character-animation-failure-cases-v1",
+  "updated": "2026-12-21",
+  "branch": "research/gpu-character-animation-reconstruction",
+  "cases": [
+    {
+      "id": "GCA-F001",
+      "severity": "blocker",
+      "area": "GPU access / CU balance / active sessions",
+      "finding": "No browser/Colab session is attached (browser.tabs.list connected=false), and no Colab CLI/API credentials are available. CU balance and active sessions cannot be verified.",
+      "impact": "Qwen-Image-Edit-2511 / FLUX / SDXL / SAM2 / Wan2.2 GPU generation cannot be executed without risking reserve/session constraints.",
+      "action": "Do not start a GPU session. Record 0.00 CU used. Re-run in a session with Colab attached, after verifying CU balance, GPU/VRAM, RAM/disk and active sessions."
+    },
+    {
+      "id": "GCA-F002",
+      "severity": "blocker",
+      "area": "Local hardware",
+      "finding": "No NVIDIA GPU/nvidia-smi; local adapter is AMD Radeon 760M 2GB; RAM ~14.5GB total (~3.5GB free); torch is CPU-only; diffusers is not installed.",
+      "impact": "Local CPU cannot reasonably run large image-edit or video-generation models; forcing it would violate GPU/T4/A100 constraints and quality expectations.",
+      "action": "Keep CPU for baseline audit/reference generation only. Use Colab A100+ or L4 24GB within CU limits for generation."
+    },
+    {
+      "id": "GCA-F003",
+      "severity": "not_executed",
+      "area": "Image generation",
+      "finding": "No GPU-edited basic keyframes (1024px+, teacup-free idle, left/right lean, forward/back lean) were produced.",
+      "impact": "Design-lock docs and baseline boards exist, but GPU-based design retention and quality improvement are unverified.",
+      "action": "Execute Qwen-Image-Edit-2511 first, then SDXL+ControlNet+IP-Adapter; compare with identical base image/pose/expression/resolution/seeds; preserve unchanged areas via mask compositing; visually judge identity."
+    },
+    {
+      "id": "GCA-F004",
+      "severity": "not_executed",
+      "area": "Part segmentation",
+      "finding": "SAM2 part segmentation and inpainting were not executed; existing itako layers include full-body/duplicate/problematic assets per Stage 4 audit.",
+      "impact": "No new independent transparent parts exist for a new rig/pack; cannot claim layer-compositing parity with original.",
+      "action": "Run SAM2 on Colab, manually correct masks, inpaint hidden areas, save transparent originals with joint/draw-order/mask metadata, and composite-check against reference."
+    },
+    {
+      "id": "GCA-F005",
+      "severity": "not_executed",
+      "area": "Video generation",
+      "finding": "No Wan2.2 or other Image-to-Video GPU clip was generated. CPU baseline videos are existing-asset references only.",
+      "impact": "No temporal consistency or hybrid animation improvement can be evaluated; baseline videos must not be presented as quality improvements.",
+      "action": "Generate short Wa2.2 pilot clips for 3-5 priority actions after GPU access; evaluate stability/identity/background/alpha; reject bad clips rather than interpolating."
+    },
+    {
+      "id": "GCA-F006",
+      "severity": "license_constraint",
+      "area": "FLUX.1-Kontext-dev",
+      "finding": "FLUX.1-Kontext-dev is gated=auto and uses the FLUX.1-dev Non-Commercial License, not Apache-2.0.",
+      "impact": "Not suitable for product adoption; even research use requires accepting non-commercial terms.",
+      "action": "Prefer Apache-2.0 Qwen-Image-Edit-2511 and Apache-2.0/OpenRAIL++-M SDXL stack for product-compatible research; do not use FLUX weights without explicit license review."
+    },
+    {
+      "id": "GCA-F007",
+      "severity": "baseline_limit",
+      "area": "CPU baseline videos",
+      "finding": "IDLE_DEMO/RIG_COMPARISON/ANIMATION_COMPARISON/EMOTION_COMPARISON/HUMOR_DEMO are generated from existing 512px assets with simple CPU transforms.",
+      "impact": "They are executable baseline references, not new rig/GPU outputs and not evidence of improved visual quality.",
+      "action": "Keep labels in videos and reports; use as A-side baseline in future A/B human evaluation."
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "schema": "engawa-gpu-character-animation-research-state-v1",
+  "updated": "2026-12-21",
+  "branch": "research/gpu-character-animation-reconstruction",
+  "base_branch": "main",
+  "base_commit": "0c027390cbf95728ce527a886decdae35a83a698",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "status": "cpu_baseline_complete_gpu_blocked_no_colab_access",
+  "reference_asset": {
+    "path": "engawa/app/src/main/assets/characters/itako/textures/idle.webp",
+    "sha256": "27a28d62830c237a4646fa19433df3ce76455de91f713b8126c0f2fbe4be8eaa",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA"
+  },
+  "gpu": {
+    "used": false,
+    "cu_used": 0.0,
+    "pilot_limit_cu": 3,
+    "total_limit_cu_proposed": 15,
+    "reserve_cu_min": 30,
+    "colab_connected": false,
+    "local_nvidia_gpu": false,
+    "local_video_controller": "AMD Radeon(TM) 760M Graphics (2GB, CUDA unavailable)",
+    "host_ram_total_gb": 14.46,
+    "host_ram_free_gb": 3.55,
+    "disk_free_gb": 72.2,
+    "sessions_created": 0,
+    "sessions_stopped": 0
+  },
+  "candidate_models": {
+    "image_edit": [
+      {"id": "Qwen/Qwen-Image-Edit-2511", "license": "apache-2.0", "gated": false, "status": "not_executed"},
+      {"id": "black-forest-labs/FLUX.1-Kontext-dev", "license": "flux-1-dev-non-commercial-license", "gated": "auto", "status": "not_executed_product_ineligible"},
+      {"id": "stabilityai/stable-diffusion-xl-base-1.0 + ControlNet + IP-Adapter", "license": "openrail++ + apache-2.0", "status": "not_executed"}
+    ],
+    "segmentation": [{"id": "facebook/sam2.1-hiera-large", "license": "apache-2.0", "status": "not_executed"}],
+    "video": [{"id": "Wan-AI/Wan2.2-TI2V-5B", "license": "apache-2.0", "status": "not_executed"}]
+  },
+  "completed_artifacts": {
+    "docs": [
+      "CHARACTER_DESIGN_LOCK.md", "IMAGE_GENERATION_REPORT.md", "PART_SEGMENTATION_REPORT.md",
+      "VIDEO_GENERATION_REPORT.md", "TEMPORAL_CONSISTENCY_REPORT.md", "RENDERER_COMPARISON.md",
+      "EXTERNAL_TECHNOLOGY_REPORT.md", "ANDROID_INTEGRATION_HANDOFF.md", "PERFORMANCE_REPORT.md",
+      "LICENSE_AUDIT.md", "REPRODUCE.md", "FINAL_REPORT.md", "PROGRESS.md", "CU_USAGE.md",
+      "ANTIGRAVITY_ART_QA_HANDOFF.md", "CHARACTER_PACK_CANDIDATE.md"
+    ],
+    "boards_and_json": ["REFERENCE_BOARD.png", "DESIGN_COMPARISON.png", "COLOR_PALETTE.json", "CHARACTER_GEOMETRY.json"],
+    "cpu_baseline_videos": ["IDLE_DEMO.mp4", "RIG_COMPARISON.mp4", "ANIMATION_COMPARISON.mp4", "EMOTION_COMPARISON.mp4", "HUMOR_DEMO.mp4"],
+    "manifests": ["ANIMATION_ASSET_MANIFEST.json", "SHA256SUMS.txt"],
+    "quality_claim": "none: CPU baseline only; no GPU/new rig quality improvement proven"
+  },
+  "not_completed": [
+    "GPU image editing candidates (6 basic keyframes, 1024px+)",
+    "SAM2 independent parts / inpainting / transparent originals",
+    "Wan2.2 Image-to-Video pilot clips and temporal consistency evaluation",
+    "Hybrid rig implementation and Android runtime integration",
+    "Motorola edge 40 performance/thermal/battery measurements",
+    "Human visual evaluation"
+  ],
+  "next_priority": [
+    "Attach Colab/browser and verify CU balance, active sessions, GPU/VRAM and reserve",
+    "Run Qwen-Image-Edit-2511 with mask compositing preserving unchanged regions; compare seeds and SDXL stack; exclude FLUX non-commercial from product candidates",
+    "Run SAM2.1 segmentation/inpainting with manual correction and reference composite check",
+    "Generate 3-5 Wan2.2 pilot clips and inspect temporal identity/background/alpha stability",
+    "Obtain owner approval for basic keyframes before expanding; hand off art QA to Antigravity"
+  ],
+  "existing_research_referenced": [
+    "research/character-visual-consistency-stage4",
+    "feature/portable-character-animation (CHARACTER_PACK_SPEC.md, CharacterPackLoader)",
+    "research/character-experience-visual-qa",
+    "integration/phase18-character-experience"
+  ],
+  "rights": "Existing itako pack is an unofficial non-commercial fan creation; rights to Tohoku Itako/Tohoku sisters belong to SSS LLC; no official assets used; existing files unmodified."
+}
