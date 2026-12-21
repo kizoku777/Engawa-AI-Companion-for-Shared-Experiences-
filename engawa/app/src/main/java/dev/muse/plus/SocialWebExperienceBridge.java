@@ -67,7 +67,7 @@ final class SocialWebExperienceBridge {
                     .append("（累積 ").append(ob.readRange().cumulativeDistinctLines()).append(" 行・部分観測）");
         }
         if ((ob.platform() == UnifiedPerceptionRouter.Platform.YOUTUBE || ob.platform() == UnifiedPerceptionRouter.Platform.ANIME)
-                && ob.watchedRange().rangeKnown()) {
+                && watchedRangeUsable(ob)) {
             b.append(" / 視聴範囲 ").append(clock(ob.watchedRange().fromSec())).append("-").append(clock(ob.watchedRange().toSec())).append(" のみ");
         } else if (ob.platform() == UnifiedPerceptionRouter.Platform.YOUTUBE || ob.platform() == UnifiedPerceptionRouter.Platform.ANIME) {
             b.append(" / 視聴範囲不明（観測字幕のみ）");
@@ -132,8 +132,8 @@ final class SocialWebExperienceBridge {
         if (!point.isEmpty()) {
             b.append("「").append(point).append("」と書いてあるよ。");
             if (ob.readRange() != null && ob.platform() == UnifiedPerceptionRouter.Platform.WEB) b.append("まだ表示された範囲だけだけどね。");
-            else if (ob.platform() == UnifiedPerceptionRouter.Platform.YOUTUBE && !ob.watchedRange().rangeKnown()) b.append("字幕で見えた範囲だけだよ。");
-        } else if (ob.platform() == UnifiedPerceptionRouter.Platform.YOUTUBE && ob.watchedRange().rangeKnown()) {
+            else if (ob.platform() == UnifiedPerceptionRouter.Platform.YOUTUBE && !watchedRangeUsable(ob)) b.append("字幕で見えた範囲だけだよ。");
+        } else if (ob.platform() == UnifiedPerceptionRouter.Platform.YOUTUBE && watchedRangeUsable(ob)) {
             b.append("見えた字幕は ").append(clock(ob.watchedRange().fromSec())).append(" から ").append(clock(ob.watchedRange().toSec())).append(" の範囲だよ。");
         }
         return truncate(Rules.redact(b.toString().strip()), 200);
@@ -173,7 +173,7 @@ final class SocialWebExperienceBridge {
             }
         }
         if (ob.platform() == UnifiedPerceptionRouter.Platform.YOUTUBE || ob.platform() == UnifiedPerceptionRouter.Platform.ANIME) {
-            b.append(ob.watchedRange().rangeKnown()
+            b.append(watchedRangeUsable(ob)
                     ? " 視聴範囲:" + clock(ob.watchedRange().fromSec()) + "-" + clock(ob.watchedRange().toSec()) + "のみ"
                     : " 視聴範囲不明（観測字幕のみ）");
         }
@@ -183,6 +183,13 @@ final class SocialWebExperienceBridge {
         if (ob.thread().hasContext()) b.append(" 文脈:").append(truncate(ob.thread().note(), 120));
         if (!ids.isEmpty()) b.append(" (出典:").append(String.join(",", ids)).append(")");
         return truncate(Rules.redact(b.toString()), 900);
+    }
+
+    /** Validates that the reported watched range is a real observed interval before citing it. */
+    private static boolean watchedRangeUsable(SocialWebScreenEngine.Observation ob) {
+        if (ob == null || ob.watchedRange() == null || !ob.watchedRange().rangeKnown()) return false;
+        int from = ob.watchedRange().fromSec(), to = ob.watchedRange().toSec();
+        return Stage15TemporalContext.inWatchedRange(from, from, to, true);
     }
 
     private static List<SocialWebScreenEngine.ScreenLine> groundedImportant(SocialWebScreenEngine.Observation ob) {

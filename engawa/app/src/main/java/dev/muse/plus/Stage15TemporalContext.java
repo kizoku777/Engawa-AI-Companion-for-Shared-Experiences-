@@ -4,7 +4,6 @@ import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -74,16 +73,6 @@ final class Stage15TemporalContext {
         remaining = HANDLE.matcher(remaining).replaceAll(" ");
         remaining = remaining.replaceAll("[\\s\\p{Punct}、。・·]+", "");
         return remaining.codePointCount(0, remaining.length()) >= 6;
-    }
-
-    /** Substance length used to rank important units without letting long URLs dominate. */
-    static int substanceLength(String text) {
-        if (text == null) return 0;
-        String s = Normalizer.normalize(text, Normalizer.Form.NFKC).toLowerCase(Locale.ROOT);
-        s = URL.matcher(s).replaceAll(" ");
-        s = HASHTAG.matcher(s).replaceAll(" ");
-        s = HANDLE.matcher(s).replaceAll(" ");
-        return s.replaceAll("\\s+", "").length();
     }
 
     /** Sentence/paragraph units with stable order for evidence claims (same split contract as Phase 19). */

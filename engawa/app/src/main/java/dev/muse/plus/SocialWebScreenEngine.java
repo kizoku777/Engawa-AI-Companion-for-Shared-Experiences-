@@ -49,7 +49,11 @@ final class SocialWebScreenEngine {
         boolean observe, shareContext, offline, deviceOnly, hasImage, cloudVision, deepseekImages, localVision;
         RuntimeBudget.Tier tier = RuntimeBudget.Tier.FULL;
         boolean userSpeaking, mediaDialogue, tense;
-        /** Optional known media duration in milliseconds (0 = unknown); used for Stage 15 range abstention. */
+        /**
+         * Optional known media duration in milliseconds (0 = unknown) for Stage 15 range abstention.
+         * Only supplied through this explicit API today; product paths (AutonomyHost/Bridge.fromFrame) currently
+         * have no known-media-duration source and leave this at 0 (feature is API-limited in production).
+         */
         long durationMs;
 
         Input(long nowMs) { this.nowMs = nowMs; }
@@ -249,7 +253,9 @@ final class SocialWebScreenEngine {
         boolean injectedAny = false;
         RawLine pageTitleLine = rawOf(in.pageTitle, "TITLE", 0, 0, 0, 0, 1f, true, false, -2);
         RawLine windowTitleLine = rawOf(in.windowTitle, "TITLE", 0, 0, 0, 0, 1f, true, false, -1);
-        if ((pageTitleLine != null && pageTitleLine.injected) || (windowTitleLine != null && windowTitleLine.injected)) {
+        boolean titleInjected = (pageTitleLine != null && pageTitleLine.injected)
+                || (windowTitleLine != null && windowTitleLine.injected);
+        if (titleInjected) {
             injectedAny = true;
         }
         String titleRaw = pageTitleLine == null ? "" : pageTitleLine.text.strip();
@@ -305,18 +311,20 @@ final class SocialWebScreenEngine {
         if (raws.size() > MAX_LINES) raws = new ArrayList<>(raws.subList(0, MAX_LINES));
 
         StringBuilder all = new StringBuilder();
-        for (RawLine r : raws) all.append(r.text).append('\n');
-        if (!titleRaw.isEmpty()) all.append(titleRaw).append('\n');
+        for (RawLine r : raws) if (!r.injected) all.append(r.text).append('\n');
+        if (!titleRaw.isEmpty() && !titleInjected) all.append(titleRaw).append('\n');
         if (!in.visibleText.isBlank() && raws.isEmpty()) {
             String[] sanVisible = AutonomyPerception.sanitize(in.visibleText);
             if ("1".equals(sanVisible[1])) injectedAny = true;
-            all.append(Rules.redact(sanVisible[0] == null ? "" : sanVisible[0]));
+            else all.append(Rules.redact(sanVisible[0] == null ? "" : sanVisible[0]));
         }
         combinedText = all.toString();
 
         // Extract handles from raw AX/OCR text before redaction (only hashes leave this method).
+        // Injected lines are quarantined before every extraction: they never contribute handles/title/body.
         List<String> handles = new ArrayList<>();
         for (RawLine r : raws) {
+            if (r.injected) continue;
             Matcher hm = HANDLE.matcher(r.raw);
             while (hm.find()) handles.add(normalizeHandle(hm.group(1)));
         }
@@ -345,9 +353,9 @@ final class SocialWebScreenEngine {
         String firstHandle = !urlHandle.isEmpty() ? urlHandle : (handles.isEmpty() ? "" : handles.get(0));
         String attribution = "", attributionType = "missing", attributionHash = "";
         List<String> headings = new ArrayList<>();
-        for (RawLine r : raws) if (r.heading && !r.text.isBlank()) headings.add(r.text);
+        for (RawLine r : raws) if (!r.injected && r.heading && !r.text.isBlank()) headings.add(r.text);
         String longestVisible = "";
-        for (RawLine r : raws) if (compact(r.text).length() > compact(longestVisible).length()) longestVisible = r.text;
+        for (RawLine r : raws) if (!r.injected && compact(r.text).length() > compact(longestVisible).length()) longestVisible = r.text;
         String baseTitle = !headings.isEmpty() ? headings.get(0) : (compact(longestVisible).length() >= 6 ? longestVisible : "");
         String title = "";
         String titleSource = "missing";
@@ -445,10 +453,18 @@ final class SocialWebScreenEngine {
                 ts = -1;
                 tsRest = "";
             }
-            boolean subtitleTimestamp = !outOfRange && timestamp && !tsRest.isEmpty()
+            if (r.injected) {
+                // Quarantined before classification so injected lines cannot affect headings, comment/thread
+                // state, title refinement, watched range or content role.
+                ts = -1;
+                tsRest = "";
+            }
+            boolean subtitleTimestamp = !outOfRange && !r.injected && timestamp && !tsRest.isEmpty()
                     && (platform == UnifiedPerceptionRouter.Platform.YOUTUBE || platform == UnifiedPerceptionRouter.Platform.ANIME);
 
-            if (subtitleTimestamp) {
+            if (r.injected || outOfRange) {
+                role = UnifiedPerceptionRouter.Role.META;
+            } else if (subtitleTimestamp) {
                 // Timestamped subtitle/dialogue overlays are video content even if a comments heading was seen earlier.
                 inComments = false;
                 role = tsRest.contains("「") || tsRest.contains("」") || SPEAKER.matcher(tsRest).matches()
@@ -515,12 +531,6 @@ final class SocialWebScreenEngine {
             }
             if (role == UnifiedPerceptionRouter.Role.HEADING || role == UnifiedPerceptionRouter.Role.BODY) quotedActive = false;
             if (knownHandleCount >= 2) quoted = quoted || role == UnifiedPerceptionRouter.Role.QUOTE;
-            // Untrusted injected lines and out-of-range timed lines are quarantined as metadata: they never
-            // enter content body, important points, claims, memory summaries or the thread context.
-            if (r.injected || outOfRange) {
-                role = UnifiedPerceptionRouter.Role.META;
-                quoted = false;
-            }
 
             ScreenLine line = new ScreenLine("L" + (idx + 1), idx + 1, truncate(r.text, MAX_LINE_CHARS), role, r.source,
                     r.left, r.top, r.right, r.bottom, r.confidence, ts, r.injected, false, quoted);
@@ -779,7 +789,13 @@ final class SocialWebScreenEngine {
         ThreadContext threadCtx = new ThreadContext(hasContext, isReply, isQuote,
                 isReply ? anonOrLabel(replyTo) : "", isQuote ? anonOrLabel(quotedAuthor) : "", List.copyOf(previous), note);
         if (platform == UnifiedPerceptionRouter.Platform.X && !duplicate && authorAnon.length() + compactHashText.length() >= 3 && !duplicateOf.equals(sourceId)) {
-            String snippet = truncate(important.isEmpty() ? (lines.isEmpty() ? "" : lines.get(0).text()) : important.get(0).text(), 56);
+            // Thread snippets come only from observed non-injected content lines (never a META/injected remnant).
+            String snippet = "";
+            if (!important.isEmpty()) snippet = important.get(0).text();
+            else for (ScreenLine l : lines) {
+                if (!l.injected() && isContentRole(l.role())) { snippet = l.text(); break; }
+            }
+            snippet = truncate(snippet, 56);
             ThreadPost post = new ThreadPost(sourceId, authorAnon, snippet, isQuote, isReply, now);
             session.thread.remove(sourceId);
             session.thread.put(sourceId, post);
