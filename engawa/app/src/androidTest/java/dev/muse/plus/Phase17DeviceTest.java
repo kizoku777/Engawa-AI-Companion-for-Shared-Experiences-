@@ -278,4 +278,75 @@ public class Phase17DeviceTest {
         assertFalse("monthly cap blocks further spend", Phase17Budget.canSpend(store, "humor", 2000, 120, 0, false, now));
         assertTrue("Phase 17 made zero paid API calls in this test run", Phase17Budget.defaultPlan().model().equals("deepseek-flash"));
     }
+
+    @Test public void chatPromptContextScopesRecallToCurrentWorkWithBoundedCrossWorkFallback() {
+        assertTrue(Phase17Flags.setDeveloperMode(store, Phase17Flags.Mode.EXPLICIT_OPT_IN));
+        long t = System.currentTimeMillis();
+        long a = SharedExperienceMemory.record(store, SharedExperienceMemory.Kind.CONVERSATION,
+                "星降るアニメ 第3話", "scope-a", "灯台の約束の話を現在作品で大切に確認した", "",
+                4, 95, true, t, List.of());
+        long b = SharedExperienceMemory.record(store, SharedExperienceMemory.Kind.CONVERSATION,
+                "港の物語", "scope-b", "灯台の約束の話を別作品でも確認した", "",
+                5, 95, true, t + 1000, List.of());
+        long c = SharedExperienceMemory.record(store, SharedExperienceMemory.Kind.WEB_FINDING,
+                "宇宙船の物語", "scope-c", "宇宙船の設計図を描いた", "",
+                5, 95, true, t + 2000, List.of());
+        assertTrue(a > 0 && b > 0 && c > 0);
+
+        String query = "灯台の約束の話";
+        String scoped = Phase17Coordinator.chatPromptContext(store, query, "星降るアニメ 第3話", t + 5000);
+        assertFalse("opt-in context includes remembered shared experiences", scoped.isEmpty());
+        assertTrue("chat prompt context stays under the 800-char cap", scoped.length() <= 800);
+        assertTrue("current-work memory is recalled without the work title in the query",
+                scoped.contains("大切に確認した"));
+        assertTrue("relevant cross-work memory stays available as fallback",
+                scoped.contains("別作品でも確認した"));
+        assertTrue("current-work memory is prioritized before cross-work fallback",
+                scoped.indexOf("大切に確認した") < scoped.indexOf("別作品でも確認した"));
+        assertFalse("unrelated work memory is not mixed in", scoped.contains("宇宙船"));
+
+        String normalizedKey = Phase17Coordinator.chatPromptContext(store, query, "星降るアニメ", t + 5000);
+        assertTrue("episode-suffixed and normalized keys resolve to the same work scope",
+                normalizedKey.contains("大切に確認した"));
+        assertTrue(normalizedKey.indexOf("大切に確認した") < normalizedKey.indexOf("別作品でも確認した"));
+
+        assertTrue(Phase17Flags.setDeveloperMode(store, Phase17Flags.Mode.LEGACY));
+        assertEquals("LEGACY returns empty prompt context", "",
+                Phase17Coordinator.chatPromptContext(store, query, "星降るアニメ", t + 5000));
+        assertTrue(Phase17Flags.setDeveloperMode(store, Phase17Flags.Mode.SHADOW));
+        assertEquals("SHADOW returns empty prompt context", "",
+                Phase17Coordinator.chatPromptContext(store, query, "星降るアニメ", t + 5000));
+    }
+
+    @Test public void chatPromptContextExcludesDeletedTombstonedAndConsentWithdrawnMemories() {
+        assertTrue(Phase17Flags.setDeveloperMode(store, Phase17Flags.Mode.EXPLICIT_OPT_IN));
+        long t = System.currentTimeMillis();
+        long obsA = SharedExperienceMemory.record(store, SharedExperienceMemory.Kind.WEB_FINDING,
+                "星降るアニメ", "obs_chat_consent_a", "月の地図の秘密を画面で確認した", "",
+                4, 90, false, t, List.of());
+        long obsB = SharedExperienceMemory.record(store, SharedExperienceMemory.Kind.WEB_FINDING,
+                "港の物語", "obs_chat_consent_b", "月の地図の秘密を別作品でも見つけた", "",
+                4, 90, false, t + 1000, List.of());
+        assertTrue(obsA > 0 && obsB > 0);
+        String before = Phase17Coordinator.chatPromptContext(store, "月の地図の秘密", "星降るアニメ", t + 5000);
+        assertTrue(before.contains("画面で確認した"));
+        assertTrue(before.contains("別作品でも見つけた"));
+
+        store.delete(obsA);
+        String afterDelete = Phase17Coordinator.chatPromptContext(store, "月の地図の秘密", "星降るアニメ", t + 6000);
+        assertFalse("deleted entry is not recalled from scoped or fallback", afterDelete.contains("画面で確認した"));
+        assertEquals("tombstoned deleted memory cannot be re-imported", -1L,
+                SharedExperienceMemory.record(store, SharedExperienceMemory.Kind.WEB_FINDING,
+                        "星降るアニメ", "scope-tombstone-replay", "月の地図の秘密を画面で確認した", "",
+                        4, 90, false, t + 7000, List.of()));
+
+        store.withdrawNarrativeConsent();
+        String afterWithdraw = Phase17Coordinator.chatPromptContext(store, "月の地図の秘密", "港の物語", t + 8000);
+        assertFalse("consent-withdrawn observation is not recalled by scoped or fallback",
+                afterWithdraw.contains("月の地図の秘密"));
+        assertEquals("tombstoned observation text cannot be re-imported after withdrawal", -1L,
+                SharedExperienceMemory.record(store, SharedExperienceMemory.Kind.WEB_FINDING,
+                        "港の物語", "scope-withdraw-replay", "月の地図の秘密を別作品でも見つけた", "",
+                        4, 90, false, t + 9000, List.of()));
+    }
 }
