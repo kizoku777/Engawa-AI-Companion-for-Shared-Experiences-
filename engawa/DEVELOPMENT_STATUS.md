@@ -1,6 +1,7 @@
 # Engawa 開発状況（2026-12-21 JST）
 
-**2026-12-21 JST：Phase 19 まで main 統合済み**（PR [#29](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/29)・[#33](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/33)、製品統合基点 [`38c044b`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/38c044baf6055791f667dd92d2d71b284ea43e3b)）。第一段階の実装と固定代理評価は到達。Issue [#26](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/26) の実機・人間による受入は未完了。公開凍結・実験機能の既定 OFF / LEGACY・DISTILLED 未解禁は維持。
+- **2026-12-21 最新:** main は `0c02739`（PR #34/#35/#37 統合済み）。Draft PR #36（`integration/engawa-auto-a9bf6034-c1`、head `cd367f2`）の CI run `50759799424` は `debug-apk` / `android-tests` / `upgrade-from-051` すべて success（`eval` / `release-signed-apk` skipped）。main 統合はオーナー承認待ち。詳細は [MAIN_MERGE_READINESS.md](MAIN_MERGE_READINESS.md)・[FIRST_MILESTONE_CHECKLIST.md](FIRST_MILESTONE_CHECKLIST.md)・[UNINTEGRATED_AND_RISK_REGISTER.md](UNINTEGRATED_AND_RISK_REGISTER.md)。
+- **2026-12-21 JST：Phase 19 まで main 統合済み**（PR [#29](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/29)・[#33](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/33)、製品統合基点 [`38c044b`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/38c044baf6055791f667dd92d2d71b284ea43e3b)）。第一段階の実装と固定代理評価は到達。Issue [#26](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/26) の実機・人間による受入は未完了。公開凍結・実験機能の既定 OFF / LEGACY・DISTILLED 未解禁は維持。
 
 ## 統合済み
 - #22/#24：品質・プライバシー・認知基盤。

@@ -2,7 +2,7 @@
   "current_product_status": {
     "as_of": "2026-12-21 JST",
     "canonical_branch": "main",
-    "product_baseline": "38c044baf6055791f667dd92d2d71b284ea43e3b",
+    "product_baseline": "0c027390cbf95728ce527a886decdae35a83a698",
     "merged_prs": [
       22,
       24,
@@ -24,7 +24,7 @@
     "main_ci_run": 50734115746,
     "main_ci_status": "failure_external_maven_central_429_not_code",
     "main_ci_head": "cf5f455aeecb0b90a491b578082916a37890054f",
-    "main_ci_note": "PR #35 merge main run: debug-apk and release-signed-apk success; upgrade-from-051 and android-tests failed on Maven Central HTTP 429 Too Many Requests dependency fetch (external transient, not code/test cause).",
+    "main_ci_note": "Latest main code-merge CI observed: run 50734115746 at cf5f455 failed on Maven Central HTTP 429 external dependency fetch; PR #37/0c02739 is docs-only. PR #36 (Draft) CI run 50759799424 at cd367f2 is green for debug-apk/android-tests/upgrade-from-051; confirm main CI green after the next code-bearing main merge/re-run.",
     "main_ci_last_success_runs": [
       {
         "run": 50732462153,
@@ -39,12 +39,32 @@
     ],
     "pr_state_observed": {
       "as_of": "2026-12-21 JST",
-      "merged": [33, 34, 35, 37],
-      "open": [
-        {"number": 36, "draft": true, "mergeable": "MERGEABLE", "merge_state_status": "UNSTABLE"},
-        {"number": 3, "draft": false}
+      "merged": [
+        33,
+        34,
+        35,
+        37
       ],
-      "closed": [30, 25, 23, 32]
+      "open": [
+        {
+          "number": 36,
+          "draft": true,
+          "mergeable": "MERGEABLE",
+          "ci_run": 50759799424,
+          "ci_conclusion": "success",
+          "head": "cd367f245f96d7c592cf13b54e33cf7eb94314ea"
+        },
+        {
+          "number": 3,
+          "draft": false
+        }
+      ],
+      "closed": [
+        30,
+        25,
+        23,
+        32
+      ]
     },
     "release_freeze": true,
     "experimental_defaults": "LEGACY/debug-only default OFF; DISTILLED disabled",
@@ -66,17 +86,17 @@
       ],
       "sync_branch": "t3/sync-pr36-latest-main",
       "pr_number": 36,
-      "head_commit": "5f73dbabade37f8f9b1b19ba8f52735d6039b26f (Cycle 3 repair code/whitespace head verified by CI run 50756399997; --no-ff merge 3d19e4f9faac9dcbf4cce43bbd0dcdfa29339b78 merged approved 525562c onto preserved 16dc342; docs-only follow-up commit follows)",
+      "head_commit": "cd367f245f96d7c592cf13b54e33cf7eb94314ea",
       "status": "open_draft_pr_not_merged_owner_approval_pending",
       "pr_state": "OPEN Draft / MERGEABLE / CLEAN",
-      "ci_run": 50756399997,
+      "ci_run": 50759799424,
       "ci_conclusion": "success",
       "ci_jobs": {
         "debug-apk": "pass",
         "upgrade-from-051": "pass",
-        "android-tests": "pass: 130 tests = 109 passed / 0 failed / 21 skipped on run 50756399997 (head 5f73dba; screen fixture passed; periodic captions passed); historical pre-repair failure run 50753853721 on 16dc342 was 108 passed / 1 failed / 21 skipped (mockOverlay timeout) and run 50734277569 on 63c6e04 was 106 passed / 1 failed / 21 skipped; fix branch run 50751146502 was 110 passed / 0 failed / 18 skipped (128 tests)",
+        "android-tests": "pass (130 tests = 109 passed / 0 failed / 21 skipped on code verification run 50756399997; skip count unchanged, no skip added)",
         "release-signed-apk": "skipped",
-        "eval_run_50756391326": "skipped"
+        "eval": "skipped"
       },
       "approved_branches": [
         "t3/sanitize-phone-detection@6cf96a01dafc05c114c3fd16c7145614d05a57ca",
@@ -126,12 +146,33 @@
         "Stage15 duration range quarantine is API-limited and unconnected in product paths (no media duration source -> durationMs=0)",
         "PrivacySanitizer representative non-JP shapes only; unlabeled compact non-JP 10-digit and other group shapes intentionally not detected",
         "t3/pr33-ci-integration-readiness excluded (unapproved; stale PR status records)"
+      ],
+      "docs_readiness_files": [
+        "engawa/MAIN_MERGE_READINESS.md",
+        "engawa/FIRST_MILESTONE_CHECKLIST.md",
+        "engawa/UNINTEGRATED_AND_RISK_REGISTER.md"
       ]
     },
-    "notice": "This current status supersedes historical unmerged/draft statuses in older snapshots; those records are retained as evidence."
+    "notice": "This current status supersedes historical unmerged/draft statuses in older snapshots; those records are retained as evidence.",
+    "unintegrated_branch_candidates": [
+      {
+        "branch": "t3/b9812ac9",
+        "head": "f1ad30e238477aeda51c1a57efe38163ee0d3f9c",
+        "scope": "Phase16Reflection standalone ON wiring",
+        "status": "implemented/tested, not reviewed/integrated",
+        "classification": "D"
+      },
+      {
+        "branch": "t3/cde70336",
+        "head": "7b28932924d2cad4553d4ff8f61957e70a2c4e8d",
+        "scope": "Stage15 duration UI parsing product connection",
+        "status": "implemented/tested, not reviewed/integrated",
+        "classification": "D"
+      }
+    ]
   },
   "schema": "engawa-phase15-research-state-v1",
-  "updated": "2026-12-20",
+  "updated": "2026-12-21",
   "phase": "Phase 15 Privacy & Persistence Hardening",
   "branch": "fix/phase14-privacy-persistence",
   "worktree": "C:/Users/junca/AppData/Local/Temp/opencode/phase14-privacy-fix",

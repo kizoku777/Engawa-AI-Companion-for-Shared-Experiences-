@@ -23,7 +23,8 @@ Engawa は、質問に答えるだけの AI ではありません。許可され
 **2026-12-21 JST · 0.6.0-dev / Phase 19 統合済み**
 
 - **製品統合:** [main](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/main) に Phase 18・19 を統合 ([#29](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/29)、[#33](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/33))。製品統合基点は [`38c044b`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/38c044baf6055791f667dd92d2d71b284ea43e3b)。
-- **リポジトリ整理:** [#34](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/34)・[#35](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/35) を統合。製品と研究を分け、旧 Kiro 仕様書を現行ツリーから削除。研究成果は [research/](research/README.md) に集約・索引化。
+- **リポジトリ整理:** [#34](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/34)・[#35](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/35)・[#37](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/37) を統合（main 最新 `0c02739`）。製品と研究を分け、旧 Kiro 仕様書を現行ツリーから削除。研究成果は [research/](research/README.md) に集約・索引化。
+- **統合候補:** Draft PR [#36](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/36)（main 未マージ、CI run `50759799424` 成功: debug-apk / android-tests / upgrade-from-051）で、非JP・ドット区切り電話検出、Stage15 時間文脈・根拠接地、Phase17 workKey スコープ想起、fixture 修復を検証中。main 統合はオーナー承認待ち。詳細は [MAIN_MERGE_READINESS.md](engawa/MAIN_MERGE_READINESS.md)・[FIRST_MILESTONE_CHECKLIST.md](engawa/FIRST_MILESTONE_CHECKLIST.md)。
 - **第一段階:** YouTube・X・Web の固定代理評価で全分野90%以上。**実機・人間による受入は未完了** ([#26](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/26))。
 - **公開状態:** 現在も開発版。新規公開凍結、実験機能の既定 OFF / LEGACY、DISTILLED 未解禁を維持。
 
