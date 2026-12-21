@@ -93,16 +93,33 @@ public final class PrivacySanitizer {
     private static final Pattern EMAIL = Pattern.compile(
             "(?i)(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}(?![A-Za-z0-9-])");
 
-    // Explicit phone shapes; validation below checks the digit count. Dots are not treated as phone separators so
-    // decimals such as 0.123456789 (maths/physics) are never over-removed, and fixed group counts stop a phone
-    // match from swallowing a following year/number token ("090-1234-5678 2026").
+    // Explicit phone shapes; validation below checks the digit count. Plain decimals are kept: dotted phones
+    // require exactly three groups (zero-leading local 0X...X.XXXX.XXXX or non-JP 3.3.4) inside strict dot
+    // boundaries, so decimals, dates, IPv4 addresses, versions and timestamps are not matched. Non-JP local
+    // 3.3.4 numbers need fixed hyphen/space grouping or parentheses (a tel/phone/電話/call label is required for
+    // ambiguous compact 10-digit forms), and fixed group counts stop a phone match from swallowing a following
+    // year/number token ("090-1234-5678 2026").
     private static final Pattern PHONE_CANDIDATE = Pattern.compile(
             "(?<![0-9A-Za-z+])(?:"
                     + "\\(0\\d{1,3}\\)[ \\-]?\\d{1,4}[ \\-]?\\d{3,4}"                 // (03) 1234-5678
+                    + "|\\([1-9]\\d{2}\\)[ \\-]?\\d{3}[ \\-]?\\d{4}"                  // (415) 555-2671
                     + "|0\\d{1,4}[ \\-]\\d{1,4}[ \\-]\\d{3,4}"                         // 090-1234-5678 / 090 1234 5678
+                    + "|[1-9]\\d{2}([ \\-])\\d{3}\\1\\d{4}"                            // 415-555-2671 / 415 555 2671
                     + "|0\\d{9,10}"                                                    // compact JP 10-11 digits
                     + "|\\+[1-9]\\d{0,2}(?:[ \\-]?\\(\\d{1,4}\\))?(?:[ \\-]?\\d{1,4}){1,3}" // +81 90-1234-5678 / +1 (415) 555-2671
                     + ")(?![0-9A-Za-z])");
+    private static final Pattern PHONE_DOT_CANDIDATE = Pattern.compile(
+            "(?<![0-9A-Za-z.+])(?:"
+                    + "0\\d{1,3}\\.\\d{1,4}\\.\\d{3,4}"                                // 090.1234.5678 / 03.1234.5678
+                    + "|[1-9]\\d{2}\\.\\d{3}\\.\\d{4}"                                 // 415.555.2671
+                    + ")(?![0-9A-Za-z.])");
+    private static final String PHONE_LABEL =
+            "(?:(?<![A-Za-z])(?:telephone|mobile|phone|cell|call|tel)(?![A-Za-z])"
+                    + "|連絡先|電話番号|電話|携帯電話|携帯)";
+    private static final Pattern PHONE_LABELED_AFTER = Pattern.compile(
+            "(?iu)" + PHONE_LABEL + "[^\\n\\[\\]0-9]{0,16}?(?<![0-9A-Za-z])(\\d{10})(?![0-9A-Za-z])");
+    private static final Pattern PHONE_LABELED_BEFORE = Pattern.compile(
+            "(?iu)(?<![0-9A-Za-z])(\\d{10})(?![0-9A-Za-z])[^\\n\\[\\]0-9]{0,12}?" + PHONE_LABEL);
     private static final Pattern CARD_CANDIDATE = Pattern.compile(
             "(?<![0-9A-Za-z])(?:\\d[ .\\-]?){12,18}\\d(?![0-9A-Za-z])");
     private static final Pattern MYNUMBER_CANDIDATE = Pattern.compile(
@@ -230,16 +247,48 @@ public final class PrivacySanitizer {
             if (plus) {
                 valid = digits.length() >= 9 && digits.length() <= 15 && !digits.startsWith("0");
             } else if (paren) {
-                valid = digits.length() == 10 || digits.length() == 11
-                        ? digits.startsWith("0") && digits.charAt(1) != '0'
-                        : false;
-            } else {
+                if (digits.length() == 10 || digits.length() == 11) {
+                    valid = digits.startsWith("0") ? digits.charAt(1) != '0' : digits.length() == 10;
+                } else {
+                    valid = false;
+                }
+            } else if (digits.startsWith("0")) {
                 // Japanese domestic numbers: 0AB-JIP-NNNN or 0X0-XXXX-XXXX / compact 10-11 digits. The second digit
                 // is never 0, which keeps zero-padded IDs out.
-                valid = digits.length() >= 10 && digits.length() <= 11 && digits.startsWith("0")
+                valid = digits.length() >= 10 && digits.length() <= 11
                         && digits.charAt(1) != '0' && (separators || digits.length() >= 10);
+            } else {
+                // Non-JP local 3-3-4 shapes (415-555-2671 / 415 555 2671): ten digits with a 1-9 first digit.
+                valid = digits.length() == 10;
             }
             if (valid) out.add(new Candidate(Kind.PHONE, 4, m.start(), m.end()));
+        }
+        Matcher dots = PHONE_DOT_CANDIDATE.matcher(n.text);
+        while (dots.find()) {
+            String raw = dots.group();
+            String digits = raw.replaceAll("\\D", "");
+            boolean valid;
+            if (raw.startsWith("0")) {
+                valid = (digits.length() == 10 || digits.length() == 11) && digits.charAt(1) != '0';
+            } else {
+                valid = digits.length() == 10;
+            }
+            if (valid) out.add(new Candidate(Kind.PHONE, 4, dots.start(), dots.end()));
+        }
+        // Ambiguous compact non-JP 10-digit forms are only phones with an explicit tel/phone/電話/call label.
+        Matcher labeledAfter = PHONE_LABELED_AFTER.matcher(n.text);
+        while (labeledAfter.find()) {
+            String digits = labeledAfter.group(1);
+            if (digits.length() == 10 && digits.charAt(0) != '0') {
+                out.add(new Candidate(Kind.PHONE, 4, labeledAfter.start(1), labeledAfter.end(1)));
+            }
+        }
+        Matcher labeledBefore = PHONE_LABELED_BEFORE.matcher(n.text);
+        while (labeledBefore.find()) {
+            String digits = labeledBefore.group(1);
+            if (digits.length() == 10 && digits.charAt(0) != '0') {
+                out.add(new Candidate(Kind.PHONE, 4, labeledBefore.start(1), labeledBefore.end(1)));
+            }
         }
     }
 
