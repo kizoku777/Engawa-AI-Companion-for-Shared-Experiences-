@@ -1,6 +1,9 @@
 # Phase 16/18 Active Execution Paths (updated for PR #29 P0 repairs)
 
-This document is the source-of-truth call-path map after the core-product P0 repairs. All experimental
+> Current as of 2026-12-21 JST: PR #29 and #33 merged into main (`38c044b`). [Main CI run 50729300988](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/50729300988) succeeded. Older branch/draft descriptions are historical. Real-device/human acceptance and release gates remain pending. See [current status](DEVELOPMENT_STATUS.md).
+
+
+This document records the call-path map after the core-product P0 repairs; for the subsequent Phase 19 changes, see [Phase 19 integration](PHASE19_INTEGRATION_REPORT.md) and [acceptance](SCREEN_UNDERSTANDING_ACCEPTANCE.md). All experimental
 Phase 16/17/18 features default **OFF** and are debug-only. With every flag OFF, the existing LEGACY/product
 paths run unchanged.
 

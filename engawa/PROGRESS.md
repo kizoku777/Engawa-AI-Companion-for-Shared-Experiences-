@@ -1,5 +1,9 @@
 # 開発進捗（履歴）
 
+**2026-12-21 JST：Phase 19 まで main 統合済み**（PR [#29](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/29)・[#33](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/33)、製品統合基点 [`38c044b`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/38c044baf6055791f667dd92d2d71b284ea43e3b)）。第一段階の実装と固定代理評価は到達。Issue [#26](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/26) の実機・人間による受入は未完了。公開凍結・実験機能の既定 OFF / LEGACY・DISTILLED 未解禁は維持。
+
+以下は各作業時点の歴史記録です。過去の「未マージ」「Draft」は現在の状態ではありません。最新状況は [DEVELOPMENT_STATUS](DEVELOPMENT_STATUS.md)。
+
 ## Cycle 4 統合候補（2026-12-21、Draft PR #33 更新・main 未マージ・オーナー承認待ち）
 
 - PR #33 `t3/integrate-approved-engawa-work` に承認済み3ブランチ（`t3/fix-crash-recovery-generation-fixture` 8781455、`t3/update-pr33-ci-evidence` dd6c20f、`t3/socialweb-consent-context` 3f090f1）を `--no-ff` で追加統合。最新 `origin/main` `3a5ba66` を祖先に維持、コンフリクトなし。
@@ -257,7 +261,7 @@ Phase 15 `a30a2b8` を製品基準とし、JVM 645件・lint 0 errors、削除�
 
 ## feature/companion-intelligence（feature/shared-audio ae255ed から分岐）
 
-開始時に main 90fff54、PR #1（chore/engawa-branding 1bc07a7）、feature/character-life 9b5467c、feature/shared-audio ae255ed を確認。既存ブランチには書き込んでいない。仕様・設計・タスクは `.kiro/specs/companion-intelligence/`。
+開始時に main 90fff54、PR #1（chore/engawa-branding 1bc07a7）、feature/character-life 9b5467c、feature/shared-audio ae255ed を確認。既存ブランチには書き込んでいない。仕様・設計・タスクは `docs/archive/kiro/specs/companion-intelligence/`。
 
 - [x] 端末内の出来事検出（EventDetector）、状況モデル（ContextEngine）、呼び出し判定と最終行動（CompanionPolicy）を追加。AI を呼ぶのは注目度が基準を超え、1時間の上限内の場合だけ。行動は発話・短い反応・質問・表情・記憶・待機・何もしないの7種類。
 - [x] 割り込み防止：利用者の発話（12秒）、再生音の会話（3.5秒）、音量急増（4秒）、応答到着時の再確認、読み上げの吹き出し化。動画・勉強・読書は発言基準を上げ、10分の発言回数を制限。
@@ -304,7 +308,7 @@ Phase 15 `a30a2b8` を製品基準とし、JVM 645件・lint 0 errors、削除�
 - [ ] 私用版は KVM なしのローカル AVD で system_server が繰り返し再起動し、インストール時に Broken pipe。描画未確認。次回は仮想化支援のある隔離端末で README の手順に加え同じ Gradle プロパティ付きで :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.privateMascot=true -Pandroid.testInstrumentationRunnerArguments.class=dev.muse.plus.OverlayTest を実行。公開 CI に私用素材を置かない。
 ## feature/narrative-memory（2026-12-12）
 
-起点は feature/integrated-cognition 05e8a1a（PR #2 の 1f432bb・220d377 を取り込み済み）。開始時に main a5f40bb（PR #1 をマージし engawa/ に改名）、feature/integrated-cognition、PR #1（クローズ・マージ済み）と PR #2（オープン）を確認。Astra の作業ブランチと main には書き込んでいない。キャラクター素材・身体表現のコードは変更していない。仕様・設計・タスクは `.kiro/specs/narrative-memory/`、調査と比較は MEMORY_RESEARCH.md。
+起点は feature/integrated-cognition 05e8a1a（PR #2 の 1f432bb・220d377 を取り込み済み）。開始時に main a5f40bb（PR #1 をマージし engawa/ に改名）、feature/integrated-cognition、PR #1（クローズ・マージ済み）と PR #2（オープン）を確認。Astra の作業ブランチと main には書き込んでいない。キャラクター素材・身体表現のコードは変更していない。仕様・設計・タスクは `docs/archive/kiro/specs/narrative-memory/`、調査と比較は MEMORY_RESEARCH.md。
 
 - [x] 作品単位の時間的知識グラフ StoryGraph：人物・別名・未特定の人物、物語上の期間を持つ事実、矛盾と取り消し、出来事・疑問・伏線・感想・未観測区間、Engawa の印象と原因、抽出型の階層要約と圧縮。SQLite v3 の narrative 表に作品ごとの JSON で保存。
 - [x] NarrativeMemory：作品と位置（画面の再生位置または観察時間）、観察応答の任意の story の検証と保存（追加の LLM 呼び出しなし）、想起と予算内の文脈。想起は発話判断と独立。好意を持つ人物の出来事は既存の Mood（Miru）へ valence として渡す。
@@ -332,7 +336,7 @@ main a5f40bb の engawa/ 配置に統一。webp-mascot 1c1fbc5 と narrative-mem
 - IME 表示中の観察を止め、履歴ダイアログにも FLAG_SECURE を指定。非表示時の描画停止と省電力時の更新間隔は実機の電池・温度測定が必要。
 ## 長期記憶を楽しさへ（feature/narrative-memory 続き、688a865〜）
 
-物語記憶・時間的知識グラフ・階層要約・検索基盤は変更せず、それを感想と感情に使う段階。新しい記憶フレームワーク、外部 DB、VOICEVOX は追加していない。Astra の素材・描画とは Mood.event、BodyMotion.choose、CharacterPack.animation の既存インターフェースだけで接続した（BodyMotion には angry・disappointed・worry・relief の姿勢を追加）。仕様は `.kiro/specs/expressive-companion/`、評価は EXPRESSION_EVAL.md。
+物語記憶・時間的知識グラフ・階層要約・検索基盤は変更せず、それを感想と感情に使う段階。新しい記憶フレームワーク、外部 DB、VOICEVOX は追加していない。Astra の素材・描画とは Mood.event、BodyMotion.choose、CharacterPack.animation の既存インターフェースだけで接続した（BodyMotion には angry・disappointed・worry・relief の姿勢を追加）。仕様は `docs/archive/kiro/specs/expressive-companion/`、評価は EXPRESSION_EVAL.md。
 
 - [x] 話し方の方針 talkStyle（lively が既定、calm は従来）。吹き出し・音声・身体反応を別々に判断。台詞と利用者の発話中は音声だけを控える。
 - [x] Appraisal：人物への印象（好意・警戒・信頼・同情・興味・怒り・失望）から、感情の種類と強度を決める。人物に残り、再登場で無言の反応。再開時の想起（Resume）。
@@ -350,7 +354,7 @@ main a5f40bb の engawa/ 配置に統一。webp-mascot 1c1fbc5 と narrative-mem
 
 ## 予想と答え合わせ・共同体験の日記・生活サポート（feature/daily-life）
 
-起点は integration/engawa-experience（PR #4、dd90dcb）。PR #4 に未収録だった物語記憶の続き（c8b072c、aa6f866）を取り込んだ。仕様は Issue #5 と `.kiro/specs/daily-life/`。新しいフレームワーク、DB スキーマの変更、新規素材、VOICEVOX は追加していない。指さしは未実装。
+起点は integration/engawa-experience（PR #4、dd90dcb）。PR #4 に未収録だった物語記憶の続き（c8b072c、aa6f866）を取り込んだ。仕様は Issue #5 と `docs/archive/kiro/specs/daily-life/`。新しいフレームワーク、DB スキーマの変更、新規素材、VOICEVOX は追加していない。指さしは未実装。
 
 - [x] 予想（Predictions）：観察 AI の任意の predict を端末で検証して記録し、後の画面だけで的中・外れ・部分的中を決める。決着しない予想は判定不能。結果は Appraisal.Feeling として Mood と表情に渡す。巻き戻し中は後で立てた予想を AI に渡さない。
 - [x] 日記（Diary）：その日の作品の出来事・Engawa の気持ち・利用者の感想・予想・承認済みの記憶・利用時間の合計だけから、東北イタコの言葉で書く。1日1回の任意の書き直しは記録外の語があれば捨てる。訂正・検索・削除の画面、作品・記憶・感想の削除の連鎖、翌日のプロンプトと会話パネルでの参照。
@@ -370,7 +374,7 @@ main a5f40bb の engawa/ 配置に統一。webp-mascot 1c1fbc5 と narrative-mem
 
 ## 共同生活・知性・人格の拡張（feature/shared-life）
 
-起点は feature/daily-life（PR #6）。Issue #5 の追加採用記録3件に沿って、PR #6 に無い部分を足した。UI は Astra が担当するため、画面は変えずにデータ接続（CompanionData、ASTRA_INTERFACE.md、合意待ち）を用意した。仕様は `.kiro/specs/shared-life/`。
+起点は feature/daily-life（PR #6）。Issue #5 の追加採用記録3件に沿って、PR #6 に無い部分を足した。UI は Astra が担当するため、画面は変えずにデータ接続（CompanionData、ASTRA_INTERFACE.md、合意待ち）を用意した。仕様は `docs/archive/kiro/specs/shared-life/`。
 
 - [x] 予想の考え直し：前の予想を書き換えずに revised とし、履歴でたどれる。日記と記憶からの一言にも反映。
 - [x] 日記に会話（利用者の発言数と最初の発言。Engawa の答えは引用しない）。
@@ -394,7 +398,7 @@ main a5f40bb の engawa/ 配置に統一。webp-mascot 1c1fbc5 と narrative-mem
 
 ## 判定の精度と安定性（feature/judgement-and-stability）
 
-起点は feature/shared-life（PR #8）。新しい機能やアニメーションは追加していない。仕様は `.kiro/specs/judgement-and-stability/`。
+起点は feature/shared-life（PR #8）。新しい機能やアニメーションは追加していない。仕様は `docs/archive/kiro/specs/judgement-and-stability/`。
 
 - [x] 予想の答え合わせを意味で判定（PredictionJudge）：誰が・何を・誰に、した／しなかった／しようとした、地の文か台詞か。言い換え・受け身・反対の出来事・勝負の相手側の勝ち・噂・意図を区別。AI の判定は画面にある決め手の文で確かめ、食い違えば端末を優先。詳細と結果は PREDICTION_JUDGE.md。
 - [x] 正解付き題材 51件（規則づくり用33件、確認用18件。確認用の初回は16/18、修正後18/18）。端末のみ・端末＋AI とも 51/51、決着していないのに判定0、取り違え0（模擬・JVM 試験）。

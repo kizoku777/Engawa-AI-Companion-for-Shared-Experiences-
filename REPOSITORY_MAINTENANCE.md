@@ -1,27 +1,16 @@
-# Repository maintenance — 2026-12-20
+# リポジトリ整理（2026-12-21 JST）
 
-日本語：[README](README.md) / [開発状況](engawa/DEVELOPMENT_STATUS.md) / [研究・ブランチ一覧](engawa/REPOSITORY_INDEX.md)
+## 現在の正本
+**2026-12-21 JST：Phase 19 まで main 統合済み**（PR [#29](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/29)・[#33](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/33)、製品統合基点 [`38c044b`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/38c044baf6055791f667dd92d2d71b284ea43e3b)）。第一段階の実装と固定代理評価は到達。Issue [#26](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/26) の実機・人間による受入は未完了。公開凍結・実験機能の既定 OFF / LEGACY・DISTILLED 未解禁は維持。
 
-## 統合と検証
+## 今後の開発運用
+- Kiro は使用終了。旧19仕様書は [docs/archive/kiro/](docs/archive/kiro/) に内容を保持して移動。新しいKiro設定を追跡しない。
+- T3 Code / OpenCode Go DeepSeek を自律実装に、Antigravity を主に視覚・UX検証に、Colab を必要なGPU研究に利用。Astraへの自動フォールバックなし。定期実行は前提とせず、自律台帳 [#31](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/31) から目標・不足・未統合成果を監査して進める。
+- 最新mainから独立worktree。レビューとCIを通したPRで統合。過去の実装をそっくり再マージしない。固有成果のある研究・未統合枝は残す。
+- 最優先は [#26 実機受入](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/26) と未検証事項。合成結果を人間評価としない。
 
-- 旧 main: `4a61653882805e7526fa840fd94554c04d16cf7c`
-- Phase 15 製品基点: `a30a2b817def9eb6842e1ba6017395c5aeff7b8b`
-- 履歴を保持した統合コミット: [`a81a3cb3eed27a9b7c9175c8999e254aa28edeb8`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/a81a3cb3eed27a9b7c9175c8999e254aa28edeb8)。両方を親として持つ。main は force push せず更新した。
-- Phase15 基点と統合コミットの比較は12ファイルのみ（文書、既存研究ノート、動画引継ぎ）。アプリ本体・ビルド・CI設定の差分0。旧mainの研究ノート・動画引継ぎのblobを保持。
-- [統合時の差分](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/compare/a30a2b817def9eb6842e1ba6017395c5aeff7b8b...a81a3cb3eed27a9b7c9175c8999e254aa28edeb8)。
-- [新 main の APK CI](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/50588679530) は3/4ジョブ成功。debug/JVM/lint と移行は成功。継続署名ジョブは成功扱いだが鍵未登録で署名APK生成なし。Android端末回帰は59成功/5失敗/10スキップ。基点の645 JVM等と新CIを区別する。失敗詳細は [Issue #21](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/21)。
-- 研究ブランチ・評価タグは変更/削除しない。新モデルやアニメーションの製品採用は別タスク。
+## 整理範囲
+日英README、Androidガイド、現在地・技術・ロードマップ・索引・品質条件を最新基点に統一。従来の文書は Git 履歴から取得可能。研究・原画・モデル・評価・署名・リリース・タグ・実装は変更しない。
+旧候補 #23/#25/#30 は後継 #29/#33、旧文書 #32 は本整理で置き換える。#3 の固有成果は判断保留。旧公開3件は以前削除方針が承認されたが、リリース管理権限がない場合は未実施のまま記録する。v0.5.1-preview は移行試験に必要なため保持。
 
-## PR の整理
-
-旧PRの head SHA が新mainの祖先であることを各比較で確認した13件（#2, #6–#15, #17, #19）を、重複マージせずクローズ。PR説明に整理理由を追記し、ブランチとコミットを保全した。
-
-[#3](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/3) は固有コミットが2件あり、未到達差分に旧 `muse-plus/` の表現テスト等が含まれる。未統合・再評価候補として開いたまま保持。一般的なブランチ削除ではなく、固有成果の棚卸しを優先する。
-
-## Releases
-
-公開一覧で v0.3.1-preview / v0.4.0-preview / v0.5.0-preview / v0.5.1-preview の4件を確認。旧3件の公開Release削除、v0.5.1-preview保持をオーナーが選択。タグ・コミットは削除しない。
-
-v0.5.1-preview は署名/移行互換性CIの入力でもある。公開旧APKはPhase15の安全性修正を含まない。新しい0.6の公開はこの更新では実施しない。
-
-削除はリリース管理権限を持つセッションが必要で、ブラウザの追加ログインが完了しなかったため今回は削除未実施。実行結果が確認されるまでは旧3件を削除済みと扱わない。
+[以前の整理記録](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/38c044baf6055791f667dd92d2d71b284ea43e3b/REPOSITORY_MAINTENANCE.md) · [旧ブランチ棚卸し](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/38c044baf6055791f667dd92d2d71b284ea43e3b/engawa/REPOSITORY_INDEX.md)

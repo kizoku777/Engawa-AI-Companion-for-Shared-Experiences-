@@ -1,18 +1,8 @@
 # Engawa — Android 導入・開発ガイド
 
-> **Cycle 4 統合候補（Draft PR #33 更新、main 未マージ・オーナー承認待ち）**: 独立レビュー承認済みの `t3/fix-crash-recovery-generation-fixture`（8781455、`Phase18ConsentWithdrawalDeviceTest` の `:533-534`/`:850-851` を未作成 generation 行でも永続化する `INSERT OR REPLACE` へ修正、断言・skip・製品コード不変）、`t3/update-pr33-ci-evidence`（dd6c20f、run 50690149282 の failure 事実と原因を文書/JSON/証跡へ反映）、`t3/socialweb-consent-context`（3f090f1、C2-F03 の `同意` BOILER 誤判定を同意UIラベル限定の `CONSENT_UI_LABEL` へ精緻化し、同意含有本文保持の双方向 JVM 回帰と Phase19 計装 fixture 更新）を PR #33 ブランチへ `--no-ff` 統合、コンフリクトなし。ローカル JDK17 全 JVM **153 suites / 852 tests / 0 failures / 0 errors / 0 skipped**（Cycle 3 の 153/851 から +1）、`lintDebug` 0 errors / 51 warnings、`compileDebugAndroidTestJavaWithJavac`・`assembleDebug` 成功、Proxy 評価は Cycle 3 と同一（X 0.9429 / YouTube 0.9424 / Web 0.9571、合成 JVM proxy のみ）。push 後 CI **run 50694195391**（Engawa APK、head `17bc98f3470c05546210eb76db9a4bc4515ff365`、updated 2026-12-20T23:29:12Z）は **success**: `debug-apk` success、`upgrade-from-051` success、`android-tests` success（127 tests = **106 passed / 0 failed / 21 skipped**、既存 skip 21 件不変）、`release-signed-apk` skipped（Engawa expression eval run 50694189598 も skipped）。実機 Motorola edge 40・人間評価・実 DeepSeek API・有料サービス・GPU・Issue #26 受諾・main マージ・リリースは未実施、既定は `LEGACY`・Phase 19 は debug 限定 opt-in のまま、オーナー承認待ち。詳細は [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) と `quality/autonomous/cycle-4/integration-c4/`。
->
-> **Cycle 3 統合候補（Draft PR #33 更新、main 未マージ・オーナー承認待ち）**: 独立レビュー承認済みの `t3/phase18-deletion-search-contract`（f3b5087、`Phase18ConsentWithdrawalDeviceTest` の削除対象 fixture を削除専用マーカー「撤去テスト」へ変更し、回復後/replay の検索空・削除 ID 非含有・保持対象検索可を明示検証）、`t3/fix-consent-tombstone-recovery`（bc3dbff、`Store.applyConsentScope` の DDL 定数 `TOMBSTONE_TABLE` 誤用を実テーブル名定数 `TOMBSTONE_TABLE_NAME` の分離で修正し、entry 削除後 tombstone のみの回復で日記・アーカイブ掃除を完了させる計装回帰を追加）、`t3/preserve-profile-on-forget`（57c457e、`AdaptiveProfile` の逆包含を派生ノート候補・topic 抽出ラベルに限定し、汎用語 like/slow/brief による無関係な観測・明示設定・hidden の過剰削除を防ぐ JVM 精度回帰2件を追加）を PR #33 ブランチへ `--no-ff` 統合、コンフリクトなし。ローカル JDK17 全 JVM **153 suites / 851 tests / 0 failures / 0 errors / 0 skipped**（Cycle 2 の 153/849 から +2）、`lintDebug` 0 errors / 51 warnings、`compileDebugAndroidTestJavaWithJavac` と `assembleDebug` 成功。push 後の CI **run 50690149282**（head `b91fd2818ba57a81005d7251836ad15edf037a50`、workflow Engawa APK）は **failure 確定**: `debug-apk` success、`upgrade-from-051` success、`release-signed-apk` skipped（Engawa expression eval run 50690146025 も skipped）、`android-tests` failure（127 tests = **105 passed / 1 failed / 21 skipped**）。失敗は `Phase18ConsentWithdrawalDeviceTest.crashRecoveryMarkerCompletesSameDeletionIdempotently` の `Phase18ConsentWithdrawalDeviceTest.java:604` `recovery does not advance generation expected:<1> but was:<0>` で、原因は fixture の `:533`/`:850` が未作成の `deletion_state` `generation` 行へ `UPDATE` して0行にしか作用せず `markerGeneration` が永続化されない不備（修正は Task1 対応後、Cycle 4 で修正統合し新 CI run 50694195391 success、詳細は上記 Cycle 4 参照）。実機・人間評価・実 DeepSeek API・main マージ・リリースは未実施、既定は `LEGACY`・Phase 19 は debug 限定 opt-in のまま、オーナー承認待ち。詳細は [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) と `quality/autonomous/cycle-3/integration-c3/`。
+**2026-12-21 JST：Phase 19 まで main 統合済み**（PR [#29](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/29)・[#33](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/33)、製品統合基点 [`38c044b`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/38c044baf6055791f667dd92d2d71b284ea43e3b)）。第一段階の実装と固定代理評価は到達。Issue [#26](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/26) の実機・人間による受入は未完了。公開凍結・実験機能の既定 OFF / LEGACY・DISTILLED 未解禁は維持。
 
-> **Cycle 2 統合候補（Draft PR #33 更新、main 未マージ・オーナー承認待ち）**: 独立レビュー承認済みの `t3/chatpanel-consent-persistence`（a9cca7a、ChatPanel の `AdaptiveProfile.observeUserMessage` をローカル保存ONの明示ブロック内へ移し、OFF時は root/journal とも非永続化・ON時1回観測、同意行列テストを固有 token で隔離）、`t3/fix-consent-withdrawal-deletion`（ec9e722、NFKC 正規化照合による AdaptiveProfile の disabled/journal/cold-start 消去と Store 同意撤回・削除・回復経路の adaptation purge、Phase18/19 計装 fixture 修正）、`t3/phase18-memory-context`（c8b875b、未回収の `origin/t3-frontend` 5f173a4 から SharedExperienceMemory 重複除去・token 上限と Phase17Coordinator 行単位組み立て・JVM 回帰12件を回収）を PR #33 ブランチへ `--no-ff` 統合、コンフリクトなし。ローカル JDK21 全 JVM **153 suites / 849 tests / 0 failures / 0 errors / 0 skipped**（Cycle 1 の 152/830 から +19）、`lintDebug` 0 errors / 51 warnings、`compileDebugAndroidTestJavaWithJavac` と `assembleDebug` 成功。Android 計装テスト・`upgrade-from-051` は未実行で CI 確認待ち、実機・人間評価・実 API は未実施。詳細は [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) と `quality/autonomous/cycle-2/integration-c2/`。
-
-> **Cycle 1 統合候補（Draft PR #33、main 未マージ・オーナー承認待ち）**: 独立レビュー承認済みの `t3/fix-phase19-ci-regressions`（JDK17/21 の CJK 境界修正と Android 計装テスト3件修正）、`t3/prevent-chat-memory-leaks`（ChatPanel ローカル保存OFF時の自動記憶保存停止と保存ON時の二重保存防止）、`t3/narrative-diary-consent-cleanup`（narrativeMemory 同意撤回時の削除対象 entry 由来日記項目・本文・adaptation の出典単位削除）を、承認済みの `t3/memory-consent-gate` と `t3/phase19-screen-understanding` を含む `t3/integrate-approved-engawa-work`（PR #33）へ統合。最新 `origin/main` `3a5ba66` 基点、マージコンフリクトなし。ローカル JVM 152 suites / 830 tests 成功（JDK21 全回帰、失敗・エラー・スキップ 0）、JDK17 対象 25 tests 成功、`lintDebug` 0 errors / 51 warnings、Android 計装テストはコンパイルのみで未実行。Phase 19 の数値は固定 DOM-proxy fixture 上の評価であり、実機・人間評価・実 API は未実施。詳細は [PROGRESS.md](PROGRESS.md)、`quality/autonomous/cycle-1/integration-c1/`、既存の `quality/autonomous/cycle-1/integration-r1/`。
-
-> **Phase 16 統合（既定OFF・デバッグ限定・main未マージ）**: 記憶出典/削除伝播、構造化反省、統一ユーモア、身体/発話ルーター、画面音声ルーター、5段階エスカレーション、¥500/月予算ガードを接続。LEGACY・53動作・同意/削除/予算契約は維持。詳細は [INTEGRATED_FEATURES_REPORT.md](INTEGRATED_FEATURES_REPORT.md)、[UNIFIED_ARCHITECTURE.md](UNIFIED_ARCHITECTURE.md)、[REGRESSION_REPORT.md](REGRESSION_REPORT.md)。
-
-Android 14 以降で動く個人向け AI コンパニオンの開発版です。Engawa は独立した Android プロジェクトで、旧プロジェクトのバックエンドには依存しません。想定端末は Motorola edge 40（Android 15、arm64）です。
-
-> **0.6.0-dev / Phase 15**（基点 `a30a2b8`、2026-12-20）。[最新開発状況](DEVELOPMENT_STATUS.md)・[技術一覧](TECHNOLOGY.md)。以前の公開版・研究結果と区別します。
+[トップ](../README.md) · [現在地](DEVELOPMENT_STATUS.md) · [品質条件](../QUALITY_FREEZE.md)
 
 ## 目次
 
@@ -85,7 +75,7 @@ Android 14 以降で動く個人向け AI コンパニオンの開発版です�
 
 目や口を個別に合成するには、`manifest.json` に `"layers":{"blink":"eyes_closed.png","talk_small":"mouth_small.png","talk_large":"mouth_large.png"}` を追加します。すべての表情とレイヤーを同じサイズのキャンバスで作り、目と口の PNG では変更箇所以外を透明にします。
 
-512px WebP の標準素材と既存53動作は統合済み。旧形式ZIPインポートの互換性は維持しますが、Stage4/V2の新メッシュ仕様はまだ製品に統合されていません。素材の権利は [権利と配布](../RIGHTS_AND_DISTRIBUTION.md) を確認してください。
+512px WebP の標準素材と既存53動作は統合済み。旧形式ZIPインポートの互換性は維持しますが、Stage4/V2 の新メッシュ仕様とパックは PR #29 で統合済みですが、デバッグ限定・既定OFF。実機 Canvas 評価は未完了です。[パック仕様](CHARACTER_PACK_SPEC.md) を参照してください。素材の権利は [権利と配布](../RIGHTS_AND_DISTRIBUTION.md) を確認してください。
 
 OSS 基盤比較・採用した移植部分・第三者ライセンスの詳細は [OSS_RESEARCH.md](OSS_RESEARCH.md) を参照してください。
 
@@ -100,7 +90,7 @@ OSS 基盤比較・採用した移植部分・第三者ライセンスの詳細�
 
 設定で「DeepSeek Flash を設定」を開き、APIキーと予算を登録します。画面の文字・再生音の認識文・履歴・記憶の共有と、画面画像の共有は別々に同意してください。画像は初期オフです。Androidの権限と観察同意後は「一緒に過ごす」で開始します。完全オフライン設定は優先されます。
 
-下部の「API」タブで、DeepSeek の推定費用（円）、今日の使用額、月末の予測、呼び出し回数、キャッシュヒット率、日別の費用、用途別の割合を月ごとに確認できます。金額は応答の使用量と公表単価、1 USD = 150円から計算した推定で、公式の請求額ではありません。使用量が返らなかった呼び出しは費用不明として扱います。
+下部の「API」タブで、DeepSeek の推定費用（円）、今日の使用額、月末の予測、呼び出し回数、キャッシュヒット率、日別の費用、用途別の割合を月ごとに確認できます。金額は応答の使用量と公表単価、公表単価に基づく推定（旧表示互換は150円/USD、現在の予算ガードは165円/USD）で、公式の請求額ではありません。使用量が返らなかった呼び出しは費用不明として扱います。
 
 Phase 15基点には許可された再生音、SenseVoice、YAMNet、イベント駆動の認知処理が含まれます。Stage8/9/10の新規モデル重みは非同梱です。
 
@@ -130,7 +120,7 @@ APK の出力先は `app/build/outputs/apk/debug/app-debug.apk` です。GitHub 
 - 画面取得は Accessibility のウィンドウ撮影です。MediaProjection、画面動画、バックグラウンドでの永続キャプチャは未実装です。
 - 観察の判断概要は短い分類とスコアを記録します。`remember` の候補は設定で許可した場合にパネルに表示し、ユーザーが選んだ候補だけを AI 推測として保存します。
 - ボタン押下・対象欄へのテキスト入力や、送信・購入・削除・アカウント変更は実行対象外です。操作確認では Android のバックグラウンド起動制限や対象アプリ側の条件も適用されます。
-- 標準素材53動作は統合済み。連続メッシュ描画、追加研究の大規模記憶・音声・ユーモアの候補は未統合です。
+- 標準素材53動作は統合済み。連続メッシュ描画・記憶・音響・ユーモアは一部統合済み（実験機能既定OFFあり）。未採用の研究モデルは別です。
 - 次の段階は Motorola 実機での長時間計測、v3 の反応と実 DeepSeek 応答の確認、継続利用する署名の決定、記憶候補のレビュー画面、ジェスチャー操作の対象検証強化です。
 
 
@@ -139,13 +129,13 @@ APK の出力先は `app/build/outputs/apk/debug/app-debug.apk` です。GitHub 
 [プロジェクト概要](../README.md) · [署名と APK の受け渡し](SIGNING.md) · [キャラクター仕様](CHARACTER_SPEC.md) · [開発記録](PROGRESS.md) · [ロードマップ](ENGAWA_ROADMAP.md) · [権利と配布](../RIGHTS_AND_DISTRIBUTION.md)
 ### 作品ごとの物語記憶（試験版）
 
-設定で「鑑賞作品名・話数」を入力し「作品ごとの物語記憶を端末に保存」をオンにすると、登場人物・関係・出来事・未解決の疑問・感想を作品単位で端末に残し、翌日以降の再開や後の話数で参照します。推測は推測として保存し、見ていない場面や現在位置より先の内容は AI に渡しません。確認・削除は設定の「物語記憶と関係性の確認・削除」から行います。詳しくは [共同鑑賞](CO_VIEWING_SYSTEM.md) と [記憶技術の調査](MEMORY_RESEARCH.md) を参照してください。現行版ではデータベースを schema v5 に更新します（削除世代と永続回復）。
+設定で「鑑賞作品名・話数」を入力し「作品ごとの物語記憶を端末に保存」をオンにすると、登場人物・関係・出来事・未解決の疑問・感想を作品単位で端末に残し、翌日以降の再開や後の話数で参照します。推測は推測として保存し、見ていない場面や現在位置より先の内容は AI に渡しません。確認・削除は設定の「物語記憶と関係性の確認・削除」から行います。詳しくは [共同鑑賞](CO_VIEWING_SYSTEM.md) と [記憶技術の調査](MEMORY_RESEARCH.md) を参照してください。現行 main は SQLite schema v6（削除世代・永続回復・派生記憶の出典）を使用します。
 
 ### 共同体験の日記と生活サポート（試験版）
 
 設定 →「生活サポートと日記」で使います。「共同体験の日記を書く」をオンにすると、翌日に前の日の日記を、記録された出来事・感想・予想・利用時間の合計だけから東北イタコの言葉で書きます。日記画面で検索・訂正・削除でき、訂正した日は自動で書き直しません。作品や記憶を削除すると、そこから書いた文も消えます。
 
-生活サポートは段階（オフ／控えめ／標準／しっかり）と就寝の目安を選び、「利用状況へのアクセスを許可」で Android の使用状況へのアクセスを許可すると動きます。利用時間は端末内だけで集計し、AI を呼びません。夜更かし、長時間の動画やゲーム、勉強中の脱線、休憩不足に声をかけ、勉強や目標の達成を褒めます。1日の回数と間隔に上限があり、「今日はもう注意しないで」と話すとその日は控えます。「明日は休み」で就寝の目安を1時間遅らせ、試験前の勉強は応援に変えます。詳しくは `.kiro/specs/daily-life/` を参照してください。
+生活サポートは段階（オフ／控えめ／標準／しっかり）と就寝の目安を選び、「利用状況へのアクセスを許可」で Android の使用状況へのアクセスを許可すると動きます。利用時間は端末内だけで集計し、AI を呼びません。夜更かし、長時間の動画やゲーム、勉強中の脱線、休憩不足に声をかけ、勉強や目標の達成を褒めます。1日の回数と間隔に上限があり、「今日はもう注意しないで」と話すとその日は控えます。「明日は休み」で就寝の目安を1時間遅らせ、試験前の勉強は応援に変えます。過去の設計は [Kiro 旧仕様](../docs/archive/kiro/specs/daily-life/) を参照してください。
 
 ### 自発的な発言の判断と開発者向けの確認（試験版）
 
@@ -188,26 +178,5 @@ python3 tools/stage-mascot.py "$HOME/engawa-webp512.zip" "$HOME/engawa-private"
 
 重ねて表示する権限を許可し、常駐を開始する。PNG 設定済みなら「キャラクター素材」で「取り込んだ PNG より内蔵 WebP を優先」を有効にする。会話パネルを閉じて「デバッグ情報」から動作を選択。観察は対象アプリを許可した場合のみ。連敗後の反応を試す場合はゲームモードで作品名を指定する。端末のホームを対象に含める場合も画面情報の共有範囲を先に確認する。画面端での位置調整は任意。
 
-
-## Phase 12–15 の追加・運用注意
-
-Phase 12 embodied、Phase 13認知、Phase 14 SHADOW・特徴量処理、Phase 15削除回復を統合した基点です。既定LEGACY、SHADOWデバッグ限定、DISTILLEDは封印。新しい挙動を実機・人手評価なしに有効化しないでください。PII検出は代表パターンであり、ユーザー入力の生保存・エクスポートは残ります。schema v5 の世代・tombstone と [プライバシー報告](PRIVACY_HARDENING_REPORT.md)、[永続化報告](PERSISTENCE_RECOVERY_REPORT.md) を確認。旧リリースの v0.5.1-preview は互換試験のため保持。最新開発コードとは別です。
-
-
 ---
-
-## Phase 18 — Long-Term Shared Memory Integration (review branch, debug flags OFF)
-
-Branch `integration/phase18-canonical-memory` (PR #29; base `main` `11cde2a`, before-repair head `f046236`, P0 repair `233b0cc`).
-Schema v6 is the single memory ledger (`UnifiedMemoryLedger` delegates to Store v6; legacy narrative ledger
-migrated once); durable SQLite postings/BM25 search; structured shared-experience memory
-(`SharedExperienceMemory`); memory-grounded reflection/humor bridge (`MemoryCognitionBridge`); opt-in
-cited context ≤3 items / 240 tokens gated by debug-only default-OFF `Phase18Flags`. P0 repair adds the canonical
-`AutonomyHost` runtime path (unified controller, memory/reflection/humor/rejection writers, shared acoustic gate),
-the PR #23 `PrivacySanitizer` phone→card rescan fix, 500-yen budget defaults (303 cents, 165 JPY/USD, always-on
-DeepSeek guard, live remaining fraction), preserved `PersonalityEvolution`, and updated `QUALITY_FREEZE.md`.
-No paid API/GPU/human evaluation/physical device/release/main merge. Reports: [CORE_PRODUCT_INTEGRATION_REPORT.md](CORE_PRODUCT_INTEGRATION_REPORT.md),
-[SCHEMA_MIGRATION_REPORT.md](SCHEMA_MIGRATION_REPORT.md), [SHARED_EXPERIENCE_MEMORY_REPORT.md](SHARED_EXPERIENCE_MEMORY_REPORT.md),
-[REFLECTION_AND_HUMOR_COMPARISON.md](REFLECTION_AND_HUMOR_COMPARISON.md), [MEMORY_INTEGRATION_REPORT.md](MEMORY_INTEGRATION_REPORT.md),
-[API_BUDGET_REPORT.md](API_BUDGET_REPORT.md), [REGRESSION_REPORT.md](REGRESSION_REPORT.md), [FAILURE_CASES.json](FAILURE_CASES.json),
-[REPRODUCE.md](REPRODUCE.md), and `quality/phase18/` (P0 evidence in `quality/phase18/p0-repair/`).
+旧 Phase 別の記録は [整理前ガイド](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/38c044baf6055791f667dd92d2d71b284ea43e3b/engawa/README.md) と [履歴](PROGRESS.md) に保存。

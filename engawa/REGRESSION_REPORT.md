@@ -1,5 +1,8 @@
 # Phase 16 Regression Report
 
+> Current as of 2026-12-21 JST: PR #29 and #33 merged into main (`38c044b`). [Main CI run 50729300988](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/50729300988) succeeded. Older branch/draft descriptions are historical. Real-device/human acceptance and release gates remain pending. See [current status](DEVELOPMENT_STATUS.md).
+
+
 Branch: `integration/phase16-unified-experience`  
 Base: `650a21b` (`fix/phase15-release-reliability`; `39e8cb0` fix + docs; PR #22 was merged to `main` as `2c83d36` during verification, so the review PR contains only Phase 16 changes)  
 Code commits: `b2f7e77` + `8deaef1` (stop/deletion fail-closed controller guard); final JVM, Android, probes, migration and build verification below run on HEAD  

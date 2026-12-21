@@ -1,4 +1,6 @@
-# 技術構成 — Engawa 0.6.0-dev（Phase 15）
+# 技術構成 — Engawa 0.6.0-dev（Phase 19 統合後）
+
+**2026-12-21 JST：Phase 19 まで main 統合済み**（PR [#29](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/29)・[#33](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/33)、製品統合基点 [`38c044b`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/38c044baf6055791f667dd92d2d71b284ea43e3b)）。第一段階の実装と固定代理評価は到達。Issue [#26](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/26) の実機・人間による受入は未完了。公開凍結・実験機能の既定 OFF / LEGACY・DISTILLED 未解禁は維持。
 
 [トップ](../README.md) · [状態と検証](DEVELOPMENT_STATUS.md) · [研究索引](REPOSITORY_INDEX.md)
 
@@ -24,6 +26,8 @@ flowchart TD
 
 ## 現行製品の主な技術
 
+Phase 19 は既存 AX/OCR/タイトル/URL から SocialWebScreenEngine と既存統一ルーターへ接続。詳細は [実行経路](ACTIVE_EXECUTION_PATHS.md)・[Phase19](PHASE19_INTEGRATION_REPORT.md)。新規VLM重みなし。
+
 | 技術 | 役割・実装 | 制約 |
 | --- | --- | --- |
 | Android / Java 17 | Android 14以上、SDK35、Gradle 8.10.2/AGP8.8.2、Foreground Service と標準UI/Canvas | JDK21でCI、実機負荷未測定 |
@@ -33,15 +37,15 @@ flowchart TD
 | sherpa-onnx 1.12.14 / SenseVoiceSmall | 端末内再生音ASR。取得した録音の書き起こし | 再生音のキャプチャ許可、DRM、話者、ノイズ、台湾華語・実機未検証 |
 | YAMNet / TFLite 2.16.1 / Silero VAD | 環境音・発話区間の証拠 | 単一音から心情や会話意味を断定しない |
 | WorldModelSession / NarrativeUnderstanding / TruthMaintenanceLayer | 作品別事件・予測・根拠と反証・未視聴情報制限 | 複雑な因果・意味理解は未検証 |
-| OCC Appraisal / AdaptiveProfile | 感情評価・時間変化・可逆な個人適応 | 人格の長期成長、ユーモアは追加研究 |
-| SQLite / Store / CompanionMemory / NarrativeMemory | エピソード、会話、作品別記憶、日記、検索 | 派生記憶のschema v6・大量記憶検索改善は次期課題 |
+| OCC Appraisal / AdaptiveProfile | 感情評価・時間変化・可逆な個人適応 | 人格変化・ユーモア接続は実験フラグで統合。人間評価未実施 |
+| SQLite / Store / CompanionMemory / NarrativeMemory | エピソード、会話、作品別記憶、日記、検索 | schema v6・永続BM25索引・source_ids/tombstoneを統合。実機長期負荷は未検証 |
 | v3 自律人格 / CompanionPolicy | 注意・関心・発話と静観・身体動作・生活スケジューリング | 合成評価と自然な実利用は別 |
 | EmbodiedBody / BodyEvidenceGate / WebpMascot | 53動作、口形優先、調停、余韻、有界キュー | bodyArbitration/bodyHybridは既定OFF、旧表現有効 |
 | DeepSeek / Ai / DeepSeekProtocol | 必要な言語推論、構造化応答、既存prefix、予算・使用量 | 実API費用・キャッシュ、モデルの現行仕様は別途確認 |
 | Android Keystore / PrivacySanitizer / deletion_state | キー保護、代表PIIマスク、同期削除マーカーと世代フェンス、再起動回復 | 生入力・export等の範囲、完全消去でない |
 | ShadowEvaluationLog / RuntimeBudget | デバッグ限定の数値比較（同意・保持上限）、負荷に応じた停止/縮退 | 実運用の端末指標未計測 |
 
-## 研究候補（製品未統合／未解禁）
+## 研究成果と採用条件
 
 | 技術 | 研究結果 | 採用判断 |
 | --- | --- | --- |
@@ -49,10 +53,10 @@ flowchart TD
 | Stage8 S8-CNN / HGB8 | 制御視覚検知・映画シーン候補。統合音響 precision/recall に重大未達 | 非同梱、HGB8特徴器未移植 |
 | Stage9 S9-CNN / INT8 | 制御 held-out R .9583/P .9684、静的INT8約534KB、ホストproxy | 動画用途条件付き候補。実ゲーム転移失敗、Android未計測 |
 | Stage10 GameUI-Net / 時系列状態機械 | 未知タイトル AUROC .6846 frame-diff > 新fusion .6390、深層モデルは勝てず | 単純baselineを維持、独立実イベントラベル必要 |
-| Stage11音響 | 研究中 | 最終評価待ち |
-| Stage12ユーモア | 拒否済み話題の外部提案29/32→0/32（合成）、候補ガード | 人間の面白さ・不快感検証、製品未統合 |
-| 階層記憶・忘却・検索・考察 | 重要Recall@10 .9977（合成CPU）、別監査で旧検索501件目以降脱落、要約からの復活、reranker parity問題 | source_ids・独立評価・既存Java/SQLiteの改善から |
-| Character Animation V2 / Stage4 | ブラウザ実描画、足元最大20→1px、高jerk2173/2809→0、Java計算ベンチ | Android Canvas移植・素材パック仕様、実機・人間評価前 |
+| Stage11音響 | 音響ゲートの接続を統合 | 実環境・連続音認識は未検証 |
+| Stage12ユーモア | 拒否済み話題の外部提案29/32→0/32（合成）、候補ガード | 安全ガード・一部小型判定の統合、実験既定OFF。人間評価未実施 |
+| 階層記憶・忘却・検索・考察 | 重要Recall@10 .9977（合成CPU）、別監査で旧検索501件目以降脱落、要約からの復活、reranker parity問題 | SQLite v6・source_ids・長尾検索・削除ガード統合。追加研究モデルは別 |
+| Character Animation V2 / Stage4 | ブラウザ実描画、足元最大20→1px、高jerk2173/2809→0、Java計算ベンチ | Android Canvas・素材パック統合、実験既定OFF、実機・人間評価前 |
 
 ### OSS・外部技術の扱い
 
