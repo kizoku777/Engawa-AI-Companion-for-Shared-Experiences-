@@ -1,0 +1,57 @@
+{
+  "schema": "g18_local_composer_prereg_v1",
+  "experiment_id": "A4-G18-LOCAL-COMPOSER-001",
+  "goal_id": "G18",
+  "created_jst": "2026-12-23T02:47:00+09:00",
+  "status": "CPU_ONLY_NOT_RESEARCH_EVIDENCE",
+  "hypothesis": "A deterministic on-device rule-based dialogue composer with zero LLM decode can meet G18 speed, pacing and heuristic quality gates trivially on CPU. If it does, the frozen screen heuristic gates alone are insufficient to certify naturalness/interest and independent human blind review is essential. It also establishes a zero-decode latency ceiling/fallback baseline, not an OSS model result.",
+  "method": {
+    "composer": "stage_a4/scripts/a4_g18_local_composer.py",
+    "llm": false,
+    "gpu": false,
+    "paid_api": false,
+    "uses_frozen_scenarios": "a4_latency_core.SCENARIOS (12 lat_* scenarios)",
+    "formats": ["json_min", "ndjson", "custom"],
+    "modes": ["single", "duo"],
+    "n_utterances": 3,
+    "local_metadata_policy": "local_rules_v1_no_llm via a4_latency_core.infer_local_metadata",
+    "serialization": "events serialized to each strict format then parsed by a4_latency_core strict parser"
+  },
+  "matrix": {
+    "scenarios": 12,
+    "modes": 2,
+    "formats": 3,
+    "repeats": 5,
+    "warmup_requests": 24,
+    "measured_requests": 360
+  },
+  "frozen_screen_gate_check": {
+    "source_prereg": "stage_a4/results/g18_staged_preregistration_v2.json",
+    "expected_sha256": "7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c",
+    "gate_rows": 32,
+    "cap": 48,
+    "scenarios": ["lat_001", "lat_002", "lat_009", "lat_010"],
+    "seeds": [20261222, 20261223],
+    "note": "Heuristic evaluation only; research_evidence=false; cannot support G18 achieved."
+  },
+  "targets": {
+    "first_meaningful_p50_ms": 1000,
+    "full_generation_p95_ms": 3000,
+    "full_generation_stretch_p95_ms": 2000,
+    "display_gap_ms": [150, 600],
+    "failure_rate_max": 0.1,
+    "strict_success_rate_min": 0.9,
+    "repetition_flag_rate_max": 0.1,
+    "screen_grounded_rate_min": 0.8,
+    "user_reply_heuristic_rate_min": 0.8,
+    "mean_chars_max": 25.0
+  },
+  "evidence_rules": {
+    "real_oss_gpu_required_for_achieved": true,
+    "human_blind_review_required": true,
+    "local_composer_is_not_llm_or_gpu_evidence": true,
+    "research_evidence": false,
+    "achievedClaim": false
+  },
+  "achieved_rule": "achieved=false: CPU-only local composer run is not real owned-GPU OSS evidence and has no independent human blind review. Any PASS applies only to heuristic gate evaluation and must not be reported as G18 achievement."
+}
