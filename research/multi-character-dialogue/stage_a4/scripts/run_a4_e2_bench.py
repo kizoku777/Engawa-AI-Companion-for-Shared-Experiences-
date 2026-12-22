@@ -113,7 +113,7 @@ def run_serial(engine, scenario, mode, args, seed, idx):
         "method_success": method_success, "method_failure": not method_success,
         "failure_reasons": [] if method_success else ["serial_call_invalid_or_incomplete"],
         "calls_detail": [rec1, rec2],
-        "event_fired": False, "event_not_triggered": True,
+        "event_fired": False, "event_not_triggered": False, "event_applicable": False,
     }
 
 
@@ -138,7 +138,7 @@ def run_batch(engine, scenario, mode, args, seed, idx):
         "display_times_ms": sched["display_times_ms"], "display_gaps_actual_ms": sched["display_gaps_actual_ms"],
         "gap_within_target_rate": sched["gap_within_target_rate"],
         "method_success": bool(rec.get("strict_success")), "method_failure": not bool(rec.get("strict_success")),
-        "event_fired": False, "event_not_triggered": True,
+        "event_fired": False, "event_not_triggered": False, "event_applicable": False,
     })
     return rec
 
@@ -154,7 +154,7 @@ def run_stream(engine, scenario, mode, args, seed, idx):
         "schema": "engawa-a4-e2-v1", "e2_method": "D_stream", "calls": 1,
         "tokens_total": rec.get("tokens_out"), "first_visible_ms": rec.get("first_meaningful_ms"),
         "method_success": bool(rec.get("strict_success")), "method_failure": not bool(rec.get("strict_success")),
-        "event_fired": False, "event_not_triggered": True,
+        "event_fired": False, "event_not_triggered": False, "event_applicable": False,
     })
     return rec
 
@@ -173,6 +173,8 @@ def run_event_method(engine, scenario, mode, args, seed, idx, method, cancel_mod
         "schema": "engawa-a4-e2-v1", "e2_method": method, "calls": 1,
         "tokens_total": rec.get("tokens_out"),
         "first_visible_ms": rec.get("first_display_ms"),
+        "event_applicable": True,
+        "event_not_triggered": bool(rec.get("event_not_triggered", not rec.get("event_fired"))),
     })
     priority = None
     if ev["type"] == "user_interrupt" and rec.get("event_fired"):
@@ -270,7 +272,7 @@ def run_prefix_prefetch(engine, scenario, mode, args, seed, idx):
         "stale_discard_events": stale_discard_events,
         "stale_discard_rate": round(stale_discard_events / max(1, len(events1) + len(rec2.get("events") or [])), 4) if events1 else None,
         "wasted_tokens_after_event": stale_discard_tokens,
-        "event_fired": False, "event_not_triggered": True,
+        "event_fired": False, "event_not_triggered": False, "event_applicable": False,
         "strict_success": method_success, "failure": not method_success,
         "method_success": method_success, "method_failure": not method_success,
         "failure_reasons": [] if method_success else ["prefetch_call_invalid_or_incomplete"],
@@ -314,7 +316,7 @@ def summarize_e2(rows: list[dict]) -> dict:
             "tokens_total_mean": round(sum((r.get("tokens_total") or 0) for r in rs) / max(1, len(rs)), 1),
             "method_success_rate": round(sum(1 for r in rs if r.get("method_success")) / max(1, len(rs)), 4),
             "timeout_rate": round(sum(1 for r in rs if r.get("timeout")) / max(1, len(rs)), 4),
-            "event_not_triggered_count": sum(1 for r in rs if r.get("event_not_triggered")),
+            "event_not_triggered_count": sum(1 for r in rs if r.get("event_applicable") and r.get("event_not_triggered")),
             "first_meaningful_p50_ms": pct("first_meaningful_ms", 50),
             "first_meaningful_p95_ms": pct("first_meaningful_ms", 95),
             "first_visible_p50_ms": pct("first_visible_ms", 50),

@@ -83,7 +83,7 @@ class TestParsers(unittest.TestCase):
 
 class TestMeaningfulness(unittest.TestCase):
     def test_fillers_rejected(self):
-        for t in ["", "あ", "うん", "うん。", "なるほど", "……", "！？"]:
+        for t in ["", "あ", "うん", "うん。", "なるほど", "……", "！？", "<本文>", "短い発言", "本文"]:
             self.assertFalse(C.is_meaningful_utterance(t), t)
         for t in ["足場が崩れた！", "今の魚、大きかった？", "まずい、下が崩れる"]:
             self.assertTrue(C.is_meaningful_utterance(t), t)
@@ -91,7 +91,9 @@ class TestMeaningfulness(unittest.TestCase):
     def test_completeness(self):
         self.assertTrue(C.text_is_semantically_complete("足場が崩れた！"))
         self.assertTrue(C.text_is_semantically_complete("今の魚、大きかった？"))
+        self.assertTrue(C.text_is_semantically_complete("やばい"))
         self.assertFalse(C.text_is_semantically_complete("下が危ないってば、"))
+        self.assertFalse(C.text_is_semantically_complete("下が危な"))
         self.assertFalse(C.text_is_semantically_complete("これは"))
         self.assertFalse(C.text_is_semantically_complete("開いた「扉"))
 

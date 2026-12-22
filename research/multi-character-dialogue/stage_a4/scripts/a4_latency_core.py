@@ -144,24 +144,26 @@ SYSTEM_PROMPT = (
 FORMAT_INSTRUCTIONS = {
     "json_min": (
         "【出力形式】JSONオブジェクトのみ（説明・コードフェンス禁止）。"
-        '形式: {"e":[{"s":"A","t":"短い発言"},{"s":"B","t":"短い発言"}]}。'
+        '形式: {"e":[{"s":"A","t":"<本文>"},{"s":"B","t":"<本文>"}]}。'
         "要素は2〜4個、各発言は25文字以内。同じ話者の連続も可。"
         "キーはs/tのみ。感情・表情・しぐさ・表示時間は出力しない（端末側で推定）。"
-        "JSONを途中で切らない。"
+        "JSONを途中で切らない。<本文>は実際の日本語の発言に置き換える。"
     ),
     "ndjson": (
         "【出力形式】1行に1つのJSONオブジェクト（NDJSON）。配列やコードフェンス禁止。"
-        '各行は {"s":"A","t":"短い発言"} の形式。'
+        '各行は {"s":"A","t":"<本文>"} の形式。'
         "2〜4行、各発言は25文字以内。同じ話者の連続も可。"
         "キーはs/tのみ。感情・表情・しぐさ・表示時間は出力しない（端末側で推定）。"
+        "<本文>は実際の日本語の発言に置き換える。"
     ),
     "custom": (
-        "【出力形式】1行に「話者|短い発言」を1つだけ書く簡潔な独自形式。"
-        "例の構造: A|短い発言 （実際の発言例は書かない）。"
+        "【出力形式】1行に1つ、半角パイプ区切りで「話者|本文」と書く簡潔な独自形式。"
         "2〜4行、各発言は25文字以内。話者はAまたはB（1人モードはA）。"
         "引用符・番号・説明・空行は禁止。感情・表情・しぐさ・表示時間は書かない。"
+        "本文には実際の日本語の発言を書く（プレースホルダー記入や例文の復唱は禁止）。"
     ),
 }
+PLACEHOLDER_TEXTS = {"本文", "短い発言", "台詞", "セリフ", "発言", "text", "utterance", "<本文>", "A|短い発言", "B|短い発言"}
 
 FORMAT_KEYS = ("json_min", "ndjson", "custom")
 FAILURE_FILLERS = {"あ", "あー", "ああ", "うん", "うーん", "へえ", "へー", "はい", "そう", "そうだね", "なるほど", "たしかに", "まあ", "え", "えっ", "お", "おお"}
@@ -252,7 +254,19 @@ def build_prompt(scenario: dict[str, Any], fmt: str, n_utterances: int = 3) -> t
 # Completeness / meaningfulness checks
 # ---------------------------------------------------------------------------
 _INCOMPLETE_ENDINGS = ("の", "が", "を", "に", "へ", "で", "と", "て", "は", "も", "や", "か", "ね", "よ", "、", ",", "…", "てる", "てた", "ない", "する", "した", "いる", "いた", "から", "けど", "ので", "のに", "って", "ってば")
+_STEM_ENDINGS = ("危な", "すご", "やば", "たのし", "おもしろ", "こわ", "うれ", "かな", "むず", "あぶ", "びっく", "驚", "焦")
 _SENTENCE_END = "。！？!?…」』）)ー♪〜～"
+
+
+def is_placeholder_text(text: str) -> bool:
+    t = norm_text(text)
+    if not t:
+        return False
+    if t in PLACEHOLDER_TEXTS or t.strip("<>") in PLACEHOLDER_TEXTS:
+        return True
+    if re.fullmatch(r"<[^<>]{1,20}>", t):
+        return True
+    return False
 
 
 def text_is_semantically_complete(text: str) -> bool:
@@ -264,6 +278,8 @@ def text_is_semantically_complete(text: str) -> bool:
         return True
     if t[-1] in "。！？!?.":
         return True
+    if t.endswith(_STEM_ENDINGS):
+        return False
     # Short exclamations/questions without punctuation can be complete.
     if len(t) <= 8 and ("？" in t or "!" in t or "！" in t):
         return True
@@ -274,13 +290,15 @@ def text_is_semantically_complete(text: str) -> bool:
         return False
     if len(t) <= 10 and not t.endswith(("。", "！", "？", "!", "?")):
         # e.g. "やばい" can be natural, but require a little more evidence.
-        return len(t) >= 4 and t[-1] not in "はもをにがとで"
+        return len(t) >= 3 and t[-1] not in "はもをにがとでへや"
     return True
 
 
 def is_meaningful_utterance(text: str) -> bool:
     t = norm_text(text)
     if not t:
+        return False
+    if is_placeholder_text(text):
         return False
     if t in FAILURE_FILLERS:
         return False
@@ -572,8 +590,11 @@ class CustomParser(BaseStreamParser):
         if sp not in ("A", "B") or not tx:
             self.parse_errors.append("bad_speaker_or_text")
             return None
+        if is_placeholder_text(tx):
+            self.parse_errors.append("placeholder_text")
+            return None
         # Reject accidental JSON/code fences/bullets.
-        if tx.startswith(("{", "[", "```", "\"", "-", "・")) or tx.endswith(("}", "]")):
+        if tx.startswith(("{", "[", "```", "\"", "-", "・", "<")) or tx.endswith(("}", "]", ">")):
             self.parse_errors.append("non_plain_text")
             return None
         return self._make_event(sp, tx)
@@ -811,6 +832,7 @@ def summarize(results: list[dict[str, Any]]) -> dict[str, Any]:
         groups.setdefault(f"cap={r.get('cap')}|fmt={r.get('format')}|mode={r.get('mode')}", []).append(r)
     return {
         "overall": agg(results),
+        "overall_success_only": agg([r for r in results if not r.get("failure")]) if any(not r.get("failure") for r in results) else None,
         "by_config": {k: agg(v) for k, v in sorted(groups.items())},
         "targets": {
             "first_meaningful_p50_ms": 1000,

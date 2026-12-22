@@ -733,6 +733,21 @@ def main():
         "note": "Local GPU run (comms_ms=0 by construction). Do not confuse with real paid API latency. Display schedule is rule-based simulation; no TTS/Android measurement.",
     }
     meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    # Warm prefix KV caches once per format so measured prefix-cache requests reflect
+    # steady-state reuse; cold build times are recorded separately in meta.
+    if args.use_prefix_cache:
+        warm = {}
+        for fmt in formats:
+            try:
+                sys_text, user_text = C.build_prompt(C.SCENARIOS[0], fmt)
+                engine._prepare_inputs(sys_text, user_text)
+                entry = engine.prefix_cache.get(sys_text)
+                warm[fmt] = {"prefix_build_ms": entry["build_ms"] if entry else None, "prefix_tokens": entry["prefix_len"] if entry else None}
+            except Exception as e:
+                warm[fmt] = {"error": f"{type(e).__name__}:{e}"}
+        meta["prefix_warmup"] = warm
+        meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        log(f"A4_LATENCY_PREFIX_WARMUP {json.dumps(warm, ensure_ascii=False)}")
     log(f"A4_LATENCY_MODEL_READY load_s={engine.load_seconds} gpu={engine.gpu_name} dtype={engine.compute_dtype} quant={'4bit' if args.load_4bit else 'none'}")
 
     done = 0

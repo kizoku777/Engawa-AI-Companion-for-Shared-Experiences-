@@ -292,6 +292,17 @@ def stop_and_finish(status: dict, acq: dict, final_state: str, note: str = "", p
     if probe:
         status["last_probe_tail"] = {k: probe.get(k) for k in ("log_tail", "pid_alive") if k in probe}
     status["artifact_summary"] = summarize_local_artifacts(status["run_id"], status.get("plan") or {})
+    # Best-effort markdown report for unattended handoff/reporting.
+    try:
+        local_dir = Path(status["artifact_summary"].get("local_dir") or "")
+        analyzer = SCRIPTS / "analyze_a4_latency.py"
+        if local_dir.exists() and analyzer.exists():
+            report_path = local_dir / "A4_LATENCY_REPORT.md"
+            r = subprocess.run([sys.executable, "-X", "utf8", str(analyzer), "--run-dir", str(local_dir), "--out", str(report_path)], capture_output=True, text=True, timeout=90)
+            status["report_path"] = str(report_path) if report_path.exists() else None
+            status["report_error"] = None if report_path.exists() else (r.stderr or r.stdout or "")[-300:]
+    except Exception as e:
+        status["report_error"] = f"{type(e).__name__}:{e}"
     write_json(STATUS_PATH, status)
     acq2 = read_json(ACQ_PATH, {})
     if acq2.get("session") == session:
