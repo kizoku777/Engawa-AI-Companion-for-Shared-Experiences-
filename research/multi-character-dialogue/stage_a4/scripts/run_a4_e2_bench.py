@@ -68,7 +68,7 @@ def priority_scenario(scenario: dict, committed_events: list[dict], user_text: s
 
 
 def has_one_good_utterance(rec: dict) -> bool:
-    if rec.get("timeout") or rec.get("error"):
+    if rec.get("timeout") or rec.get("error") or rec.get("thinking_leak"):
         return False
     evs = rec.get("events") or []
     meaningful = [e for e in evs if e.get("meaningful")]
@@ -77,13 +77,13 @@ def has_one_good_utterance(rec: dict) -> bool:
 
 def run_serial(engine, scenario, mode, args, seed, idx):
     rec1 = engine.generate_request(
-        scenario, "custom", 40, mode, seed, timeout_s=args.timeout_s,
+        scenario, getattr(args, "format", "custom"), 40, mode, seed, timeout_s=args.timeout_s,
         temperature=args.temperature, top_p=args.top_p, stop_after_utterances=1,
         request_key=f"A1|{scenario['id']}|{mode}|{seed}", n_utterances=1,
     )
     sc2 = followup_scenario(scenario, rec1.get("events", []), predicted=True)
     rec2 = engine.generate_request(
-        sc2, "custom", 40, mode, seed + 1, timeout_s=args.timeout_s,
+        sc2, getattr(args, "format", "custom"), 40, mode, seed + 1, timeout_s=args.timeout_s,
         temperature=args.temperature, top_p=args.top_p, stop_after_utterances=1,
         request_key=f"A2|{scenario['id']}|{mode}|{seed}", n_utterances=1,
     )
@@ -119,7 +119,7 @@ def run_serial(engine, scenario, mode, args, seed, idx):
 
 def run_batch(engine, scenario, mode, args, seed, idx):
     rec = engine.generate_request(
-        scenario, "custom", args.cap, mode, seed, timeout_s=args.timeout_s,
+        scenario, getattr(args, "format", "custom"), args.cap, mode, seed, timeout_s=args.timeout_s,
         temperature=args.temperature, top_p=args.top_p, stop_after_utterances=4,
         request_key=f"B|{scenario['id']}|{mode}|{seed}", n_utterances=3,
     )
@@ -145,7 +145,7 @@ def run_batch(engine, scenario, mode, args, seed, idx):
 
 def run_stream(engine, scenario, mode, args, seed, idx):
     rec = engine.generate_request(
-        scenario, "custom", args.cap, mode, seed, timeout_s=args.timeout_s,
+        scenario, getattr(args, "format", "custom"), args.cap, mode, seed, timeout_s=args.timeout_s,
         temperature=args.temperature, top_p=args.top_p, stop_after_utterances=4,
         request_key=f"D|{scenario['id']}|{mode}|{seed}", n_utterances=3,
     )
@@ -163,7 +163,7 @@ def run_event_method(engine, scenario, mode, args, seed, idx, method, cancel_mod
     ev = make_event(scenario, idx, args.event_ms, cancel_mode)
     cap = cap_override or args.cap
     rec = engine.generate_request(
-        scenario, "custom", cap, mode, seed, timeout_s=args.timeout_s,
+        scenario, getattr(args, "format", "custom"), cap, mode, seed, timeout_s=args.timeout_s,
         temperature=args.temperature, top_p=args.top_p, stop_after_utterances=4,
         request_key=f"{method}|{scenario['id']}|{mode}|{seed}", n_utterances=n_utt,
         event=ev,
@@ -181,7 +181,7 @@ def run_event_method(engine, scenario, mode, args, seed, idx, method, cancel_mod
         committed = rec.get("committed_events_at_event") or []
         sc_p = priority_scenario(scenario, committed, ev["text"])
         priority = engine.generate_request(
-            sc_p, "custom", 32, mode, seed + 77, timeout_s=args.timeout_s,
+            sc_p, getattr(args, "format", "custom"), 32, mode, seed + 77, timeout_s=args.timeout_s,
             temperature=args.temperature, top_p=args.top_p, stop_after_utterances=1,
             request_key=f"{method}|priority|{scenario['id']}|{mode}|{seed}", n_utterances=1,
         )
@@ -206,7 +206,7 @@ def run_event_method(engine, scenario, mode, args, seed, idx, method, cancel_mod
 
 def run_prefix_prefetch(engine, scenario, mode, args, seed, idx):
     rec1 = engine.generate_request(
-        scenario, "custom", args.cap, mode, seed, timeout_s=args.timeout_s,
+        scenario, getattr(args, "format", "custom"), args.cap, mode, seed, timeout_s=args.timeout_s,
         temperature=args.temperature, top_p=args.top_p, stop_after_utterances=4,
         request_key=f"C1|{scenario['id']}|{mode}|{seed}", n_utterances=3,
     )
@@ -216,7 +216,7 @@ def run_prefix_prefetch(engine, scenario, mode, args, seed, idx):
     def job():
         try:
             box["rec2"] = engine.generate_request(
-                sc2, "custom", args.cap, mode, seed + 5, timeout_s=args.timeout_s,
+                sc2, getattr(args, "format", "custom"), args.cap, mode, seed + 5, timeout_s=args.timeout_s,
                 temperature=args.temperature, top_p=args.top_p, stop_after_utterances=4,
                 request_key=f"C2|{scenario['id']}|{mode}|{seed}", n_utterances=3,
             )
@@ -246,7 +246,7 @@ def run_prefix_prefetch(engine, scenario, mode, args, seed, idx):
         stale_discard_events = len(rec2.get("events") or [])
         sc3 = followup_scenario(scenario, rec1.get("events", []), predicted=False)
         fresh = engine.generate_request(
-            sc3, "custom", args.cap, mode, seed + 9, timeout_s=args.timeout_s,
+            sc3, getattr(args, "format", "custom"), args.cap, mode, seed + 9, timeout_s=args.timeout_s,
             temperature=args.temperature, top_p=args.top_p, stop_after_utterances=4,
             request_key=f"C3|{scenario['id']}|{mode}|{seed}", n_utterances=3,
         )
@@ -356,6 +356,7 @@ def main():
     ap.add_argument("--dtype", default="auto", choices=["auto", "float16", "bfloat16", "float32"])
     ap.add_argument("--use-prefix-cache", action="store_true")
     ap.add_argument("--out-dir", required=True)
+    ap.add_argument("--format", default="custom", choices=["json_min", "ndjson", "custom"])
     ap.add_argument("--methods", default="A,B,C,D,E,F,G")
     ap.add_argument("--modes", default="duo,single")
     ap.add_argument("--scenario-ids", default="")
@@ -410,7 +411,7 @@ def main():
         "schema": "engawa-a4-e2-meta-v1", "started_jst": now_iso(), "model": args.model, "gpu": engine.gpu_name,
         "dtype": str(engine.compute_dtype), "torch": engine.torch.__version__, "transformers": engine.transformers_version,
         "load_seconds": engine.load_seconds, "methods": methods, "modes": modes, "scenario_ids": [s["id"] for s in scenarios],
-        "cap": args.cap, "event_ms": args.event_ms, "timeout_s": args.timeout_s, "temperature": args.temperature, "top_p": args.top_p,
+        "format": args.format, "cap": args.cap, "event_ms": args.event_ms, "timeout_s": args.timeout_s, "temperature": args.temperature, "top_p": args.top_p,
         "note": "Real OSS model calls; synthetic event timing is explicit. C prefetch trace: turn1 done -> prefetch turn2 during turn1 display; stable vs screen_change at turn1 display end.",
     }
     meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

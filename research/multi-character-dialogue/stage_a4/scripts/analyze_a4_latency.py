@@ -67,6 +67,40 @@ def analyze_latency_dir(d: Path) -> str:
     return "\n".join(lines)
 
 
+def analyze_g18_dir(d: Path) -> str | None:
+    sv = load_json(d / "screen_verdict.json")
+    ev = load_json(d / "expand_verdict.json")
+    e2v = load_json(d / "e2_verdict.json")
+    if not sv and not ev and not e2v:
+        return None
+    lines = [f"### {d.name} (G18 staged)\n"]
+    if sv:
+        lines.append(f"- experiment: `{sv.get('experiment_id')}` / selected_model: `{sv.get('selected_model')}` / verdict: `{sv.get('selected_verdict')}` / next: `{sv.get('next_action')}`")
+        lines.append(f"- prereg sha256: `{sv.get('preregistration_sha256')}`")
+        for a in sv.get("attempts", []):
+            m = a.get("metrics") or {}
+            lines.append(
+                f"- attempt `{a.get('model')}`: verdict=`{a.get('verdict')}` evidence=`{a.get('research_evidence')}` "
+                f"n={m.get('n')} fail_rate={m.get('failure_rate')} strict_success={m.get('strict_success_rate')} "
+                f"first_P50={fmt_ms(m.get('first_meaningful_p50_ms'))}ms full_P95={fmt_ms(m.get('full_generation_p95_ms'))}ms "
+                f"gap={fmt_pct(m.get('display_gap_within_150_600_rate'))} grounded={fmt_pct(m.get('screen_grounded_rate'))} "
+                f"repeat={fmt_pct(m.get('repetition_flag_rate'))} user_reply={fmt_pct(m.get('user_reply_heuristic_rate'))}"
+            )
+    if ev:
+        e = ev.get("best_config") or {}
+        lines.append(f"- expand: verdict=`{ev.get('verdict')}` best_config=`cap{e.get('cap')}|{e.get('format')}|{e.get('mode')}` full_P95={fmt_ms(e.get('full_generation_p95_ms'))}ms evidence=`{ev.get('research_evidence')}`")
+    if e2v:
+        lines.append(f"- e2: verdict=`{e2v.get('verdict')}` winner=`{e2v.get('winner_method')}` provisional=`{e2v.get('provisional')}` evidence=`{e2v.get('research_evidence')}`")
+    # attempt sub-summaries (blind review counts, smoke abort etc.)
+    for sp in sorted(d.glob("attempt_*/summary.json")):
+        s = load_json(sp) or {}
+        em = s.get("evaluation") or {}
+        meta = s.get("meta") or {}
+        lines.append(f"  - {sp.parent.name}: verdict={em.get('verdict')} completed={em.get('completed_requests')} smoke_fail={em.get('smoke_failures')} smoke_aborted={em.get('smoke_aborted')} wall={meta.get('wall_seconds')}s meta_research_evidence={meta.get('research_evidence')}")
+    lines.append("")
+    return "\n".join(lines)
+
+
 def analyze_e2_dir(d: Path) -> str:
     s = load_json(d / "summary.json")
     if not s:
@@ -105,6 +139,10 @@ def main():
             parts.append(analyze_latency_dir(d))
         elif d.name.startswith("e2_"):
             parts.append(analyze_e2_dir(d))
+        else:
+            g18 = analyze_g18_dir(d)
+            if g18:
+                parts.append(g18)
     out.write_text("\n".join(parts), encoding="utf-8")
     print("ANALYZED", out)
 
