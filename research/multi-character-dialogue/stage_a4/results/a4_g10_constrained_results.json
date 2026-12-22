@@ -1,0 +1,357 @@
+{
+  "schema": "engawa-a4-g10-constrained-results-v1",
+  "experiment_id": "A4-G10-CONSTRAINED-001",
+  "goal_id": "G10",
+  "generated_jst": "2026-12-22T20:45:39+09:00",
+  "run_started_jst": "2026-12-22T19:57:24+09:00",
+  "run_elapsed_s": 2895.23,
+  "evidence_label": "REAL local CPU execution of cached Qwen2.5-0.5B-Instruct (float32) schema-FSM constrained decoding vs paired unconstrained compact-schema prompt baseline; structural reliability mechanism test only",
+  "preregistration": {
+    "path": "multi-character-dialogue/stage_a4/results/a4_g10_constrained_prereg.json",
+    "registered_jst": "2026-12-22T19:54:25+09:00",
+    "exists": true
+  },
+  "decoder_feasibility": {
+    "fsm_accepts_valid": {
+      "array_1": true,
+      "array_2": true,
+      "array_3": true
+    },
+    "fsm_rejects_invalid": {
+      "speaker_bad": true,
+      "kind_bad": true,
+      "emotion_bad": true,
+      "timing_low": true,
+      "timing_high": true,
+      "reply_to_bad": true,
+      "empty_text": true,
+      "extra_field": true,
+      "missing_field": true,
+      "too_many_events": true,
+      "truncated_array": true,
+      "empty_array": true,
+      "code_fence": true,
+      "object_wrapper": true
+    },
+    "strict_parser_accepts_valid": {
+      "array_1": true,
+      "array_2": true,
+      "array_3": true
+    },
+    "strict_parser_rejects_invalid": {
+      "speaker_bad": true,
+      "kind_bad": true,
+      "emotion_bad": true,
+      "timing_low": true,
+      "timing_high": true,
+      "reply_to_bad": true,
+      "empty_text": true,
+      "extra_field": true,
+      "missing_field": true,
+      "too_many_events": true,
+      "truncated_array": true,
+      "empty_array": true,
+      "code_fence": true,
+      "object_wrapper": true
+    },
+    "available_libraries": {
+      "outlines": false,
+      "lmformatenforcer": false,
+      "xgrammar": false,
+      "llguidance": false,
+      "jsonschema": false
+    },
+    "start_allowed_count": 2,
+    "start_allowed_texts": [
+      "[",
+      "[{"
+    ],
+    "start_all_allowed_advance": true,
+    "invalid_start_token_masked": true,
+    "synthetic_path_completed_valid_array": true,
+    "synthetic_path_steps": 73,
+    "eos_allowed_only_at_done": true,
+    "synthetic_path_mask_time_s": 0.1986,
+    "budget_forced_completion_valid": true,
+    "budget_forced_completion_details": [
+      {
+        "trial": 0,
+        "finished_done": true,
+        "tokens_used": 96,
+        "parse_ok": true,
+        "state_done_at_check": true,
+        "error": null
+      },
+      {
+        "trial": 1,
+        "finished_done": true,
+        "tokens_used": 82,
+        "parse_ok": true,
+        "state_done_at_check": true,
+        "error": null
+      },
+      {
+        "trial": 2,
+        "finished_done": true,
+        "tokens_used": 80,
+        "parse_ok": true,
+        "state_done_at_check": true,
+        "error": null
+      }
+    ],
+    "budget_forced_completion_max_new_tokens": 104,
+    "parser_valid_chunked_emits_2": true,
+    "parser_truncated_marks_failed_and_no_malformed": true,
+    "parser_cancel_fail_closed": true,
+    "parser_rejects_invalid_event_no_emit": true,
+    "failed_checks": [],
+    "all_checks_passed": true,
+    "checked_jst": "2026-12-22T19:57:13+09:00",
+    "no_compatible_library_present": true,
+    "fallback": "schema FSM over tokenizer vocabulary via transformers LogitsProcessor",
+    "prereg_path": "C:\\Users\\junca\\.t3\\worktrees\\engawa-dev\\t3-6104777a-4a16fc74f4a41b1f\\research\\multi-character-dialogue\\stage_a4\\results\\a4_g10_constrained_prereg.json",
+    "environment": {
+      "python": "3.15.2",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "cpu_count": 12,
+      "torch": "2.16.0+cpu",
+      "transformers": "5.27.1",
+      "cuda_available": false
+    }
+  },
+  "environment": {
+    "python": "3.15.2",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_count": 12,
+    "torch": "2.16.0+cpu",
+    "transformers": "5.27.1",
+    "cuda_available": false,
+    "gpu_used": false,
+    "gpu_session": "none",
+    "paid_api_usd": 0,
+    "torch_threads": 8,
+    "model_load_seconds": 6.31,
+    "model_local_dir": "C:\\Users\\junca\\.cache\\huggingface\\hub\\models--Qwen--Qwen2.5-0.5B-Instruct\\snapshots\\7ae557604adf67be50417f59c2c2f167def9a775",
+    "weights_sha256": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+    "model_download_network": false,
+    "registry_cache": "weights already cached; local_files_only=True",
+    "decoder_warmup": {
+      "min_tokens_to_done_from_start": 29,
+      "warmup_seconds": 2.719
+    }
+  },
+  "decoding": {
+    "max_new_tokens": 104,
+    "do_sample": true,
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20,
+    "repetition_penalty": 1.0,
+    "seeds": [
+      11,
+      29,
+      47
+    ],
+    "eos_token_ids": [
+      151645,
+      151643
+    ],
+    "identical_prompts_across_arms": true,
+    "prompt_hashes_equal_within_pairs": true
+  },
+  "paired_design": {
+    "contexts": 24,
+    "seeds": 3,
+    "arms": [
+      "baseline_compact_schema_prompt",
+      "constrained_schema_fsm"
+    ],
+    "calls_per_arm_expected": 72,
+    "calls_completed_raw": 144,
+    "pairing_ok": true,
+    "pairing_errors": [],
+    "fresh_context_ids": [
+      "g10_h001",
+      "g10_h002",
+      "g10_h003",
+      "g10_h004",
+      "g10_h005",
+      "g10_h006",
+      "g10_h007",
+      "g10_h008",
+      "g10_h009",
+      "g10_h010",
+      "g10_h011",
+      "g10_h012",
+      "g10_h013",
+      "g10_h014",
+      "g10_h015",
+      "g10_h016",
+      "g10_h017",
+      "g10_h018",
+      "g10_h019",
+      "g10_h020",
+      "g10_h021",
+      "g10_h022",
+      "g10_h023",
+      "g10_h024"
+    ],
+    "contexts_with_user_message": 12
+  },
+  "metrics": {
+    "baseline_compact_schema_prompt": {
+      "arm": "baseline_compact_schema_prompt",
+      "calls": 72,
+      "strict_schema_pass_count": 0,
+      "call_strict_schema_pass_rate": 0.0,
+      "zero_event_count": 72,
+      "zero_event_rate": 1.0,
+      "malformed_or_truncation_count": 72,
+      "malformed_or_truncation_rate": 1.0,
+      "calls_with_ge2_complete_valid_events": 0,
+      "calls_with_ge2_complete_valid_events_rate": 0.0,
+      "calls_with_ge2_complete_valid_events_closed": 0,
+      "calls_with_ge2_complete_valid_events_closed_rate": 0.0,
+      "three_event_completion_count": 0,
+      "three_event_completion_rate": 0.0,
+      "complete_event_objects_seen": 0,
+      "valid_events_emitted": 0,
+      "total_events_emitted": 0,
+      "per_event_validity_rate": null,
+      "event_count_histogram": {
+        "0": 72
+      },
+      "strict_failure_error_categories": {
+        "malformed_or_truncated": 72
+      },
+      "incremental_parse_error_categories": {
+        "malformed_or_truncated": 72
+      },
+      "latency_ms": {
+        "mean": 19951.73,
+        "median": 20026.44,
+        "p95": 23318.96,
+        "min": 16887.52,
+        "max": 25825.25,
+        "total_s": 1436.52
+      },
+      "prompt_tokens": {
+        "mean": 349.46,
+        "min": 339,
+        "max": 364
+      },
+      "output_tokens": {
+        "mean": 103.5,
+        "median": 104.0,
+        "p95": 104,
+        "min": 89,
+        "max": 104,
+        "total": 7452
+      },
+      "tokens_per_second": 5.188,
+      "hit_max_new_tokens_count": 66,
+      "eos_hit_count": 6,
+      "grammar_mask_overhead": {
+        "not_applicable": true
+      },
+      "example_mimicry_count": 0,
+      "example_mimicry_rate": null
+    },
+    "constrained_schema_fsm": {
+      "arm": "constrained_schema_fsm",
+      "calls": 72,
+      "strict_schema_pass_count": 72,
+      "call_strict_schema_pass_rate": 1.0,
+      "zero_event_count": 0,
+      "zero_event_rate": 0.0,
+      "malformed_or_truncation_count": 0,
+      "malformed_or_truncation_rate": 0.0,
+      "calls_with_ge2_complete_valid_events": 29,
+      "calls_with_ge2_complete_valid_events_rate": 0.4028,
+      "calls_with_ge2_complete_valid_events_closed": 29,
+      "calls_with_ge2_complete_valid_events_closed_rate": 0.4028,
+      "three_event_completion_count": 1,
+      "three_event_completion_rate": 0.0139,
+      "complete_event_objects_seen": 102,
+      "valid_events_emitted": 102,
+      "total_events_emitted": 102,
+      "per_event_validity_rate": 1.0,
+      "event_count_histogram": {
+        "1": 43,
+        "2": 28,
+        "3": 1
+      },
+      "strict_failure_error_categories": {},
+      "incremental_parse_error_categories": {},
+      "latency_ms": {
+        "mean": 20242.81,
+        "median": 19827.68,
+        "p95": 26060.58,
+        "min": 8746.35,
+        "max": 34775.3,
+        "total_s": 1457.48
+      },
+      "prompt_tokens": {
+        "mean": 349.46,
+        "min": 339,
+        "max": 364
+      },
+      "output_tokens": {
+        "mean": 100.4,
+        "median": 104.0,
+        "p95": 104,
+        "min": 50,
+        "max": 104,
+        "total": 7229
+      },
+      "tokens_per_second": 4.96,
+      "hit_max_new_tokens_count": 57,
+      "eos_hit_count": 15,
+      "grammar_mask_overhead": {
+        "total_mask_time_s": 11.7461,
+        "mean_mask_ms_per_call": 163.139,
+        "total_mask_calls": 7229,
+        "mask_ms_per_generated_token": 1.6249
+      },
+      "example_mimicry_count": 2,
+      "example_mimicry_rate": 0.0196
+    }
+  },
+  "paired_contrast": {
+    "strict_schema_pass_rate_delta_constrained_minus_baseline": 1.0,
+    "zero_event_rate_delta": -1.0,
+    "ge2_complete_events_rate_delta": 0.4028,
+    "malformed_or_truncation_rate_delta": -1.0,
+    "mean_latency_ms_delta": 291.08,
+    "mean_output_tokens_delta": -3.1
+  },
+  "gates": {
+    "G10_A_strict_schema_validity": {
+      "passed": true,
+      "threshold": "== 1.00",
+      "constrained_rate": 1.0,
+      "baseline_rate": 0.0
+    },
+    "G10_B_multi_event_completion": {
+      "passed": false,
+      "threshold": ">= 0.90",
+      "constrained_rate": 0.4028,
+      "baseline_rate": 0.0,
+      "constrained_ge2_closed_rate": 0.4028
+    },
+    "G10_C_non_cancel_malformed_truncation": {
+      "passed": true,
+      "threshold": "<= 0.02",
+      "constrained_rate": 0.0,
+      "baseline_rate": 1.0
+    }
+  },
+  "all_primary_gates_passed": false,
+  "achieved_claim": false,
+  "achieved_claim_note": "Pre-registered G10_B multi-event completion gate FAILED: constrained arm had only 40.28% calls with >=2 complete exact-schema events (threshold >=90%); strict schema (100%) and non-cancel malformed/truncation (0%) gates passed. A4-G10-FAILCLOSED-002 also passed (156 raw outputs, 0 malformed emitted). G10 remains not achieved; primary is a recorded negative result and stop rule forbids prompt-variant/0.5B latency escalation.",
+  "gpu_used": false,
+  "gpu_session": "none",
+  "paid_api_usd": 0,
+  "failclosed_results_path": "multi-character-dialogue/stage_a4/results/a4_g10_failclosed_results.json",
+  "failclosed_all_passed": true
+}
