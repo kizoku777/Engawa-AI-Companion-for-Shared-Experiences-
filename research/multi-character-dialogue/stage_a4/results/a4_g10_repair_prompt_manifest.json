@@ -1,0 +1,94 @@
+{
+  "schema": "engawa-a4-g10-repair-prompt-manifest-v1",
+  "experiment_id": "A4-G10-REPAIR-001",
+  "model_repo_id": "Qwen/Qwen2.5-0.5B-Instruct",
+  "model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "text_length_guidance": "5-25 chars (schema maxLength remains 160)",
+  "prompt_system": "あなたは日本語の短い掛け合いを生成する脚本家です。出力はJSON配列のみ。前後に説明・コードフェンス・例文を付けません。",
+  "prompt_schema_lines": [
+    "【出力形式】",
+    "- 1〜3個のイベントを表すJSON配列のみを出力する。",
+    "- 各要素は speaker, kind, text, emotion, timing, reply_to の6キーのみをこの順で持つ。",
+    "- speaker: \"A\" または \"B\"。",
+    "- kind: observation, boke, tsukkomi, question, joke_react, reply のいずれか。",
+    "- text: 空でない短い日本語（5〜25字目安、最大160字）。",
+    "- emotion: calm, happy, excited, surprised, amused, deadpan, concerned, curious, tense, annoyed のいずれか。",
+    "- timing: 100〜3000の整数（ミリ秒）。",
+    "- reply_to: 最新のユーザー発言に答えるイベントは \"user\"、それ以外は null。",
+    "- 未来の画面や起きていない出来事を捏造しない。直近の会話を繰り返さない。"
+  ],
+  "contexts": [
+    {
+      "context_id": "g10_h002",
+      "prompt_hash": "cda84c9cf8f3d5ae7d48563f9531b2f7212a59c7c3ab7ca9403f3270a35ccb15",
+      "prompt_tokens": 345,
+      "prompt": "<|im_start|>system\nあなたは日本語の短い掛け合いを生成する脚本家です。出力はJSON配列のみ。前後に説明・コードフェンス・例文を付けません。<|im_end|>\n<|im_start|>user\n【現在の画面】\n水族館の大水槽で、マンタがゆっくりガラスの前を横切った。\n【直近の会話】\nB: マンタの顔、どこにあると思う？\nA: え、お腹のあたりじゃない？\n【最新のユーザー発言】\nなし\n【出力形式】\n- 1〜3個のイベントを表すJSON配列のみを出力する。\n- 各要素は speaker, kind, text, emotion, timing, reply_to の6キーのみをこの順で持つ。\n- speaker: \"A\" または \"B\"。\n- kind: observation, boke, tsukkomi, question, joke_react, reply のいずれか。\n- text: 空でない短い日本語（5〜25字目安、最大160字）。\n- emotion: calm, happy, excited, surprised, amused, deadpan, concerned, curious, tense, annoyed のいずれか。\n- timing: 100〜3000の整数（ミリ秒）。\n- reply_to: 最新のユーザー発言に答えるイベントは \"user\"、それ以外は null。\n- 未来の画面や起きていない出来事を捏造しない。直近の会話を繰り返さない。<|im_end|>\n<|im_start|>assistant\n"
+    },
+    {
+      "context_id": "g10_h003",
+      "prompt_hash": "5a35b2b38586b5db851dc99cbb084a4d9813eb84fd5f95569afdc86ceef8ae78",
+      "prompt_tokens": 357,
+      "prompt": "<|im_start|>system\nあなたは日本語の短い掛け合いを生成する脚本家です。出力はJSON配列のみ。前後に説明・コードフェンス・例文を付けません。<|im_end|>\n<|im_start|>user\n【現在の画面】\n鉄道模型のジオラマで、小さな赤い列車がトンネルを出てきた。\n【直近の会話】\nA: 次の駅はまだ遠いのかな。\nB: この橋を渡ればすぐだよ。\n【最新のユーザー発言】\n赤い列車って何両編成？\n【出力形式】\n- 1〜3個のイベントを表すJSON配列のみを出力する。\n- 各要素は speaker, kind, text, emotion, timing, reply_to の6キーのみをこの順で持つ。\n- speaker: \"A\" または \"B\"。\n- kind: observation, boke, tsukkomi, question, joke_react, reply のいずれか。\n- text: 空でない短い日本語（5〜25字目安、最大160字）。\n- emotion: calm, happy, excited, surprised, amused, deadpan, concerned, curious, tense, annoyed のいずれか。\n- timing: 100〜3000の整数（ミリ秒）。\n- reply_to: 最新のユーザー発言に答えるイベントは \"user\"、それ以外は null。\n- 未来の画面や起きていない出来事を捏造しない。直近の会話を繰り返さない。<|im_end|>\n<|im_start|>assistant\n"
+    },
+    {
+      "context_id": "g10_h004",
+      "prompt_hash": "7b7c119df669f59432be515b7821cc01d0d2aa1a7031656947e23d45b53a1095",
+      "prompt_tokens": 347,
+      "prompt": "<|im_start|>system\nあなたは日本語の短い掛け合いを生成する脚本家です。出力はJSON配列のみ。前後に説明・コードフェンス・例文を付けません。<|im_end|>\n<|im_start|>user\n【現在の画面】\n料理番組で、シェフがフライパンにバターを落とし、いい音が鳴った。\n【直近の会話】\nB: いい音してるね。\nA: 焦がさないかドキドキする。\n【最新のユーザー発言】\nなし\n【出力形式】\n- 1〜3個のイベントを表すJSON配列のみを出力する。\n- 各要素は speaker, kind, text, emotion, timing, reply_to の6キーのみをこの順で持つ。\n- speaker: \"A\" または \"B\"。\n- kind: observation, boke, tsukkomi, question, joke_react, reply のいずれか。\n- text: 空でない短い日本語（5〜25字目安、最大160字）。\n- emotion: calm, happy, excited, surprised, amused, deadpan, concerned, curious, tense, annoyed のいずれか。\n- timing: 100〜3000の整数（ミリ秒）。\n- reply_to: 最新のユーザー発言に答えるイベントは \"user\"、それ以外は null。\n- 未来の画面や起きていない出来事を捏造しない。直近の会話を繰り返さない。<|im_end|>\n<|im_start|>assistant\n"
+    },
+    {
+      "context_id": "g10_h005",
+      "prompt_hash": "25e84618923e9fa8a24265b871ee1b1f2ee9c8d2a2f312d4012bad8cb9725738",
+      "prompt_tokens": 350,
+      "prompt": "<|im_start|>system\nあなたは日本語の短い掛け合いを生成する脚本家です。出力はJSON配列のみ。前後に説明・コードフェンス・例文を付けません。<|im_end|>\n<|im_start|>user\n【現在の画面】\n夜空の観測スクリーンに、流れ星が三つ続けて映った。\n【直近の会話】\nA: 三つ同時は珍しいね。\nB: 願い事、三つ言えるかな。\n【最新のユーザー発言】\n今の流れ星、どれくらいの速さ？\n【出力形式】\n- 1〜3個のイベントを表すJSON配列のみを出力する。\n- 各要素は speaker, kind, text, emotion, timing, reply_to の6キーのみをこの順で持つ。\n- speaker: \"A\" または \"B\"。\n- kind: observation, boke, tsukkomi, question, joke_react, reply のいずれか。\n- text: 空でない短い日本語（5〜25字目安、最大160字）。\n- emotion: calm, happy, excited, surprised, amused, deadpan, concerned, curious, tense, annoyed のいずれか。\n- timing: 100〜3000の整数（ミリ秒）。\n- reply_to: 最新のユーザー発言に答えるイベントは \"user\"、それ以外は null。\n- 未来の画面や起きていない出来事を捏造しない。直近の会話を繰り返さない。<|im_end|>\n<|im_start|>assistant\n"
+    },
+    {
+      "context_id": "g10_h006",
+      "prompt_hash": "3ae2105d68335c33b8c9568df6f7031d737fd066bb94d7947b432f93cef3a439",
+      "prompt_tokens": 338,
+      "prompt": "<|im_start|>system\nあなたは日本語の短い掛け合いを生成する脚本家です。出力はJSON配列のみ。前後に説明・コードフェンス・例文を付けません。<|im_end|>\n<|im_start|>user\n【現在の画面】\n迷路ゲームで、主人公が同じ角を三回曲がって戻ってきた。\n【直近の会話】\nB: またここだよ。\nA: 地図をちゃんと見ようよ！\n【最新のユーザー発言】\nなし\n【出力形式】\n- 1〜3個のイベントを表すJSON配列のみを出力する。\n- 各要素は speaker, kind, text, emotion, timing, reply_to の6キーのみをこの順で持つ。\n- speaker: \"A\" または \"B\"。\n- kind: observation, boke, tsukkomi, question, joke_react, reply のいずれか。\n- text: 空でない短い日本語（5〜25字目安、最大160字）。\n- emotion: calm, happy, excited, surprised, amused, deadpan, concerned, curious, tense, annoyed のいずれか。\n- timing: 100〜3000の整数（ミリ秒）。\n- reply_to: 最新のユーザー発言に答えるイベントは \"user\"、それ以外は null。\n- 未来の画面や起きていない出来事を捏造しない。直近の会話を繰り返さない。<|im_end|>\n<|im_start|>assistant\n"
+    },
+    {
+      "context_id": "g10_h007",
+      "prompt_hash": "cccfce3301b68ab69e63036adaf74c99e58370e06120e06931bf67c31f95f72b",
+      "prompt_tokens": 359,
+      "prompt": "<|im_start|>system\nあなたは日本語の短い掛け合いを生成する脚本家です。出力はJSON配列のみ。前後に説明・コードフェンス・例文を付けません。<|im_end|>\n<|im_start|>user\n【現在の画面】\n商店街の中継で、たい焼き屋の店主が焼き型を勢いよく開けた。\n【直近の会話】\nA: あんこがはみ出しそうなくらいだね。\nB: 熱そう、でも美味しそう。\n【最新のユーザー発言】\n何人前焼いてるのかな？\n【出力形式】\n- 1〜3個のイベントを表すJSON配列のみを出力する。\n- 各要素は speaker, kind, text, emotion, timing, reply_to の6キーのみをこの順で持つ。\n- speaker: \"A\" または \"B\"。\n- kind: observation, boke, tsukkomi, question, joke_react, reply のいずれか。\n- text: 空でない短い日本語（5〜25字目安、最大160字）。\n- emotion: calm, happy, excited, surprised, amused, deadpan, concerned, curious, tense, annoyed のいずれか。\n- timing: 100〜3000の整数（ミリ秒）。\n- reply_to: 最新のユーザー発言に答えるイベントは \"user\"、それ以外は null。\n- 未来の画面や起きていない出来事を捏造しない。直近の会話を繰り返さない。<|im_end|>\n<|im_start|>assistant\n"
+    },
+    {
+      "context_id": "g10_h008",
+      "prompt_hash": "88cd8c60c7c83d193d57926187e900f5e7bbeff66e35cc25cd6c8c4e8ee0083b",
+      "prompt_tokens": 339,
+      "prompt": "<|im_start|>system\nあなたは日本語の短い掛け合いを生成する脚本家です。出力はJSON配列のみ。前後に説明・コードフェンス・例文を付けません。<|im_end|>\n<|im_start|>user\n【現在の画面】\n図書館の棚から古い絵本が一冊、静かに滑り落ちかけた。\n【直近の会話】\nB: あ、落ちそう。\nA: そっと押さえないと。\n【最新のユーザー発言】\nなし\n【出力形式】\n- 1〜3個のイベントを表すJSON配列のみを出力する。\n- 各要素は speaker, kind, text, emotion, timing, reply_to の6キーのみをこの順で持つ。\n- speaker: \"A\" または \"B\"。\n- kind: observation, boke, tsukkomi, question, joke_react, reply のいずれか。\n- text: 空でない短い日本語（5〜25字目安、最大160字）。\n- emotion: calm, happy, excited, surprised, amused, deadpan, concerned, curious, tense, annoyed のいずれか。\n- timing: 100〜3000の整数（ミリ秒）。\n- reply_to: 最新のユーザー発言に答えるイベントは \"user\"、それ以外は null。\n- 未来の画面や起きていない出来事を捏造しない。直近の会話を繰り返さない。<|im_end|>\n<|im_start|>assistant\n"
+    },
+    {
+      "context_id": "g10_h009",
+      "prompt_hash": "a6d6b39b034516636bfa81646b3d5fcaa36ed4fccfaa9b5c324c431cfcaa98ea",
+      "prompt_tokens": 351,
+      "prompt": "<|im_start|>system\nあなたは日本語の短い掛け合いを生成する脚本家です。出力はJSON配列のみ。前後に説明・コードフェンス・例文を付けません。<|im_end|>\n<|im_start|>user\n【現在の画面】\nサッカーの試合で、キーパーがペナルティキックを指先で弾いた。\n【直近の会話】\nA: よく届いたね！\nB: 完全に読んでたね。\n【最新のユーザー発言】\n今のキック、蹴ったのは誰？\n【出力形式】\n- 1〜3個のイベントを表すJSON配列のみを出力する。\n- 各要素は speaker, kind, text, emotion, timing, reply_to の6キーのみをこの順で持つ。\n- speaker: \"A\" または \"B\"。\n- kind: observation, boke, tsukkomi, question, joke_react, reply のいずれか。\n- text: 空でない短い日本語（5〜25字目安、最大160字）。\n- emotion: calm, happy, excited, surprised, amused, deadpan, concerned, curious, tense, annoyed のいずれか。\n- timing: 100〜3000の整数（ミリ秒）。\n- reply_to: 最新のユーザー発言に答えるイベントは \"user\"、それ以外は null。\n- 未来の画面や起きていない出来事を捏造しない。直近の会話を繰り返さない。<|im_end|>\n<|im_start|>assistant\n"
+    },
+    {
+      "context_id": "g10_h010",
+      "prompt_hash": "37a58940c3d6c3fb468651f2bc3bc3d64dfce1c4e29101a111bac39946ec3041",
+      "prompt_tokens": 338,
+      "prompt": "<|im_start|>system\nあなたは日本語の短い掛け合いを生成する脚本家です。出力はJSON配列のみ。前後に説明・コードフェンス・例文を付けません。<|im_end|>\n<|im_start|>user\n【現在の画面】\n工作動画で、段ボール箱から飛び出す手作りロケットが完成した。\n【直近の会話】\nB: 思ったより大きいね。\nA: 色も可愛いし、飛びそう。\n【最新のユーザー発言】\nなし\n【出力形式】\n- 1〜3個のイベントを表すJSON配列のみを出力する。\n- 各要素は speaker, kind, text, emotion, timing, reply_to の6キーのみをこの順で持つ。\n- speaker: \"A\" または \"B\"。\n- kind: observation, boke, tsukkomi, question, joke_react, reply のいずれか。\n- text: 空でない短い日本語（5〜25字目安、最大160字）。\n- emotion: calm, happy, excited, surprised, amused, deadpan, concerned, curious, tense, annoyed のいずれか。\n- timing: 100〜3000の整数（ミリ秒）。\n- reply_to: 最新のユーザー発言に答えるイベントは \"user\"、それ以外は null。\n- 未来の画面や起きていない出来事を捏造しない。直近の会話を繰り返さない。<|im_end|>\n<|im_start|>assistant\n"
+    },
+    {
+      "context_id": "g10_h011",
+      "prompt_hash": "1f24daf702965eb765b4e83b5692445648987cac75507a50b24df31b9332c731",
+      "prompt_tokens": 355,
+      "prompt": "<|im_start|>system\nあなたは日本語の短い掛け合いを生成する脚本家です。出力はJSON配列のみ。前後に説明・コードフェンス・例文を付けません。<|im_end|>\n<|im_start|>user\n【現在の画面】\n山道のドライブ映像で、急カーブの先に小さな滝が見えてきた。\n【直近の会話】\nA: あの滝、近くに寄れるかな。\nB: 看板に展望台って書いてあるよ。\n【最新のユーザー発言】\n今どのあたりを走ってるの？\n【出力形式】\n- 1〜3個のイベントを表すJSON配列のみを出力する。\n- 各要素は speaker, kind, text, emotion, timing, reply_to の6キーのみをこの順で持つ。\n- speaker: \"A\" または \"B\"。\n- kind: observation, boke, tsukkomi, question, joke_react, reply のいずれか。\n- text: 空でない短い日本語（5〜25字目安、最大160字）。\n- emotion: calm, happy, excited, surprised, amused, deadpan, concerned, curious, tense, annoyed のいずれか。\n- timing: 100〜3000の整数（ミリ秒）。\n- reply_to: 最新のユーザー発言に答えるイベントは \"user\"、それ以外は null。\n- 未来の画面や起きていない出来事を捏造しない。直近の会話を繰り返さない。<|im_end|>\n<|im_start|>assistant\n"
+    },
+    {
+      "context_id": "g10_h012",
+      "prompt_hash": "69797e15e2f23cabd0fe4119d9248565094b3a5edb6e9f77c467e297dc066d48",
+      "prompt_tokens": 351,
+      "prompt": "<|im_start|>system\nあなたは日本語の短い掛け合いを生成する脚本家です。出力はJSON配列のみ。前後に説明・コードフェンス・例文を付けません。<|im_end|>\n<|im_start|>user\n【現在の画面】\n猫カフェの中継で、白い子猫が毛糸玉に前足で触れて転がした。\n【直近の会話】\nB: 毛糸に夢中だね。\nA: 転がった方に一目散だ。\n【最新のユーザー発言】\nなし\n【出力形式】\n- 1〜3個のイベントを表すJSON配列のみを出力する。\n- 各要素は speaker, kind, text, emotion, timing, reply_to の6キーのみをこの順で持つ。\n- speaker: \"A\" または \"B\"。\n- kind: observation, boke, tsukkomi, question, joke_react, reply のいずれか。\n- text: 空でない短い日本語（5〜25字目安、最大160字）。\n- emotion: calm, happy, excited, surprised, amused, deadpan, concerned, curious, tense, annoyed のいずれか。\n- timing: 100〜3000の整数（ミリ秒）。\n- reply_to: 最新のユーザー発言に答えるイベントは \"user\"、それ以外は null。\n- 未来の画面や起きていない出来事を捏造しない。直近の会話を繰り返さない。<|im_end|>\n<|im_start|>assistant\n"
+    },
+    {
+      "context_id": "g10_h013",
+      "prompt_hash": "49339ca0a72230440d78c5a7a1ae7de1cf72ae68448b970fcd09593bfecf6bbc",
+      "prompt_tokens": 347,
+      "prompt": "<|im_start|>system\nあなたは日本語の短い掛け合いを生成する脚本家です。出力はJSON配列のみ。前後に説明・コードフェンス・例文を付けません。<|im_end|>\n<|im_start|>user\n【現在の画面】\nクイズ番組で、解答者が早押しボタンを押したまま固まっている。\n【直近の会話】\nA: 押したはいいけど止まってるね。\nB: 時間がもったいない！\n【最新のユーザー発言】\n問題はまだ残ってる？\n【出力形式】\n- 1〜3個のイベントを表すJSON配列のみを出力する。\n- 各要素は speaker, kind, text, emotion, timing, reply_to の6キーのみをこの順で持つ。\n- speaker: \"A\" または \"B\"。\n- kind: observation, boke, tsukkomi, question, joke_react, reply のいずれか。\n- text: 空でない短い日本語（5〜25字目安、最大160字）。\n- emotion: calm, happy, excited, surprised, amused, deadpan, concerned, curious, tense, annoyed のいずれか。\n- timing: 100〜3000の整数（ミリ秒）。\n- reply_to: 最新のユーザー発言に答えるイベントは \"user\"、それ以外は null。\n- 未来の画面や起きていない出来事を捏造しない。直近の会話を繰り返さない。<|im_end|>\n<|im_start|>assistant\n"
+    }
+  ]
+}

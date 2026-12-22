@@ -1,0 +1,183 @@
+{
+  "schema": "engawa-a4-g10-repair-prereg-v1",
+  "experiment_id": "A4-G10-REPAIR-001",
+  "goal_id": "G10",
+  "registered_jst": "2026-12-22T20:46:42+09:00",
+  "registered_before_model_execution": true,
+  "parent_experiment": {
+    "experiment_id": "A4-G10-CONSTRAINED-001",
+    "prereg_path": "multi-character-dialogue/stage_a4/results/a4_g10_constrained_prereg.json",
+    "why_repair": "Cycle 5 prereg claimed a 5-25 character prompt amendment that was never applied to g10_contexts.py; token-budget-forced mid-utterance truncations were counted as strict schema success; achieved_claim was auto-set; and the latent _token_next_state single-character bug remained."
+  },
+  "scope": "Small paired CPU-only confirmatory repair experiment on cached Qwen2.5-0.5B-Instruct; structural JSON validity vs natural utterance completion mechanism test only. No GPU, no paid API, no network model download, no human ratings, no device. Not evaluated under G1 and makes no Japanese-quality or representative-runtime claim.",
+  "repairs_applied_before_registration": [
+    "g10_contexts.py final prompt now applies the registered 5-25 character text-length guidance (schema maxLength remains 160); final prompt text, SHA-256 hashes and token counts recorded in prompt manifest before any model call.",
+    "a4_g10_constrained.py records ended_with_eos, hit_max_new_tokens, grammar_final_state_done and budget_forced_truncation per call; defines natural_completion = strict_schema_pass AND ended_with_eos AND grammar_final_state_done (constrained) AND NOT budget_forced_truncation; removes automatic achieved_claim=True.",
+    "a4_g10_schema.py fixes _token_next_state single-character text behavior to append the character instead of closing the JSON string; regression test added.",
+    "a4_g10_failclosed.py adds targeted mid-word-cut synthetic streams and a truncation-vs-validity diagnostic reporting per-event text endings for flagged truncations."
+  ],
+  "model_plan": {
+    "repo_id": "Qwen/Qwen2.5-0.5B-Instruct",
+    "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "license": "apache-2.0",
+    "device": "cpu",
+    "dtype": "float32",
+    "torch_threads": 8,
+    "cached_local_only": true,
+    "weights_sha256": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe"
+  },
+  "decoding": {
+    "max_new_tokens": 160,
+    "do_sample": true,
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20,
+    "repetition_penalty": 1.0,
+    "seeds": [101, 202],
+    "eos_token_ids": [151645, 151643],
+    "identical_prompts_across_arms": true,
+    "identical_max_new_tokens_across_arms": true,
+    "identical_seed_schedule_across_arms": true,
+    "budget_rationale": "160 tokens validated before registration against a compact 2-event sample (tokenizer-only check in decoder feasibility) and exceeds the measured 2-event token requirement; decoder feasibility also checks arbitrary allowed constrained paths close within budget."
+  },
+  "contexts": {
+    "count": 12,
+    "ids": [
+      "g10_h002", "g10_h003", "g10_h004", "g10_h005", "g10_h006", "g10_h007",
+      "g10_h008", "g10_h009", "g10_h010", "g10_h011", "g10_h012", "g10_h013"
+    ],
+    "development_pilot_used_ids": ["g10_h001"],
+    "freshness": "Pre-declared 12 contexts from the newly authored G10 held-out set, disjoint from the development pilot (g10_h001 only); 6 with viewer question and 6 screen-only. No a3_* or A4 offset-200 contexts."
+  },
+  "arms": {
+    "baseline_compact_schema_prompt": "Same prompt requesting the exact schema, unconstrained decoding, strict fail-closed exact-schema parser (no defaults, no fragment recovery, no code-fence stripping).",
+    "constrained_schema_fsm": "Same prompt plus SchemaFsm LogitsProcessor over the tokenizer vocabulary enforcing a top-level JSON array of 1..3 event objects with the exact schema and token-budget feasibility masking."
+  },
+  "exact_schema": {
+    "container": "top-level JSON array, minItems=1, maxItems=3",
+    "additionalProperties": false,
+    "required_fields_in_constrained_order": ["speaker", "kind", "text", "emotion", "timing", "reply_to"],
+    "speaker": ["A", "B"],
+    "kind": ["observation", "boke", "tsukkomi", "question", "joke_react", "reply"],
+    "text": {"type": "string", "minLength": 1, "maxLength": 160, "whitespace_only_rejected": true, "prompt_guidance": "5-25 characters"},
+    "emotion": ["calm", "happy", "excited", "surprised", "amused", "deadpan", "concerned", "curious", "tense", "annoyed"],
+    "timing": {"type": "integer", "minimum": 100, "maximum": 3000, "field_name": "timing", "unit": "ms"},
+    "reply_to": [null, "user"],
+    "constrained_text_subset": "The FSM additionally disallows escapes/control characters and whitespace-only tokens inside text; this is a valid subset of the exact schema.",
+    "no_fragment_recovery": true,
+    "no_parser_defaults": true
+  },
+  "final_prompt": {
+    "manifest_path": "multi-character-dialogue/stage_a4/results/a4_g10_repair_prompt_manifest.json",
+    "prompt_manifest_file_sha256": "ea713672377843826ab72611323fb975f0e49c5183407a7f36d0e6215738ebfe",
+    "text_length_guidance": "5-25 chars (schema maxLength remains 160)",
+    "prompt_system": "あなたは日本語の短い掛け合いを生成する脚本家です。出力はJSON配列のみ。前後に説明・コードフェンス・例文を付けません。",
+    "prompt_schema_lines": [
+      "【出力形式】",
+      "- 1〜3個のイベントを表すJSON配列のみを出力する。",
+      "- 各要素は speaker, kind, text, emotion, timing, reply_to の6キーのみをこの順で持つ。",
+      "- speaker: \"A\" または \"B\"。",
+      "- kind: observation, boke, tsukkomi, question, joke_react, reply のいずれか。",
+      "- text: 空でない短い日本語（5〜25字目安、最大160字）。",
+      "- emotion: calm, happy, excited, surprised, amused, deadpan, concerned, curious, tense, annoyed のいずれか。",
+      "- timing: 100〜3000の整数（ミリ秒）。",
+      "- reply_to: 最新のユーザー発言に答えるイベントは \"user\"、それ以外は null。",
+      "- 未来の画面や起きていない出来事を捏造しない。直近の会話を繰り返さない。"
+    ],
+    "contexts": [
+      {"context_id": "g10_h002", "prompt_hash": "cda84c9cf8f3d5ae7d48563f9531b2f7212a59c7c3ab7ca9403f3270a35ccb15", "prompt_tokens": 345},
+      {"context_id": "g10_h003", "prompt_hash": "5a35b2b38586b5db851dc99cbb084a4d9813eb84fd5f95569afdc86ceef8ae78", "prompt_tokens": 357},
+      {"context_id": "g10_h004", "prompt_hash": "7b7c119df669f59432be515b7821cc01d0d2aa1a7031656947e23d45b53a1095", "prompt_tokens": 347},
+      {"context_id": "g10_h005", "prompt_hash": "25e84618923e9fa8a24265b871ee1b1f2ee9c8d2a2f312d4012bad8cb9725738", "prompt_tokens": 350},
+      {"context_id": "g10_h006", "prompt_hash": "3ae2105d68335c33b8c9568df6f7031d737fd066bb94d7947b432f93cef3a439", "prompt_tokens": 338},
+      {"context_id": "g10_h007", "prompt_hash": "cccfce3301b68ab69e63036adaf74c99e58370e06120e06931bf67c31f95f72b", "prompt_tokens": 359},
+      {"context_id": "g10_h008", "prompt_hash": "88cd8c60c7c83d193d57926187e900f5e7bbeff66e35cc25cd6c8c4e8ee0083b", "prompt_tokens": 339},
+      {"context_id": "g10_h009", "prompt_hash": "a6d6b39b034516636bfa81646b3d5fcaa36ed4fccfaa9b5c324c431cfcaa98ea", "prompt_tokens": 351},
+      {"context_id": "g10_h010", "prompt_hash": "37a58940c3d6c3fb468651f2bc3bc3d64dfce1c4e29101a111bac39946ec3041", "prompt_tokens": 338},
+      {"context_id": "g10_h011", "prompt_hash": "1f24daf702965eb765b4e83b5692445648987cac75507a50b24df31b9332c731", "prompt_tokens": 355},
+      {"context_id": "g10_h012", "prompt_hash": "69797e15e2f23cabd0fe4119d9248565094b3a5edb6e9f77c467e297dc066d48", "prompt_tokens": 351},
+      {"context_id": "g10_h013", "prompt_hash": "49339ca0a72230440d78c5a7a1ae7de1cf72ae68448b970fcd09593bfecf6bbc", "prompt_tokens": 347}
+    ]
+  },
+  "decoder_feasibility_check": {
+    "required_before_model_run": true,
+    "compatible_libraries_checked": ["outlines", "lmformatenforcer", "xgrammar", "llguidance", "jsonschema"],
+    "expected_libraries_present": false,
+    "fallback": "Small schema FSM over the tokenizer vocabulary via transformers LogitsProcessor; no new network/GPU dependency.",
+    "checks": [
+      "FSM accepts exact-schema 1/2/3-event arrays and rejects invalid enums, wrong types, missing/extra fields, out-of-range timing, >3 events, truncated arrays.",
+      "Token mask from start allows only valid array prefixes; a synthetic token path completes a valid 2-event array and allows EOS only at done; mask never allows a schema-invalid token.",
+      "Token-budget feasibility check at max_new_tokens=160: arbitrary allowed-token paths terminate in a complete strict-valid array within 160 tokens; compact 2-event sample fits within 160 tokens.",
+      "Fail-closed incremental parser emits only exact-schema complete objects, never partial/malformed objects, counts truncation/cancel/over-cap as failures, and chunked emissions match whole-text re-parsing.",
+      "Regression: _token_next_state single-character text token appends the character instead of closing the JSON string."
+    ]
+  },
+  "metrics": {
+    "call_strict_schema_pass_rate": "calls where strict_parse_array(raw) fully passes exact schema / total calls per arm",
+    "natural_completion_rate": "calls where natural_completion = strict_schema_pass AND ended_with_eos AND (constrained: grammar_final_state_done==true) AND NOT budget_forced_truncation / total calls per arm",
+    "calls_with_ge2_natural_events_rate": "calls with natural_completion=true and >=2 complete emitted events in a closed array / total calls per arm",
+    "zero_event_rate": "calls with 0 complete valid events emitted by the strict fail-closed incremental parser / total calls per arm",
+    "malformed_or_truncation_rate": "calls with parse JSON error, wrong/truncated container, trailing garbage or cancelled incomplete output / total calls per arm",
+    "hit_max_new_tokens_rate": "calls with hit_max_new_tokens=true / total calls per arm",
+    "ended_with_eos_false_rate": "calls with ended_with_eos=false / total calls per arm",
+    "budget_forced_truncation_rate": "calls with budget_forced_truncation=true / total calls per arm",
+    "misclassified_truncation_count": "calls with ended_with_eos=false OR budget_forced_truncation=true that are reported natural_completion=true (must be 0)",
+    "context_pairing": "12 contexts x 2 seeds = 24 paired calls per arm; same context/seed pairs across arms."
+  },
+  "pre_registered_gates": {
+    "G10_REPAIR_A_strict_schema_validity": {
+      "arm": "constrained_schema_fsm",
+      "metric": "call_strict_schema_pass_rate",
+      "op": ">=",
+      "threshold": 1.0
+    },
+    "G10_REPAIR_B_natural_completion": {
+      "arm": "constrained_schema_fsm",
+      "metric": "natural_completion_rate",
+      "op": ">=",
+      "threshold": 0.9
+    },
+    "G10_REPAIR_C_ge2_natural_events": {
+      "arm": "constrained_schema_fsm",
+      "metric": "calls_with_ge2_natural_events_rate",
+      "op": ">=",
+      "threshold": 0.9
+    },
+    "G10_REPAIR_D_malformed_or_truncation": {
+      "arm": "constrained_schema_fsm",
+      "metric": "malformed_or_truncation_rate",
+      "op": "<=",
+      "threshold": 0.02
+    },
+    "G10_REPAIR_E_zero_event": {
+      "arm": "constrained_schema_fsm",
+      "metric": "zero_event_rate",
+      "op": "<=",
+      "threshold": 0.02
+    },
+    "G10_REPAIR_F_zero_misclassified_truncations": {
+      "arm": "constrained_schema_fsm",
+      "metric": "misclassified_truncation_count",
+      "op": "==",
+      "threshold": 0
+    }
+  },
+  "primary_pass_rule": "All six pre-registered gates pass, the full 48-call paired run completes, pairing integrity holds, and decoder feasibility passes. Budget-forced closure is never counted as natural completion. Even if all gates pass, achieved_claim remains false until independent read-only audit verifies raw JSONL, hashes, rates, gates, confusion matrix, tests, zero GPU/API/canonical-ledger edits, and clean provenance.",
+  "stop_rule": "If G10_REPAIR_C_ge2_natural_events fails, record a negative result and stop; do not escalate to more 0.5B runs or prompt variants in this cycle. Run FAILCLOSED-002 replay and truncation-vs-validity diagnostic regardless, then independent audit.",
+  "timebox_minutes_cpu_wall_clock": 30,
+  "hard_stop_seconds": 1800,
+  "budget": {
+    "gpu_used": false,
+    "gpu_session": "none",
+    "paid_api_usd": 0,
+    "gpu_cu": 0,
+    "network_model_download": false
+  },
+  "honesty_rules": [
+    "Report every failure and raw output for both arms; never hide constrained-arm truncations or 1-event completions.",
+    "Never count budget-forced closure or mid-word cuts closed by JSON as natural completion; natural_completion requires strict_schema_pass, ended_with_eos, grammar_final_state_done (constrained), and NOT budget_forced_truncation.",
+    "Do not claim Japanese conversational quality or G10 achievement from schema conformance alone; do not evaluate these structural results under G1.",
+    "Do not edit canonical ledgers (GOAL_REGISTRY.json, RESEARCH_STATE.json, EXPERIMENT_LEDGER.json, GPU_RESOURCE_LEDGER.json, TOKEN_USAGE_LEDGER.json) or stage_a3 artifacts from this branch.",
+    "FAILCLOSED-002 replay runs over every raw output from A4-G10-REPAIR-001 plus targeted synthetic token-limit and mid-word-cut streams; report per-event text endings for flagged truncations."
+  ]
+}

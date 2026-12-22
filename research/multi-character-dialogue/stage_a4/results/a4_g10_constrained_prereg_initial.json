@@ -1,0 +1,103 @@
+{
+  "schema": "engawa-a4-g10-constrained-prereg-v1",
+  "experiment_id": "A4-G10-CONSTRAINED-001",
+  "goal_id": "G10",
+  "registered_jst": "2026-12-22T19:43:03+09:00",
+  "registered_before_model_execution": true,
+  "scope": "CPU-only grammar/constrained JSON decoding vs paired unconstrained compact-schema prompt baseline on a cached 0.5B instruct model; structural reliability mechanism test, not Japanese quality or representative-runtime validation. No GPU, no paid API, no human rater, no device.",
+  "hypothesis": "A small schema FSM over the tokenizer vocabulary applied as a LogitsProcessor will deterministically enforce the exact event-array schema (100% strict schema validity, ~0% malformed/truncation) on the same prompts, contexts, decoding parameters and seeds as the unconstrained baseline; whether the constrained arm also completes >=2 events on >=90% of calls is measured honestly and is a required gate.",
+  "model_plan": {
+    "repo_id": "Qwen/Qwen2.5-0.5B-Instruct",
+    "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "license": "apache-2.0",
+    "device": "cpu",
+    "dtype": "float32",
+    "torch_threads": 4,
+    "cached_local_only": true,
+    "weights_sha256": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe"
+  },
+  "decoding": {
+    "max_new_tokens": 120,
+    "do_sample": true,
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20,
+    "repetition_penalty": 1.0,
+    "seeds": [11, 29, 47],
+    "eos_token_ids": [151645, 151643],
+    "identical_prompts_across_arms": true,
+    "identical_max_new_tokens_across_arms": true,
+    "identical_seed_schedule_across_arms": true
+  },
+  "contexts": {
+    "count": 24,
+    "ids": [
+      "g10_h001", "g10_h002", "g10_h003", "g10_h004", "g10_h005", "g10_h006",
+      "g10_h007", "g10_h008", "g10_h009", "g10_h010", "g10_h011", "g10_h012",
+      "g10_h013", "g10_h014", "g10_h015", "g10_h016", "g10_h017", "g10_h018",
+      "g10_h019", "g10_h020", "g10_h021", "g10_h022", "g10_h023", "g10_h024"
+    ],
+    "freshness": "Newly authored for G10 in g10_contexts.py; no a3_* IDs, no A4 offset-200 contexts, 12 with viewer question and 12 screen-only."
+  },
+  "arms": {
+    "baseline_compact_schema_prompt": "Same prompt requesting the exact schema, unconstrained decoding, strict fail-closed exact-schema parser (no defaults, no fragment recovery, no code-fence stripping).",
+    "constrained_schema_fsm": "Same prompt plus SchemaFsm LogitsProcessor over the tokenizer vocabulary enforcing a top-level JSON array of 1..3 event objects with the exact schema."
+  },
+  "exact_schema": {
+    "container": "top-level JSON array, minItems=1, maxItems=3",
+    "additionalProperties": false,
+    "required_fields_in_constrained_order": ["speaker", "kind", "text", "emotion", "timing", "reply_to"],
+    "speaker": ["A", "B"],
+    "kind": ["observation", "boke", "tsukkomi", "question", "joke_react", "reply"],
+    "text": {"type": "string", "minLength": 1, "maxLength": 160, "whitespace_only_rejected": true},
+    "emotion": ["calm", "happy", "excited", "surprised", "amused", "deadpan", "concerned", "curious", "tense", "annoyed"],
+    "timing": {"type": "integer", "minimum": 100, "maximum": 3000, "field_name": "timing", "unit": "ms"},
+    "reply_to": [null, "user"],
+    "constrained_text_subset": "The FSM additionally disallows escapes/control characters and whitespace-only tokens inside text; this is a valid subset of the exact schema.",
+    "no_fragment_recovery": true,
+    "no_parser_defaults": true
+  },
+  "decoder_feasibility_check": {
+    "required_before_model_run": true,
+    "compatible_libraries_checked": ["outlines", "lmformatenforcer", "xgrammar", "llguidance", "jsonschema"],
+    "expected_libraries_present": false,
+    "fallback": "Small schema FSM over the tokenizer vocabulary via transformers LogitsProcessor; no new network/GPU dependency.",
+    "checks": [
+      "FSM accepts exact-schema 1/2/3-event arrays and rejects invalid enums, wrong types, missing/extra fields, out-of-range timing, >3 events, truncated arrays.",
+      "Token mask from start allows only valid array prefixes; a synthetic token path completes a valid 2-event array and allows EOS only at done; mask never allows a schema-invalid token.",
+      "Fail-closed incremental parser emits only exact-schema complete objects, never partial/malformed objects, counts truncation/cancel/over-cap as failures, and chunked emissions match whole-text re-parsing."
+    ]
+  },
+  "metrics": {
+    "call_strict_schema_pass_rate": "calls where strict_parse_array(raw) fully passes exact schema (array 1..3, all events exact, no trailing garbage) / total calls per arm",
+    "zero_event_rate": "calls with 0 complete valid events emitted by the strict fail-closed incremental parser / total calls per arm",
+    "malformed_or_truncation_rate": "calls with parse JSON error, wrong/truncated container, trailing garbage or cancelled incomplete output / total calls per arm (non-cancel setting; no cancellations injected in primary)",
+    "calls_with_ge2_complete_valid_events_rate": "calls with >=2 complete exact-schema events emitted by incremental parser / total calls per arm",
+    "three_event_completion_rate": "calls with 3 complete exact-schema events and closed array / total calls per arm",
+    "per_event_validity_rate": "valid exact-schema events / complete event objects seen by incremental parser per arm",
+    "latency_token_overhead": "mean/median wall-clock generation duration, prompt/output tokens, tokens/s, grammar mask time (constrained arm)",
+    "example_mimicry_rate": "emitted event texts matching (normalized) recent history lines, forbidden example lines, or containing schema/placeholder meta markers ('\"speaker\"', '\"kind\"', '<日本語>', 'JSON') / total emitted event texts",
+    "context_pairing": "24 contexts x 3 seeds = 72 paired calls per arm; same context/seed pairs across arms."
+  },
+  "pre_registered_gates": {
+    "G10_A_strict_schema_validity": "constrained arm call_strict_schema_pass_rate == 1.00 (100%)",
+    "G10_B_multi_event_completion": "constrained arm calls_with_ge2_complete_valid_events_rate >= 0.90",
+    "G10_C_non_cancel_malformed_truncation": "constrained arm malformed_or_truncation_rate <= 0.02; baseline measured on same contexts and reported"
+  },
+  "primary_pass_rule": "All three pre-registered gates pass. Constraint-forced schema alone does not establish G10 unless the multi-event completion gate also passes.",
+  "stop_rule": "If G10_B fails, record a negative result and stop after FAILCLOSED-002; do not escalate to prompt variants or more 0.5B latency runs. A reusable constrained-decoding recipe / follow-up realtime experiment is drafted only if both primary and fail-closed pass.",
+  "timebox_minutes_cpu_wall_clock": 45,
+  "budget": {
+    "gpu_used": false,
+    "gpu_session": "none",
+    "paid_api_usd": 0,
+    "gpu_cu": 0,
+    "network_model_download": false
+  },
+  "honesty_rules": [
+    "Report every failure and raw output; do not hide constrained-arm truncations or 1-event completions.",
+    "Do not claim Japanese conversational quality or G10 achievement from schema conformance alone.",
+    "Do not edit canonical ledgers or stage_a3 artifacts from this branch.",
+    "FAILCLOSED-002 unit/integration tests run over all raw outputs from A4-G3-CPU-REAL-001 and A4-G10-CONSTRAINED-001 plus injected token-limit, cancel and malformed-truncation streams."
+  ]
+}
