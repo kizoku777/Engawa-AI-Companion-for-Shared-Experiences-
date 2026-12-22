@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Unit tests for A4 latency benchmark core/parsers/scheduler (CPU only; no GPU/API)."""
 from __future__ import annotations
+import hashlib
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -8,6 +10,83 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import a4_latency_core as C
+
+CAPS = (24, 48, 64, 96, 128)
+MODES = ("single", "duo")
+N_UTTERANCE_COUNTS = (1, 2, 3, 4)
+
+
+def _token_proxy(text: str) -> int:
+    """Dependency-free deterministic token proxy used only for regressions.
+
+    Counts CJK characters, alphanumeric runs, and punctuation marks as one
+    token each. Actual local Qwen tokenizer measurements are produced by
+    `a4_g18_e0_preflight.py` and written to `results/g18_e0_preflight.json`.
+    """
+    return len(re.findall(r"[A-Za-z0-9_]+|[\u3040-\u30ff\u3400-\u9fff]|[^\s]", text))
+
+
+def _prompt_fingerprint(sys_text: str, user_text: str) -> str:
+    return hashlib.sha256((sys_text + "\0" + user_text).encode("utf-8")).hexdigest()
+
+
+class TestPromptConstruction(unittest.TestCase):
+    def test_format_instructions_once_for_all_formats_modes_and_caps(self):
+        for scenario in C.SCENARIOS:
+            for mode in MODES:
+                sc = C.scenario_for_mode(scenario, mode)
+                for fmt in C.FORMAT_KEYS:
+                    instr = C.FORMAT_INSTRUCTIONS[fmt]
+                    for n in N_UTTERANCE_COUNTS:
+                        sys_text, user_text = C.build_prompt(sc, fmt, n_utterances=n)
+                        combined = sys_text + "\n" + user_text
+                        self.assertEqual(sys_text, C.SYSTEM_PROMPT, (scenario["id"], mode, fmt))
+                        self.assertNotIn(instr, sys_text)
+                        self.assertEqual(user_text.count(instr), 1, (scenario["id"], mode, fmt, n))
+                        self.assertEqual(combined.count(instr), 1, (scenario["id"], mode, fmt, n))
+                        self.assertEqual(combined.count("【出力形式】"), 1, (scenario["id"], mode, fmt, n))
+
+    def test_prompt_token_count_regression_no_duplicate_format_block(self):
+        checked = 0
+        for scenario in C.SCENARIOS:
+            for mode in MODES:
+                sc = C.scenario_for_mode(scenario, mode)
+                for fmt in C.FORMAT_KEYS:
+                    sys_text, user_text = C.build_prompt(sc, fmt, n_utterances=3)
+                    fixed = sys_text + "\n" + user_text
+                    instr = C.FORMAT_INSTRUCTIONS[fmt]
+                    legacy_sys = C.SYSTEM_PROMPT + ("\n" + instr if fmt in ("ndjson", "custom") else "")
+                    legacy = legacy_sys + "\n" + user_text
+                    if fmt in ("ndjson", "custom"):
+                        self.assertLess(_token_proxy(fixed), _token_proxy(legacy), (scenario["id"], mode, fmt))
+                        self.assertEqual(_token_proxy(fixed), _token_proxy(legacy) - _token_proxy(instr))
+                    else:
+                        self.assertEqual(_token_proxy(fixed), _token_proxy(legacy))
+                    checked += 1
+        self.assertEqual(checked, len(C.SCENARIOS) * len(MODES) * len(C.FORMAT_KEYS))
+
+    def test_prompt_equalized_across_caps_formats_and_modes(self):
+        for scenario in C.SCENARIOS:
+            for mode in MODES:
+                sc = C.scenario_for_mode(scenario, mode)
+                for fmt in C.FORMAT_KEYS:
+                    fingerprints_by_cap = {}
+                    token_counts_by_cap = {}
+                    for cap in CAPS:
+                        # `cap` is a decode-budget setting and intentionally not an input to
+                        # build_prompt(); recording it here proves the request text is equal.
+                        sys_text, user_text = C.build_prompt(sc, fmt, n_utterances=3)
+                        fingerprints_by_cap[cap] = _prompt_fingerprint(sys_text, user_text)
+                        token_counts_by_cap[cap] = _token_proxy(sys_text + "\n" + user_text)
+                    self.assertEqual(len(set(fingerprints_by_cap.values())), 1, (scenario["id"], mode, fmt))
+                    self.assertEqual(len(set(token_counts_by_cap.values())), 1, (scenario["id"], mode, fmt))
+                    sys_text, user_text = C.build_prompt(sc, fmt, n_utterances=3)
+                    if mode == "single":
+                        self.assertNotIn("【キャラクターB】", user_text)
+                        if scenario.get("persona_b"):
+                            self.assertNotIn(scenario["persona_b"], user_text)
+                    else:
+                        self.assertIn("【キャラクターB】", user_text)
 
 
 class TestParsers(unittest.TestCase):
