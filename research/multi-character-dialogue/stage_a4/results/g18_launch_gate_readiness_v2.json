@@ -1,0 +1,120 @@
+{
+  "schema": "g18_launch_gate_v2",
+  "goal_id": "G18",
+  "generated_jst": "2026-12-23T03:20:37+09:00",
+  "status": "BLOCKED_NO_OWNED_GPU_SLOT",
+  "launch_allowed": false,
+  "gpu_used": false,
+  "gpu_session": null,
+  "research_evidence": false,
+  "evidence_kind": "cpu_only_launch_precondition_check_not_research_evidence",
+  "checks": {
+    "pin_ok": true,
+    "plan_counts_ok": true,
+    "spend_recompute_ok": true,
+    "budget_cap_ok": true,
+    "budget_reserve_ok": true,
+    "acquisition_fresh": false,
+    "owned_slot_present": false
+  },
+  "blocking_reasons": [
+    "waiting_session_slot"
+  ],
+  "preregistration": {
+    "path": "stage_a4/results/g18_staged_preregistration_v2.json",
+    "expected_sha256": "7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c",
+    "actual_sha256": "7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c",
+    "pin_ok": true,
+    "error": null
+  },
+  "plans": {
+    "screen_primary": 34,
+    "screen_smoke": 2,
+    "screen_gate": 32,
+    "expand": 150,
+    "e2": 56
+  },
+  "required_plans": {
+    "screen_primary": 34,
+    "screen_smoke": 2,
+    "screen_gate": 32,
+    "expand": 150,
+    "e2": 56
+  },
+  "plan_counts_ok": true,
+  "plan_error": null,
+  "acquisition": {
+    "path": "stage_a4/GPU_ACQUISITION.json",
+    "status": "WAITING_SESSION_SLOT",
+    "session": null,
+    "gpu": null,
+    "owned_slot_present": false,
+    "session_prefix_ok": false,
+    "gpu_present": false,
+    "owned_flag_ok": true,
+    "checked_at_jst": "2026-12-22T23:05:52+09:00",
+    "acquired_at_jst": null,
+    "freshness_timestamp_source": "checked_at_jst",
+    "acquired_age_seconds": 15285.4,
+    "max_acquisition_age_seconds": 1200.0,
+    "fresh": false,
+    "active_sessions_readonly": [
+      "[engawa-psd-emotion-gpu] gpu-t4-s-usw4a0-3b768wnj7lv2q | Hardware: T4 | Shape: Standard | Variant: GPU"
+    ],
+    "error": null,
+    "note": "An active session already occupies the account slot; scout does not stop unowned sessions and does not allocate duplicates. Wait for it to end, then retry in ~30 min."
+  },
+  "budget": {
+    "path": "GPU_RESOURCE_LEDGER.json",
+    "gpu_cap_cu": 80.0,
+    "reserve_min_cu": 30.0,
+    "reported_total_used_cu": 14.19,
+    "reported_remaining_cu": 65.81,
+    "recomputed_owned_cu": 14.19,
+    "reported_minus_recomputed_cu": 0.0,
+    "owned_room_cu": 65.81,
+    "owned_spend_components": [
+      {
+        "component": "stage_a2_gpu",
+        "cu": 7.89,
+        "source": "stage_a2/GPU_RESOURCE_LEDGER.json:cu_used_total"
+      },
+      {
+        "component": "stage_a3_gpu",
+        "cu": 4.21,
+        "source": "stage_a3/GPU_RESOURCE_LEDGER.json:a3_additional_cu"
+      },
+      {
+        "component": "stage_a4_e1_attempt",
+        "cu": 0.36,
+        "source": "GPU_RESOURCE_LEDGER.json:stage_a4.sessions sum(cu_delta); named=0.36"
+      },
+      {
+        "component": "stage_a4_e1_gpu",
+        "cu": 1.29,
+        "source": "GPU_RESOURCE_LEDGER.json:stage_a4_gpu balance_before-balance_after"
+      },
+      {
+        "component": "stage_a4_other_owned_gap",
+        "cu": 0.44,
+        "source": "stage_a3 final balance -> stage_a4_gpu.balance_before gap"
+      }
+    ],
+    "balance_chain_cu": 14.19,
+    "balance_chain_consistent": true,
+    "spend_recompute_ok": true,
+    "spend_recompute_errors": [],
+    "ledger_balance_cu": 256.88,
+    "acquisition_balance_cu": 255.4,
+    "min_account_balance_cu": 255.4,
+    "cap_ok": true,
+    "reserve_room_ok": true,
+    "reserve_balance_ok": true,
+    "reserve_ok": true,
+    "reported_remaining_ok": true,
+    "budget_blocked": false,
+    "budget_unverifiable": false,
+    "error": null
+  },
+  "next_action": "Do not launch GPU/model work; wait for a fresh owned AVAILABLE GPU slot and a GPU-enabled cycle."
+}
