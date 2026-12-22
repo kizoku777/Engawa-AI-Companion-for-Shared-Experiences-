@@ -1,0 +1,150 @@
+{
+  "schema": "engawa-g1-preregistration-v1",
+  "goal_id": "G1",
+  "goal_title": "自然な日本語会話",
+  "preregistered_jst": "2026-12-22T21:40:00+09:00",
+  "goal_status": "RESEARCHING",
+  "passed": false,
+  "achieved": false,
+  "achieved_claim": false,
+  "status": "PREPARED_GPU_BLOCKED_HUMAN_PENDING",
+  "scope_statement": "This artifact prepares G1 evaluation only. No model calls, GPU or paid API were used. G10 structural results (including SchemaFsm constrained decoding, A4-G10-REPAIR-001, strict_schema, natural_completion or one-shot multi-event outputs) are explicitly excluded from G1 evidence.",
+  "resource_gate": {
+    "experiment_id": "G1-A4-E1",
+    "status": "BLOCKED_GPU",
+    "required_capacity": "Authorized Colab L4 or T4 with float16 compute (never bfloat16), small pilot batch 1-2, max_new_tokens tuned before scale-up",
+    "authorized_gpu_this_turn": false,
+    "gpu_used_this_turn": false,
+    "gpu_cu_spent_this_turn": 0.0,
+    "paid_api_calls": 0,
+    "paid_api_usd": 0.0,
+    "fallback_rule": "If authorized GPU remains unavailable, record BLOCKED_GPU again. Do NOT substitute another local 0.5B CPU prompt/budget sweep or G10 constrained multi-event run for G1."
+  },
+  "experiment": {
+    "id": "G1-A4-E1",
+    "title": "Fresh held-out ordinary single-event naturalness comparison: C_normal vs D_A3 vs D_A4",
+    "route": "Decoupled from G10 structured one-shot generation; ordinary single-utterance generation per call; no SchemaFsm, no grammar/constrained decoding, no G10 natural-completion gates.",
+    "conditions": {
+      "C_normal": "Ordinary baseline prompt without A3/A4 state/history/memory scaffolding (existing normal-prompt path).",
+      "D_A3": "A3 state-engine prompt (history, memories, relationship, screen state, user response instruction).",
+      "D_A4": "A4 state-engine prompt (concise banter-first instructions, anti-repetition guidance, near-duplicate 0.80 guard)."
+    },
+    "fresh_held_out_contexts": {
+      "generator": "stage_a3/scripts/a3_contexts.py:make_contexts(n_ctx=16, offset=400)",
+      "offset": 400,
+      "n_contexts": 16,
+      "context_ids": [
+        "a3_c00400",
+        "a3_c00401",
+        "a3_c00402",
+        "a3_c00403",
+        "a3_c00404",
+        "a3_c00405",
+        "a3_c00406",
+        "a3_c00407",
+        "a3_c00408",
+        "a3_c00409",
+        "a3_c00410",
+        "a3_c00411",
+        "a3_c00412",
+        "a3_c00413",
+        "a3_c00414",
+        "a3_c00415"
+      ],
+      "disjointness": "Offset 400 is unused by A3 (offsets 0,40,80,100,300), the blocked A4-E1 attempt (offset 200), and G10 contexts (g10_h*). Cannot overlap any earlier run.",
+      "turns_per_context": 3,
+      "user_turns": "One user utterance on turn 1/2 for every third context, using fixed strings from the existing A4-E1 protocol; recorded in item metadata."
+    },
+    "generation_protocol": {
+      "events_per_call": 1,
+      "decoding": "unconstrained sampling, temperature=0.85, top_p=0.95, max_new_tokens<=160 (tune smaller on pilot)",
+      "no_schema_fsm": true,
+      "no_multi_event_oneshot": true,
+      "total_calls_planned": 144,
+      "evaluation_unit": "16 contexts x 3 conditions = 48 condition-context dialogues (3 turns concatenated); paired by context_id.",
+      "render_to_judge_and_human": "Only rendered spoken utterances ('A: ...' / 'B: ...'). Hide method names, parse metadata, raw JSON wrappers, token counts and structural flags."
+    },
+    "judge": {
+      "rubric_path": "stage_a4/results/g1_judge_rubric.json",
+      "rubric_version": "1.0.0",
+      "independent_model_required": true,
+      "temperature": 0,
+      "blind_to_condition": true,
+      "sample_order_seed": 20261222,
+      "paired_bootstrap_resamples": 10000,
+      "paired_bootstrap_seed": 20261222,
+      "primary_endpoint": "naturalness_jp (1-5)",
+      "secondary_endpoints": [
+        "overall_g1",
+        "coherence",
+        "repetition",
+        "user_reply_quality",
+        "example_mimicry",
+        "incoherence_flag",
+        "meta_leakage_flag"
+      ]
+    },
+    "human_evaluation": {
+      "sheet_path": "stage_a4/human_eval/g1_human_rating_sheet.csv",
+      "scoring_key_path": "stage_a4/human_eval/g1_human_scoring_key.json",
+      "randomization_seed": 20261222,
+      "target_samples": 48,
+      "minimum_raters": 2,
+      "raters_must_be_blind_to_condition": true,
+      "scores_blank_until_raters_available": true,
+      "dimensions": [
+        "naturalness_jp_1to5",
+        "coherence_1to5",
+        "repetition_1to5",
+        "example_mimicry_0_1",
+        "user_reply_quality_1to5",
+        "overall_g1_1to5"
+      ],
+      "aggregation": "Per-sample mean across raters; compare conditions by paired context-level differences (D_A4 vs C_normal, D_A3 vs C_normal, D_A4 vs D_A3)."
+    }
+  },
+  "failure_taxonomy": {
+    "path": "stage_a4/results/g1_rejection_taxonomy.json",
+    "usage": "Diagnostic/screening only; never an achievement claim",
+    "categories": [
+      "example_mimicry",
+      "semantic_repetition",
+      "user_echo",
+      "mid_utterance_truncation",
+      "prompt_meta_leakage"
+    ]
+  },
+  "decision_gate": {
+    "policy": "G1 may be marked ACHIEVED only if BOTH independent judge and blind human gates pass on the fresh G1-A4-E1 single-event outputs. Until then keep G1 RESEARCHING with passed=false and achieved=false. Never count G10 structural results toward G1.",
+    "judge_gate": {
+      "J1_non_inferior_naturalness": "Mean naturalness_jp(D_A4) >= mean naturalness_jp(C_normal) AND lower bound of paired 95% bootstrap CI for (D_A4 - C_normal) >= -0.25.",
+      "J2_non_inferior_overall": "Mean overall_g1(D_A4) >= mean overall_g1(C_normal) AND lower bound of paired 95% bootstrap CI >= -0.25.",
+      "J3_no_example_mimicry": "example_mimicry rate for D_A4 <= 0.02 and not worse than C_normal by more than 0.02.",
+      "J4_quality_flags": "For D_A4: incoherence_flag rate <= 0.05, meta_leakage_flag rate <= 0.02, semantic_repetition screening rate <= 0.05, mid_utterance_truncation screening rate <= 0.02, user_echo screening rate <= 0.05 on user-turn items; none may be worse than C_normal by more than 0.05 absolute.",
+      "J5_judge_complete": "All 48 items scored with parseable JSON, no placeholder reasons, independent judge model recorded."
+    },
+    "human_gate": {
+      "H1_non_inferior_naturalness": "Mean blind human naturalness(D_A4) >= mean naturalness(C_normal), paired 95% CI lower bound >= -0.25, with >= 2 blind raters and >= 90% item coverage.",
+      "H2_no_majority_rejection": "No more than 10% of D_A4 items rated unacceptable on naturalness or marked with example mimicry by a majority of raters; not worse than C_normal by more than 10 percentage points.",
+      "H3_no_placeholder_or_missing_scores": "All 48 items x all raters completed; sheet and key unblinded only after ratings are frozen."
+    },
+    "missing_or_blocked_rule": "If GPU is unavailable (G1-A4-E1 not run) or human ratings are missing, the gate is NOT met: G1 stays RESEARCHING, passed=false, achieved=false.",
+    "current_gate_status": {
+      "judge_gate_passed": false,
+      "human_gate_passed": false,
+      "g1_a4_e1_run": false,
+      "reason": "BLOCKED_GPU and human raters unavailable; only eval preparation and read-only failure audit performed."
+    }
+  },
+  "artifact_index": {
+    "judge_rubric": "stage_a4/results/g1_judge_rubric.json",
+    "rejection_taxonomy": "stage_a4/results/g1_rejection_taxonomy.json",
+    "human_rating_sheet": "stage_a4/human_eval/g1_human_rating_sheet.csv",
+    "human_scoring_key": "stage_a4/human_eval/g1_human_scoring_key.json",
+    "failure_audit": "stage_a4/results/g1_failure_audit.json",
+    "report": "stage_a4/G1_EVAL_PREP_REPORT.md",
+    "prep_script": "stage_a4/scripts/g1_eval_prep.py",
+    "audit_script": "stage_a4/scripts/g1_failure_audit.py",
+    "tests": "stage_a4/scripts/test_g1_eval_prep.py"
+  }
+}
