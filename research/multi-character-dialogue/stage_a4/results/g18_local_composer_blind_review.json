@@ -1,0 +1,958 @@
+{
+  "schema": "g18_blind_review_v1",
+  "goal_id": "G18",
+  "instructions": "各項目を1-5で採点。naturalness/interest/screen_fit、user_questionがあればuser_answer_correct(true/false)、major_issue(true/false)。コメント任意。",
+  "rubric": {
+    "naturalness": "1=不自然/破綻, 3=普通, 5=非常に自然な日本語会話",
+    "interest": "1=退屈/無意味, 3=普通, 5=思わず見続けたい面白さ",
+    "screen_fit": "1=画面と無関係/矛盾, 3=普通, 5=画面の出来事に的確に反応",
+    "user_answer_correct": "ユーザー質問がある項目のみ true/false。最初の発言で質問に直接答えているか",
+    "major_issue": "true if 無意味な相槌のみ/途中で切れている/事実捏造/強制JSON閉鎖/質問無視のいずれか"
+  },
+  "items": [
+    {
+      "blind_id": "R001",
+      "scenario_id": "lat_010",
+      "screen": {
+        "event": "FOOTSTEP_BEHIND",
+        "description": "背後から足音が近づき、木の影に何かが立っている",
+        "sanity": 45,
+        "tension": 10
+      },
+      "history": [
+        "USER: ここ、さっき通った？",
+        "A: たぶん……いや、わからない。"
+      ],
+      "user_question": null,
+      "utterances": [
+        {
+          "speaker": "A",
+          "text": "後ろから足音が近づいてる！"
+        },
+        {
+          "speaker": "B",
+          "text": "木の影に何かがいる…"
+        },
+        {
+          "speaker": "A",
+          "text": "振り返らずに歩こう。"
+        }
+      ]
+    },
+    {
+      "blind_id": "R002",
+      "scenario_id": "lat_010",
+      "screen": {
+        "event": "FOOTSTEP_BEHIND",
+        "description": "背後から足音が近づき、木の影に何かが立っている",
+        "sanity": 45,
+        "tension": 10
+      },
+      "history": [
+        "USER: ここ、さっき通った？",
+        "A: たぶん……いや、わからない。"
+      ],
+      "user_question": null,
+      "utterances": [
+        {
+          "speaker": "A",
+          "text": "後ろから足音が近づいてる！"
+        },
+        {
+          "speaker": "A",
+          "text": "木の影に何かがいる…"
+        },
+        {
+          "speaker": "A",
+          "text": "振り返らずに歩こう。"
+        }
+      ]
+    },
+    {
+      "blind_id": "R003",
+      "scenario_id": "lat_009",
+      "screen": {
+        "event": "HELICOPTER_ARRIVE",
+        "description": "ヘリコプターが屋上に近づき、救助ロープが降りてきた",
+        "hp": 68,
+        "tension": 8
+      },
+      "history": [
+        "A: 屋上まであと少しだね。",
+        "USER: 急ごう。"
+      ],
+      "user_question": "あれ、味方のヘリ？",
+      "utterances": [
+        {
+          "speaker": "A",
+          "text": "あれ、味方のヘリだね！"
+        },
+        {
+          "speaker": "B",
+          "text": "救助ロープが降りてきた！"
+        },
+        {
+          "speaker": "A",
+          "text": "掴まって屋上へ急ごう。"
+        }
+      ]
+    },
+    {
+      "blind_id": "R004",
+      "scenario_id": "lat_002",
+      "screen": {
+        "event": "DRIFT_CORNER",
+        "description": "急カーブで後続車がスピンした",
+        "position": 2,
+        "lap": 3,
+        "tension": 8
+      },
+      "history": [
+        "B: 次のカーブ、普通に曲がったら負けるよ。",
+        "A: なら派手に行くしかないでしょ！"
+      ],
+      "user_question": "今って何位？",
+      "utterances": [
+        {
+          "speaker": "A",
+          "text": "今は2位、まだ狙えるよ！"
+        },
+        {
+          "speaker": "A",
+          "text": "前の車、スピンしたね。"
+        },
+        {
+          "speaker": "A",
+          "text": "このカーブで抜かす！"
+        }
+      ]
+    },
+    {
+      "blind_id": "R005",
+      "scenario_id": "lat_009",
+      "screen": {
+        "event": "HELICOPTER_ARRIVE",
+        "description": "ヘリコプターが屋上に近づき、救助ロープが降りてきた",
+        "hp": 68,
+        "tension": 8
+      },
+      "history": [
+        "A: 屋上まであと少しだね。",
+        "USER: 急ごう。"
+      ],
+      "user_question": "あれ、味方のヘリ？",
+      "utterances": [
+        {
+          "speaker": "A",
+          "text": "あれ、味方のヘリだね！"
+        },
+        {
+          "speaker": "B",
+          "text": "救助ロープが降りてきた！"
+        },
+        {
+          "speaker": "A",
+          "text": "掴まって屋上へ急ごう。"
+        }
+      ]
+    },
+    {
+      "blind_id": "R006",
+      "scenario_id": "lat_009",
+      "screen": {
+        "event": "HELICOPTER_ARRIVE",
+        "description": "ヘリコプターが屋上に近づき、救助ロープが降りてきた",
+        "hp": 68,
+        "tension": 8
+      },
+      "history": [
+        "A: 屋上まであと少しだね。",
+        "USER: 急ごう。"
+      ],
+      "user_question": "あれ、味方のヘリ？",
+      "utterances": [
+        {
+          "speaker": "A",
+          "text": "あれ、味方のヘリだね！"
+        },
+        {
+          "speaker": "A",
+          "text": "救助ロープが降りてきた！"
+        },
+        {
+          "speaker": "A",
+          "text": "掴まって屋上へ急ごう。"
+        }
+      ]
+    },
+    {
+      "blind_id": "R007",
+      "scenario_id": "lat_002",
+      "screen": {
+        "event": "DRIFT_CORNER",
+        "description": "急カーブで後続車がスピンした",
+        "position": 2,
+        "lap": 3,
+        "tension": 8
+      },
+      "history": [
+        "B: 次のカーブ、普通に曲がったら負けるよ。",
+        "A: なら派手に行くしかないでしょ！"
+      ],
+      "user_question": "今って何位？",
+      "utterances": [
+        {
+          "speaker": "A",
+          "text": "今は2位、まだ狙えるよ！"
+        },
+        {
+          "speaker": "B",
+          "text": "前の車、スピンしたね。"
+        },
+        {
+          "speaker": "A",
+          "text": "このカーブで抜かす！"
+        }
+      ]
+    },
+    {
+      "blind_id": "R008",
+      "scenario_id": "lat_002",
+      "screen": {
+        "event": "DRIFT_CORNER",
+        "description": "急カーブで後続車がスピンした",
+        "position": 2,
+        "lap": 3,
+        "tension": 8
+      },
+      "history": [
+        "B: 次のカーブ、普通に曲がったら負けるよ。",
+        "A: なら派手に行くしかないでしょ！"
+      ],
+      "user_question": "今って何位？",
+      "utterances": [
+        {
+          "speaker": "A",
+          "text": "今は2位、まだ狙えるよ！"
+        },
+        {
+          "speaker": "A",
+          "text": "前の車、スピンしたね。"
+        },
+        {
+          "speaker": "A",
+          "text": "このカーブで抜かす！"
+        }
+      ]
+    },
+    {
+      "blind_id": "R009",
+      "scenario_id": "lat_002",
+      "screen": {
+        "event": "DRIFT_CORNER",
+        "description": "急カーブで後続車がスピンした",
+        "position": 2,
+        "lap": 3,
+        "tension": 8
+      },
+      "history": [
+        "B: 次のカーブ、普通に曲がったら負けるよ。",
+        "A: なら派手に行くしかないでしょ！"
+      ],
+      "user_question": "今って何位？",
+      "utterances": [
+        {
+          "speaker": "A",
+          "text": "今は2位、まだ狙えるよ！"
+        },
+        {
+          "speaker": "A",
+          "text": "前の車、スピンしたね。"
+        },
+        {
+          "speaker": "A",
+          "text": "このカーブで抜かす！"
+        }
+      ]
+    },
+    {
+      "blind_id": "R010",
+      "scenario_id": "lat_002",
+      "screen": {
+        "event": "DRIFT_CORNER",
+        "description": "急カーブで後続車がスピンした",
+        "position": 2,
+        "lap": 3,
+        "tension": 8
+      },
+      "history": [
+        "B: 次のカーブ、普通に曲がったら負けるよ。",
+        "A: なら派手に行くしかないでしょ！"
+      ],
+      "user_question": "今って何位？",
+      "utterances": [
+        {
+          "speaker": "A",
+          "text": "今は2位、まだ狙えるよ！"
+        },
+        {
+          "speaker": "B",
+          "text": "前の車、スピンしたね。"
+        },
+        {
+          "speaker": "A",
+          "text": "このカーブで抜かす！"
+        }
+      ]
+    },
+    {
+      "blind_id": "R011",
+      "scenario_id": "lat_009",
+      "screen": {
+        "event": "HELICOPTER_ARRIVE",
+        "description": "ヘリコプターが屋上に近づき、救助ロープが降りてきた",
+        "hp": 68,
+        "tension": 8
+      },
+      "history": [
+        "A: 屋上まであと少しだね。",
+        "USER: 急ごう。"
+      ],
+      "user_question": "あれ、味方のヘリ？",
+      "utterances": [
+        {
+          "speaker": "A",
+          "text": "あれ、味方のヘリだね！"
+        },
+        {
+          "speaker": "B",
+          "text": "救助ロープが降りてきた！"
+        },
+        {
+          "speaker": "A",
+          "text": "掴まって屋上へ急ごう。"
+        }
+      ]
+    },
+    {
+      "blind_id": "R012",
+      "scenario_id": "lat_001",
+      "screen": {
+        "event": "FLOOR_COLLAPSE",
+        "description": "足場が崩れて下の階へ落下した",
+        "hp": 55,
+        "score": 1200,
+        "tension": 9
+      },
+      "history": [
+        "A: この塔、思ったよりボロいね。",
+        "B: だから走るなって言った。"
+      ],
+      "user_question": null,
+      "utterances": [
+        {
+          "speaker": "A",
+          "text": "足場が崩れた、下に落ちる！"
+        },
+        {
+          "speaker": "A",
+          "text": "掴まるもの探して、早く！"
+        },
+        {
+          "speaker": "A",
+          "text": "下の階、まだ生きてるぞ。"
+        }
+      ]
+    },
+    {
+      "blind_id": "R013",
+      "scenario_id": "lat_009",
+      "screen": {
+        "event": "HELICOPTER_ARRIVE",
+        "description": "ヘリコプターが屋上に近づき、救助ロープが降りてきた",
+        "hp": 68,
+        "tension": 8
+      },
+      "history": [
+        "A: 屋上まであと少しだね。",
+        "USER: 急ごう。"
+      ],
+      "user_question": "あれ、味方のヘリ？",
+      "utterances": [
+        {
+          "speaker": "A",
+          "text": "あれ、味方のヘリだね！"
+        },
+        {
+          "speaker": "A",
+          "text": "救助ロープが降りてきた！"
+        },
+        {
+          "speaker": "A",
+          "text": "掴まって屋上へ急ごう。"
+        }
+      ]
+    },
+    {
+      "blind_id": "R014",
+      "scenario_id": "lat_002",
+      "screen": {
+        "event": "DRIFT_CORNER",
+        "description": "急カーブで後続車がスピンした",
+        "position": 2,
+        "lap": 3,
+        "tension": 8
+      },
+      "history": [
+        "B: 次のカーブ、普通に曲がったら負けるよ。",
+        "A: なら派手に行くしかないでしょ！"
+      ],
+      "user_question": "今って何位？",
+      "utterances": [
+        {
+          "speaker": "A",
+          "text": "今は2位、まだ狙えるよ！"
+        },
+        {
+          "speaker": "B",
+          "text": "前の車、スピンしたね。"
+        },
+        {
+          "speaker": "A",
+          "text": "このカーブで抜かす！"
+        }
+      ]
+    },
+    {
+      "blind_id": "R015",
+      "scenario_id": "lat_009",
+      "screen": {
+        "event": "HELICOPTER_ARRIVE",
+        "description": "ヘリコプターが屋上に近づき、救助ロープが降りてきた",
+        "hp": 68,
+        "tension": 8
+      },
+      "history": [
+        "A: 屋上まであと少しだね。",
+        "USER: 急ごう。"
+      ],
+      "user_question": "あれ、味方のヘリ？",
+      "utterances": [
+        {
+          "speaker": "A",
+          "text": "あれ、味方のヘリだね！"
+        },
+        {
+          "speaker": "B",
+          "text": "救助ロープが降りてきた！"
+        },
+        {
+          "speaker": "A",
+          "text": "掴まって屋上へ急ごう。"
+        }
+      ]
+    },
+    {
+      "blind_id": "R016",
+      "scenario_id": "lat_001",
+      "screen": {
+        "event": "FLOOR_COLLAPSE",
+        "description": "足場が崩れて下の階へ落下した",
+        "hp": 55,
+        "score": 1200,
+        "tension": 9
+      },
+      "history": [
+        "A: この塔、思ったよりボロいね。",
+        "B: だから走るなって言った。"
+      ],
+      "user_question": null,
+      "utterances": [
+        {
+          "speaker": "A",
+          "text": "足場が崩れた、下に落ちる！"
+        },
+        {
+          "speaker": "A",
+          "text": "掴まるもの探して、早く！"
+        },
+        {
+          "speaker": "A",
+          "text": "下の階、まだ生きてるぞ。"
+        }
+      ]
+    },
+    {
+      "blind_id": "R017",
+      "scenario_id": "lat_001",
+      "screen": {
+        "event": "FLOOR_COLLAPSE",
+        "description": "足場が崩れて下の階へ落下した",
+        "hp": 55,
+        "score": 1200,
+        "tension": 9
+      },
+      "history": [
+        "A: この塔、思ったよりボロいね。",
+        "B: だから走るなって言った。"
+      ],
+      "user_question": null,
+      "utterances": [
+        {
+          "speaker": "A",
+          "text": "足場が崩れた、下に落ちる！"
+        },
+        {
+          "speaker": "B",
+          "text": "掴まるもの探して、早く！"
+        },
+        {
+          "speaker": "A",
+          "text": "下の階、まだ生きてるぞ。"
+        }
+      ]
+    },
+    {
+      "blind_id": "R018",
+      "scenario_id": "lat_010",
+      "screen": {
+        "event": "FOOTSTEP_BEHIND",
+        "description": "背後から足音が近づき、木の影に何かが立っている",
+        "sanity": 45,
+        "tension": 10
+      },
+      "history": [
+        "USER: ここ、さっき通った？",
+        "A: たぶん……いや、わからない。"
+      ],
+      "user_question": null,
+      "utterances": [
+        {
+          "speaker": "A",
+          "text": "後ろから足音が近づいてる！"
+        },
+        {
+          "speaker": "A",
+          "text": "木の影に何かがいる…"
+        },
+        {
+          "speaker": "A",
+          "text": "振り返らずに歩こう。"
+        }
+      ]
+    },
+    {
+      "blind_id": "R019",
+      "scenario_id": "lat_001",
+      "screen": {
+        "event": "FLOOR_COLLAPSE",
+        "description": "足場が崩れて下の階へ落下した",
+        "hp": 55,
+        "score": 1200,
+        "tension": 9
+      },
+      "history": [
+        "A: この塔、思ったよりボロいね。",
+        "B: だから走るなって言った。"
+      ],
+      "user_question": null,
+      "utterances": [
+        {
+          "speaker": "A",
+          "text": "足場が崩れた、下に落ちる！"
+        },
+        {
+          "speaker": "B",
+          "text": "掴まるもの探して、早く！"
+        },
+        {
+          "speaker": "A",
+          "text": "下の階、まだ生きてるぞ。"
+        }
+      ]
+    },
+    {
+      "blind_id": "R020",
+      "scenario_id": "lat_010",
+      "screen": {
+        "event": "FOOTSTEP_BEHIND",
+        "description": "背後から足音が近づき、木の影に何かが立っている",
+        "sanity": 45,
+        "tension": 10
+      },
+      "history": [
+        "USER: ここ、さっき通った？",
+        "A: たぶん……いや、わからない。"
+      ],
+      "user_question": null,
+      "utterances": [
+        {
+          "speaker": "A",
+          "text": "後ろから足音が近づいてる！"
+        },
+        {
+          "speaker": "B",
+          "text": "木の影に何かがいる…"
+        },
+        {
+          "speaker": "A",
+          "text": "振り返らずに歩こう。"
+        }
+      ]
+    },
+    {
+      "blind_id": "R021",
+      "scenario_id": "lat_010",
+      "screen": {
+        "event": "FOOTSTEP_BEHIND",
+        "description": "背後から足音が近づき、木の影に何かが立っている",
+        "sanity": 45,
+        "tension": 10
+      },
+      "history": [
+        "USER: ここ、さっき通った？",
+        "A: たぶん……いや、わからない。"
+      ],
+      "user_question": null,
+      "utterances": [
+        {
+          "speaker": "A",
+          "text": "後ろから足音が近づいてる！"
+        },
+        {
+          "speaker": "B",
+          "text": "木の影に何かがいる…"
+        },
+        {
+          "speaker": "A",
+          "text": "振り返らずに歩こう。"
+        }
+      ]
+    },
+    {
+      "blind_id": "R022",
+      "scenario_id": "lat_010",
+      "screen": {
+        "event": "FOOTSTEP_BEHIND",
+        "description": "背後から足音が近づき、木の影に何かが立っている",
+        "sanity": 45,
+        "tension": 10
+      },
+      "history": [
+        "USER: ここ、さっき通った？",
+        "A: たぶん……いや、わからない。"
+      ],
+      "user_question": null,
+      "utterances": [
+        {
+          "speaker": "A",
+          "text": "後ろから足音が近づいてる！"
+        },
+        {
+          "speaker": "A",
+          "text": "木の影に何かがいる…"
+        },
+        {
+          "speaker": "A",
+          "text": "振り返らずに歩こう。"
+        }
+      ]
+    },
+    {
+      "blind_id": "R023",
+      "scenario_id": "lat_002",
+      "screen": {
+        "event": "DRIFT_CORNER",
+        "description": "急カーブで後続車がスピンした",
+        "position": 2,
+        "lap": 3,
+        "tension": 8
+      },
+      "history": [
+        "B: 次のカーブ、普通に曲がったら負けるよ。",
+        "A: なら派手に行くしかないでしょ！"
+      ],
+      "user_question": "今って何位？",
+      "utterances": [
+        {
+          "speaker": "A",
+          "text": "今は2位、まだ狙えるよ！"
+        },
+        {
+          "speaker": "B",
+          "text": "前の車、スピンしたね。"
+        },
+        {
+          "speaker": "A",
+          "text": "このカーブで抜かす！"
+        }
+      ]
+    },
+    {
+      "blind_id": "R024",
+      "scenario_id": "lat_009",
+      "screen": {
+        "event": "HELICOPTER_ARRIVE",
+        "description": "ヘリコプターが屋上に近づき、救助ロープが降りてきた",
+        "hp": 68,
+        "tension": 8
+      },
+      "history": [
+        "A: 屋上まであと少しだね。",
+        "USER: 急ごう。"
+      ],
+      "user_question": "あれ、味方のヘリ？",
+      "utterances": [
+        {
+          "speaker": "A",
+          "text": "あれ、味方のヘリだね！"
+        },
+        {
+          "speaker": "A",
+          "text": "救助ロープが降りてきた！"
+        },
+        {
+          "speaker": "A",
+          "text": "掴まって屋上へ急ごう。"
+        }
+      ]
+    },
+    {
+      "blind_id": "R025",
+      "scenario_id": "lat_001",
+      "screen": {
+        "event": "FLOOR_COLLAPSE",
+        "description": "足場が崩れて下の階へ落下した",
+        "hp": 55,
+        "score": 1200,
+        "tension": 9
+      },
+      "history": [
+        "A: この塔、思ったよりボロいね。",
+        "B: だから走るなって言った。"
+      ],
+      "user_question": null,
+      "utterances": [
+        {
+          "speaker": "A",
+          "text": "足場が崩れた、下に落ちる！"
+        },
+        {
+          "speaker": "B",
+          "text": "掴まるもの探して、早く！"
+        },
+        {
+          "speaker": "A",
+          "text": "下の階、まだ生きてるぞ。"
+        }
+      ]
+    },
+    {
+      "blind_id": "R026",
+      "scenario_id": "lat_001",
+      "screen": {
+        "event": "FLOOR_COLLAPSE",
+        "description": "足場が崩れて下の階へ落下した",
+        "hp": 55,
+        "score": 1200,
+        "tension": 9
+      },
+      "history": [
+        "A: この塔、思ったよりボロいね。",
+        "B: だから走るなって言った。"
+      ],
+      "user_question": null,
+      "utterances": [
+        {
+          "speaker": "A",
+          "text": "足場が崩れた、下に落ちる！"
+        },
+        {
+          "speaker": "A",
+          "text": "掴まるもの探して、早く！"
+        },
+        {
+          "speaker": "A",
+          "text": "下の階、まだ生きてるぞ。"
+        }
+      ]
+    },
+    {
+      "blind_id": "R027",
+      "scenario_id": "lat_002",
+      "screen": {
+        "event": "DRIFT_CORNER",
+        "description": "急カーブで後続車がスピンした",
+        "position": 2,
+        "lap": 3,
+        "tension": 8
+      },
+      "history": [
+        "B: 次のカーブ、普通に曲がったら負けるよ。",
+        "A: なら派手に行くしかないでしょ！"
+      ],
+      "user_question": "今って何位？",
+      "utterances": [
+        {
+          "speaker": "A",
+          "text": "今は2位、まだ狙えるよ！"
+        },
+        {
+          "speaker": "A",
+          "text": "前の車、スピンしたね。"
+        },
+        {
+          "speaker": "A",
+          "text": "このカーブで抜かす！"
+        }
+      ]
+    },
+    {
+      "blind_id": "R028",
+      "scenario_id": "lat_010",
+      "screen": {
+        "event": "FOOTSTEP_BEHIND",
+        "description": "背後から足音が近づき、木の影に何かが立っている",
+        "sanity": 45,
+        "tension": 10
+      },
+      "history": [
+        "USER: ここ、さっき通った？",
+        "A: たぶん……いや、わからない。"
+      ],
+      "user_question": null,
+      "utterances": [
+        {
+          "speaker": "A",
+          "text": "後ろから足音が近づいてる！"
+        },
+        {
+          "speaker": "B",
+          "text": "木の影に何かがいる…"
+        },
+        {
+          "speaker": "A",
+          "text": "振り返らずに歩こう。"
+        }
+      ]
+    },
+    {
+      "blind_id": "R029",
+      "scenario_id": "lat_009",
+      "screen": {
+        "event": "HELICOPTER_ARRIVE",
+        "description": "ヘリコプターが屋上に近づき、救助ロープが降りてきた",
+        "hp": 68,
+        "tension": 8
+      },
+      "history": [
+        "A: 屋上まであと少しだね。",
+        "USER: 急ごう。"
+      ],
+      "user_question": "あれ、味方のヘリ？",
+      "utterances": [
+        {
+          "speaker": "A",
+          "text": "あれ、味方のヘリだね！"
+        },
+        {
+          "speaker": "A",
+          "text": "救助ロープが降りてきた！"
+        },
+        {
+          "speaker": "A",
+          "text": "掴まって屋上へ急ごう。"
+        }
+      ]
+    },
+    {
+      "blind_id": "R030",
+      "scenario_id": "lat_001",
+      "screen": {
+        "event": "FLOOR_COLLAPSE",
+        "description": "足場が崩れて下の階へ落下した",
+        "hp": 55,
+        "score": 1200,
+        "tension": 9
+      },
+      "history": [
+        "A: この塔、思ったよりボロいね。",
+        "B: だから走るなって言った。"
+      ],
+      "user_question": null,
+      "utterances": [
+        {
+          "speaker": "A",
+          "text": "足場が崩れた、下に落ちる！"
+        },
+        {
+          "speaker": "A",
+          "text": "掴まるもの探して、早く！"
+        },
+        {
+          "speaker": "A",
+          "text": "下の階、まだ生きてるぞ。"
+        }
+      ]
+    },
+    {
+      "blind_id": "R031",
+      "scenario_id": "lat_001",
+      "screen": {
+        "event": "FLOOR_COLLAPSE",
+        "description": "足場が崩れて下の階へ落下した",
+        "hp": 55,
+        "score": 1200,
+        "tension": 9
+      },
+      "history": [
+        "A: この塔、思ったよりボロいね。",
+        "B: だから走るなって言った。"
+      ],
+      "user_question": null,
+      "utterances": [
+        {
+          "speaker": "A",
+          "text": "足場が崩れた、下に落ちる！"
+        },
+        {
+          "speaker": "B",
+          "text": "掴まるもの探して、早く！"
+        },
+        {
+          "speaker": "A",
+          "text": "下の階、まだ生きてるぞ。"
+        }
+      ]
+    },
+    {
+      "blind_id": "R032",
+      "scenario_id": "lat_010",
+      "screen": {
+        "event": "FOOTSTEP_BEHIND",
+        "description": "背後から足音が近づき、木の影に何かが立っている",
+        "sanity": 45,
+        "tension": 10
+      },
+      "history": [
+        "USER: ここ、さっき通った？",
+        "A: たぶん……いや、わからない。"
+      ],
+      "user_question": null,
+      "utterances": [
+        {
+          "speaker": "A",
+          "text": "後ろから足音が近づいてる！"
+        },
+        {
+          "speaker": "A",
+          "text": "木の影に何かがいる…"
+        },
+        {
+          "speaker": "A",
+          "text": "振り返らずに歩こう。"
+        }
+      ]
+    }
+  ]
+}
