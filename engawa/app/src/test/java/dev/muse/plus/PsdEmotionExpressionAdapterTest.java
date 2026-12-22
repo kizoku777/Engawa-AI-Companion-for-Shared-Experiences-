@@ -150,6 +150,36 @@ public class PsdEmotionExpressionAdapterTest {
         assertTrue("Guard must drastically reduce contradictions", full[1] + 20.0 < noGuard[1]);
     }
 
+    @Test
+    public void t3ExpressionBridgeNullSafeAndBubbleSynced() {
+        T3ExpressionBridge bridge = new T3ExpressionBridge();
+        var nullOut = bridge.evaluate(null);
+        assertTrue(nullOut.abstained());
+        assertEquals("normal_close", nullOut.presetKey());
+        assertEquals(SpeechBubbleStyle.Emotion.NORMAL, nullOut.bubbleEmotion());
+
+        var joyOut = bridge.evaluate(T3ExpressionBridge.SignalPacket.minimal(
+                1000L, "ゲーム", "やったー！大成功ですよーっ！", "joy", 0.85));
+        assertEquals("big_smile", joyOut.presetKey());
+        assertEquals(SpeechBubbleStyle.Emotion.JOY, joyOut.bubbleEmotion());
+        assertEquals("hop_happy", joyOut.motionHint());
+
+        var negOut = bridge.evaluate(T3ExpressionBridge.SignalPacket.minimal(
+                2000L, "雑談", "正直、今回は全然嬉しくないです。", "joy", 0.85));
+        assertNotEquals(SpeechBubbleStyle.Emotion.JOY, negOut.bubbleEmotion());
+        assertFalse(Set.of("big_smile", "smile_small", "wink_giggle", "smug_cat").contains(negOut.presetKey()));
+
+        var jokeOut = bridge.evaluate(new T3ExpressionBridge.SignalPacket(
+                3000L, "ゲーム", "ずるい笑", "なんてね、ちょっとずるいぞー笑",
+                "anger", 0.72, "", 0.0, 0.0, 0.5, 0.6, 0.2, 0.0,
+                false, "joke", false, 0.9, false, false, 0.0, 0.5, 1.0, "", "", false));
+        assertEquals("jito_tsukkomi", jokeOut.presetKey());
+        assertEquals(SpeechBubbleStyle.Emotion.TSUKKOMI, jokeOut.bubbleEmotion());
+
+        // Reset clears dedup & streak cleanly
+        bridge.reset();
+    }
+
     private static double[] evalJava(List<String> lines, PsdEmotionExpressionAdapter.Config cfg) throws Exception {
         PsdEmotionExpressionAdapter adapter = new PsdEmotionExpressionAdapter(cfg);
         int n = 0, fit = 0, contra = 0, nuance = 0;
