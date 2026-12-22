@@ -84,7 +84,7 @@ def main():
             out_dir = run_dir / cmd.get("out_dir", name)
             out_dir.mkdir(parents=True, exist_ok=True)
             script = scripts_dir / cmd["script"]
-            argv = [sys.executable, "-u", str(script)] + [str(a).replace("{OUT_DIR}", str(out_dir)) for a in cmd.get("args", [])]
+            argv = [sys.executable, "-u", str(script)] + [str(a).replace("{OUT_DIR}", str(out_dir)).replace("{RUN_DIR}", str(run_dir)) for a in cmd.get("args", [])]
             hard_timeout = float(cmd.get("hard_timeout_s", 1200))
             t0 = time.perf_counter()
             print(f"A4_REMOTE_CMD_START name={name} timeout={hard_timeout} cmd={' '.join(argv)}", flush=True)

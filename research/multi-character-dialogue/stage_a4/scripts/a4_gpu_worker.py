@@ -173,6 +173,20 @@ def build_plan(run_id: str, gpu: str, acq: dict) -> dict:
             ],
             "hard_timeout_s": limits["e2"] + 240,
         })
+    result_paths = []
+    for model in models:
+        tag = model.split("/")[-1].replace(".", "").replace("-", "_")
+        result_paths.append("{RUN_DIR}/latency_main_" + tag + "/results.jsonl")
+        result_paths.append("{RUN_DIR}/e2_methods_" + tag + "/results.jsonl")
+    commands.append({
+        "name": "quality_judge",
+        "script": "run_a4_latency_judge.py",
+        "out_dir": "quality_judge",
+        "args": ["--out-dir", "{OUT_DIR}", "--model", "Qwen/Qwen2.5-3B-Instruct", "--load-4bit",
+                 "--max-samples", "64", "--batch-size", "2", "--max-new-tokens", "100",
+                 "--max-total-seconds", "420", "--results"] + result_paths,
+        "hard_timeout_s": 900,
+    })
     return {
         "schema": "engawa-a4-latency-plan-v1",
         "run_id": run_id,
@@ -181,7 +195,7 @@ def build_plan(run_id: str, gpu: str, acq: dict) -> dict:
         "models": models,
         "scripts_dir": REMOTE_SCRIPTS,
         "commands": commands,
-        "note": "Real OSS model GPU latency/E2 comparison; local GPU comms=0; no paid API; timeouts/truncations/fillers count as failures.",
+        "note": "Real OSS model GPU latency/E2 comparison + auxiliary OSS LLM judge; local GPU comms=0; no paid API; timeouts/truncations/fillers count as failures.",
     }
 
 
@@ -385,7 +399,7 @@ def start_job(acq: dict):
         print("WORKER_FAILED_SETUP_DIRS", out[-300:])
         return
     uploads = []
-    for fname in ["a4_latency_core.py", "run_a4_latency_bench.py", "run_a4_e2_bench.py", "a4_remote_driver.py"]:
+    for fname in ["a4_latency_core.py", "run_a4_latency_bench.py", "run_a4_e2_bench.py", "run_a4_latency_judge.py", "a4_remote_driver.py"]:
         uploads.append(colab_upload(session, SCRIPTS / fname, f"{REMOTE_SCRIPTS}/{fname}"))
     plan_local = TEMP_DIR / f"plan_{run_id}.json"
     plan_local.write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")

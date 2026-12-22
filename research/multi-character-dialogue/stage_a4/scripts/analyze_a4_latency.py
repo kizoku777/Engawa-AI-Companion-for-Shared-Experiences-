@@ -89,6 +89,32 @@ def analyze_e2_dir(d: Path) -> str:
     return "\n".join(lines)
 
 
+def analyze_judge_dir(d: Path) -> str:
+    s = load_json(d / "summary.json")
+    if not s:
+        return f"### {d.name}\n\nsummary.json が見つかりません。\n"
+    meta = s.get("meta", {})
+    lines = [f"### {d.name}\n"]
+    lines.append(f"- judge model: `{meta.get('model')}` / GPU: `{meta.get('gpu')}` / dtype: `{meta.get('dtype')}` / samples={meta.get('samples_judged')} / parse_rate={fmt_pct((s.get('overall') or {}).get('parse_rate'))} / tokens={meta.get('tokens_total')}")
+    lines.append(f"- 注: 補助OSS Judge（Qwen2.5-3B）であり、最終的な独立/人間評価の代替ではない。")
+    lines.append("")
+    lines.append("| model | config | n | natural | interest | screen_fit | user_reply | repetition_low | completeness | overall |")
+    lines.append("|---|---|---:|---:|---:|---:|---:|---:|---:|---:|")
+    for k, c in sorted(s.get("by_config", {}).items()):
+        parts = k.split("|", 1)
+        model = parts[0]; cfg = parts[1] if len(parts) > 1 else ""
+        lines.append(f"| {model} | {cfg} | {c.get('n')} | {c.get('natural')} | {c.get('interest')} | {c.get('screen_fit')} | {c.get('user_reply')} | {c.get('repetition_low')} | {c.get('completeness')} | {c.get('overall')} |")
+    if s.get("by_method"):
+        lines.append("")
+        lines.append("| model | e2_method | mode | n | natural | interest | screen_fit | user_reply | completeness | overall |")
+        lines.append("|---|---|---|---:|---:|---:|---:|---:|---:|---:|")
+        for k, c in sorted(s.get("by_method", {}).items()):
+            parts = k.split("|")
+            lines.append(f"| {parts[0] if len(parts)>0 else ''} | {parts[1] if len(parts)>1 else ''} | {parts[2] if len(parts)>2 else ''} | {c.get('n')} | {c.get('natural')} | {c.get('interest')} | {c.get('screen_fit')} | {c.get('user_reply')} | {c.get('completeness')} | {c.get('overall')} |")
+    lines.append("")
+    return "\n".join(lines)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run-dir", required=True)
@@ -105,6 +131,8 @@ def main():
             parts.append(analyze_latency_dir(d))
         elif d.name.startswith("e2_"):
             parts.append(analyze_e2_dir(d))
+        elif d.name.startswith("quality_judge"):
+            parts.append(analyze_judge_dir(d))
     out.write_text("\n".join(parts), encoding="utf-8")
     print("ANALYZED", out)
 
