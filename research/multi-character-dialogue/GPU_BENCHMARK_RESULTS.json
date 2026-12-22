@@ -1,12 +1,12 @@
 {
   "schema": "engawa-gpu-benchmark-v1",
-  "updated_jst": "2026-12-22T20:32:00+09:00",
+  "updated_jst": "2026-12-22T21:23:00+09:00",
   "runs": [
     {
       "gpu": "T4",
       "session": "engawa-gpu-t4",
       "model": "Qwen/Qwen3-8B",
-      "status": "pending_model_load_and_first_generation",
+      "status": "superseded",
       "tokens_per_sec": null,
       "vram_used_gb": null,
       "tokens_per_cu": null,
@@ -14,6 +14,23 @@
       "n_ctx": 8,
       "dtype": "float16",
       "note": "placeholders UNKNOWN until log generation summary arrives"
+    },
+    {
+      "gpu": "T4",
+      "session": "engawa-gpu-t4",
+      "model": "Qwen/Qwen3-8B",
+      "status": "teacher_completed",
+      "records": 72,
+      "tokens_in": 76119,
+      "tokens_out": 23364,
+      "generation_seconds": 1692.1,
+      "tokens_per_sec_output": 13.81,
+      "load_seconds": 245.8,
+      "vram_used_gb": null,
+      "batch_size": 4,
+      "n_ctx": 8,
+      "dtype": "float16",
+      "judge_status": "pending"
     }
   ],
   "a100_l4_notes": "A100/L4 colab new attempts timed out/not READY; no CU consumed for those attempts"
