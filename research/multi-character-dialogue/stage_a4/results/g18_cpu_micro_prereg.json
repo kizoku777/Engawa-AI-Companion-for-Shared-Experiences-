@@ -1,0 +1,159 @@
+{
+  "schema": "engawa-g18-cpu-micro-prereg-v1",
+  "experiment_id": "A4-G18-CPU-MICRO-001",
+  "goal_id": "G18",
+  "created_jst": "2026-12-23T01:17:30+09:00",
+  "agent_model": "opencode-go/deepseek-v4.1-flash",
+  "research_evidence": false,
+  "achieved_claim": false,
+  "evidence_kind": "cpu_pipeline_validation_after_primary_timeout_not_gpu_target_evidence",
+  "primary_failure": {
+    "reason": "primary research agent turn was stopped because it was not done after 15m",
+    "branch": "t3/g18-latency-microscreen",
+    "commit": "b75f3700ca0c066d306bb47e3a7f28947b6a33ee",
+    "prior_smoke": {
+      "attempt_dir": "stage_a4/data/g18_cpu_pipeline_validation_20261222/attempt_0_7ae557604adf67be50417f59c2c2f167def9a775",
+      "model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "device": "CPU",
+      "dtype": "torch.float32",
+      "timeout_s": 8.0,
+      "load_seconds": 11.69,
+      "smoke_requests": 2,
+      "completed_smoke_rows": 2,
+      "tokens_out": [0, 0],
+      "prefill_ms": [11845.45, 13191.12],
+      "verdict": "SMOKE_FAILED",
+      "research_evidence": false
+    },
+    "diagnosis": "The 8s per-request timeout expired during CPU prefill (11.8-13.2s measured) before any token could be generated, so both smoke rows recorded tokens_out=0, timeout=true, raw='' and the runner aborted before the planned screen."
+  },
+  "alternative_method": {
+    "summary": "A smaller CPU-only pre-registered micro-pilot using local cached Qwen/Qwen2.5-0.5B-Instruct float32 greedy decoding, a realistic 120s per-request timeout, 2 frozen scenarios x 3 output formats at cap48 plus one custom cap24 row per scenario (8 rows total), streaming through the existing strict parsers and local metadata/display scheduler/quality heuristics in a4_latency_core. No GPU, no paid API, no network/model download.",
+    "scope_limit": "A 0.5B float32 CPU model is not the target GPU model/device and cannot support a G18 2-3s achievement claim. This run only validates the measurement pipeline, records real CPU first-utterance/full-generation timings and failure modes, and tests the primary-timeout diagnosis.",
+    "not_run": [
+      "GPU or 4-bit inference",
+      "paid DeepSeek API",
+      "Qwen3-1.7B/4B/8B target models",
+      "prefix KV cache comparison",
+      "vLLM/SGLang backend",
+      "human or independent quality judge"
+    ]
+  },
+  "model": {
+    "repo_id": "Qwen/Qwen2.5-0.5B-Instruct",
+    "resolved_snapshot_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "local_path": "C:/Users/junca/.cache/huggingface/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775",
+    "config_sha256": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
+    "model_safetensors_bytes": 988097824,
+    "device": "CPU",
+    "dtype": "float32",
+    "load_4bit": false,
+    "use_prefix_cache": false,
+    "non_thinking": true,
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "seed": 20261223,
+    "timeout_s": 120.0,
+    "stop_after_utterances": 4
+  },
+  "runtime": {
+    "wall_budget_s": 420.0,
+    "expected_requests": 8,
+    "python_expected": "3.15.2",
+    "torch_expected": "2.16.0+cpu",
+    "transformers_expected": "5.27.1",
+    "offline_env": {
+      "HF_HUB_OFFLINE": "1",
+      "TRANSFORMERS_OFFLINE": "1"
+    }
+  },
+  "requests": [
+    {
+      "id": "r01",
+      "scenario_id": "lat_001",
+      "mode": "duo",
+      "format": "custom",
+      "cap": 48,
+      "purpose": "primary smoke scenario/format/cap with realistic timeout"
+    },
+    {
+      "id": "r02",
+      "scenario_id": "lat_001",
+      "mode": "duo",
+      "format": "ndjson",
+      "cap": 48,
+      "purpose": "format comparison on duo scenario"
+    },
+    {
+      "id": "r03",
+      "scenario_id": "lat_001",
+      "mode": "duo",
+      "format": "json_min",
+      "cap": 48,
+      "purpose": "format comparison on duo scenario"
+    },
+    {
+      "id": "r04",
+      "scenario_id": "lat_002",
+      "mode": "single",
+      "format": "custom",
+      "cap": 48,
+      "purpose": "single mode with user question, custom format"
+    },
+    {
+      "id": "r05",
+      "scenario_id": "lat_002",
+      "mode": "single",
+      "format": "ndjson",
+      "cap": 48,
+      "purpose": "single mode with user question, ndjson format"
+    },
+    {
+      "id": "r06",
+      "scenario_id": "lat_002",
+      "mode": "single",
+      "format": "json_min",
+      "cap": 48,
+      "purpose": "single mode with user question, json_min format"
+    },
+    {
+      "id": "r07",
+      "scenario_id": "lat_001",
+      "mode": "duo",
+      "format": "custom",
+      "cap": 24,
+      "purpose": "cap24 truncation/failure accounting check on same scenario"
+    },
+    {
+      "id": "r08",
+      "scenario_id": "lat_002",
+      "mode": "single",
+      "format": "custom",
+      "cap": 24,
+      "purpose": "cap24 truncation/failure accounting check on single scenario"
+    }
+  ],
+  "predictions": [
+    {
+      "id": "P1",
+      "description": "With timeout_s=120 all 8 frozen requests emit at least 1 token and complete without timeout (primary 0-token timeouts were budget-induced)."
+    },
+    {
+      "id": "P2a",
+      "description": "0 rows meet G18 first-meaningful <=1000ms on CPU."
+    },
+    {
+      "id": "P2b",
+      "description": "0 rows meet G18 full-generation <=3000ms on CPU."
+    },
+    {
+      "id": "P3",
+      "description": "Every non-error row has prefill_ms > 8000ms, explaining the primary 8s timeout."
+    },
+    {
+      "id": "P4",
+      "description": "No fake JSON closure: parser results are accepted as-is and truncated/invalid payloads remain strict_success=false."
+    }
+  ],
+  "decision_rule": "This is observational CPU pipeline validation only. Run completes if all 8 rows are recorded within a 420s wall budget. Regardless of outcomes: achieved_claim=false, research_evidence=false, G18 remains RESEARCHING, and no GPU/paid API is invoked."
+}
