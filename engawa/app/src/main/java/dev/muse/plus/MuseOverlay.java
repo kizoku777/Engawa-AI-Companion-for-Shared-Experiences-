@@ -204,7 +204,13 @@ public final class MuseOverlay extends Service {
     private boolean doubleBlink;
     private long blinkUntil;
     private WebpMascot mascot;
+    private PsdTachieDrawable psdMascot;
+    private final PsdEmotionExpressionAdapter psdEmotionAdapter = new PsdEmotionExpressionAdapter();
+    private String lastPsdDiagSig = "";
     private boolean destroyed;
+    private boolean psdPackActive() {
+        return store.flag("usePsdTachie") && psdMascot != null && psdMascot.isReady();
+    }
     private boolean nativePack(){return mascot!=null && (store.flag("useWebp") || store.text("characterPack","").isEmpty());}
     private AnimationSpec animation;
     private long animationStarted;
@@ -283,7 +289,72 @@ public final class MuseOverlay extends Service {
             // While watching, the interrupted tea or book stays in hand (PNG packs with cup/book layers).
             if (stage.equals("watch") && !life.prop().isEmpty()) stage = "watch_" + life.prop();
             String frameKey = stage + "/" + expression + "/" + blink + "/" + mouth;
-            if(nativePack()){
+            if (psdPackActive()) {
+                if (badge.getBackground() != psdMascot) {
+                    badge.setBackground(psdMascot);
+                    badge.setText("");
+                }
+                badge.setScaleY(1f);
+                String targetExpr = expression;
+                if (store.flag(PsdEmotionExpressionAdapter.PREF_ENABLED)) {
+                    var cont = mood != null && mood.continuity() != null ? mood.continuity().snapshot(now) : null;
+                    OccAppraisal.Reading occReading = null;
+                    double truthConf = 0.9;
+                    boolean truthContested = false;
+                    try {
+                        var wm = worldModel();
+                        if (wm != null && wm.companion() != null) {
+                            occReading = wm.companion().appraisal().peek(now);
+                            var tm = wm.companion().truth();
+                            truthContested = tm.hasContestedClaim();
+                            truthConf = tm.averageConfidence();
+                        }
+                    } catch (RuntimeException ignored) {}
+                    String aiLine = (bubble != null && !bubble.isEmpty()) ? bubble : "";
+                    String humorMode = "none";
+                    boolean humorSerious = "勉強".equals(activity) || "読書".equals(activity);
+                    if (bubbleEmotion == SpeechBubbleStyle.Emotion.TSUKKOMI || "ツッコミ".equals(bubbleStyle)) {
+                        humorMode = "tsukkomi";
+                    } else if ("冗談".equals(bubbleStyle) || "皮肉".equals(bubbleStyle)) {
+                        humorMode = "皮肉".equals(bubbleStyle) ? "irony" : "joke";
+                    }
+                    String embodiedClip = "";
+                    try {
+                        if (embodied != null && embodied.activeId() != null) embodiedClip = embodied.activeId();
+                    } catch (RuntimeException ignored) {}
+                    double moodVal = mood != null ? mood.valence() : 0.0;
+                    double moodAro = mood != null ? mood.activation() : 0.2;
+                    double moodEng = mood != null ? mood.energy() : 0.6;
+                    double moodSlp = mood != null ? mood.sleepiness() : 0.2;
+                    double personaExp = Math.max(0.55, Math.min(1.45, store.number("gestureAmplitude", 75) / 75.0));
+                    double familiarity = Math.max(0.0, Math.min(1.0, store.number("bondScore", 50) / 100.0));
+                    double sharedHist = Math.max(-1.0, Math.min(1.0, moodVal * 0.5 + (familiarity - 0.5) * 0.6));
+                    boolean userDistress = bubbleEmotion == SpeechBubbleStyle.Emotion.SAD || "sad".equals(expression);
+                    var ctx = PsdEmotionExpressionAdapter.fromRuntime(
+                            activity, expression, moodVal, moodAro, moodEng, moodSlp,
+                            occReading, cont,
+                            aiLine, "", "", userDistress,
+                            humorMode, humorSerious,
+                            truthConf, truthContested,
+                            false, sharedHist, familiarity,
+                            personaExp, embodiedClip,
+                            occReading != null && occReading.evidenceId != null ? occReading.evidenceId : "");
+                    var decision = psdEmotionAdapter.decide(now, ctx);
+                    targetExpr = decision.presetKey();
+                    if (BuildConfig.DEBUG) {
+                        String diagSig = targetExpr + "|" + decision.phase() + "|" + aiLine;
+                        if (!diagSig.equals(lastPsdDiagSig)) {
+                            lastPsdDiagSig = diagSig;
+                            PsdEmotionDiagnostics.record(now, aiLine, decision);
+                        }
+                    }
+                }
+                psdMascot.update(targetExpr, stage, speaking, mouth, blink,
+                        !store.flag("disableBreathing"), saving,
+                        store.number("gestureAmplitude", 75) / 75f);
+                shownExpression = expression;
+                shownFrame = "";
+            } else if(nativePack()){
                 if(badge.getBackground()!=mascot){badge.setBackground(mascot);badge.setText("");}
                 mascot.setFacing(posture.facing().name().toLowerCase(java.util.Locale.ROOT), posture.angle());
                 mascot.update(expression,stage,life.elapsedInAction(),restMove!=null&&restMove.isRunning(),
@@ -732,6 +803,25 @@ public final class MuseOverlay extends Service {
         CompanionMemory.get(this);
         var power=getSystemService(PowerManager.class);
         new Thread(()->{
+            try {
+                if (PsdLayerPack.hasImported(this)) {
+                    var mapping = PsdLayerPack.loadDefaultMapping(this);
+                    var psdArt = new PsdTachieDrawable(this, mapping);
+                    main.post(() -> {
+                        if (destroyed) return;
+                        psdMascot = psdArt;
+                        if (psdPackActive() && badge != null && !expanded) {
+                            badge.animate().cancel();
+                            badge.setTranslationY(0);
+                            badge.setBackground(psdArt);
+                            badge.setText("");
+                            shownFrame = "";
+                        }
+                    });
+                }
+            } catch (Exception | OutOfMemoryError failure) {
+                android.util.Log.w("Engawa", "PSD tachie unavailable", failure);
+            }
             try{
                 var art=new WebpMascot(getAssets(),power::isInteractive,512);
                 try {
@@ -3472,6 +3562,8 @@ public final class MuseOverlay extends Service {
         if (active == this) active = null;
         // Phase 14: session-scoped SHADOW counters and privacy-minimized log are cleared on stop/destroy.
         SpontaneousSpeechIntegration.resetSession();
+        PsdEmotionDiagnostics.clear();
+        psdEmotionAdapter.reset();
         stage8GateSignals.reset();
         embodiedReactionScheduler.reset();
         ShadowEvaluationLog.bumpEpoch();

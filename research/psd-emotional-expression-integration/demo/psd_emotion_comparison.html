@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Engawa PSD感情・しぐさ統合 比較デモ（10分長時間対応・画像埋込ゼロ）</title>
+<style>
+  :root {
+    --bg:#080a10; --card:#121622; --panel:#181d2c; --text:#eef2fa;
+    --muted:#98a4be; --gold:#e6c37e; --blue:#8ab8ff; --ok:#4ad08c;
+    --bad:#ff6b78; --abst:#f0c05a; --border:rgba(230,195,126,0.22);
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; padding:16px; background:var(--bg); color:var(--text);
+    font-family:"Yu Gothic UI","Meiryo",system-ui,sans-serif;
+    display:flex; flex-direction:column; align-items:center; gap:10px;
+  }
+  h1 { margin:0; font-size:18px; }
+  .sub { font-size:12px; color:var(--muted); text-align:center; }
+  .bar {
+    display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:center;
+    background:var(--card); border:1px solid var(--border); border-radius:12px; padding:10px 14px;
+    max-width:1260px; width:100%;
+  }
+  button, select, input[type=file] {
+    font-family:inherit; font-size:12.5px; color:var(--text); background:#1c2233;
+    border:1px solid rgba(255,255,255,0.16); border-radius:8px; padding:6px 10px; cursor:pointer;
+  }
+  button.active { background:var(--gold); color:#111; border-color:var(--gold); font-weight:700; }
+  .origin-tag {
+    display:inline-block; font-size:11px; padding:2px 8px; border-radius:99px;
+    background:rgba(138,184,255,0.16); color:var(--blue); border:1px solid rgba(138,184,255,0.4);
+  }
+  .main { display:flex; flex-wrap:wrap; gap:14px; max-width:1260px; width:100%; justify-content:center; }
+  .compare { flex:2; min-width:620px; display:flex; flex-direction:column; gap:10px; }
+  .scene-box { background:var(--card); border:1px solid rgba(138,184,255,0.28); border-radius:12px; padding:12px 14px; }
+  .scene-box .meta { font-size:12px; color:var(--gold); margin-bottom:4px; }
+  .scene-box .user-u { font-size:13px; color:#b8c6e2; margin-bottom:4px; }
+  .scene-box .utt { font-size:15px; font-weight:700; }
+  .stages { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .stage-card {
+    background:var(--card); border:1px solid var(--border); border-radius:14px; padding:12px;
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+  }
+  .stage-head { width:100%; display:flex; justify-content:space-between; align-items:center; }
+  .badge { font-size:11px; padding:2px 8px; border-radius:99px; font-weight:700; }
+  .v-PASS { background:rgba(74,208,140,0.2); color:var(--ok); border:1px solid var(--ok); }
+  .v-CONTRADICTION { background:rgba(255,107,120,0.22); color:var(--bad); border:1px solid var(--bad); }
+  .v-ABSTAIN { background:rgba(240,192,90,0.2); color:var(--abst); border:1px solid var(--abst); }
+  .v-MISMATCH { background:rgba(240,192,90,0.16); color:#f6b06b; border:1px solid #f6b06b; }
+  canvas { border-radius:10px; background:radial-gradient(circle at 50% 48%, #22293e 0%, #0e111b 75%); max-width:100%; }
+  .detail { width:100%; background:var(--panel); border-radius:8px; padding:8px 10px; font-size:12px; line-height:1.55; }
+  .detail b { color:var(--gold); }
+  .chips { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; }
+  .chip { font-size:10px; padding:1px 6px; border-radius:4px; background:#242e48; color:#9fc0ff; border:1px solid rgba(138,184,255,0.25); }
+  .list-panel {
+    flex:1; min-width:310px; max-height:760px; overflow-y:auto;
+    background:var(--card); border:1px solid var(--border); border-radius:14px; padding:10px;
+    display:flex; flex-direction:column; gap:6px;
+  }
+  .item {
+    text-align:left; width:100%; padding:8px 10px; border-radius:8px;
+    background:#171c2b; border:1px solid rgba(255,255,255,0.08);
+    display:flex; flex-direction:column; gap:2px;
+  }
+  .item.active { border-color:var(--gold); background:#232c45; }
+  .item .t { font-size:12px; font-weight:700; display:flex; justify-content:space-between; }
+  .item .u { font-size:11.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .scrub { width:100%; display:flex; align-items:center; gap:8px; font-size:12px; color:var(--gold); }
+  .scrub input { flex:1; }
+</style>
+</head>
+<body>
+  <h1>Engawa PSD感情・しぐさ統合 比較デモ（画像埋込ゼロ・ローカル読込式）</h1>
+  <div class="sub">手元の <code>itako1.01.psd</code> または <code>東北イタコ立ち素材.zip</code> を選ぶと実レイヤー60fpsで比較できます。既存Helium動作は一切変更していません。</div>
+
+  <div class="bar">
+    <label>ローカル素材: <input type="file" id="psdFile" accept=".psd,.zip" /></label>
+    <span id="loadStatus" style="font-size:12px;color:var(--gold);">未読込（シルエット表示）</span>
+    <span>|</span>
+    <button id="modeLong" class="active">10分長時間シナリオ (3種)</button>
+    <button id="modeEval">V1評価ケース比較</button>
+    <select id="longSelect"></select>
+    <button id="btnAuto">▶ 自動再生</button>
+  </div>
+
+  <div class="bar" id="evalFilterBar" style="display:none;">
+    <button class="flt active" data-f="all">すべて</button>
+    <button class="flt" data-f="win_over_a">A破綻→E改善</button>
+    <button class="flt" data-f="temporal">時系列</button>
+    <button class="flt" data-f="failure_case">失敗・注意</button>
+  </div>
+
+  <div class="bar" id="scrubBar">
+    <span class="origin-tag">合成会話ログ（実アダプター論理経路を通過）</span>
+    <div class="scrub">
+      <span id="timeLbl">00:00 / 10:00</span>
+      <input type="range" id="scrubber" min="0" max="35" value="0" />
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="compare">
+      <div class="scene-box">
+        <div class="meta" id="scMeta">読込中…</div>
+        <div class="user-u" id="scUser"></div>
+        <div class="utt" id="scUtt"></div>
+      </div>
+      <div class="stages">
+        <div class="stage-card">
+          <div class="stage-head"><strong id="lblLeft">A_naive_occ</strong><span class="badge" id="verLeft">-</span></div>
+          <canvas id="cvL" width="300" height="360"></canvas>
+          <div class="detail" id="detLeft"></div>
+        </div>
+        <div class="stage-card">
+          <div class="stage-head"><strong id="lblRight">E_full</strong><span class="badge" id="verRight">-</span></div>
+          <canvas id="cvR" width="300" height="360"></canvas>
+          <div class="detail" id="detRight"></div>
+        </div>
+      </div>
+    </div>
+    <div class="list-panel" id="sceneList"></div>
+  </div>
+
+<script>
+const PRESET_LABELS = {
+  normal_open:"① 通常(口開)", normal_close:"② 通常(口閉)", smile_small:"③ 笑顔小",
+  normal2_open:"④ 通常2(目閉口開)", normal2_close:"⑤ 表情2(目閉口閉)", surprise:"⑥ びっくり",
+  shy_happy:"⑦ 照れ+嬉", big_smile:"⑧ 大笑顔", sparkle_excited:"⑨ キラキラ",
+  smug_cat:"⑩ ドヤ顔", jito_tsukkomi:"⑪ ジト目", angry_shout:"⑫ 怒り",
+  question:"⑬ 疑問", confused:"⑭ 混乱", sweat_panic:"⑮ 焦り・汗",
+  shock_scream:"⑯ 絶叫", sleepy_calm:"⑰ 眠い・安心", wink_giggle:"⑱ 爆笑"
+};
+const PRESET_SPECS = {
+  normal_open:{eye:1,mouth:17,brow:1,emo:null,ov:[]}, normal_close:{eye:1,mouth:8,brow:1,emo:null,ov:[]},
+  smile_small:{eye:16,mouth:16,brow:2,emo:null,ov:[]}, normal2_open:{eye:11,mouth:16,brow:1,emo:null,ov:[]},
+  normal2_close:{eye:11,mouth:8,brow:1,emo:null,ov:[]}, surprise:{eye:19,mouth:15,brow:8,emo:null,ov:[]},
+  shy_happy:{eye:6,mouth:15,brow:8,emo:null,ov:[7]}, big_smile:{eye:16,mouth:2,brow:2,emo:null,ov:[9]},
+  sparkle_excited:{eye:8,mouth:17,brow:2,emo:1,ov:[]}, smug_cat:{eye:9,mouth:12,brow:9,emo:null,ov:[]},
+  jito_tsukkomi:{eye:10,mouth:9,brow:4,emo:null,ov:[]}, angry_shout:{eye:9,mouth:10,brow:6,emo:6,ov:[]},
+  question:{eye:17,mouth:18,brow:9,emo:4,ov:[]}, confused:{eye:4,mouth:7,brow:3,emo:7,ov:[]},
+  sweat_panic:{eye:12,mouth:7,brow:3,emo:3,ov:[8]}, shock_scream:{eye:19,mouth:13,brow:8,emo:5,ov:[8]},
+  sleepy_calm:{eye:5,mouth:14,brow:1,emo:null,ov:[]}, wink_giggle:{eye:6,mouth:19,brow:2,emo:null,ov:[9]}
+};
+
+let mode = "long";
+let longScenarios = [];
+let longIdx = 0;
+let evalScenarios = [];
+let evalFilter = "all";
+let curItems = [];
+let curIdx = 0;
+let autoPlay = false;
+let segStart = performance.now();
+const sprites = {};
+let pivot = { x:260, y:620, w:520, h:640 };
+
+const longSelect = document.getElementById("longSelect");
+const scrubber = document.getElementById("scrubber");
+const btnAuto = document.getElementById("btnAuto");
+const modeLong = document.getElementById("modeLong");
+const modeEval = document.getElementById("modeEval");
+
+modeLong.onclick = () => {
+  mode = "long"; modeLong.classList.add("active"); modeEval.classList.remove("active");
+  longSelect.style.display = ""; document.getElementById("scrubBar").style.display = "";
+  document.getElementById("evalFilterBar").style.display = "none";
+  refreshItems();
+};
+modeEval.onclick = () => {
+  mode = "eval"; modeEval.classList.add("active"); modeLong.classList.remove("active");
+  longSelect.style.display = "none"; document.getElementById("scrubBar").style.display = "none";
+  document.getElementById("evalFilterBar").style.display = "";
+  refreshItems();
+};
+longSelect.onchange = () => { longIdx = Number(longSelect.value); refreshItems(); };
+scrubber.oninput = () => { curIdx = Number(scrubber.value); segStart = performance.now(); updateView(); };
+btnAuto.onclick = () => {
+  autoPlay = !autoPlay; btnAuto.classList.toggle("active", autoPlay);
+  btnAuto.textContent = autoPlay ? "⏸ 停止" : "▶ 自動再生"; segStart = performance.now();
+};
+document.querySelectorAll(".flt").forEach(b => b.onclick = () => {
+  evalFilter = b.dataset.f;
+  document.querySelectorAll(".flt").forEach(x => x.classList.toggle("active", x === b));
+  refreshItems();
+});
+
+function refreshItems() {
+  if (mode === "long" && longScenarios[longIdx]) {
+    curItems = longScenarios[longIdx].turns;
+    scrubber.max = Math.max(0, curItems.length - 1);
+  } else {
+    curItems = evalFilter === "all" ? evalScenarios : evalScenarios.filter(s => s.tag === evalFilter);
+    if (!curItems.length) curItems = evalScenarios;
+  }
+  curIdx = 0;
+  segStart = performance.now();
+  updateView();
+}
+
+function getLeftRight() {
+  return mode === "long" ? ["A_naive_occ", "E_full"] : ["A_simple_label", "E_full_integrated"];
+}
+
+function renderList() {
+  const box = document.getElementById("sceneList");
+  box.innerHTML = "";
+  const [lk, rk] = getLeftRight();
+  curItems.forEach((s, i) => {
+    const b = document.createElement("button");
+    b.className = "item" + (i === curIdx ? " active" : "");
+    const title = mode === "long"
+      ? `${s.time_label} · T${s.turn} (${s.activity})`
+      : `${s.id} · ${s.category}`;
+    const lp = s.methods[lk]?.preset || "";
+    const rp = s.methods[rk]?.preset || "";
+    const utt = mode === "long" ? (s.ai_utterance || s.user_utterance || "(静観)") : (s.utterance || "(無言)");
+    b.innerHTML = `<div class="t"><span>${title}</span><span>${lp===rp?"=":"→"}</span></div><div class="u">${utt}</div>`;
+    b.onclick = () => { curIdx = i; segStart = performance.now(); updateView(); };
+    box.appendChild(b);
+  });
+}
+
+function updateView() {
+  const s = curItems[curIdx];
+  if (!s) return;
+  const [lk, rk] = getLeftRight();
+  if (mode === "long") {
+    scrubber.value = curIdx;
+    document.getElementById("timeLbl").textContent = `${s.time_label} / 10:00 (T${s.turn})`;
+    document.getElementById("scMeta").textContent =
+      `${longScenarios[longIdx].title} ｜ ${s.time_label} ｜ 活動:${s.activity} ｜ OCC:${s.occ_dominant}(${s.occ_intensity}) ｜ 信頼度:${s.confidence}${s.contested?"(矛盾)":""} ｜ 親密度:${s.familiarity} ｜ 人格:${s.persona_expressiveness}`;
+    document.getElementById("scUser").textContent = s.user_utterance ? `ユーザー: 「${s.user_utterance}」` : "ユーザー: （無言）";
+    document.getElementById("scUtt").textContent = s.ai_utterance ? `AI: 「${s.ai_utterance}」` : "AI: （静観・非言語）";
+  } else {
+    document.getElementById("scMeta").textContent = `${s.id} ｜ ${s.category} ｜ 活動:${s.activity} ｜ OCC:${s.occ_dominant}(${s.occ_intensity})`;
+    document.getElementById("scUser").textContent = `状況: ${s.user_situation || "-"}`;
+    document.getElementById("scUtt").textContent = s.utterance ? `AI: 「${s.utterance}」` : "（無言）";
+  }
+  const showSide = (k, lblId, verId, detId) => {
+    const o = s.methods[k];
+    document.getElementById(lblId).textContent = k;
+    const vb = document.getElementById(verId);
+    const ver = o.verdict || (o.abstained ? "ABSTAIN" : "PASS");
+    vb.textContent = ver;
+    vb.className = "badge v-" + ver;
+    const chips = (o.contributors || []).map(c => `<span class="chip">${c}</span>`).join("");
+    document.getElementById(detId).innerHTML =
+      `<b>表情:</b> ${PRESET_LABELS[o.preset]||o.preset} (<code>${o.preset}</code>)<br>` +
+      `<b>しぐさ:</b> <code>${o.motion}</code> ｜ <b>遅延:</b> ${o.lag_ms}ms ｜ <b>保持:</b> ${o.hold_ms}ms<br>` +
+      `<b>理由:</b> ${o.reason}` +
+      (chips ? `<div class="chips">${chips}</div>` : "");
+  };
+  showSide(lk, "lblLeft", "verLeft", "detLeft");
+  showSide(rk, "lblRight", "verRight", "detRight");
+  renderList();
+}
+
+function motionParams(kind, lt) {
+  const s = Math.sin, env = Math.exp(-lt * 4.5);
+  if (kind === "jump") return { dx:0, dy:(lt<0.28?-26*s(lt/0.28*Math.PI):-4*env), rot:0 };
+  if (kind === "hop_happy") return { dx:3*s(lt*2.9), dy:-14*Math.abs(s(lt*5.8)), rot:2*s(lt*2.9) };
+  if (kind === "angry_shake") return { dx:5*s(lt*46)*Math.exp(-lt*2), dy:-5*Math.abs(s(lt*7))*Math.exp(-lt*1.5), rot:1.2*s(lt*23)*Math.exp(-lt*2.2) };
+  if (kind === "panic_shiver") return { dx:4*s(lt*52), dy:-2*Math.abs(s(lt*20)), rot:s(lt*40) };
+  if (kind === "big_shock") return { dx:6*s(lt*55)*Math.exp(-lt*2.8), dy:(lt<0.24?-32*s(lt/0.24*Math.PI):0), rot:1.6*s(lt*32)*Math.exp(-lt*3) };
+  if (kind === "question_tilt") return { dx:0, dy:-3*env, rot:4*(1-Math.exp(-lt*9)) };
+  if (kind === "tilt_side") return { dx:-2, dy:0, rot:-3.2*(1-Math.exp(-lt*10)) };
+  if (kind === "laugh_bounce") return { dx:0, dy:-11*Math.abs(s(lt*9.5)), rot:2*s(lt*4.7) };
+  if (kind === "shy_sway") return { dx:5*s(lt*3.8), dy:-2*Math.abs(s(lt*3.8)), rot:2*s(lt*3.8) };
+  if (kind === "slow_drift") return { dx:3*s(lt*1.5), dy:3*s(lt*2.1), rot:1.2*s(lt*1.5) };
+  return { dx:0, dy:2*s(lt*2.4), rot:0.4*s(lt*1.4) };
+}
+
+function drawCanvas(cv, k, lt) {
+  const ctx = cv.getContext("2d");
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  const s = curItems[curIdx];
+  if (!s) return;
+  const o = s.methods[k];
+  const m = motionParams(o.motion, lt);
+  ctx.fillStyle = "rgba(0,0,0,0.4)";
+  ctx.beginPath(); ctx.ellipse(cv.width/2 + m.dx*0.3, 336, 72, 9, 0, 0, Math.PI*2); ctx.fill();
+  const sp = sprites[o.preset];
+  if (sp) {
+    ctx.save(); ctx.translate(cv.width/2 + m.dx, 336 + m.dy); ctx.rotate(m.rot * Math.PI/180);
+    ctx.scale(0.49, 0.49); ctx.drawImage(sp, -pivot.x, -pivot.y, pivot.w, pivot.h); ctx.restore();
+  } else {
+    ctx.save(); ctx.translate(cv.width/2 + m.dx, 336 + m.dy); ctx.rotate(m.rot * Math.PI/180);
+    ctx.fillStyle = o.verdict === "CONTRADICTION" ? "#4e232a" : "#222c44";
+    ctx.strokeStyle = o.verdict === "CONTRADICTION" ? "#ff6b78" : "#8ab8ff";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(-62, -160, 124, 155, 22); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, -205, 52, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#eef2fa"; ctx.font = "bold 13px Yu Gothic UI, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(PRESET_LABELS[o.preset] || o.preset, 0, -200);
+    ctx.fillStyle = "#e6c37e"; ctx.font = "11px monospace"; ctx.fillText(o.motion, 0, -100);
+    ctx.restore();
+  }
+}
+
+function loop(now) {
+  if (autoPlay && curItems.length && now - segStart >= 2400) {
+    curIdx = (curIdx + 1) % curItems.length;
+    segStart = now; updateView();
+  }
+  const [lk, rk] = getLeftRight();
+  const lt = (now - segStart) / 1000;
+  drawCanvas(document.getElementById("cvL"), lk, lt);
+  drawCanvas(document.getElementById("cvR"), rk, lt);
+  requestAnimationFrame(loop);
+}
+
+// Local-only PSD v1 & ZIP loader (zero upload, zero base64 embedded)
+function decodePackBitsRows(buf, off, rows, cols) {
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  const out = new Uint8Array(rows * cols); let dp = off + rows * 2;
+  for (let r = 0; r < rows; r++) {
+    const rc = dv.getUint16(off + r * 2, false), end = dp + rc; let dst = r * cols, dstEnd = dst + cols;
+    while (dp < end && dst < dstEnd) {
+      const n = buf[dp++];
+      if (n < 128) { const c = n+1; out.set(buf.subarray(dp, dp+Math.min(c, dstEnd-dst)), dst); dp+=c; dst+=c; }
+      else if (n > 128) { const c = 257-n, v = buf[dp++]; out.fill(v, dst, Math.min(dst+c, dstEnd)); dst+=c; }
+    }
+    dp = end;
+  }
+  return out;
+}
+async function extractPsdFromZip(ab) {
+  const u8 = new Uint8Array(ab), dv = new DataView(ab); let pos = 0;
+  while (pos + 30 <= u8.length && dv.getUint32(pos, true) === 0x04034b50) {
+    const method = dv.getUint16(pos+8, true), compSize = dv.getUint32(pos+18, true),
+          fnLen = dv.getUint16(pos+26, true), exLen = dv.getUint16(pos+28, true);
+    const name = new TextDecoder().decode(u8.subarray(pos+30, pos+30+fnLen));
+    const start = pos+30+fnLen+exLen;
+    if (name.toLowerCase().endsWith(".psd")) {
+      const raw = u8.subarray(start, start+compSize);
+      if (method === 0) return raw.buffer.slice(raw.byteOffset, raw.byteOffset+raw.byteLength);
+      const ds = new DecompressionStream("deflate-raw");
+      const w = ds.writable.getWriter(); w.write(raw); w.close();
+      return await new Response(ds.readable).arrayBuffer();
+    }
+    pos = start + compSize;
+  }
+  throw new Error("ZIP内に .psd が見つかりません");
+}
+function parsePsdAndBuildSprites(ab) {
+  const u8 = new Uint8Array(ab), dv = new DataView(ab);
+  let pos = 14; const H = dv.getUint32(pos, false); pos+=4; const W = dv.getUint32(pos, false); pos+=8;
+  pos += 4 + dv.getUint32(pos, false); pos += 4 + dv.getUint32(pos, false); pos += 8;
+  const count = Math.abs(dv.getInt16(pos, false)); pos += 2;
+  const layers = [];
+  for (let i = 0; i < count; i++) {
+    const top=dv.getInt32(pos,false), left=dv.getInt32(pos+4,false), bottom=dv.getInt32(pos+8,false), right=dv.getInt32(pos+12,false), nch=dv.getUint16(pos+16,false);
+    pos += 18; const chInfo = [];
+    for (let c=0;c<nch;c++){ chInfo.push([dv.getInt16(pos,false), dv.getUint32(pos+2,false)]); pos+=6; }
+    pos += 12; const extraEnd = pos + 4 + dv.getUint32(pos, false); pos += 4;
+    pos += 4 + dv.getUint32(pos, false); pos += 4 + dv.getUint32(pos, false);
+    const nl = u8[pos++]; pos += nl + ((4-((1+nl)%4))%4);
+    let uname="", st=0;
+    while (pos+12<=extraEnd) {
+      pos+=4; const key=String.fromCharCode(...u8.subarray(pos,pos+4)); pos+=4;
+      const alen=dv.getUint32(pos,false); pos+=4;
+      if (key==="luni" && alen>=4) {
+        const ul=dv.getUint32(pos,false), chars=[];
+        for (let k=0;k<ul;k++) chars.push(dv.getUint16(pos+4+k*2,false));
+        uname=String.fromCharCode(...chars).replace(/\0/g,"");
+      } else if ((key==="lsct"||key==="lsdk") && alen>=4) st=dv.getUint32(pos,false);
+      pos += alen + (alen%2);
+    }
+    pos = extraEnd;
+    layers.push({idx:i,name:uname,left,top,right,bottom,st,chInfo,ch:{}});
+  }
+  for (const l of layers) {
+    const lw=Math.max(0,l.right-l.left), lh=Math.max(0,l.bottom-l.top);
+    for (const [cid,clen] of l.chInfo) {
+      if (lw>0 && lh>0 && clen>=2 && cid>=-1 && cid<=2) {
+        const comp=dv.getUint16(pos,false);
+        l.ch[cid]=comp===0?u8.subarray(pos+2,pos+2+lw*lh):decodePackBitsRows(u8,pos+2,lh,lw);
+      }
+      pos+=clen;
+    }
+  }
+  const stack=[];
+  for (let i=layers.length-1;i>=0;i--) {
+    const l=layers[i];
+    if (l.st===1||l.st===2){l.grp=true;l.path=[...stack,l.name].join("/");stack.push(l.name);}
+    else if (l.st===3){l.div=true;stack.pop();}
+    else l.path=[...stack,l.name].join("/");
+  }
+  const byIdx=Object.fromEntries(layers.map(l=>[l.idx,l]));
+  const byPath=p=>layers.find(l=>!l.grp&&!l.div&&l.path===p);
+  const drawLyr=(ctx,l)=>{
+    if(!l||!l.ch[0])return;
+    const lw=l.right-l.left, lh=l.bottom-l.top;
+    const tc=document.createElement("canvas"); tc.width=lw; tc.height=lh;
+    const tctx=tc.getContext("2d"), img=tctx.createImageData(lw,lh), d=img.data;
+    const r=l.ch[0],g=l.ch[1],b=l.ch[2],a=l.ch[-1];
+    for(let i=0,n=lw*lh;i<n;i++){d[i*4]=r[i];d[i*4+1]=g[i];d[i*4+2]=b[i];d[i*4+3]=a?a[i]:255;}
+    tctx.putImageData(img,0,0);
+    ctx.drawImage(tc,l.left*(520/W),l.top*(640/H),lw*(520/W),lh*(640/H));
+  };
+  for (const [k,sp] of Object.entries(PRESET_SPECS)) {
+    const c=document.createElement("canvas"); c.width=520; c.height=640; const cx=c.getContext("2d");
+    drawLyr(cx,byIdx[6]); for(const ovi of sp.ov) drawLyr(cx,byIdx[ovi]);
+    drawLyr(cx,byPath("表情/眉/"+sp.brow)); drawLyr(cx,byPath("表情/口/"+sp.mouth));
+    drawLyr(cx,byPath("表情/目/"+sp.eye)); if(sp.emo!=null) drawLyr(cx,byPath("エモーション/"+sp.emo));
+    sprites[k]=c;
+  }
+  pivot={x:277.1,y:620.6,w:520,h:640};
+}
+document.getElementById("psdFile").onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const st = document.getElementById("loadStatus"); st.textContent = "解析中…";
+  try {
+    let ab = await f.arrayBuffer();
+    if (f.name.toLowerCase().endsWith(".zip")) ab = await extractPsdFromZip(ab);
+    parsePsdAndBuildSprites(ab);
+    st.textContent = `読込完了: ${f.name}（18表情ローカル合成）`;
+  } catch (err) { st.textContent = "読込失敗: " + err.message; }
+};
+
+Promise.all([
+  fetch("long_scenarios_10min.json").then(r=>r.json()).catch(()=>[]),
+  fetch("demo_scenarios.json").then(r=>r.json()).catch(()=>[])
+]).then(([ls, es]) => {
+  longScenarios = ls; evalScenarios = es;
+  ls.forEach((sc, i) => longSelect.add(new Option(sc.title, String(i))));
+  refreshItems();
+  requestAnimationFrame(loop);
+});
+</script>
+</body>
+</html>

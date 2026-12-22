@@ -1,0 +1,38 @@
+{
+  "branch": "research/psd-emotional-expression-integration",
+  "base_commit": "0c02739",
+  "status": "complete_v1_v2_ablation_connected_emulator_verified",
+  "phases_completed": ["A", "B", "C", "D", "E", "F_V1", "F_V2_INDEPENDENT", "ABLATION_7WAY", "G_10MIN_DEMO", "H_LIVE_CONNECTED", "EMULATOR_SMOKE"],
+  "datasets": {
+    "v1": { "path": "EVALUATION_DATASET.jsonl", "total": 360, "dev": 200, "eval": 160 },
+    "v2_independent_no_oracle": { "path": "EVALUATION_DATASET_INDEPENDENT_V2.jsonl", "total": 320, "categories": 9 },
+    "long_scenarios_10min": { "path": "demo/long_scenarios_10min.json", "count": 3, "turns": 112, "origin": "synthetic_dialogue_routed_through_real_adapter_pipeline" }
+  },
+  "v2_independent_metrics_java_and_python_parity": {
+    "E_full": { "fit_pct": 98.44, "contradiction_pct": 0.00, "nuance_pct": 98.13, "pair_authenticity_pct": 100.00, "diversity_bits": 3.12, "dup_err_pct": 0.0, "java_latency_us": 78.96 },
+    "E_lite": { "fit_pct": 93.44, "contradiction_pct": 0.94, "nuance_pct": 86.25, "pair_authenticity_pct": 0.00, "diversity_bits": 3.09, "dup_err_pct": 0.0 },
+    "no_memory": { "fit_pct": 97.19, "contradiction_pct": 0.94, "nuance_pct": 91.56, "pair_authenticity_pct": 50.00 },
+    "no_persona": { "fit_pct": 94.69, "contradiction_pct": 0.00, "nuance_pct": 92.81, "pair_authenticity_pct": 50.00 },
+    "no_intensity": { "fit_pct": 94.69, "contradiction_pct": 0.00, "nuance_pct": 92.81, "pair_authenticity_pct": 85.29 },
+    "no_pragmatic_guard": { "fit_pct": 50.62, "contradiction_pct": 41.56, "nuance_pct": 41.56, "pair_authenticity_pct": 100.00 },
+    "no_temporal": { "fit_pct": 90.94, "contradiction_pct": 2.50, "nuance_pct": 90.62, "dup_err_pct": 100.0 },
+    "extra_api_calls": 0
+  },
+  "verification": {
+    "junit_classes_passed": 7,
+    "assemble_debug": "BUILD SUCCESSFUL",
+    "emulator": "EngawaP17 Android 15 (API 35) install+launch PASS, 0 crashes",
+    "human_evaluation": "not_conducted",
+    "physical_real_device_evaluation": "not_conducted"
+  },
+  "safety_invariants": {
+    "merged_to_main": false,
+    "default_usePsdTachie": false,
+    "default_psdEmotionIntegration": false,
+    "diagnostics_in_memory_only": true,
+    "user_utterances_persisted": false,
+    "artwork_embedded_in_repo_or_html": false,
+    "webp_mascot_preserved": true,
+    "helium_psd_animation_modified": false
+  }
+}

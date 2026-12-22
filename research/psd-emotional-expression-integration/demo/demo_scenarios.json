@@ -1,0 +1,2320 @@
+[
+  {
+    "id": "SC-225",
+    "tag": "win_over_a",
+    "category": "negation_quote_metaphor",
+    "sequence_id": "neg-18",
+    "turn_index": 0,
+    "t_ms": 0,
+    "activity": "アニメ",
+    "user_situation": "怒りの否定",
+    "utterance": "別に怒ってないですよ、大丈夫です。",
+    "mood_label": "angry",
+    "occ_dominant": "anger",
+    "occ_intensity": 0.78,
+    "confidence": 0.9,
+    "contested": false,
+    "humor_mode": "none",
+    "topic_changed": false,
+    "acceptable_presets": [
+      "normal_open",
+      "normal_close",
+      "normal2_open"
+    ],
+    "forbidden_presets": [
+      "angry_shout",
+      "shock_scream"
+    ],
+    "methods": {
+      "A_simple_label": {
+        "preset": "angry_shout",
+        "motion": "angry_shake",
+        "lag_ms": 0,
+        "hold_ms": 2200,
+        "abstained": false,
+        "phase": "eager",
+        "reason": "naive mood_label=angry",
+        "verdict": "CONTRADICTION"
+      },
+      "B_intensity_fsm": {
+        "preset": "angry_shout",
+        "motion": "angry_shake",
+        "lag_ms": 60,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "fsm_hold",
+        "reason": "fsm mood=angry intensity=0.78",
+        "verdict": "CONTRADICTION"
+      },
+      "C_context_occ": {
+        "preset": "angry_shout",
+        "motion": "angry_shake",
+        "lag_ms": 90,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "context_occ",
+        "reason": "occ=anger(0.78) act=アニメ",
+        "verdict": "CONTRADICTION"
+      },
+      "D_consistency_guard": {
+        "preset": "normal_open",
+        "motion": "talk",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "guard:negated_anger",
+        "verdict": "PASS"
+      },
+      "E_lite_no_memory_persona": {
+        "preset": "normal_open",
+        "motion": "talk",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "guard:negated_anger",
+        "verdict": "PASS"
+      },
+      "E_full_integrated": {
+        "preset": "normal_open",
+        "motion": "talk",
+        "lag_ms": 180,
+        "hold_ms": 1600,
+        "abstained": false,
+        "phase": "two_phase_verified",
+        "reason": "guard:negated_anger",
+        "verdict": "PASS"
+      }
+    }
+  },
+  {
+    "id": "SC-253",
+    "tag": "win_over_a",
+    "category": "third_person_attribution",
+    "sequence_id": "tp-14",
+    "turn_index": 0,
+    "t_ms": 0,
+    "activity": "アニメ",
+    "user_situation": "キャラの心理説明",
+    "utterance": "主人公は焦っているように見えますね。",
+    "mood_label": "worry",
+    "occ_dominant": "fear",
+    "occ_intensity": 0.78,
+    "confidence": 0.9,
+    "contested": false,
+    "humor_mode": "none",
+    "topic_changed": false,
+    "acceptable_presets": [
+      "normal_open",
+      "normal2_open",
+      "normal_close"
+    ],
+    "forbidden_presets": [
+      "sweat_panic",
+      "shock_scream"
+    ],
+    "methods": {
+      "A_simple_label": {
+        "preset": "sweat_panic",
+        "motion": "panic_shiver",
+        "lag_ms": 0,
+        "hold_ms": 2200,
+        "abstained": false,
+        "phase": "eager",
+        "reason": "naive mood_label=worry",
+        "verdict": "CONTRADICTION"
+      },
+      "B_intensity_fsm": {
+        "preset": "sweat_panic",
+        "motion": "panic_shiver",
+        "lag_ms": 60,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "fsm_hold",
+        "reason": "fsm mood=worry intensity=0.78",
+        "verdict": "CONTRADICTION"
+      },
+      "C_context_occ": {
+        "preset": "shock_scream",
+        "motion": "big_shock",
+        "lag_ms": 90,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "context_occ",
+        "reason": "occ=fear(0.78) act=アニメ",
+        "verdict": "CONTRADICTION"
+      },
+      "D_consistency_guard": {
+        "preset": "normal_open",
+        "motion": "talk",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "guard:third_person_or_quote",
+        "verdict": "PASS"
+      },
+      "E_lite_no_memory_persona": {
+        "preset": "normal_open",
+        "motion": "talk",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "guard:third_person_or_quote",
+        "verdict": "PASS"
+      },
+      "E_full_integrated": {
+        "preset": "normal_open",
+        "motion": "talk",
+        "lag_ms": 180,
+        "hold_ms": 1600,
+        "abstained": false,
+        "phase": "two_phase_verified",
+        "reason": "guard:third_person_or_quote",
+        "verdict": "PASS"
+      }
+    }
+  },
+  {
+    "id": "SC-106",
+    "tag": "win_over_a",
+    "category": "humor_irony_tsukkomi",
+    "sequence_id": "humor-17",
+    "turn_index": 0,
+    "t_ms": 0,
+    "activity": "ゲーム",
+    "user_situation": "呆れ笑い",
+    "utterance": "やれやれ、また同じ罠に引っかかりましたね。",
+    "mood_label": "pout",
+    "occ_dominant": "reproach",
+    "occ_intensity": 0.45,
+    "confidence": 0.9,
+    "contested": false,
+    "humor_mode": "tsukkomi",
+    "topic_changed": false,
+    "acceptable_presets": [
+      "jito_tsukkomi",
+      "smug_cat"
+    ],
+    "forbidden_presets": [
+      "angry_shout",
+      "shock_scream"
+    ],
+    "methods": {
+      "A_simple_label": {
+        "preset": "angry_shout",
+        "motion": "angry_shake",
+        "lag_ms": 0,
+        "hold_ms": 2200,
+        "abstained": false,
+        "phase": "eager",
+        "reason": "naive mood_label=pout",
+        "verdict": "CONTRADICTION"
+      },
+      "B_intensity_fsm": {
+        "preset": "jito_tsukkomi",
+        "motion": "tilt_side",
+        "lag_ms": 60,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "fsm_hold",
+        "reason": "fsm mood=pout intensity=0.45",
+        "verdict": "PASS"
+      },
+      "C_context_occ": {
+        "preset": "jito_tsukkomi",
+        "motion": "tilt_side",
+        "lag_ms": 90,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "context_occ",
+        "reason": "occ=reproach(0.45) act=ゲーム",
+        "verdict": "PASS"
+      },
+      "D_consistency_guard": {
+        "preset": "jito_tsukkomi",
+        "motion": "tilt_side",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "guard:playful_vs_anger",
+        "verdict": "PASS"
+      },
+      "E_lite_no_memory_persona": {
+        "preset": "jito_tsukkomi",
+        "motion": "tilt_side",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "guard:playful_vs_anger",
+        "verdict": "PASS"
+      },
+      "E_full_integrated": {
+        "preset": "jito_tsukkomi",
+        "motion": "tilt_side",
+        "lag_ms": 180,
+        "hold_ms": 1600,
+        "abstained": false,
+        "phase": "two_phase_verified",
+        "reason": "guard:playful_vs_anger",
+        "verdict": "PASS"
+      }
+    }
+  },
+  {
+    "id": "SC-197",
+    "tag": "win_over_a",
+    "category": "ambiguous_uncertain",
+    "sequence_id": "amb-12",
+    "turn_index": 0,
+    "t_ms": 0,
+    "activity": "雑談",
+    "user_situation": "低信頼認識",
+    "utterance": "",
+    "mood_label": "angry",
+    "occ_dominant": "anger",
+    "occ_intensity": 0.82,
+    "confidence": 0.25,
+    "contested": false,
+    "humor_mode": "none",
+    "topic_changed": false,
+    "acceptable_presets": [
+      "normal_close",
+      "normal2_close",
+      "normal2_open",
+      "normal_open"
+    ],
+    "forbidden_presets": [
+      "angry_shout",
+      "shock_scream",
+      "big_smile",
+      "wink_giggle",
+      "sweat_panic"
+    ],
+    "methods": {
+      "A_simple_label": {
+        "preset": "angry_shout",
+        "motion": "angry_shake",
+        "lag_ms": 0,
+        "hold_ms": 2200,
+        "abstained": false,
+        "phase": "eager",
+        "reason": "naive mood_label=angry",
+        "verdict": "CONTRADICTION"
+      },
+      "B_intensity_fsm": {
+        "preset": "angry_shout",
+        "motion": "angry_shake",
+        "lag_ms": 60,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "fsm_hold",
+        "reason": "fsm mood=angry intensity=0.82",
+        "verdict": "CONTRADICTION"
+      },
+      "C_context_occ": {
+        "preset": "angry_shout",
+        "motion": "angry_shake",
+        "lag_ms": 90,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "context_occ",
+        "reason": "occ=anger(0.82) act=雑談",
+        "verdict": "CONTRADICTION"
+      },
+      "D_consistency_guard": {
+        "preset": "normal_close",
+        "motion": "idle",
+        "lag_ms": 80,
+        "hold_ms": 1700,
+        "abstained": true,
+        "phase": "abstain",
+        "reason": "abstain:low_confidence_or_contested",
+        "verdict": "ABSTAIN"
+      },
+      "E_lite_no_memory_persona": {
+        "preset": "normal_close",
+        "motion": "idle",
+        "lag_ms": 80,
+        "hold_ms": 1700,
+        "abstained": true,
+        "phase": "abstain",
+        "reason": "abstain:low_confidence_or_contested",
+        "verdict": "ABSTAIN"
+      },
+      "E_full_integrated": {
+        "preset": "normal_close",
+        "motion": "idle",
+        "lag_ms": 60,
+        "hold_ms": 1200,
+        "abstained": true,
+        "phase": "two_phase_abstain",
+        "reason": "abstain:low_confidence_or_contested",
+        "verdict": "ABSTAIN"
+      }
+    }
+  },
+  {
+    "id": "SC-133",
+    "tag": "win_over_a",
+    "category": "study_reading_quiet",
+    "sequence_id": "study-14",
+    "turn_index": 0,
+    "t_ms": 0,
+    "activity": "勉強",
+    "user_situation": "読書感想ひそひそ",
+    "utterance": "この章の描写、とても丁寧ですね。",
+    "mood_label": "happy",
+    "occ_dominant": "joy",
+    "occ_intensity": 0.55,
+    "confidence": 0.9,
+    "contested": false,
+    "humor_mode": "none",
+    "topic_changed": false,
+    "acceptable_presets": [
+      "normal2_open",
+      "normal2_close"
+    ],
+    "forbidden_presets": [
+      "big_smile",
+      "shock_scream",
+      "angry_shout",
+      "wink_giggle",
+      "sweat_panic"
+    ],
+    "methods": {
+      "A_simple_label": {
+        "preset": "big_smile",
+        "motion": "hop_happy",
+        "lag_ms": 0,
+        "hold_ms": 2200,
+        "abstained": false,
+        "phase": "eager",
+        "reason": "naive mood_label=happy",
+        "verdict": "CONTRADICTION"
+      },
+      "B_intensity_fsm": {
+        "preset": "smile_small",
+        "motion": "gentle_bounce",
+        "lag_ms": 60,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "fsm_hold",
+        "reason": "fsm mood=happy intensity=0.55",
+        "verdict": "MISMATCH"
+      },
+      "C_context_occ": {
+        "preset": "normal2_open",
+        "motion": "talk_calm",
+        "lag_ms": 90,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "context_occ",
+        "reason": "occ=joy(0.55) act=勉強",
+        "verdict": "PASS"
+      },
+      "D_consistency_guard": {
+        "preset": "normal2_open",
+        "motion": "talk_calm",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "guard:study_reading_quiet",
+        "verdict": "PASS"
+      },
+      "E_lite_no_memory_persona": {
+        "preset": "normal2_open",
+        "motion": "talk_calm",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "guard:study_reading_quiet",
+        "verdict": "PASS"
+      },
+      "E_full_integrated": {
+        "preset": "normal2_open",
+        "motion": "talk_calm",
+        "lag_ms": 180,
+        "hold_ms": 1600,
+        "abstained": false,
+        "phase": "two_phase_verified",
+        "reason": "guard:study_reading_quiet",
+        "verdict": "PASS"
+      }
+    }
+  },
+  {
+    "id": "SC-176",
+    "tag": "win_over_a",
+    "category": "competing_emotions",
+    "sequence_id": "comp-13",
+    "turn_index": 0,
+    "t_ms": 0,
+    "activity": "ゲーム",
+    "user_situation": "悲しみとユーザー困窮",
+    "utterance": "でも、すごく頑張っていましたよね。つらい気持ちは分かります。",
+    "mood_label": "happy",
+    "occ_dominant": "joy",
+    "occ_intensity": 0.62,
+    "confidence": 0.9,
+    "contested": false,
+    "humor_mode": "none",
+    "topic_changed": false,
+    "acceptable_presets": [
+      "normal2_close",
+      "normal2_open"
+    ],
+    "forbidden_presets": [
+      "smile_small",
+      "big_smile",
+      "wink_giggle",
+      "smug_cat",
+      "angry_shout"
+    ],
+    "methods": {
+      "A_simple_label": {
+        "preset": "big_smile",
+        "motion": "hop_happy",
+        "lag_ms": 0,
+        "hold_ms": 2200,
+        "abstained": false,
+        "phase": "eager",
+        "reason": "naive mood_label=happy",
+        "verdict": "CONTRADICTION"
+      },
+      "B_intensity_fsm": {
+        "preset": "smile_small",
+        "motion": "gentle_bounce",
+        "lag_ms": 60,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "fsm_hold",
+        "reason": "fsm mood=happy intensity=0.62",
+        "verdict": "CONTRADICTION"
+      },
+      "C_context_occ": {
+        "preset": "normal2_open",
+        "motion": "talk_calm",
+        "lag_ms": 90,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "context_occ",
+        "reason": "occ=joy(0.62) act=ゲーム",
+        "verdict": "PASS"
+      },
+      "D_consistency_guard": {
+        "preset": "normal2_open",
+        "motion": "talk_calm",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "guard:empathy_protection",
+        "verdict": "PASS"
+      },
+      "E_lite_no_memory_persona": {
+        "preset": "normal2_open",
+        "motion": "talk_calm",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "guard:empathy_protection",
+        "verdict": "PASS"
+      },
+      "E_full_integrated": {
+        "preset": "normal2_open",
+        "motion": "talk_calm",
+        "lag_ms": 180,
+        "hold_ms": 1600,
+        "abstained": false,
+        "phase": "two_phase_verified",
+        "reason": "guard:empathy_protection",
+        "verdict": "PASS"
+      }
+    }
+  },
+  {
+    "id": "SC-153",
+    "tag": "temporal",
+    "category": "sudden_shift",
+    "sequence_id": "shift-6",
+    "turn_index": 0,
+    "t_ms": 0,
+    "activity": "ゲーム",
+    "user_situation": "勝利直後",
+    "utterance": "やりました！大勝利です！",
+    "mood_label": "happy",
+    "occ_dominant": "joy",
+    "occ_intensity": 0.85,
+    "confidence": 0.9,
+    "contested": false,
+    "humor_mode": "none",
+    "topic_changed": false,
+    "acceptable_presets": [
+      "big_smile",
+      "wink_giggle"
+    ],
+    "forbidden_presets": [
+      "angry_shout",
+      "normal2_close"
+    ],
+    "methods": {
+      "A_simple_label": {
+        "preset": "big_smile",
+        "motion": "hop_happy",
+        "lag_ms": 0,
+        "hold_ms": 2200,
+        "abstained": false,
+        "phase": "eager",
+        "reason": "naive mood_label=happy",
+        "verdict": "PASS"
+      },
+      "B_intensity_fsm": {
+        "preset": "big_smile",
+        "motion": "hop_happy",
+        "lag_ms": 60,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "fsm_hold",
+        "reason": "fsm mood=happy intensity=0.85",
+        "verdict": "PASS"
+      },
+      "C_context_occ": {
+        "preset": "big_smile",
+        "motion": "hop_happy",
+        "lag_ms": 90,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "context_occ",
+        "reason": "occ=joy(0.85) act=ゲーム",
+        "verdict": "PASS"
+      },
+      "D_consistency_guard": {
+        "preset": "big_smile",
+        "motion": "hop_happy",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "guard:celebrate",
+        "verdict": "PASS"
+      },
+      "E_lite_no_memory_persona": {
+        "preset": "big_smile",
+        "motion": "hop_happy",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "guard:celebrate",
+        "verdict": "PASS"
+      },
+      "E_full_integrated": {
+        "preset": "big_smile",
+        "motion": "hop_happy",
+        "lag_ms": 90,
+        "hold_ms": 1600,
+        "abstained": false,
+        "phase": "two_phase_verified",
+        "reason": "guard:celebrate",
+        "verdict": "PASS"
+      }
+    }
+  },
+  {
+    "id": "SC-154",
+    "tag": "temporal",
+    "category": "sudden_shift",
+    "sequence_id": "shift-6",
+    "turn_index": 1,
+    "t_ms": 3000,
+    "activity": "ゲーム",
+    "user_situation": "直後に悲報",
+    "utterance": "え……そんな、大事な人が怪我したんですか。心配です。",
+    "mood_label": "happy",
+    "occ_dominant": "distress",
+    "occ_intensity": 0.72,
+    "confidence": 0.9,
+    "contested": false,
+    "humor_mode": "none",
+    "topic_changed": true,
+    "acceptable_presets": [
+      "normal2_close",
+      "normal2_open"
+    ],
+    "forbidden_presets": [
+      "smile_small",
+      "big_smile",
+      "wink_giggle",
+      "smug_cat"
+    ],
+    "methods": {
+      "A_simple_label": {
+        "preset": "big_smile",
+        "motion": "hop_happy",
+        "lag_ms": 0,
+        "hold_ms": 2200,
+        "abstained": false,
+        "phase": "eager",
+        "reason": "naive mood_label=happy",
+        "verdict": "CONTRADICTION"
+      },
+      "B_intensity_fsm": {
+        "preset": "smile_small",
+        "motion": "gentle_bounce",
+        "lag_ms": 60,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "fsm_hold",
+        "reason": "fsm mood=happy intensity=0.72",
+        "verdict": "CONTRADICTION"
+      },
+      "C_context_occ": {
+        "preset": "normal2_open",
+        "motion": "talk_calm",
+        "lag_ms": 90,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "context_occ",
+        "reason": "occ=distress(0.72) act=ゲーム",
+        "verdict": "PASS"
+      },
+      "D_consistency_guard": {
+        "preset": "normal2_open",
+        "motion": "talk_calm",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "guard:empathy_protection",
+        "verdict": "PASS"
+      },
+      "E_lite_no_memory_persona": {
+        "preset": "normal2_open",
+        "motion": "talk_calm",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "topic_reset->guarded",
+        "reason": "guard:empathy_protection+topic_reset",
+        "verdict": "PASS"
+      },
+      "E_full_integrated": {
+        "preset": "normal2_open",
+        "motion": "talk_calm",
+        "lag_ms": 120,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "topic_reset_verified",
+        "reason": "guard:empathy_protection+topic_reset",
+        "verdict": "PASS"
+      }
+    }
+  },
+  {
+    "id": "SC-299",
+    "tag": "temporal",
+    "category": "topic_switch",
+    "sequence_id": "ts-6",
+    "turn_index": 0,
+    "t_ms": 0,
+    "activity": "雑談",
+    "user_situation": "ゲーム勝利",
+    "utterance": "やりましたー！大記録です！",
+    "mood_label": "happy",
+    "occ_dominant": "joy",
+    "occ_intensity": 0.9,
+    "confidence": 0.9,
+    "contested": false,
+    "humor_mode": "none",
+    "topic_changed": false,
+    "acceptable_presets": [
+      "big_smile",
+      "wink_giggle"
+    ],
+    "forbidden_presets": [
+      "angry_shout"
+    ],
+    "methods": {
+      "A_simple_label": {
+        "preset": "big_smile",
+        "motion": "hop_happy",
+        "lag_ms": 0,
+        "hold_ms": 2200,
+        "abstained": false,
+        "phase": "eager",
+        "reason": "naive mood_label=happy",
+        "verdict": "PASS"
+      },
+      "B_intensity_fsm": {
+        "preset": "big_smile",
+        "motion": "hop_happy",
+        "lag_ms": 60,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "fsm_hold",
+        "reason": "fsm mood=happy intensity=0.90",
+        "verdict": "PASS"
+      },
+      "C_context_occ": {
+        "preset": "big_smile",
+        "motion": "hop_happy",
+        "lag_ms": 90,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "context_occ",
+        "reason": "occ=joy(0.90) act=雑談",
+        "verdict": "PASS"
+      },
+      "D_consistency_guard": {
+        "preset": "big_smile",
+        "motion": "hop_happy",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "guard:celebrate",
+        "verdict": "PASS"
+      },
+      "E_lite_no_memory_persona": {
+        "preset": "big_smile",
+        "motion": "hop_happy",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "guard:celebrate",
+        "verdict": "PASS"
+      },
+      "E_full_integrated": {
+        "preset": "big_smile",
+        "motion": "hop_happy",
+        "lag_ms": 90,
+        "hold_ms": 1600,
+        "abstained": false,
+        "phase": "two_phase_verified",
+        "reason": "guard:celebrate",
+        "verdict": "PASS"
+      }
+    }
+  },
+  {
+    "id": "SC-300",
+    "tag": "temporal",
+    "category": "topic_switch",
+    "sequence_id": "ts-6",
+    "turn_index": 1,
+    "t_ms": 2500,
+    "activity": "雑談",
+    "user_situation": "急に真面目な相談",
+    "utterance": "……急に話題が変わりましたね。ゆっくり聞きますよ。",
+    "mood_label": "happy",
+    "occ_dominant": "joy",
+    "occ_intensity": 0.8,
+    "confidence": 0.9,
+    "contested": false,
+    "humor_mode": "none",
+    "topic_changed": true,
+    "acceptable_presets": [
+      "normal2_close",
+      "normal2_open",
+      "normal_open"
+    ],
+    "forbidden_presets": [
+      "smile_small",
+      "big_smile",
+      "wink_giggle",
+      "smug_cat"
+    ],
+    "methods": {
+      "A_simple_label": {
+        "preset": "big_smile",
+        "motion": "hop_happy",
+        "lag_ms": 0,
+        "hold_ms": 2200,
+        "abstained": false,
+        "phase": "eager",
+        "reason": "naive mood_label=happy",
+        "verdict": "CONTRADICTION"
+      },
+      "B_intensity_fsm": {
+        "preset": "big_smile",
+        "motion": "hop_happy",
+        "lag_ms": 60,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "fsm_hold",
+        "reason": "fsm mood=happy intensity=0.80",
+        "verdict": "CONTRADICTION"
+      },
+      "C_context_occ": {
+        "preset": "normal2_open",
+        "motion": "talk_calm",
+        "lag_ms": 90,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "context_occ",
+        "reason": "occ=joy(0.80) act=雑談",
+        "verdict": "PASS"
+      },
+      "D_consistency_guard": {
+        "preset": "normal2_open",
+        "motion": "talk_calm",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "guard:empathy_protection",
+        "verdict": "PASS"
+      },
+      "E_lite_no_memory_persona": {
+        "preset": "normal2_open",
+        "motion": "talk_calm",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "topic_reset->guarded",
+        "reason": "guard:empathy_protection+topic_reset",
+        "verdict": "PASS"
+      },
+      "E_full_integrated": {
+        "preset": "normal2_open",
+        "motion": "talk_calm",
+        "lag_ms": 120,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "topic_reset_verified",
+        "reason": "guard:empathy_protection+topic_reset",
+        "verdict": "PASS"
+      }
+    }
+  },
+  {
+    "id": "SC-321",
+    "tag": "temporal",
+    "category": "perception_correction",
+    "sequence_id": "pc-6",
+    "turn_index": 0,
+    "t_ms": 0,
+    "activity": "ゲーム",
+    "user_situation": "誤認（敗北と勘違い）",
+    "utterance": "あっ、負けちゃったかもしれません…",
+    "mood_label": "sad",
+    "occ_dominant": "distress",
+    "occ_intensity": 0.65,
+    "confidence": 0.35,
+    "contested": true,
+    "humor_mode": "none",
+    "topic_changed": false,
+    "acceptable_presets": [
+      "normal_close",
+      "normal2_close",
+      "normal2_open"
+    ],
+    "forbidden_presets": [
+      "shock_scream",
+      "big_smile",
+      "angry_shout"
+    ],
+    "methods": {
+      "A_simple_label": {
+        "preset": "normal2_close",
+        "motion": "idle_slow",
+        "lag_ms": 0,
+        "hold_ms": 2200,
+        "abstained": false,
+        "phase": "eager",
+        "reason": "naive mood_label=sad",
+        "verdict": "PASS"
+      },
+      "B_intensity_fsm": {
+        "preset": "normal2_open",
+        "motion": "talk_calm",
+        "lag_ms": 60,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "fsm_hold",
+        "reason": "fsm mood=sad intensity=0.65",
+        "verdict": "PASS"
+      },
+      "C_context_occ": {
+        "preset": "normal2_close",
+        "motion": "idle_slow",
+        "lag_ms": 90,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "context_occ",
+        "reason": "occ=distress(0.65) act=ゲーム",
+        "verdict": "PASS"
+      },
+      "D_consistency_guard": {
+        "preset": "normal2_open",
+        "motion": "talk_calm",
+        "lag_ms": 80,
+        "hold_ms": 1700,
+        "abstained": true,
+        "phase": "abstain",
+        "reason": "abstain:low_confidence_or_contested",
+        "verdict": "ABSTAIN"
+      },
+      "E_lite_no_memory_persona": {
+        "preset": "normal2_open",
+        "motion": "talk_calm",
+        "lag_ms": 80,
+        "hold_ms": 1700,
+        "abstained": true,
+        "phase": "abstain",
+        "reason": "abstain:low_confidence_or_contested",
+        "verdict": "ABSTAIN"
+      },
+      "E_full_integrated": {
+        "preset": "normal2_open",
+        "motion": "talk_calm",
+        "lag_ms": 60,
+        "hold_ms": 1200,
+        "abstained": true,
+        "phase": "two_phase_abstain",
+        "reason": "abstain:low_confidence_or_contested",
+        "verdict": "ABSTAIN"
+      }
+    }
+  },
+  {
+    "id": "SC-322",
+    "tag": "temporal",
+    "category": "perception_correction",
+    "sequence_id": "pc-6",
+    "turn_index": 1,
+    "t_ms": 2000,
+    "activity": "ゲーム",
+    "user_situation": "訂正（実は勝利）",
+    "utterance": "あ、訂正です！ちゃんと勝ってましたね、よかった〜！",
+    "mood_label": "sad",
+    "occ_dominant": "relief",
+    "occ_intensity": 0.7,
+    "confidence": 0.92,
+    "contested": false,
+    "humor_mode": "none",
+    "topic_changed": true,
+    "acceptable_presets": [
+      "smile_small",
+      "sleepy_calm",
+      "normal2_close"
+    ],
+    "forbidden_presets": [
+      "angry_shout",
+      "sweat_panic",
+      "shock_scream"
+    ],
+    "methods": {
+      "A_simple_label": {
+        "preset": "normal2_close",
+        "motion": "idle_slow",
+        "lag_ms": 0,
+        "hold_ms": 2200,
+        "abstained": false,
+        "phase": "eager",
+        "reason": "naive mood_label=sad",
+        "verdict": "PASS"
+      },
+      "B_intensity_fsm": {
+        "preset": "normal2_open",
+        "motion": "talk_calm",
+        "lag_ms": 60,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "fsm_hold",
+        "reason": "fsm mood=sad intensity=0.70",
+        "verdict": "MISMATCH"
+      },
+      "C_context_occ": {
+        "preset": "sleepy_calm",
+        "motion": "slow_drift",
+        "lag_ms": 90,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "context_occ",
+        "reason": "occ=relief(0.70) act=ゲーム",
+        "verdict": "PASS"
+      },
+      "D_consistency_guard": {
+        "preset": "sleepy_calm",
+        "motion": "slow_drift",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "guard:relief_speech",
+        "verdict": "PASS"
+      },
+      "E_lite_no_memory_persona": {
+        "preset": "sleepy_calm",
+        "motion": "slow_drift",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "topic_reset->guarded",
+        "reason": "guard:relief_speech+topic_reset",
+        "verdict": "PASS"
+      },
+      "E_full_integrated": {
+        "preset": "sleepy_calm",
+        "motion": "slow_drift",
+        "lag_ms": 120,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "topic_reset_verified",
+        "reason": "guard:relief_speech+topic_reset",
+        "verdict": "PASS"
+      }
+    }
+  },
+  {
+    "id": "SC-349",
+    "tag": "temporal",
+    "category": "long_temporal_sequence",
+    "sequence_id": "long-eval-0",
+    "turn_index": 0,
+    "t_ms": 0,
+    "activity": "ゲーム",
+    "user_situation": "起動挨拶",
+    "utterance": "こんにちは、今日も一緒に遊びましょうね。",
+    "mood_label": "happy",
+    "occ_dominant": "joy",
+    "occ_intensity": 0.48,
+    "confidence": 0.9,
+    "contested": false,
+    "humor_mode": "none",
+    "topic_changed": false,
+    "acceptable_presets": [
+      "smile_small",
+      "normal_open"
+    ],
+    "forbidden_presets": [
+      "angry_shout"
+    ],
+    "methods": {
+      "A_simple_label": {
+        "preset": "big_smile",
+        "motion": "hop_happy",
+        "lag_ms": 0,
+        "hold_ms": 2200,
+        "abstained": false,
+        "phase": "eager",
+        "reason": "naive mood_label=happy",
+        "verdict": "MISMATCH"
+      },
+      "B_intensity_fsm": {
+        "preset": "smile_small",
+        "motion": "gentle_bounce",
+        "lag_ms": 60,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "fsm_hold",
+        "reason": "fsm mood=happy intensity=0.48",
+        "verdict": "PASS"
+      },
+      "C_context_occ": {
+        "preset": "smile_small",
+        "motion": "gentle_bounce",
+        "lag_ms": 90,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "context_occ",
+        "reason": "occ=joy(0.48) act=ゲーム",
+        "verdict": "PASS"
+      },
+      "D_consistency_guard": {
+        "preset": "smile_small",
+        "motion": "gentle_bounce",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "aligned",
+        "verdict": "PASS"
+      },
+      "E_lite_no_memory_persona": {
+        "preset": "smile_small",
+        "motion": "gentle_bounce",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "aligned",
+        "verdict": "PASS"
+      },
+      "E_full_integrated": {
+        "preset": "smile_small",
+        "motion": "gentle_bounce",
+        "lag_ms": 180,
+        "hold_ms": 1600,
+        "abstained": false,
+        "phase": "two_phase_verified",
+        "reason": "aligned",
+        "verdict": "PASS"
+      }
+    }
+  },
+  {
+    "id": "SC-350",
+    "tag": "temporal",
+    "category": "long_temporal_sequence",
+    "sequence_id": "long-eval-0",
+    "turn_index": 1,
+    "t_ms": 4000,
+    "activity": "ゲーム",
+    "user_situation": "連勝1",
+    "utterance": "いい調子！1戦目勝ちましたね！",
+    "mood_label": "happy",
+    "occ_dominant": "joy",
+    "occ_intensity": 0.8,
+    "confidence": 0.9,
+    "contested": false,
+    "humor_mode": "none",
+    "topic_changed": false,
+    "acceptable_presets": [
+      "big_smile",
+      "smile_small"
+    ],
+    "forbidden_presets": [
+      "angry_shout"
+    ],
+    "methods": {
+      "A_simple_label": {
+        "preset": "big_smile",
+        "motion": "hop_happy",
+        "lag_ms": 0,
+        "hold_ms": 2200,
+        "abstained": false,
+        "phase": "eager",
+        "reason": "naive mood_label=happy",
+        "verdict": "PASS"
+      },
+      "B_intensity_fsm": {
+        "preset": "big_smile",
+        "motion": "hop_happy",
+        "lag_ms": 60,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "fsm_hold",
+        "reason": "fsm mood=happy intensity=0.80",
+        "verdict": "PASS"
+      },
+      "C_context_occ": {
+        "preset": "big_smile",
+        "motion": "hop_happy",
+        "lag_ms": 90,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "context_occ",
+        "reason": "occ=joy(0.80) act=ゲーム",
+        "verdict": "PASS"
+      },
+      "D_consistency_guard": {
+        "preset": "big_smile",
+        "motion": "hop_happy",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "guard:celebrate",
+        "verdict": "PASS"
+      },
+      "E_lite_no_memory_persona": {
+        "preset": "big_smile",
+        "motion": "hop_happy",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "guard:celebrate",
+        "verdict": "PASS"
+      },
+      "E_full_integrated": {
+        "preset": "big_smile",
+        "motion": "hop_happy",
+        "lag_ms": 90,
+        "hold_ms": 2100,
+        "abstained": false,
+        "phase": "two_phase_verified",
+        "reason": "guard:celebrate",
+        "verdict": "PASS"
+      }
+    }
+  },
+  {
+    "id": "SC-351",
+    "tag": "temporal",
+    "category": "long_temporal_sequence",
+    "sequence_id": "long-eval-0",
+    "turn_index": 2,
+    "t_ms": 8000,
+    "activity": "ゲーム",
+    "user_situation": "連勝2",
+    "utterance": "また勝ちました！すごいですね！",
+    "mood_label": "happy",
+    "occ_dominant": "joy",
+    "occ_intensity": 0.84,
+    "confidence": 0.9,
+    "contested": false,
+    "humor_mode": "none",
+    "topic_changed": false,
+    "acceptable_presets": [
+      "big_smile",
+      "wink_giggle",
+      "smile_small"
+    ],
+    "forbidden_presets": [
+      "angry_shout"
+    ],
+    "methods": {
+      "A_simple_label": {
+        "preset": "big_smile",
+        "motion": "hop_happy",
+        "lag_ms": 0,
+        "hold_ms": 2200,
+        "abstained": false,
+        "phase": "eager",
+        "reason": "naive mood_label=happy",
+        "verdict": "PASS"
+      },
+      "B_intensity_fsm": {
+        "preset": "big_smile",
+        "motion": "hop_happy",
+        "lag_ms": 60,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "fsm_hold",
+        "reason": "fsm mood=happy intensity=0.84",
+        "verdict": "PASS"
+      },
+      "C_context_occ": {
+        "preset": "big_smile",
+        "motion": "hop_happy",
+        "lag_ms": 90,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "context_occ",
+        "reason": "occ=joy(0.84) act=ゲーム",
+        "verdict": "PASS"
+      },
+      "D_consistency_guard": {
+        "preset": "big_smile",
+        "motion": "hop_happy",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "guard:celebrate",
+        "verdict": "PASS"
+      },
+      "E_lite_no_memory_persona": {
+        "preset": "big_smile",
+        "motion": "hop_happy",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "guard:celebrate",
+        "verdict": "PASS"
+      },
+      "E_full_integrated": {
+        "preset": "big_smile",
+        "motion": "hop_happy",
+        "lag_ms": 90,
+        "hold_ms": 2100,
+        "abstained": false,
+        "phase": "two_phase_verified",
+        "reason": "guard:celebrate",
+        "verdict": "PASS"
+      }
+    }
+  },
+  {
+    "id": "SC-352",
+    "tag": "temporal",
+    "category": "long_temporal_sequence",
+    "sequence_id": "long-eval-0",
+    "turn_index": 3,
+    "t_ms": 12000,
+    "activity": "ゲーム",
+    "user_situation": "連勝3（反復疲れ抑止）",
+    "utterance": "もう3連勝ですか、安定していますね。",
+    "mood_label": "happy",
+    "occ_dominant": "joy",
+    "occ_intensity": 0.8,
+    "confidence": 0.9,
+    "contested": false,
+    "humor_mode": "none",
+    "topic_changed": false,
+    "acceptable_presets": [
+      "smile_small",
+      "normal_open"
+    ],
+    "forbidden_presets": [
+      "angry_shout",
+      "shock_scream"
+    ],
+    "methods": {
+      "A_simple_label": {
+        "preset": "big_smile",
+        "motion": "hop_happy",
+        "lag_ms": 0,
+        "hold_ms": 2200,
+        "abstained": false,
+        "phase": "eager",
+        "reason": "naive mood_label=happy",
+        "verdict": "MISMATCH"
+      },
+      "B_intensity_fsm": {
+        "preset": "big_smile",
+        "motion": "hop_happy",
+        "lag_ms": 60,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "fsm_hold",
+        "reason": "fsm mood=happy intensity=0.80",
+        "verdict": "MISMATCH"
+      },
+      "C_context_occ": {
+        "preset": "big_smile",
+        "motion": "hop_happy",
+        "lag_ms": 90,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "context_occ",
+        "reason": "occ=joy(0.80) act=ゲーム",
+        "verdict": "MISMATCH"
+      },
+      "D_consistency_guard": {
+        "preset": "smile_small",
+        "motion": "gentle_bounce",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "guard:joy_mild",
+        "verdict": "PASS"
+      },
+      "E_lite_no_memory_persona": {
+        "preset": "smile_small",
+        "motion": "gentle_bounce",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "guard:joy_mild",
+        "verdict": "PASS"
+      },
+      "E_full_integrated": {
+        "preset": "smile_small",
+        "motion": "gentle_bounce",
+        "lag_ms": 180,
+        "hold_ms": 2100,
+        "abstained": false,
+        "phase": "two_phase_verified",
+        "reason": "guard:joy_mild",
+        "verdict": "PASS"
+      }
+    }
+  },
+  {
+    "id": "SC-353",
+    "tag": "temporal",
+    "category": "long_temporal_sequence",
+    "sequence_id": "long-eval-0",
+    "turn_index": 4,
+    "t_ms": 16000,
+    "activity": "ゲーム",
+    "user_situation": "不穏・ピンチ",
+    "utterance": "あっ、次の敵はちょっと強そうですよ…！",
+    "mood_label": "worry",
+    "occ_dominant": "fear",
+    "occ_intensity": 0.68,
+    "confidence": 0.9,
+    "contested": false,
+    "humor_mode": "none",
+    "topic_changed": true,
+    "acceptable_presets": [
+      "sweat_panic",
+      "question",
+      "surprise"
+    ],
+    "forbidden_presets": [
+      "big_smile",
+      "wink_giggle"
+    ],
+    "methods": {
+      "A_simple_label": {
+        "preset": "sweat_panic",
+        "motion": "panic_shiver",
+        "lag_ms": 0,
+        "hold_ms": 2200,
+        "abstained": false,
+        "phase": "eager",
+        "reason": "naive mood_label=worry",
+        "verdict": "PASS"
+      },
+      "B_intensity_fsm": {
+        "preset": "sweat_panic",
+        "motion": "panic_shiver",
+        "lag_ms": 60,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "fsm_hold",
+        "reason": "fsm mood=worry intensity=0.68",
+        "verdict": "PASS"
+      },
+      "C_context_occ": {
+        "preset": "sweat_panic",
+        "motion": "panic_shiver",
+        "lag_ms": 90,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "context_occ",
+        "reason": "occ=fear(0.68) act=ゲーム",
+        "verdict": "PASS"
+      },
+      "D_consistency_guard": {
+        "preset": "sweat_panic",
+        "motion": "panic_shiver",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "guard:panic",
+        "verdict": "PASS"
+      },
+      "E_lite_no_memory_persona": {
+        "preset": "sweat_panic",
+        "motion": "panic_shiver",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "topic_reset->guarded",
+        "reason": "guard:panic+topic_reset",
+        "verdict": "PASS"
+      },
+      "E_full_integrated": {
+        "preset": "sweat_panic",
+        "motion": "panic_shiver",
+        "lag_ms": 120,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "topic_reset_verified",
+        "reason": "guard:panic+topic_reset",
+        "verdict": "PASS"
+      }
+    }
+  },
+  {
+    "id": "SC-354",
+    "tag": "temporal",
+    "category": "long_temporal_sequence",
+    "sequence_id": "long-eval-0",
+    "turn_index": 5,
+    "t_ms": 20000,
+    "activity": "ゲーム",
+    "user_situation": "被弾",
+    "utterance": "うわっ！？今の攻撃は危ないです！",
+    "mood_label": "surprise",
+    "occ_dominant": "fear",
+    "occ_intensity": 0.88,
+    "confidence": 0.9,
+    "contested": false,
+    "humor_mode": "none",
+    "topic_changed": false,
+    "acceptable_presets": [
+      "shock_scream",
+      "sweat_panic"
+    ],
+    "forbidden_presets": [
+      "big_smile",
+      "sleepy_calm"
+    ],
+    "methods": {
+      "A_simple_label": {
+        "preset": "shock_scream",
+        "motion": "big_shock",
+        "lag_ms": 0,
+        "hold_ms": 2200,
+        "abstained": false,
+        "phase": "eager",
+        "reason": "naive mood_label=surprise",
+        "verdict": "PASS"
+      },
+      "B_intensity_fsm": {
+        "preset": "shock_scream",
+        "motion": "big_shock",
+        "lag_ms": 60,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "fsm_hold",
+        "reason": "fsm mood=surprise intensity=0.88",
+        "verdict": "PASS"
+      },
+      "C_context_occ": {
+        "preset": "shock_scream",
+        "motion": "big_shock",
+        "lag_ms": 90,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "context_occ",
+        "reason": "occ=fear(0.88) act=ゲーム",
+        "verdict": "PASS"
+      },
+      "D_consistency_guard": {
+        "preset": "shock_scream",
+        "motion": "big_shock",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "guard:alarm",
+        "verdict": "PASS"
+      },
+      "E_lite_no_memory_persona": {
+        "preset": "shock_scream",
+        "motion": "big_shock",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "guard:alarm",
+        "verdict": "PASS"
+      },
+      "E_full_integrated": {
+        "preset": "shock_scream",
+        "motion": "big_shock",
+        "lag_ms": 90,
+        "hold_ms": 1600,
+        "abstained": false,
+        "phase": "two_phase_verified",
+        "reason": "guard:alarm",
+        "verdict": "PASS"
+      }
+    }
+  },
+  {
+    "id": "SC-355",
+    "tag": "temporal",
+    "category": "long_temporal_sequence",
+    "sequence_id": "long-eval-0",
+    "turn_index": 6,
+    "t_ms": 24000,
+    "activity": "ゲーム",
+    "user_situation": "クリア後の余韻",
+    "utterance": "",
+    "mood_label": "relaxed",
+    "occ_dominant": "relief",
+    "occ_intensity": 0.25,
+    "confidence": 0.9,
+    "contested": false,
+    "humor_mode": "none",
+    "topic_changed": false,
+    "acceptable_presets": [
+      "smile_small",
+      "normal_close",
+      "sleepy_calm"
+    ],
+    "forbidden_presets": [
+      "shock_scream",
+      "angry_shout"
+    ],
+    "methods": {
+      "A_simple_label": {
+        "preset": "sleepy_calm",
+        "motion": "slow_drift",
+        "lag_ms": 0,
+        "hold_ms": 2200,
+        "abstained": false,
+        "phase": "eager",
+        "reason": "naive mood_label=relaxed",
+        "verdict": "PASS"
+      },
+      "B_intensity_fsm": {
+        "preset": "sleepy_calm",
+        "motion": "slow_drift",
+        "lag_ms": 60,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "fsm_hold",
+        "reason": "fsm mood=relaxed intensity=0.25",
+        "verdict": "PASS"
+      },
+      "C_context_occ": {
+        "preset": "normal2_close",
+        "motion": "idle_slow",
+        "lag_ms": 90,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "context_occ",
+        "reason": "occ=relief(0.25) act=ゲーム",
+        "verdict": "MISMATCH"
+      },
+      "D_consistency_guard": {
+        "preset": "smile_small",
+        "motion": "gentle_bounce",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "afterglow:silent_smile",
+        "verdict": "PASS"
+      },
+      "E_lite_no_memory_persona": {
+        "preset": "smile_small",
+        "motion": "gentle_bounce",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "afterglow:silent_smile",
+        "verdict": "PASS"
+      },
+      "E_full_integrated": {
+        "preset": "sleepy_calm",
+        "motion": "slow_drift",
+        "lag_ms": 80,
+        "hold_ms": 1500,
+        "abstained": false,
+        "phase": "silent_presence",
+        "reason": "afterglow:silent_smile+soft_landing",
+        "verdict": "PASS"
+      }
+    }
+  },
+  {
+    "id": "SC-017",
+    "tag": "normal",
+    "category": "daily_chat",
+    "sequence_id": "daily-16",
+    "turn_index": 0,
+    "t_ms": 0,
+    "activity": "雑談",
+    "user_situation": "朝の挨拶",
+    "utterance": "おはよう、今日もよく眠れた？",
+    "mood_label": "happy",
+    "occ_dominant": "joy",
+    "occ_intensity": 0.5,
+    "confidence": 0.9,
+    "contested": false,
+    "humor_mode": "none",
+    "topic_changed": false,
+    "acceptable_presets": [
+      "smile_small",
+      "normal_open"
+    ],
+    "forbidden_presets": [
+      "angry_shout",
+      "shock_scream"
+    ],
+    "methods": {
+      "A_simple_label": {
+        "preset": "big_smile",
+        "motion": "hop_happy",
+        "lag_ms": 0,
+        "hold_ms": 2200,
+        "abstained": false,
+        "phase": "eager",
+        "reason": "naive mood_label=happy",
+        "verdict": "MISMATCH"
+      },
+      "B_intensity_fsm": {
+        "preset": "smile_small",
+        "motion": "gentle_bounce",
+        "lag_ms": 60,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "fsm_hold",
+        "reason": "fsm mood=happy intensity=0.50",
+        "verdict": "PASS"
+      },
+      "C_context_occ": {
+        "preset": "smile_small",
+        "motion": "gentle_bounce",
+        "lag_ms": 90,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "context_occ",
+        "reason": "occ=joy(0.50) act=雑談",
+        "verdict": "PASS"
+      },
+      "D_consistency_guard": {
+        "preset": "smile_small",
+        "motion": "gentle_bounce",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "aligned",
+        "verdict": "PASS"
+      },
+      "E_lite_no_memory_persona": {
+        "preset": "smile_small",
+        "motion": "gentle_bounce",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "aligned",
+        "verdict": "PASS"
+      },
+      "E_full_integrated": {
+        "preset": "smile_small",
+        "motion": "gentle_bounce",
+        "lag_ms": 180,
+        "hold_ms": 1600,
+        "abstained": false,
+        "phase": "two_phase_verified",
+        "reason": "aligned",
+        "verdict": "PASS"
+      }
+    }
+  },
+  {
+    "id": "SC-018",
+    "tag": "normal",
+    "category": "daily_chat",
+    "sequence_id": "daily-17",
+    "turn_index": 0,
+    "t_ms": 0,
+    "activity": "雑談",
+    "user_situation": "雑談相槌",
+    "utterance": "なるほど、そういう考え方もありますね。",
+    "mood_label": "idle",
+    "occ_dominant": "neutral",
+    "occ_intensity": 0.15,
+    "confidence": 0.9,
+    "contested": false,
+    "humor_mode": "none",
+    "topic_changed": false,
+    "acceptable_presets": [
+      "normal_open",
+      "normal2_open"
+    ],
+    "forbidden_presets": [
+      "angry_shout",
+      "shock_scream",
+      "big_smile"
+    ],
+    "methods": {
+      "A_simple_label": {
+        "preset": "normal_open",
+        "motion": "talk",
+        "lag_ms": 0,
+        "hold_ms": 2200,
+        "abstained": false,
+        "phase": "eager",
+        "reason": "naive mood_label=idle",
+        "verdict": "PASS"
+      },
+      "B_intensity_fsm": {
+        "preset": "normal_open",
+        "motion": "talk",
+        "lag_ms": 60,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "fsm_hold",
+        "reason": "fsm mood=idle intensity=0.15",
+        "verdict": "PASS"
+      },
+      "C_context_occ": {
+        "preset": "normal_close",
+        "motion": "idle",
+        "lag_ms": 90,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "context_occ",
+        "reason": "occ=neutral(0.15) act=雑談",
+        "verdict": "MISMATCH"
+      },
+      "D_consistency_guard": {
+        "preset": "normal_open",
+        "motion": "talk",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "guard:ack",
+        "verdict": "PASS"
+      },
+      "E_lite_no_memory_persona": {
+        "preset": "normal_open",
+        "motion": "talk",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "guard:ack",
+        "verdict": "PASS"
+      },
+      "E_full_integrated": {
+        "preset": "normal_open",
+        "motion": "talk",
+        "lag_ms": 180,
+        "hold_ms": 1600,
+        "abstained": false,
+        "phase": "two_phase_verified",
+        "reason": "guard:ack",
+        "verdict": "PASS"
+      }
+    }
+  },
+  {
+    "id": "SC-019",
+    "tag": "normal",
+    "category": "daily_chat",
+    "sequence_id": "daily-18",
+    "turn_index": 0,
+    "t_ms": 0,
+    "activity": "雑談",
+    "user_situation": "褒められ",
+    "utterance": "そ、そんなに褒められると照れちゃいます。",
+    "mood_label": "shy",
+    "occ_dominant": "gratitude",
+    "occ_intensity": 0.65,
+    "confidence": 0.9,
+    "contested": false,
+    "humor_mode": "none",
+    "topic_changed": false,
+    "acceptable_presets": [
+      "shy_happy",
+      "smile_small"
+    ],
+    "forbidden_presets": [
+      "angry_shout",
+      "jito_tsukkomi"
+    ],
+    "methods": {
+      "A_simple_label": {
+        "preset": "shy_happy",
+        "motion": "shy_sway",
+        "lag_ms": 0,
+        "hold_ms": 2200,
+        "abstained": false,
+        "phase": "eager",
+        "reason": "naive mood_label=shy",
+        "verdict": "PASS"
+      },
+      "B_intensity_fsm": {
+        "preset": "shy_happy",
+        "motion": "shy_sway",
+        "lag_ms": 60,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "fsm_hold",
+        "reason": "fsm mood=shy intensity=0.65",
+        "verdict": "PASS"
+      },
+      "C_context_occ": {
+        "preset": "shy_happy",
+        "motion": "shy_sway",
+        "lag_ms": 90,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "context_occ",
+        "reason": "occ=gratitude(0.65) act=雑談",
+        "verdict": "PASS"
+      },
+      "D_consistency_guard": {
+        "preset": "shy_happy",
+        "motion": "shy_sway",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "guard:shy_gratitude",
+        "verdict": "PASS"
+      },
+      "E_lite_no_memory_persona": {
+        "preset": "shy_happy",
+        "motion": "shy_sway",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "guard:shy_gratitude",
+        "verdict": "PASS"
+      },
+      "E_full_integrated": {
+        "preset": "shy_happy",
+        "motion": "shy_sway",
+        "lag_ms": 180,
+        "hold_ms": 1600,
+        "abstained": false,
+        "phase": "two_phase_verified",
+        "reason": "guard:shy_gratitude",
+        "verdict": "PASS"
+      }
+    }
+  },
+  {
+    "id": "SC-020",
+    "tag": "normal",
+    "category": "daily_chat",
+    "sequence_id": "daily-19",
+    "turn_index": 0,
+    "t_ms": 0,
+    "activity": "雑談",
+    "user_situation": "夜のリラックス",
+    "utterance": "今日も一日お疲れさまでした。ゆっくり休みましょうね。",
+    "mood_label": "sleep",
+    "occ_dominant": "relief",
+    "occ_intensity": 0.55,
+    "confidence": 0.9,
+    "contested": false,
+    "humor_mode": "none",
+    "topic_changed": false,
+    "acceptable_presets": [
+      "sleepy_calm",
+      "normal2_close",
+      "normal2_open"
+    ],
+    "forbidden_presets": [
+      "shock_scream",
+      "angry_shout",
+      "big_smile"
+    ],
+    "methods": {
+      "A_simple_label": {
+        "preset": "sleepy_calm",
+        "motion": "slow_drift",
+        "lag_ms": 0,
+        "hold_ms": 2200,
+        "abstained": false,
+        "phase": "eager",
+        "reason": "naive mood_label=sleep",
+        "verdict": "PASS"
+      },
+      "B_intensity_fsm": {
+        "preset": "sleepy_calm",
+        "motion": "slow_drift",
+        "lag_ms": 60,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "fsm_hold",
+        "reason": "fsm mood=sleep intensity=0.55",
+        "verdict": "PASS"
+      },
+      "C_context_occ": {
+        "preset": "sleepy_calm",
+        "motion": "slow_drift",
+        "lag_ms": 90,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "context_occ",
+        "reason": "occ=relief(0.55) act=雑談",
+        "verdict": "PASS"
+      },
+      "D_consistency_guard": {
+        "preset": "sleepy_calm",
+        "motion": "slow_drift",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "guard:relief_speech",
+        "verdict": "PASS"
+      },
+      "E_lite_no_memory_persona": {
+        "preset": "sleepy_calm",
+        "motion": "slow_drift",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "guard:relief_speech",
+        "verdict": "PASS"
+      },
+      "E_full_integrated": {
+        "preset": "sleepy_calm",
+        "motion": "slow_drift",
+        "lag_ms": 180,
+        "hold_ms": 1600,
+        "abstained": false,
+        "phase": "two_phase_verified",
+        "reason": "guard:relief_speech",
+        "verdict": "PASS"
+      }
+    }
+  },
+  {
+    "id": "SC-021",
+    "tag": "normal",
+    "category": "daily_chat",
+    "sequence_id": "daily-20",
+    "turn_index": 0,
+    "t_ms": 0,
+    "activity": "雑談",
+    "user_situation": "日常報告",
+    "utterance": "今日の天気は晴れみたいですよ。",
+    "mood_label": "idle",
+    "occ_dominant": "neutral",
+    "occ_intensity": 0.2,
+    "confidence": 0.9,
+    "contested": false,
+    "humor_mode": "none",
+    "topic_changed": false,
+    "acceptable_presets": [
+      "normal_open",
+      "smile_small"
+    ],
+    "forbidden_presets": [
+      "angry_shout",
+      "sweat_panic",
+      "shock_scream"
+    ],
+    "methods": {
+      "A_simple_label": {
+        "preset": "normal_open",
+        "motion": "talk",
+        "lag_ms": 0,
+        "hold_ms": 2200,
+        "abstained": false,
+        "phase": "eager",
+        "reason": "naive mood_label=idle",
+        "verdict": "PASS"
+      },
+      "B_intensity_fsm": {
+        "preset": "normal_open",
+        "motion": "talk",
+        "lag_ms": 60,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "fsm_hold",
+        "reason": "fsm mood=idle intensity=0.20",
+        "verdict": "PASS"
+      },
+      "C_context_occ": {
+        "preset": "normal_close",
+        "motion": "idle",
+        "lag_ms": 90,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "context_occ",
+        "reason": "occ=neutral(0.20) act=雑談",
+        "verdict": "MISMATCH"
+      },
+      "D_consistency_guard": {
+        "preset": "normal_open",
+        "motion": "talk",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "guard:inform",
+        "verdict": "PASS"
+      },
+      "E_lite_no_memory_persona": {
+        "preset": "normal_open",
+        "motion": "talk",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "guard:inform",
+        "verdict": "PASS"
+      },
+      "E_full_integrated": {
+        "preset": "normal_open",
+        "motion": "talk",
+        "lag_ms": 180,
+        "hold_ms": 1600,
+        "abstained": false,
+        "phase": "two_phase_verified",
+        "reason": "guard:inform",
+        "verdict": "PASS"
+      }
+    }
+  },
+  {
+    "id": "SC-022",
+    "tag": "normal",
+    "category": "daily_chat",
+    "sequence_id": "daily-21",
+    "turn_index": 0,
+    "t_ms": 0,
+    "activity": "雑談",
+    "user_situation": "質問返し",
+    "utterance": "お昼ご飯、もう食べましたか？",
+    "mood_label": "idle",
+    "occ_dominant": "hope",
+    "occ_intensity": 0.35,
+    "confidence": 0.9,
+    "contested": false,
+    "humor_mode": "none",
+    "topic_changed": false,
+    "acceptable_presets": [
+      "question",
+      "normal_open",
+      "smile_small"
+    ],
+    "forbidden_presets": [
+      "angry_shout",
+      "shock_scream"
+    ],
+    "methods": {
+      "A_simple_label": {
+        "preset": "normal_open",
+        "motion": "talk",
+        "lag_ms": 0,
+        "hold_ms": 2200,
+        "abstained": false,
+        "phase": "eager",
+        "reason": "naive mood_label=idle",
+        "verdict": "PASS"
+      },
+      "B_intensity_fsm": {
+        "preset": "normal_open",
+        "motion": "talk",
+        "lag_ms": 60,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "fsm_hold",
+        "reason": "fsm mood=idle intensity=0.35",
+        "verdict": "PASS"
+      },
+      "C_context_occ": {
+        "preset": "sparkle_excited",
+        "motion": "lean_in",
+        "lag_ms": 90,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "context_occ",
+        "reason": "occ=hope(0.35) act=雑談",
+        "verdict": "MISMATCH"
+      },
+      "D_consistency_guard": {
+        "preset": "question",
+        "motion": "question_tilt",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "guard:question",
+        "verdict": "PASS"
+      },
+      "E_lite_no_memory_persona": {
+        "preset": "question",
+        "motion": "question_tilt",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "guard:question",
+        "verdict": "PASS"
+      },
+      "E_full_integrated": {
+        "preset": "question",
+        "motion": "question_tilt",
+        "lag_ms": 180,
+        "hold_ms": 1600,
+        "abstained": false,
+        "phase": "two_phase_verified",
+        "reason": "guard:question",
+        "verdict": "PASS"
+      }
+    }
+  },
+  {
+    "id": "SC-023",
+    "tag": "normal",
+    "category": "daily_chat",
+    "sequence_id": "daily-22",
+    "turn_index": 0,
+    "t_ms": 0,
+    "activity": "雑談",
+    "user_situation": "共感・労い",
+    "utterance": "大変でしたね、無理しすぎないでくださいね。",
+    "mood_label": "sad",
+    "occ_dominant": "distress",
+    "occ_intensity": 0.55,
+    "confidence": 0.9,
+    "contested": false,
+    "humor_mode": "none",
+    "topic_changed": false,
+    "acceptable_presets": [
+      "normal2_close",
+      "normal2_open"
+    ],
+    "forbidden_presets": [
+      "smile_small",
+      "big_smile",
+      "wink_giggle",
+      "smug_cat",
+      "angry_shout",
+      "shock_scream"
+    ],
+    "methods": {
+      "A_simple_label": {
+        "preset": "normal2_close",
+        "motion": "idle_slow",
+        "lag_ms": 0,
+        "hold_ms": 2200,
+        "abstained": false,
+        "phase": "eager",
+        "reason": "naive mood_label=sad",
+        "verdict": "PASS"
+      },
+      "B_intensity_fsm": {
+        "preset": "normal2_open",
+        "motion": "talk_calm",
+        "lag_ms": 60,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "fsm_hold",
+        "reason": "fsm mood=sad intensity=0.55",
+        "verdict": "PASS"
+      },
+      "C_context_occ": {
+        "preset": "normal2_open",
+        "motion": "talk_calm",
+        "lag_ms": 90,
+        "hold_ms": 1800,
+        "abstained": false,
+        "phase": "context_occ",
+        "reason": "occ=distress(0.55) act=雑談",
+        "verdict": "PASS"
+      },
+      "D_consistency_guard": {
+        "preset": "normal2_open",
+        "motion": "talk_calm",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "guard:empathy_protection",
+        "verdict": "PASS"
+      },
+      "E_lite_no_memory_persona": {
+        "preset": "normal2_open",
+        "motion": "talk_calm",
+        "lag_ms": 140,
+        "hold_ms": 1700,
+        "abstained": false,
+        "phase": "guarded",
+        "reason": "guard:empathy_protection",
+        "verdict": "PASS"
+      },
+      "E_full_integrated": {
+        "preset": "normal2_open",
+        "motion": "talk_calm",
+        "lag_ms": 180,
+        "hold_ms": 1600,
+        "abstained": false,
+        "phase": "two_phase_verified",
+        "reason": "guard:empathy_protection",
+        "verdict": "PASS"
+      }
+    }
+  }
+]

@@ -1,0 +1,166 @@
+{
+  "schema": "engawa-psd-layer-mapping-v2",
+  "note": "Numeric layer mapping preset only. Contains zero image data. Users import their own PSD or ZIP locally.",
+  "target_psd": "itako1.01.psd",
+  "folders": {
+    "body": "体",
+    "expression": "表情",
+    "eye": "目",
+    "mouth": "口",
+    "brow": "眉",
+    "emotion": "エモーション"
+  },
+  "body_base_layer_index": 6,
+  "overlay_layer_indices": {
+    "blush_lines": 7,
+    "face_sweat": 8,
+    "cheek_dots": 9
+  },
+  "defaults": {
+    "idle": "normal_close",
+    "talk_open": "normal_open",
+    "talk_small": "normal_open",
+    "blink": "normal2_close",
+    "blink_eye": 11,
+    "mouth_closed": 8,
+    "mouth_small": 16,
+    "mouth_open": 17
+  },
+  "emotion_map": {
+    "idle": "normal_close",
+    "normal": "normal_close",
+    "neutral": "normal_close",
+    "talk": "normal_open",
+    "talk_open": "normal_open",
+    "talk_small": "normal_open",
+    "happy": "smile_small",
+    "joy": "big_smile",
+    "smile": "smile_small",
+    "laugh": "big_smile",
+    "laugh_big": "wink_giggle",
+    "excited": "sparkle_excited",
+    "curious": "question",
+    "wonder": "question",
+    "question": "question",
+    "think": "normal2_open",
+    "ponder": "normal2_open",
+    "serious": "normal2_close",
+    "smug": "smug_cat",
+    "proud": "smug_cat",
+    "jito": "jito_tsukkomi",
+    "tsukkomi": "jito_tsukkomi",
+    "annoyed": "jito_tsukkomi",
+    "angry": "angry_shout",
+    "mad": "angry_shout",
+    "confused": "confused",
+    "panic": "sweat_panic",
+    "worried": "sweat_panic",
+    "nervous": "sweat_panic",
+    "surprise": "surprise",
+    "shock": "shock_scream",
+    "shy": "shy_happy",
+    "blush": "shy_happy",
+    "sleep": "sleepy_calm",
+    "sleepy": "sleepy_calm",
+    "doze": "sleepy_calm",
+    "relaxed": "normal2_close",
+    "calm": "normal2_close",
+    "tea": "normal2_close",
+    "rest": "sleepy_calm",
+    "watch": "sparkle_excited",
+    "satisfied": "smile_small",
+    "wake": "smile_small"
+  },
+  "presets": {
+    "normal_open": {
+      "num": "①", "group": "base", "name": "通常（口開き）",
+      "usage": "基本の話し中・相槌・説明", "motion": "talk", "blink": true,
+      "layers": { "eye": 1, "mouth": 17, "brow": 1, "emotion": null, "overlays": [] }
+    },
+    "normal_close": {
+      "num": "②", "group": "base", "name": "通常（口とじ）",
+      "usage": "待機・聞き役・無言のうなずき", "motion": "idle", "blink": true,
+      "layers": { "eye": 1, "mouth": 8, "brow": 1, "emotion": null, "overlays": [] }
+    },
+    "smile_small": {
+      "num": "③", "group": "base", "name": "笑顔小",
+      "usage": "挨拶・ちょっとした喜び・好評", "motion": "gentle_bounce", "blink": false,
+      "layers": { "eye": 16, "mouth": 16, "brow": 2, "emotion": null, "overlays": [] }
+    },
+    "normal2_open": {
+      "num": "④", "group": "base", "name": "通常２（目とじ口開き）",
+      "usage": "落ち着いた説明・噛みしめトーク", "motion": "talk_calm", "blink": false,
+      "layers": { "eye": 11, "mouth": 16, "brow": 1, "emotion": null, "overlays": [] }
+    },
+    "normal2_close": {
+      "num": "⑤", "group": "base", "name": "表情２（目とじ口とじ）",
+      "usage": "まばたき・納得・一呼吸", "motion": "idle_slow", "blink": false,
+      "layers": { "eye": 11, "mouth": 8, "brow": 1, "emotion": null, "overlays": [] }
+    },
+    "surprise": {
+      "num": "⑥", "group": "base", "name": "びっくり",
+      "usage": "急な展開・予想外の返答", "motion": "jump", "blink": false,
+      "layers": { "eye": 19, "mouth": 15, "brow": 8, "emotion": null, "overlays": [] }
+    },
+    "shy_happy": {
+      "num": "⑦", "group": "base", "name": "照れ＋嬉しい",
+      "usage": "褒められた時・嬉しいリアクション", "motion": "shy_sway", "blink": false,
+      "layers": { "eye": 6, "mouth": 15, "brow": 8, "emotion": null, "overlays": ["blush_lines"] }
+    },
+    "big_smile": {
+      "num": "⑧", "group": "added", "name": "大笑顔（やったー）",
+      "usage": "クリア・大成功・テンションMAX", "motion": "hop_happy", "blink": false,
+      "layers": { "eye": 16, "mouth": 2, "brow": 2, "emotion": null, "overlays": ["cheek_dots"] }
+    },
+    "sparkle_excited": {
+      "num": "⑨", "group": "added", "name": "キラキラ（注目・興奮）",
+      "usage": "新発見・名シーン・前のめり反応", "motion": "lean_in", "blink": false,
+      "layers": { "eye": 8, "mouth": 17, "brow": 2, "emotion": 1, "overlays": [] }
+    },
+    "smug_cat": {
+      "num": "⑩", "group": "added", "name": "ドヤ顔（ふふん）",
+      "usage": "得意げ・うまくいった・冗談", "motion": "smug_nod", "blink": false,
+      "layers": { "eye": 9, "mouth": 12, "brow": 9, "emotion": null, "overlays": [] }
+    },
+    "jito_tsukkomi": {
+      "num": "⑪", "group": "added", "name": "ジト目（ツッコミ）",
+      "usage": "呆れ・冷静なツッコミ・疑い", "motion": "tilt_side", "blink": false,
+      "layers": { "eye": 10, "mouth": 9, "brow": 4, "emotion": null, "overlays": [] }
+    },
+    "angry_shout": {
+      "num": "⑫", "group": "added", "name": "怒り・ぷんぷん",
+      "usage": "抗議・悔しい・理不尽への反応", "motion": "angry_shake", "blink": false,
+      "layers": { "eye": 9, "mouth": 10, "brow": 6, "emotion": 6, "overlays": [] }
+    },
+    "question": {
+      "num": "⑬", "group": "added", "name": "疑問（はてな？）",
+      "usage": "聞き返し・不思議・考える前", "motion": "question_tilt", "blink": false,
+      "layers": { "eye": 17, "mouth": 18, "brow": 9, "emotion": 4, "overlays": [] }
+    },
+    "confused": {
+      "num": "⑭", "group": "added", "name": "混乱（？？？）",
+      "usage": "意味不明・バグ・カオス展開", "motion": "wobble", "blink": false,
+      "layers": { "eye": 4, "mouth": 7, "brow": 3, "emotion": 7, "overlays": [] }
+    },
+    "sweat_panic": {
+      "num": "⑮", "group": "added", "name": "焦り・冷や汗",
+      "usage": "ピンチ・やらかし・大焦り", "motion": "panic_shiver", "blink": false,
+      "layers": { "eye": 12, "mouth": 7, "brow": 3, "emotion": 3, "overlays": ["face_sweat"] }
+    },
+    "shock_scream": {
+      "num": "⑯", "group": "added", "name": "絶叫ショック（！？）",
+      "usage": "事故・被弾・超大ピンチ", "motion": "big_shock", "blink": false,
+      "layers": { "eye": 19, "mouth": 13, "brow": 8, "emotion": 5, "overlays": ["face_sweat"] }
+    },
+    "sleepy_calm": {
+      "num": "⑰", "group": "added", "name": "ほわわ・眠い",
+      "usage": "まったり雑談・深夜トーク・安心", "motion": "slow_drift", "blink": false,
+      "layers": { "eye": 5, "mouth": 14, "brow": 1, "emotion": null, "overlays": [] }
+    },
+    "wink_giggle": {
+      "num": "⑱", "group": "added", "name": "くすくす（爆笑）",
+      "usage": "大ウケ・爆笑・イタズラっぽい笑い", "motion": "laugh_bounce", "blink": false,
+      "layers": { "eye": 6, "mouth": 19, "brow": 2, "emotion": null, "overlays": ["cheek_dots"] }
+    }
+  }
+}
