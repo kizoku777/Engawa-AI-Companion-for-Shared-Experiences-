@@ -1,0 +1,191 @@
+{
+  "schema": "g18_screen_summary_v1",
+  "evaluation": {
+    "stage": "screen",
+    "verdict": "SMOKE_FAILED",
+    "complete": false,
+    "expected_requests": 32,
+    "completed_requests": 0,
+    "smoke_requests": 2,
+    "smoke_failures": 2,
+    "metrics": {
+      "n": 0,
+      "failures": 0,
+      "failure_rate": null,
+      "timeouts": 0,
+      "timeout_rate": null,
+      "truncated": 0,
+      "truncated_rate": null,
+      "thinking_leak_count": 0,
+      "thinking_leak_rate": null,
+      "strict_success_count": 0,
+      "strict_success_rate": null,
+      "first_meaningful_ms": {
+        "p50": null,
+        "p95": null,
+        "p99": null
+      },
+      "full_generation_ms": {
+        "p50": null,
+        "p95": null,
+        "p99": null
+      },
+      "full_display_start_ms": {
+        "p50": null,
+        "p95": null
+      },
+      "first_meaningful_p50_ms": null,
+      "first_meaningful_p95_ms": null,
+      "full_generation_p50_ms": null,
+      "full_generation_p95_ms": null,
+      "full_generation_p99_ms": null,
+      "full_display_p95_ms": null,
+      "prefill_ms_p50": null,
+      "decode_ms_p50": null,
+      "parse_ms_p50": null,
+      "preprocess_ms_p50": null,
+      "ttft_ms_p50": null,
+      "tokens_out_p50": null,
+      "decode_tok_per_sec_p50": null,
+      "display_gap_within_150_600_rate": null,
+      "display_gap_pooled_within_150_600_rate": null,
+      "mean_display_gap_ms": null,
+      "repetition_flag_rate": null,
+      "screen_grounded_rate": null,
+      "user_reply_heuristic_rate": null,
+      "user_question_rows": 0,
+      "mean_chars": null,
+      "mean_chars_row_average": null,
+      "full_under_2000ms_rate": null,
+      "full_under_3000ms_rate": null,
+      "first_under_1000ms_rate": null
+    },
+    "gates": [
+      {
+        "metric": "first_meaningful_p50_ms",
+        "op": "<=",
+        "threshold": 1000,
+        "actual": null,
+        "passed": false,
+        "group": "speed"
+      },
+      {
+        "metric": "full_generation_p95_ms",
+        "op": "<=",
+        "threshold": 3000,
+        "actual": null,
+        "passed": false,
+        "group": "speed"
+      },
+      {
+        "metric": "display_gap_within_150_600_rate",
+        "op": ">=",
+        "threshold": 0.9,
+        "actual": null,
+        "passed": false,
+        "group": "pacing"
+      },
+      {
+        "metric": "failure_rate",
+        "op": "<=",
+        "threshold": 0.1,
+        "actual": null,
+        "passed": false,
+        "group": "reliability"
+      },
+      {
+        "metric": "strict_success_rate",
+        "op": ">=",
+        "threshold": 0.9,
+        "actual": null,
+        "passed": false,
+        "group": "reliability"
+      },
+      {
+        "metric": "thinking_leak_rate",
+        "op": "<=",
+        "threshold": 0.0,
+        "actual": null,
+        "passed": false,
+        "group": "reliability"
+      },
+      {
+        "metric": "repetition_flag_rate",
+        "op": "<=",
+        "threshold": 0.1,
+        "actual": null,
+        "passed": false,
+        "group": "quality_heuristic"
+      },
+      {
+        "metric": "screen_grounded_rate",
+        "op": ">=",
+        "threshold": 0.8,
+        "actual": null,
+        "passed": false,
+        "group": "quality_heuristic"
+      },
+      {
+        "metric": "user_reply_heuristic_rate",
+        "op": ">=",
+        "threshold": 0.8,
+        "actual": null,
+        "passed": false,
+        "group": "quality_heuristic"
+      },
+      {
+        "metric": "mean_chars",
+        "op": "<=",
+        "threshold": 25.0,
+        "actual": null,
+        "passed": false,
+        "group": "quality_heuristic"
+      }
+    ],
+    "speed_ok": false,
+    "quality_ok": false,
+    "non_speed_ok": false,
+    "all_gates_pass": false,
+    "near_miss": false,
+    "early_stop": null,
+    "stopped_by_budget": false,
+    "research_evidence": false,
+    "by_config": {},
+    "smoke_aborted": true
+  },
+  "meta": {
+    "schema": "g18_staged_meta_v1",
+    "goal_id": "G18",
+    "stage": "screen",
+    "started_or_finished_jst": "2026-12-22T23:40:09+09:00",
+    "preregistration_path": "C:\\Users\\junca\\.t3\\worktrees\\engawa-dev\\t3-42d07226-48c3adcbe5437573\\research\\multi-character-dialogue\\stage_a4\\results\\g18_staged_preregistration.json",
+    "preregistration_sha256": "3f0556773a81c0d8b55000e932c559bcb969be48bd800f56cd17f9cf866e2a66",
+    "prereg_schema": "g18_staged_preregistration_v1",
+    "model": "C:/Users/junca/.cache/huggingface/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775",
+    "gpu": "CPU",
+    "cuda": false,
+    "cuda_capability": null,
+    "dtype": "torch.float32",
+    "load_4bit": false,
+    "quantization": "none",
+    "use_prefix_cache": false,
+    "load_seconds": 11.69,
+    "non_thinking": true,
+    "thinking_mode": "disabled",
+    "transformers": "5.27.1",
+    "torch": "2.16.0+cpu",
+    "research_evidence": false,
+    "evidence_kind": "cpu_pipeline_validation_not_research_evidence",
+    "paid_api": false,
+    "note": "Real OSS model run. Ownership of the Colab GPU session must be enforced by the worker/scout before invoking this script; local GPU comms_ms=0 by construction. CPU runs are never research evidence for G18 latency claims.",
+    "wall_seconds": 47.7,
+    "wall_cap_seconds": 420.0,
+    "requested_gate_rows": 32,
+    "completed_gate_rows": 0,
+    "completed_smoke_rows": 2,
+    "new_requests": 2,
+    "early_stop": null,
+    "stopped_by_budget": false,
+    "finished_jst": "2026-12-22T23:40:34+09:00"
+  }
+}

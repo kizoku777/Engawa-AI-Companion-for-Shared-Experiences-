@@ -21,6 +21,7 @@ import inspect
 import json
 import os
 import platform
+import re
 import sys
 import time
 import traceback
@@ -317,7 +318,7 @@ class HFStreamEngine:
         error = None
         new_ids: list[int] = []
         arrivals: list[float] = []
-        parser = C.make_parser(fmt)
+        parser = C.make_parser(fmt, mode=mode)
         parse_ms = 0.0
         detok_ms = 0.0
         sample_ms = 0.0
@@ -439,7 +440,7 @@ class HFStreamEngine:
             t_last_token = time.perf_counter()
         # Reconcile parser buffer with full decode if incremental decoding diverged.
         if parser.buffer.strip() != prev_text.strip():
-            fresh = C.make_parser(fmt)
+            fresh = C.make_parser(fmt, mode=mode)
             if prev_text:
                 fresh.feed(prev_text)
             old_by_text = {(e.get("speaker"), e.get("text")): arrivals[i] for i, e in enumerate(parser.events) if i < len(arrivals)}
@@ -448,15 +449,33 @@ class HFStreamEngine:
             for e in parser.events:
                 new_arrivals.append(old_by_text.get((e.get("speaker"), e.get("text")), round((t_last_token - t_req) * 1000, 2)))
             arrivals = new_arrivals
+        last_word_ms = round((t_last_token - t_req) * 1000, 2) if t_last_token else round((time.perf_counter() - t_req) * 1000, 2)
+        pre_finalize_event_count = len(parser.events)
         tp = time.perf_counter()
         result = parser.finalize(hit_cap=hit_cap, early_stop=early_stop)
         parse_ms += (time.perf_counter() - tp) * 1000
+        raw_text = result.get("raw", prev_text)
+        thinking_leak = bool(re.search(r"</?think>", str(raw_text), re.IGNORECASE))
 
         full_generation_ms = round((time.perf_counter() - t_req) * 1000, 2)
         if timeout:
             error = error or f"timeout>{timeout_s}s"
+        # Align arrival times with the finalized event list. NDJSON/custom can
+        # emit an unterminated final line only during finalize(); its completion
+        # time is the last decoded token time, and it must still be able to set
+        # first_utterance_ms / first_meaningful_ms (e.g. the r05 defect).
+        if len(arrivals) < len(result["events"]):
+            arrivals.extend([last_word_ms] * (len(result["events"]) - len(arrivals)))
+        elif len(arrivals) > len(result["events"]):
+            arrivals = arrivals[:len(result["events"])]
+        for i in range(pre_finalize_event_count, len(result["events"])):
+            ev = result["events"][i]
+            arrival_ms = round(float(arrivals[i]), 2)
+            if ev.get("meaningful") and first_utterance_ms is None:
+                first_utterance_ms = arrival_ms
+            if ev.get("meaningful") and ev.get("complete") and first_meaningful_ms is None:
+                first_meaningful_ms = arrival_ms
         # Map arrivals to final events; extend with last-token time if needed.
-        last_word_ms = round((t_last_token - t_req) * 1000, 2) if t_last_token else full_generation_ms
         event_arrivals = []
         for i, ev in enumerate(result["events"]):
             event_arrivals.append(arrivals[i] if i < len(arrivals) else last_word_ms)
@@ -479,6 +498,7 @@ class HFStreamEngine:
         tok_per_sec = round((tokens_out - 1) / (decode_compute_ms / 1000.0), 2) if decode_compute_ms > 0 and tokens_out > 1 else None
         ttft_ms = round((t_first_token - t_req) * 1000, 2) if t_first_token else None
         other_overhead_ms = round(max(0.0, full_generation_ms - preprocess_ms - prefill_ms - decode_compute_ms - parse_ms - detok_ms - sample_ms), 2)
+        disallowed_speakers = result.get("disallowed_speakers") or []
         failure_reasons = []
         if timeout:
             failure_reasons.append("timeout")
@@ -488,13 +508,18 @@ class HFStreamEngine:
             failure_reasons.append("truncated")
         if not result.get("strict_parse_valid"):
             failure_reasons.append("strict_parse_invalid")
+        if disallowed_speakers:
+            label = "disallowed_speaker_in_single_mode" if mode == "single" else "disallowed_speaker"
+            failure_reasons.append(f"{label}:" + ",".join(str(s) for s in disallowed_speakers))
         if result.get("meaningful_count", 0) < 2:
             failure_reasons.append("lt2_meaningful_utterances")
         if not result.get("all_events_meaningful"):
             failure_reasons.append("meaningless_filler_or_empty")
         if not result.get("last_utterance_complete"):
             failure_reasons.append("last_utterance_incomplete")
-        failure = timeout or bool(error) or not result.get("strict_success", False)
+        if thinking_leak:
+            failure_reasons.append("thinking_leak")
+        failure = timeout or bool(error) or not result.get("strict_success", False) or thinking_leak
         if cancelled and not timeout and not error:
             # Intentional cancellation is a controller action, not a timeout; quality is
             # reported separately and committed/discarded utterances are counted.
@@ -549,11 +574,14 @@ class HFStreamEngine:
             "early_stop": early_stop,
             "timeout": timeout,
             "error": error,
-            "raw": result.get("raw", prev_text),
+            "raw": raw_text,
+            "thinking_leak": thinking_leak,
+            "non_thinking": True,
             "events": result.get("events", []),
             "strict_parse_valid": result.get("strict_parse_valid"),
             "strict_error": result.get("strict_error"),
             "parse_errors": result.get("parse_errors"),
+            "disallowed_speakers": disallowed_speakers,
             "strict_success": result.get("strict_success"),
             "truncated": result.get("truncated"),
             "meaningful_count": result.get("meaningful_count"),
@@ -588,6 +616,8 @@ class HFStreamEngine:
             "screen_grounded_heuristic": quality.get("screen_grounded_heuristic"),
             "repetition_flag": quality.get("repetition_flag"),
             "user_reply_heuristic": quality.get("user_reply_heuristic"),
+            "user_question_echo": quality.get("user_question_echo"),
+            "single_mode_speaker_violation": quality.get("single_mode_speaker_violation"),
             "mean_chars": quality.get("mean_chars"),
             "failure": failure,
             "failure_reasons": failure_reasons,
@@ -628,6 +658,7 @@ class HFStreamEngine:
             "screen": scenario.get("screen"),
             "history": scenario.get("history"),
             "raw": "",
+            "thinking_leak": False,
             "events": [],
             "strict_success": False,
             "failure": True,
@@ -666,6 +697,7 @@ def main():
     ap.add_argument("--temperature", type=float, default=0.75)
     ap.add_argument("--top-p", type=float, default=0.9)
     ap.add_argument("--seed-base", type=int, default=20261222)
+    ap.add_argument("--seeds", default="", help="comma-separated exact seeds repeated per request; empty=legacy per-scenario seed")
     ap.add_argument("--stop-after-utterances", type=int, default=4)
     ap.add_argument("--max-requests", type=int, default=0)
     ap.add_argument("--max-total-seconds", type=float, default=0.0)
@@ -696,6 +728,7 @@ def main():
     caps = parse_int_list(args.caps)
     formats = parse_str_list(args.formats)
     modes = parse_str_list(args.modes)
+    exact_seeds = parse_int_list(args.seeds) if args.seeds else []
 
     def log(msg: str):
         line = f"{now_iso()} {msg}"
@@ -725,6 +758,8 @@ def main():
         "temperature": args.temperature,
         "top_p": args.top_p,
         "seed_base": args.seed_base,
+        "seeds": exact_seeds or "legacy_per_request",
+        "non_thinking": True,
         "caps": caps,
         "formats": formats,
         "modes": modes,
@@ -753,54 +788,52 @@ def main():
     done = 0
     stopped_by_guard = False
     errors = 0
+    plan = []
     for fmt in formats:
         for mode in modes:
             for cap in caps:
                 for si, scenario in enumerate(scenarios):
-                    if args.max_requests and done >= args.max_requests:
-                        stopped_by_guard = True
-                        break
-                    if args.max_total_seconds and (time.perf_counter() - t_all) > args.max_total_seconds:
-                        stopped_by_guard = True
-                        break
-                    seed = args.seed_base + si + cap * 100
-                    key = make_request_key(args.model, scenario["id"], mode, fmt, cap, seed, args.temperature, args.use_prefix_cache)
-                    if key in existing_keys:
-                        continue
-                    try:
-                        rec = engine.generate_request(
-                            scenario, fmt, cap, mode, seed,
-                            timeout_s=args.timeout_s, temperature=args.temperature, top_p=args.top_p,
-                            stop_after_utterances=args.stop_after_utterances, request_key=key,
-                        )
-                    except Exception as e:
-                        errors += 1
-                        rec = {
-                            "schema": "engawa-a4-latency-v1", "request_key": key, "timestamp_jst": now_iso(),
-                            "model": args.model, "gpu": engine.gpu_name, "scenario_id": scenario["id"], "mode": mode,
-                            "format": fmt, "cap": cap, "seed": seed, "failure": True, "timeout": False,
-                            "error": f"unhandled:{type(e).__name__}:{e}", "failure_reasons": [f"unhandled:{type(e).__name__}:{e}"],
-                            "strict_success": False, "events": [], "raw": "", "traceback": traceback.format_exc()[-1200:],
-                            "user_question_present": bool(scenario.get("user_question")),
-                            "quality": {},
-                        }
-                    append_jsonl(results_path, rec)
-                    existing_keys.add(key)
-                    done += 1
-                    log(
-                        "A4_LATENCY_PROGRESS "
-                        f"n={done} fmt={fmt} mode={mode} cap={cap} sc={scenario['id']} "
-                        f"first={rec.get('first_meaningful_ms')} full={rec.get('full_generation_ms')} "
-                        f"prefill={rec.get('prefill_ms')} decode={rec.get('decode_compute_ms')} parse={rec.get('parse_ms')} "
-                        f"tok={rec.get('tokens_out')} ok={rec.get('strict_success')} fail={rec.get('failure')} "
-                        f"reason={','.join(rec.get('failure_reasons') or [])[:120]}"
-                    )
-                if stopped_by_guard:
-                    break
-            if stopped_by_guard:
-                break
-        if stopped_by_guard:
+                    seeds_for_request = exact_seeds or [args.seed_base + si + cap * 100]
+                    for seed in seeds_for_request:
+                        plan.append((fmt, mode, cap, si, scenario, seed))
+    for fmt, mode, cap, si, scenario, seed in plan:
+        if args.max_requests and done >= args.max_requests:
+            stopped_by_guard = True
             break
+        if args.max_total_seconds and (time.perf_counter() - t_all) > args.max_total_seconds:
+            stopped_by_guard = True
+            break
+        key = make_request_key(args.model, scenario["id"], mode, fmt, cap, seed, args.temperature, args.use_prefix_cache)
+        if key in existing_keys:
+            continue
+        try:
+            rec = engine.generate_request(
+                scenario, fmt, cap, mode, seed,
+                timeout_s=args.timeout_s, temperature=args.temperature, top_p=args.top_p,
+                stop_after_utterances=args.stop_after_utterances, request_key=key,
+            )
+        except Exception as e:
+            errors += 1
+            rec = {
+                "schema": "engawa-a4-latency-v1", "request_key": key, "timestamp_jst": now_iso(),
+                "model": args.model, "gpu": engine.gpu_name, "scenario_id": scenario["id"], "mode": mode,
+                "format": fmt, "cap": cap, "seed": seed, "failure": True, "timeout": False,
+                "error": f"unhandled:{type(e).__name__}:{e}", "failure_reasons": [f"unhandled:{type(e).__name__}:{e}"],
+                "strict_success": False, "events": [], "raw": "", "traceback": traceback.format_exc()[-1200:],
+                "user_question_present": bool(scenario.get("user_question")),
+                "quality": {},
+            }
+        append_jsonl(results_path, rec)
+        existing_keys.add(key)
+        done += 1
+        log(
+            "A4_LATENCY_PROGRESS "
+            f"n={done} fmt={fmt} mode={mode} cap={cap} sc={scenario['id']} "
+            f"first={rec.get('first_meaningful_ms')} full={rec.get('full_generation_ms')} "
+            f"prefill={rec.get('prefill_ms')} decode={rec.get('decode_compute_ms')} parse={rec.get('parse_ms')} "
+            f"tok={rec.get('tokens_out')} ok={rec.get('strict_success')} fail={rec.get('failure')} "
+            f"reason={','.join(rec.get('failure_reasons') or [])[:120]}"
+        )
     wall = round(time.perf_counter() - t_all, 2)
     # Reload all rows (including resumed rows) and aggregate.
     rows = []

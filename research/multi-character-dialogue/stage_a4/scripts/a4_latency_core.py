@@ -242,10 +242,12 @@ def build_prompt(scenario: dict[str, Any], fmt: str, n_utterances: int = 3) -> t
             f"【生成】{'A' if mode == 'single' else 'AとB'}による短い発言を{n_utterances}個程度（2〜4個）生成する。"
             "各発言は25文字以内。直前の履歴と同じ内容・言い換えを繰り返さない。"
         )
-    # Put the format instruction only in the system block (once, not duplicated):
-    # uniform prompt-token accounting across formats and prefix-cacheable per format.
-    sys_parts = [SYSTEM_PROMPT, FORMAT_INSTRUCTIONS[fmt]]
-    return "\n".join(sys_parts), "\n".join(lines)
+    # Format instructions live in exactly one place (the user turn) for every
+    # format. The system block stays identical across formats so prefix/KV
+    # caches can be shared and format comparisons are not confounded by a
+    # duplicated instruction block.
+    lines.append(FORMAT_INSTRUCTIONS[fmt])
+    return SYSTEM_PROMPT, "\n".join(lines)
 
 
 # ---------------------------------------------------------------------------
@@ -359,17 +361,38 @@ def infer_local_metadata(text: str, speaker: str, screen: dict[str, Any] | None 
 class BaseStreamParser:
     format = "base"
 
-    def __init__(self) -> None:
+    def __init__(self, allowed_speakers: Iterable[str] | None = None) -> None:
         self.buffer = ""
         self.events: list[dict[str, Any]] = []
         self._consumed = 0
         self.parse_errors: list[str] = []
+        self.allowed_speakers = {
+            str(s or "").strip().upper()
+            for s in (allowed_speakers if allowed_speakers is not None else ("A", "B"))
+        }
+        self.disallowed_speakers: list[str] = []
 
     def feed(self, chunk: str) -> list[dict[str, Any]]:
         raise NotImplementedError
 
     def finalize(self, hit_cap: bool = False, early_stop: bool = False) -> dict[str, Any]:
         raise NotImplementedError
+
+    def _speaker_allowed(self, speaker: str) -> bool:
+        sp = str(speaker or "").strip().upper()
+        if sp in self.allowed_speakers:
+            return True
+        if sp not in self.disallowed_speakers:
+            self.disallowed_speakers.append(sp)
+        err = f"disallowed_speaker:{sp}"
+        if err not in self.parse_errors:
+            self.parse_errors.append(err)
+        return False
+
+    def _accept_event(self, speaker: str, text: str) -> dict[str, Any] | None:
+        if not self._speaker_allowed(speaker):
+            return None
+        return self._make_event(speaker, text)
 
     @staticmethod
     def _make_event(speaker: str, text: str) -> dict[str, Any]:
@@ -383,6 +406,21 @@ class BaseStreamParser:
         }
 
 
+def _valid_json_utterance_obj(obj: Any) -> bool:
+    """Strict utterance object schema shared by json_min/ndjson parsers.
+
+    Exactly the keys {"s","t"} with non-empty string text. Prevents a document
+    with extra keys or non-string text from being counted as a strict success.
+    """
+    return (
+        isinstance(obj, dict)
+        and set(obj.keys()) == {"s", "t"}
+        and isinstance(obj.get("s"), str)
+        and isinstance(obj.get("t"), str)
+        and bool(obj.get("t", "").strip())
+    )
+
+
 class JsonMinParser(BaseStreamParser):
     """Streaming parser for {"e":[{"s":"A","t":"..."}, ...]}.
 
@@ -391,8 +429,8 @@ class JsonMinParser(BaseStreamParser):
     """
     format = "json_min"
 
-    def __init__(self) -> None:
-        super().__init__()
+    def __init__(self, allowed_speakers: Iterable[str] | None = None) -> None:
+        super().__init__(allowed_speakers)
         self._scan = 0
         self._depth = 0
         self._in_str = False
@@ -429,10 +467,13 @@ class JsonMinParser(BaseStreamParser):
                         self._obj_start = None
                         try:
                             obj = json.loads(frag)
-                            if isinstance(obj, dict) and "s" in obj and "t" in obj:
-                                ev = self._make_event(obj["s"], obj["t"])
-                                self.events.append(ev)
-                                newly.append(ev)
+                            if _valid_json_utterance_obj(obj):
+                                ev = self._accept_event(obj["s"], obj["t"])
+                                if ev is not None:
+                                    self.events.append(ev)
+                                    newly.append(ev)
+                            else:
+                                self.parse_errors.append("invalid_event_schema")
                         except Exception as e:
                             self.parse_errors.append(f"object_json_error:{type(e).__name__}")
         self._scan = len(b)
@@ -452,14 +493,29 @@ class JsonMinParser(BaseStreamParser):
         # Rescan whole document from scratch in finalization for consistency.
         final_events: list[dict[str, Any]] = []
         if strict_obj is not None:
+            if set(strict_obj.keys()) != {"e"}:
+                strict_error = strict_error or "top_level_schema_mismatch"
             for item in strict_obj["e"]:
-                if isinstance(item, dict) and "s" in item and "t" in item:
-                    final_events.append(self._make_event(item["s"], item["t"]))
+                if not _valid_json_utterance_obj(item):
+                    if strict_error is None:
+                        strict_error = "invalid_event_schema"
+                    # Still surface a disallowed speaker if the item carries one.
+                    if isinstance(item, dict) and isinstance(item.get("s"), str):
+                        if str(item["s"]).strip().upper() not in self.allowed_speakers:
+                            self._speaker_allowed(item["s"])
+                    continue
+                ev = self._accept_event(item["s"], item["t"])
+                if ev is not None:
+                    final_events.append(ev)
         else:
             # Keep events already emitted in streaming, but document is invalid.
             final_events = list(self.events)
         self.events = final_events
-        strict_valid = strict_obj is not None and len(final_events) > 0 and strict_error is None
+        if strict_obj is not None and self.disallowed_speakers:
+            strict_error = "disallowed_speaker_in_single_mode:" + ",".join(self.disallowed_speakers)
+            strict_valid = False
+        else:
+            strict_valid = strict_obj is not None and len(final_events) > 0 and strict_error is None
         return self._result(raw, strict_valid, strict_error, hit_cap, early_stop)
 
     def _result(self, raw, strict_valid, strict_error, hit_cap, early_stop):
@@ -474,6 +530,8 @@ class JsonMinParser(BaseStreamParser):
             "strict_parse_valid": bool(strict_valid),
             "strict_error": strict_error,
             "parse_errors": self.parse_errors,
+            "disallowed_speakers": list(self.disallowed_speakers),
+            "allowed_speakers": sorted(self.allowed_speakers),
             "hit_cap": bool(hit_cap),
             "truncated": truncated,
             "early_stop": bool(early_stop),
@@ -488,8 +546,8 @@ class JsonMinParser(BaseStreamParser):
 class NdjsonParser(BaseStreamParser):
     format = "ndjson"
 
-    def __init__(self) -> None:
-        super().__init__()
+    def __init__(self, allowed_speakers: Iterable[str] | None = None) -> None:
+        super().__init__(allowed_speakers)
         self._line_start = 0
 
     def feed(self, chunk: str) -> list[dict[str, Any]]:
@@ -505,10 +563,11 @@ class NdjsonParser(BaseStreamParser):
                 continue
             try:
                 obj = json.loads(line)
-                if isinstance(obj, dict) and "s" in obj and "t" in obj:
-                    ev = self._make_event(obj["s"], obj["t"])
-                    self.events.append(ev)
-                    newly.append(ev)
+                if _valid_json_utterance_obj(obj):
+                    ev = self._accept_event(obj["s"], obj["t"])
+                    if ev is not None:
+                        self.events.append(ev)
+                        newly.append(ev)
                 else:
                     self.parse_errors.append("line_not_s_t_object")
             except Exception as e:
@@ -522,20 +581,26 @@ class NdjsonParser(BaseStreamParser):
         if tail:
             try:
                 obj = json.loads(tail)
-                if isinstance(obj, dict) and "s" in obj and "t" in obj:
-                    ev = self._make_event(obj["s"], obj["t"])
-                    if bool(hit_cap) and not ev["complete"]:
-                        self.parse_errors.append("incomplete_cap_tail")
-                    else:
-                        self.events.append(ev)
+                if _valid_json_utterance_obj(obj):
+                    ev = self._accept_event(obj["s"], obj["t"])
+                    if ev is not None:
+                        if bool(hit_cap) and not ev["complete"]:
+                            self.parse_errors.append("incomplete_cap_tail")
+                        else:
+                            self.events.append(ev)
                 else:
                     self.parse_errors.append("tail_not_s_t_object")
             except Exception as e:
                 self.parse_errors.append(f"tail_json_error:{type(e).__name__}")
         # Reconstruct strict validity from complete lines; every non-empty line must be valid.
         lines = [ln.strip() for ln in raw.splitlines() if ln.strip()]
-        strict_valid = len(lines) > 0 and all(_valid_ndjson_line(ln) for ln in lines)
-        strict_error = None if strict_valid else ("empty" if not lines else "invalid_or_truncated_line")
+        strict_valid = len(lines) > 0 and all(_valid_ndjson_line(ln, self.allowed_speakers) for ln in lines)
+        if strict_valid and self.disallowed_speakers:
+            strict_valid = False
+        strict_error = None if strict_valid else (
+            ("disallowed_speaker_in_single_mode:" + ",".join(self.disallowed_speakers))
+            if self.disallowed_speakers else ("empty" if not lines else "invalid_or_truncated_line")
+        )
         meaningful = [e for e in self.events if e["meaningful"]]
         complete = [e for e in self.events if e["complete"]]
         # NDJSON has no wrapper: incomplete tail / incomplete final utterance = truncation.
@@ -547,6 +612,8 @@ class NdjsonParser(BaseStreamParser):
             "strict_parse_valid": bool(strict_valid),
             "strict_error": strict_error,
             "parse_errors": self.parse_errors,
+            "disallowed_speakers": list(self.disallowed_speakers),
+            "allowed_speakers": sorted(self.allowed_speakers),
             "hit_cap": bool(hit_cap),
             "truncated": truncated,
             "early_stop": bool(early_stop),
@@ -558,10 +625,11 @@ class NdjsonParser(BaseStreamParser):
         }
 
 
-def _valid_ndjson_line(line: str) -> bool:
+def _valid_ndjson_line(line: str, allowed_speakers: Iterable[str] | None = None) -> bool:
+    allowed = {str(s or "").strip().upper() for s in (allowed_speakers if allowed_speakers is not None else ("A", "B"))}
     try:
         obj = json.loads(line)
-        return isinstance(obj, dict) and set(obj.keys()) <= {"s", "t"} and isinstance(obj.get("s"), str) and isinstance(obj.get("t"), str) and bool(obj.get("t").strip())
+        return _valid_json_utterance_obj(obj) and str(obj.get("s")).strip().upper() in allowed
     except Exception:
         return False
 
@@ -570,8 +638,8 @@ class CustomParser(BaseStreamParser):
     """Concise custom format: one `A|text` or `B|text` utterance per line."""
     format = "custom"
 
-    def __init__(self) -> None:
-        super().__init__()
+    def __init__(self, allowed_speakers: Iterable[str] | None = None) -> None:
+        super().__init__(allowed_speakers)
         self._line_start = 0
         self._parse_line_errors = 0
 
@@ -587,6 +655,9 @@ class CustomParser(BaseStreamParser):
         tx = tx.strip()
         if sp not in ("A", "B") or not tx:
             self.parse_errors.append("bad_speaker_or_text")
+            return None
+        if sp not in self.allowed_speakers:
+            self._speaker_allowed(sp)
             return None
         if is_placeholder_text(tx):
             self.parse_errors.append("placeholder_text")
@@ -626,7 +697,15 @@ class CustomParser(BaseStreamParser):
                 else:
                     self.parse_errors.append("incomplete_tail")
         lines = [ln for ln in raw.splitlines() if ln.strip()]
-        strict_valid = len(lines) > 0 and self._parse_line_count_ok(raw)
+        # Strict validity: every non-empty line must have produced exactly one
+        # accepted event and no line/tail was dropped or rejected.
+        strict_valid = (
+            len(lines) > 0
+            and len(self.events) == len(lines)
+            and self._parse_line_count_ok(raw)
+            and not self.parse_errors
+            and not self.disallowed_speakers
+        )
         meaningful = [e for e in self.events if e["meaningful"]]
         complete = [e for e in self.events if e["complete"]]
         truncated = bool(hit_cap) and (not strict_valid or not self.events or not self.events[-1]["complete"] or bool(tail))
@@ -635,8 +714,13 @@ class CustomParser(BaseStreamParser):
             "format": self.format,
             "events": self.events,
             "strict_parse_valid": bool(strict_valid),
-            "strict_error": None if strict_valid else ("empty" if not lines else "invalid_line_or_truncated_tail"),
+            "strict_error": None if strict_valid else (
+                ("disallowed_speaker_in_single_mode:" + ",".join(self.disallowed_speakers))
+                if self.disallowed_speakers else ("empty" if not lines else "invalid_line_or_truncated_tail")
+            ),
             "parse_errors": self.parse_errors,
+            "disallowed_speakers": list(self.disallowed_speakers),
+            "allowed_speakers": sorted(self.allowed_speakers),
             "hit_cap": bool(hit_cap),
             "truncated": truncated,
             "early_stop": bool(early_stop),
@@ -647,28 +731,41 @@ class CustomParser(BaseStreamParser):
             "strict_success": bool(strict_valid and not truncated and len(meaningful) >= 2 and len(complete) == len(self.events) and all(e["meaningful"] for e in self.events)),
         }
 
+    def _strict_line_valid(self, line: str) -> bool:
+        line = line.strip()
+        if not line or "|" not in line:
+            return False
+        sp, tx = line.split("|", 1)
+        sp = sp.strip().upper()
+        tx = tx.strip()
+        if sp not in ("A", "B") or sp not in self.allowed_speakers or not tx:
+            return False
+        if is_placeholder_text(tx):
+            return False
+        if tx.startswith(("{", "[", "```", "\"", "-", "・", "<")) or tx.endswith(("}", "]", ">")):
+            return False
+        return True
+
     def _parse_line_count_ok(self, raw: str) -> bool:
         lines = [ln.strip() for ln in raw.splitlines() if ln.strip()]
         if not lines:
             return False
-        for ln in lines:
-            if "|" not in ln:
-                return False
-            sp, tx = ln.split("|", 1)
-            if sp.strip().upper() not in ("A", "B") or not tx.strip():
-                return False
-            if tx.strip()[:1] in ("{", "[", '"', "-") or tx.strip().endswith(("}", "]")):
-                return False
-        return True
+        return all(self._strict_line_valid(ln) for ln in lines)
 
 
-def make_parser(fmt: str) -> BaseStreamParser:
+def allowed_speakers_for_mode(mode: str | None) -> tuple[str, ...]:
+    return ("A",) if str(mode or "duo").strip().lower() == "single" else ("A", "B")
+
+
+def make_parser(fmt: str, mode: str | None = None,
+                allowed_speakers: Iterable[str] | None = None) -> BaseStreamParser:
+    allowed = tuple(allowed_speakers) if allowed_speakers is not None else allowed_speakers_for_mode(mode)
     if fmt == "json_min":
-        return JsonMinParser()
+        return JsonMinParser(allowed)
     if fmt == "ndjson":
-        return NdjsonParser()
+        return NdjsonParser(allowed)
     if fmt == "custom":
-        return CustomParser()
+        return CustomParser(allowed)
     raise ValueError(f"unknown format: {fmt}")
 
 
@@ -716,8 +813,27 @@ def schedule_display(events: list[dict[str, Any]], arrival_ms: list[float],
     }
 
 
+_ECHO_STRIP_RE = re.compile(r"[\s\u3000。、．，,\.！？!?…・「」『』\"'“”‘’（）()\[\]【】]+")
+
+
+def _echo_norm(text: str) -> str:
+    return _ECHO_STRIP_RE.sub("", str(text or ""))
+
+
+def is_verbatim_user_question_echo(text: str, user_question: str) -> bool:
+    """True when an utterance is only a verbatim repeat of the user's question.
+
+    Punctuation/whitespace are ignored so quoting the question with or without
+    the final question mark is still an echo, not an answer.
+    """
+    a = _echo_norm(text)
+    b = _echo_norm(user_question)
+    return bool(a and b and a == b)
+
+
 def quality_heuristics(result: dict[str, Any], scenario: dict[str, Any]) -> dict[str, Any]:
-    events = [e for e in result.get("events", []) if e.get("meaningful")]
+    all_events = [e for e in result.get("events", []) if isinstance(e, dict)]
+    events = [e for e in all_events if e.get("meaningful")]
     texts = [e.get("text", "") for e in events]
     hist = scenario.get("history", []) or []
     user_q = scenario.get("user_question")
@@ -733,24 +849,34 @@ def quality_heuristics(result: dict[str, Any], scenario: dict[str, Any]) -> dict
     max_chars = max([len(t) for t in texts] or [0])
     user_reply = None
     user_reply_strength = None
+    user_question_echo = None
     if user_q:
         # Heuristic only: 2-gram overlap OR compact content-character overlap between
-        # the first utterance and the user question.
+        # the first utterance and the user question. A verbatim echo of the user
+        # question is never accepted as a reply (false-quality-pass guard).
         stop_chars = set("ってはがをにでとものかねよ、。！？?! 　")
         q_chars = {c for c in norm_text(user_q) if c not in stop_chars}
         t_chars = {c for c in norm_text(texts[0]) if c not in stop_chars} if texts else set()
         compact_overlap = (len(q_chars & t_chars) / max(1, min(len(q_chars), len(t_chars)))) if q_chars and t_chars else 0.0
-        user_reply = bool(texts) and (
-            char_overlap(texts[0], user_q) >= 0.15
-            or compact_overlap >= 0.40
-            or "？" in texts[0] or "?" in texts[0]
-            or texts[0].startswith(("うん", "いや", "たぶん", "多分", "それは", "今は"))
-        )
+        user_question_echo = bool(texts) and is_verbatim_user_question_echo(texts[0], user_q)
+        if user_question_echo:
+            user_reply = False
+        else:
+            user_reply = bool(texts) and (
+                char_overlap(texts[0], user_q) >= 0.15
+                or compact_overlap >= 0.40
+                or "？" in texts[0] or "?" in texts[0]
+                or texts[0].startswith(("うん", "いや", "たぶん", "多分", "それは", "今は"))
+            )
         user_reply_strength = round(max(char_overlap(texts[0], user_q), compact_overlap), 3) if texts else 0.0
     grounded = any(
         char_overlap(t, screen_text) >= 0.10 or any(k in t for k in ("画面", "今", "あれ", "これ", "やば", "すご", "危", "助", "逃", "捕", "勝", "負"))
         for t in texts
     ) if texts else False
+    single_mode_speaker_violation = bool(
+        str(scenario.get("mode") or "duo").strip().lower() == "single"
+        and any(str(e.get("speaker") or "").strip().upper() != "A" for e in all_events)
+    )
     return {
         "meaningful_count": len([t for t in texts if t]),
         "has_2plus_meaningful": len([t for t in texts if t]) >= 2,
@@ -764,6 +890,8 @@ def quality_heuristics(result: dict[str, Any], scenario: dict[str, Any]) -> dict
         "repetition_flag": bool(pair_overlap >= 0.70 or hist_overlap >= 0.80),
         "user_reply_heuristic": user_reply,
         "user_reply_keyword_overlap": user_reply_strength,
+        "user_question_echo": user_question_echo,
+        "single_mode_speaker_violation": single_mode_speaker_violation,
         "screen_grounded_heuristic": grounded,
     }
 
