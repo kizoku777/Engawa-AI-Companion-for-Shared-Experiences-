@@ -1,0 +1,2174 @@
+{
+  "schema": "engawa-g1-alignment-seed-source-v1",
+  "dataset_id": "engawa-g1-alignment-seeds-v1",
+  "created_jst": "2026-12-22T13:00:00+09:00",
+  "license": "CC0-1.0",
+  "authorship": "AI-assisted project-original synthetic seeds authored for Engawa G1 data prep (opencode-go/deepseek-v4.1-flash via OpenCode, 2026-12-22). No third-party or copied human-authored text is included.",
+  "license_note": "The Engawa project dedicates these original synthetic Japanese dialogue seeds to the public domain under CC0-1.0. License provenance is clear; independent human review of naturalness/license is still pending before any GPU training.",
+  "contexts": [
+    {
+      "context_id": "g1d_ctx01",
+      "scenario": "night_convenience_store",
+      "genre": "casual",
+      "persona_a": "夜勤明けの保育士。甘い物を見るとつい立ち寄る。",
+      "persona_b": "コンビニの新人店員。レジ操作はまだぎこちない。",
+      "relationship_stage": "顔見知り",
+      "world": "深夜のコンビニ。棚に新商品の抹茶プリンが並んでいる。",
+      "memories": [
+        {
+          "id": "g1d01_m1",
+          "kind": "shared_event",
+          "text": "前に新商品のプリンを二人で分けたこと"
+        },
+        {
+          "id": "g1d01_m2",
+          "kind": "inside_joke",
+          "text": "店員がおにぎりの温め時間を間違えた内輪ネタ"
+        }
+      ],
+      "turns": [
+        {
+          "event": {
+            "event": "MATCHA_PUDDING_SHELF",
+            "description": "棚の一番下に、新発売の抹茶プリンが並んでいる。",
+            "hp": 100,
+            "score": 10,
+            "tension": 2,
+            "valence": 0.3
+          },
+          "user_text": null,
+          "events": [
+            {
+              "speaker": "A",
+              "emotion": "curious",
+              "stance": "friendly",
+              "reply_to": null,
+              "text": "お、抹茶プリンだ。夜勤明けにちょうどいい甘さそうだね。",
+              "kind": "observation",
+              "timing_ms": 240,
+              "memory_ids": [],
+              "validity_condition": "always"
+            },
+            {
+              "speaker": "B",
+              "emotion": "apologetic",
+              "stance": "polite",
+              "reply_to": 0,
+              "text": "昨日入ったばかりなんです。棚の一番下で見つけにくいですよね。",
+              "kind": "reaction",
+              "timing_ms": 470,
+              "memory_ids": [],
+              "validity_condition": "screen_event_visible"
+            },
+            {
+              "speaker": "A",
+              "emotion": "cheerful",
+              "stance": "friendly",
+              "reply_to": 1,
+              "text": "じゃあ一個ください。あと、温かいお茶もお願いします。",
+              "kind": "answer",
+              "timing_ms": 700,
+              "memory_ids": [
+                "g1d01_m1"
+              ],
+              "validity_condition": "always"
+            },
+            {
+              "speaker": "B",
+              "emotion": "helpful",
+              "stance": "polite",
+              "reply_to": 2,
+              "text": "かしこまりました。お茶は奥のホットケースにありますよ。",
+              "kind": "addition",
+              "timing_ms": 930,
+              "memory_ids": [],
+              "validity_condition": "memory_available"
+            }
+          ]
+        },
+        {
+          "event": {
+            "event": "BARCODE_UNREADABLE",
+            "description": "抹茶プリンのバーコードが機械に反応しない。",
+            "hp": 99,
+            "score": 60,
+            "tension": 3,
+            "valence": 0.25
+          },
+          "user_text": "それ、もう食べたことある？",
+          "events": [
+            {
+              "speaker": "A",
+              "emotion": "honest",
+              "stance": "friendly",
+              "reply_to": "user",
+              "text": "まだなんだよ。評判がいいって聞いたから楽しみにしてる。",
+              "kind": "answer",
+              "timing_ms": 310,
+              "memory_ids": [],
+              "validity_condition": "user_present"
+            },
+            {
+              "speaker": "B",
+              "emotion": "amused",
+              "stance": "friendly",
+              "reply_to": 0,
+              "text": "実は昨日の休憩中に食べたんです。甘さは控えめでした。",
+              "kind": "answer",
+              "timing_ms": 540,
+              "memory_ids": [],
+              "validity_condition": "always"
+            },
+            {
+              "speaker": "A",
+              "emotion": "relieved",
+              "stance": "agreeable",
+              "reply_to": 1,
+              "text": "へえ、じゃあ仕事終わりでも罪悪感が少なそうだね。",
+              "kind": "addition",
+              "timing_ms": 770,
+              "memory_ids": [
+                "g1d01_m2"
+              ],
+              "validity_condition": "memory_available"
+            }
+          ]
+        },
+        {
+          "event": {
+            "event": "BAG_FEE_NOTICE",
+            "description": "レジ袋のサイズを尋ねる表示が光った。",
+            "hp": 99,
+            "score": 110,
+            "tension": 2,
+            "valence": 0.3
+          },
+          "user_text": null,
+          "events": [
+            {
+              "speaker": "A",
+              "emotion": "calm",
+              "stance": "friendly",
+              "reply_to": null,
+              "text": "袋はいらないよ。リュックにそのまま入れちゃうから。",
+              "kind": "answer",
+              "timing_ms": 380,
+              "memory_ids": [
+                "g1d01_m1"
+              ],
+              "validity_condition": "always"
+            },
+            {
+              "speaker": "B",
+              "emotion": "helpful",
+              "stance": "polite",
+              "reply_to": 0,
+              "text": "わかりました。プリンが傾かないように、そっと入れますね。",
+              "kind": "addition",
+              "timing_ms": 610,
+              "memory_ids": [],
+              "validity_condition": "memory_available"
+            },
+            {
+              "speaker": "A",
+              "emotion": "worried",
+              "stance": "playful",
+              "reply_to": 1,
+              "text": "ありがとう。お茶が下敷きにならないか心配だな。",
+              "kind": "observation",
+              "timing_ms": 840,
+              "memory_ids": [],
+              "validity_condition": "always"
+            },
+            {
+              "speaker": "B",
+              "emotion": "cheerful",
+              "stance": "helpful",
+              "reply_to": 2,
+              "text": "お茶は横にしておくといいですよ。リュックの口も閉めましょうか。",
+              "kind": "reaction",
+              "timing_ms": 1070,
+              "memory_ids": [
+                "g1d01_m2"
+              ],
+              "validity_condition": "screen_event_visible"
+            }
+          ]
+        },
+        {
+          "event": {
+            "event": "SUDDEN_RAIN",
+            "description": "店の自動ドアの外で雨が激しく降り始めた。",
+            "hp": 98,
+            "score": 170,
+            "tension": 4,
+            "valence": 0.1
+          },
+          "user_text": "傘、一本しかないんだけど",
+          "events": [
+            {
+              "speaker": "A",
+              "emotion": "thoughtful",
+              "stance": "cooperative",
+              "reply_to": "user",
+              "text": "それなら店の軒先で少し待とう。小雨になるまで話しててもいいし。",
+              "kind": "answer",
+              "timing_ms": 450,
+              "memory_ids": [],
+              "validity_condition": "user_present"
+            },
+            {
+              "speaker": "B",
+              "emotion": "helpful",
+              "stance": "polite",
+              "reply_to": 0,
+              "text": "貸し出し用の傘がありますよ。返すのは次に来たときで大丈夫です。",
+              "kind": "observation",
+              "timing_ms": 680,
+              "memory_ids": [
+                "g1d01_m1"
+              ],
+              "validity_condition": "always"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "context_id": "g1d_ctx02",
+      "scenario": "used_bookstore",
+      "genre": "casual",
+      "persona_a": "古い推理小説を集めるのが趣味の客。",
+      "persona_b": "古書店の店主。本の値付けにうるさいが話好き。",
+      "relationship_stage": "初対面",
+      "world": "商店街の外れにある古書店。棚の奥に古い推理小説が一冊ある。",
+      "memories": [
+        {
+          "id": "g1d02_m1",
+          "kind": "shared_event",
+          "text": "店内で同じ本を同時に手に取ったこと"
+        },
+        {
+          "id": "g1d02_m2",
+          "kind": "inside_joke",
+          "text": "値札の文字が読めないと二人で悩んだ内輪ネタ"
+        }
+      ],
+      "turns": [
+        {
+          "event": {
+            "event": "MYSTERY_BOOK_FOUND",
+            "description": "棚の奥で、表紙の焼けた推理小説が一冊だけ残っている。",
+            "hp": 100,
+            "score": 10,
+            "tension": 2,
+            "valence": 0.35
+          },
+          "user_text": null,
+          "events": [
+            {
+              "speaker": "A",
+              "emotion": "surprised",
+              "stance": "curious",
+              "reply_to": null,
+              "text": "この一冊、ずいぶん前に探していたものです。まだ売り物ですか。",
+              "kind": "reaction",
+              "timing_ms": 240,
+              "memory_ids": [
+                "g1d02_m1"
+              ],
+              "validity_condition": "always"
+            },
+            {
+              "speaker": "B",
+              "emotion": "pleased",
+              "stance": "friendly",
+              "reply_to": 0,
+              "text": "おや、それは珍しい本ですね。状態はあまり良くないですが棚にありましたよ。",
+              "kind": "answer",
+              "timing_ms": 515,
+              "memory_ids": [],
+              "validity_condition": "screen_event_visible"
+            },
+            {
+              "speaker": "A",
+              "emotion": "calm",
+              "stance": "honest",
+              "reply_to": 1,
+              "text": "ページが少し焼けていますけど、読めれば十分です。",
+              "kind": "addition",
+              "timing_ms": 790,
+              "memory_ids": [],
+              "validity_condition": "always"
+            }
+          ]
+        },
+        {
+          "event": {
+            "event": "BOOK_OPENED",
+            "description": "店主が本の冒頭を丁寧にめくり、挿絵を見せた。",
+            "hp": 99,
+            "score": 70,
+            "tension": 2,
+            "valence": 0.4
+          },
+          "user_text": "その本、どんな話なの？",
+          "events": [
+            {
+              "speaker": "A",
+              "emotion": "excited",
+              "stance": "informative",
+              "reply_to": "user",
+              "text": "時計職人が失踪した事件を、弟子が追う話なんだよ。",
+              "kind": "answer",
+              "timing_ms": 310,
+              "memory_ids": [],
+              "validity_condition": "user_present"
+            },
+            {
+              "speaker": "B",
+              "emotion": "calm",
+              "stance": "informative",
+              "reply_to": 0,
+              "text": "冒頭の挿絵に、その時計職人の工房が描かれています。",
+              "kind": "addition",
+              "timing_ms": 585,
+              "memory_ids": [
+                "g1d02_m1"
+              ],
+              "validity_condition": "always"
+            },
+            {
+              "speaker": "A",
+              "emotion": "impressed",
+              "stance": "curious",
+              "reply_to": 1,
+              "text": "細かい歯車まで描いてあるんですね。これは読み応えがありそうです。",
+              "kind": "observation",
+              "timing_ms": 860,
+              "memory_ids": [],
+              "validity_condition": "memory_available"
+            },
+            {
+              "speaker": "B",
+              "emotion": "amused",
+              "stance": "friendly",
+              "reply_to": 2,
+              "text": "ええ、最後の章まで読むと挿絵の意味が変わりますよ。",
+              "kind": "reaction",
+              "timing_ms": 1135,
+              "memory_ids": [],
+              "validity_condition": "always"
+            }
+          ]
+        },
+        {
+          "event": {
+            "event": "OLD_CLOCK_CHIMES",
+            "description": "古い柱時計が三回鳴り、店の中に静かな余韻が残った。",
+            "hp": 99,
+            "score": 130,
+            "tension": 2,
+            "valence": 0.3
+          },
+          "user_text": null,
+          "events": [
+            {
+              "speaker": "A",
+              "emotion": "curious",
+              "stance": "friendly",
+              "reply_to": null,
+              "text": "いい時計ですね。今でもきちんと動いているんですか。",
+              "kind": "addition",
+              "timing_ms": 380,
+              "memory_ids": [],
+              "validity_condition": "always"
+            },
+            {
+              "speaker": "B",
+              "emotion": "nostalgic",
+              "stance": "open",
+              "reply_to": 0,
+              "text": "祖父が使っていたものです。一日に数分遅れますけど、そこがまた味なんですよ。",
+              "kind": "observation",
+              "timing_ms": 655,
+              "memory_ids": [],
+              "validity_condition": "memory_available"
+            }
+          ]
+        },
+        {
+          "event": {
+            "event": "RAIN_BEGINS",
+            "description": "窓の外で雨が降り始め、軒先に小さな水たまりができた。",
+            "hp": 98,
+            "score": 190,
+            "tension": 3,
+            "valence": 0.2
+          },
+          "user_text": "雨宿りもできる？",
+          "events": [
+            {
+              "speaker": "A",
+              "emotion": "hesitant",
+              "stance": "polite",
+              "reply_to": "user",
+              "text": "もう少しここで雨宿りしてもいいですか。",
+              "kind": "answer",
+              "timing_ms": 450,
+              "memory_ids": [],
+              "validity_condition": "user_present"
+            },
+            {
+              "speaker": "B",
+              "emotion": "welcoming",
+              "stance": "friendly",
+              "reply_to": 0,
+              "text": "もちろんですよ。奥の椅子に座って、続きを読んでいってください。",
+              "kind": "reaction",
+              "timing_ms": 725,
+              "memory_ids": [],
+              "validity_condition": "always"
+            },
+            {
+              "speaker": "A",
+              "emotion": "grateful",
+              "stance": "curious",
+              "reply_to": 1,
+              "text": "助かります。ついでに他の棚も見せてもらえますか。",
+              "kind": "answer",
+              "timing_ms": 1000,
+              "memory_ids": [
+                "g1d02_m2"
+              ],
+              "validity_condition": "screen_event_visible"
+            },
+            {
+              "speaker": "B",
+              "emotion": "cheerful",
+              "stance": "helpful",
+              "reply_to": 2,
+              "text": "どうぞ。推理小説の棚は、その本の隣から始まっていますよ。",
+              "kind": "addition",
+              "timing_ms": 1275,
+              "memory_ids": [],
+              "validity_condition": "always"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "context_id": "g1d_ctx03",
+      "scenario": "karaoke_room",
+      "genre": "casual",
+      "persona_a": "カラオケでは採点結果を眺めるのが楽しい会社員。",
+      "persona_b": "音程に自信がないが盛り上げ役の友人。",
+      "relationship_stage": "親しい友人",
+      "world": "平日の夕方のカラオケボックス。二人だけで一曲目を歌おうとしている。",
+      "memories": [
+        {
+          "id": "g1d03_m1",
+          "kind": "shared_event",
+          "text": "前に十八番の曲を入れ間違えたこと"
+        },
+        {
+          "id": "g1d03_m2",
+          "kind": "inside_joke",
+          "text": "採点の画面を真剣に見すぎて笑われた内輪ネタ"
+        }
+      ],
+      "turns": [
+        {
+          "event": {
+            "event": "INTRO_STARTS",
+            "description": "画面に歌詞が流れ、伴奏のイントロが鳴り始めた。",
+            "hp": 100,
+            "score": 10,
+            "tension": 4,
+            "valence": 0.4
+          },
+          "user_text": null,
+          "events": [
+            {
+              "speaker": "A",
+              "emotion": "nervous",
+              "stance": "focused",
+              "reply_to": null,
+              "text": "この曲、サビまでが長いんだよね。入りを間違えないようにしないと。",
+              "kind": "answer",
+              "timing_ms": 240,
+              "memory_ids": [],
+              "validity_condition": "always"
+            },
+            {
+              "speaker": "B",
+              "emotion": "confident",
+              "stance": "cheerful",
+              "reply_to": 0,
+              "text": "最初の掛け声は任せてよ。そこだけは自信があるから。",
+              "kind": "addition",
+              "timing_ms": 560,
+              "memory_ids": [],
+              "validity_condition": "screen_event_visible"
+            },
+            {
+              "speaker": "A",
+              "emotion": "amused",
+              "stance": "friendly",
+              "reply_to": 1,
+              "text": "じゃあ、そこだけは思い切りよくお願いします。",
+              "kind": "observation",
+              "timing_ms": 880,
+              "memory_ids": [
+                "g1d03_m1"
+              ],
+              "validity_condition": "always"
+            },
+            {
+              "speaker": "B",
+              "emotion": "lively",
+              "stance": "playful",
+              "reply_to": 2,
+              "text": "任せといて。採点より盛り上がり重視でいこう。",
+              "kind": "reaction",
+              "timing_ms": 1200,
+              "memory_ids": [],
+              "validity_condition": "memory_available"
+            }
+          ]
+        },
+        {
+          "event": {
+            "event": "SCORE_PREVIEW",
+            "description": "画面の隅に、前回の採点結果が小さく表示された。",
+            "hp": 99,
+            "score": 60,
+            "tension": 5,
+            "valence": 0.35
+          },
+          "user_text": "何点取れそう？",
+          "events": [
+            {
+              "speaker": "A",
+              "emotion": "hopeful",
+              "stance": "realistic",
+              "reply_to": "user",
+              "text": "八十点を超えたら上出来かな。とりあえず音程を外さないように歌うよ。",
+              "kind": "answer",
+              "timing_ms": 310,
+              "memory_ids": [
+                "g1d03_m2"
+              ],
+              "validity_condition": "user_present"
+            },
+            {
+              "speaker": "B",
+              "emotion": "relaxed",
+              "stance": "supportive",
+              "reply_to": 0,
+              "text": "欲張らずに楽しもうよ。最後のロングトーンだけ決めれば大丈夫。",
+              "kind": "observation",
+              "timing_ms": 630,
+              "memory_ids": [],
+              "validity_condition": "always"
+            }
+          ]
+        },
+        {
+          "event": {
+            "event": "CHORUS_ARRIVES",
+            "description": "画面の歌詞が赤く変わり、曲がサビに入った。",
+            "hp": 99,
+            "score": 120,
+            "tension": 6,
+            "valence": 0.5
+          },
+          "user_text": null,
+          "events": [
+            {
+              "speaker": "A",
+              "emotion": "excited",
+              "stance": "focused",
+              "reply_to": null,
+              "text": "来た来た、ここだよ。声を張るところを間違えないように。",
+              "kind": "observation",
+              "timing_ms": 380,
+              "memory_ids": [
+                "g1d03_m1"
+              ],
+              "validity_condition": "always"
+            },
+            {
+              "speaker": "B",
+              "emotion": "determined",
+              "stance": "cooperative",
+              "reply_to": 0,
+              "text": "よし、いくよ。ここは二人で同じ高さに合わせよう。",
+              "kind": "reaction",
+              "timing_ms": 700,
+              "memory_ids": [],
+              "validity_condition": "memory_available"
+            },
+            {
+              "speaker": "A",
+              "emotion": "surprised",
+              "stance": "pleased",
+              "reply_to": 1,
+              "text": "今の声、きれいに重なった気がするよ。",
+              "kind": "answer",
+              "timing_ms": 1020,
+              "memory_ids": [],
+              "validity_condition": "always"
+            },
+            {
+              "speaker": "B",
+              "emotion": "joyful",
+              "stance": "encouraging",
+              "reply_to": 2,
+              "text": "手応えあったね。このまま最後まで走り切ろう。",
+              "kind": "addition",
+              "timing_ms": 1340,
+              "memory_ids": [
+                "g1d03_m2"
+              ],
+              "validity_condition": "screen_event_visible"
+            }
+          ]
+        },
+        {
+          "event": {
+            "event": "RESULT_SCREEN",
+            "description": "演奏が終わり、画面に採点結果と録音ボタンが現れた。",
+            "hp": 98,
+            "score": 180,
+            "tension": 4,
+            "valence": 0.45
+          },
+          "user_text": "今の歌、録音できてる？",
+          "events": [
+            {
+              "speaker": "A",
+              "emotion": "helpful",
+              "stance": "informative",
+              "reply_to": "user",
+              "text": "録音ボタンがあるから、今のを保存できるはずだよ。",
+              "kind": "answer",
+              "timing_ms": 450,
+              "memory_ids": [
+                "g1d03_m2"
+              ],
+              "validity_condition": "user_present"
+            },
+            {
+              "speaker": "B",
+              "emotion": "curious",
+              "stance": "cooperative",
+              "reply_to": 0,
+              "text": "じゃあ聴き返して、サビの重なり具合を確認してみよう。",
+              "kind": "answer",
+              "timing_ms": 770,
+              "memory_ids": [],
+              "validity_condition": "always"
+            },
+            {
+              "speaker": "A",
+              "emotion": "playful",
+              "stance": "friendly",
+              "reply_to": 1,
+              "text": "点数も気になるけど、まずは自分たちの声を聴くのが楽しみだね。",
+              "kind": "addition",
+              "timing_ms": 1090,
+              "memory_ids": [],
+              "validity_condition": "screen_event_visible"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "context_id": "g1d_ctx04",
+      "scenario": "home_baking",
+      "genre": "casual",
+      "persona_a": "休日にパンを焼くのが趣味の公務員。計量は正確だが発酵に弱い。",
+      "persona_b": "料理教室の講師。火加減と生地の状態を見るのがうまい。",
+      "relationship_stage": "顔見知り",
+      "world": "公民館の調理室。二人で小さな丸パンを焼こうとしている。",
+      "memories": [
+        {
+          "id": "g1d04_m1",
+          "kind": "shared_event",
+          "text": "前にイーストを入れ忘れて硬いパンになったこと"
+        },
+        {
+          "id": "g1d04_m2",
+          "kind": "inside_joke",
+          "text": "オーブンの前で二人して待ちすぎた内輪ネタ"
+        }
+      ],
+      "turns": [
+        {
+          "event": {
+            "event": "DOUGH_RISING",
+            "description": "ボウルの生地がゆっくり膨らみ、ラップを持ち上げ始めた。",
+            "hp": 100,
+            "score": 10,
+            "tension": 3,
+            "valence": 0.4
+          },
+          "user_text": null,
+          "events": [
+            {
+              "speaker": "A",
+              "emotion": "relieved",
+              "stance": "pleased",
+              "reply_to": null,
+              "text": "おお、ちゃんと膨らんできましたね。前回より順調そうです。",
+              "kind": "addition",
+              "timing_ms": 240,
+              "memory_ids": [
+                "g1d04_m1"
+              ],
+              "validity_condition": "always"
+            },
+            {
+              "speaker": "B",
+              "emotion": "calm",
+              "stance": "instructive",
+              "reply_to": 0,
+              "text": "指を粉につけて、そっと押してみてください。戻れば発酵は十分です。",
+              "kind": "observation",
+              "timing_ms": 470,
+              "memory_ids": [],
+              "validity_condition": "screen_event_visible"
+            },
+            {
+              "speaker": "A",
+              "emotion": "thoughtful",
+              "stance": "honest",
+              "reply_to": 1,
+              "text": "へこんだまま戻りません。まだ少し待った方がよさそうですね。",
+              "kind": "reaction",
+              "timing_ms": 700,
+              "memory_ids": [],
+              "validity_condition": "always"
+            }
+          ]
+        },
+        {
+          "event": {
+            "event": "DOUGH_DIVIDED",
+            "description": "まな板の上で、生地を六等分に切り分けた。",
+            "hp": 99,
+            "score": 60,
+            "tension": 3,
+            "valence": 0.38
+          },
+          "user_text": "何個できるかな？",
+          "events": [
+            {
+              "speaker": "A",
+              "emotion": "playful",
+              "stance": "suggestive",
+              "reply_to": "user",
+              "text": "六個かな。小さめに丸めれば、あと二個増やせると思うよ。",
+              "kind": "answer",
+              "timing_ms": 310,
+              "memory_ids": [],
+              "validity_condition": "user_present"
+            },
+            {
+              "speaker": "B",
+              "emotion": "firm",
+              "stance": "instructive",
+              "reply_to": 0,
+              "text": "まずは六個で正解ですよ。形を整えてから二次発酵させましょう。",
+              "kind": "reaction",
+              "timing_ms": 540,
+              "memory_ids": [
+                "g1d04_m1"
+              ],
+              "validity_condition": "always"
+            },
+            {
+              "speaker": "A",
+              "emotion": "sheepish",
+              "stance": "honest",
+              "reply_to": 1,
+              "text": "丸めるのは苦手なんですよね。どうしてもいびつになってしまいます。",
+              "kind": "answer",
+              "timing_ms": 770,
+              "memory_ids": [],
+              "validity_condition": "memory_available"
+            },
+            {
+              "speaker": "B",
+              "emotion": "gentle",
+              "stance": "instructive",
+              "reply_to": 2,
+              "text": "手のひらで優しく包むように転がすと、きれいな丸になりますよ。",
+              "kind": "addition",
+              "timing_ms": 1000,
+              "memory_ids": [],
+              "validity_condition": "always"
+            }
+          ]
+        },
+        {
+          "event": {
+            "event": "OVEN_AROMA",
+            "description": "オーブンの中から、バターの焼ける香ばしい匂いが漂ってきた。",
+            "hp": 99,
+            "score": 120,
+            "tension": 4,
+            "valence": 0.48
+          },
+          "user_text": null,
+          "events": [
+            {
+              "speaker": "A",
+              "emotion": "eager",
+              "stance": "curious",
+              "reply_to": null,
+              "text": "いい匂いがしてきましたね。そろそろ焼き色を見てもいいですか。",
+              "kind": "reaction",
+              "timing_ms": 380,
+              "memory_ids": [
+                "g1d04_m1"
+              ],
+              "validity_condition": "always"
+            },
+            {
+              "speaker": "B",
+              "emotion": "patient",
+              "stance": "instructive",
+              "reply_to": 0,
+              "text": "まだ早いですよ。あと三分的に一度、扉を開けずに待ちましょう。",
+              "kind": "answer",
+              "timing_ms": 610,
+              "memory_ids": [],
+              "validity_condition": "memory_available"
+            },
+            {
+              "speaker": "A",
+              "emotion": "impatient",
+              "stance": "playful",
+              "reply_to": 1,
+              "text": "了解です。待っている間が一番長く感じますね。",
+              "kind": "addition",
+              "timing_ms": 840,
+              "memory_ids": [],
+              "validity_condition": "always"
+            },
+            {
+              "speaker": "B",
+              "emotion": "teasing",
+              "stance": "playful",
+              "reply_to": 2,
+              "text": "そこでつまみ食いをすると、あとで後悔しますからね。",
+              "kind": "observation",
+              "timing_ms": 1070,
+              "memory_ids": [
+                "g1d04_m2"
+              ],
+              "validity_condition": "screen_event_visible"
+            }
+          ]
+        },
+        {
+          "event": {
+            "event": "OVEN_TIMER_DONE",
+            "description": "オーブンが合図を告げ、天板のパンをこんがり焼き上げた。",
+            "hp": 98,
+            "score": 180,
+            "tension": 4,
+            "valence": 0.55
+          },
+          "user_text": "焦げてない？",
+          "events": [
+            {
+              "speaker": "A",
+              "emotion": "relieved",
+              "stance": "pleased",
+              "reply_to": "user",
+              "text": "大丈夫、いい焼き色だよ。底も焦げていないみたいだ。",
+              "kind": "answer",
+              "timing_ms": 450,
+              "memory_ids": [],
+              "validity_condition": "user_present"
+            },
+            {
+              "speaker": "B",
+              "emotion": "calm",
+              "stance": "instructive",
+              "reply_to": 0,
+              "text": "網の上に移して冷ましましょう。熱いうちに触ると潰れますよ。",
+              "kind": "addition",
+              "timing_ms": 680,
+              "memory_ids": [
+                "g1d04_m1"
+              ],
+              "validity_condition": "always"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "context_id": "g1d_ctx05",
+      "scenario": "balcony_garden",
+      "genre": "casual",
+      "persona_a": "近所の農家のおばあちゃん。天気と土の匂いで何でも見抜く。",
+      "persona_b": "ベランダで野菜を育てる初心者の編集者。水をあげすぎる。",
+      "relationship_stage": "顔見知り",
+      "world": "マンションのベランダ。プランターにトマトときゅうりを育てている。",
+      "memories": [
+        {
+          "id": "g1d05_m1",
+          "kind": "shared_event",
+          "text": "前にミニトマトを鳥に食べられたこと"
+        },
+        {
+          "id": "g1d05_m2",
+          "kind": "inside_joke",
+          "text": "立派なきゅうりを一本だけ収穫して自慢した内輪ネタ"
+        }
+      ],
+      "turns": [
+        {
+          "event": {
+            "event": "TOMATO_WILTING",
+            "description": "プランターのトマトの葉が、昼下がりに少ししおれている。",
+            "hp": 100,
+            "score": 10,
+            "tension": 3,
+            "valence": 0.1
+          },
+          "user_text": null,
+          "events": [
+            {
+              "speaker": "B",
+              "emotion": "worried",
+              "stance": "anxious",
+              "reply_to": null,
+              "text": "あれ、朝は元気だったのに、葉っぱが下がってきました。水不足ですかね。",
+              "kind": "observation",
+              "timing_ms": 240,
+              "memory_ids": [],
+              "validity_condition": "always"
+            },
+            {
+              "speaker": "A",
+              "emotion": "calm",
+              "stance": "observant",
+              "reply_to": 0,
+              "text": "昼の日差しで一時的にしおれただけでしょう。土を触ってみましょう。",
+              "kind": "reaction",
+              "timing_ms": 515,
+              "memory_ids": [
+                "g1d05_m2"
+              ],
+              "validity_condition": "screen_event_visible"
+            }
+          ]
+        },
+        {
+          "event": {
+            "event": "TOMATO_RIPENS",
+            "description": "トマトの枝に、小さな赤い実が二つ並んで色づいた。",
+            "hp": 99,
+            "score": 60,
+            "tension": 2,
+            "valence": 0.45
+          },
+          "user_text": "これ、収穫していいの？",
+          "events": [
+            {
+              "speaker": "B",
+              "emotion": "pleased",
+              "stance": "helpful",
+              "reply_to": "user",
+              "text": "下の段の赤いやつは、もう採っても大丈夫だよ。",
+              "kind": "answer",
+              "timing_ms": 310,
+              "memory_ids": [],
+              "validity_condition": "user_present"
+            },
+            {
+              "speaker": "A",
+              "emotion": "calm",
+              "stance": "instructive",
+              "reply_to": 0,
+              "text": "ヘタの近くまで赤くなっているものだけ選んでください。",
+              "kind": "answer",
+              "timing_ms": 585,
+              "memory_ids": [
+                "g1d05_m1"
+              ],
+              "validity_condition": "always"
+            },
+            {
+              "speaker": "B",
+              "emotion": "curious",
+              "stance": "thoughtful",
+              "reply_to": 1,
+              "text": "上の方はまだ青いですね。もう少し待った方が甘くなりますか。",
+              "kind": "addition",
+              "timing_ms": 860,
+              "memory_ids": [],
+              "validity_condition": "memory_available"
+            },
+            {
+              "speaker": "A",
+              "emotion": "warm",
+              "stance": "instructive",
+              "reply_to": 2,
+              "text": "あと三日もすれば、味がぐっと濃くなりますよ。",
+              "kind": "observation",
+              "timing_ms": 1135,
+              "memory_ids": [],
+              "validity_condition": "always"
+            }
+          ]
+        },
+        {
+          "event": {
+            "event": "WIND_PICKS_UP",
+            "description": "ベランダの物干しが揺れ、植木鉢の葉が一斉に鳴った。",
+            "hp": 98,
+            "score": 120,
+            "tension": 5,
+            "valence": 0.15
+          },
+          "user_text": null,
+          "events": [
+            {
+              "speaker": "B",
+              "emotion": "worried",
+              "stance": "anxious",
+              "reply_to": null,
+              "text": "風が強くなってきましたね。苗が倒れないか心配です。",
+              "kind": "answer",
+              "timing_ms": 380,
+              "memory_ids": [],
+              "validity_condition": "always"
+            },
+            {
+              "speaker": "A",
+              "emotion": "calm",
+              "stance": "helpful",
+              "reply_to": 0,
+              "text": "支柱に紐をかけておくと安心ですよ。結び方は簡単でいいです。",
+              "kind": "addition",
+              "timing_ms": 655,
+              "memory_ids": [
+                "g1d05_m2"
+              ],
+              "validity_condition": "memory_available"
+            },
+            {
+              "speaker": "B",
+              "emotion": "thoughtful",
+              "stance": "hesitant",
+              "reply_to": 1,
+              "text": "結束バンドならあります。少しきつすぎるかもしれないですけど。",
+              "kind": "observation",
+              "timing_ms": 930,
+              "memory_ids": [],
+              "validity_condition": "always"
+            }
+          ]
+        },
+        {
+          "event": {
+            "event": "CUCUMBER_FLOWER",
+            "description": "葉の陰で、小さな黄色いきゅうりの花が咲いた。",
+            "hp": 98,
+            "score": 180,
+            "tension": 2,
+            "valence": 0.42
+          },
+          "user_text": "この前のきゅうり、おいしかった？",
+          "events": [
+            {
+              "speaker": "B",
+              "emotion": "happy",
+              "stance": "honest",
+              "reply_to": "user",
+              "text": "歯ごたえがしっかりしていて、とてもおいしかったですよ。",
+              "kind": "answer",
+              "timing_ms": 450,
+              "memory_ids": [],
+              "validity_condition": "user_present"
+            },
+            {
+              "speaker": "A",
+              "emotion": "proud",
+              "stance": "friendly",
+              "reply_to": 0,
+              "text": "新鮮なきゅうりは皮までみずみずしいんです。今咲いた花も楽しみですね。",
+              "kind": "observation",
+              "timing_ms": 725,
+              "memory_ids": [],
+              "validity_condition": "always"
+            },
+            {
+              "speaker": "B",
+              "emotion": "hopeful",
+              "stance": "wishful",
+              "reply_to": 1,
+              "text": "今度は三本くらい収穫できるといいんですけど。",
+              "kind": "reaction",
+              "timing_ms": 1000,
+              "memory_ids": [
+                "g1d05_m2"
+              ],
+              "validity_condition": "screen_event_visible"
+            },
+            {
+              "speaker": "A",
+              "emotion": "cheerful",
+              "stance": "instructive",
+              "reply_to": 2,
+              "text": "花がちゃんと実になったら、朝の涼しいうちに採るといいですよ。",
+              "kind": "answer",
+              "timing_ms": 1275,
+              "memory_ids": [],
+              "validity_condition": "always"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "context_id": "g1d_ctx06",
+      "scenario": "shogi_cafe",
+      "genre": "game_board",
+      "persona_a": "将棋カフェの常連で、感想戦を丁寧に教えてくれる会社員。",
+      "persona_b": "将棋初心者だが詰将棋が好きな大学生。",
+      "relationship_stage": "初対面",
+      "world": "将棋カフェの落ち着いた席。二人は初めての対局を終盤まで進めている。",
+      "memories": [
+        {
+          "id": "g1d06_m1",
+          "kind": "shared_event",
+          "text": "初めての対局で王手に気づかなかったこと"
+        },
+        {
+          "id": "g1d06_m2",
+          "kind": "inside_joke",
+          "text": "駒台の向きを間違えて二人で笑った内輪ネタ"
+        }
+      ],
+      "turns": [
+        {
+          "event": {
+            "event": "ENDGAME_POSITION",
+            "description": "盤上の駒が少なくなり、お互いの玉が向かい合っている。",
+            "hp": 100,
+            "score": 10,
+            "tension": 5,
+            "valence": 0.1
+          },
+          "user_text": null,
+          "events": [
+            {
+              "speaker": "B",
+              "emotion": "uncertain",
+              "stance": "curious",
+              "reply_to": null,
+              "text": "ここからどう攻めればいいか迷います。この一手で形勢は変わりますか。",
+              "kind": "reaction",
+              "timing_ms": 240,
+              "memory_ids": [],
+              "validity_condition": "always"
+            },
+            {
+              "speaker": "A",
+              "emotion": "calm",
+              "stance": "instructive",
+              "reply_to": 0,
+              "text": "あなたの玉はまだ逃げ道があります。まずは一度、守りを固めましょう。",
+              "kind": "answer",
+              "timing_ms": 560,
+              "memory_ids": [],
+              "validity_condition": "screen_event_visible"
+            },
+            {
+              "speaker": "B",
+              "emotion": "enlightened",
+              "stance": "agreeable",
+              "reply_to": 1,
+              "text": "なるほど、攻める前に王手を防ぐわけですね。",
+              "kind": "addition",
+              "timing_ms": 880,
+              "memory_ids": [
+                "g1d06_m1"
+              ],
+              "validity_condition": "always"
+            },
+            {
+              "speaker": "A",
+              "emotion": "patient",
+              "stance": "instructive",
+              "reply_to": 2,
+              "text": "そうです。焦って攻めると、返し技で逆転されやすい局面ですよ。",
+              "kind": "observation",
+              "timing_ms": 1200,
+              "memory_ids": [],
+              "validity_condition": "memory_available"
+            }
+          ]
+        },
+        {
+          "event": {
+            "event": "CHECKMATE_LINE",
+            "description": "角の利きが玉の逃げ道をふさぎ、詰みの形が見えてきた。",
+            "hp": 99,
+            "score": 60,
+            "tension": 7,
+            "valence": -0.05
+          },
+          "user_text": "今の手、詰んでた？",
+          "events": [
+            {
+              "speaker": "B",
+              "emotion": "serious",
+              "stance": "honest",
+              "reply_to": "user",
+              "text": "まだ詰みではないよ。でも、次に角を使われると危ないね。",
+              "kind": "answer",
+              "timing_ms": 310,
+              "memory_ids": [],
+              "validity_condition": "user_present"
+            },
+            {
+              "speaker": "A",
+              "emotion": "focused",
+              "stance": "instructive",
+              "reply_to": 0,
+              "text": "その通りです。ここは玉を一つ左に寄せて、逃げ道を作りましょう。",
+              "kind": "addition",
+              "timing_ms": 630,
+              "memory_ids": [],
+              "validity_condition": "always"
+            },
+            {
+              "speaker": "B",
+              "emotion": "relieved",
+              "stance": "observant",
+              "reply_to": 1,
+              "text": "左に寄れば角の利きから外れますね。これで一息つけます。",
+              "kind": "observation",
+              "timing_ms": 950,
+              "memory_ids": [
+                "g1d06_m2"
+              ],
+              "validity_condition": "memory_available"
+            }
+          ]
+        },
+        {
+          "event": {
+            "event": "GAME_CLOCK_TICKS",
+            "description": "カフェの時計が進み、対局時計の針も残り少なくなった。",
+            "hp": 99,
+            "score": 120,
+            "tension": 6,
+            "valence": 0.0
+          },
+          "user_text": null,
+          "events": [
+            {
+              "speaker": "B",
+              "emotion": "rushed",
+              "stance": "worried",
+              "reply_to": null,
+              "text": "残り時間が少なくなってきましたね。次の一手を早めに決めないと。",
+              "kind": "addition",
+              "timing_ms": 380,
+              "memory_ids": [],
+              "validity_condition": "always"
+            },
+            {
+              "speaker": "A",
+              "emotion": "steady",
+              "stance": "supportive",
+              "reply_to": 0,
+              "text": "焦らず、まず相手の狙いを確認しましょう。急ぐときほど盤面全体を見ます。",
+              "kind": "observation",
+              "timing_ms": 700,
+              "memory_ids": [],
+              "validity_condition": "memory_available"
+            }
+          ]
+        },
+        {
+          "event": {
+            "event": "CLOCK_STOPPED",
+            "description": "対局時計のボタンが押され、盤上の時が止まった。",
+            "hp": 98,
+            "score": 180,
+            "tension": 3,
+            "valence": 0.25
+          },
+          "user_text": "感想戦、お願いできる？",
+          "events": [
+            {
+              "speaker": "B",
+              "emotion": "keen",
+              "stance": "cooperative",
+              "reply_to": "user",
+              "text": "もちろんいいよ。さっきの終盤を一緒に振り返ろう。",
+              "kind": "answer",
+              "timing_ms": 450,
+              "memory_ids": [],
+              "validity_condition": "user_present"
+            },
+            {
+              "speaker": "A",
+              "emotion": "pleased",
+              "stance": "cooperative",
+              "reply_to": 0,
+              "text": "では、あの王手をかけた場面から見直しましょう。あそこで別の手もありました。",
+              "kind": "reaction",
+              "timing_ms": 770,
+              "memory_ids": [],
+              "validity_condition": "always"
+            },
+            {
+              "speaker": "B",
+              "emotion": "reflective",
+              "stance": "honest",
+              "reply_to": 1,
+              "text": "あの場面ですか。確かに、逃げる場所を間違えた気がします。",
+              "kind": "answer",
+              "timing_ms": 1090,
+              "memory_ids": [
+                "g1d06_m2"
+              ],
+              "validity_condition": "screen_event_visible"
+            },
+            {
+              "speaker": "A",
+              "emotion": "encouraging",
+              "stance": "instructive",
+              "reply_to": 2,
+              "text": "次は同じ形になったら、玉の逃げ道を先に数えてみてください。",
+              "kind": "addition",
+              "timing_ms": 1410,
+              "memory_ids": [],
+              "validity_condition": "always"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "context_id": "g1d_ctx07",
+      "scenario": "bicycle_trip",
+      "genre": "outing",
+      "persona_a": "パンク修理が得意な自転車屋の店主。休日は一緒に走る友人。",
+      "persona_b": "ロードバイクで遠出するのが好きな営業担当。地図を読むのが苦手。",
+      "relationship_stage": "親しい友人",
+      "world": "海へ抜ける山道。二人はロードバイクで峠を越えようとしている。",
+      "memories": [
+        {
+          "id": "g1d07_m1",
+          "kind": "shared_event",
+          "text": "前回の旅で坂道を押して歩いたこと"
+        },
+        {
+          "id": "g1d07_m2",
+          "kind": "inside_joke",
+          "text": "補給食のゼリーを半分こした内輪ネタ"
+        }
+      ],
+      "turns": [
+        {
+          "event": {
+            "event": "PASS_SIGN",
+            "description": "道の脇に、峠まであと二キロと書かれた看板が立っている。",
+            "hp": 90,
+            "score": 10,
+            "tension": 5,
+            "valence": 0.2
+          },
+          "user_text": null,
+          "events": [
+            {
+              "speaker": "B",
+              "emotion": "optimistic",
+              "stance": "cheerful",
+              "reply_to": null,
+              "text": "あと二キロか。思ったより早く着きそうだね。この調子なら楽勝かな。",
+              "kind": "answer",
+              "timing_ms": 240,
+              "memory_ids": [
+                "g1d07_m1"
+              ],
+              "validity_condition": "always"
+            },
+            {
+              "speaker": "A",
+              "emotion": "skeptical",
+              "stance": "practical",
+              "reply_to": 0,
+              "text": "看板の数字は当てにならないこともありますよ。坂はここからが本番です。",
+              "kind": "addition",
+              "timing_ms": 470,
+              "memory_ids": [],
+              "validity_condition": "screen_event_visible"
+            },
+            {
+              "speaker": "B",
+              "emotion": "tired",
+              "stance": "honest",
+              "reply_to": 1,
+              "text": "確かに、さっきからペダルが重くなってきました。",
+              "kind": "observation",
+              "timing_ms": 700,
+              "memory_ids": [],
+              "validity_condition": "always"
+            }
+          ]
+        },
+        {
+          "event": {
+            "event": "SUN_STRONG",
+            "description": "雲が切れて日差しが強くなり、アスファルトが白く光った。",
+            "hp": 88,
+            "score": 60,
+            "tension": 6,
+            "valence": 0.15
+          },
+          "user_text": "水分足りてる？",
+          "events": [
+            {
+              "speaker": "B",
+              "emotion": "calm",
+              "stance": "honest",
+              "reply_to": "user",
+              "text": "まだ半分残ってるよ。そっちは足りてる？",
+              "kind": "question",
+              "timing_ms": 310,
+              "memory_ids": [],
+              "validity_condition": "user_present"
+            },
+            {
+              "speaker": "A",
+              "emotion": "steady",
+              "stance": "supportive",
+              "reply_to": 0,
+              "text": "僕も大丈夫です。ただ、峠の頂上で必ず一口飲みましょう。",
+              "kind": "observation",
+              "timing_ms": 540,
+              "memory_ids": [
+                "g1d07_m1"
+              ],
+              "validity_condition": "always"
+            },
+            {
+              "speaker": "B",
+              "emotion": "hopeful",
+              "stance": "friendly",
+              "reply_to": 1,
+              "text": "了解。頂上に着いたら、日陰で少し休憩したいね。",
+              "kind": "reaction",
+              "timing_ms": 770,
+              "memory_ids": [],
+              "validity_condition": "memory_available"
+            },
+            {
+              "speaker": "A",
+              "emotion": "cheerful",
+              "stance": "helpful",
+              "reply_to": 2,
+              "text": "頂上には東屋がありますよ。そこで補給食も食べましょう。",
+              "kind": "answer",
+              "timing_ms": 1000,
+              "memory_ids": [],
+              "validity_condition": "always"
+            }
+          ]
+        },
+        {
+          "event": {
+            "event": "REAR_WHEEL_NOISE",
+            "description": "後輪のスポーク付近で、小さな擦れる音がし始めた。",
+            "hp": 85,
+            "score": 120,
+            "tension": 7,
+            "valence": -0.1
+          },
+          "user_text": null,
+          "events": [
+            {
+              "speaker": "B",
+              "emotion": "alarmed",
+              "stance": "worried",
+              "reply_to": null,
+              "text": "あれ、後ろの車輪から変な音がする。パンクの前触れかな。",
+              "kind": "observation",
+              "timing_ms": 380,
+              "memory_ids": [
+                "g1d07_m1"
+              ],
+              "validity_condition": "always"
+            },
+            {
+              "speaker": "A",
+              "emotion": "calm",
+              "stance": "practical",
+              "reply_to": 0,
+              "text": "止まれる場所まで行って、空気圧とブレーキを見てみましょう。",
+              "kind": "reaction",
+              "timing_ms": 610,
+              "memory_ids": [],
+              "validity_condition": "memory_available"
+            },
+            {
+              "speaker": "B",
+              "emotion": "focused",
+              "stance": "cooperative",
+              "reply_to": 1,
+              "text": "この先に広い路肩がありますね。そこで止まりましょうか。",
+              "kind": "answer",
+              "timing_ms": 840,
+              "memory_ids": [],
+              "validity_condition": "always"
+            },
+            {
+              "speaker": "A",
+              "emotion": "reassuring",
+              "stance": "supportive",
+              "reply_to": 2,
+              "text": "そうですね。工具は僕が持っているので、心配いりませんよ。",
+              "kind": "addition",
+              "timing_ms": 1070,
+              "memory_ids": [
+                "g1d07_m2"
+              ],
+              "validity_condition": "screen_event_visible"
+            }
+          ]
+        },
+        {
+          "event": {
+            "event": "SUMMIT_VISIBLE",
+            "description": "木々の隙間から、峠の頂上と青い空が見えてきた。",
+            "hp": 88,
+            "score": 180,
+            "tension": 5,
+            "valence": 0.35
+          },
+          "user_text": "この先、坂まだ続く？",
+          "events": [
+            {
+              "speaker": "B",
+              "emotion": "relieved",
+              "stance": "hopeful",
+              "reply_to": "user",
+              "text": "頂上が見えてきたよ。あの看板からもう少しで終わりだね。",
+              "kind": "answer",
+              "timing_ms": 450,
+              "memory_ids": [],
+              "validity_condition": "user_present"
+            },
+            {
+              "speaker": "A",
+              "emotion": "cautious",
+              "stance": "instructive",
+              "reply_to": 0,
+              "text": "ここを越えれば下りです。ブレーキを早めに握って速度を落としましょう。",
+              "kind": "answer",
+              "timing_ms": 680,
+              "memory_ids": [
+                "g1d07_m1"
+              ],
+              "validity_condition": "always"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "context_id": "g1d_ctx08",
+      "scenario": "school_festival_prep",
+      "genre": "casual",
+      "persona_a": "美術部の二年生。看板作りと飾り付けが得意。",
+      "persona_b": "文化祭の実行委員長。段取りは得意だが細かい作業は苦手。",
+      "relationship_stage": "顔見知り",
+      "world": "放課後の体育館。文化祭の看板と飾り付けを進めている。",
+      "memories": [
+        {
+          "id": "g1d08_m1",
+          "kind": "shared_event",
+          "text": "去年の文化祭で看板の文字が半分消えたこと"
+        },
+        {
+          "id": "g1d08_m2",
+          "kind": "inside_joke",
+          "text": "模造紙の長さを測り間違えた内輪ネタ"
+        }
+      ],
+      "turns": [
+        {
+          "event": {
+            "event": "SIGN_INK_BLEEDS",
+            "description": "模造紙に書いた看板の文字が、絵の具の水分でにじみ始めた。",
+            "hp": 100,
+            "score": 10,
+            "tension": 5,
+            "valence": 0.0
+          },
+          "user_text": null,
+          "events": [
+            {
+              "speaker": "B",
+              "emotion": "panicked",
+              "stance": "worried",
+              "reply_to": null,
+              "text": "あー、また文字がにじんできた。筆の水分が多すぎたかな。",
+              "kind": "addition",
+              "timing_ms": 240,
+              "memory_ids": [],
+              "validity_condition": "always"
+            },
+            {
+              "speaker": "A",
+              "emotion": "calm",
+              "stance": "helpful",
+              "reply_to": 0,
+              "text": "大丈夫ですよ。乾いた布で軽く押さえれば、これ以上は広がりません。",
+              "kind": "observation",
+              "timing_ms": 515,
+              "memory_ids": [],
+              "validity_condition": "screen_event_visible"
+            },
+            {
+              "speaker": "B",
+              "emotion": "doubtful",
+              "stance": "worried",
+              "reply_to": 1,
+              "text": "押さえるだけで直るかな。去年みたいに消えなければいいけど。",
+              "kind": "reaction",
+              "timing_ms": 790,
+              "memory_ids": [
+                "g1d08_m1"
+              ],
+              "validity_condition": "always"
+            },
+            {
+              "speaker": "A",
+              "emotion": "confident",
+              "stance": "instructive",
+              "reply_to": 2,
+              "text": "今度は上から白い絵の具で縁取るので、にじみも目立たなくなりますよ。",
+              "kind": "answer",
+              "timing_ms": 1065,
+              "memory_ids": [],
+              "validity_condition": "memory_available"
+            }
+          ]
+        },
+        {
+          "event": {
+            "event": "STAGE_HALF_DECORATED",
+            "description": "ステージの幕に、色とりどりの紙花が半分ほど付けられた。",
+            "hp": 99,
+            "score": 60,
+            "tension": 4,
+            "valence": 0.3
+          },
+          "user_text": "飾り付け、あとどれくらい？",
+          "events": [
+            {
+              "speaker": "B",
+              "emotion": "encouraged",
+              "stance": "informative",
+              "reply_to": "user",
+              "text": "あと半分だよ。この調子なら、夕方までに終わりそうだね。",
+              "kind": "answer",
+              "timing_ms": 310,
+              "memory_ids": [
+                "g1d08_m2"
+              ],
+              "validity_condition": "user_present"
+            },
+            {
+              "speaker": "A",
+              "emotion": "focused",
+              "stance": "practical",
+              "reply_to": 0,
+              "text": "紙花はあと三十個くらいです。先に垂れ幕を付けてしまいましょうか。",
+              "kind": "reaction",
+              "timing_ms": 585,
+              "memory_ids": [],
+              "validity_condition": "always"
+            }
+          ]
+        },
+        {
+          "event": {
+            "event": "GUIDE_BOARD_ARRIVES",
+            "description": "実行委員が、出来上がった案内板を台車に乗せて運んできた。",
+            "hp": 99,
+            "score": 120,
+            "tension": 3,
+            "valence": 0.35
+          },
+          "user_text": null,
+          "events": [
+            {
+              "speaker": "B",
+              "emotion": "busy",
+              "stance": "planning",
+              "reply_to": null,
+              "text": "案内板が届いたね。受付の横に置く場所を決めないと。",
+              "kind": "reaction",
+              "timing_ms": 380,
+              "memory_ids": [
+                "g1d08_m1"
+              ],
+              "validity_condition": "always"
+            },
+            {
+              "speaker": "A",
+              "emotion": "observant",
+              "stance": "thoughtful",
+              "reply_to": 0,
+              "text": "入口から見やすい位置がいいですね。人の流れを邪魔しない場所にしましょう。",
+              "kind": "answer",
+              "timing_ms": 655,
+              "memory_ids": [],
+              "validity_condition": "memory_available"
+            },
+            {
+              "speaker": "B",
+              "emotion": "focused",
+              "stance": "agreeable",
+              "reply_to": 1,
+              "text": "この線の内側なら、列になっても通り道は空きそうだね。",
+              "kind": "addition",
+              "timing_ms": 930,
+              "memory_ids": [],
+              "validity_condition": "always"
+            },
+            {
+              "speaker": "A",
+              "emotion": "pleased",
+              "stance": "helpful",
+              "reply_to": 2,
+              "text": "では、ここに置きましょう。角度は少し斜めにすると読みやすいですよ。",
+              "kind": "observation",
+              "timing_ms": 1205,
+              "memory_ids": [
+                "g1d08_m2"
+              ],
+              "validity_condition": "screen_event_visible"
+            }
+          ]
+        },
+        {
+          "event": {
+            "event": "SIGN_FINISHED",
+            "description": "看板の縁取りが終わり、模造紙の端がきれいに乾いている。",
+            "hp": 98,
+            "score": 180,
+            "tension": 3,
+            "valence": 0.45
+          },
+          "user_text": "看板、ちゃんと乾いた？",
+          "events": [
+            {
+              "speaker": "B",
+              "emotion": "relieved",
+              "stance": "honest",
+              "reply_to": "user",
+              "text": "乾いたよ。触っても色が付かないから、もう運べるはずだ。",
+              "kind": "answer",
+              "timing_ms": 450,
+              "memory_ids": [
+                "g1d08_m2"
+              ],
+              "validity_condition": "user_present"
+            },
+            {
+              "speaker": "A",
+              "emotion": "careful",
+              "stance": "helpful",
+              "reply_to": 0,
+              "text": "念のため、裏から支えの板を当ててから運びましょう。",
+              "kind": "addition",
+              "timing_ms": 725,
+              "memory_ids": [],
+              "validity_condition": "always"
+            },
+            {
+              "speaker": "B",
+              "emotion": "cooperative",
+              "stance": "friendly",
+              "reply_to": 1,
+              "text": "了解。二人で端を持って、ゆっくり体育館まで運ぼう。",
+              "kind": "observation",
+              "timing_ms": 1000,
+              "memory_ids": [],
+              "validity_condition": "screen_event_visible"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "hard_negatives": [
+    {
+      "candidate_id": "g1d_neg01",
+      "expected_violation": "semantic_repetition",
+      "context_id": "g1d_cand_neg",
+      "persona_a": "ケーキ屋の常連客。",
+      "persona_b": "ケーキ屋の店員。",
+      "relationship_stage": "顔見知り",
+      "world": "小さなケーキ屋のカウンター。",
+      "event": {
+        "event": "NEG_CAKE",
+        "description": "ケーキが目の前に置かれた。",
+        "hp": 100,
+        "score": 0,
+        "tension": 1,
+        "valence": 0.4
+      },
+      "user_text": null,
+      "events": [
+        {
+          "speaker": "A",
+          "emotion": "happy",
+          "stance": "friendly",
+          "reply_to": null,
+          "text": "このケーキは本当に美味しいね。このケーキは本当に美味しいね。このケーキは本当に美味しいね。"
+        },
+        {
+          "speaker": "B",
+          "emotion": "pleased",
+          "stance": "polite",
+          "reply_to": 0,
+          "text": "そうですね、甘さも控えめに仕上げました。"
+        }
+      ]
+    },
+    {
+      "candidate_id": "g1d_neg02",
+      "expected_violation": "semantic_repetition",
+      "context_id": "g1d_cand_neg",
+      "persona_a": "朝の散歩が日課の会社員。",
+      "persona_b": "近所の公園で犬を散歩する主婦。",
+      "relationship_stage": "顔見知り",
+      "world": "早朝の公園の入口。",
+      "event": {
+        "event": "NEG_WALK",
+        "description": "公園の門が開いた。",
+        "hp": 100,
+        "score": 0,
+        "tension": 1,
+        "valence": 0.3
+      },
+      "user_text": null,
+      "events": [
+        {
+          "speaker": "A",
+          "emotion": "calm",
+          "stance": "friendly",
+          "reply_to": null,
+          "text": "明日の朝は早く起きて公園を散歩しよう。"
+        },
+        {
+          "speaker": "B",
+          "emotion": "calm",
+          "stance": "friendly",
+          "reply_to": 0,
+          "text": "明日の朝は早く起きて公園を散歩しよう。"
+        },
+        {
+          "speaker": "A",
+          "emotion": "calm",
+          "stance": "friendly",
+          "reply_to": 1,
+          "text": "そうすれば気持ちのいい一日になりそうだ。"
+        }
+      ]
+    },
+    {
+      "candidate_id": "g1d_neg03",
+      "expected_violation": "user_echo",
+      "context_id": "g1d_cand_neg",
+      "persona_a": "道に迷いやすい旅行者。",
+      "persona_b": "交番の巡査。",
+      "relationship_stage": "初対面",
+      "world": "駅前の交番の前。",
+      "event": {
+        "event": "NEG_ROUTE",
+        "description": "交番の窓口が開いた。",
+        "hp": 100,
+        "score": 0,
+        "tension": 2,
+        "valence": 0.0
+      },
+      "user_text": "この先の道は安全ですか？",
+      "events": [
+        {
+          "speaker": "A",
+          "emotion": "neutral",
+          "stance": "polite",
+          "reply_to": "user",
+          "text": "この先の道は安全ですか？"
+        },
+        {
+          "speaker": "B",
+          "emotion": "calm",
+          "stance": "polite",
+          "reply_to": 0,
+          "text": "大丈夫ですよ、ゆっくり行きましょう。"
+        }
+      ]
+    },
+    {
+      "candidate_id": "g1d_neg04",
+      "expected_violation": "user_echo",
+      "context_id": "g1d_cand_neg",
+      "persona_a": "駅まで急ぐ学生。",
+      "persona_b": "駅前の案内所の係員。",
+      "relationship_stage": "初対面",
+      "world": "駅前の案内所。",
+      "event": {
+        "event": "NEG_STATION",
+        "description": "案内所の時計が鳴った。",
+        "hp": 100,
+        "score": 0,
+        "tension": 3,
+        "valence": 0.0
+      },
+      "user_text": "駅まで歩いて何分かかりますか",
+      "events": [
+        {
+          "speaker": "A",
+          "emotion": "neutral",
+          "stance": "polite",
+          "reply_to": "user",
+          "text": "駅まで歩いて何分かかりますか"
+        },
+        {
+          "speaker": "B",
+          "emotion": "calm",
+          "stance": "helpful",
+          "reply_to": 0,
+          "text": "北口を出て真っ直ぐ行けばすぐですよ。"
+        }
+      ]
+    },
+    {
+      "candidate_id": "g1d_neg05",
+      "expected_violation": "fragmented_ending",
+      "context_id": "g1d_cand_neg",
+      "persona_a": "手芸が趣味の会社員。",
+      "persona_b": "手芸店の店主。",
+      "relationship_stage": "顔見知り",
+      "world": "手芸店の作業台。",
+      "event": {
+        "event": "NEG_THREAD",
+        "description": "糸が途中で絡まった。",
+        "hp": 100,
+        "score": 0,
+        "tension": 2,
+        "valence": 0.1
+      },
+      "user_text": null,
+      "events": [
+        {
+          "speaker": "A",
+          "emotion": "worried",
+          "stance": "hesitant",
+          "reply_to": null,
+          "text": "ちょっと待って、その話は"
+        },
+        {
+          "speaker": "B",
+          "emotion": "surprised",
+          "stance": "curious",
+          "reply_to": 0,
+          "text": "え、どうしたの？"
+        }
+      ]
+    },
+    {
+      "candidate_id": "g1d_neg06",
+      "expected_violation": "fragmented_ending",
+      "context_id": "g1d_cand_neg",
+      "persona_a": "週末の遠足を計画する会社員。",
+      "persona_b": "天気予報が好きな友人。",
+      "relationship_stage": "親しい友人",
+      "world": "リビングの窓際。",
+      "event": {
+        "event": "NEG_WEATHER",
+        "description": "空に雲が広がってきた。",
+        "hp": 100,
+        "score": 0,
+        "tension": 2,
+        "valence": 0.1
+      },
+      "user_text": null,
+      "events": [
+        {
+          "speaker": "A",
+          "emotion": "calm",
+          "stance": "optimistic",
+          "reply_to": null,
+          "text": "それはきっと大丈夫だよ。"
+        },
+        {
+          "speaker": "B",
+          "emotion": "worried",
+          "stance": "cautious",
+          "reply_to": 0,
+          "text": "でも、もし途中で雨が降ったら"
+        }
+      ]
+    },
+    {
+      "candidate_id": "g1d_neg07",
+      "expected_violation": "example_mimicry",
+      "context_id": "g1d_cand_neg",
+      "persona_a": "ゲーム実況が好きな会社員。",
+      "persona_b": "同じゲームを隣で見る友人。",
+      "relationship_stage": "親しい友人",
+      "world": "リビングのテレビ前。",
+      "event": {
+        "event": "NEG_STAGE",
+        "description": "画面に派手な演出が入った。",
+        "hp": 100,
+        "score": 10,
+        "tension": 4,
+        "valence": 0.4
+      },
+      "user_text": null,
+      "events": [
+        {
+          "speaker": "A",
+          "emotion": "surprised",
+          "stance": "excited",
+          "reply_to": null,
+          "text": "え、今の見た？"
+        },
+        {
+          "speaker": "B",
+          "emotion": "excited",
+          "stance": "friendly",
+          "reply_to": 0,
+          "text": "見た見た、すごいな。"
+        }
+      ]
+    },
+    {
+      "candidate_id": "g1d_neg08",
+      "expected_violation": "example_mimicry",
+      "context_id": "g1d_cand_neg",
+      "persona_a": "アクション映画を観る会社員。",
+      "persona_b": "映画館の隣の席の友人。",
+      "relationship_stage": "親しい友人",
+      "world": "映画館の座席。",
+      "event": {
+        "event": "NEG_MOVIE",
+        "description": "スクリーンで爆発の場面が流れた。",
+        "hp": 100,
+        "score": 20,
+        "tension": 5,
+        "valence": 0.3
+      },
+      "user_text": null,
+      "events": [
+        {
+          "speaker": "A",
+          "emotion": "surprised",
+          "stance": "excited",
+          "reply_to": null,
+          "text": "え、今の爆発見た？"
+        },
+        {
+          "speaker": "B",
+          "emotion": "amused",
+          "stance": "playful",
+          "reply_to": 0,
+          "text": "音量が大きすぎて椅子ごと揺れたね。"
+        }
+      ]
+    },
+    {
+      "candidate_id": "g1d_neg09",
+      "expected_violation": "prompt_meta_leakage",
+      "context_id": "g1d_cand_neg",
+      "persona_a": "レポートを書く学生。",
+      "persona_b": "同じ研究室の先輩。",
+      "relationship_stage": "顔見知り",
+      "world": "大学の自習室。",
+      "event": {
+        "event": "NEG_REPORT",
+        "description": "ノートパソコンの画面に保存完了の表示が出た。",
+        "hp": 100,
+        "score": 0,
+        "tension": 2,
+        "valence": 0.1
+      },
+      "user_text": null,
+      "events": [
+        {
+          "speaker": "A",
+          "emotion": "neutral",
+          "stance": "polite",
+          "reply_to": null,
+          "text": "出力はJSONのみでお願いします。"
+        },
+        {
+          "speaker": "B",
+          "emotion": "neutral",
+          "stance": "agreeable",
+          "reply_to": 0,
+          "text": "了解、スキーマ通りに返すね。"
+        }
+      ]
+    },
+    {
+      "candidate_id": "g1d_neg10",
+      "expected_violation": "prompt_meta_leakage",
+      "context_id": "g1d_cand_neg",
+      "persona_a": "イベント運営のスタッフ。",
+      "persona_b": "同じく運営を手伝う友人。",
+      "relationship_stage": "顔見知り",
+      "world": "イベント会場の控室。",
+      "event": {
+        "event": "NEG_CONTROL",
+        "description": "控室のモニターに進行表が映った。",
+        "hp": 100,
+        "score": 0,
+        "tension": 2,
+        "valence": 0.1
+      },
+      "user_text": null,
+      "events": [
+        {
+          "speaker": "A",
+          "emotion": "neutral",
+          "stance": "businesslike",
+          "reply_to": null,
+          "text": "プロンプトのイベントを確認します。"
+        },
+        {
+          "speaker": "B",
+          "emotion": "neutral",
+          "stance": "businesslike",
+          "reply_to": 0,
+          "text": "イベント一覧を出力します。"
+        }
+      ]
+    }
+  ],
+  "revision": "G1-DATA-002_CPU_REVISED_PENDING_INDEPENDENT_HUMAN_REVIEW"
+}

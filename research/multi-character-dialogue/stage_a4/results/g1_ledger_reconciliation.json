@@ -1,0 +1,230 @@
+{
+  "schema": "engawa-g1-ledger-reconciliation-v1",
+  "experiment_id": "G1-EVAL-FIX-002/G1-AUDIT-002",
+  "generated_jst": "2026-12-22T22:58:34+09:00",
+  "status": "READ_ONLY_RECONCILIATION_PROPOSED_TO_WORKFLOW",
+  "g1_evidence": false,
+  "gpu_used": false,
+  "paid_api_calls": 0,
+  "achieved_claim": false,
+  "passed": false,
+  "goal_status": "RESEARCHING",
+  "canonical_ledgers_modified_by_this_script": false,
+  "canonical_ledgers_git_dirty": false,
+  "canonical_ledgers_git_status": [],
+  "canonical_ledger_sha256": {
+    "research/multi-character-dialogue/GOAL_REGISTRY.json": "ff293799805f0115339ebcf3bddae4be5c63aa0d4edfee207f5ada6313560f26",
+    "research/multi-character-dialogue/EXPERIMENT_LEDGER.json": "7ffde1d2ebf293a528959279d42c867e3a99e6313fca7b78bb82d8acf0a30083",
+    "research/multi-character-dialogue/RESEARCH_STATE.json": "883dc64d368bf17508938937abc6c0891e59027df065b6edb4b143bc1f9f68bf",
+    "research/multi-character-dialogue/GPU_RESOURCE_LEDGER.json": "1a26952401558ebb76a7e6622002e92e24884205762f19987c32b5f409aec446",
+    "research/multi-character-dialogue/TOKEN_USAGE_LEDGER.json": "614ae1744117087d8987c3b7090ba925fe92adbd517e35bb06f22ead1c9ca1b1",
+    "research/multi-character-dialogue/LIVE_STATUS.json": "784c745e50899a425a1d0b9fb77adfdbe0012d0478e1cd2a2126f0b7664d3823",
+    "research/multi-character-dialogue/GPU_LIVE_STATUS.json": "7f1fce7308ef68a91680c4c1332b6b96de701cd941b56aa1409ceed3d05ec2f0"
+  },
+  "policy_note": "Per task rule, experiment branches must not edit canonical root ledgers; the workflow owns updates. This artifact records exact stale fields and recomputed values for the workflow to apply.",
+  "gpu": {
+    "source_anchors": {
+      "stage_a2_start_balance_cu": 271.07,
+      "stage_a2_end_balance_cu": 263.18,
+      "stage_a2_cu_derived": 7.89,
+      "stage_a3_start_balance_cu": 263.18,
+      "stage_a3_end_balance_cu": 258.97,
+      "stage_a3_cu_derived": 4.21,
+      "stage_a4_pre_e1_start_balance_cu": 258.97,
+      "stage_a4_pre_e1_end_balance_cu": 258.61,
+      "stage_a4_pre_e1_explicit_cu": 0.36,
+      "stage_a4_pre_e1_balance_implied_cu": 0.36,
+      "unexplained_gap_pre_e1_end_to_e1_start_cu": 0.44,
+      "stage_a4_e1_start_balance_cu": 258.17,
+      "stage_a4_e1_end_balance_cu": 256.88,
+      "stage_a4_e1_cu_derived": 1.29,
+      "stage_a4_e1_reported_cu": 1.29,
+      "current_balance_cu": 256.88,
+      "cap_cu": 80,
+      "reserve_min_cu": 30
+    },
+    "recomputed_totals": {
+      "total_used_cu_from_balance": 14.19,
+      "remaining_cu": 65.81,
+      "stage_a4_total_cu_implied": 2.09,
+      "sum_of_explicit_components_cu": 13.75,
+      "explicit_component_gap_cu": 0.44,
+      "reserve_ok": true
+    },
+    "canonical_values": {
+      "gpu_resource_ledger_usage_total_used_cu": 14.19,
+      "gpu_resource_ledger_usage_remaining_cu": 65.81,
+      "gpu_resource_ledger_current_balance_cu": 256.88,
+      "gpu_resource_ledger_stage_a4_cu_attempted": 0.36,
+      "gpu_resource_ledger_stage_a4_e1_gpu_cu": 1.29,
+      "gpu_resource_ledger_stage_a4_cu_used": 0.36,
+      "live_status_gpu_used_cu": 14.19,
+      "live_status_gpu_remaining_cu": 65.81,
+      "live_status_gpu_balance_cu": 256.88,
+      "gpu_live_status_gpu_used_cu": 14.97,
+      "gpu_live_status_gpu_remaining_cu": 65.03,
+      "gpu_live_status_gpu_balance_cu": 256.11,
+      "research_state_gpu_total_used_cu": 12.1,
+      "research_state_gpu_remaining_cu": 67.54,
+      "research_state_gpu_balance_cu": 258.61,
+      "research_state_gpu_used_cu_stage_a4": 0.36
+    },
+    "canonical_ok": {
+      "gpu_resource_ledger_total_matches_balance": true,
+      "gpu_resource_ledger_remaining_matches_balance": true,
+      "gpu_resource_ledger_balance_matches": true,
+      "live_status_gpu_matches": true,
+      "gpu_live_status_matches": false,
+      "research_state_gpu_stale": true
+    },
+    "discrepancies": [
+      {
+        "field": "GPU_RESOURCE_LEDGER.usage.total_used_cu vs explicit component sum",
+        "canonical": 14.19,
+        "recomputed": 14.19,
+        "component_sum": 13.75,
+        "explanation": "Total 14.19 equals cumulative balance drop 271.07 -> 256.88 and is correct. Explicit components sum to 13.75 because the pre-E1 stage_a4 attempt is recorded as 0.36 (258.97 -> 258.61 = 0.36) while the balance-implied pre-E1 spend to 258.17 is 0.80 (258.97 -> 258.17); the 0.44 gap is between pre-E1 end 258.61 and E1 start 258.17, a ledger bookkeeping gap, not extra GPU spend.",
+        "recommended_workflow_action": "Keep total_used_cu=14.19, remaining_cu=65.81, balance_cu=256.88 (balance-anchored). Annotate stage_a4 pre-E1 implied CU=0.80 (or reconcile the 0.44 gap) and stage_a4_cu_implied_total=2.09. Do not alter canonical ledgers from an experiment branch."
+      },
+      {
+        "field": "GPU_RESOURCE_LEDGER.usage.stage_a4_cu_attempted / stage_a4.cu_used / stage_a4.outcome",
+        "canonical": {
+          "stage_a4_cu_attempted": 0.36,
+          "stage_a4_cu_used": 0.36,
+          "stage_a4_outcome": "A4-E1_GPU_BLOCKED_NO_RESULT"
+        },
+        "recomputed": {
+          "stage_a4_total_cu_implied": 2.09,
+          "stage_a4_e1_cu": 1.29,
+          "stage_a4_gpu_status": "completed_and_stopped"
+        },
+        "explanation": "stage_a4.outcome still says A4-E1_GPU_BLOCKED_NO_RESULT (pre-E1 attempt) although stage_a4_gpu records the completed A4-E1 T4 run (1.29 CU). The 0.36 field covers only the earlier attempted run (explicit 0.36; balance-implied pre-E1 0.80).",
+        "recommended_workflow_action": "Relabel stage_a4 as pre-E1 attempted run (0.36 explicit / 0.80 balance-implied) and record completed stage_a4_gpu 1.29 CU separately; total stage_a4=2.09 CU."
+      },
+      {
+        "field": "RESEARCH_STATE.budget GPU rollup",
+        "canonical": {
+          "gpu_total_used_cu": 12.1,
+          "gpu_remaining_cu": 67.54,
+          "gpu_balance_cu": 258.97,
+          "gpu_used_cu_stage_a4": 0.36,
+          "gpu_used_cu_total": 12.46,
+          "gpu_current_balance_cu": 258.61
+        },
+        "recomputed": {
+          "gpu_total_used_cu": 14.19,
+          "gpu_remaining_cu": 65.81,
+          "gpu_balance_cu": 256.88,
+          "gpu_used_cu_stage_a4": 2.09,
+          "gpu_current_balance_cu": 256.88
+        },
+        "explanation": "RESEARCH_STATE.budget is stale relative to GPU_RESOURCE_LEDGER and current balance 256.88; it still reflects the pre-E1 0.36 attempt at balance 258.61.",
+        "recommended_workflow_action": "Set gpu_total_used_cu=14.19, gpu_remaining_cu=65.81, gpu_balance_cu=256.88, gpu_used_cu_stage_a4=2.09 (or explicit 0.36 + implied gap 0.44 + E1 1.29 with note), gpu_current_balance_cu=256.88."
+      }
+    ]
+  },
+  "tokens": {
+    "source_anchors": {
+      "e1_teacher_records": 72,
+      "e1_teacher_tokens_in": 76119,
+      "e1_teacher_tokens_out": 23364,
+      "e1_teacher_total": 99483,
+      "e1_judge_records": 24,
+      "e1_judge_tokens_in": 22815,
+      "e1_judge_tokens_out": 2100,
+      "e1_judge_total": 24915,
+      "e1_teacher_summary_matches_jsonl": true,
+      "e1_judge_summary_matches_jsonl": true,
+      "stage_a4_e1_gpu_ledger_matches_jsonl": true,
+      "stage_a4_a4e1_teacher_record_matches": true
+    },
+    "recomputed_totals": {
+      "stage_a2_tokens": 3414744,
+      "stage_a3_tokens": 560405,
+      "stage_a4_tokens": 124398,
+      "total_measured_tokens": 4099547,
+      "remaining_measured_tokens": 995900453,
+      "token_cap": 1000000000
+    },
+    "canonical_values": {
+      "token_ledger_total_measured_tokens": 4099547,
+      "token_ledger_remaining_measured_tokens": 995900453,
+      "token_ledger_usage_stage_a4_measured_tokens": 0,
+      "token_ledger_stage_a4_measured_tokens": 0,
+      "token_ledger_stage_a4_gpu_attempts_cu": 0.36,
+      "live_status_measured_total": 3975149,
+      "live_status_remaining": 996024851,
+      "research_state_tokens_total_accounted": 3975149,
+      "research_state_tokens_remaining": 996024851,
+      "gpu_live_status_token_sum": 124398
+    },
+    "canonical_ok": {
+      "token_ledger_total_matches_recomputed": true,
+      "token_ledger_remaining_matches_recomputed": true,
+      "token_ledger_stage_a4_measured_stale": true,
+      "live_status_tokens_stale": true,
+      "research_state_tokens_stale": true,
+      "gpu_live_status_token_sum_matches": true
+    },
+    "discrepancies": [
+      {
+        "field": "TOKEN_USAGE_LEDGER.usage.stage_a4_measured_tokens",
+        "canonical": 0,
+        "recomputed": 124398,
+        "explanation": "Top-level total_measured_tokens=4,099,547 already includes stage_a4 124,398 (3,414,744 + 560,405 + 124,398), but the stage_a4 breakdown field and note still say 0 / no saved outputs, and stage_a4.measured_tokens=0.",
+        "recommended_workflow_action": "Set usage.stage_a4_measured_tokens=124398 and stage_a4.measured_tokens=124398; update stage_a4_note and stage_a4_a4e1_teacher.note to note completed T4 teacher+judge tokens (teacher 99,483; judge 24,915; total 124,398), and set updated_jst."
+      },
+      {
+        "field": "RESEARCH_STATE.budget token rollup",
+        "canonical": {
+          "tokens_total_accounted": 3975149,
+          "tokens_remaining": 996024851
+        },
+        "recomputed": {
+          "tokens_total_accounted": 4099547,
+          "tokens_remaining": 995900453
+        },
+        "explanation": "RESEARCH_STATE still reports the pre-E1 total 3,975,149 / remaining 996,024,851; it omits the 124,398 measured A4-E1 teacher+judge tokens.",
+        "recommended_workflow_action": "Set tokens_total_accounted=4099547, tokens_remaining=995900453; add tokens_stage_a4_measured=124398 if the schema is extended."
+      },
+      {
+        "field": "LIVE_STATUS.tokens",
+        "canonical": {
+          "measured_total": 3975149,
+          "remaining": 996024851
+        },
+        "recomputed": {
+          "measured_total": 4099547,
+          "remaining": 995900453
+        },
+        "explanation": "LIVE_STATUS tokens block still reports 3,975,149 measured / 996,024,851 remaining, omitting A4-E1 tokens, while its GPU block already reflects 14.19 CU and balance 256.88.",
+        "recommended_workflow_action": "Set measured_total=4099547 and remaining=995900453; preserve conservative reserved_unmeasured_store_tokens unless workflow policy changes."
+      }
+    ]
+  },
+  "summary": {
+    "gpu_total_used_cu_recomputed": 14.19,
+    "gpu_remaining_cu_recomputed": 65.81,
+    "gpu_balance_cu_current": 256.88,
+    "gpu_canonical_total_ok": true,
+    "gpu_explicit_components_sum": 13.75,
+    "gpu_explicit_component_gap": 0.44,
+    "gpu_research_state_stale": true,
+    "tokens_total_measured_recomputed": 4099547,
+    "tokens_remaining_recomputed": 995900453,
+    "stage_a4_tokens_recomputed": 124398,
+    "token_ledger_total_ok": true,
+    "token_stage_a4_fields_stale": true,
+    "live_status_tokens_stale": true,
+    "research_state_tokens_stale": true,
+    "all_recomputed_values_consistent": true,
+    "stale_rollups_identified": 6,
+    "canonical_ledgers_modified": false
+  },
+  "workflow_update_checklist": [
+    "TOKEN_USAGE_LEDGER: stage_a4_measured_tokens=124398, stage_a4.measured_tokens=124398, notes/updated_jst.",
+    "RESEARCH_STATE.budget: GPU total 14.19 / remaining 65.81 / balance 256.88 / stage_a4 2.09 (with 0.44 gap note); tokens 4,099,547 / remaining 995,900,453.",
+    "LIVE_STATUS.tokens: measured_total=4099547, remaining=995900453.",
+    "GPU_RESOURCE_LEDGER: annotate pre-E1 implied 0.80 vs explicit 0.36 and completed stage_a4_gpu 1.29 (total stage_a4 2.09); keep balance-anchored total 14.19."
+  ]
+}

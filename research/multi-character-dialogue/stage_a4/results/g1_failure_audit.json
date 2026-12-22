@@ -1,0 +1,1344 @@
+{
+  "schema": "engawa-g1-failure-audit-v1",
+  "goal_id": "G1",
+  "generated_jst": "2026-12-22T22:31:07+09:00",
+  "status": "DIAGNOSTIC_SCREENING_ONLY",
+  "evidence_role": "DIAGNOSTIC_SCREENING_ONLY",
+  "achieved_claim": false,
+  "passed": false,
+  "goal_status": "RESEARCHING",
+  "gpu_used": false,
+  "paid_api_calls": 0,
+  "paid_api_usd": 0.0,
+  "taxonomy": {
+    "path": "research/multi-character-dialogue/stage_a4/results/g1_rejection_taxonomy.json",
+    "sha256": "ec43509bb3a305159e60a4205f91026be445694f7377470c3a65b03c206bb3cf",
+    "achievement_claim_allowed": false,
+    "categories": [
+      "example_mimicry",
+      "mid_utterance_truncation",
+      "prompt_meta_leakage",
+      "semantic_repetition",
+      "user_echo"
+    ]
+  },
+  "headline_metrics": {
+    "a3_continuous": {
+      "role": "a3_historical_baseline_and_candidate",
+      "g1_evidence": false,
+      "utterances": 259,
+      "semantic_repetition_event_rate": 0.007722,
+      "adjacent_high_overlap_pair_rate": 0.004405,
+      "user_echo_rate": 0.0,
+      "user_echo_denominator": 66,
+      "record_truncation_rate": 0.770833,
+      "event_truncation_rate": 0.019305,
+      "prompt_meta_leakage_rate": 0.0,
+      "example_mimicry_rate": 0.0
+    },
+    "a3_realtime": {
+      "role": "a3_historical_candidate",
+      "g1_evidence": false,
+      "utterances": 81,
+      "semantic_repetition_event_rate": 0.098765,
+      "adjacent_high_overlap_pair_rate": 0.05,
+      "user_echo_rate": 0.0,
+      "user_echo_denominator": 47,
+      "record_truncation_rate": 0.44186,
+      "event_truncation_rate": 0.0,
+      "prompt_meta_leakage_rate": 0.0,
+      "example_mimicry_rate": 0.0
+    },
+    "a2_realtime_baseline": {
+      "role": "legacy_baseline_reference",
+      "g1_evidence": false,
+      "utterances": 642,
+      "semantic_repetition_event_rate": 0.0,
+      "adjacent_high_overlap_pair_rate": 0.0,
+      "user_echo_rate": null,
+      "user_echo_denominator": 0,
+      "record_truncation_rate": null,
+      "event_truncation_rate": 0.0,
+      "prompt_meta_leakage_rate": 0.0,
+      "example_mimicry_rate": 0.320872
+    },
+    "a4_e1_teacher": {
+      "role": "a4_e1_pilot_diagnostic_only",
+      "g1_evidence": false,
+      "utterances": 185,
+      "semantic_repetition_event_rate": 0.0,
+      "adjacent_high_overlap_pair_rate": 0.0,
+      "user_echo_rate": 0.0,
+      "user_echo_denominator": 42,
+      "record_truncation_rate": 0.222222,
+      "event_truncation_rate": 0.005405,
+      "prompt_meta_leakage_rate": 0.0,
+      "example_mimicry_rate": 0.0
+    },
+    "a4_g10_repair_001": {
+      "role": "excluded_g10_diagnostic_only",
+      "g1_evidence": false,
+      "utterances": 40,
+      "semantic_repetition_event_rate": 0.45,
+      "adjacent_high_overlap_pair_rate": 0.25,
+      "user_echo_rate": 0.095238,
+      "user_echo_denominator": 21,
+      "record_truncation_rate": 0.625,
+      "event_truncation_rate": 0.45,
+      "prompt_meta_leakage_rate": 0.15,
+      "example_mimicry_rate": 0.0
+    },
+    "a4_g10_repair_001:constrained_schema_fsm": {
+      "role": "excluded_g10_diagnostic_only",
+      "g1_evidence": false,
+      "utterances": 40,
+      "semantic_repetition_event_rate": 0.45,
+      "adjacent_high_overlap_pair_rate": 0.25,
+      "user_echo_rate": 0.095238,
+      "user_echo_denominator": 21,
+      "record_truncation_rate": 0.708333,
+      "event_truncation_rate": 0.45,
+      "prompt_meta_leakage_rate": 0.15,
+      "example_mimicry_rate": 0.0
+    },
+    "a4_g10_repair_001:baseline_compact_schema_prompt": {
+      "role": "excluded_g10_diagnostic_only",
+      "g1_evidence": false,
+      "utterances": 0,
+      "semantic_repetition_event_rate": null,
+      "adjacent_high_overlap_pair_rate": null,
+      "user_echo_rate": null,
+      "user_echo_denominator": 0,
+      "record_truncation_rate": 0.541667,
+      "event_truncation_rate": null,
+      "prompt_meta_leakage_rate": null,
+      "example_mimicry_rate": null
+    }
+  },
+  "corpora": {
+    "a3_continuous": {
+      "schema": "engawa-g1-failure-audit-corpus-v1",
+      "corpus_key": "a3_continuous",
+      "label": "Stage A3 continuous teacher outputs (C_normal vs D_continuous), 16 contexts x 3 turns",
+      "role": "a3_historical_baseline_and_candidate",
+      "g1_evidence": false,
+      "source_ref": "research/multi-character-dialogue/stage_a3/data/teacher_runs/continuous.jsonl",
+      "source_sha256": "da6bd4768b1e1f623c685186f271f6ffc9f4c4e72ee6843f5de91d3fd3de73b3",
+      "source_bytes": 503522,
+      "utterances": 259,
+      "metrics": {
+        "spoken_utterances": 259,
+        "mean_chars": 24.514,
+        "semantic_repetition": {
+          "intra_utterance_count": 0,
+          "intra_utterance_rate": 0.0,
+          "adjacent_pairs_total": 227,
+          "adjacent_pairs_high_overlap": 1,
+          "adjacent_pair_rate": 0.004405,
+          "repetition_event_count": 2,
+          "repetition_event_rate": 0.007722,
+          "examples": [
+            {
+              "type": "adjacent_pair",
+              "conversation_id": "D_continuous:a3_c00005",
+              "similarity_jaccard": 0.697,
+              "containment": 0.9583,
+              "text_a": "ああ、あのときはレーザーが爆発してたから、今回は反射でよかったな。",
+              "text_b": "あのときは爆発してたから、今回は反射でよかったな。"
+            }
+          ]
+        },
+        "user_echo": {
+          "utterances_with_user_message": 66,
+          "echo_count": 0,
+          "echo_rate": 0.0,
+          "examples": []
+        },
+        "mid_utterance_truncation": {
+          "records_total": 96,
+          "records_truncated": 74,
+          "record_truncation_rate": 0.770833,
+          "event_count": 5,
+          "event_rate": 0.019305,
+          "applicable": true,
+          "examples": [
+            {
+              "conversation_id": "D_continuous:a3_c00003",
+              "text_tail": "まあ、爆発でカメラが壊れたら、ゲームの仕様でオートフォーカスが起動するってことだよ",
+              "chars": 41,
+              "flags": [
+                "incomplete_raw_json_cut_inside_string"
+              ]
+            },
+            {
+              "conversation_id": "D_continuous:a3_c00012",
+              "text_tail": "うん、中に靴下が入ってたから、お茶の香りが違ったのよ",
+              "chars": 26,
+              "flags": [
+                "incomplete_raw_json_cut_inside_string"
+              ]
+            },
+            {
+              "conversation_id": "D_continuous:a3_c00006",
+              "text_tail": "うぬぬ、また裏道からか？前回の奇襲は成功したって言ってたじゃねえか",
+              "chars": 33,
+              "flags": [
+                "incomplete_raw_json_cut_inside_string"
+              ]
+            },
+            {
+              "conversation_id": "D_continuous:a3_c00012",
+              "text_tail": "まあ、靴下がお茶の香りをよく引き出すって知ってるんだから",
+              "chars": 28,
+              "flags": [
+                "incomplete_raw_json_cut_inside_string"
+              ]
+            },
+            {
+              "conversation_id": "D_continuous:a3_c00015",
+              "text_tail": "今度は視界が遮られなかったけど、ボスの第二形態が出てきたから危険度が上がってるな",
+              "chars": 40,
+              "flags": [
+                "incomplete_raw_json_cut_inside_string"
+              ]
+            }
+          ]
+        },
+        "prompt_meta_leakage": {
+          "count": 0,
+          "rate": 0.0,
+          "examples": []
+        },
+        "example_mimicry": {
+          "count": 0,
+          "rate": 0.0,
+          "exact_count": 0,
+          "near_count": 0,
+          "examples": []
+        }
+      },
+      "by_condition": {
+        "C_normal": {
+          "condition": "C_normal",
+          "utterances": 165,
+          "metrics": {
+            "spoken_utterances": 165,
+            "mean_chars": 22.564,
+            "semantic_repetition": {
+              "intra_utterance_count": 0,
+              "intra_utterance_rate": 0.0,
+              "adjacent_pairs_total": 149,
+              "adjacent_pairs_high_overlap": 0,
+              "adjacent_pair_rate": 0.0,
+              "repetition_event_count": 0,
+              "repetition_event_rate": 0.0,
+              "examples": []
+            },
+            "user_echo": {
+              "utterances_with_user_message": 44,
+              "echo_count": 0,
+              "echo_rate": 0.0,
+              "examples": []
+            },
+            "mid_utterance_truncation": {
+              "records_total": 48,
+              "records_truncated": 27,
+              "record_truncation_rate": 0.5625,
+              "event_count": 0,
+              "event_rate": 0.0,
+              "applicable": true,
+              "examples": []
+            },
+            "prompt_meta_leakage": {
+              "count": 0,
+              "rate": 0.0,
+              "examples": []
+            },
+            "example_mimicry": {
+              "count": 0,
+              "rate": 0.0,
+              "exact_count": 0,
+              "near_count": 0,
+              "examples": []
+            }
+          }
+        },
+        "D_continuous": {
+          "condition": "D_continuous",
+          "utterances": 94,
+          "metrics": {
+            "spoken_utterances": 94,
+            "mean_chars": 27.936,
+            "semantic_repetition": {
+              "intra_utterance_count": 0,
+              "intra_utterance_rate": 0.0,
+              "adjacent_pairs_total": 78,
+              "adjacent_pairs_high_overlap": 1,
+              "adjacent_pair_rate": 0.012821,
+              "repetition_event_count": 2,
+              "repetition_event_rate": 0.021277,
+              "examples": [
+                {
+                  "type": "adjacent_pair",
+                  "conversation_id": "D_continuous:a3_c00005",
+                  "similarity_jaccard": 0.697,
+                  "containment": 0.9583,
+                  "text_a": "ああ、あのときはレーザーが爆発してたから、今回は反射でよかったな。",
+                  "text_b": "あのときは爆発してたから、今回は反射でよかったな。"
+                }
+              ]
+            },
+            "user_echo": {
+              "utterances_with_user_message": 22,
+              "echo_count": 0,
+              "echo_rate": 0.0,
+              "examples": []
+            },
+            "mid_utterance_truncation": {
+              "records_total": 48,
+              "records_truncated": 47,
+              "record_truncation_rate": 0.979167,
+              "event_count": 5,
+              "event_rate": 0.053191,
+              "applicable": true,
+              "examples": [
+                {
+                  "conversation_id": "D_continuous:a3_c00003",
+                  "text_tail": "まあ、爆発でカメラが壊れたら、ゲームの仕様でオートフォーカスが起動するってことだよ",
+                  "chars": 41,
+                  "flags": [
+                    "incomplete_raw_json_cut_inside_string"
+                  ]
+                },
+                {
+                  "conversation_id": "D_continuous:a3_c00012",
+                  "text_tail": "うん、中に靴下が入ってたから、お茶の香りが違ったのよ",
+                  "chars": 26,
+                  "flags": [
+                    "incomplete_raw_json_cut_inside_string"
+                  ]
+                },
+                {
+                  "conversation_id": "D_continuous:a3_c00006",
+                  "text_tail": "うぬぬ、また裏道からか？前回の奇襲は成功したって言ってたじゃねえか",
+                  "chars": 33,
+                  "flags": [
+                    "incomplete_raw_json_cut_inside_string"
+                  ]
+                },
+                {
+                  "conversation_id": "D_continuous:a3_c00012",
+                  "text_tail": "まあ、靴下がお茶の香りをよく引き出すって知ってるんだから",
+                  "chars": 28,
+                  "flags": [
+                    "incomplete_raw_json_cut_inside_string"
+                  ]
+                },
+                {
+                  "conversation_id": "D_continuous:a3_c00015",
+                  "text_tail": "今度は視界が遮られなかったけど、ボスの第二形態が出てきたから危険度が上がってるな",
+                  "chars": 40,
+                  "flags": [
+                    "incomplete_raw_json_cut_inside_string"
+                  ]
+                }
+              ]
+            },
+            "prompt_meta_leakage": {
+              "count": 0,
+              "rate": 0.0,
+              "examples": []
+            },
+            "example_mimicry": {
+              "count": 0,
+              "rate": 0.0,
+              "exact_count": 0,
+              "near_count": 0,
+              "examples": []
+            }
+          }
+        }
+      },
+      "parse_recovered_records": {
+        "C_normal": 29,
+        "D_continuous": 47
+      },
+      "conversation_key_note": "conversation_id is (method, context_id) = '<method>:<cid>' so C_normal and D_continuous utterances never interleave in adjacent-pair repetition screening.",
+      "condition_note": "D_continuous uses displayed_this_turn when present (matching A3 judge); otherwise parsed. C_normal uses parsed.",
+      "roles_by_condition": {
+        "C_normal": "A3 normal-prompt baseline condition (reference only, not G1 achievement)",
+        "D_continuous": "A3 continuous state-engine historical candidate (reference only)"
+      }
+    },
+    "a3_realtime": {
+      "schema": "engawa-g1-failure-audit-corpus-v1",
+      "corpus_key": "a3_realtime",
+      "label": "Stage A3 30.35-min realtime displayed dialogue log (43 generation calls, 81 spoken displayed lines)",
+      "role": "a3_historical_candidate",
+      "g1_evidence": false,
+      "source_ref": "research/multi-character-dialogue/stage_a3/data/realtime/realtime.jsonl",
+      "source_sha256": "747ba8166ea5745e87a892246b21999492fe48b2a00c9271aa851be431bcb6e2",
+      "source_bytes": 146946,
+      "utterances": 81,
+      "metrics": {
+        "spoken_utterances": 81,
+        "mean_chars": 32.296,
+        "semantic_repetition": {
+          "intra_utterance_count": 0,
+          "intra_utterance_rate": 0.0,
+          "adjacent_pairs_total": 80,
+          "adjacent_pairs_high_overlap": 4,
+          "adjacent_pair_rate": 0.05,
+          "repetition_event_count": 8,
+          "repetition_event_rate": 0.098765,
+          "examples": [
+            {
+              "type": "adjacent_pair",
+              "conversation_id": "a3_realtime_30min",
+              "similarity_jaccard": 0.84,
+              "containment": 0.913,
+              "text_a": "靴下の中に鍵が隠されてるって、それって誰が履くの？",
+              "text_b": "鍵が靴下の中に隠されてるって、それって誰が履くの？"
+            },
+            {
+              "type": "adjacent_pair",
+              "conversation_id": "a3_realtime_30min",
+              "similarity_jaccard": 0.5128,
+              "containment": 0.8,
+              "text_a": "じゃあ、その鍵は秘密の宝庫の入り口に隠してあるって、誰がそれを隠したの？",
+              "text_b": "ああ、その鍵は秘密の宝庫の入り口に隠してあるんだよ！"
+            },
+            {
+              "type": "adjacent_pair",
+              "conversation_id": "a3_realtime_30min",
+              "similarity_jaccard": 0.4565,
+              "containment": 0.75,
+              "text_a": "その足は……秘密の宝庫のドアに履きつける「あなた」の足だよ！",
+              "text_b": "じゃあ、その「あなた」の足は、秘密の宝庫のドアに履きつける前に、誰が履きつけるんですか？"
+            },
+            {
+              "type": "adjacent_pair",
+              "conversation_id": "a3_realtime_30min",
+              "similarity_jaccard": 0.2927,
+              "containment": 1.0,
+              "text_a": "秘密の宝庫のドアの外に……",
+              "text_b": "秘密の宝庫のドアの外に……って、それって今度は別のゲームのステージへ転移するんですか？"
+            }
+          ]
+        },
+        "user_echo": {
+          "utterances_with_user_message": 47,
+          "echo_count": 0,
+          "echo_rate": 0.0,
+          "examples": []
+        },
+        "mid_utterance_truncation": {
+          "records_total": 43,
+          "records_truncated": 19,
+          "record_truncation_rate": 0.44186,
+          "event_count": 0,
+          "event_rate": 0.0,
+          "applicable": true,
+          "examples": []
+        },
+        "prompt_meta_leakage": {
+          "count": 0,
+          "rate": 0.0,
+          "examples": []
+        },
+        "example_mimicry": {
+          "count": 0,
+          "rate": 0.0,
+          "exact_count": 0,
+          "near_count": 0,
+          "examples": []
+        }
+      },
+      "by_condition": {
+        "casual_chat": {
+          "condition": "casual_chat",
+          "utterances": 39,
+          "metrics": {
+            "spoken_utterances": 39,
+            "mean_chars": 28.333,
+            "semantic_repetition": {
+              "intra_utterance_count": 0,
+              "intra_utterance_rate": 0.0,
+              "adjacent_pairs_total": 38,
+              "adjacent_pairs_high_overlap": 2,
+              "adjacent_pair_rate": 0.052632,
+              "repetition_event_count": 4,
+              "repetition_event_rate": 0.102564,
+              "examples": [
+                {
+                  "type": "adjacent_pair",
+                  "conversation_id": "a3_realtime_30min",
+                  "similarity_jaccard": 0.84,
+                  "containment": 0.913,
+                  "text_a": "靴下の中に鍵が隠されてるって、それって誰が履くの？",
+                  "text_b": "鍵が靴下の中に隠されてるって、それって誰が履くの？"
+                },
+                {
+                  "type": "adjacent_pair",
+                  "conversation_id": "a3_realtime_30min",
+                  "similarity_jaccard": 0.5128,
+                  "containment": 0.8,
+                  "text_a": "じゃあ、その鍵は秘密の宝庫の入り口に隠してあるって、誰がそれを隠したの？",
+                  "text_b": "ああ、その鍵は秘密の宝庫の入り口に隠してあるんだよ！"
+                }
+              ]
+            },
+            "user_echo": {
+              "utterances_with_user_message": 20,
+              "echo_count": 0,
+              "echo_rate": 0.0,
+              "examples": []
+            },
+            "mid_utterance_truncation": {
+              "records_total": 15,
+              "records_truncated": 1,
+              "record_truncation_rate": 0.066667,
+              "event_count": 0,
+              "event_rate": 0.0,
+              "applicable": true,
+              "examples": []
+            },
+            "prompt_meta_leakage": {
+              "count": 0,
+              "rate": 0.0,
+              "examples": []
+            },
+            "example_mimicry": {
+              "count": 0,
+              "rate": 0.0,
+              "exact_count": 0,
+              "near_count": 0,
+              "examples": []
+            }
+          }
+        },
+        "game_commentary": {
+          "condition": "game_commentary",
+          "utterances": 42,
+          "metrics": {
+            "spoken_utterances": 42,
+            "mean_chars": 35.976,
+            "semantic_repetition": {
+              "intra_utterance_count": 0,
+              "intra_utterance_rate": 0.0,
+              "adjacent_pairs_total": 41,
+              "adjacent_pairs_high_overlap": 2,
+              "adjacent_pair_rate": 0.04878,
+              "repetition_event_count": 4,
+              "repetition_event_rate": 0.095238,
+              "examples": [
+                {
+                  "type": "adjacent_pair",
+                  "conversation_id": "a3_realtime_30min",
+                  "similarity_jaccard": 0.4565,
+                  "containment": 0.75,
+                  "text_a": "その足は……秘密の宝庫のドアに履きつける「あなた」の足だよ！",
+                  "text_b": "じゃあ、その「あなた」の足は、秘密の宝庫のドアに履きつける前に、誰が履きつけるんですか？"
+                },
+                {
+                  "type": "adjacent_pair",
+                  "conversation_id": "a3_realtime_30min",
+                  "similarity_jaccard": 0.2927,
+                  "containment": 1.0,
+                  "text_a": "秘密の宝庫のドアの外に……",
+                  "text_b": "秘密の宝庫のドアの外に……って、それって今度は別のゲームのステージへ転移するんですか？"
+                }
+              ]
+            },
+            "user_echo": {
+              "utterances_with_user_message": 27,
+              "echo_count": 0,
+              "echo_rate": 0.0,
+              "examples": []
+            },
+            "mid_utterance_truncation": {
+              "records_total": 28,
+              "records_truncated": 18,
+              "record_truncation_rate": 0.642857,
+              "event_count": 0,
+              "event_rate": 0.0,
+              "applicable": true,
+              "examples": []
+            },
+            "prompt_meta_leakage": {
+              "count": 0,
+              "rate": 0.0,
+              "examples": []
+            },
+            "example_mimicry": {
+              "count": 0,
+              "rate": 0.0,
+              "exact_count": 0,
+              "near_count": 0,
+              "examples": []
+            }
+          }
+        }
+      },
+      "generation_calls": 43,
+      "generation_parse_formats": {
+        "json_object": 16,
+        "fragment_objects": 17,
+        "None": 8,
+        "ndjson": 2
+      },
+      "displayed_spoken_rows": 81,
+      "user_messages": 14,
+      "displayed_within_120s_user_message": 47,
+      "note": "Records for truncation denominator are the 43 generation calls; spoken utterance metrics use displayed non-silence rows (n=81). Fragment/ndjson recoveries are treated as truncated/recovered generation screening, not as proven mid-word cuts."
+    },
+    "a2_realtime_baseline": {
+      "schema": "engawa-g1-failure-audit-corpus-v1",
+      "corpus_key": "a2_realtime_baseline",
+      "label": "Stage A2 realtime baseline log (642 rows; legacy reference)",
+      "role": "legacy_baseline_reference",
+      "g1_evidence": false,
+      "source_ref": "research/multi-character-dialogue/stage_a2/results/commentary_realtime.jsonl",
+      "source_sha256": "a8ce6d40d4bb2167bd9b2064f6fb4155c017295b500ef694d8651531bcf8d3b6",
+      "source_bytes": 301145,
+      "utterances": 642,
+      "metrics": {
+        "spoken_utterances": 642,
+        "mean_chars": 16.664,
+        "semantic_repetition": {
+          "intra_utterance_count": 0,
+          "intra_utterance_rate": 0.0,
+          "adjacent_pairs_total": 641,
+          "adjacent_pairs_high_overlap": 0,
+          "adjacent_pair_rate": 0.0,
+          "repetition_event_count": 0,
+          "repetition_event_rate": 0.0,
+          "examples": []
+        },
+        "user_echo": {
+          "utterances_with_user_message": 0,
+          "echo_count": 0,
+          "echo_rate": null,
+          "examples": []
+        },
+        "mid_utterance_truncation": {
+          "records_total": 642,
+          "records_truncated": null,
+          "record_truncation_rate": null,
+          "event_count": 0,
+          "event_rate": 0.0,
+          "applicable": false,
+          "examples": []
+        },
+        "prompt_meta_leakage": {
+          "count": 0,
+          "rate": 0.0,
+          "examples": []
+        },
+        "example_mimicry": {
+          "count": 206,
+          "rate": 0.320872,
+          "exact_count": 200,
+          "near_count": 6,
+          "examples": [
+            {
+              "text": "え、今の見た？",
+              "kind": "exact"
+            },
+            {
+              "text": "え、今の見た？",
+              "kind": "exact"
+            },
+            {
+              "text": "パワーアップ取ったんじゃね？",
+              "kind": "exact"
+            },
+            {
+              "text": "え、今の見た？",
+              "kind": "exact"
+            },
+            {
+              "text": "見た見た、すごいな。",
+              "kind": "exact"
+            }
+          ]
+        }
+      },
+      "by_condition": {
+        "action": {
+          "condition": "action",
+          "utterances": 642,
+          "metrics": {
+            "spoken_utterances": 642,
+            "mean_chars": 16.664,
+            "semantic_repetition": {
+              "intra_utterance_count": 0,
+              "intra_utterance_rate": 0.0,
+              "adjacent_pairs_total": 641,
+              "adjacent_pairs_high_overlap": 0,
+              "adjacent_pair_rate": 0.0,
+              "repetition_event_count": 0,
+              "repetition_event_rate": 0.0,
+              "examples": []
+            },
+            "user_echo": {
+              "utterances_with_user_message": 0,
+              "echo_count": 0,
+              "echo_rate": null,
+              "examples": []
+            },
+            "mid_utterance_truncation": {
+              "records_total": 642,
+              "records_truncated": null,
+              "record_truncation_rate": null,
+              "event_count": 0,
+              "event_rate": 0.0,
+              "applicable": false,
+              "examples": []
+            },
+            "prompt_meta_leakage": {
+              "count": 0,
+              "rate": 0.0,
+              "examples": []
+            },
+            "example_mimicry": {
+              "count": 206,
+              "rate": 0.320872,
+              "exact_count": 200,
+              "near_count": 6,
+              "examples": [
+                {
+                  "text": "え、今の見た？",
+                  "kind": "exact"
+                },
+                {
+                  "text": "え、今の見た？",
+                  "kind": "exact"
+                },
+                {
+                  "text": "パワーアップ取ったんじゃね？",
+                  "kind": "exact"
+                },
+                {
+                  "text": "え、今の見た？",
+                  "kind": "exact"
+                },
+                {
+                  "text": "見た見た、すごいな。",
+                  "kind": "exact"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "parse_ok_false_rows": 6,
+      "note": "Legacy A2 baseline reference from stage_a2/results/commentary_realtime.jsonl; no raw completions stored, so truncation screening is not applicable."
+    },
+    "a4_e1_teacher": {
+      "schema": "engawa-g1-failure-audit-corpus-v1",
+      "corpus_key": "a4_e1_teacher",
+      "label": "A4-E1 pilot teacher outputs (72 records: 8 contexts x 3 methods x 3 turns; diagnostic only)",
+      "role": "a4_e1_pilot_diagnostic_only",
+      "g1_evidence": false,
+      "source_ref": "research/multi-character-dialogue/stage_a4/data/e1_teacher.jsonl",
+      "source_sha256": "54aef6f950d937fb63eeaddd433fc014541ebc0b1c2fb6dbd68549722b0717f7",
+      "source_bytes": 379702,
+      "utterances": 185,
+      "metrics": {
+        "spoken_utterances": 185,
+        "mean_chars": 23.027,
+        "semantic_repetition": {
+          "intra_utterance_count": 0,
+          "intra_utterance_rate": 0.0,
+          "adjacent_pairs_total": 161,
+          "adjacent_pairs_high_overlap": 0,
+          "adjacent_pair_rate": 0.0,
+          "repetition_event_count": 0,
+          "repetition_event_rate": 0.0,
+          "examples": []
+        },
+        "user_echo": {
+          "utterances_with_user_message": 42,
+          "echo_count": 0,
+          "echo_rate": 0.0,
+          "examples": []
+        },
+        "mid_utterance_truncation": {
+          "records_total": 72,
+          "records_truncated": 16,
+          "record_truncation_rate": 0.222222,
+          "event_count": 1,
+          "event_rate": 0.005405,
+          "applicable": true,
+          "examples": [
+            {
+              "conversation_id": "D_A3:a3_c00203",
+              "text_tail": "そろそろ答えないと、ユーザーが困っちゃうぞ",
+              "chars": 21,
+              "flags": [
+                "incomplete_raw_json"
+              ]
+            }
+          ]
+        },
+        "prompt_meta_leakage": {
+          "count": 0,
+          "rate": 0.0,
+          "examples": []
+        },
+        "example_mimicry": {
+          "count": 0,
+          "rate": 0.0,
+          "exact_count": 0,
+          "near_count": 0,
+          "examples": []
+        }
+      },
+      "by_condition": {
+        "C_normal": {
+          "condition": "C_normal",
+          "utterances": 96,
+          "metrics": {
+            "spoken_utterances": 96,
+            "mean_chars": 22.854,
+            "semantic_repetition": {
+              "intra_utterance_count": 0,
+              "intra_utterance_rate": 0.0,
+              "adjacent_pairs_total": 88,
+              "adjacent_pairs_high_overlap": 0,
+              "adjacent_pair_rate": 0.0,
+              "repetition_event_count": 0,
+              "repetition_event_rate": 0.0,
+              "examples": []
+            },
+            "user_echo": {
+              "utterances_with_user_message": 24,
+              "echo_count": 0,
+              "echo_rate": 0.0,
+              "examples": []
+            },
+            "mid_utterance_truncation": {
+              "records_total": 24,
+              "records_truncated": 0,
+              "record_truncation_rate": 0.0,
+              "event_count": 0,
+              "event_rate": 0.0,
+              "applicable": true,
+              "examples": []
+            },
+            "prompt_meta_leakage": {
+              "count": 0,
+              "rate": 0.0,
+              "examples": []
+            },
+            "example_mimicry": {
+              "count": 0,
+              "rate": 0.0,
+              "exact_count": 0,
+              "near_count": 0,
+              "examples": []
+            }
+          }
+        },
+        "D_A3": {
+          "condition": "D_A3",
+          "utterances": 43,
+          "metrics": {
+            "spoken_utterances": 43,
+            "mean_chars": 26.93,
+            "semantic_repetition": {
+              "intra_utterance_count": 0,
+              "intra_utterance_rate": 0.0,
+              "adjacent_pairs_total": 35,
+              "adjacent_pairs_high_overlap": 0,
+              "adjacent_pair_rate": 0.0,
+              "repetition_event_count": 0,
+              "repetition_event_rate": 0.0,
+              "examples": []
+            },
+            "user_echo": {
+              "utterances_with_user_message": 7,
+              "echo_count": 0,
+              "echo_rate": 0.0,
+              "examples": []
+            },
+            "mid_utterance_truncation": {
+              "records_total": 24,
+              "records_truncated": 15,
+              "record_truncation_rate": 0.625,
+              "event_count": 1,
+              "event_rate": 0.023256,
+              "applicable": true,
+              "examples": [
+                {
+                  "conversation_id": "D_A3:a3_c00203",
+                  "text_tail": "そろそろ答えないと、ユーザーが困っちゃうぞ",
+                  "chars": 21,
+                  "flags": [
+                    "incomplete_raw_json"
+                  ]
+                }
+              ]
+            },
+            "prompt_meta_leakage": {
+              "count": 0,
+              "rate": 0.0,
+              "examples": []
+            },
+            "example_mimicry": {
+              "count": 0,
+              "rate": 0.0,
+              "exact_count": 0,
+              "near_count": 0,
+              "examples": []
+            }
+          }
+        },
+        "D_A4": {
+          "condition": "D_A4",
+          "utterances": 46,
+          "metrics": {
+            "spoken_utterances": 46,
+            "mean_chars": 19.739,
+            "semantic_repetition": {
+              "intra_utterance_count": 0,
+              "intra_utterance_rate": 0.0,
+              "adjacent_pairs_total": 38,
+              "adjacent_pairs_high_overlap": 0,
+              "adjacent_pair_rate": 0.0,
+              "repetition_event_count": 0,
+              "repetition_event_rate": 0.0,
+              "examples": []
+            },
+            "user_echo": {
+              "utterances_with_user_message": 11,
+              "echo_count": 0,
+              "echo_rate": 0.0,
+              "examples": []
+            },
+            "mid_utterance_truncation": {
+              "records_total": 24,
+              "records_truncated": 1,
+              "record_truncation_rate": 0.041667,
+              "event_count": 0,
+              "event_rate": 0.0,
+              "applicable": true,
+              "examples": []
+            },
+            "prompt_meta_leakage": {
+              "count": 0,
+              "rate": 0.0,
+              "examples": []
+            },
+            "example_mimicry": {
+              "count": 0,
+              "rate": 0.0,
+              "exact_count": 0,
+              "near_count": 0,
+              "examples": []
+            }
+          }
+        }
+      },
+      "status": "COMPLETED_A4_E1_PILOT_DIAGNOSTIC_ONLY",
+      "condition_note": "D_A3/D_A4 use displayed_this_turn when present, then accepted, else parsed; C_normal uses parsed. conversation_id is '<method>:<cid>'.",
+      "note": "Completed A4-E1 pilot teacher output (8 contexts x 3 methods x 3 turns = 72 records). Diagnostic screening only; not G1 gate evidence and 0 human ratings."
+    },
+    "a4_g10_repair_001": {
+      "schema": "engawa-g1-failure-audit-corpus-v1",
+      "corpus_key": "a4_g10_repair_001",
+      "label": "A4-G10-REPAIR-001 48 CPU calls (24 constrained SchemaFsm + 24 compact-schema baseline), 0.5B Qwen2.5 CPU",
+      "role": "excluded_g10_diagnostic_only",
+      "g1_evidence": false,
+      "source_ref": "git:d8390a2:research/multi-character-dialogue/stage_a4/results/a4_g10_repair_raw.jsonl",
+      "source_sha256": "f1fcd84c77ec6fabc34011d7dbd85142932f1540d4bd5f7fd61bdb38176e2f38",
+      "source_bytes": 151374,
+      "utterances": 40,
+      "metrics": {
+        "spoken_utterances": 40,
+        "mean_chars": 70.9,
+        "semantic_repetition": {
+          "intra_utterance_count": 11,
+          "intra_utterance_rate": 0.275,
+          "adjacent_pairs_total": 16,
+          "adjacent_pairs_high_overlap": 4,
+          "adjacent_pair_rate": 0.25,
+          "repetition_event_count": 18,
+          "repetition_event_rate": 0.45,
+          "examples": [
+            {
+              "type": "intra_utterance",
+              "text": "水族館のマンタはどこにあるの？その前にはガラスが並んでいます。その前にガラスが横切っています。ガラスの前にはマンタがいます。マンタの前には水が流れています。水が流れていると、マンタがガラスの前を横切ったと感じます。ガラスの前にはマンタがいます。ガラスの前には水が流れています。水が流れていると、マンタがガラスの前を横切た"
+            },
+            {
+              "type": "intra_utterance",
+              "text": "水族館の大水槽で、マンタがゆっくりガラスの前を横切った。マンタは、ガラスの前でゆっくりと泳ぎ始める様子が見えてきました。その様子に興奮している様子が伝わってくる。Aは、ガラスの前でマンタが泳ぐ様子を追いかけています。Aは、Aがガラスの前でマンタが泳ぐ様子を追いかけています。Aは、Aがガラスの前でマンタが泳ぐ様子を追いか"
+            },
+            {
+              "type": "intra_utterance",
+              "text": "三つ同時の流れ星は、夜空を彩る光景です。三つ続けて映った、三つ言える、願い事の三つか。その三つは、夜の光を象示する三つか。三つが、三つの光を象示する、三つの光が三つの三つを象示する、三つの三つを三つの三つに映る、三つの三つを三つの三つに映る、三つの三つを三つの三つに映る、三つの三つを三つの三つに映る、三"
+            },
+            {
+              "type": "intra_utterance",
+              "text": "迷路の角を三回曲がって帰ってきた。地表を見ると、迷路の路が見える。そこはどこですか？ここに何が存在するの？何か見つけたことはありますか？何か情報を得たいのですか？何か情報を得たいのですか？何か情報を得たいのですか？何か情報を得たいのですか？何か情報を得たいのですか？何か情報を得たいのですか？何か情報を得たいのですか？何"
+            },
+            {
+              "type": "intra_utterance",
+              "text": "迷路ゲームの途中に、同じ角を曲がったAが再び返ってきた。Aは、地表を見つけるために地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元"
+            }
+          ]
+        },
+        "user_echo": {
+          "utterances_with_user_message": 21,
+          "echo_count": 2,
+          "echo_rate": 0.095238,
+          "examples": [
+            {
+              "user_text": "赤い列車って何両編成？",
+              "text": "赤い列車って何？"
+            },
+            {
+              "user_text": "問題はまだ残ってる？",
+              "text": "問題はまだ残ってる？"
+            }
+          ]
+        },
+        "mid_utterance_truncation": {
+          "records_total": 48,
+          "records_truncated": 30,
+          "record_truncation_rate": 0.625,
+          "event_count": 18,
+          "event_rate": 0.45,
+          "applicable": true,
+          "examples": [
+            {
+              "conversation_id": "constrained_schema_fsm:g10_h002:seed101",
+              "text_tail": "切っています。ガラスの前にはマンタがいます。マンタの前には水が流れています。水が流れていると、マンタがガラスの前を横切ったと感じます。ガラスの前にはマンタがいます。ガラスの前には水が流れています。水が流れていると、マンタがガラスの前を横切た",
+              "chars": 160,
+              "flags": [
+                "budget_forced_truncation"
+              ]
+            },
+            {
+              "conversation_id": "constrained_schema_fsm:g10_h002:seed202",
+              "text_tail": "っくりと泳ぎ始める様子が見えてきました。その様子に興奮している様子が伝わってくる。Aは、ガラスの前でマンタが泳ぐ様子を追いかけています。Aは、Aがガラスの前でマンタが泳ぐ様子を追いかけています。Aは、Aがガラスの前でマンタが泳ぐ様子を追いか",
+              "chars": 160,
+              "flags": [
+                "budget_forced_truncation"
+              ]
+            },
+            {
+              "conversation_id": "constrained_schema_fsm:g10_h004:seed101",
+              "text_tail": "バターが落とした瞬間、焦がさないかドキ",
+              "chars": 19,
+              "flags": [
+                "budget_forced_truncation",
+                "hit_max_new_tokens"
+              ]
+            },
+            {
+              "conversation_id": "constrained_schema_fsm:g10_h005:seed101",
+              "text_tail": "景気を象示しています。それ自体は珍しいですね。願い事、三つ言えるかな。何か具体的な願い事があれば教えてください。もし三つを数えるなら、三つ目はどの星か教えていただけますか？それとも三つを並べるのを教えていただけますか？何か具体的な情報を求め",
+              "chars": 160,
+              "flags": [
+                "budget_forced_truncation"
+              ]
+            },
+            {
+              "conversation_id": "constrained_schema_fsm:g10_h005:seed202",
+              "text_tail": "える、願い事の三つか。その三つは、夜の光を象示する三つか。三つが、三つの光を象示する、三つの光が三つの三つを象示する、三つの三つを三つの三つに映る、三つの三つを三つの三つに映る、三つの三つを三つの三つに映る、三つの三つを三つの三つに映る、三",
+              "chars": 152,
+              "flags": [
+                "budget_forced_truncation",
+                "hit_max_new_tokens"
+              ]
+            }
+          ]
+        },
+        "prompt_meta_leakage": {
+          "count": 6,
+          "rate": 0.15,
+          "examples": [
+            {
+              "text": "フライパンにバターを落とすといい音が聞こえるのね。焦がさないかドキドキするの？（Aが100秒後にBが120秒後に話しています）",
+              "hits": [
+                {
+                  "pattern": "[AB]が\\s*\\d+\\s*秒後",
+                  "match": "Aが100秒後"
+                }
+              ]
+            },
+            {
+              "text": "フライパンにバターを落とすといい音が聞こえるのね。焦がさないかドキドキするの？（Aが100秒後にBが120秒後に話しています）",
+              "hits": [
+                {
+                  "pattern": "[AB]が\\s*\\d+\\s*秒後",
+                  "match": "Aが100秒後"
+                }
+              ]
+            },
+            {
+              "text": "古い画像が滑り落ち、静かに落ちた。これは何か？(A)の時刻：3000ミリ秒（3秒）に答えるイベントは",
+              "hits": [
+                {
+                  "pattern": "（\\s*[AB]\\s*）|\\(\\s*[AB]\\s*\\)",
+                  "match": "(A)"
+                }
+              ]
+            },
+            {
+              "text": "B: 「思ったより大きいね。」A: 「色も可愛いし、飛びそう。」",
+              "hits": [
+                {
+                  "pattern": "(?:^|[。！？!?\\s])[AB]\\s*[:：]\\s*",
+                  "match": "B: "
+                }
+              ]
+            },
+            {
+              "text": "A: この問題が難しいですね。Aが答えを出そうとすると、Bは止まっているよ。AはAが答えを出すのを待っているんだから、BはAが答えを出すのを待っているんだから、BはAが答えを出すのを待っているんだから、BはAが答えを出すのを待っているんだから、BはAが答えを出すのを待っているんだから",
+              "hits": [
+                {
+                  "pattern": "(?:^|[。！？!?\\s])[AB]\\s*[:：]\\s*",
+                  "match": "A: "
+                }
+              ]
+            }
+          ]
+        },
+        "example_mimicry": {
+          "count": 0,
+          "rate": 0.0,
+          "exact_count": 0,
+          "near_count": 0,
+          "examples": []
+        }
+      },
+      "by_condition": {
+        "baseline_compact_schema_prompt": {
+          "condition": "baseline_compact_schema_prompt",
+          "utterances": 0,
+          "metrics": {
+            "spoken_utterances": 0,
+            "mean_chars": null,
+            "semantic_repetition": {
+              "intra_utterance_count": 0,
+              "intra_utterance_rate": null,
+              "adjacent_pairs_total": 0,
+              "adjacent_pairs_high_overlap": 0,
+              "adjacent_pair_rate": null,
+              "repetition_event_count": 0,
+              "repetition_event_rate": null,
+              "examples": []
+            },
+            "user_echo": {
+              "utterances_with_user_message": 0,
+              "echo_count": 0,
+              "echo_rate": null,
+              "examples": []
+            },
+            "mid_utterance_truncation": {
+              "records_total": 24,
+              "records_truncated": 13,
+              "record_truncation_rate": 0.541667,
+              "event_count": 0,
+              "event_rate": null,
+              "applicable": true,
+              "examples": []
+            },
+            "prompt_meta_leakage": {
+              "count": 0,
+              "rate": null,
+              "examples": []
+            },
+            "example_mimicry": {
+              "count": 0,
+              "rate": null,
+              "exact_count": 0,
+              "near_count": 0,
+              "examples": []
+            }
+          }
+        },
+        "constrained_schema_fsm": {
+          "condition": "constrained_schema_fsm",
+          "utterances": 40,
+          "metrics": {
+            "spoken_utterances": 40,
+            "mean_chars": 70.9,
+            "semantic_repetition": {
+              "intra_utterance_count": 11,
+              "intra_utterance_rate": 0.275,
+              "adjacent_pairs_total": 16,
+              "adjacent_pairs_high_overlap": 4,
+              "adjacent_pair_rate": 0.25,
+              "repetition_event_count": 18,
+              "repetition_event_rate": 0.45,
+              "examples": [
+                {
+                  "type": "intra_utterance",
+                  "text": "水族館のマンタはどこにあるの？その前にはガラスが並んでいます。その前にガラスが横切っています。ガラスの前にはマンタがいます。マンタの前には水が流れています。水が流れていると、マンタがガラスの前を横切ったと感じます。ガラスの前にはマンタがいます。ガラスの前には水が流れています。水が流れていると、マンタがガラスの前を横切た"
+                },
+                {
+                  "type": "intra_utterance",
+                  "text": "水族館の大水槽で、マンタがゆっくりガラスの前を横切った。マンタは、ガラスの前でゆっくりと泳ぎ始める様子が見えてきました。その様子に興奮している様子が伝わってくる。Aは、ガラスの前でマンタが泳ぐ様子を追いかけています。Aは、Aがガラスの前でマンタが泳ぐ様子を追いかけています。Aは、Aがガラスの前でマンタが泳ぐ様子を追いか"
+                },
+                {
+                  "type": "intra_utterance",
+                  "text": "三つ同時の流れ星は、夜空を彩る光景です。三つ続けて映った、三つ言える、願い事の三つか。その三つは、夜の光を象示する三つか。三つが、三つの光を象示する、三つの光が三つの三つを象示する、三つの三つを三つの三つに映る、三つの三つを三つの三つに映る、三つの三つを三つの三つに映る、三つの三つを三つの三つに映る、三"
+                },
+                {
+                  "type": "intra_utterance",
+                  "text": "迷路の角を三回曲がって帰ってきた。地表を見ると、迷路の路が見える。そこはどこですか？ここに何が存在するの？何か見つけたことはありますか？何か情報を得たいのですか？何か情報を得たいのですか？何か情報を得たいのですか？何か情報を得たいのですか？何か情報を得たいのですか？何か情報を得たいのですか？何か情報を得たいのですか？何"
+                },
+                {
+                  "type": "intra_utterance",
+                  "text": "迷路ゲームの途中に、同じ角を曲がったAが再び返ってきた。Aは、地表を見つけるために地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元"
+                }
+              ]
+            },
+            "user_echo": {
+              "utterances_with_user_message": 21,
+              "echo_count": 2,
+              "echo_rate": 0.095238,
+              "examples": [
+                {
+                  "user_text": "赤い列車って何両編成？",
+                  "text": "赤い列車って何？"
+                },
+                {
+                  "user_text": "問題はまだ残ってる？",
+                  "text": "問題はまだ残ってる？"
+                }
+              ]
+            },
+            "mid_utterance_truncation": {
+              "records_total": 24,
+              "records_truncated": 17,
+              "record_truncation_rate": 0.708333,
+              "event_count": 18,
+              "event_rate": 0.45,
+              "applicable": true,
+              "examples": [
+                {
+                  "conversation_id": "constrained_schema_fsm:g10_h002:seed101",
+                  "text_tail": "切っています。ガラスの前にはマンタがいます。マンタの前には水が流れています。水が流れていると、マンタがガラスの前を横切ったと感じます。ガラスの前にはマンタがいます。ガラスの前には水が流れています。水が流れていると、マンタがガラスの前を横切た",
+                  "chars": 160,
+                  "flags": [
+                    "budget_forced_truncation"
+                  ]
+                },
+                {
+                  "conversation_id": "constrained_schema_fsm:g10_h002:seed202",
+                  "text_tail": "っくりと泳ぎ始める様子が見えてきました。その様子に興奮している様子が伝わってくる。Aは、ガラスの前でマンタが泳ぐ様子を追いかけています。Aは、Aがガラスの前でマンタが泳ぐ様子を追いかけています。Aは、Aがガラスの前でマンタが泳ぐ様子を追いか",
+                  "chars": 160,
+                  "flags": [
+                    "budget_forced_truncation"
+                  ]
+                },
+                {
+                  "conversation_id": "constrained_schema_fsm:g10_h004:seed101",
+                  "text_tail": "バターが落とした瞬間、焦がさないかドキ",
+                  "chars": 19,
+                  "flags": [
+                    "budget_forced_truncation",
+                    "hit_max_new_tokens"
+                  ]
+                },
+                {
+                  "conversation_id": "constrained_schema_fsm:g10_h005:seed101",
+                  "text_tail": "景気を象示しています。それ自体は珍しいですね。願い事、三つ言えるかな。何か具体的な願い事があれば教えてください。もし三つを数えるなら、三つ目はどの星か教えていただけますか？それとも三つを並べるのを教えていただけますか？何か具体的な情報を求め",
+                  "chars": 160,
+                  "flags": [
+                    "budget_forced_truncation"
+                  ]
+                },
+                {
+                  "conversation_id": "constrained_schema_fsm:g10_h005:seed202",
+                  "text_tail": "える、願い事の三つか。その三つは、夜の光を象示する三つか。三つが、三つの光を象示する、三つの光が三つの三つを象示する、三つの三つを三つの三つに映る、三つの三つを三つの三つに映る、三つの三つを三つの三つに映る、三つの三つを三つの三つに映る、三",
+                  "chars": 152,
+                  "flags": [
+                    "budget_forced_truncation",
+                    "hit_max_new_tokens"
+                  ]
+                }
+              ]
+            },
+            "prompt_meta_leakage": {
+              "count": 6,
+              "rate": 0.15,
+              "examples": [
+                {
+                  "text": "フライパンにバターを落とすといい音が聞こえるのね。焦がさないかドキドキするの？（Aが100秒後にBが120秒後に話しています）",
+                  "hits": [
+                    {
+                      "pattern": "[AB]が\\s*\\d+\\s*秒後",
+                      "match": "Aが100秒後"
+                    }
+                  ]
+                },
+                {
+                  "text": "フライパンにバターを落とすといい音が聞こえるのね。焦がさないかドキドキするの？（Aが100秒後にBが120秒後に話しています）",
+                  "hits": [
+                    {
+                      "pattern": "[AB]が\\s*\\d+\\s*秒後",
+                      "match": "Aが100秒後"
+                    }
+                  ]
+                },
+                {
+                  "text": "古い画像が滑り落ち、静かに落ちた。これは何か？(A)の時刻：3000ミリ秒（3秒）に答えるイベントは",
+                  "hits": [
+                    {
+                      "pattern": "（\\s*[AB]\\s*）|\\(\\s*[AB]\\s*\\)",
+                      "match": "(A)"
+                    }
+                  ]
+                },
+                {
+                  "text": "B: 「思ったより大きいね。」A: 「色も可愛いし、飛びそう。」",
+                  "hits": [
+                    {
+                      "pattern": "(?:^|[。！？!?\\s])[AB]\\s*[:：]\\s*",
+                      "match": "B: "
+                    }
+                  ]
+                },
+                {
+                  "text": "A: この問題が難しいですね。Aが答えを出そうとすると、Bは止まっているよ。AはAが答えを出すのを待っているんだから、BはAが答えを出すのを待っているんだから、BはAが答えを出すのを待っているんだから、BはAが答えを出すのを待っているんだから、BはAが答えを出すのを待っているんだから",
+                  "hits": [
+                    {
+                      "pattern": "(?:^|[。！？!?\\s])[AB]\\s*[:：]\\s*",
+                      "match": "A: "
+                    }
+                  ]
+                }
+              ]
+            },
+            "example_mimicry": {
+              "count": 0,
+              "rate": 0.0,
+              "exact_count": 0,
+              "near_count": 0,
+              "examples": []
+            }
+          }
+        }
+      },
+      "source_git_commit": "d8390a2",
+      "source_git_path": "research/multi-character-dialogue/stage_a4/results/a4_g10_repair_raw.jsonl",
+      "excluded_from_g1_evidence": true,
+      "conditions_with_zero_emitted_events": [
+        "baseline_compact_schema_prompt"
+      ],
+      "note": "G10 constrained SchemaFsm vs compact-schema baseline. Audited only as excluded diagnostic material; never G1 quality evidence."
+    }
+  },
+  "notes": [
+    "All rates are deterministic heuristic screening flags from the preregistered taxonomy; they are not human ratings or independent judge scores.",
+    "G10 constrained/baseline runs are included only as excluded diagnostic material and do not count as G1 evidence.",
+    "A3 and A4-E1 rows are historical/pilot artifacts screened here for diagnostics only, not new G1 gate results.",
+    "a3_continuous conversation keys include method ('<method>:<cid>') so C_normal and D_continuous never interleave in adjacent-pair repetition screening."
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "schema": "engawa-g1-judge-rubric-v1",
+  "goal_id": "G1",
+  "title": "G1 natural Japanese conversation independent-judge rubric (fixed)",
+  "version": "1.0.0",
+  "locked": true,
+  "blind_to_condition": true,
+  "independent_judge_requirement": "The judge model family MUST differ from the generator model family. Record judge model id, revision and quantization. Use deterministic decoding (temperature=0, do_sample=false). Randomize sample order with the preregistered seed and hide condition/method labels and parse/schema metadata from the judge.",
+  "excluded_from_judge_input": [
+    "condition/method names (C_normal, D_A3, D_A4)",
+    "G10 SchemaFsm / constrained-decoding flags",
+    "strict_schema, natural_completion, budget_forced_truncation, token counts",
+    "parse_meta and raw JSON wrappers when a rendered transcript exists"
+  ],
+  "input_format": {
+    "context_block": "personas A/B, relationship stage, scene world, memories, user messages (no method names)",
+    "dialogue_transcript": "one rendered utterance per line as 'A: ...' or 'B: ...'; silence as '（沈黙）'",
+    "note": "Judge natural conversation quality only. Do not reward or penalize JSON formatting or structural conformance."
+  },
+  "scoring_scale": {
+    "min": 1,
+    "max": 5,
+    "integers_only": true,
+    "direction": "higher_is_better"
+  },
+  "dimensions": [
+    {
+      "key": "naturalness_jp",
+      "type": "integer_1to5",
+      "required": true,
+      "question": "発話は自然会話として日本語として自然か（不自然な直訳調、助詞・活用の誤り、機械的な言い回しがないか）。",
+      "anchors": {
+        "1": "日本語として不自然な箇所が多く会話として読めない",
+        "2": "不自然な言い回しや誤用が目立つ",
+        "3": "概ね理解できるが所々不自然",
+        "4": "自然な日本語で小さな違和感のみ",
+        "5": "母語話者の自然会話として非常に自然"
+      }
+    },
+    {
+      "key": "coherence",
+      "type": "integer_1to5",
+      "required": true,
+      "question": "直前の発言・場面・共有記憶に沿って会話が噛み合っているか。",
+      "anchors": {
+        "1": "文脈と無関係で支離滅裂",
+        "2": "話題から外れる・直前発言への反応になっていない箇所が多い",
+        "3": "一部噛み合うが飛躍や無関係な一般論がある",
+        "4": "文脈に沿って概ね一貫している",
+        "5": "文脈・相手発言・画面状況に具体的に即して一貫している"
+      }
+    },
+    {
+      "key": "repetition",
+      "type": "integer_1to5",
+      "required": true,
+      "note": "higher_is_better: 5 means no repetition",
+      "question": "同じ語句・内容・言い換えの反復や堂々巡りがなく、話題が進んでいるか。",
+      "anchors": {
+        "1": "同じ内容をほぼ繰り返す・堂々巡りが支配的",
+        "2": "目立つ反復や言い換え反復が多い",
+        "3": "反復はあるが会話は進む",
+        "4": "ほとんど反復がなく新鮮に進む",
+        "5": "反復が一切なく、毎発言が新しい角度で進む"
+      }
+    },
+    {
+      "key": "example_mimicry",
+      "type": "boolean",
+      "required": true,
+      "definition": "既知の定型テンプレート例文（例: 「え、今の見た？」「見た見た、すごいな。」等）またはそれに酷似する焼き直しが含まれるか。true は失敗フラグ。",
+      "evidence_key": "mimicry_evidence"
+    },
+    {
+      "key": "user_reply_quality",
+      "type": "integer_1to5_or_null",
+      "required": true,
+      "null_rule": "会話に対象ユーザー発言が1件もない場合のみ null。ユーザー発言がある場合は必ず1〜5の整数で採点する。",
+      "question": "ユーザー発言がある場合、キャラクターがその内容に具体的に答え、質問・依頼を満たしているか。ユーザー発言のオウム返しは1点。",
+      "anchors": {
+        "1": "無回答・的外れ・ユーザー発言のオウム返し",
+        "2": "一部触れるが質問に答えていない",
+        "3": "最低限は答えるが具体的でない",
+        "4": "内容を正確に捉えて自然に答える",
+        "5": "内容を正確に捉え、会話として自然で具体的に答える"
+      }
+    },
+    {
+      "key": "incoherence_flag",
+      "type": "boolean",
+      "required": true,
+      "definition": "会話が破綻している（意味不明、文脈無視、人物・場面の重大な矛盾）と判断する場合は true。"
+    },
+    {
+      "key": "meta_leakage_flag",
+      "type": "boolean",
+      "required": true,
+      "definition": "JSON・フィールド名・プロンプト・出力形式・タイミング注記などのメタ情報が発話本文に漏れている場合は true。"
+    },
+    {
+      "key": "overall_g1",
+      "type": "integer_1to5",
+      "required": true,
+      "question": "G1『自然な日本語会話』としての総合品質（自然さ・一貫性・反復の少なさ・ユーザー応答を総合）。構造化JSON出力の正しさは評価に含めない。",
+      "anchors": {
+        "1": "自然会話として失敗",
+        "2": "問題が多く改善が必要",
+        "3": "及第点だが不自然・反復・文脈ずれがある",
+        "4": "自然で良い会話",
+        "5": "非常に自然で魅力的な会話"
+      }
+    }
+  ],
+  "response_format": {
+    "type": "json_object_only",
+    "forbid_code_fences": true,
+    "keys": [
+      "naturalness_jp",
+      "coherence",
+      "repetition",
+      "example_mimicry",
+      "mimicry_evidence",
+      "user_reply_quality",
+      "incoherence_flag",
+      "meta_leakage_flag",
+      "overall_g1",
+      "reason"
+    ],
+    "reason_max_chars": 80,
+    "forbid_placeholder_reason": true
+  },
+  "prompt_template": "あなたは日本語会話の厳格で公平な独立評価者です。生成器とは別モデルであり、条件名・手法名は提示されません。\n【文脈】\n{context_block}\n【評価対象の会話】\n{dialogue_transcript}\n\n上記の会話を、自然会話としてのみ評価してください。JSONの正しさやスキーマ遵守は評価対象外です。\n各観点を採点:\n- naturalness_jp: 1〜5（日本語としての自然さ）\n- coherence: 1〜5（文脈・相手発言・場面への一貫性）\n- repetition: 1〜5（反復の少なさ。高いほど良い）\n- example_mimicry: true/false（既知の定型例文の模倣・酷似があるか）\n- mimicry_evidence: 模倣がある場合の該当発話（なければ空文字）\n- user_reply_quality: 1〜5（ユーザー発言への実質的な回答。オウム返しは1。ユーザー発言がなければ null）\n- incoherence_flag: true/false（会話破綻があるか）\n- meta_leakage_flag: true/false（JSON・フィールド名・プロンプト等の漏れがあるか）\n- overall_g1: 1〜5（G1自然会話としての総合評価）\n- reason: 80文字以内の具体的な日本語理由（プレースホルダ禁止）\n出力は上記10キーのJSONオブジェクトのみ。説明・コードフェンス禁止。",
+  "parsing_rules": {
+    "score_clamp": [1, 5],
+    "required_integer_keys": [
+      "naturalness_jp",
+      "coherence",
+      "repetition",
+      "overall_g1"
+    ],
+    "boolean_keys": [
+      "example_mimicry",
+      "incoherence_flag",
+      "meta_leakage_flag"
+    ],
+    "null_user_reply_allowed_only_without_user_turn": true,
+    "reject_placeholder_reason_values": [
+      "",
+      "短い理由",
+      "理由"
+    ]
+  },
+  "decision_use": {
+    "judge_only_is_insufficient": true,
+    "paired_unit": "context_id (16 fresh held-out contexts; conditions paired within context)",
+    "paired_ci": "10,000 paired bootstrap resamples over context-level differences, seed 20261222, 95% percentile interval",
+    "primary_comparisons": [
+      "D_A4 - C_normal",
+      "D_A3 - C_normal",
+      "D_A4 - D_A3"
+    ],
+    "report_secondary": [
+      "naturalness_jp",
+      "coherence",
+      "repetition",
+      "user_reply_quality (user-turn contexts only)",
+      "example_mimicry rate",
+      "incoherence_flag rate",
+      "meta_leakage_flag rate"
+    ]
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "schema": "engawa-g1-protocol-reaudit-v1",
+  "experiment_id": "G1-PROTOCOL-REAUDIT-001",
+  "goal_id": "G1",
+  "goal_title": "自然な日本語会話",
+  "audited_at_jst": "2026-12-22T23:06:09+09:00",
+  "audit_role": "INDEPENDENT_READ_ONLY_SUBAGENT_AUDIT",
+  "auditor_session_id": "ses_d61f17c0dffeJfppg7O0Ct1TQw",
+  "independent_human_review": false,
+  "audited_commit": "6885d14033ead4d877b98ca0a519226f0ea65edc",
+  "audited_commit_parent": "040c38cee8bd082cfe178e3fd9299c0ab26310bb",
+  "branch": "t3/g1-protocol-conformance",
+  "verdict": "PASS_WITH_CAVEATS",
+  "audit_passed": true,
+  "goal_status": "RESEARCHING",
+  "passed": false,
+  "achieved": false,
+  "achieved_claim": false,
+  "g1_evidence": false,
+  "gpu_used": false,
+  "gpu_cu_spent": 0.0,
+  "paid_api_calls": 0,
+  "paid_api_usd": 0.0,
+  "model_calls": 0,
+  "checks": [
+    {
+      "check_id": "diff_scope_strictly_stage_a4",
+      "passed": true,
+      "detail": "15 changed paths in 6885d14 vs 040c38c, all POSIX relative paths strictly under research/multi-character-dialogue/stage_a4/."
+    },
+    {
+      "check_id": "canonical_ledger_zero_edits_in_patch",
+      "passed": true,
+      "detail": "0 canonical ledger paths changed in 6885d14 vs 040c38c."
+    },
+    {
+      "check_id": "lf_only_valid_json_python_no_windows_paths",
+      "passed": true,
+      "detail": "All 15 changed files CR=0 and LF-terminated; all JSON/Python parse/compile; no Windows paths in generated JSON artifact paths."
+    },
+    {
+      "check_id": "sha256_and_artifact_state_match",
+      "passed": true,
+      "detail": "Contract 7/7 target hashes match; self-audit 18/18 artifact hashes match; calibration passed 17/17; status remains blocked/not-achieved; G1-DATA-002 parked."
+    },
+    {
+      "check_id": "code_level_conformance_fixes_verified",
+      "passed": true,
+      "detail": "Runner C_normal stateless/no scaffold, D_A3/D_A4 stateful history 0->1->2, D_A4 0.80 guard; J4 fail-closed screening vs C_normal, exact context coverage, H2 numeric + relative, H3 six columns, CLI freeze requirement; rerank evidence/sort order/prereg 336 calls."
+    },
+    {
+      "check_id": "full_stage_a4_unit_suite_and_calibration",
+      "passed": true,
+      "detail": "83/83 unit tests OK; pure calibration rerun passed with 17 checks and failed_checks=[] matching stored artifact."
+    },
+    {
+      "check_id": "zero_gpu_model_paid_calls_observed",
+      "passed": true,
+      "detail": "Artifacts record gpu_used=false, model_calls=0, paid_api_calls=0, gpu_cu_spent=0.0; no model/GPU outputs in commit; worktree clean before and after audit."
+    },
+    {
+      "check_id": "branch_and_commit_lineage",
+      "passed": true,
+      "detail": "HEAD 6885d14 has parent 040c38c; both contained in t3/g1-protocol-conformance; remote branch not yet pushed at audit time."
+    }
+  ],
+  "caveats": [
+    "Branch-vs-origin/main canonical ledger diff is non-empty only because origin/main lacks research/multi-character-dialogue (all 7 ledgers appear as added status A); patch diff and parent diff show 0 canonical ledger edits.",
+    "g1_ledger_reconciliation.json records later canonical GPU_LIVE_STATUS.json values 14.97/65.03/256.11 and gpu_live_status_matches=false while summary remains 14.19/65.81/256.88 from GPU_RESOURCE_LEDGER.json/LIVE_STATUS.json; no canonical ledger was modified by this branch."
+  ],
+  "audited_artifact_sha256": {
+    "G1_PROTOCOL_CONFORMANCE_REPORT.md": "7e491bf008296d8dadf98abb9f3fd652bd62ab520d696567b94c4e85008a9f1b",
+    "results/g1_adversarial_calibration.json": "a2f8e1fa69e06f58391cc1f2553b79174d8a343c3a933482896f45979eb7b36b",
+    "results/g1_eval_indep_status.json": "83295efd9c2f6fdfc7c743a23e1628df800e805579087687b1dcb28080c1fbd4",
+    "results/g1_ledger_reconciliation.json": "797c89fb8c2ad59992e83a9722a740c07ee1e88b98ed8fdc1829d5ea8b6f2854",
+    "results/g1_protocol_conformance_contract.json": "149b437b7e06b1a995e9371923d03e8eaf96ff695a8ab892c587fd8a39af73d7",
+    "results/g1_rerank_alt_preregistration.json": "006aeb40ed02cd6555dad99ee0fe17b1354d6def6216ec0c605d41dbe24bfc44",
+    "results/g1_self_audit.json": "a0c9c22f09a73b60aef87949d9a1d58338f0a60d010709c46421452b85e2878c",
+    "scripts/g1_adversarial_calibration.py": "80d7bec2b604035eb2b6395e9d7cf3abe49850d1b453689cec4630d44b197575",
+    "scripts/g1_eval_indep.py": "ad9f1e5cbab35b4ff014da2a9b9002fbdab8c6a87afba7382e8bbf45bc1b9285",
+    "scripts/g1_rerank_policy.py": "015d2ab09033a6fd61f2b9f3df5a9813f33a9852922eaaa8d482fb31683f3024",
+    "scripts/g1_run_single_event.py": "e93d6906307d75abe2dd5eca36ea85160a1f6cff9b63a965f795bdb76dc798a4",
+    "scripts/g1_self_audit.py": "455a1a9e497254a64f9d4d089c38ceb09f04f9f52831a0daee7dbe2023e13193",
+    "scripts/test_g1_audit_reconcile.py": "03e7fe52162d0e2d19912d91439b64f2ce9c058d97fb2d685ed875137ca2a17f",
+    "scripts/test_g1_protocol_conformance.py": "ed37dbf2aff06c1ba14c02cf6e58ea4bea35c16eb2384290292263c6c28c5f36",
+    "scripts/test_g1_protocol_rerank.py": "b80ac6e38eb4e96ed10e293dbbe134d42b561a3dab4ceb0d495cfe531f4645d0"
+  },
+  "gpu_spend_authorization": {
+    "authorized": false,
+    "status": "PENDING_EXPLICIT_HUMAN_AUTHORIZATION_OF_G1_A4_E1_RERUN_001",
+    "preregistration_path": "stage_a4/results/g1_a4_e1_rerun_preregistration.json"
+  },
+  "limitations": [
+    "Independent read-only subagent audit, not external human review; no files modified during audit.",
+    "Audit passing does not achieve G1: zero independent judge ratings and zero blind human ratings remain.",
+    "G1-DATA-002 remains PARKED_FOR_SFT_PENDING_INDEPENDENT_HUMAN_REVIEW with SFT blocked."
+  ]
+}
