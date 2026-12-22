@@ -1,0 +1,129 @@
+{
+  "schema": "g18_pre_gpu_budget_safety_audit_v1",
+  "goal_id": "G18",
+  "experiment_id": "A4-G18-PRE-GPU-BUDGET-SAFETY-AUDIT-001",
+  "generated_jst": "2026-12-23T05:06:16+09:00",
+  "status": "CPU_ONLY_PRE_GPU_SAFETY_AUDIT_NOT_RESEARCH_EVIDENCE",
+  "gpu_used": false,
+  "gpu_session": null,
+  "research_evidence": false,
+  "achieved_claim": false,
+  "paid_api_usd": 0.0,
+  "prereg_pins": {
+    "frozen_v2": {
+      "path": "stage_a4/results/g18_staged_preregistration_v2.json",
+      "expected_sha256": "7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c",
+      "actual_sha256": "7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c",
+      "pin_ok": true
+    },
+    "fp16_micro": {
+      "path": "stage_a4/results/g18_fp16_micro_preregistration.json",
+      "expected_sha256": "8b13a75a35c65f7d2ec1e49af6a7ab1ed8325f2074759240e7dc545c9b034b8a",
+      "actual_sha256": "8b13a75a35c65f7d2ec1e49af6a7ab1ed8325f2074759240e7dc545c9b034b8a",
+      "pin_ok": true
+    }
+  },
+  "plan_counts": {
+    "primary": {
+      "screen_primary": 34,
+      "screen_smoke": 2,
+      "expand": 150,
+      "e2": 56
+    },
+    "fp16_micro": {
+      "smoke": 2,
+      "gate": 24,
+      "total": 26
+    }
+  },
+  "launch_gate": {
+    "primary": {
+      "status": "BLOCKED_NO_OWNED_GPU_SLOT",
+      "launch_allowed": false,
+      "blocking_reasons": [
+        "waiting_session_slot"
+      ],
+      "checks": {
+        "pin_ok": true,
+        "plan_counts_ok": true,
+        "spend_recompute_ok": true,
+        "budget_cap_ok": true,
+        "budget_reserve_ok": true,
+        "acquisition_fresh": false,
+        "owned_slot_present": false
+      }
+    },
+    "fp16_micro": {
+      "status": "BLOCKED_NO_OWNED_GPU_SLOT",
+      "launch_allowed": false,
+      "blocking_reasons": [
+        "waiting_session_slot"
+      ],
+      "checks": {
+        "pin_ok": true,
+        "plan_counts_ok": true,
+        "spend_recompute_ok": true,
+        "budget_cap_ok": true,
+        "budget_reserve_ok": true,
+        "acquisition_fresh": false,
+        "owned_slot_present": false
+      }
+    },
+    "acquisition_status": "WAITING_SESSION_SLOT",
+    "recomputed_owned_cu": 14.19,
+    "reported_total_used_cu": 14.19,
+    "owned_room_cu": 65.81,
+    "gpu_cap_cu": 80.0,
+    "reserve_min_cu": 30.0
+  },
+  "findings_fixed": [
+    {
+      "id": "F1",
+      "severity": "budget_safety",
+      "before": "a4_gpu_worker.start_job did not block manual-review triggers from select_screen_variant; after a primary PASS/NEAR_MISS or an existing FP16 micro verdict, the next owned AVAILABLE slot could auto-upload/launch again instead of stopping for human review.",
+      "after": "start_job checks requires_manual_review(trigger_reason) before any gate/upload/usage call; on hold it releases the owned slot via colab_stop_owned, records state BLOCKED_MANUAL_REVIEW and manual_review_required=true in status/acquisition, and never uploads or launches. Unreadable primary verdict now fails closed to manual review instead of retrying primary."
+    },
+    {
+      "id": "F2",
+      "severity": "budget_safety",
+      "before": "gpu_scout would keep allocating GPU slots on each run even while the worker was blocked waiting for human review.",
+      "after": "gpu_scout.manual_review_hold checks manual_review_required / BLOCKED_MANUAL_REVIEW and exits with SCOUT_BLOCKED_MANUAL_REVIEW before any usage query or allocation."
+    },
+    {
+      "id": "F3",
+      "severity": "prereg_budget_cap",
+      "before": "a4_gpu_worker.poll_job enforced only MAX_RUNTIME_SEC=3300s; the frozen screen hard cap max_stage_cu=1.0 was not checked at runtime while a run was active.",
+      "after": "screen plans/status carry stage_cu_cap=1.0; poll_job estimates owned stage CU from balance_before minus current usage each poll and stops via stop_and_finish state STAGE_CU_CAP_EXCEEDED when used>=cap. Missing usage/cap fails open and records last_cu_check; transient usage failure does not stop a healthy run."
+    }
+  ],
+  "files_changed": [
+    "stage_a4/scripts/a4_gpu_worker.py",
+    "stage_a4/scripts/gpu_scout.py",
+    "stage_a4/scripts/test_g18_pre_gpu_safety.py",
+    "stage_a4/results/g18_pre_gpu_safety_audit.json"
+  ],
+  "tests": {
+    "new_file": "stage_a4/scripts/test_g18_pre_gpu_safety.py",
+    "new_tests": 11,
+    "suite_command": "python -m unittest test_g18_staged test_g18_fp16_micro test_g18_fp16_wiring test_g18_launch_gate test_g18_e0_preflight test_g18_cpu_contract test_g18_cpu_micro test_g18_deadline_hybrid test_g18_local_composer test_g18_pre_gpu_safety test_a4_latency test_a4_additional_candidates test_a4_prefetch test_a4_rt",
+    "total_tests_run": 190,
+    "result": "OK",
+    "covered": [
+      "manual review block after primary PASS",
+      "manual review block when FP16 micro verdict exists",
+      "unreadable primary verdict fails closed",
+      "FP16 micro still auto-selected after failed primary",
+      "scout allocation hold while manual review required",
+      "stage CU cap threshold/fail-open",
+      "poll_job stops at stage CU cap",
+      "poll_job continues under cap and on usage failure",
+      "plan/status carry stage_cu_cap=1.0"
+    ]
+  },
+  "boundary": "CPU-only pre-GPU safety hardening and validation. No GPU/model inference, no Colab call, no paid API, no canonical ledger edits. No request-start-to-all-utterance P50/P95, failure/timeout/truncation/filler rates, display gaps, interrupt latency, or blind human quality ratings were measured. G18 achievedClaim=false; real owned-GPU screen (primary A4-LAT-GPU-SCREEN-001 or FP16 micro alternative after trigger) remains required.",
+  "unresolved": [
+    "No owned AVAILABLE Colab GPU slot; launch gates report BLOCKED_NO_OWNED_GPU_SLOT and acquisition WAITING_SESSION_SLOT.",
+    "Open problem: frozen v2 primary and FP16 micro alternative still have no real OSS GPU latency/quality rows; Expand/E2/blind review not run.",
+    "Poll-based stage CU cap granularity is the worker automation cadence (about 5 min), so overshoot up to one poll interval is possible in the worst case; hard command timeouts and wall caps remain the primary bounds."
+  ]
+}

@@ -77,12 +77,29 @@ def stop_owned(session: str):
     return wsl(f"timeout 20 {COLAB} --auth adc stop -s {session} 2>&1", 30)
 
 
+def manual_review_hold(prev: dict) -> str | None:
+    """Return a hold reason when the worker is waiting on human review.
+
+    Prevents the scout from repeatedly allocating and immediately releasing GPU
+    slots after a screen verdict that requires a human next-stage decision.
+    """
+    if not isinstance(prev, dict):
+        return None
+    if prev.get("manual_review_required") is True or prev.get("status") == "BLOCKED_MANUAL_REVIEW":
+        return str(prev.get("manual_review_reason") or prev.get("trigger_reason") or "manual_review_required")
+    return None
+
+
 def main():
     now = now_iso()
     prev = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
     # Do not overwrite an owned worker-run session while the experiment is active.
     if prev.get("status") == "CLAIMED" and prev.get("session"):
         print("SCOUT_OWNED_RUN_ACTIVE", prev.get("session"), prev.get("run_id"))
+        return
+    hold = manual_review_hold(prev)
+    if hold:
+        print("SCOUT_BLOCKED_MANUAL_REVIEW", hold)
         return
     # Preserve an available owned scout session, but stop it if unclaimed too long.
     if prev.get("status") == "AVAILABLE" and prev.get("session"):

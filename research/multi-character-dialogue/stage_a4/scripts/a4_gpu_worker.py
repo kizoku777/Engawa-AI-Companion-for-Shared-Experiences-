@@ -47,6 +47,12 @@ PREREG_V2_PATH = ROOT / "results" / "g18_staged_preregistration_v2.json"
 SCREEN_VARIANTS = ("primary", "fp16_micro")
 EXPECTED_FP16_MICRO_SHA256 = "8b13a75a35c65f7d2ec1e49af6a7ab1ed8325f2074759240e7dc545c9b034b8a"
 FP16_MICRO_PREREG_PATH = ROOT / "results" / "g18_fp16_micro_preregistration.json"
+SCREEN_STAGE_CU_CAP = 1.0
+MANUAL_REVIEW_REASON_MARKERS = (
+    "manual_review",
+    "manual_next_stage",
+    "primary_verdict_unreadable",
+)
 TEMP_DIR = Path(tempfile.gettempdir()) / "engawa_a4_worker"
 TEMP_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -84,6 +90,7 @@ def screen_variant_spec(variant: str = "primary") -> dict:
             "fallback_models": [FP16.FALLBACK_MODEL],
             "load_4bit": False,
             "hard_timeout_s": 900,
+            "stage_cu_cap": SCREEN_STAGE_CU_CAP,
         }
     return {
         "variant": "primary",
@@ -104,7 +111,41 @@ def screen_variant_spec(variant: str = "primary") -> dict:
         "fallback_models": ["Qwen/Qwen2.5-1.5B-Instruct", "Qwen/Qwen2.5-0.5B-Instruct"],
         "load_4bit": True,
         "hard_timeout_s": 1500,
+        "stage_cu_cap": SCREEN_STAGE_CU_CAP,
     }
+
+
+def requires_manual_review(trigger_reason: str) -> bool:
+    """True when variant selection says an outcome already needs human review.
+
+    Such triggers must never fall through to an automatic upload/launch (e.g.
+    re-running the primary screen after it already PASSed, or auto-chaining
+    after an FP16 micro verdict already exists).  Explicit operator overrides
+    are returned as ``explicit_screen_variant:*`` and are not matched here.
+    """
+    r = str(trigger_reason or "")
+    return any(marker in r for marker in MANUAL_REVIEW_REASON_MARKERS)
+
+
+def evaluate_stage_cu_cap(balance_before, usage: dict | None, cap_cu) -> dict:
+    """Estimate owned stage CU from the balance delta and compare to its cap.
+
+    Fails open (``exceeded`` False, ``used_cu`` None) when either balance or
+    the cap is unavailable so a transient usage-query failure cannot stop a
+    healthy run; every available reading records the estimate for the ledger.
+    """
+    b0 = balance_before if isinstance(balance_before, (int, float)) and not isinstance(balance_before, bool) else None
+    b1 = (usage or {}).get("balance_cu") if isinstance(usage, dict) else None
+    b1_ok = b1 if isinstance(b1, (int, float)) and not isinstance(b1, bool) else None
+    cap = cap_cu if isinstance(cap_cu, (int, float)) and not isinstance(cap_cu, bool) else None
+    if b0 is None or b1_ok is None or cap is None:
+        return {"used_cu": None, "cap_cu": float(cap) if cap is not None else None,
+                "exceeded": False, "balance_now_cu": b1_ok,
+                "usage_ok": bool((usage or {}).get("ok")) if isinstance(usage, dict) else False}
+    used = round(float(b0) - float(b1_ok), 3)
+    return {"used_cu": used, "cap_cu": float(cap), "exceeded": used >= float(cap),
+            "balance_now_cu": b1_ok,
+            "usage_ok": bool((usage or {}).get("ok")) if isinstance(usage, dict) else False}
 
 
 def select_screen_variant(acq: dict | None = None, data_dir: Path | None = None,
@@ -118,7 +159,9 @@ def select_screen_variant(acq: dict | None = None, data_dir: Path | None = None,
     a failed primary verdict and before any FP16 micro result exists, the next
     fresh owned slot selects the pre-registered FP16 batch-1 micro alternative.
     If an FP16 micro verdict already exists, stop auto-chaining and require
-    manual review (reported as trigger reason).
+    manual review (reported as trigger reason).  Callers must check
+    ``requires_manual_review(reason)`` and refuse to upload/launch on such
+    triggers; only explicit operator overrides bypass the hold.
     """
     acq = acq or {}
     envd = os.environ if env is None else env
@@ -134,7 +177,7 @@ def select_screen_variant(acq: dict | None = None, data_dir: Path | None = None,
         try:
             verdict = json.loads(primary[0].read_text(encoding="utf-8"))
         except Exception:
-            return "primary", "primary_verdict_unreadable_retry_primary"
+            return "primary", "primary_verdict_unreadable_manual_review_required"
         selected = verdict.get("selected_verdict")
         if selected in ("PASS", "NEAR_MISS"):
             return "primary", f"primary_screen_{selected}_manual_next_stage"
@@ -388,6 +431,7 @@ def build_plan(run_id: str, gpu: str, acq: dict, screen_variant: str = "primary"
         "experiment_id": spec["experiment_id"],
         "trigger_reason": trigger_reason,
         "prereg_sha256": spec["expected_sha256"],
+        "stage_cu_cap": spec["stage_cu_cap"],
         "models": list(spec["models"]),
         "fallback_models": list(spec["fallback_models"]),
         "scripts_dir": REMOTE_SCRIPTS,
@@ -597,6 +641,28 @@ def start_job(acq: dict):
     variant, trigger_reason = select_screen_variant(acq)
     spec = screen_variant_spec(variant)
     expected_sha = spec["expected_sha256"]
+    if requires_manual_review(trigger_reason):
+        stop_res = colab_stop_owned(session) if session else None
+        status = {
+            "schema": "engawa-a4-latency-run-status-v1",
+            "state": "BLOCKED_MANUAL_REVIEW",
+            "screen_variant": variant,
+            "experiment_id": spec["experiment_id"],
+            "trigger_reason": trigger_reason,
+            "manual_review_required": True,
+            "stop_result": stop_res,
+            "updated_jst": now_iso(), "finished_jst": now_iso(),
+        }
+        write_json(STATUS_PATH, status)
+        acq.update({
+            "status": "BLOCKED_MANUAL_REVIEW", "session": None, "gpu": None,
+            "manual_review_required": True, "manual_review_reason": trigger_reason,
+            "note": "prior screen verdict requires manual review; owned slot released, no upload/launch performed",
+            "stop_result": stop_res,
+        })
+        write_json(ACQ_PATH, acq)
+        print("WORKER_MANUAL_REVIEW_BLOCKED", variant, trigger_reason)
+        return
     gate = run_launch_gate_check(acq, variant=variant)
     pin_ok, pin_sha = verify_prereg_pin(spec["prereg_path"], expected_sha)
     if not gate.get("ok"):
@@ -664,6 +730,7 @@ def start_job(acq: dict):
         "schema": "engawa-a4-latency-run-status-v1",
         "state": "STARTING", "run_id": run_id, "session": session, "gpu": gpu, "models": plan["models"],
         "screen_variant": variant, "experiment_id": spec["experiment_id"], "trigger_reason": trigger_reason,
+        "stage_cu_cap": spec["stage_cu_cap"],
         "started_jst": now_iso(), "updated_jst": now_iso(), "balance_before": usage.get("balance_cu"),
         "ledger_used_before": used_cu, "ledger_remaining_before": remaining_cu,
         "plan": plan, "remote_dir": remote_dir, "local_dir": str(DATA / f"a4_latency_{run_id}"),
@@ -766,6 +833,20 @@ def poll_job(status: dict):
         pass
     if elapsed > MAX_RUNTIME_SEC:
         stop_and_finish(status, read_json(ACQ_PATH, {}), "TIMEOUT", note=f"hard runtime cap {MAX_RUNTIME_SEC}s exceeded")
+        return
+    # Owned stage CU hard cap (screen 1.0 CU): stop as soon as the running
+    # balance delta reaches the cap instead of waiting for the 55-min timeout.
+    cap = status.get("stage_cu_cap")
+    if cap is None:
+        cap = (status.get("plan") or {}).get("stage_cu_cap", SCREEN_STAGE_CU_CAP)
+    usage_now = colab_usage()
+    cu_check = evaluate_stage_cu_cap(status.get("balance_before"), usage_now, cap)
+    status["last_cu_check"] = cu_check
+    if cu_check["exceeded"]:
+        stop_and_finish(
+            status, read_json(ACQ_PATH, {}), "STAGE_CU_CAP_EXCEEDED",
+            note=f"owned stage CU cap {cu_check['cap_cu']} reached: used={cu_check['used_cu']} CU",
+        )
         return
     # Session presence check via probe (one exec call; also fetches progress)
     probe = probe_remote(session, run_id)
