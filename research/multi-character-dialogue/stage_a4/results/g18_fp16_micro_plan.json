@@ -1,0 +1,161 @@
+{
+  "schema": "g18_fp16_micro_plan_v1",
+  "goal_id": "G18",
+  "experiment_id": "A4-LAT-GPU-SCREEN-FP16-MICRO-001",
+  "preregistration": "C:\\Users\\junca\\.t3\\worktrees\\engawa-dev\\t3-c75489df-b73e6fbfc98aea03\\research\\multi-character-dialogue\\stage_a4\\results\\g18_fp16_micro_preregistration.json",
+  "preregistration_sha256": "9b6046d1587faa535ce64f4b0b5ee6bd9ba75a6947aa34914919253bd4838638",
+  "expected_prereg_sha256": "9b6046d1587faa535ce64f4b0b5ee6bd9ba75a6947aa34914919253bd4838638",
+  "preregistration_sha256_verified": true,
+  "design_valid": true,
+  "design_errors": [],
+  "primary_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "primary_plan": {
+    "total": 26,
+    "smoke": 2,
+    "gate": 24
+  },
+  "fallback_plans": {
+    "Qwen/Qwen2.5-0.5B-Instruct": {
+      "smoke": 2,
+      "gate": 24,
+      "total": 26
+    }
+  },
+  "caps": [
+    24,
+    48
+  ],
+  "formats": [
+    "ndjson",
+    "custom"
+  ],
+  "modes": [
+    "single",
+    "duo"
+  ],
+  "scenario_ids": [
+    "lat_001",
+    "lat_002",
+    "lat_009"
+  ],
+  "seeds": [
+    20261222
+  ],
+  "smoke_requests": [
+    {
+      "scenario_id": "lat_001",
+      "format": "custom",
+      "mode": "duo",
+      "cap": 24,
+      "seed": 20261222
+    },
+    {
+      "scenario_id": "lat_002",
+      "format": "ndjson",
+      "mode": "single",
+      "cap": 48,
+      "seed": 20261222
+    }
+  ],
+  "gates": [
+    {
+      "metric": "first_meaningful_p50_ms",
+      "op": "<=",
+      "threshold": 1000,
+      "group": "speed"
+    },
+    {
+      "metric": "full_generation_p95_ms",
+      "op": "<=",
+      "threshold": 3000,
+      "group": "speed",
+      "stretch": 2000
+    },
+    {
+      "metric": "display_gap_within_150_600_rate",
+      "op": ">=",
+      "threshold": 0.9,
+      "group": "pacing"
+    },
+    {
+      "metric": "failure_rate",
+      "op": "<=",
+      "threshold": 0.1,
+      "group": "reliability"
+    },
+    {
+      "metric": "strict_success_rate",
+      "op": ">=",
+      "threshold": 0.9,
+      "group": "reliability"
+    },
+    {
+      "metric": "thinking_leak_rate",
+      "op": "<=",
+      "threshold": 0.0,
+      "group": "reliability"
+    },
+    {
+      "metric": "repetition_flag_rate",
+      "op": "<=",
+      "threshold": 0.1,
+      "group": "quality_heuristic"
+    },
+    {
+      "metric": "screen_grounded_rate",
+      "op": ">=",
+      "threshold": 0.8,
+      "group": "quality_heuristic"
+    },
+    {
+      "metric": "user_reply_heuristic_rate",
+      "op": ">=",
+      "threshold": 0.8,
+      "group": "quality_heuristic"
+    },
+    {
+      "metric": "mean_chars",
+      "op": "<=",
+      "threshold": 25.0,
+      "group": "quality_heuristic"
+    }
+  ],
+  "hard_caps": {
+    "max_wall_seconds": 420,
+    "max_stage_cu": 1.0,
+    "note": "wall cap includes load+smoke+gate requests; stage CU cap is cumulative across setup+primary attempt+optional fallback on the owned session, verified by owned-session balance delta"
+  },
+  "fallback_hard_caps": {
+    "max_wall_seconds": 300,
+    "max_stage_cu": 1.0,
+    "note": "cumulative stage cap of 1.0 CU still applies across primary+fallback+setup; stop if estimated owned balance delta would exceed 1.0 CU"
+  },
+  "early_stop": {
+    "min_gate_requests": 8,
+    "check_after_every_n": 8,
+    "rules": [
+      {
+        "metric": "full_generation_p95_ms",
+        "op": ">",
+        "threshold": 3000,
+        "min_requests": 8,
+        "reason": "full_generation_p95_gt_3000ms"
+      },
+      {
+        "metric": "failure_rate",
+        "op": ">",
+        "threshold": 0.25,
+        "min_requests": 8,
+        "reason": "failure_rate_gt_25pct"
+      }
+    ],
+    "action": "stop remaining gate requests in this stage; verdict FAIL_EARLY_STOP; partial metrics/raw outputs kept"
+  },
+  "batch_size": 1,
+  "dtype": "float16",
+  "load_4bit": false,
+  "gpu_used": false,
+  "gpu_session": null,
+  "research_evidence": false,
+  "note": "Plan only; no model loaded, no GPU used, no Colab call. Not research evidence."
+}

@@ -44,3 +44,15 @@
 - 立ち絵・感情表現研究 `research/psd-emotional-expression-integration` commit `ac9f888` は IC-001 として登録済み（main未マージ）。
 - T3ExpressionBridge接続契約: 話者別独立感情状態、確定表示発言のみ同期、破棄先読みでは変更しない、無言反応可、過剰切替防止、追加APIなし。
 - 実有料DeepSeek API、Irodori TTS、mainマージ、Android実機長時間・人間評価は既存承認条件を維持。
+
+## 追加候補（2026-12-23 03:50 JST、詳細: \stage_a4/G18_FP16_MICRO_PREREGISTRATION_20261223.md\）
+- **A4-LAT-GPU-SCREEN-FP16-MICRO-001（frozen v2を変更しない別pre-reg）**: \g18_fp16_micro_preregistration.json\（sha256 8dd7828a3a5c011ab98af8693234a65f810077eb3708cad092b9f15e6f45ac7\）を新規凍結。Qwen2.5-1.5B-Instruct非量子化FP16/batch1/non-thinking/streaming、caps 24/48・ndjson/custom・single/duo・3シナリオ・seed 20261222、smoke 2+gate 24、同一の10ゲート・early stop（n=8/16/24）・wall<=420s/stage<=1.0CU、fallback Qwen2.5-0.5B（wall<=300s、累積1.0CU）。
+- 実行器 un_a4_g18_fp16_micro.py\ とCPU単体テスト13件を追加してPASS。frozen v2（sha256 a68...\）は再検証して不変更。
+- 状態: GPU無効cycle、所有AVAILABLEスロットなし。0 CU・paid API 0、GPU/モデル実行なし、research_evidence=false、achievedClaim=false。通常はfrozen v2 primaryを先に実行し、blocked/fail時のみ本代替を新鮮な所有スロットで実行する。CPU/mock結果はG18証拠にしない。
+
+## Alternative FP16 Micro-Screen Preregistration (2026-12-23 03:50 JST)
+- Detail: `stage_a4/G18_FP16_MICRO_PREREGISTRATION_20261223.md`.
+- New separate prereg `A4-LAT-GPU-SCREEN-FP16-MICRO-001` frozen at `stage_a4/results/g18_fp16_micro_preregistration.json`, sha256 `9b6046d1587faa535ce64f4b0b5ee6bd9ba75a6947aa34914919253bd4838638`. Frozen v2 was NOT edited (sha256 re-verified `7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c`).
+- Design: Qwen/Qwen2.5-1.5B-Instruct non-quantized FP16 batch-1 non-thinking streaming; caps 24/48, ndjson/custom, single/duo, 3 scenarios, seed 20261222; smoke 2 + gate 24; same 10 strict gates, early stop at n=8/16/24, wall<=420s and stage<=1.0 CU; fallback Qwen/Qwen2.5-0.5B-Instruct wall<=300s under the same cumulative 1.0 CU cap.
+- Added `stage_a4/scripts/g18_fp16_micro.py`, `stage_a4/scripts/run_a4_g18_fp16_micro.py`, `stage_a4/scripts/test_g18_fp16_micro.py` (13 CPU-only unit tests PASS) and `stage_a4/results/g18_fp16_micro_plan.json`.
+- GPU disabled this cycle; no owned AVAILABLE slot; 0 CU spent; paid API 0; no GPU/model run; research_evidence=false; achievedClaim=false. Frozen v2 primary A4-LAT-GPU-SCREEN-001 remains first choice when a fresh owned slot and GPU-enabled cycle exist; this FP16 micro-screen is only an alternative after primary is blocked or fails. CPU/mock runs never count as G18 evidence.
