@@ -62,6 +62,11 @@ SCORE_COLUMNS = [
 ]
 
 
+def write_text_lf(path: Path, text: str):
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+
+
 def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -169,7 +174,7 @@ def write_outputs(samples, contexts, status, missing, out_dir: Path, seed: int, 
     key_path = out_dir / "g1_human_scoring_key.json"
 
     with open(sheet_path, "w", encoding="utf-8-sig", newline="") as f:
-        writer = csv.writer(f)
+        writer = csv.writer(f, lineterminator="\n")
         writer.writerow(SHEET_COLUMNS)
         for s in samples:
             writer.writerow(
@@ -247,7 +252,8 @@ def write_outputs(samples, contexts, status, missing, out_dir: Path, seed: int, 
             for s in samples
         ],
     }
-    key_path.write_text(json.dumps(key, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    # LF line endings so the stored hashes match fresh checkouts
+    write_text_lf(key_path, json.dumps(key, ensure_ascii=False, indent=2) + "\n")
     return sheet_path, key_path, key
 
 

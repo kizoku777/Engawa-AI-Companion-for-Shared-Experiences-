@@ -910,7 +910,8 @@ def main():
     result = run_audit(Path(args.taxonomy))
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    with open(out, "w", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
     print("G1_FAILURE_AUDIT_DONE", out)
     for key, row in result["headline_metrics"].items():
         print(

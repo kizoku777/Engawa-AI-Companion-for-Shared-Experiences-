@@ -71,7 +71,7 @@
   - `g1_preregistration.json`: `da4ef814e4756857ba97de64d94c8f87d55cc1a797d3a94dcf7e8044e9b0f6e6`
   - `g1_judge_rubric.json`: `bf9ef2262b83b9f2168e654caa053d0d228462ad0cfd37f325e74c6ec4ebfb92`
   - `g1_rejection_taxonomy.json`: `9e5d78c7bcb61093db75b48a97208682731da91f6c0f6b81ad1d15eb30c11b3c`
-  - `g1_human_rating_sheet.csv`: `3b82e6b4c991990c04d1e137f94b54b7b744516eb6ff12fcf4dd350a2c08fd6b`
+  - `g1_human_rating_sheet.csv`: `180a831a1c5412e49b9f80e1ecf025706eaf774552b5ec719b173d0dae086e8b`
   - `g1_failure_audit.json`: 再実行のたびに `generated_jst` のみ更新、数値・ソースハッシュ・分類ハッシュは再現一致をテストで確認。
 
 ## 6. 限界
