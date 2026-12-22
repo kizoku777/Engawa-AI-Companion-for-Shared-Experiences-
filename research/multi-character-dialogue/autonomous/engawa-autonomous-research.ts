@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-const { workflow, step, agent, ask, sleep, title, tags, stop, within, invoke, store } = T3;
+const { workflow, step, agent, ask, sleep, title, tags, stop, within, invoke, store, start } = T3;
 
 const WORKFLOW = "engawa-autonomous-research-v2";
 const LEGACY_WORKFLOW = "engawa-autonomous-research";
@@ -44,7 +44,8 @@ const InputSchema = Schema.Struct({
   gpuRetries: Schema.optional(Schema.Number),
   gpuBackoff: Schema.optional(Schema.String),
   verifyColab: Schema.optional(Schema.Boolean),
-  model: Schema.optional(Schema.String)
+  model: Schema.optional(Schema.String),
+  autoContinue: Schema.optional(Schema.Boolean)
 });
 const AnySchema = Schema.Any;
 const ScoreSchema = Schema.Struct({ score: Schema.Number, passed: Schema.Boolean, reason: Schema.String });
@@ -74,12 +75,15 @@ function runCmd(cmd, args, timeoutMs = 120000) {
 function wslBash(command, timeoutMs = 130000) { return runCmd("wsl", ["-d", "Ubuntu", "--", "bash", "-lc", command], timeoutMs); }
 function parseColabUsage() {
   const r = wslBash(`timeout 25 ${COLAB_CLI} --auth adc usage 2>&1`, 40000);
-  const text = (r.out + "\n" + r.err);
-  const mb = text.match(/Current balance:\s*([0-9.]+)\s*CU/i);
-  const mr = text.match(/Usage rate:\s*([0-9.]+)\s*\/hr/i);
-  const ma = text.match(/Active assignments:\s*(\d+)/i);
-  if (!r.ok || !mb) return { ok: false, error: text.slice(0, 300) };
-  return { ok: true, balance_cu: Number(mb[1]), rate_cu_per_hr: mr ? Number(mr[1]) : null, active_assignments: ma ? Number(ma[1]) : null, raw: text.trim().slice(0, 300) };
+  const text = String((r.out || "") + "\n" + (r.err || ""));
+  let balance = NaN; let rate = null; let active = null;
+  for (const line of text.split("\n")) {
+    if (line.includes("Current balance")) { const n = parseFloat(line.split(":")[1]); if (Number.isFinite(n)) balance = n; }
+    if (line.includes("Usage rate")) { const n = parseFloat(line.split(":")[1]); if (Number.isFinite(n)) rate = n; }
+    if (line.includes("Active assignments")) { const n = parseInt(line.split(":")[1], 10); if (Number.isFinite(n)) active = n; }
+  }
+  if (!Number.isFinite(balance)) return { ok: false, error: text.slice(0, 300) };
+  return { ok: true, balance_cu: balance, rate_cu_per_hr: rate, active_assignments: active, raw: text.trim().slice(0, 300) };
 }
 function colabStop(session) {
   const safe = String(session || "").replace(/[^A-Za-z0-9_.-]/g, "");
@@ -92,7 +96,7 @@ function provisionGpu(sessionName) {
   for (const gpu of ["L4", "A100", "T4"]) {
     const r = wslBash(`timeout 100 ${COLAB_CLI} --auth adc new -s ${sessionName} --gpu ${gpu} 2>&1`, 130000);
     const text = (r.out + " " + r.err);
-    if (r.ok && /READY|Session/i.test(text) && !/not found|Error/i.test(text)) return { ok: true, session: sessionName, gpu, out: text.trim().slice(0, 200) };
+    if (/Session READY|Session .*READY/i.test(text) && !/not found|Error:/i.test(text)) return { ok: true, session: sessionName, gpu, out: text.trim().slice(0, 200) };
     errors.push(`${gpu}:${text.trim().slice(0, 120)}`);
   }
   return { ok: false, session: sessionName, error: errors.join(" | ").slice(0, 500) };
@@ -189,10 +193,11 @@ const mockChild = workflow("engawa-autonomous-research-mock-child", { version: 1
   }));
 }));
 
-workflow(
+let researchWorkflowDef;
+researchWorkflowDef = workflow(
   LEGACY_WORKFLOW,
   {
-    version: 2,
+    version: 3,
     payload: InputSchema,
     concurrency: 1,
     resumeAfter: ["5 minutes", "20 minutes", "80 minutes"],
@@ -204,10 +209,19 @@ workflow(
         const opt = yield* entry.get;
         if (Option.isSome(opt)) {
           sessionStopped = yield* Effect.sync(() => colabStop(String(opt.value)));
-          yield* entry.delete;
+          if (sessionStopped && sessionStopped.ok === true) yield* entry.delete;
         }
       } catch {}
-      yield* Effect.sync(() => cleanupLog(payload, end, sessionStopped));
+      let autoNext = null;
+      try {
+        if (payload.autoContinue !== false && end.outcome === "stopped" && String(end.reason || "").startsWith("AUTO_CONTINUE:")) {
+          const nextKey = String(payload.runKey || end.id) + "-cont-" + Date.now();
+          const nextPayload = Object.assign({}, payload, { runKey: nextKey, autoContinue: true });
+          const started = yield* start(researchWorkflowDef, nextPayload, { key: nextKey });
+          autoNext = { key: nextKey, started };
+        }
+      } catch (e) { autoNext = { error: String(e && e.message ? e.message : e) }; }
+      yield* Effect.sync(() => cleanupLog(payload, end, { sessionStopped, autoNext }));
     })
   },
   Effect.fn(function* (payload, run) {
@@ -217,7 +231,7 @@ workflow(
     yield* title(`Engawa autonomous research v2: ${mode}${payload.scenario ? " / " + payload.scenario : ""}`);
     yield* tags(["engawa", "research", "v2", mode]);
 
-    const policy = yield* step("policy", { returns: AnySchema }, Effect.sync(() => ({ workflow: WORKFLOW, version: 2, mode, modelPolicy: MODEL_POLICY, budgetPolicy: BUDGET_POLICY, roleModels: ROLE_MODELS, repo: repoDir })));
+    const policy = yield* step("policy", { returns: AnySchema }, Effect.sync(() => ({ workflow: WORKFLOW, version: 3, mode, modelPolicy: MODEL_POLICY, budgetPolicy: BUDGET_POLICY, roleModels: ROLE_MODELS, repo: repoDir })));
 
     if (mode === "validate") {
       const ld = yield* step("validate-load-ledgers", { returns: AnySchema }, Effect.sync(() => loadLedgers(repoDir)));
@@ -311,8 +325,8 @@ workflow(
 
     // ---------------- Production research loop v2 ----------------
     const allowGpu = payload.allowGpu === true;
-    const maxCycles = Math.max(1, Math.min(100, Math.floor(Number(payload.maxCycles ?? 12))));
-    const maxHours = Math.max(0.05, Math.min(12, Number(payload.maxHours ?? 2)));
+    const maxCycles = Math.max(1, Math.floor(Number(payload.maxCycles ?? 100000)));
+    const maxHours = Math.max(0.05, Number(payload.maxHours ?? 1000));
     const runKeyRaw = String(payload.runKey || ("run-" + run.id));
     const runKey = runKeyRaw.replace(/[^A-Za-z0-9_.-]/g, "_");
     const startMs = yield* step("start-ms", { returns: Schema.Number }, Effect.sync(() => Date.now()));
@@ -323,13 +337,12 @@ workflow(
     const results = [];
     let gpuSession = null; let gpuType = null; let gpuAvailable = false;
     let stopReason = null;
-
+    const shortId = String(run.id).replace(/[^A-Za-z0-9]/g, "").slice(0, 8);
+    const sessionName = `engawa-a4-${shortId}`;
     if (allowGpu) {
       const actual0 = yield* step("colab-verify-start", { returns: AnySchema }, Effect.sync(() => parseColabUsage()));
       if (!actual0.ok) return yield* stop("cannot_verify_colab_usage: " + actual0.error);
       if (actual0.balance_cu < BUDGET_POLICY.reserveMinCu) return yield* stop(`colab_reserve_breached: ${actual0.balance_cu} < 30`);
-      const shortId = String(run.id).replace(/[^A-Za-z0-9]/g, "").slice(0, 8);
-      const sessionName = `engawa-a4-${shortId}`;
       let prov = null;
       for (let attempt = 0; attempt <= gpuRetries; attempt++) {
         prov = yield* step(`gpu-provision-${attempt}`, { returns: AnySchema }, Effect.sync(() => provisionGpu(sessionName)));
@@ -364,6 +377,26 @@ workflow(
       }));
       if (prevCheckpoint) { results.push({ cycle, outcome: "skipped_already_done", checkpoint: JSON.parse(prevCheckpoint) }); continue; }
 
+      // per-cycle GPU retry (do not end research on temporary GPU unavailability; CPU work continues)
+      if (allowGpu && !gpuAvailable) {
+        let prov2 = null;
+        for (let attempt = 0; attempt <= Math.min(1, gpuRetries); attempt++) {
+          prov2 = yield* step(`gpu-retry-${cycle}-${attempt}`, { returns: AnySchema }, Effect.sync(() => provisionGpu(sessionName)));
+          if (prov2.ok) break;
+          if (attempt < Math.min(1, gpuRetries)) yield* sleep(`gpu-retry-backoff-${cycle}-${attempt}`, gpuBackoff);
+        }
+        if (prov2 && prov2.ok) {
+          gpuSession = prov2.session; gpuType = prov2.gpu; gpuAvailable = true;
+          yield* step("store-gpu-session-" + cycle, { returns: AnySchema }, Effect.gen(function* () {
+            const entry = store.entry("engawa-research/gpu/session/" + run.id, Schema.String);
+            yield* entry.set(String(prov2.session));
+            return { stored: prov2.session };
+          }));
+          results.push({ cycle, phase: "gpu_retry", status: "ACQUIRED", gpu: gpuType });
+        } else {
+          results.push({ cycle, phase: "gpu_retry", status: "UNAVAILABLE_CPU_CONTINUE", error: prov2 ? prov2.error : "unknown" });
+        }
+      }
       // per-cycle triage re-run
       const tri = yield* agent("triage-" + cycle, {
         project: PROJECT_ID, workspace: { type: "root" }, model: ROLE_MODELS.director, runtimeMode: "full-access", interactionMode: "plan",
@@ -404,6 +437,8 @@ workflow(
         return yield* stop("colab_verification_failed_or_reserve_breached");
       }
 
+      const timeBeforeResearch = yield* step(`now-pre-research-${cycle}`, { returns: Schema.Number }, Effect.sync(() => Date.now()));
+      if (timeBeforeResearch >= deadlineMs) { stopReason = "checkpointed_time_limit"; break; }
       // research execution inside GPU shared pool (even CPU fallback uses same lock/pool)
       const gpuForThis = allowGpu && gpuAvailable;
       const researchRun = yield* within("engawa-research-gpu", { limit: 1 }, agent.try("research-" + cycle, {
@@ -427,18 +462,20 @@ workflow(
           researchError += " | fallback: " + fb.reason;
         } else researchResult = fb.value;
       }
+      const timeBeforeEval = yield* step(`now-pre-eval-${cycle}`, { returns: Schema.Number }, Effect.sync(() => Date.now()));
+      if (timeBeforeEval >= deadlineMs) { stopReason = "checkpointed_time_limit"; break; }
       // independent evaluation agent (production path): prefer Antigravity Neon, explicit fallback only if unavailable
       let evaluatorModelUsed = null; let evalOutcome = null;
-      const evalBrief = `Independently evaluate the research cycle result for goal ${selectedGoal}.\nResearch result: ${JSON.stringify(researchResult)}\nResearch error: ${researchError || "none"}\nGoal record: ${JSON.stringify(goalObj)}\nRules: read-only (no edits/commits/GPU/paid API); verify evidence exists, separate claims from verified facts; achieved=true ONLY if all achievement criteria are genuinely verified (human/device blocked items must be achieved=false). Return EvalSchema JSON. State your model.`;
+      const evalBrief = `Independently evaluate the research cycle result for goal ${selectedGoal}.\nResearch result: ${JSON.stringify(researchResult).slice(0, 6000)}\nResearch error: ${researchError || "none"}\nGoal record: ${JSON.stringify(goalObj)}\nRules: read-only (no edits/commits/GPU/paid API); verify evidence exists, separate claims from verified facts; achieved=true ONLY if all achievement criteria are genuinely verified (human/device blocked items must be achieved=false). Return EvalSchema JSON. State your model.`;
       const evalTry = yield* agent.try("independent-eval-" + cycle, {
         project: PROJECT_ID, workspace: { type: "root" }, model: ROLE_MODELS.evaluator, runtimeMode: "full-access", interactionMode: "plan",
-        title: `Engawa v2 independent eval C${cycle}`, timeout: "25 minutes", returns: EvalSchema, brief: evalBrief
+        title: `Engawa v2 independent eval C${cycle}`, timeout: "8 minutes", returns: EvalSchema, brief: evalBrief
       });
       if (evalTry.outcome === "done") { evalOutcome = evalTry.value; evaluatorModelUsed = evalTry.value.model || "antigravity/gemini-4-neon"; }
       else {
         const evalFb = yield* agent.try("independent-eval-fallback-" + cycle, {
           project: PROJECT_ID, workspace: { type: "root" }, model: ROLE_MODELS.evaluatorFallback, runtimeMode: "full-access", interactionMode: "plan",
-          title: `Engenga v2 independent eval fallback C${cycle}`, timeout: "20 minutes", returns: EvalSchema,
+          title: `Engenga v2 independent eval fallback C${cycle}`, timeout: "10 minutes", returns: EvalSchema,
           brief: evalBrief + `\nNote: Antigravity evaluator unavailable (${evalTry.reason}); this is an explicit fallback evaluator; record fallback in findings.`
         });
         if (evalFb.outcome === "done") { evalOutcome = evalFb.value; evaluatorModelUsed = evalFb.value.model || "opencode-go/deepseek-v4.1-flash(fallback)"; }
@@ -454,7 +491,11 @@ workflow(
         if (actualAfter.ok) {
           gpuSpend = Math.max(0, Number((actualBefore.balance_cu - actualAfter.balance_cu).toFixed(3)));
           balanceUpdate = { balance_cu: actualAfter.balance_cu, rate_cu_per_hr: actualAfter.rate_cu_per_hr, active_assignments: actualAfter.active_assignments, verified_at_jst: new Date().toISOString() };
-        } else balanceUpdate = { verified_at_jst: new Date().toISOString(), verificationError: actualAfter.error };
+        } else {
+          gpuSpend = Math.max(0, Number(reserve.gpuNeed || 0));
+          gpuAvailable = false;
+          balanceUpdate = { verified_at_jst: new Date().toISOString(), verificationError: actualAfter.error, note: "GPU usage verification failed; conservative reserved spend recorded; GPU disabled until verified" };
+        }
       }
       const ledgerUpdate = yield* step(`update-ledgers-${cycle}`, { returns: AnySchema }, Effect.sync(() => {
         // release reservations atomically via store not possible in sync; do in separate step below
@@ -476,8 +517,8 @@ workflow(
         const ge = store.entry("engawa-research/gpu/reserved_cu", Schema.Number); const te = store.entry("engawa-research/token_reserved", Schema.Number);
         const go = yield* ge.get; const to = yield* te.get;
         if (Option.isSome(go)) yield* ge.set(Math.max(0, Number(go.value) - reserve.gpuNeed));
-        if (Option.isSome(to)) yield* te.set(Math.max(0, Number(to.value) - reserve.tokenNeed));
-        return { released: true };
+        // Token consumption of T3 agents is not instrumented here: retain reservation conservatively per instruction.
+        return { releasedGpu: true, tokenReleased: false, tokenReservationRetained: reserve.tokenNeed };
       }));
       const cycleResult = {
         cycle, goalId: selectedGoal, research: researchResult, researchError, eval: evalOutcome, evaluatorModelUsed,
@@ -499,6 +540,9 @@ workflow(
       const finalNow = yield* step("final-now", { returns: Schema.Number }, Effect.sync(() => Date.now()));
       stopReason = finalNow >= deadlineMs ? "checkpointed_time_limit" : "max_cycles_reached";
     }
-    return { workflow: WORKFLOW, version: 2, mode, outcome: stopReason, runId: run.id, runKey, gpuSessionUsed: gpuSession, gpuType, results, reminder: "LEDGER_UPDATED_BY_WORKFLOW; GPU session stopped by onEnd if created" };
+    if ((stopReason === "checkpointed_time_limit" || stopReason === "max_cycles_reached") && payload.autoContinue !== false) {
+      return yield* stop("AUTO_CONTINUE:" + stopReason + ":" + run.id);
+    }
+    return { workflow: WORKFLOW, version: 3, mode, outcome: stopReason, runId: run.id, runKey, gpuSessionUsed: gpuSession, gpuType, results, reminder: "LEDGER_UPDATED_BY_WORKFLOW; GPU session stopped by onEnd if created; autoContinue via next run when safety limit reached" };
   })
 );
