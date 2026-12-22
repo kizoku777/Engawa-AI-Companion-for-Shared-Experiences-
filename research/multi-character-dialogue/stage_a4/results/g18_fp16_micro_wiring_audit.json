@@ -1,0 +1,206 @@
+{
+  "schema": "g18_fp16_micro_wiring_audit_v1",
+  "goal_id": "G18",
+  "experiment_id": "A4-G18-FP16-MICRO-WIRING-AUDIT-001",
+  "generated_jst": "2026-12-23T04:54:52+09:00",
+  "status": "CPU_ONLY_WIRING_AUDIT_NOT_RESEARCH_EVIDENCE",
+  "gpu_used": false,
+  "gpu_session": null,
+  "research_evidence": false,
+  "achieved_claim": false,
+  "paid_api_usd": 0.0,
+  "prereg_pins": {
+    "frozen_v2": {
+      "path": "stage_a4/results/g18_staged_preregistration_v2.json",
+      "expected_sha256": "7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c",
+      "actual_sha256": "7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c"
+    },
+    "fp16_micro": {
+      "path": "stage_a4/results/g18_fp16_micro_preregistration.json",
+      "expected_sha256": "8b13a75a35c65f7d2ec1e49af6a7ab1ed8325f2074759240e7dc545c9b034b8a",
+      "actual_sha256": "8b13a75a35c65f7d2ec1e49af6a7ab1ed8325f2074759240e7dc545c9b034b8a"
+    }
+  },
+  "launch_gate_primary": {
+    "schema": "g18_launch_gate_v2",
+    "status": "BLOCKED_NO_OWNED_GPU_SLOT",
+    "launch_allowed": false,
+    "screen_variant": "primary",
+    "experiment_id": "A4-LAT-GPU-SCREEN-001",
+    "checks": {
+      "pin_ok": true,
+      "plan_counts_ok": true,
+      "spend_recompute_ok": true,
+      "budget_cap_ok": true,
+      "budget_reserve_ok": true,
+      "acquisition_fresh": false,
+      "owned_slot_present": false
+    },
+    "blocking_reasons": [
+      "waiting_session_slot"
+    ],
+    "preregistration": {
+      "path": "stage_a4/results/g18_staged_preregistration_v2.json",
+      "expected_sha256": "7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c",
+      "actual_sha256": "7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c",
+      "pin_ok": true,
+      "error": null
+    },
+    "plans": {
+      "screen_primary": 34,
+      "screen_smoke": 2,
+      "screen_gate": 32,
+      "expand": 150,
+      "e2": 56
+    },
+    "budget": {
+      "recomputed_owned_cu": 14.19,
+      "owned_room_cu": 65.81,
+      "gpu_cap_cu": 80.0,
+      "reserve_min_cu": 30.0,
+      "cap_ok": true,
+      "reserve_ok": true,
+      "spend_recompute_ok": true,
+      "min_account_balance_cu": 255.4
+    }
+  },
+  "launch_gate_fp16_micro": {
+    "schema": "g18_launch_gate_fp16_micro_v1",
+    "status": "BLOCKED_NO_OWNED_GPU_SLOT",
+    "launch_allowed": false,
+    "screen_variant": "fp16_micro",
+    "experiment_id": "A4-LAT-GPU-SCREEN-FP16-MICRO-001",
+    "checks": {
+      "pin_ok": true,
+      "plan_counts_ok": true,
+      "spend_recompute_ok": true,
+      "budget_cap_ok": true,
+      "budget_reserve_ok": true,
+      "acquisition_fresh": false,
+      "owned_slot_present": false
+    },
+    "blocking_reasons": [
+      "waiting_session_slot"
+    ],
+    "preregistration": {
+      "path": "stage_a4/results/g18_fp16_micro_preregistration.json",
+      "expected_sha256": "8b13a75a35c65f7d2ec1e49af6a7ab1ed8325f2074759240e7dc545c9b034b8a",
+      "actual_sha256": "8b13a75a35c65f7d2ec1e49af6a7ab1ed8325f2074759240e7dc545c9b034b8a",
+      "pin_ok": true,
+      "error": null,
+      "design_ok": true,
+      "design_errors": [],
+      "frozen_v2_sha256_expected": "7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c",
+      "frozen_v2_sha256_actual": "7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c",
+      "frozen_v2_unchanged": true
+    },
+    "plans": {
+      "smoke": 2,
+      "gate": 24,
+      "total": 26
+    },
+    "budget": {
+      "recomputed_owned_cu": 14.19,
+      "owned_room_cu": 65.81,
+      "gpu_cap_cu": 80.0,
+      "reserve_min_cu": 30.0,
+      "cap_ok": true,
+      "reserve_ok": true,
+      "spend_recompute_ok": true,
+      "min_account_balance_cu": 255.4
+    }
+  },
+  "worker_default_selection": {
+    "variant": "primary",
+    "reason": "primary_default_no_prior_screen_verdict"
+  },
+  "worker_plans": {
+    "primary": {
+      "schema": "engawa-a4-latency-plan-v2",
+      "screen_variant": "primary",
+      "experiment_id": "A4-LAT-GPU-SCREEN-001",
+      "prereg_path": "/content/a4_latency_scripts/g18_staged_preregistration_v2.json",
+      "prereg_sha256": "7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c",
+      "models": [
+        "Qwen/Qwen3-1.7B"
+      ],
+      "fallback_models": [
+        "Qwen/Qwen2.5-1.5B-Instruct",
+        "Qwen/Qwen2.5-0.5B-Instruct"
+      ],
+      "attempt_dirs": [
+        "attempt_0_Qwen3_17B",
+        "attempt_1_Qwen25_15B_Instruct",
+        "attempt_2_Qwen25_05B_Instruct"
+      ],
+      "command": {
+        "name": "g18_screen",
+        "script": "run_a4_g18_staged.py",
+        "out_dir": "g18_screen",
+        "args": [
+          "--stage",
+          "screen",
+          "--prereg",
+          "/content/a4_latency_scripts/g18_staged_preregistration_v2.json",
+          "--expected-prereg-sha256",
+          "7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c",
+          "--out-dir",
+          "{OUT_DIR}",
+          "--load-4bit"
+        ],
+        "hard_timeout_s": 1500
+      }
+    },
+    "fp16_micro": {
+      "schema": "engawa-a4-latency-plan-v2",
+      "screen_variant": "fp16_micro",
+      "experiment_id": "A4-LAT-GPU-SCREEN-FP16-MICRO-001",
+      "prereg_path": "/content/a4_latency_scripts/g18_fp16_micro_preregistration.json",
+      "prereg_sha256": "8b13a75a35c65f7d2ec1e49af6a7ab1ed8325f2074759240e7dc545c9b034b8a",
+      "models": [
+        "Qwen/Qwen2.5-1.5B-Instruct"
+      ],
+      "fallback_models": [
+        "Qwen/Qwen2.5-0.5B-Instruct"
+      ],
+      "attempt_dirs": [
+        "attempt_0_Qwen25_15B_Instruct",
+        "attempt_1_Qwen25_05B_Instruct"
+      ],
+      "command": {
+        "name": "g18_screen_fp16_micro",
+        "script": "run_a4_g18_fp16_micro.py",
+        "out_dir": "g18_screen_fp16_micro",
+        "args": [
+          "--stage",
+          "screen",
+          "--prereg",
+          "/content/a4_latency_scripts/g18_fp16_micro_preregistration.json",
+          "--expected-prereg-sha256",
+          "8b13a75a35c65f7d2ec1e49af6a7ab1ed8325f2074759240e7dc545c9b034b8a",
+          "--out-dir",
+          "{OUT_DIR}"
+        ],
+        "hard_timeout_s": 900
+      }
+    }
+  },
+  "remote_driver_setup": {
+    "primary_requires_bitsandbytes": true,
+    "fp16_micro_requires_bitsandbytes": false,
+    "fp16_micro_setup_skips_bitsandbytes": true
+  },
+  "changes": [
+    "g18_launch_gate.py: added screen_variant='fp16_micro' validation (alt SHA pin, design validation, frozen-v2-unchanged check, 2+24 plan counts) while keeping primary output/fields unchanged",
+    "a4_gpu_worker.py: select_screen_variant trigger (primary first; FP16 micro after failed primary verdict or failed primary DONE without verdict; explicit override), variant specs, variant launch gate/pin verification, upload/launch/download attempt paths",
+    "a4_remote_driver.py: setup requires/imports bitsandbytes only when plan uses --load-4bit; FP16 micro setup runs without bitsandbytes",
+    "test_g18_fp16_wiring.py: 17 CPU-only tests covering gate, selection, plans, uploads, tamper fail-closed, remote setup without bitsandbytes"
+  ],
+  "tests": {
+    "new_file": "test_g18_fp16_wiring.py",
+    "new_tests_passed": 17,
+    "g18_tests_passed": 119,
+    "full_stage_a4_tests_passed": 179
+  },
+  "boundary": "No GPU, no Colab call, no model inference, no paid API. Not G18 research evidence; frozen GPU screen still required for any latency/quality claim."
+}

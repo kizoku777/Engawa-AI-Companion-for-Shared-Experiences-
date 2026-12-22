@@ -29,6 +29,7 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 import g18_launch_gate
+import g18_fp16_micro as FP16
 
 ROOT = Path(__file__).resolve().parents[1]          # research/multi-character-dialogue/stage_a4
 RESEARCH_ROOT = ROOT.parent
@@ -43,6 +44,9 @@ MAX_RUNTIME_SEC = 3300.0  # 55 minutes hard cap for a worker-run experiment
 REMOTE_SCRIPTS = "/content/a4_latency_scripts"
 EXPECTED_PREREG_V2_SHA256 = "7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c"
 PREREG_V2_PATH = ROOT / "results" / "g18_staged_preregistration_v2.json"
+SCREEN_VARIANTS = ("primary", "fp16_micro")
+EXPECTED_FP16_MICRO_SHA256 = "8b13a75a35c65f7d2ec1e49af6a7ab1ed8325f2074759240e7dc545c9b034b8a"
+FP16_MICRO_PREREG_PATH = ROOT / "results" / "g18_fp16_micro_preregistration.json"
 TEMP_DIR = Path(tempfile.gettempdir()) / "engawa_a4_worker"
 TEMP_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -55,8 +59,109 @@ def sha256_file(path: Path):
 
 
 def verify_prereg_pin(path: Path | None = None, expected: str = EXPECTED_PREREG_V2_SHA256):
-    actual = sha256_file(Path(path) if path else PREREG_V2_PATH)
+    p = Path(path) if path else PREREG_V2_PATH
+    if expected == EXPECTED_FP16_MICRO_SHA256:
+        return FP16.verify_prereg_sha256(p, expected)
+    actual = sha256_file(p)
     return bool(actual and actual == expected), actual
+
+
+def screen_variant_spec(variant: str = "primary") -> dict:
+    """Frozen launch/upload spec for the primary screen or its FP16 micro alternative."""
+    if variant == "fp16_micro":
+        return {
+            "variant": "fp16_micro",
+            "experiment_id": FP16.EXPERIMENT_ID,
+            "prereg_path": FP16_MICRO_PREREG_PATH,
+            "prereg_filename": "g18_fp16_micro_preregistration.json",
+            "expected_sha256": EXPECTED_FP16_MICRO_SHA256,
+            "command_name": "g18_screen_fp16_micro",
+            "script": "run_a4_g18_fp16_micro.py",
+            "out_dir": "g18_screen_fp16_micro",
+            "extra_scripts": ["g18_fp16_micro.py", "run_a4_g18_fp16_micro.py"],
+            "attempt_dirs": ["attempt_0_Qwen25_15B_Instruct", "attempt_1_Qwen25_05B_Instruct"],
+            "models": [FP16.PRIMARY_MODEL],
+            "fallback_models": [FP16.FALLBACK_MODEL],
+            "load_4bit": False,
+            "hard_timeout_s": 900,
+        }
+    return {
+        "variant": "primary",
+        "experiment_id": "A4-LAT-GPU-SCREEN-001",
+        "prereg_path": PREREG_V2_PATH,
+        "prereg_filename": "g18_staged_preregistration_v2.json",
+        "expected_sha256": EXPECTED_PREREG_V2_SHA256,
+        "command_name": "g18_screen",
+        "script": "run_a4_g18_staged.py",
+        "out_dir": "g18_screen",
+        "extra_scripts": [],
+        "attempt_dirs": [
+            "attempt_0_Qwen3_17B",
+            "attempt_1_Qwen25_15B_Instruct",
+            "attempt_2_Qwen25_05B_Instruct",
+        ],
+        "models": ["Qwen/Qwen3-1.7B"],
+        "fallback_models": ["Qwen/Qwen2.5-1.5B-Instruct", "Qwen/Qwen2.5-0.5B-Instruct"],
+        "load_4bit": True,
+        "hard_timeout_s": 1500,
+    }
+
+
+def select_screen_variant(acq: dict | None = None, data_dir: Path | None = None,
+                           env: dict | None = None) -> tuple[str, str]:
+    """Select primary first; auto-select FP16 micro only after a failed primary verdict.
+
+    Explicit selection is accepted from GPU_ACQUISITION.json ``screen_variant`` or
+    env ``G18_SCREEN_VARIANT`` for an operator-approved trigger (e.g. primary
+    blocked by slot/attempt failure). Without an explicit override, the worker
+    runs the primary screen whenever no failed primary verdict is present. After
+    a failed primary verdict and before any FP16 micro result exists, the next
+    fresh owned slot selects the pre-registered FP16 batch-1 micro alternative.
+    If an FP16 micro verdict already exists, stop auto-chaining and require
+    manual review (reported as trigger reason).
+    """
+    acq = acq or {}
+    envd = os.environ if env is None else env
+    explicit = envd.get("G18_SCREEN_VARIANT") or acq.get("screen_variant")
+    if explicit in SCREEN_VARIANTS:
+        return explicit, f"explicit_screen_variant:{explicit}"
+    root = Path(data_dir) if data_dir is not None else DATA
+    primary = sorted(root.glob("a4_latency_*/g18_screen/screen_verdict.json"),
+                     key=lambda p: p.stat().st_mtime, reverse=True)
+    alt = sorted(root.glob("a4_latency_*/g18_screen_fp16_micro/screen_verdict.json"),
+                 key=lambda p: p.stat().st_mtime, reverse=True)
+    if primary:
+        try:
+            verdict = json.loads(primary[0].read_text(encoding="utf-8"))
+        except Exception:
+            return "primary", "primary_verdict_unreadable_retry_primary"
+        selected = verdict.get("selected_verdict")
+        if selected in ("PASS", "NEAR_MISS"):
+            return "primary", f"primary_screen_{selected}_manual_next_stage"
+        if alt:
+            return "primary", "fp16_micro_verdict_exists_manual_review_required"
+        return "fp16_micro", "primary_screen_failed_trigger"
+    # A primary remote run can fail before the runner writes screen_verdict.json
+    # (e.g. dependency setup/NF4/bitsandbytes error). Treat a downloaded primary
+    # DONE.json without a PASS/NEAR_MISS verdict as a failed primary attempt too.
+    done_files = sorted(root.glob("a4_latency_*/DONE.json"),
+                        key=lambda p: p.stat().st_mtime, reverse=True)
+    for done_p in done_files:
+        try:
+            done = json.loads(done_p.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        plan_variant = ((done.get("plan") or {}).get("screen_variant") or "primary")
+        if plan_variant != "primary":
+            continue
+        if (done_p.parent / "g18_screen" / "screen_verdict.json").exists():
+            continue
+        if alt:
+            return "primary", "fp16_micro_verdict_exists_manual_review_required"
+        return "fp16_micro", "primary_run_failed_before_verdict_trigger"
+    if alt:
+        return "primary", "fp16_micro_verdict_exists_manual_review_required"
+    return "primary", "primary_default_no_prior_screen_verdict"
 
 
 GATE_REQUIRED_CHECKS = (
@@ -70,20 +175,23 @@ GATE_REQUIRED_CHECKS = (
 )
 
 
-def run_launch_gate_check(acq: dict | None = None) -> dict:
+def run_launch_gate_check(acq: dict | None = None, variant: str = "primary") -> dict:
     """Fail-closed precondition check before any upload or remote launch.
 
     Wraps the hardened offline ``g18_launch_gate.evaluate_launch_gate`` and
-    independently re-verifies the frozen v2 SHA-256.  Upload/launch is allowed
-    only when status is READY_FOR_OWNED_GPU_LAUNCH, launch_allowed is true, the
-    owned slot is fresh, and the pinned v2 preregistration hash matches.
+    independently re-verifies the variant's frozen prereg SHA-256.  Upload/launch
+    is allowed only when status is READY_FOR_OWNED_GPU_LAUNCH, launch_allowed is
+    true, the owned slot is fresh, and the pinned preregistration hash matches.
     """
+    spec = screen_variant_spec(variant)
+    expected_sha = spec["expected_sha256"]
     gate = g18_launch_gate.evaluate_launch_gate(
-        prereg_path=PREREG_V2_PATH,
+        prereg_path=spec["prereg_path"],
         acquisition_path=ACQ_PATH,
         ledger_path=LEDGER_PATH,
+        screen_variant=variant,
     )
-    pin_ok, pin_sha = verify_prereg_pin(PREREG_V2_PATH)
+    pin_ok, pin_sha = verify_prereg_pin(spec["prereg_path"], expected_sha)
     checks = gate.get("checks") if isinstance(gate.get("checks"), dict) else {}
     prereg = gate.get("preregistration") if isinstance(gate.get("preregistration"), dict) else {}
     acq_info = gate.get("acquisition") if isinstance(gate.get("acquisition"), dict) else {}
@@ -93,11 +201,16 @@ def run_launch_gate_check(acq: dict | None = None) -> dict:
     if not checks:
         checks_ok = False
     pin_fields_ok = True
-    if prereg.get("expected_sha256") is not None and prereg.get("expected_sha256") != EXPECTED_PREREG_V2_SHA256:
+    if prereg.get("expected_sha256") is not None and prereg.get("expected_sha256") != expected_sha:
         pin_fields_ok = False
-    if prereg.get("actual_sha256") is not None and prereg.get("actual_sha256") != EXPECTED_PREREG_V2_SHA256:
+    if prereg.get("actual_sha256") is not None and prereg.get("actual_sha256") != expected_sha:
         pin_fields_ok = False
-    pin_verified = bool(pin_ok and pin_sha == EXPECTED_PREREG_V2_SHA256 and pin_fields_ok
+    if variant == "fp16_micro":
+        if prereg.get("frozen_v2_unchanged") is False:
+            pin_fields_ok = False
+        if prereg.get("design_ok") is False:
+            pin_fields_ok = False
+    pin_verified = bool(pin_ok and pin_sha == expected_sha and pin_fields_ok
                         and checks.get("pin_ok") is True)
     session_ok = True
     requested_session = (acq or {}).get("session")
@@ -109,6 +222,8 @@ def run_launch_gate_check(acq: dict | None = None) -> dict:
     ok = bool(status_ok and checks_ok and pin_verified and session_ok)
     return {
         "ok": ok,
+        "screen_variant": variant,
+        "experiment_id": spec["experiment_id"],
         "gate_status": gate.get("status"),
         "launch_allowed": bool(gate.get("launch_allowed")),
         "pin_ok": bool(pin_ok),
@@ -224,37 +339,62 @@ def ledger_budget():
         return None, None
 
 
-def build_plan(run_id: str, gpu: str, acq: dict) -> dict:
+def build_plan(run_id: str, gpu: str, acq: dict, screen_variant: str = "primary",
+               trigger_reason: str | None = None) -> dict:
     """G18 staged micro-screen first (pre-registered). No broad 150-request sweep.
 
-    The runner itself applies the frozen prereg gates, smoke abort, early stop on
-    full P95>3s or failure rate>25%, hard wall caps, 4bit non-thinking streaming,
-    and auto-fallback to Qwen2.5-1.5B/0.5B-Instruct only when the primary fails
-    speed/memory gates. Expand/E2 and additional candidate probes are
-    intentionally NOT launched here: they require reviewing the screen verdict
-    (and human review for E2/ACHIEVED).
+    The primary plan runs the frozen v2 screen.  When triggered (primary failed
+    or explicit pre-registered alternative), ``screen_variant='fp16_micro'``
+    builds the separate frozen FP16 batch-1 micro-screen plan (2 smoke + 24 gate,
+    cap 24/48, ndjson/custom, single/duo, 3 scenarios, no 4-bit flag).  Expand/E2
+    and additional candidate probes are intentionally NOT launched here: they
+    require reviewing the screen verdict (and human review for E2/ACHIEVED).
     """
-    prereg_path = f"{REMOTE_SCRIPTS}/g18_staged_preregistration_v2.json"
+    spec = screen_variant_spec(screen_variant)
+    prereg_path = f"{REMOTE_SCRIPTS}/{spec['prereg_filename']}"
+    args = ["--stage", "screen", "--prereg", prereg_path,
+            "--expected-prereg-sha256", spec["expected_sha256"],
+            "--out-dir", "{OUT_DIR}"]
+    if spec["load_4bit"]:
+        args.append("--load-4bit")
     commands = [{
-        "name": "g18_screen",
-        "script": "run_a4_g18_staged.py",
-        "out_dir": "g18_screen",
-        "args": ["--stage", "screen", "--prereg", prereg_path,
-                 "--expected-prereg-sha256", EXPECTED_PREREG_V2_SHA256,
-                 "--out-dir", "{OUT_DIR}", "--load-4bit"],
-        "hard_timeout_s": 1500,
+        "name": spec["command_name"],
+        "script": spec["script"],
+        "out_dir": spec["out_dir"],
+        "args": args,
+        "hard_timeout_s": spec["hard_timeout_s"],
     }]
+    if spec["variant"] == "fp16_micro":
+        note = ("G18 pre-registered alternative FP16 batch-1 micro-screen only: "
+                "Qwen/Qwen2.5-1.5B-Instruct non-quantized float16, 2 smoke + 24 gate requests "
+                "(cap 24/48, ndjson/custom, single/duo, 3 scenarios, seed 20261222), early stop, "
+                "0.5B fallback only on pre-registered trigger; wall<=420s, stage CU<=1.0. "
+                "Real OSS model GPU run; local comms=0; no paid API; timeouts/truncations/fillers "
+                "count as failures. Expand/E2 require PASS/NEAR_MISS and review.")
+    else:
+        note = ("G18 staged screen only: 2-request smoke + 32 pre-registered gate requests "
+                "(cap48, ndjson/custom, single/duo, 4 scenarios x 2 seeds), early stop, then "
+                "fallback only on primary failure. Real OSS model GPU run; local comms=0; "
+                "no paid API; timeouts/truncations/fillers count as failures. Expand/E2 and "
+                "additional candidates (xgrammar/llguidance constrained decoding, parallel "
+                "Latest/Oldest/Random policies, L4/A100-only EAGLE-3/Suffix speculation) are "
+                "follow-up stages requiring verdict/human review.")
     return {
         "schema": "engawa-a4-latency-plan-v2",
         "run_id": run_id,
         "gpu": gpu,
         "session": acq.get("session"),
-        "models": ["Qwen/Qwen3-1.7B"],
-        "fallback_models": ["Qwen/Qwen2.5-1.5B-Instruct", "Qwen/Qwen2.5-0.5B-Instruct"],
+        "screen_variant": spec["variant"],
+        "experiment_id": spec["experiment_id"],
+        "trigger_reason": trigger_reason,
+        "prereg_sha256": spec["expected_sha256"],
+        "models": list(spec["models"]),
+        "fallback_models": list(spec["fallback_models"]),
         "scripts_dir": REMOTE_SCRIPTS,
         "prereg_path": prereg_path,
+        "attempt_dirs": list(spec["attempt_dirs"]),
         "commands": commands,
-        "note": "G18 staged screen only: 2-request smoke + 32 pre-registered gate requests (cap48, ndjson/custom, single/duo, 4 scenarios x 2 seeds), early stop, then fallback only on primary failure. Real OSS model GPU run; local comms=0; no paid API; timeouts/truncations/fillers count as failures. Expand/E2 and additional candidates (xgrammar/llguidance constrained decoding, parallel Latest/Oldest/Random policies, L4/A100-only EAGLE-3/Suffix speculation) are follow-up stages requiring verdict/human review.",
+        "note": note,
     }
 
 
@@ -278,7 +418,7 @@ if isinstance(pid, str) and pid.strip().isdigit():
         os.kill(pidn, 0); out["pid_alive"]=True
     except Exception:
         out["pid_alive"]=False
-for sub in ["latency_main_Qwen3_17B","latency_prefix_Qwen3_17B","e2_methods_Qwen3_17B","latency_main_Qwen3_4B","latency_prefix_Qwen3_4B","e2_methods_Qwen3_4B","g18_screen","g18_screen/attempt_0_Qwen3_17B","g18_screen/attempt_1_Qwen25_15B_Instruct","g18_screen/attempt_2_Qwen25_05B_Instruct","constrained_packages","speculative_probe","quality_judge"]:
+for sub in ["latency_main_Qwen3_17B","latency_prefix_Qwen3_17B","e2_methods_Qwen3_17B","latency_main_Qwen3_4B","latency_prefix_Qwen3_4B","e2_methods_Qwen3_4B","g18_screen","g18_screen/attempt_0_Qwen3_17B","g18_screen/attempt_1_Qwen25_15B_Instruct","g18_screen/attempt_2_Qwen25_05B_Instruct","g18_screen_fp16_micro","g18_screen_fp16_micro/attempt_0_Qwen25_15B_Instruct","g18_screen_fp16_micro/attempt_1_Qwen25_05B_Instruct","constrained_packages","speculative_probe","quality_judge"]:
     sp=rd/sub/"progress.log"
     if sp.exists():
         out[sub]="\\n".join(sp.read_text(encoding="utf-8", errors="replace").splitlines()[-2:])
@@ -314,15 +454,21 @@ def download_artifacts(session: str, run_id: str, status: dict) -> list[dict]:
                       "screen_verdict.json", "expand_verdict.json", "e2_verdict.json",
                       "blind_review.json", "blind_key.json"]:
             downloads.append(colab_download(session, f"{remote_root}/{sub}/{fname}", local_root / sub / fname))
-        for att in ["attempt_0_Qwen3_17B", "attempt_1_Qwen25_15B_Instruct", "attempt_2_Qwen25_05B_Instruct"]:
+        att_dirs = list(plan.get("attempt_dirs") or [])
+        for att in att_dirs:
             for fname in ["results.jsonl", "summary.json", "blind_review.json", "blind_key.json", "progress.log"]:
                 downloads.append(colab_download(session, f"{remote_root}/{sub}/{att}/{fname}", local_root / sub / att / fname))
+        if not att_dirs:
+            for att in ["attempt_0_Qwen3_17B", "attempt_1_Qwen25_15B_Instruct", "attempt_2_Qwen25_05B_Instruct"]:
+                for fname in ["results.jsonl", "summary.json", "blind_review.json", "blind_key.json", "progress.log"]:
+                    downloads.append(colab_download(session, f"{remote_root}/{sub}/{att}/{fname}", local_root / sub / att / fname))
     return downloads
 
 
 def summarize_local_artifacts(run_id: str, plan: dict) -> dict:
     local_root = DATA / f"a4_latency_{run_id}"
-    out = {"local_dir": str(local_root), "commands": []}
+    out = {"local_dir": str(local_root), "screen_variant": plan.get("screen_variant"),
+           "experiment_id": plan.get("experiment_id"), "commands": []}
     for cmd in plan.get("commands", []):
         sub = cmd.get("out_dir", cmd["name"])
         sp = local_root / sub / "summary.json"
@@ -448,8 +594,11 @@ def stop_and_finish(status: dict, acq: dict, final_state: str, note: str = "", p
 def start_job(acq: dict):
     session = acq.get("session")
     gpu = acq.get("gpu") or ""
-    gate = run_launch_gate_check(acq)
-    pin_ok, pin_sha = verify_prereg_pin()
+    variant, trigger_reason = select_screen_variant(acq)
+    spec = screen_variant_spec(variant)
+    expected_sha = spec["expected_sha256"]
+    gate = run_launch_gate_check(acq, variant=variant)
+    pin_ok, pin_sha = verify_prereg_pin(spec["prereg_path"], expected_sha)
     if not gate.get("ok"):
         gate_status = gate.get("gate_status") or "UNKNOWN"
         is_pin_mismatch = (not pin_ok) or gate_status == "BLOCKED_PREREG_HASH_MISMATCH"
@@ -458,9 +607,12 @@ def start_job(acq: dict):
         status = {
             "schema": "engawa-a4-latency-run-status-v1",
             "state": state,
+            "screen_variant": variant,
+            "experiment_id": spec["experiment_id"],
+            "trigger_reason": trigger_reason,
             "gate_status": gate_status,
             "launch_gate": gate,
-            "expected_prereg_sha256": EXPECTED_PREREG_V2_SHA256,
+            "expected_prereg_sha256": expected_sha,
             "actual_prereg_sha256": pin_sha,
             "stop_result": stop_res,
             "updated_jst": now_iso(), "finished_jst": now_iso(),
@@ -469,7 +621,8 @@ def start_job(acq: dict):
         acq.update({
             "status": state, "session": None, "gpu": None,
             "gate_status": gate_status, "launch_gate": gate,
-            "note": ("frozen v2 preregistration sha256 mismatch; no upload/launch performed"
+            "screen_variant": variant,
+            "note": ("frozen preregistration sha256 mismatch; no upload/launch performed"
                      if is_pin_mismatch else
                      f"hardened G18 launch gate blocked launch ({gate_status}); no upload/launch performed"),
             "stop_result": stop_res,
@@ -506,10 +659,11 @@ def start_job(acq: dict):
     now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))
     run_id = "lat_" + now.strftime("%Y%m%d_%H%M%S")
     remote_dir = f"/content/a4_latency/{run_id}"
-    plan = build_plan(run_id, gpu, acq)
+    plan = build_plan(run_id, gpu, acq, screen_variant=variant, trigger_reason=trigger_reason)
     status = {
         "schema": "engawa-a4-latency-run-status-v1",
         "state": "STARTING", "run_id": run_id, "session": session, "gpu": gpu, "models": plan["models"],
+        "screen_variant": variant, "experiment_id": spec["experiment_id"], "trigger_reason": trigger_reason,
         "started_jst": now_iso(), "updated_jst": now_iso(), "balance_before": usage.get("balance_cu"),
         "ledger_used_before": used_cu, "ledger_remaining_before": remaining_cu,
         "plan": plan, "remote_dir": remote_dir, "local_dir": str(DATA / f"a4_latency_{run_id}"),
@@ -530,9 +684,12 @@ def start_job(acq: dict):
     uploads = []
     for fname in ["a4_latency_core.py", "run_a4_latency_bench.py", "run_a4_e2_bench.py", "a4_remote_driver.py",
                   "run_a4_latency_judge.py", "g18_staged.py", "run_a4_g18_staged.py",
-                  "run_a4_constrained_packages.py", "run_a4_speculative_probe.py"]:
+                  "run_a4_constrained_packages.py", "run_a4_speculative_probe.py"] + list(spec["extra_scripts"]):
         uploads.append(colab_upload(session, SCRIPTS / fname, f"{REMOTE_SCRIPTS}/{fname}"))
-    for fname in ["g18_staged_preregistration.json", "g18_staged_preregistration_v2.json"]:
+    prereg_names = ["g18_staged_preregistration.json", "g18_staged_preregistration_v2.json"]
+    if spec["prereg_filename"] not in prereg_names:
+        prereg_names.append(spec["prereg_filename"])
+    for fname in prereg_names:
         uploads.append(colab_upload(session, ROOT / "results" / fname, f"{REMOTE_SCRIPTS}/{fname}"))
     plan_local = TEMP_DIR / f"plan_{run_id}.json"
     plan_local.write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -547,17 +704,17 @@ def start_job(acq: dict):
         write_json(ACQ_PATH, acq)
         print("WORKER_FAILED_UPLOAD", failed_uploads[:2])
         return
-    # Verify frozen v2 pin again immediately before launch, after uploads.
-    pre_launch_ok, pre_launch_sha = verify_prereg_pin()
+    # Verify the variant's frozen prereg pin again immediately before launch, after uploads.
+    pre_launch_ok, pre_launch_sha = verify_prereg_pin(spec["prereg_path"], expected_sha)
     if not pre_launch_ok:
         stop_res = colab_stop_owned(session)
         status.update({"state": "FAILED_PREREG_HASH_MISMATCH", "uploads": uploads,
-                       "expected_prereg_sha256": EXPECTED_PREREG_V2_SHA256,
+                       "expected_prereg_sha256": expected_sha,
                        "actual_prereg_sha256": pre_launch_sha,
                        "stop_result": stop_res, "updated_jst": now_iso(), "finished_jst": now_iso()})
         write_json(STATUS_PATH, status)
         acq.update({"status": "FAILED_PREREG_HASH_MISMATCH", "session": None, "gpu": None,
-                    "note": "frozen v2 preregistration sha256 mismatch at launch; upload performed but no remote launch",
+                    "note": "frozen preregistration sha256 mismatch at launch; upload performed but no remote launch",
                     "stop_result": stop_res})
         write_json(ACQ_PATH, acq)
         print("WORKER_PREREG_HASH_MISMATCH_AT_LAUNCH", pre_launch_sha)
@@ -586,9 +743,10 @@ print("LAUNCHED_PID", p.pid)
         return
     status.update({"state": "RUNNING", "remote_pid": int(m.group(1)), "updated_jst": now_iso(), "launch_output": out.strip()[-300:]})
     write_json(STATUS_PATH, status)
-    acq.update({"status": "CLAIMED", "run_id": run_id, "claimed_at_jst": now_iso(), "worker_plan_models": plan["models"]})
+    acq.update({"status": "CLAIMED", "run_id": run_id, "claimed_at_jst": now_iso(),
+                "worker_plan_models": plan["models"], "screen_variant": variant})
     write_json(ACQ_PATH, acq)
-    print(f"WORKER_LAUNCHED run_id={run_id} session={session} gpu={gpu} models={plan['models']} pid={m.group(1)}")
+    print(f"WORKER_LAUNCHED run_id={run_id} session={session} gpu={gpu} variant={variant} models={plan['models']} pid={m.group(1)}")
 
 
 def poll_job(status: dict):

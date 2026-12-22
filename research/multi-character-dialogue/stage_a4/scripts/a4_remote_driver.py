@@ -20,8 +20,9 @@ def now_iso():
     return datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).isoformat(timespec="seconds")
 
 
-SETUP_CODE = r'''
+SETUP_CODE_TEMPLATE = r'''
 import sys, subprocess, json
+REQUIRE_BITSANDBYTES = __REQUIRE_BITSANDBYTES__
 try:
     import torch
     print("TORCH", torch.__version__, "CUDA", torch.cuda.is_available(), (torch.cuda.get_device_name(0) if torch.cuda.is_available() else "none"), flush=True)
@@ -41,16 +42,42 @@ except Exception as e:
 if need_install:
     print("INSTALLING_TRANSFORMERS", flush=True)
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-U", "transformers>=4.51,<5"], check=False)
+packages = ["accelerate"] + (["bitsandbytes"] if REQUIRE_BITSANDBYTES else [])
 try:
-    import accelerate, bitsandbytes
-    print("ACCEL_OK", accelerate.__version__, bitsandbytes.__version__, flush=True)
+    import accelerate
+    if REQUIRE_BITSANDBYTES:
+        import bitsandbytes
+        print("ACCEL_OK", accelerate.__version__, bitsandbytes.__version__, flush=True)
+    else:
+        print("ACCEL_OK_NO_BITSANDBYTES", accelerate.__version__, flush=True)
 except Exception as e:
     print("ACCEL_ERROR", repr(e), flush=True)
-    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-U", "accelerate", "bitsandbytes"], check=False)
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-U"] + packages, check=False)
 import torch, transformers
-import accelerate, bitsandbytes
-print("SETUP_VERSIONS", json.dumps({"torch": torch.__version__, "transformers": transformers.__version__, "accelerate": accelerate.__version__, "bitsandbytes": bitsandbytes.__version__, "cuda": torch.cuda.is_available(), "gpu": (torch.cuda.get_device_name(0) if torch.cuda.is_available() else "none")}), flush=True)
+import accelerate
+if REQUIRE_BITSANDBYTES:
+    import bitsandbytes
+    bnb_version = bitsandbytes.__version__
+else:
+    bnb_version = "not_required_skipped"
+print("SETUP_VERSIONS", json.dumps({"torch": torch.__version__, "transformers": transformers.__version__, "accelerate": accelerate.__version__, "bitsandbytes": bnb_version, "require_bitsandbytes": REQUIRE_BITSANDBYTES, "cuda": torch.cuda.is_available(), "gpu": (torch.cuda.get_device_name(0) if torch.cuda.is_available() else "none")}), flush=True)
 '''
+# Default primary (NF4) setup string preserved for callers that import it directly.
+SETUP_CODE = SETUP_CODE_TEMPLATE.replace("__REQUIRE_BITSANDBYTES__", "True")
+
+
+def plan_requires_bitsandbytes(plan: dict) -> bool:
+    """True when any planned command requests 4-bit NF4 loading."""
+    for cmd in plan.get("commands") or []:
+        args = [str(a) for a in (cmd.get("args") or [])]
+        if "--load-4bit" in args:
+            return True
+    return False
+
+
+def build_setup_code(plan: dict) -> str:
+    need = plan_requires_bitsandbytes(plan)
+    return SETUP_CODE_TEMPLATE.replace("__REQUIRE_BITSANDBYTES__", "True" if need else "False")
 
 
 def main():
@@ -64,9 +91,9 @@ def main():
     print(f"A4_REMOTE_DRIVER_START {now_iso()} run_dir={run_dir}", flush=True)
 
     # Dependency setup (skip if importing works; log versions for reproducibility)
-    print("A4_REMOTE_SETUP_START", flush=True)
+    print(f"A4_REMOTE_SETUP_START require_bitsandbytes={plan_requires_bitsandbytes(plan)}", flush=True)
     try:
-        setup = subprocess.run([sys.executable, "-c", SETUP_CODE], capture_output=True, text=True, timeout=900)
+        setup = subprocess.run([sys.executable, "-c", build_setup_code(plan)], capture_output=True, text=True, timeout=900)
         (run_dir / "setup.log").write_text((setup.stdout or "") + "\n---STDERR---\n" + (setup.stderr or ""), encoding="utf-8")
         print("A4_REMOTE_SETUP_DONE rc=", setup.returncode, "tail=", (setup.stdout or "")[-500:], (setup.stderr or "")[-500:], flush=True)
         setup_ok = setup.returncode == 0

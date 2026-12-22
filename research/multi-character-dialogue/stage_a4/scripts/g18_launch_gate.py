@@ -35,6 +35,7 @@ STAGE_A4 = HERE.parent
 RESEARCH_ROOT = STAGE_A4.parent
 sys.path.insert(0, str(HERE))
 import g18_staged as G
+import g18_fp16_micro as M
 
 DEFAULT_ACQUISITION = STAGE_A4 / "GPU_ACQUISITION.json"
 DEFAULT_LEDGER = RESEARCH_ROOT / "GPU_RESOURCE_LEDGER.json"
@@ -49,6 +50,8 @@ REQUIRED_PLAN_COUNTS = {
     "expand": 150,
     "e2": 56,
 }
+SCREEN_VARIANTS = ("primary", "fp16_micro")
+REQUIRED_FP16_MICRO_PLAN_COUNTS = {"smoke": 2, "gate": 24, "total": 26}
 OWNED_SESSION_PREFIX = "engawa-"
 JST = datetime.timezone(datetime.timedelta(hours=9))
 
@@ -275,29 +278,72 @@ def evaluate_launch_gate(prereg_path: str | Path | None = None,
                          acquisition_path: str | Path | None = None,
                          ledger_path: str | Path | None = None,
                          now_jst=None,
-                         max_acquisition_age_s: float = ACQUISITION_MAX_AGE_S) -> dict:
-    prereg_p = Path(prereg_path) if prereg_path else G.DEFAULT_PREREG
+                         max_acquisition_age_s: float = ACQUISITION_MAX_AGE_S,
+                         screen_variant: str = "primary") -> dict:
+    if screen_variant not in SCREEN_VARIANTS:
+        raise ValueError(f"unknown screen_variant: {screen_variant!r}")
+    variant = screen_variant
+    if variant == "fp16_micro":
+        expected_sha = M.EXPECTED_PREREG_SHA256
+        default_prereg = M.DEFAULT_PREREG
+        experiment_id = M.EXPERIMENT_ID
+        schema = "g18_launch_gate_fp16_micro_v1"
+    else:
+        expected_sha = G.EXPECTED_PREREG_V2_SHA256
+        default_prereg = G.DEFAULT_PREREG
+        experiment_id = "A4-LAT-GPU-SCREEN-001"
+        schema = "g18_launch_gate_v2"
+    prereg_p = Path(prereg_path) if prereg_path else default_prereg
     acq_p = Path(acquisition_path) if acquisition_path else DEFAULT_ACQUISITION
     ledger_p = Path(ledger_path) if ledger_path else DEFAULT_LEDGER
     now = _resolve_now(now_jst)
 
-    pin_ok, actual_sha = G.verify_prereg_sha256(prereg_p, G.EXPECTED_PREREG_V2_SHA256)
+    if variant == "fp16_micro":
+        pin_sha_ok, actual_sha = M.verify_prereg_sha256(prereg_p, expected_sha)
+    else:
+        pin_sha_ok, actual_sha = G.verify_prereg_sha256(prereg_p, expected_sha)
     prereg, prereg_error = read_json(prereg_p)
+    design_errors: list[str] = []
+    frozen_v2_unchanged: bool | None = None
+    frozen_v2_actual = None
+    if variant == "fp16_micro":
+        if prereg and not prereg_error:
+            try:
+                design_errors = M.validate_prereg_design(prereg)
+            except Exception as e:
+                design_errors = [f"design_validation_error:{type(e).__name__}:{e}"]
+            rel = prereg.get("relationship_to_frozen_v2") or {}
+            frozen_v2_unchanged, frozen_v2_actual = G.verify_prereg_sha256(
+                G.DEFAULT_PREREG, G.EXPECTED_PREREG_V2_SHA256
+            )
+            if rel.get("frozen_v2_sha256") != G.EXPECTED_PREREG_V2_SHA256:
+                design_errors.append("frozen_v2_sha256_reference_mismatch")
+        else:
+            design_errors = [f"prereg_unreadable:{prereg_error}"]
+        pin_ok = bool(pin_sha_ok and not design_errors and frozen_v2_unchanged is True)
+    else:
+        pin_ok = bool(pin_sha_ok)
     plan_counts: dict[str, int] = {}
     plan_error = None
     if prereg and not prereg_error:
         try:
             model = prereg["models"]["primary"]["id"]
-            plan_counts = {
-                "screen_primary": len(G.build_screen_plan(prereg, model)),
-                "screen_smoke": len(G.build_smoke_plan(prereg, model)),
-                "screen_gate": len(G.build_screen_plan(prereg, model, include_smoke=False)),
-                "expand": len(G.build_expand_plan(prereg, model)),
-                "e2": len(G.build_e2_plan(prereg, model, "ndjson")),
-            }
+            if variant == "fp16_micro":
+                plan_counts = M.plan_counts(prereg, model)
+            else:
+                plan_counts = {
+                    "screen_primary": len(G.build_screen_plan(prereg, model)),
+                    "screen_smoke": len(G.build_smoke_plan(prereg, model)),
+                    "screen_gate": len(G.build_screen_plan(prereg, model, include_smoke=False)),
+                    "expand": len(G.build_expand_plan(prereg, model)),
+                    "e2": len(G.build_e2_plan(prereg, model, "ndjson")),
+                }
         except Exception as e:
             plan_error = f"{type(e).__name__}:{e}"
-    plan_counts_ok = bool(plan_counts) and not plan_error and plan_counts == REQUIRED_PLAN_COUNTS
+    required_plans = REQUIRED_FP16_MICRO_PLAN_COUNTS if variant == "fp16_micro" else REQUIRED_PLAN_COUNTS
+    plan_counts_ok = bool(plan_counts) and not plan_error and plan_counts == required_plans
+    if variant == "fp16_micro" and design_errors:
+        plan_error = ";".join(design_errors)
 
     acq, acq_error = read_json(acq_p)
     acq_status = acq.get("status")
@@ -381,7 +427,14 @@ def evaluate_launch_gate(prereg_path: str | Path | None = None,
 
     blocking_reasons: list[str] = []
     if not pin_ok:
-        blocking_reasons.append("prereg_sha256_mismatch")
+        if not pin_sha_ok:
+            blocking_reasons.append("prereg_sha256_mismatch")
+        if design_errors:
+            blocking_reasons.extend(design_errors)
+        if frozen_v2_unchanged is False:
+            blocking_reasons.append("frozen_v2_sha256_changed")
+        if not blocking_reasons:
+            blocking_reasons.append("prereg_sha256_mismatch")
     if not plan_counts_ok:
         blocking_reasons.append("plan_counts_mismatch_or_error")
     if budget_blocked:
@@ -419,9 +472,26 @@ def evaluate_launch_gate(prereg_path: str | Path | None = None,
         "owned_slot_present": bool(slot_present),
     }
 
+    prereg_info = {
+        "path": display_path(prereg_p),
+        "expected_sha256": expected_sha,
+        "actual_sha256": actual_sha,
+        "pin_ok": bool(pin_ok),
+        "error": prereg_error,
+    }
+    if variant == "fp16_micro":
+        prereg_info.update({
+            "design_ok": not design_errors,
+            "design_errors": design_errors,
+            "frozen_v2_sha256_expected": G.EXPECTED_PREREG_V2_SHA256,
+            "frozen_v2_sha256_actual": frozen_v2_actual,
+            "frozen_v2_unchanged": frozen_v2_unchanged,
+        })
     return {
-        "schema": "g18_launch_gate_v2",
+        "schema": schema,
         "goal_id": "G18",
+        "experiment_id": experiment_id,
+        "screen_variant": variant,
         "generated_jst": now.isoformat(timespec="seconds"),
         "status": status,
         "launch_allowed": status == "READY_FOR_OWNED_GPU_LAUNCH",
@@ -431,15 +501,9 @@ def evaluate_launch_gate(prereg_path: str | Path | None = None,
         "evidence_kind": "cpu_only_launch_precondition_check_not_research_evidence",
         "checks": checks,
         "blocking_reasons": blocking_reasons,
-        "preregistration": {
-            "path": display_path(prereg_p),
-            "expected_sha256": G.EXPECTED_PREREG_V2_SHA256,
-            "actual_sha256": actual_sha,
-            "pin_ok": bool(pin_ok),
-            "error": prereg_error,
-        },
+        "preregistration": prereg_info,
         "plans": plan_counts,
-        "required_plans": REQUIRED_PLAN_COUNTS,
+        "required_plans": required_plans,
         "plan_counts_ok": bool(plan_counts_ok),
         "plan_error": plan_error,
         "acquisition": {
@@ -491,8 +555,14 @@ def evaluate_launch_gate(prereg_path: str | Path | None = None,
             "error": ledger_error,
         },
         "next_action": (
-            "Run frozen A4-LAT-GPU-SCREEN-001 only (worker claims owned slot, verifies pin at launch), "
-            "wall<=420s, stage CU<=1.0; Expand/E2 only after screen PASS/NEAR_MISS."
+            (
+                "Run frozen A4-LAT-GPU-SCREEN-001 only (worker claims owned slot, verifies pin at launch), "
+                "wall<=420s, stage CU<=1.0; Expand/E2 only after screen PASS/NEAR_MISS."
+                if variant == "primary" else
+                "Run pre-registered alternative A4-LAT-GPU-SCREEN-FP16-MICRO-001 only "
+                "(Qwen2.5-1.5B-Instruct FP16 batch 1, 2 smoke + 24 gate, cap 24/48, wall<=420s, "
+                "stage CU<=1.0; 0.5B fallback only on pre-registered trigger); Expand/E2 only after PASS/NEAR_MISS."
+            )
             if status == "READY_FOR_OWNED_GPU_LAUNCH"
             else "Do not launch GPU/model work; wait for a fresh owned AVAILABLE GPU slot and a GPU-enabled cycle."
         ),
@@ -501,17 +571,20 @@ def evaluate_launch_gate(prereg_path: str | Path | None = None,
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Offline G18 owned-GPU launch gate (no Colab call).")
-    ap.add_argument("--prereg", default=str(G.DEFAULT_PREREG))
+    ap.add_argument("--prereg", default="")
+    ap.add_argument("--screen-variant", default="primary", choices=list(SCREEN_VARIANTS))
     ap.add_argument("--acquisition", default=str(DEFAULT_ACQUISITION))
     ap.add_argument("--ledger", default=str(DEFAULT_LEDGER))
     ap.add_argument("--now-jst", default="", help="Override current time for deterministic offline checks.")
     ap.add_argument("--max-acquisition-age-s", type=float, default=ACQUISITION_MAX_AGE_S)
     ap.add_argument("--out", default="")
     args = ap.parse_args()
+    prereg_arg = args.prereg or (str(M.DEFAULT_PREREG) if args.screen_variant == "fp16_micro" else str(G.DEFAULT_PREREG))
     out = evaluate_launch_gate(
-        args.prereg, args.acquisition, args.ledger,
+        prereg_arg, args.acquisition, args.ledger,
         now_jst=args.now_jst or None,
         max_acquisition_age_s=args.max_acquisition_age_s,
+        screen_variant=args.screen_variant,
     )
     if args.out:
         p = Path(args.out)
