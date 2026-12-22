@@ -8,6 +8,24 @@ Android 14+ 向けの、スマートフォンでの体験を一緒に楽しむ A
 
 Engawa は、質問に答えるだけの AI ではありません。許可された画面や再生音、過去の共同体験を手がかりに、キャラクターが自分から反応し、考え、話しかけ、ときには静かに寄り添うことを目指しています。
 
+## いま開発していること
+
+**2026年12月22日更新**　Android 14 以降向けの開発版は **0.6.0-dev（Phase 19）** です。以下の2件は研究ブランチで開発中です。main と旧公開版には含まれません。
+
+### ゲームを見ながら、ふたりで掛け合う
+
+たとえば、同じ場所で何度も失敗したら、一人が前の失敗を思い出し、もう一人が軽くツッコむ。そこでプレイヤーが話したら、用意していた続きは止めて返事をする。こんなやり取りを目指し、二人のキャラクターが画面の変化や共有した記憶をもとに、次に誰が話すか、いつ黙るかを決める仕組みを試しています。
+
+[30分の実験](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/e9a630e2dcc29c90dbf317ae4f5e82f0d936f90f/research/multi-character-dialogue/stage_a3/GAME_COMMENTARY_REPORT.md)では、雑談と自作ゲームの実況で81件の発話と9件の沈黙を表示しました。数発言をまとめて生成するのに平均38.28秒かかり、会話に間が空きました。[次の実験](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/e9a630e2dcc29c90dbf317ae4f5e82f0d936f90f/research/multi-character-dialogue/AUTO_PROGRESS.md)では、台詞の先読みや途中からの表示、割り込み時の切り替えを検証しています。
+
+### 台詞に合った表情を、手元の立ち絵で
+
+「びっくりしてはいないよ」と言いながら驚いた顔をしないように、否定や引用、誰の気持ちを話しているかを考慮します。既存の動きを保ち、発言、気分、共有した記憶に応じて表情を選ぶ方針です。
+
+[Android試作](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/49dce4b527f0059b156884417437238e22b1758c/research/psd-emotional-expression-integration/ANDROID_INTEGRATION_HANDOFF.md)では、利用者が端末上のPSDまたはZIPを読み込み、18種類の表情を使えます。対象の立ち絵素材は同梱せず、読み込み機能と感情連携は既定OFFです。[合成320場面の再評価](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/49dce4b527f0059b156884417437238e22b1758c/research/psd-emotional-expression-integration/ABLATION_AND_INDEPENDENT_EVAL_REPORT.md)で文脈適合率は98.44%。実際の会話での自然さは人による確認が残っています。
+
+[研究結果と課題](research/README.md) · [今後の計画](engawa/ENGAWA_ROADMAP.md) · [統合候補のPR #36](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/36)
+
 ## どんな体験を目指しているか
 
 - YouTube を一緒に見て、内容や過去の場面に合った反応をする。
@@ -18,7 +36,7 @@ Engawa は、質問に答えるだけの AI ではありません。許可され
 
 これらは目標と実装方針です。現在の開発版には下記の基盤を統合していますが、実際の体験品質は検証中です。
 
-## 現在の開発状況
+## main に統合済みの機能と検証状況
 
 **2026-12-21 JST · 0.6.0-dev / Phase 19 統合済み**
 

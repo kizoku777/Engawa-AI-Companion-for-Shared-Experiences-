@@ -2,6 +2,23 @@
 
 製品コードの正本は [main の engawa/](../engawa/) です。研究は製品への採用や実機・人間評価の成功を意味しません。最新の実装・評価・保留は [開発状況](../engawa/DEVELOPMENT_STATUS.md)、[受入基準](../engawa/SCREEN_UNDERSTANDING_ACCEPTANCE.md)、[自律開発台帳 #31](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/31) を参照してください。
 
+## 2026-12-22 更新　掛け合いと立ち絵の研究
+
+いずれも main 未統合。下のリンクは評価時点のコミットに固定しています。
+
+### 複数キャラクターのゲーム実況
+
+- [Stage A3](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/e9a630e2dcc29c90dbf317ae4f5e82f0d936f90f/research/multi-character-dialogue/stage_a3/FINAL_REPORT.md) では、二人の話者が直近の発言、未解決の質問、共有記憶を参照します。次の発言をまとめて用意し、プレイヤーの割り込みや場面転換で古くなった台詞を取り消す方法を検討しています。
+- [実時間デモ](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/e9a630e2dcc29c90dbf317ae4f5e82f0d936f90f/research/multi-character-dialogue/stage_a3/GAME_COMMENTARY_REPORT.md) は Colab L4 上の Qwen3-8B（4bit）で30.35分。最初の10分は雑談、以降は自作ゲームの画素から抽出したイベントを入力。表示は発話81件・沈黙9件でした。43回の生成のうち厳密なJSONとして成功したのは16回、8回は表示できるイベントがゼロでした。保存ログの実行時には割り込みによる即時キャンセルも未対応でした。
+- [A4の進捗](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/e9a630e2dcc29c90dbf317ae4f5e82f0d936f90f/research/multi-character-dialogue/AUTO_PROGRESS.md) ではストリーミング制御の再生試験とT4での実験を記録。次の検証では画面変化から最初の吹き出しまでの時間と、古い台詞が残る頻度を重視します。
+- [費用の記録](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/e9a630e2dcc29c90dbf317ae4f5e82f0d936f90f/research/multi-character-dialogue/stage_a3/API_COST_REPORT.md) は有料API呼び出し0回。DeepSeekでの実際の利用料は未計測です。
+
+### ローカルPSDと感情表現
+
+- [Android試作](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/49dce4b527f0059b156884417437238e22b1758c/research/psd-emotional-expression-integration/ANDROID_INTEGRATION_HANDOFF.md) は端末内のPSD/ZIPとJSONの対応表を利用。既存のモーションを保ち、台詞、感情、記憶、人格から表情を選びます。
+- [V2評価](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/49dce4b527f0059b156884417437238e22b1758c/research/psd-emotional-expression-integration/ABLATION_AND_INDEPENDENT_EVAL_REPORT.md) では発話意図と気分の正解ラベルを外し、合成320場面で比較。修正前の全統合方式は適合88.44%、明確な破綻3.12%。同じセットで規則を修正後、適合98.44%、明確な破綻0件。記憶・人格なしは適合93.44%でした。修正後の未知会話での性能は未確定です。
+- [Android 15の検証範囲](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/49dce4b527f0059b156884417437238e22b1758c/research/psd-emotional-expression-integration/EMULATOR_VERIFICATION_REPORT.md) はインストールと起動後5秒の確認まで。実素材の取り込み、吹き出しとの同期、長時間利用と人間評価が残っています。
+
 ## main に置く研究資料
 
 | 分野 | 成果物 |

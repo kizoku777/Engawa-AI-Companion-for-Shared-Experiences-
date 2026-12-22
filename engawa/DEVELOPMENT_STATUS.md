@@ -2,6 +2,16 @@
 
 **2026-12-21 JST：Phase 19 まで main 統合済み**（PR [#29](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/29)・[#33](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/33)、製品統合基点 [`38c044b`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/38c044baf6055791f667dd92d2d71b284ea43e3b)）。第一段階の実装と固定代理評価は到達。Issue [#26](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/26) の実機・人間による受入は未完了。公開凍結・実験機能の既定 OFF / LEGACY・DISTILLED 未解禁は維持。
 
+## 2026-12-22 の変更と開発中の機能
+
+| 対象 | 現時点 | 残る確認 |
+| --- | --- | --- |
+| [Draft PR #36](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/36) | 電話番号のマスキング、直近5秒〜5分の画面情報、同じ作品の記憶を優先する検索を改善。候補版のAndroid CIは109成功・21スキップ | レビューと統合判断 |
+| [二人の掛け合い](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/e9a630e2dcc29c90dbf317ae4f5e82f0d936f90f/research/multi-character-dialogue/stage_a3/GAME_COMMENTARY_REPORT.md) | 雑談と自作ゲームによる実時間デモを完走 | 応答待ち、割り込み、自然さ、実API費用 |
+| [PSD立ち絵](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/49dce4b527f0059b156884417437238e22b1758c/research/psd-emotional-expression-integration/EMULATOR_VERIFICATION_REPORT.md) | 端末内取り込み・感情連携を研究ブランチで試作。Android 15で起動確認 | 素材選択から表示までの実機確認、会話との一致 |
+
+いずれも main 未統合。[研究結果と評価の限界](../research/README.md)を参照。
+
 ## 統合済み
 - #22/#24：品質・プライバシー・認知基盤。
 - #29：SQLite v6 の単一正本、人格・反省・ユーモア、身体・素材パック・UX、実行経路と予算の P0 修復。

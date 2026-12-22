@@ -65,6 +65,8 @@
 
 ## キャラクター素材
 
+> **2026-12-22 更新**　ローカルPSD/ZIPの読み込みは[研究ブランチの試作](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/49dce4b527f0059b156884417437238e22b1758c/research/psd-emotional-expression-integration/ANDROID_INTEGRATION_HANDOFF.md)です。main の設定画面にはありません。試作の `usePsdTachie` と `psdEmotionIntegration` は既定OFFです。利用する素材の条件を確認し、原本や端末内のキャッシュをリポジトリに追加しないでください。
+
 設定の「キャラクター ZIP をインポート」から端末内の ZIP を選択できます。ZIP の直下に `manifest.json` と PNG を置いてください。ファイル名には英数字、ハイフン、アンダースコアを使用します。通常表情の `idle` は必須です。
 
 ```json
