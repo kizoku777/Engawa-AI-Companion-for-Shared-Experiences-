@@ -1,6 +1,6 @@
 {
   "schema": "engawa-goal-registry-v1",
-  "updated": "2026-12-22T16:32:00+09:00",
+  "updated": "2026-12-22T16:40:00+09:00",
   "branch": "research/multi-character-dialogue",
   "base_commit": "aa8073f73dda28f78c8db049116c9b6f2c671ed0",
   "status_values": [
@@ -351,6 +351,104 @@
         "tokens_planned": 0,
         "status": "local_verified_remote_device_blocked"
       }
+    },
+    {
+      "id": "G14",
+      "title": "Unified dialogue engine independent of character count (1/2/3-party)",
+      "priority": "P0",
+      "status": "RESEARCHING",
+      "owner": "Dialogue Researcher + Runtime Engineer",
+      "achievement_criteria": "One shared state/control architecture supports single character+user chat, single spontaneous game commentary, shared viewing/reading/study, 2-character banter, and user+2-character 3-party conversation; shared perception/memory/persona/screen modules; regression evidence for both 1 and 2 character modes.",
+      "current_measurement": "A3/A4 state engine and A4 prefetch controller currently validated for 2-character mix; single-character mode not yet experimentally compared. Existing memory/persona/perception modules reusable.",
+      "comparison_baseline": "Traditional Engawa single-character reply-per-user-turn and A3 two-character state engine.",
+      "evidence_files": [
+        "stage_a3/CONTINUOUS_DIALOGUE_REPORT.md",
+        "stage_a4/scripts/a4_prefetch_controller.py",
+        "SINGLE_MODE_RESEARCH_PLAN.md"
+      ],
+      "unresolved_problems": [
+        "single-character spontaneous topic/turn scheduling not implemented yet",
+        "no single-vs-duo comparison run",
+        "shared lightweight model generalization untested"
+      ],
+      "next_experiment": "A5-E1: implement UnifiedDialogueController adapter for speaker rosters {1,2,3} on top of A3 state + A4 prefetch controller; CPU unit tests for single-mode silence/multi-utterance/user interrupt then model comparison.",
+      "budget": {
+        "gpu_cu_planned": 1.0,
+        "tokens_planned": 150000
+      }
+    },
+    {
+      "id": "G15",
+      "title": "Single-character mode conversation quality (natural chat, spontaneous commentary, multi-utterance split, memory, silence)",
+      "priority": "P0",
+      "status": "NOT_STARTED",
+      "owner": "Dialogue Researcher + Social Intelligence Researcher",
+      "achievement_criteria": "Single character produces natural tempo, fast user responses, spontaneous topics, short reactions/backchannels/jokes/soliloquy, natural splitting of long text into multiple utterances, immediate screen reactions, shared memory use, context-dependent volume/tempo/silence; evaluated by blind human + independent judge against improved single mode and duo mode.",
+      "current_measurement": "Not yet measured for A5 single mode. A3 duo metrics show user response latency mean 36.89s, screen loop 85.71%, strict JSON 16/43.",
+      "comparison_baseline": "Traditional Engawa single-character one-reply mode (Stage A/A2).",
+      "evidence_files": [
+        "SINGLE_MODE_RESEARCH_PLAN.md",
+        "NEGATIVE_RESULTS.md"
+      ],
+      "unresolved_problems": [
+        "no single-mode benchmark yet",
+        "human evaluation BLOCKED",
+        "TTS excluded"
+      ],
+      "next_experiment": "A5-E2: single-character 10/30/60min CPU/model comparison (traditional vs improved single vs duo) with API mode A-D; latency breakdown P50/P95/P99.",
+      "budget": {
+        "gpu_cu_planned": 1.5,
+        "tokens_planned": 200000
+      }
+    },
+    {
+      "id": "G16",
+      "title": "Shared lightweight models for 1-character and 2-character modes",
+      "priority": "P1",
+      "status": "NOT_STARTED",
+      "owner": "GPU Researcher + Android Engineer",
+      "achievement_criteria": "Train/evaluate shared vs single-only vs duo-only lightweight predictors for spontaneous speech, timing, lookahead length, user interrupt, stale discard, quality/screen fit, memory relevance, persona/relationship/emotion, fatigue/repetition/silence; choose by generalization and runtime efficiency; ONNX FP32/FP16/INT8 and device candidates.",
+      "current_measurement": "A2/A3 lightweight students exist for quality/replan/turn/memory; A4-E2 prefetch controller unit tests 6/6; no shared 1/2-mode training yet.",
+      "comparison_baseline": "Rule-based/traditional Engawa and A2 single-domain students.",
+      "evidence_files": [
+        "stage_a2/MODEL_CARD.md",
+        "stage_a3/MODEL_CARD.md",
+        "stage_a4/A4_E1_STATUS_AND_DIAGNOSTICS.md"
+      ],
+      "unresolved_problems": [
+        "GPU training blocked during current allocation issues",
+        "shared model generalization not measured"
+      ],
+      "next_experiment": "After A5-E1/E2 data collection: compare rule/linear/MLP/transformer shared vs per-mode predictors; export winning ONNX candidates.",
+      "budget": {
+        "gpu_cu_planned": 2.0,
+        "tokens_planned": 200000
+      }
+    },
+    {
+      "id": "G17",
+      "title": "Single/duo comparison and API policy A-D evaluation with long-duration videos/logs",
+      "priority": "P1",
+      "status": "NOT_STARTED",
+      "owner": "Independent Auditor + Runtime Engineer",
+      "achievement_criteria": "Same scene/user/event conditions compare traditional single, improved single, duo across API policies A save, B balanced, C experience-first, D no-suppression research baseline; 10/30/60+ min trials separated into virtual vs wall-clock; videos rebuilt from actual logs; metrics include calls/tokens/estimated cost, latency, screen fit, banter, fatigue, persona/memory consistency.",
+      "current_measurement": "Only A3 30.35min wall-clock duo demo and synthetic perception; A4-E2 CPU replay in progress; no single-mode 10/30/60min comparison or policy A-D experiment.",
+      "comparison_baseline": "Stage A2/A3 pair commentary; monthly 500 JPY cost target already abolished.",
+      "evidence_files": [
+        "stage_a3/GAME_COMMENTARY_REPORT.md",
+        "stage_a4/A4_E1_STATUS_AND_DIAGNOSTICS.md",
+        "SINGLE_MODE_RESEARCH_PLAN.md"
+      ],
+      "unresolved_problems": [
+        "GPU availability",
+        "real API and device BLOCKED",
+        "videos for new genres/modes pending"
+      ],
+      "next_experiment": "A5-E3: after G14/G15 implementation, run CPU/virtual comparison + GPU wall-clock where available; produce 30s/5min/10min comparison videos and logs.",
+      "budget": {
+        "gpu_cu_planned": 2.0,
+        "tokens_planned": 300000
+      }
     }
   ],
   "a4_progress": {
@@ -464,5 +562,6 @@
       "status": "IMPLEMENTED",
       "note": "JVM debug path 867 tests pass; device BLOCKED"
     }
-  ]
+  ],
+  "updated_by": "Single & Multi-Character Unified Dialogue Engine additional instruction"
 }
