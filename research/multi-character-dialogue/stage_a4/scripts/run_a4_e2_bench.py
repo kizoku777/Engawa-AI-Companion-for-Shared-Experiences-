@@ -406,6 +406,39 @@ def run_parallel_policy(engine, scenario, mode, args, seed, idx, policy: str):
     return rec
 
 
+def enforce_single_mode_row(rec: dict) -> dict:
+    """C5: single mode must never count a non-A speaker violation as success."""
+    if str(rec.get("mode", "")).lower() != "single":
+        return rec
+    bad = set()
+    def scan(events):
+        for e in events or []:
+            if isinstance(e, dict):
+                sp = str(e.get("speaker", "")).upper()
+                if sp and sp not in ("A", "SILENCE"):
+                    bad.add(sp)
+    scan(rec.get("events"))
+    pr = rec.get("priority_reply")
+    if isinstance(pr, dict):
+        scan(pr.get("events"))
+        for sp in pr.get("disallowed_speakers") or []:
+            bad.add(str(sp))
+    for sp in rec.get("disallowed_speakers") or []:
+        bad.add(str(sp))
+    if bad:
+        rec["single_mode_speaker_violation"] = sorted(bad)
+        rec["strict_success"] = False
+        rec["failure"] = True
+        rec["method_success"] = False
+        rec["method_failure"] = True
+        reasons = list(rec.get("failure_reasons") or [])
+        note = "single_mode_speaker_violation:" + ",".join(sorted(bad))
+        if note not in reasons:
+            reasons.append(note)
+        rec["failure_reasons"] = reasons
+    return rec
+
+
 def summarize_e2(rows: list[dict]) -> dict:
     def agg(rs: list[dict]) -> dict:
         ok = [r for r in rs]
@@ -552,6 +585,7 @@ def main():
                         rec = run_parallel_policy(engine, scenario, mode, args, seed, idx, policy)
                     else:
                         raise ValueError(f"unknown method {method}")
+                    rec = enforce_single_mode_row(rec)
                     rec["request_key"] = key
                 except Exception as e:
                     errors += 1

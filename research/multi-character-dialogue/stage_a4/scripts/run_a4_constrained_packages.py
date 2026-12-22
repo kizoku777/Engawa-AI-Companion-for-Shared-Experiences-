@@ -304,7 +304,7 @@ def generate_constrained_request(engine, prepared, backend: str, scenario: dict,
     torch.manual_seed(int(seed))
     if engine.cuda:
         torch.cuda.manual_seed_all(int(seed))
-    parser = C.make_parser("json_min")
+    parser = C.make_parser("json_min", mode=mode)
     mask_ms = accept_ms = detok_ms = sample_ms = parse_ms = decode_compute_ms = 0.0
     new_ids: list[int] = []
     arrivals: list[float] = []
@@ -406,7 +406,7 @@ def generate_constrained_request(engine, prepared, backend: str, scenario: dict,
     if t_last_token is None:
         t_last_token = time.perf_counter()
     if parser.buffer.strip() != prev_text.strip():
-        fresh = C.make_parser("json_min")
+        fresh = C.make_parser("json_min", mode=mode)
         if prev_text:
             fresh.feed(prev_text)
         old_by_text = {(e.get("speaker"), e.get("text")): arrivals[i] for i, e in enumerate(parser.events) if i < len(arrivals)}
