@@ -99,6 +99,36 @@ class TestPreregAndPlans(unittest.TestCase):
         self.assertFalse(self.prereg["amendment_invariance"]["splits_changed"])
         self.assertFalse(self.prereg["amendment_invariance"]["statistical_rules_changed"])
 
+    def test_prereg_v2_hash_is_pinned_and_tamper_rejected(self):
+        ok, actual = G.verify_prereg_sha256(G.DEFAULT_PREREG)
+        self.assertTrue(ok)
+        self.assertEqual(actual, G.EXPECTED_PREREG_V2_SHA256)
+        self.assertEqual(actual, "7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c")
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "g18_staged_preregistration_v2.json"
+            p.write_bytes(G.DEFAULT_PREREG.read_bytes() + b"\n")
+            ok2, actual2 = G.verify_prereg_sha256(p)
+            self.assertFalse(ok2)
+            self.assertNotEqual(actual2, G.EXPECTED_PREREG_V2_SHA256)
+            r = subprocess.run(
+                [sys.executable, str(HERE / "run_a4_g18_staged.py"), "--stage", "plan", "--prereg", str(p)],
+                capture_output=True, text=True, timeout=60,
+            )
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("hash mismatch", (r.stderr or r.stdout).lower())
+
+    def test_worker_prereg_pin_and_plan(self):
+        import a4_gpu_worker as W
+        ok, actual = W.verify_prereg_pin()
+        self.assertTrue(ok)
+        self.assertEqual(actual, W.EXPECTED_PREREG_V2_SHA256)
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "v2.json"
+            p.write_bytes(W.PREREG_V2_PATH.read_bytes() + b"\n")
+            ok2, actual2 = W.verify_prereg_pin(p)
+            self.assertFalse(ok2)
+            self.assertNotEqual(actual2, W.EXPECTED_PREREG_V2_SHA256)
+
     def test_screen_plan_counts_and_uniqueness(self):
         model = self.prereg["models"]["primary"]["id"]
         plan = G.build_screen_plan(self.prereg, model)
@@ -304,6 +334,12 @@ class TestE2AndReview(unittest.TestCase):
         s = G.summarize_e2_methods(rows)
         self.assertEqual(set(s), {"A", "E", "G"})
         self.assertEqual(s["E"]["interrupt_samples"], 1)
+        s2 = G.summarize_e2_methods([
+            {"e2_method": "E", "method_success": True, "event_not_triggered": True},
+            {"e2_method": "E", "method_success": True, "event_not_triggered": False, "interrupt_processing_ms": 40.0},
+        ])
+        self.assertEqual(s2["E"]["event_not_triggered_count"], 1)
+        self.assertEqual(s2["E"]["interrupt_samples"], 1)
 
     def test_blind_review_hides_config_and_scores(self):
         rows = pass_screen_rows()

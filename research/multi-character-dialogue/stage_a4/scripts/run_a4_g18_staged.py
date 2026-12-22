@@ -788,6 +788,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--stage", required=True, choices=["plan", "screen", "expand", "e2", "review-score", "final"])
     ap.add_argument("--prereg", default=str(G.DEFAULT_PREREG))
+    ap.add_argument("--expected-prereg-sha256", default="")
     ap.add_argument("--model", default="")
     ap.add_argument("--format", default="ndjson", choices=["json_min", "ndjson", "custom"])
     ap.add_argument("--out-dir", default="")
@@ -809,12 +810,23 @@ def main():
     ap.add_argument("--review-verdict", default="")
     args = ap.parse_args()
     prereg_path = Path(args.prereg)
+    expected_sha = getattr(args, "expected_prereg_sha256", "") or (
+        G.EXPECTED_PREREG_V2_SHA256 if prereg_path.name == "g18_staged_preregistration_v2.json" else ""
+    )
+    if expected_sha:
+        pin_ok, actual_sha = G.verify_prereg_sha256(prereg_path, expected_sha)
+        if not pin_ok:
+            raise SystemExit(
+                f"preregistration hash mismatch: expected {expected_sha}, got {actual_sha} ({prereg_path})"
+            )
     prereg = G.load_prereg(prereg_path)
     if args.stage == "plan":
         primary = args.model or prereg["models"]["primary"]["id"]
         out = {
             "preregistration": str(prereg_path),
             "preregistration_sha256": sha256_file(prereg_path),
+            "preregistration_sha256_verified": bool(expected_sha) and sha256_file(prereg_path) == expected_sha,
+            "expected_prereg_sha256": expected_sha or None,
             "cuda_env_hint_only": os.environ.get("CUDA_VISIBLE_DEVICES", ""),
             "screen_primary": {"count": len(G.build_screen_plan(prereg, primary)), "smoke": 2, "gate": 32},
             "screen_fallback": {m: len(G.build_screen_plan(prereg, m)) for m in prereg["fallback"]["models"]},

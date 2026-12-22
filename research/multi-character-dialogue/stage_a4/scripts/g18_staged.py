@@ -19,6 +19,7 @@ HERE = Path(__file__).resolve().parent
 STAGE_A4 = HERE.parent
 DEFAULT_PREREG = STAGE_A4 / "results" / "g18_staged_preregistration_v2.json"
 LEGACY_PREREG_V1 = STAGE_A4 / "results" / "g18_staged_preregistration.json"
+EXPECTED_PREREG_V2_SHA256 = "7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c"
 
 FORMAT_PREFERENCE = ["ndjson", "custom", "json_min"]
 MODE_PREFERENCE = ["single", "duo"]
@@ -30,6 +31,21 @@ def load_prereg(path: str | Path | None = None) -> dict[str, Any]:
     p = Path(path) if path else DEFAULT_PREREG
     with open(p, encoding="utf-8") as f:
         return json.load(f)
+
+
+def sha256_file(path: str | Path) -> str | None:
+    try:
+        return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    except Exception:
+        return None
+
+
+def verify_prereg_sha256(path: str | Path, expected: str | None = None) -> tuple[bool, str | None]:
+    """Verify the frozen v2 preregistration hash before any GPU launch/upload."""
+    p = Path(path)
+    actual = sha256_file(p)
+    exp = expected if expected is not None else EXPECTED_PREREG_V2_SHA256
+    return bool(actual and actual == exp), actual
 
 
 def scenarios_by_id() -> dict[str, dict[str, Any]]:
@@ -570,6 +586,7 @@ def summarize_e2_methods(rows: list[dict[str, Any]]) -> dict[str, Any]:
             "interrupt_processing_p95_ms": _percentile(interrupt, 95),
             "interrupt_processing_max_ms": max(interrupt) if interrupt else None,
             "interrupt_samples": len(interrupt),
+            "event_not_triggered_count": sum(1 for r in rs if r.get("event_not_triggered")),
             "user_response_from_interrupt_p50_ms": _percentile(resp, 50),
             "user_response_from_interrupt_p95_ms": _percentile(resp, 95),
             "stale_discard_rate_mean": round(mean(stale), 4) if stale else None,

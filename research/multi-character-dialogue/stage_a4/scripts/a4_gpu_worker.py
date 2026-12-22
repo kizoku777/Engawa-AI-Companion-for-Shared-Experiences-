@@ -15,6 +15,7 @@ Idle invocations do no Colab calls when state is IDLE and no AVAILABLE session.
 """
 from __future__ import annotations
 import datetime
+import hashlib
 import json
 import os
 import re
@@ -35,8 +36,22 @@ LOCK_PATH = ROOT / ".gpu_worker.lock"
 COLAB = "/home/sou/.local/bin/colab"
 MAX_RUNTIME_SEC = 3300.0  # 55 minutes hard cap for a worker-run experiment
 REMOTE_SCRIPTS = "/content/a4_latency_scripts"
+EXPECTED_PREREG_V2_SHA256 = "7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c"
+PREREG_V2_PATH = ROOT / "results" / "g18_staged_preregistration_v2.json"
 TEMP_DIR = Path(tempfile.gettempdir()) / "engawa_a4_worker"
 TEMP_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def sha256_file(path: Path):
+    try:
+        return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    except Exception:
+        return None
+
+
+def verify_prereg_pin(path: Path | None = None, expected: str = EXPECTED_PREREG_V2_SHA256):
+    actual = sha256_file(Path(path) if path else PREREG_V2_PATH)
+    return bool(actual and actual == expected), actual
 
 
 def now_iso():
@@ -350,6 +365,24 @@ def stop_and_finish(status: dict, acq: dict, final_state: str, note: str = "", p
 def start_job(acq: dict):
     session = acq.get("session")
     gpu = acq.get("gpu") or ""
+    pin_ok, pin_sha = verify_prereg_pin()
+    if not pin_ok:
+        stop_res = colab_stop_owned(session) if session else None
+        status = {
+            "schema": "engawa-a4-latency-run-status-v1",
+            "state": "FAILED_PREREG_HASH_MISMATCH",
+            "expected_prereg_sha256": EXPECTED_PREREG_V2_SHA256,
+            "actual_prereg_sha256": pin_sha,
+            "stop_result": stop_res,
+            "updated_jst": now_iso(), "finished_jst": now_iso(),
+        }
+        write_json(STATUS_PATH, status)
+        acq.update({"status": "FAILED_PREREG_HASH_MISMATCH", "session": None, "gpu": None,
+                    "note": "frozen v2 preregistration sha256 mismatch; no upload/launch performed",
+                    "stop_result": stop_res})
+        write_json(ACQ_PATH, acq)
+        print("WORKER_PREREG_HASH_MISMATCH", pin_sha)
+        return
     usage = colab_usage()
     used_cu, remaining_cu = ledger_budget()
     if not usage.get("ok"):
