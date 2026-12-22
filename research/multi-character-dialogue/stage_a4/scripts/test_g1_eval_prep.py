@@ -119,6 +119,10 @@ class TestG1PrepArtifacts(unittest.TestCase):
         self.assertFalse(key["blinding_check"]["context_ids_in_sheet"])
         self.assertTrue(key["blinding_check"]["all_score_cells_blank"])
         self.assertEqual(key["sheet_sha256"], prep.sha256_bytes(sheet_bytes))
+        # Item-aware H3 metadata: exactly every third context has a user turn.
+        self.assertTrue(all(isinstance(s.get("has_user_turn"), bool) for s in key["samples"]))
+        self.assertTrue(all(s.get("user_turns") == ([1, 2] if s["has_user_turn"] else []) for s in key["samples"]))
+        self.assertEqual(sum(1 for s in key["samples"] if s["has_user_turn"]), 18)
         # 16 authored held-out contexts, each appears once per condition.
         ctx_ids = key["fresh_contexts"]["context_ids"]
         self.assertEqual(ctx_ids[0], "g1_c001")

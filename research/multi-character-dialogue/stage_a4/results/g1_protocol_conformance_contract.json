@@ -90,6 +90,12 @@
     "expected_items": 48,
     "duplicates_rejected": true
   },
+  "visibility_selector": {
+    "shared_module": "stage_a4/scripts/g1_visibility.py",
+    "authoritative_field": "displayed_this_turn",
+    "empty_list_is_sentinel": true,
+    "never_falls_back_to_parsed_when_displayed_present": true
+  },
   "human_gates": {
     "h2": {
       "d_a4_rejection_cap": 0.1,
@@ -99,6 +105,8 @@
         "float",
         "str"
       ],
+      "combined_per_rater_rejection": "naturalness_jp_1to5 <= 2.0 or example_mimicry_0_1 >= 1.0",
+      "example_mimicry_binary_0_1": true,
       "poor_c_normal_does_not_penalize_d_a4": true
     },
     "h3": {
@@ -111,6 +119,9 @@
         "overall_g1_1to5"
       ],
       "non_blank_required": true,
+      "user_reply_quality_required_only_on_user_items": true,
+      "user_reply_non_user_blank_or_na_allowed": true,
+      "metadata_fail_closed_requires_user_reply": true,
       "min_raters": 2,
       "min_coverage": 0.9
     },
@@ -134,12 +145,15 @@
     "max_total_calls_if_scaled": 336
   },
   "locked_artifact_sha256": {
-    "scripts/g1_run_single_event.py": "e93d6906307d75abe2dd5eca36ea85160a1f6cff9b63a965f795bdb76dc798a4",
-    "scripts/g1_eval_indep.py": "ad9f1e5cbab35b4ff014da2a9b9002fbdab8c6a87afba7382e8bbf45bc1b9285",
+    "scripts/g1_run_single_event.py": "2231b08dc5bb85c9e26da7ad3909e0c7bd6860b8f45cb5fb814349a5a215bc70",
+    "scripts/g1_eval_indep.py": "20c7ee92b186103934c6e440375ea014847130b7521792503d0ba5770cfcdb79",
+    "scripts/g1_eval_prep.py": "ea65bd784103bfdf9a29446c127799c1b9735ff9f01f6a974df3cc91a9fb51a5",
+    "scripts/g1_visibility.py": "b63957073105adf4b8d67621a05ff0594f7946514c3c9fe8ff0353254be3b279",
     "scripts/g1_rerank_policy.py": "015d2ab09033a6fd61f2b9f3df5a9813f33a9852922eaaa8d482fb31683f3024",
     "results/g1_rerank_alt_preregistration.json": "006aeb40ed02cd6555dad99ee0fe17b1354d6def6216ec0c605d41dbe24bfc44",
     "results/g1_preregistration.json": "c013dd23250f1157111fdc67ec66eb2fe82ee9b11be75da30b5eac58c172752b",
     "results/g1_judge_rubric.json": "bf9ef2262b83b9f2168e654caa053d0d228462ad0cfd37f325e74c6ec4ebfb92",
-    "results/g1_rejection_taxonomy.json": "ec43509bb3a305159e60a4205f91026be445694f7377470c3a65b03c206bb3cf"
+    "results/g1_rejection_taxonomy.json": "ec43509bb3a305159e60a4205f91026be445694f7377470c3a65b03c206bb3cf",
+    "human_eval/g1_human_scoring_key.json": "df8d74d0f9d48aa0e7a9e10f77ee54b7611c07066f29f6b692d51632f1c64dc5"
   }
 }

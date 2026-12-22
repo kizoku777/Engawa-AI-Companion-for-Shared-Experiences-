@@ -299,6 +299,8 @@ def run_self_audit(work_base: str | None = None) -> dict:
             "g1_rerank_alt_preregistration.json": sha256_file(STAGE_A4 / "results" / "g1_rerank_alt_preregistration.json"),
             "g1_eval_indep_status.json": sha256_file(STAGE_A4 / "results" / "g1_eval_indep_status.json") if indep_path.exists() else None,
             "g1_run_single_event.py": sha256_file(HERE / "g1_run_single_event.py"),
+            "g1_eval_prep.py": sha256_file(HERE / "g1_eval_prep.py"),
+            "g1_visibility.py": sha256_file(HERE / "g1_visibility.py"),
             "g1_rerank_policy.py": sha256_file(HERE / "g1_rerank_policy.py"),
             "g1_eval_indep.py": sha256_file(HERE / "g1_eval_indep.py"),
             "g1_adversarial_calibration.json": sha256_file(calib_path) if calib_path.exists() else None,

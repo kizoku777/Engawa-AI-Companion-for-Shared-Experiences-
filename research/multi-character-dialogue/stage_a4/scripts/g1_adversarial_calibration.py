@@ -27,6 +27,7 @@ for _p in (HERE, RESEARCH_DIR / "stage_a3" / "scripts"):
 
 import g1_authored_contexts as authored  # noqa: E402
 import g1_eval_indep as indep  # noqa: E402
+import g1_eval_prep as prep  # noqa: E402
 import g1_failure_audit as audit  # noqa: E402
 import g1_rerank_policy as policy  # noqa: E402
 import g1_run_single_event as runner  # noqa: E402
@@ -171,16 +172,27 @@ def contract_dict() -> dict:
             "expected_items": 48,
             "duplicates_rejected": True,
         },
+        "visibility_selector": {
+            "shared_module": "stage_a4/scripts/g1_visibility.py",
+            "authoritative_field": "displayed_this_turn",
+            "empty_list_is_sentinel": True,
+            "never_falls_back_to_parsed_when_displayed_present": True,
+        },
         "human_gates": {
             "h2": {
                 "d_a4_rejection_cap": indep.H2_MAX_REJECTION_RATE,
                 "relative_gap_cap_vs_c_normal": indep.H2_MAX_RELATIVE_GAP,
                 "numeric_parsing": ["int", "float", "str"],
+                "combined_per_rater_rejection": "naturalness_jp_1to5 <= 2.0 or example_mimicry_0_1 >= 1.0",
+                "example_mimicry_binary_0_1": True,
                 "poor_c_normal_does_not_penalize_d_a4": True,
             },
             "h3": {
                 "required_columns": list(indep.HUMAN_REQUIRED_COLUMNS),
                 "non_blank_required": True,
+                "user_reply_quality_required_only_on_user_items": True,
+                "user_reply_non_user_blank_or_na_allowed": True,
+                "metadata_fail_closed_requires_user_reply": True,
                 "min_raters": 2,
                 "min_coverage": 0.90,
             },
@@ -198,11 +210,14 @@ def contract_dict() -> dict:
         "locked_artifact_sha256": {
             "scripts/g1_run_single_event.py": sha256_file(HERE / "g1_run_single_event.py"),
             "scripts/g1_eval_indep.py": sha256_file(HERE / "g1_eval_indep.py"),
+            "scripts/g1_eval_prep.py": sha256_file(HERE / "g1_eval_prep.py"),
+            "scripts/g1_visibility.py": sha256_file(HERE / "g1_visibility.py"),
             "scripts/g1_rerank_policy.py": sha256_file(HERE / "g1_rerank_policy.py"),
             "results/g1_rerank_alt_preregistration.json": sha256_file(policy.PREREG_PATH),
             "results/g1_preregistration.json": sha256_file(STAGE_A4 / "results" / "g1_preregistration.json"),
             "results/g1_judge_rubric.json": sha256_file(STAGE_A4 / "results" / "g1_judge_rubric.json"),
             "results/g1_rejection_taxonomy.json": sha256_file(STAGE_A4 / "results" / "g1_rejection_taxonomy.json"),
+            "human_eval/g1_human_scoring_key.json": sha256_file(STAGE_A4 / "human_eval" / "g1_human_scoring_key.json"),
         },
     }
 
@@ -418,6 +433,37 @@ def run_calibration() -> dict:
         boundary["0.81"],
     )
 
+    # --- shared sentinel-aware visibility selector (empty displayed never falls back) ---
+    hidden_row = {
+        "context_id": "g1_c001",
+        "method": "D_A4",
+        "turn": 1,
+        "user_text": "今のキャラ誰？",
+        "parsed": [{"speaker": "A", "text": "HIDDEN_DUPLICATE_TEXT"}],
+        "displayed_this_turn": [],
+    }
+    visible_row = {
+        "context_id": "g1_c001",
+        "method": "D_A4",
+        "turn": 0,
+        "user_text": None,
+        "parsed": [{"speaker": "A", "text": "VISIBLE_ROW_TEXT"}],
+        "displayed_this_turn": [{"speaker": "A", "text": "VISIBLE_ROW_TEXT"}],
+    }
+    runner_visible = runner.render_blinded_dialogue([hidden_row, visible_row])
+    prep_visible = prep.render_conversation([hidden_row, visible_row])
+    add(
+        "visibility_empty_displayed_hides_duplicate_in_both_renderers",
+        prep.visible_events_for_row(hidden_row) == []
+        and runner.visible_events_for_row(hidden_row) == []
+        and prep.visible_events_for_row is runner.visible_events_for_row
+        and "HIDDEN_DUPLICATE_TEXT" not in runner_visible
+        and "HIDDEN_DUPLICATE_TEXT" not in prep_visible
+        and "VISIBLE_ROW_TEXT" in runner_visible
+        and "VISIBLE_ROW_TEXT" in prep_visible,
+        {"runner": runner_visible, "prep": prep_visible},
+    )
+
     # --- golden judge fixture + screening gates ---
     items = golden_judge_items()
     golden_screen = golden_screening_flags()
@@ -510,6 +556,72 @@ def run_calibration() -> dict:
             "blank_errors": h_blank["h3_row_errors"][:3],
             "missing_h3": h_missing["gates"]["H3_no_placeholder_or_missing_scores"],
             "missing_errors": h_missing["h3_row_errors"][:3],
+        },
+    )
+
+    # --- human gate closure checks: binary mimicry, combined per-rater H2, item-aware H3 ---
+    ratings_mimic = copy.deepcopy(golden_ratings())
+    mimic_sid = next(iter(ratings_mimic))
+    ratings_mimic[mimic_sid][0]["example_mimicry_0_1"] = 0.5
+    h_mimic = indep.apply_human_gates(ratings_mimic, frozen_before_unblind=True)
+    add(
+        "human_example_mimicry_non_binary_0_5_rejected",
+        (not h_mimic["gates"]["H3_no_placeholder_or_missing_scores"])
+        and (not h_mimic["human_gate_passed"])
+        and any(
+            e.get("type") == "non_binary_value" and e.get("column") == "example_mimicry_0_1"
+            for e in h_mimic["h3_row_errors"]
+        ),
+        {"gates": h_mimic["gates"], "errors": h_mimic["h3_row_errors"][:3]},
+    )
+
+    d4_samples = [s for s in samples if s["_method"] == "D_A4"]
+    ratings_split = golden_ratings()
+    for s in d4_samples[:2]:
+        ratings_split[s["sample_id"]][0]["naturalness_jp_1to5"] = 2.0
+        ratings_split[s["sample_id"]][0]["example_mimicry_0_1"] = 0
+        ratings_split[s["sample_id"]][1]["naturalness_jp_1to5"] = 4.0
+        ratings_split[s["sample_id"]][1]["example_mimicry_0_1"] = 1
+    h_split = indep.apply_human_gates(ratings_split, frozen_before_unblind=True)
+    add(
+        "human_h2_combined_per_rater_split_rejection_counts_two",
+        h_split["h2_bad_counts"]["D_A4"] == 2
+        and h_split["h2_rates"]["D_A4"] > 0.10
+        and (not h_split["gates"]["H2_no_majority_rejection"])
+        and (not h_split["human_gate_passed"]),
+        {
+            "h2_bad_counts": h_split["h2_bad_counts"],
+            "h2_rates": h_split["h2_rates"],
+            "gates": h_split["gates"],
+        },
+    )
+
+    user_meta = next(s for s in samples if s["has_user_turn"])
+    ratings_item = golden_ratings()
+    for s in samples:
+        if s["has_user_turn"]:
+            continue
+        ratings_item[s["sample_id"]][0]["user_reply_quality_1to5"] = ""
+        ratings_item[s["sample_id"]][1]["user_reply_quality_1to5"] = "N/A"
+    h_item = indep.apply_human_gates(ratings_item, frozen_before_unblind=True)
+    ratings_user_blank = golden_ratings()
+    ratings_user_blank[user_meta["sample_id"]][0]["user_reply_quality_1to5"] = ""
+    h_user_blank = indep.apply_human_gates(ratings_user_blank, frozen_before_unblind=True)
+    add(
+        "human_h3_user_reply_required_only_on_user_items",
+        h_item["gates"]["H3_no_placeholder_or_missing_scores"]
+        and h_item["human_gate_passed"]
+        and (not h_user_blank["gates"]["H3_no_placeholder_or_missing_scores"])
+        and (not h_user_blank["human_gate_passed"])
+        and any(
+            e.get("sample_id") == user_meta["sample_id"]
+            and e.get("column") == "user_reply_quality_1to5"
+            and e.get("type") == "blank_value"
+            for e in h_user_blank["h3_row_errors"]
+        ),
+        {
+            "item_aware_gates": h_item["gates"],
+            "user_blank_errors": h_user_blank["h3_row_errors"][:3],
         },
     )
 

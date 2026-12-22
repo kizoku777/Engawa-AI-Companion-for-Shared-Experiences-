@@ -19,12 +19,14 @@
     "explicit_authorization_required": true,
     "explicit_authorization_granted": false,
     "requested_from": "workflow/human explicit authorization",
-    "precondition_audit": "G1-PROTOCOL-REAUDIT-001 PASS_WITH_CAVEATS for patch commit 6885d14033ead4d877b98ca0a519226f0ea65edc",
+    "precondition_audit": "PENDING_FRESH_INDEPENDENT_READ_ONLY_AUDIT_OF_CURRENT_CLOSURE_PATCH (G1-PROTOCOL-REAUDIT-001 applies only to superseded commit 6885d14033ead4d877b98ca0a519226f0ea65edc)",
     "precondition_audit_artifact": "stage_a4/results/g1_protocol_reaudit.json",
     "precondition_contract": "stage_a4/results/g1_protocol_conformance_contract.json",
     "precondition_calibration": "stage_a4/results/g1_adversarial_calibration.json",
     "g1_data_002_status": "PARKED_FOR_SFT_PENDING_INDEPENDENT_HUMAN_REVIEW",
-    "sft_blocked": true
+    "sft_blocked": true,
+    "precondition_audit_superseded_by": "G1-PROTOCOL-FREEZE-001",
+    "fresh_independent_audit_required": true
   },
   "scope_statement": "Bounded CPU-preregistered request for explicit authorization to run the repaired G1-A4-E1 single-event comparison once on the provided Colab session. Not executed; no GPU/model calls this turn. Does not authorize SFT/LoRA/DPO, G1-DATA-002 use, paid API, other sessions, or G1 achievement claims.",
   "conditions": {
@@ -36,10 +38,22 @@
     "generator": "stage_a4/scripts/g1_authored_contexts.py:make_g1_contexts",
     "n_contexts": 16,
     "context_ids": [
-      "g1_c001", "g1_c002", "g1_c003", "g1_c004",
-      "g1_c005", "g1_c006", "g1_c007", "g1_c008",
-      "g1_c009", "g1_c010", "g1_c011", "g1_c012",
-      "g1_c013", "g1_c014", "g1_c015", "g1_c016"
+      "g1_c001",
+      "g1_c002",
+      "g1_c003",
+      "g1_c004",
+      "g1_c005",
+      "g1_c006",
+      "g1_c007",
+      "g1_c008",
+      "g1_c009",
+      "g1_c010",
+      "g1_c011",
+      "g1_c012",
+      "g1_c013",
+      "g1_c014",
+      "g1_c015",
+      "g1_c016"
     ],
     "turns_per_context": 3,
     "user_turns": "One user utterance on turn 1/2 for every third context using preregistered USER_TEXTS_CYCLE."
@@ -61,15 +75,25 @@
     },
     "pilot": {
       "max_contexts_before_scaleup": 2,
-      "batch_size_range": [1, 2],
+      "batch_size_range": [
+        1,
+        2
+      ],
       "note": "Start with small pilot batch 1-2 and tune max_new_tokens/batch/model size; stop before remaining research CU < 0.5 or balance < 30 CU."
     },
     "runner": "stage_a4/scripts/g1_run_single_event.py",
-    "runner_sha256": "e93d6906307d75abe2dd5eca36ea85160a1f6cff9b63a965f795bdb76dc798a4",
-    "blinding": "Only rendered spoken utterances ('A:'/'B:') are shown to judge/human; method names, parse metadata, raw JSON wrappers and flags hidden."
+    "runner_sha256": "2231b08dc5bb85c9e26da7ad3909e0c7bd6860b8f45cb5fb814349a5a215bc70",
+    "blinding": "Only rendered spoken utterances ('A:'/'B:') are shown to judge/human; method names, parse metadata, raw JSON wrappers and flags hidden.",
+    "visibility_selector": "stage_a4/scripts/g1_visibility.py",
+    "visibility_selector_sha256": "b63957073105adf4b8d67621a05ff0594f7946514c3c9fe8ff0353254be3b279",
+    "eval_prep_sha256": "ea65bd784103bfdf9a29446c127799c1b9735ff9f01f6a974df3cc91a9fb51a5"
   },
   "call_accounting": {
-    "conditions": ["C_normal", "D_A3", "D_A4"],
+    "conditions": [
+      "C_normal",
+      "D_A3",
+      "D_A4"
+    ],
     "contexts": 16,
     "turns_per_context": 3,
     "calls_per_context": 9,
@@ -105,8 +129,15 @@
       "J2_non_inferior_overall": "Mean overall_g1 D_A4 >= C_normal and paired 95% CI lower >= -0.25",
       "J3_no_example_mimicry": "D_A4 example_mimicry <= 0.02 and D_A4 - C_normal <= 0.02",
       "J4_quality_flags": {
-        "required_screening_methods": ["C_normal", "D_A4"],
-        "required_screening_keys": ["semantic_repetition", "mid_utterance_truncation", "user_echo"],
+        "required_screening_methods": [
+          "C_normal",
+          "D_A4"
+        ],
+        "required_screening_keys": [
+          "semantic_repetition",
+          "mid_utterance_truncation",
+          "user_echo"
+        ],
         "D_A4_absolute_caps": {
           "incoherence_flag": 0.05,
           "meta_leakage_flag": 0.02,
@@ -123,7 +154,7 @@
     "human": {
       "script": "stage_a4/scripts/g1_eval_indep.py",
       "minimum_blind_raters": 2,
-      "minimum_coverage": 0.90,
+      "minimum_coverage": 0.9,
       "required_columns": [
         "naturalness_jp_1to5",
         "coherence_1to5",
@@ -132,12 +163,15 @@
         "user_reply_quality_1to5",
         "overall_g1_1to5"
       ],
-      "all_columns_non_blank_required": true,
       "frozen_before_unblinding": true,
       "explicit_cli_human_frozen_flag_or_sha256_required": true,
       "H1": "Mean blind human naturalness D_A4 >= C_normal, paired 95% CI lower >= -0.25",
-      "H2": "D_A4 majority-rejected <= 0.10 and D_A4 - C_normal <= 0.10 (numeric int/float/str parsing; poor C_normal does not penalize D_A4)",
-      "H3": "All 48 items x all raters complete with all six non-blank numeric columns"
+      "H2": "Combined per-rater rejection (naturalness_jp_1to5 <= 2.0 or example_mimicry_0_1 >= 1.0); example_mimicry_0_1 must be binary {0,1}; D_A4 majority-rejected <= 0.10 and D_A4 - C_normal <= 0.10",
+      "H3": "All 48 items x all raters complete; all non-user-reply columns non-blank numeric; user_reply_quality_1to5 required only on metadata has_user_turn items (blank/N/A allowed on non-user items; unknown metadata fails closed)",
+      "all_non_user_reply_columns_non_blank_required": true,
+      "user_reply_quality_required_only_on_user_items": true,
+      "non_user_item_user_reply_blank_or_na_allowed": true,
+      "example_mimicry_binary_0_1": true
     },
     "achievement_rule": "G1 may be ACHIEVED only if BOTH independent judge J1-J5 and blind human H1-H3 gates pass; otherwise G1 stays RESEARCHING passed=false achieved=false."
   },
@@ -150,5 +184,6 @@
     "judge_ratings": 0,
     "human_ratings": 0,
     "note": "Authorization request only; no inference executed and no canonical ledger edited."
-  }
+  },
+  "updated_jst": "2026-12-22T23:16:10+09:00"
 }

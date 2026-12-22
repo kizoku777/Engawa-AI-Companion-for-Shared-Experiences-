@@ -42,6 +42,7 @@ for _p in (HERE, RESEARCH_DIR / "stage_a3" / "scripts"):
 
 import g1_failure_audit as audit  # noqa: E402
 from g1_authored_contexts import make_g1_contexts  # noqa: E402
+from g1_visibility import visible_events_for_row  # noqa: E402
 
 PREREG_PATH = STAGE_A4 / "results" / "g1_preregistration.json"
 METHODS = ("C_normal", "D_A3", "D_A4")
@@ -319,9 +320,7 @@ def render_blinded_dialogue(rows: list[dict]) -> str:
     for row in sorted(rows, key=lambda r: int(r.get("turn", 0))):
         if row.get("user_text"):
             lines.append(f"ユーザー: {row['user_text']}")
-        for ev in row.get("parsed") or []:
-            if not isinstance(ev, dict):
-                continue
+        for ev in visible_events_for_row(row):
             if ev.get("text"):
                 lines.append(f"{ev.get('speaker', 'A')}: {ev['text']}")
     return "\n".join(lines)

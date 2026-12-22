@@ -309,6 +309,10 @@ class TestG1CalibrationArtifact(unittest.TestCase):
             "float_string_1.0_2.0_human_ratings_parsed_and_h2_correct",
             "blank_incomplete_rater_rows_fail_closed_H3",
             "d_a4_perfect_with_c_normal_over_10pct_rejected_not_penalized",
+            "visibility_empty_displayed_hides_duplicate_in_both_renderers",
+            "human_example_mimicry_non_binary_0_5_rejected",
+            "human_h2_combined_per_rater_split_rejection_counts_two",
+            "human_h3_user_reply_required_only_on_user_items",
             "precondition_violating_rerank_candidates_rejected_never_selected",
             "omitted_human_freeze_flag_cli_fails_closed",
             "negative_outputs_replay_honest_and_fail_closed",
@@ -324,6 +328,10 @@ class TestG1CalibrationArtifact(unittest.TestCase):
         self.assertEqual(c["model_calls"], 0)
         self.assertEqual(c["screening_j4"]["required_keys"], list(indep.SCREENING_KEYS))
         self.assertEqual(c["human_gates"]["h3"]["required_columns"], list(indep.HUMAN_REQUIRED_COLUMNS))
+        self.assertTrue(c["visibility_selector"]["empty_list_is_sentinel"])
+        self.assertTrue(c["visibility_selector"]["never_falls_back_to_parsed_when_displayed_present"])
+        self.assertTrue(c["human_gates"]["h2"]["example_mimicry_binary_0_1"])
+        self.assertTrue(c["human_gates"]["h3"]["user_reply_quality_required_only_on_user_items"])
         self.assertEqual(c["rerank_policy"]["max_total_calls_if_scaled"], 336)
         for rel, expected in c["locked_artifact_sha256"].items():
             path = STAGE_A4 / rel

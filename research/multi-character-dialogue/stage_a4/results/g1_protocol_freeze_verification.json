@@ -1,0 +1,149 @@
+{
+  "schema": "engawa-g1-protocol-freeze-verification-v1",
+  "experiment_id": "G1-PROTOCOL-FREEZE-001 + G1-HUMAN-GATE-FREEZE-001 + G1-RENDER-E2E-001",
+  "goal_id": "G1",
+  "goal_title": "????????",
+  "verified_jst": "2026-12-22T23:16:31+09:00",
+  "goal_status": "RESEARCHING",
+  "passed": false,
+  "achieved": false,
+  "achieved_claim": false,
+  "g1_evidence": false,
+  "gpu_used": false,
+  "gpu_cu_spent": 0.0,
+  "model_calls": 0,
+  "paid_api_calls": 0,
+  "paid_api_usd": 0.0,
+  "independent_audit_completed": false,
+  "gpu_spend_authorized": false,
+  "experiments": {
+    "G1-PROTOCOL-FREEZE-001": {
+      "shared_selector": "stage_a4/scripts/g1_visibility.py:visible_events_for_row",
+      "callers": [
+        "stage_a4/scripts/g1_run_single_event.py:render_blinded_dialogue",
+        "stage_a4/scripts/g1_eval_prep.py:visible_events_for_row/render_conversation"
+      ],
+      "empty_displayed_is_sentinel": true,
+      "never_falls_back_to_parsed_when_displayed_present": true,
+      "regression_tests": "stage_a4/scripts/test_g1_protocol_freeze.py"
+    },
+    "G1-HUMAN-GATE-FREEZE-001": {
+      "example_mimicry_binary_0_1": true,
+      "h2_combined_per_rater_rejection": "naturalness_jp_1to5 <= 2.0 or example_mimicry_0_1 >= 1.0",
+      "h3_user_reply_required_only_on_user_items": true,
+      "h3_metadata_fields": [
+        "has_user_turn",
+        "user_turns"
+      ],
+      "h3_unknown_metadata_fails_closed": true
+    },
+    "G1-RENDER-E2E-001": {
+      "stub_model_main_e2e": true,
+      "rows_generated": 144,
+      "unresolved_duplicates_suppressed": 32,
+      "guard_rejections": 64,
+      "both_renderers_agree_and_hide_unresolved_duplicates": true,
+      "judge_contract_structural_pass": true,
+      "human_contract_item_aware_pass": true
+    },
+    "G1-REAUDIT-GATE-001": {
+      "fresh_independent_audit_required": true,
+      "independent_audit_completed": false,
+      "rerun_status": "PREREGISTERED_PENDING_EXPLICIT_AUTHORIZATION",
+      "gpu_spend_authorized": false,
+      "old_audit_superseded_commit": "6885d14033ead4d877b98ca0a519226f0ea65edc"
+    }
+  },
+  "tests": {
+    "full_stage_a4_unit_suite": {
+      "tests_run": 92,
+      "result": "OK"
+    },
+    "new_regression_tests": {
+      "file": "stage_a4/scripts/test_g1_protocol_freeze.py",
+      "tests_run": 9,
+      "result": "OK"
+    },
+    "calibration": {
+      "passed": true,
+      "failed_checks": [],
+      "checks": 21
+    },
+    "self_audit": {
+      "eval_substrate_passed_self_audit": true,
+      "failed_checks": [],
+      "checks": 42
+    },
+    "contract_locked_artifacts": 10
+  },
+  "sha256": {
+    "scripts/g1_visibility.py": "b63957073105adf4b8d67621a05ff0594f7946514c3c9fe8ff0353254be3b279",
+    "scripts/g1_run_single_event.py": "2231b08dc5bb85c9e26da7ad3909e0c7bd6860b8f45cb5fb814349a5a215bc70",
+    "scripts/g1_eval_prep.py": "ea65bd784103bfdf9a29446c127799c1b9735ff9f01f6a974df3cc91a9fb51a5",
+    "scripts/g1_eval_indep.py": "20c7ee92b186103934c6e440375ea014847130b7521792503d0ba5770cfcdb79",
+    "scripts/g1_adversarial_calibration.py": "a767ad30a1a76e02cacb6c69889e4f0f01c6d68b37ef7eae567ce66504481d8e",
+    "scripts/g1_self_audit.py": "a27345147109414c9842561b927c22dadbcdc8312022059b8c9eef6e81ccf3b9",
+    "scripts/test_g1_protocol_freeze.py": "b1177c4497759a35982f595d386849f07579fd2adcda5f2412f5c60ce10b3406",
+    "human_eval/g1_human_scoring_key.json": "df8d74d0f9d48aa0e7a9e10f77ee54b7611c07066f29f6b692d51632f1c64dc5",
+    "results/g1_protocol_conformance_contract.json": "f27cd3c0080f84b61191bf7cafd20580018b3a9689138018c5d96c651c6478a7",
+    "results/g1_adversarial_calibration.json": "312c9cb7a50280378e1f5e3b20760b4e48512db9f64e763f6b71fb6c2d3ace65",
+    "results/g1_self_audit.json": "093ebc77bf1b3f6f20cb06494975a4fca9ae63d41b8a741f1b0dfa7fcdc669bf",
+    "results/g1_a4_e1_rerun_preregistration.json": "87b4c3fd4e80b78702d6e04bbf578d91f52d7aae07f4bd656cb48f4db0dbd9e7",
+    "G1_PROTOCOL_FREEZE_REPORT.md": "d6feb54eab696e7105c875db1adeec1418f08e9a486ab49788532955fb6acf31"
+  },
+  "artifact_checks": {
+    "changed_files": [
+      "research/multi-character-dialogue/stage_a4/G1_PROTOCOL_FREEZE_REPORT.md",
+      "research/multi-character-dialogue/stage_a4/scripts/g1_visibility.py",
+      "research/multi-character-dialogue/stage_a4/scripts/g1_run_single_event.py",
+      "research/multi-character-dialogue/stage_a4/scripts/g1_eval_prep.py",
+      "research/multi-character-dialogue/stage_a4/scripts/g1_eval_indep.py",
+      "research/multi-character-dialogue/stage_a4/scripts/g1_adversarial_calibration.py",
+      "research/multi-character-dialogue/stage_a4/scripts/g1_self_audit.py",
+      "research/multi-character-dialogue/stage_a4/scripts/test_g1_protocol_freeze.py",
+      "research/multi-character-dialogue/stage_a4/scripts/test_g1_protocol_conformance.py",
+      "research/multi-character-dialogue/stage_a4/scripts/test_g1_eval_prep.py",
+      "research/multi-character-dialogue/stage_a4/human_eval/g1_human_scoring_key.json",
+      "research/multi-character-dialogue/stage_a4/results/g1_protocol_conformance_contract.json",
+      "research/multi-character-dialogue/stage_a4/results/g1_adversarial_calibration.json",
+      "research/multi-character-dialogue/stage_a4/results/g1_eval_indep_status.json",
+      "research/multi-character-dialogue/stage_a4/results/g1_self_audit.json",
+      "research/multi-character-dialogue/stage_a4/results/g1_a4_e1_rerun_preregistration.json",
+      "research/multi-character-dialogue/stage_a4/results/g1_protocol_freeze_verification.json"
+    ],
+    "crlf_files": [],
+    "lf_only": true,
+    "canonical_ledgers_modified": false,
+    "canonical_ledgers_git_dirty": "",
+    "canonical_ledger_changes_from_work_base": [],
+    "closure_patch_files": [
+      "research/multi-character-dialogue/stage_a4/G1_PROTOCOL_FREEZE_REPORT.md",
+      "research/multi-character-dialogue/stage_a4/scripts/g1_visibility.py",
+      "research/multi-character-dialogue/stage_a4/scripts/g1_run_single_event.py",
+      "research/multi-character-dialogue/stage_a4/scripts/g1_eval_prep.py",
+      "research/multi-character-dialogue/stage_a4/scripts/g1_eval_indep.py",
+      "research/multi-character-dialogue/stage_a4/scripts/g1_adversarial_calibration.py",
+      "research/multi-character-dialogue/stage_a4/scripts/g1_self_audit.py",
+      "research/multi-character-dialogue/stage_a4/scripts/test_g1_protocol_freeze.py",
+      "research/multi-character-dialogue/stage_a4/scripts/test_g1_protocol_conformance.py",
+      "research/multi-character-dialogue/stage_a4/scripts/test_g1_eval_prep.py",
+      "research/multi-character-dialogue/stage_a4/human_eval/g1_human_scoring_key.json",
+      "research/multi-character-dialogue/stage_a4/results/g1_protocol_conformance_contract.json",
+      "research/multi-character-dialogue/stage_a4/results/g1_adversarial_calibration.json",
+      "research/multi-character-dialogue/stage_a4/results/g1_eval_indep_status.json",
+      "research/multi-character-dialogue/stage_a4/results/g1_self_audit.json",
+      "research/multi-character-dialogue/stage_a4/results/g1_a4_e1_rerun_preregistration.json",
+      "research/multi-character-dialogue/stage_a4/results/g1_protocol_freeze_verification.json"
+    ]
+  },
+  "rerun_status": "PREREGISTERED_PENDING_EXPLICIT_AUTHORIZATION",
+  "gpu_spend_authorization": {
+    "authorized": false,
+    "status": "PENDING_FRESH_INDEPENDENT_READ_ONLY_AUDIT_OF_CURRENT_CLOSURE_PATCH"
+  },
+  "limitations": [
+    "This is a CPU-only self-verification artifact, not an independent audit.",
+    "No real model generation, no GPU, no judge ratings, no human ratings, no paid API.",
+    "G1 remains RESEARCHING with passed=false, achieved=false, achieved_claim=false, g1_evidence=false."
+  ]
+}

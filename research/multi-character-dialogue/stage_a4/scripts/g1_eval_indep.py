@@ -85,6 +85,7 @@ HUMAN_FIVE_POINT_COLUMNS = (
     "user_reply_quality_1to5",
     "overall_g1_1to5",
 )
+NA_MARKERS = {"", "n/a", "na", "n.a.", "-", "—", "‐", "なし", "該当なし"}
 EPS = 1e-12
 
 
@@ -315,6 +316,47 @@ def parse_human_number(value, field: str = "value") -> float:
     return fv
 
 
+def _is_na_marker(value) -> bool:
+    if not isinstance(value, str):
+        return False
+    return unicodedata.normalize("NFKC", value).strip().lower() in NA_MARKERS
+
+
+def _is_blank_or_na(value) -> bool:
+    if value is None:
+        return True
+    if isinstance(value, str):
+        return _is_na_marker(value)
+    return False
+
+
+def _sample_has_user_turn(meta: dict) -> bool:
+    """Resolve user-turn metadata; unknown/undeclared metadata fails closed (requires urq)."""
+    if not isinstance(meta, dict):
+        return True
+    if "has_user_turn" in meta:
+        v = meta["has_user_turn"]
+        return v if isinstance(v, bool) else True
+    if "user_present" in meta:
+        v = meta["user_present"]
+        return v if isinstance(v, bool) else True
+    if "user_turns" in meta:
+        v = meta["user_turns"]
+        if isinstance(v, bool):
+            return v
+        if isinstance(v, (list, tuple, set, dict)):
+            return bool(v)
+        if isinstance(v, (int, float)):
+            return v > 0
+        return True
+    if "user_texts" in meta:
+        v = meta["user_texts"]
+        return bool(v) if isinstance(v, (list, tuple)) else True
+    if "user_text" in meta:
+        return bool(meta["user_text"])
+    return True
+
+
 def _validate_human_key(key: dict) -> dict:
     if not isinstance(key, dict) or not isinstance(key.get("samples"), list):
         raise ValueError("human scoring key missing samples list")
@@ -356,6 +398,7 @@ def apply_human_gates(ratings: dict, frozen_before_unblind: bool) -> dict:
     parsed_rows: dict[str, list[dict]] = {}
     for sid in sorted(sample_meta):
         rows = ratings.get(sid, [])
+        has_user_turn = _sample_has_user_turn(sample_meta[sid])
         if not isinstance(rows, list):
             row_errors.append({"type": "rows_not_list", "sample_id": sid})
             rows = []
@@ -378,13 +421,25 @@ def apply_human_gates(ratings: dict, frozen_before_unblind: bool) -> dict:
             parsed_row = {"rater_id": rid}
             row_ok = True
             for col in HUMAN_REQUIRED_COLUMNS:
+                is_user_reply_col = col == "user_reply_quality_1to5"
+                required_col = (not is_user_reply_col) or has_user_turn
                 if col not in row:
-                    row_errors.append({"type": "missing_column", "sample_id": sid, "rater_id": rid, "column": col})
-                    row_ok = False
+                    if required_col:
+                        row_errors.append({"type": "missing_column", "sample_id": sid, "rater_id": rid, "column": col})
+                        row_ok = False
+                    else:
+                        parsed_row[col] = None
                     continue
                 raw_val = row.get(col)
+                if is_user_reply_col and not has_user_turn and _is_blank_or_na(raw_val):
+                    parsed_row[col] = None
+                    continue
                 if raw_val is None or (isinstance(raw_val, str) and not raw_val.strip()):
                     row_errors.append({"type": "blank_value", "sample_id": sid, "rater_id": rid, "column": col})
+                    row_ok = False
+                    continue
+                if is_user_reply_col and has_user_turn and _is_na_marker(raw_val):
+                    row_errors.append({"type": "na_on_user_item", "sample_id": sid, "rater_id": rid, "column": col})
                     row_ok = False
                     continue
                 try:
@@ -400,9 +455,9 @@ def apply_human_gates(ratings: dict, frozen_before_unblind: bool) -> dict:
                         {"type": "out_of_range", "sample_id": sid, "rater_id": rid, "column": col, "value": num}
                     )
                     row_ok = False
-                if col == "example_mimicry_0_1" and not (0.0 <= num <= 1.0):
+                if col == "example_mimicry_0_1" and num not in (0.0, 1.0):
                     row_errors.append(
-                        {"type": "out_of_range", "sample_id": sid, "rater_id": rid, "column": col, "value": num}
+                        {"type": "non_binary_value", "sample_id": sid, "rater_id": rid, "column": col, "value": num}
                     )
                     row_ok = False
                 parsed_row[col] = num
@@ -463,9 +518,12 @@ def apply_human_gates(ratings: dict, frozen_before_unblind: bool) -> dict:
             if not rs:
                 continue
             n_rows = len(rs)
-            nouns = sum(1 for r in rs if r["naturalness_jp_1to5"] <= 2.0)
-            mimic_votes = sum(1 for r in rs if r["example_mimicry_0_1"] >= 1.0)
-            if nouns > n_rows / 2 or mimic_votes > n_rows / 2:
+            rejecting = sum(
+                1
+                for r in rs
+                if r["naturalness_jp_1to5"] <= 2.0 or r["example_mimicry_0_1"] >= 1.0
+            )
+            if rejecting > n_rows / 2:
                 bad += 1
         h2_bad_counts[cond] = bad
         h2_rates[cond] = bad / 16.0
@@ -526,6 +584,9 @@ def build_status(
             "paired_bootstrap_resamples": BOOTSTRAP_RESAMPLES,
             "paired_bootstrap_seed": BOOTSTRAP_SEED,
             "f4_user_reply_null_fix": "user_reply_quality must be non-null on every user-present item; null raises USER_REPLY_NULL_ON_USER_PRESENT",
+            "h2_rejection_rule": "combined per-rater: naturalness_jp_1to5 <= 2.0 or example_mimicry_0_1 >= 1.0",
+            "h3_user_reply_rule": "user_reply_quality_1to5 required only on metadata has_user_turn items; blank/N/A allowed on non-user items; unknown metadata fails closed",
+            "example_mimicry_scale": [0, 1],
             "j4_screening_contract": {
                 "required_methods": ["C_normal", "D_A4"],
                 "required_keys": list(SCREENING_KEYS),

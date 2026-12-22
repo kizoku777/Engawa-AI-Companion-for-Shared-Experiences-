@@ -19,6 +19,12 @@
   "paired_bootstrap_resamples": 10000,
   "paired_bootstrap_seed": 20261222,
   "f4_user_reply_null_fix": "user_reply_quality must be non-null on every user-present item; null raises USER_REPLY_NULL_ON_USER_PRESENT",
+  "h2_rejection_rule": "combined per-rater: naturalness_jp_1to5 <= 2.0 or example_mimicry_0_1 >= 1.0",
+  "h3_user_reply_rule": "user_reply_quality_1to5 required only on metadata has_user_turn items; blank/N/A allowed on non-user items; unknown metadata fails closed",
+  "example_mimicry_scale": [
+    0,
+    1
+  ],
   "j4_screening_contract": {
     "required_methods": [
       "C_normal",

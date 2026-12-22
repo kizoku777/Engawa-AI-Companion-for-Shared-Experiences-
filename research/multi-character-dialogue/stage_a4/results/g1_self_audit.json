@@ -2,7 +2,7 @@
   "schema": "engawa-g1-self-audit-v1",
   "goal_id": "G1",
   "experiment_id": "G1-AUDIT-002-CPU-SELF-AUDIT",
-  "generated_jst": "2026-12-22T23:00:05+09:00",
+  "generated_jst": "2026-12-22T23:15:19+09:00",
   "audit_role": "SELF_AUDIT_NOT_INDEPENDENT",
   "independent_audit_required": true,
   "gpu_allowed_before_independent_audit": false,
@@ -454,7 +454,7 @@
       "detail": {
         "passed": true,
         "failed_checks": [],
-        "checks": 17
+        "checks": 21
       }
     },
     {
@@ -464,11 +464,14 @@
         "locked_artifacts": [
           "scripts/g1_run_single_event.py",
           "scripts/g1_eval_indep.py",
+          "scripts/g1_eval_prep.py",
+          "scripts/g1_visibility.py",
           "scripts/g1_rerank_policy.py",
           "results/g1_rerank_alt_preregistration.json",
           "results/g1_preregistration.json",
           "results/g1_judge_rubric.json",
-          "results/g1_rejection_taxonomy.json"
+          "results/g1_rejection_taxonomy.json",
+          "human_eval/g1_human_scoring_key.json"
         ],
         "all_hashes_match": true
       }
@@ -515,7 +518,7 @@
     "g1_judge_rubric.json": "bf9ef2262b83b9f2168e654caa053d0d228462ad0cfd37f325e74c6ec4ebfb92",
     "g1_rejection_taxonomy.json": "ec43509bb3a305159e60a4205f91026be445694f7377470c3a65b03c206bb3cf",
     "g1_human_rating_sheet.csv": "fd4755400d753aa12b54c833de4d3426496eef1f06de2b0cc2a87be6f4b601c2",
-    "g1_human_scoring_key.json": "68360e564b842801c12c5f72a23281669fda7bb60e216d995cd22e0ec4c0372f",
+    "g1_human_scoring_key.json": "df8d74d0f9d48aa0e7a9e10f77ee54b7611c07066f29f6b692d51632f1c64dc5",
     "g1_failure_audit.json": "487072e3eee44d2c51e67faa9b12c976247839b96f87af77d5381e786f1e07df",
     "g1_diag_e1.json": "303480215d4d52badccdc6ed7c86514eb6def4a49c5920c36cef2a075a5202e5",
     "g1_dataset_provenance.json": "aecd1b5b097fa1f37f39849a13c46afdf871771e955ac9aec46cbc623929e80b",
@@ -523,12 +526,14 @@
     "g1_alignment_hard_negatives.jsonl": "432f56f48dc4306df33ab0e12cc18c8641e4fc0ec7d467f9df8da1c66079b499",
     "g1_ledger_reconciliation.json": "797c89fb8c2ad59992e83a9722a740c07ee1e88b98ed8fdc1829d5ea8b6f2854",
     "g1_rerank_alt_preregistration.json": "006aeb40ed02cd6555dad99ee0fe17b1354d6def6216ec0c605d41dbe24bfc44",
-    "g1_eval_indep_status.json": "83295efd9c2f6fdfc7c743a23e1628df800e805579087687b1dcb28080c1fbd4",
-    "g1_run_single_event.py": "e93d6906307d75abe2dd5eca36ea85160a1f6cff9b63a965f795bdb76dc798a4",
+    "g1_eval_indep_status.json": "6c39910f146cdfb230bb08084c6cb56c2843b8fb75343deb09f95d1d41ca81dd",
+    "g1_run_single_event.py": "2231b08dc5bb85c9e26da7ad3909e0c7bd6860b8f45cb5fb814349a5a215bc70",
+    "g1_eval_prep.py": "ea65bd784103bfdf9a29446c127799c1b9735ff9f01f6a974df3cc91a9fb51a5",
+    "g1_visibility.py": "b63957073105adf4b8d67621a05ff0594f7946514c3c9fe8ff0353254be3b279",
     "g1_rerank_policy.py": "015d2ab09033a6fd61f2b9f3df5a9813f33a9852922eaaa8d482fb31683f3024",
-    "g1_eval_indep.py": "ad9f1e5cbab35b4ff014da2a9b9002fbdab8c6a87afba7382e8bbf45bc1b9285",
-    "g1_adversarial_calibration.json": "a2f8e1fa69e06f58391cc1f2553b79174d8a343c3a933482896f45979eb7b36b",
-    "g1_protocol_conformance_contract.json": "149b437b7e06b1a995e9371923d03e8eaf96ff695a8ab892c587fd8a39af73d7"
+    "g1_eval_indep.py": "20c7ee92b186103934c6e440375ea014847130b7521792503d0ba5770cfcdb79",
+    "g1_adversarial_calibration.json": "312c9cb7a50280378e1f5e3b20760b4e48512db9f64e763f6b71fb6c2d3ace65",
+    "g1_protocol_conformance_contract.json": "f27cd3c0080f84b61191bf7cafd20580018b3a9689138018c5d96c651c6478a7"
   },
   "g1_decision": {
     "goal_status": "RESEARCHING",

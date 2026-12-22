@@ -35,6 +35,7 @@ from g1_authored_contexts import (  # noqa: E402
     make_g1_contexts,
     validate_g1_contexts,
 )
+from g1_visibility import visible_events_for_row  # noqa: E402
 
 METHODS = ("C_normal", "D_A3", "D_A4")
 DEFAULT_N_CTX = 16
@@ -102,17 +103,17 @@ def context_summary(ctx: dict) -> str:
     )
 
 
+def context_has_user_turn(context_index: int) -> bool:
+    """Preregistered user-turn schedule: turns 1/2 for every third context."""
+    return int(context_index) % 3 == 0
+
+
+def context_user_turns(context_index: int) -> list[int]:
+    return [1, 2] if context_has_user_turn(context_index) else []
+
+
 def render_utterance(speaker, text: str) -> str:
     return f"{speaker}: {text}"
-
-
-def visible_events_for_row(row: dict) -> list[dict]:
-    method = row.get("method")
-    if method in ("D_A3", "D_A4") and row.get("displayed_this_turn"):
-        return list(row.get("displayed_this_turn") or [])
-    if method in ("D_A3", "D_A4") and row.get("accepted"):
-        return list(row.get("accepted") or [])
-    return list(row.get("parsed") or [])
 
 
 def render_conversation(rows: list[dict]) -> str:
@@ -157,8 +158,9 @@ def build_blind_items(n_ctx: int, seed: int, teacher_path: Path | None = None):
         status = "INCOMPLETE_TEACHER_OUTPUTS" if missing else "POPULATED_FROM_G1_SINGLE_EVENT_OUTPUTS"
 
     items = []
-    for ctx in contexts:
+    for idx, ctx in enumerate(contexts):
         cid = ctx["context_id"]
+        user_turns = context_user_turns(idx)
         for method in METHODS:
             rows = teacher.get((cid, method), []) if teacher_path is not None else []
             dialogue = render_conversation(rows) if rows else ""
@@ -170,6 +172,8 @@ def build_blind_items(n_ctx: int, seed: int, teacher_path: Path | None = None):
                     "context_summary": context_summary(ctx),
                     "dialogue": dialogue,
                     "turns_present": len(rows),
+                    "has_user_turn": bool(user_turns),
+                    "user_turns": list(user_turns),
                 }
             )
 
@@ -265,6 +269,8 @@ def write_outputs(samples, contexts, status, missing, out_dir: Path, seed: int, 
                 "method_hidden": True,
                 "_method": s["method"],
                 "turns_present": s["turns_present"],
+                "has_user_turn": bool(s.get("has_user_turn")),
+                "user_turns": list(s.get("user_turns") or []),
             }
             for s in samples
         ],

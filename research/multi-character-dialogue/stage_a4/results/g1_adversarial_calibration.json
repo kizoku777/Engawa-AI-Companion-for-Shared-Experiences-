@@ -75,6 +75,14 @@
       }
     },
     {
+      "check_id": "visibility_empty_displayed_hides_duplicate_in_both_renderers",
+      "passed": true,
+      "detail": {
+        "runner": "A: VISIBLE_ROW_TEXT\nユーザー: 今のキャラ誰？",
+        "prep": "A: VISIBLE_ROW_TEXT\nユーザー: 今のキャラ誰？"
+      }
+    },
+    {
       "check_id": "golden_judge_fixture_passes_all_J_gates",
       "passed": true,
       "detail": {
@@ -191,6 +199,64 @@
             "sample_id": "G1H_001",
             "rater_id": "r2",
             "column": "overall_g1_1to5"
+          }
+        ]
+      }
+    },
+    {
+      "check_id": "human_example_mimicry_non_binary_0_5_rejected",
+      "passed": true,
+      "detail": {
+        "gates": {
+          "H1_non_inferior_naturalness": true,
+          "H2_no_majority_rejection": true,
+          "H3_no_placeholder_or_missing_scores": false
+        },
+        "errors": [
+          {
+            "type": "non_binary_value",
+            "sample_id": "G1H_001",
+            "rater_id": "r1",
+            "column": "example_mimicry_0_1",
+            "value": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "check_id": "human_h2_combined_per_rater_split_rejection_counts_two",
+      "passed": true,
+      "detail": {
+        "h2_bad_counts": {
+          "D_A4": 2,
+          "C_normal": 0
+        },
+        "h2_rates": {
+          "D_A4": 0.125,
+          "C_normal": 0.0
+        },
+        "gates": {
+          "H1_non_inferior_naturalness": false,
+          "H2_no_majority_rejection": false,
+          "H3_no_placeholder_or_missing_scores": true
+        }
+      }
+    },
+    {
+      "check_id": "human_h3_user_reply_required_only_on_user_items",
+      "passed": true,
+      "detail": {
+        "item_aware_gates": {
+          "H1_non_inferior_naturalness": true,
+          "H2_no_majority_rejection": true,
+          "H3_no_placeholder_or_missing_scores": true
+        },
+        "user_blank_errors": [
+          {
+            "type": "blank_value",
+            "sample_id": "G1H_001",
+            "rater_id": "r1",
+            "column": "user_reply_quality_1to5"
           }
         ]
       }
