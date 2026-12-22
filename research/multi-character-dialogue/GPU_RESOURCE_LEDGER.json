@@ -1,34 +1,85 @@
 {
   "schema": "engawa-gpu-resource-ledger-v1",
-  "updated": "2026-12-22T11:10:00+09:00",
+  "updated": "2026-12-22T11:44:00+09:00",
   "branch": "research/multi-character-dialogue",
   "budget": {
     "gpu_cu_total_cap": 80,
     "reserve_min_cu": 30,
     "additional_cu_purchase": false,
     "rate_note": "Colab L4 official CLI; observed rate ~2.73 CU/hr while active",
-    "intermediate_review_points_cu": [20, 40, 60, 70]
+    "intermediate_review_points_cu": [
+      20,
+      40,
+      60,
+      70
+    ]
   },
   "usage": {
     "stage_a2_cu": 7.89,
     "stage_a3_cu": 4.21,
-    "total_used_cu": 12.1,
-    "remaining_cu": 67.9,
+    "total_used_cu": 12.82,
+    "remaining_cu": 67.18,
     "stage_a3_breakdown": [
-      {"token": "a3a+a3b teacher/judge", "cu": 1.89},
-      {"token": "a3c failed realtime attempt 0.41min", "cu": 0.95},
-      {"token": "a3d completed 30.35min realtime demo", "cu": 1.37}
+      {
+        "token": "a3a+a3b teacher/judge",
+        "cu": 1.89
+      },
+      {
+        "token": "a3c failed realtime attempt 0.41min",
+        "cu": 0.95
+      },
+      {
+        "token": "a3d completed 30.35min realtime demo",
+        "cu": 1.37
+      }
     ],
-    "note": "CU tracked by Colab balance deltas in stage_a3/logs/cu_usage_log.jsonl and stage_a2/GPU_RESOURCE_LEDGER.json; no double counting."
+    "note": "CU tracked by Colab balance deltas in stage_a3/logs/cu_usage_log.jsonl and stage_a2/GPU_RESOURCE_LEDGER.json; no double counting.",
+    "stage_a4_attempted_cu": 0.36,
+    "stage_a4_note": "A4-E1 GPU attempt: T4 batch12 OOM (14.56GiB), T4 bf16 compute too slow (>4min first batch); L4 allocation hung twice; stopped; 0 outputs; 0.36 CU spent; active 0, balance 258.61.",
+    "stage_a4_cu_attempted": 0.36
   },
   "current_balance": {
-    "balance_cu": 258.97,
+    "balance_cu": 258.61,
     "rate_cu_per_hr": 0.0,
     "active_assignments": 0,
     "sessions": [],
     "reserve_ok": true,
-    "verified_at_jst": "2026-12-22T10:58:02+09:00"
+    "verified_at_jst": "2026-12-22T11:44:00+09:00"
   },
-  "paid_api": {"calls": 0, "usd_spent": 0},
-  "artifacts": ["stage_a2/GPU_RESOURCE_LEDGER.json", "stage_a3/GPU_RESOURCE_LEDGER.json", "stage_a3/logs/cu_usage_log.jsonl"]
+  "paid_api": {
+    "calls": 0,
+    "usd_spent": 0
+  },
+  "artifacts": [
+    "stage_a2/GPU_RESOURCE_LEDGER.json",
+    "stage_a3/GPU_RESOURCE_LEDGER.json",
+    "stage_a3/logs/cu_usage_log.jsonl"
+  ],
+  "stage_a4": {
+    "cu_used": 0.36,
+    "balance_start_cu": 258.97,
+    "balance_end_cu": 258.61,
+    "sessions": [
+      {
+        "session": "engawa-mcd-a4e1",
+        "gpu": "T4 14.56GiB",
+        "status": "terminated_by_agent",
+        "cu_delta": 0.36,
+        "note": "A4-E1 attempt: batch12 OOM; second run batch4/nctx8 on T4 with bf16 compute emulation ran >4min with no completed batch; stopped; no output saved"
+      },
+      {
+        "session": "engawa-mcd-a4e1l4",
+        "gpu": "L4",
+        "status": "allocation_hung_terminated",
+        "cu_delta": 0.0
+      },
+      {
+        "session": "engawa-mcd-a4e1l4b",
+        "gpu": "L4",
+        "status": "allocation_hung_terminated",
+        "cu_delta": 0.0
+      }
+    ],
+    "outcome": "A4-E1_GPU_BLOCKED_NO_RESULT"
+  }
 }

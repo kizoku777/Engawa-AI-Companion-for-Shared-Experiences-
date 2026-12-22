@@ -1,13 +1,18 @@
 {
   "schema": "engawa-experiment-ledger-v1",
-  "updated": "2026-12-22T11:12:00+09:00",
+  "updated": "2026-12-22T11:44:00+09:00",
   "branch": "research/multi-character-dialogue",
   "base_commit_stage_a2": "a99c234540043fbd2ea1735bfc6a40ebbf3228a8",
   "stage_a3_commit": "aa8073f73dda28f78c8db049116c9b6f2c671ed0",
   "experiments": [
     {
       "id": "A3-AUDIT-001",
-      "goal_ids": ["G1", "G3", "G4", "G9"],
+      "goal_ids": [
+        "G1",
+        "G3",
+        "G4",
+        "G9"
+      ],
       "date": "2026-12-22",
       "hypothesis": "Stage A2 failures are caused by prompt example lines, parser defaults, missing history/memory/state, weak ack condition and future-event guessing rather than purely model capability.",
       "setup": "Independent recount of stage_a2/results/commentary_realtime.jsonl (642 lines/222 events) + code audit.",
@@ -15,11 +20,20 @@
       "verdict": "PASSED_AUDIT",
       "gpu_cu": 0.0,
       "tokens": 0,
-      "evidence": ["stage_a3/A3_INDEPENDENT_AUDIT.md", "stage_a3/A3_BASELINE_FAILURES.json"]
+      "evidence": [
+        "stage_a3/A3_INDEPENDENT_AUDIT.md",
+        "stage_a3/A3_BASELINE_FAILURES.json"
+      ]
     },
     {
       "id": "A3-CONT-001",
-      "goal_ids": ["G1", "G2", "G4", "G6", "G8"],
+      "goal_ids": [
+        "G1",
+        "G2",
+        "G4",
+        "G6",
+        "G8"
+      ],
       "date": "2026-12-22",
       "hypothesis": "State-aware prompt/engine improves example-mimicry, turn-taking, model field explicitness and memory citation.",
       "setup": "16 contexts x 3 turns, C_normal vs D_continuous, Qwen3-8B 4bit teacher; blind independent Qwen2.5-14B judge 32 dialogues.",
@@ -27,11 +41,18 @@
       "verdict": "MIXED_NEGATIVE_QUALITY",
       "gpu_cu": 1.2,
       "tokens": 139662,
-      "evidence": ["stage_a3/CONTINUOUS_DIALOGUE_REPORT.md", "stage_a3/results/continuous_metrics.json", "stage_a3/results/continuous_judge.jsonl"]
+      "evidence": [
+        "stage_a3/CONTINUOUS_DIALOGUE_REPORT.md",
+        "stage_a3/results/continuous_metrics.json",
+        "stage_a3/results/continuous_judge.jsonl"
+      ]
     },
     {
       "id": "A3-LOOK-001",
-      "goal_ids": ["G10", "G11"],
+      "goal_ids": [
+        "G10",
+        "G11"
+      ],
       "date": "2026-12-22",
       "hypothesis": "Variable-length multi-utterance lookahead reduces API calls >=30% without future-screen hallucination.",
       "setup": "8 contexts x schemes A-G (1/2/4/6/8/variable/variable+replan), Qwen3-8B 4bit teacher; 90s offline schedule simulation with actual events.",
@@ -39,11 +60,17 @@
       "verdict": "PASSED_EFFICIENCY_MIXED_QUALITY",
       "gpu_cu": 0.3,
       "tokens": 97344,
-      "evidence": ["stage_a3/STREAMING_LOOKAHEAD_REPORT.md", "stage_a3/results/lookahead_metrics.json"]
+      "evidence": [
+        "stage_a3/STREAMING_LOOKAHEAD_REPORT.md",
+        "stage_a3/results/lookahead_metrics.json"
+      ]
     },
     {
       "id": "A3-PREF-001",
-      "goal_ids": ["G1", "G2"],
+      "goal_ids": [
+        "G1",
+        "G2"
+      ],
       "date": "2026-12-22",
       "hypothesis": "Good-vs-good preference ranking can be learned from independent LLM judge labels.",
       "setup": "20 contexts x 6 candidates = 120, judged 120/120; context-group split train 12/dev 1/test 7 ctx; heuristic/TF-IDF/e5-small Ridge & pairwise logistic.",
@@ -51,11 +78,17 @@
       "verdict": "PILOT_PROMISING_SMALL_SAMPLE",
       "gpu_cu": 0.4,
       "tokens": 59950,
-      "evidence": ["stage_a3/PREFERENCE_LEARNING_REPORT.md", "stage_a3/results/preference_metrics.json"]
+      "evidence": [
+        "stage_a3/PREFERENCE_LEARNING_REPORT.md",
+        "stage_a3/results/preference_metrics.json"
+      ]
     },
     {
       "id": "A3-LONG-001",
-      "goal_ids": ["G7", "G8"],
+      "goal_ids": [
+        "G7",
+        "G8"
+      ],
       "date": "2026-12-22",
       "hypothesis": "Bounded 3-edge relationship and shared memory state persist over long simulated days and respect deletion.",
       "setup": "3 pairs x days 1/7/30/90/180, Qwen3-8B 4bit; authored shared event schedule updates relationships; deletion checks.",
@@ -63,11 +96,22 @@
       "verdict": "IMPLEMENTED_NOT_EMERGENT",
       "gpu_cu": 0.15,
       "tokens": 30392,
-      "evidence": ["stage_a3/LONG_TERM_RELATIONSHIP_REPORT.md", "stage_a3/results/longterm_metrics.json"]
+      "evidence": [
+        "stage_a3/LONG_TERM_RELATIONSHIP_REPORT.md",
+        "stage_a3/results/longterm_metrics.json"
+      ]
     },
     {
       "id": "A3-RT-001",
-      "goal_ids": ["G3", "G4", "G5", "G9", "G10", "G11", "G13"],
+      "goal_ids": [
+        "G3",
+        "G4",
+        "G5",
+        "G9",
+        "G10",
+        "G11",
+        "G13"
+      ],
       "date": "2026-12-22",
       "hypothesis": "A3 state engine can sustain >=30min real wall-clock chat+game commentary using pixel-only perception.",
       "setup": "0-10min casual, 10-30min self-rendered action game, pixel perception only, Qwen3-8B 4bit blocking calls, 14 user interrupts; a3d completed; a3c failed at 0.41min due dict attribute bug.",
@@ -75,11 +119,18 @@
       "verdict": "COMPLETED_BUT_QUALITY_INSUFFICIENT",
       "gpu_cu": 2.32,
       "tokens": 113351,
-      "evidence": ["stage_a3/GAME_COMMENTARY_REPORT.md", "stage_a3/results/realtime_metrics.json", "stage_a3/videos/video_report.json"]
+      "evidence": [
+        "stage_a3/GAME_COMMENTARY_REPORT.md",
+        "stage_a3/results/realtime_metrics.json",
+        "stage_a3/videos/video_report.json"
+      ]
     },
     {
       "id": "A3-AND-001",
-      "goal_ids": ["G12", "G13"],
+      "goal_ids": [
+        "G12",
+        "G13"
+      ],
       "date": "2026-12-22",
       "hypothesis": "A3 pure-Java streaming/state path integrates debug-only default-off without JVM regression.",
       "setup": "Add A3 event/parser/session + controller/memory/autonomy hooks; Gradle offline JVM full regression.",
@@ -87,11 +138,15 @@
       "verdict": "IMPLEMENTED_JVM_VERIFIED",
       "gpu_cu": 0.0,
       "tokens": 0,
-      "evidence": ["stage_a3/ANDROID_INTEGRATION_REPORT.md"]
+      "evidence": [
+        "stage_a3/ANDROID_INTEGRATION_REPORT.md"
+      ]
     },
     {
       "id": "A4-WF-001",
-      "goal_ids": ["G13"],
+      "goal_ids": [
+        "G13"
+      ],
       "date": "2026-12-22",
       "hypothesis": "Durable T3 workflow for autonomous research can be built and mock-validated without paid API/GPU.",
       "setup": "~/.t3/workflows/engawa-autonomous-research.ts; real T3 workflow engine CLI runs validate + mock-test scenarios; no agents/GPU/paid API.",
@@ -99,13 +154,94 @@
       "verdict": "VERIFIED_MOCK",
       "gpu_cu": 0.0,
       "tokens": 0,
-      "evidence": ["research/multi-character-dialogue/autonomous/workflow_mock_validation.json", "research/multi-character-dialogue/WORKFLOW_VALIDATION_REPORT.md", "research/multi-character-dialogue/autonomous/engawa-autonomous-research.ts"]
+      "evidence": [
+        "research/multi-character-dialogue/autonomous/workflow_mock_validation.json",
+        "research/multi-character-dialogue/WORKFLOW_VALIDATION_REPORT.md",
+        "research/multi-character-dialogue/autonomous/engawa-autonomous-research.ts"
+      ]
+    },
+    {
+      "id": "A4-DIAG-001",
+      "date": "2026-12-22",
+      "goal_ids": [
+        "G3",
+        "G5",
+        "G9"
+      ],
+      "title": "CPU-only diagnostic of A3 realtime repetition/topic-loop/user-delay log",
+      "setup": "stage_a4/scripts/analyze_a3_realtime_diagnostics.py on stage_a3 realtime.jsonl; no GPU/API",
+      "result": "81 spoken; consecutive bigram overlap mean 0.158, >=0.50 2 pairs, >=0.70 1; game topic-loop ratio 0.8571 vs screen-word ratio 0.0952; user explicit latency n=9 mean 36.89s median 38.13 max 99.17s; stale pre-reply mean 0.86 max 4",
+      "verdict": "DIAGNOSTIC_COMPLETED",
+      "evidence": [
+        "stage_a4/results/a3_realtime_diagnostics.json",
+        "stage_a4/A4_E1_STATUS_AND_DIAGNOSTICS.md"
+      ],
+      "gpu_cu": 0,
+      "tokens": 0
+    },
+    {
+      "id": "A4-E1-ATTEMPT",
+      "date": "2026-12-22",
+      "goal_ids": [
+        "G1",
+        "G2",
+        "G4",
+        "G5",
+        "G6"
+      ],
+      "title": "A4-E1 fresh-context three-method dialogue experiment attempt",
+      "setup": "stage_a4 scripts; fresh contexts offset=200; C_normal vs D_A3 vs D_A4; T4 14.56GiB and L4 allocation attempts",
+      "result": "BLOCKED_GPU_INFRA: T4 batch12 OOM; T4 bf16 compute too slow (first batch >4min GPU 100%); L4 allocation hung twice >150s; terminated; 0 outputs; 0.36 CU spent",
+      "verdict": "BLOCKED_NO_RESULT",
+      "evidence": [
+        "stage_a4/scripts/",
+        "stage_a4/A4_E1_STATUS_AND_DIAGNOSTICS.md",
+        "GPU_RESOURCE_LEDGER.json"
+      ],
+      "gpu_cu": 0.36,
+      "tokens": 0,
+      "next_action": "Retry on L4 when available, or T4 with bnb compute dtype float16 and batch<=2; do not report quality numbers before completion."
     }
   ],
   "next_experiments": [
-    {"id": "A4-E1", "goal_ids": ["G1", "G2", "G4", "G6"], "status": "NOT_STARTED", "description": "Fresh-context banter/repetition prompt experiment with fixed independent Judge and user-reply evaluation."},
-    {"id": "A4-E2", "goal_ids": ["G3", "G10", "G11"], "status": "NOT_STARTED", "description": "Async/low-queue prefetch + strict 3-event JSON schema + replan adaptation in a short realtime run."},
-    {"id": "A4-E3", "goal_ids": ["G5", "G9"], "status": "NOT_STARTED", "description": "Immediate user-interrupt replan and screen-anchored game commentary evaluation."},
-    {"id": "A4-E4", "goal_ids": ["G7", "G8"], "status": "NOT_STARTED", "description": "Bounded dialogue-derived relationship updates and inside-joke recall experiment."}
+    {
+      "id": "A4-E1",
+      "goal_ids": [
+        "G1",
+        "G2",
+        "G4",
+        "G6"
+      ],
+      "status": "BLOCKED_GPU_INFRA_RETRY_READY",
+      "description": "Fresh-context banter/repetition prompt experiment with fixed independent Judge and user-reply evaluation."
+    },
+    {
+      "id": "A4-E2",
+      "goal_ids": [
+        "G3",
+        "G10",
+        "G11"
+      ],
+      "status": "READY_AFTER_GPU_RETRY",
+      "description": "Async/low-queue prefetch + strict 3-event JSON schema + replan adaptation in a short realtime run."
+    },
+    {
+      "id": "A4-E3",
+      "goal_ids": [
+        "G5",
+        "G9"
+      ],
+      "status": "NOT_STARTED",
+      "description": "Immediate user-interrupt replan and screen-anchored game commentary evaluation."
+    },
+    {
+      "id": "A4-E4",
+      "goal_ids": [
+        "G7",
+        "G8"
+      ],
+      "status": "NOT_STARTED",
+      "description": "Bounded dialogue-derived relationship updates and inside-joke recall experiment."
+    }
   ]
 }

@@ -1,9 +1,17 @@
 {
   "schema": "engawa-goal-registry-v1",
-  "updated": "2026-12-22T11:10:00+09:00",
+  "updated": "2026-12-22T11:44:00+09:00",
   "branch": "research/multi-character-dialogue",
   "base_commit": "aa8073f73dda28f78c8db049116c9b6f2c671ed0",
-  "status_values": ["NOT_STARTED", "RESEARCHING", "IMPLEMENTED", "VERIFIED", "FAILED", "BLOCKED", "ACHIEVED"],
+  "status_values": [
+    "NOT_STARTED",
+    "RESEARCHING",
+    "IMPLEMENTED",
+    "VERIFIED",
+    "FAILED",
+    "BLOCKED",
+    "ACHIEVED"
+  ],
   "policies": {
     "no_achieved_without_independent_verification": true,
     "human_eval_device_real_api_are_blocked_not_achieved": true,
@@ -22,11 +30,25 @@
       "achievement_criteria": "Independent judge and blind human raters show natural Japanese at least on par with C_normal baseline; no example mimicry; no incoherent/repetitive failures.",
       "current_measurement": "A3 Pilot: example mimicry 0% (A2 23.99%), context-specific 55.73%, but independent Qwen2.5-14B judge overall 3.25 vs C_normal 3.50 (n=16). Human evaluation 0. Realtime 30.35min completed but repetitive loops observed.",
       "comparison_baseline": "A2 realtime log: example share 23.99%, fixed A-first 100%, parser defaults emotion/timing/reply_to.",
-      "evidence_files": ["stage_a3/A3_BASELINE_FAILURES.json", "stage_a3/CONTINUOUS_DIALOGUE_REPORT.md", "stage_a3/results/continuous_metrics.json", "stage_a3/results/realtime_metrics.json"],
-      "unresolved_problems": ["D_continuous judge overall below C_normal", "Human naturalness evaluation not performed", "Teacher JSON truncation / fragment recovery", "Paraphrase repetition remains"],
+      "evidence_files": [
+        "stage_a3/A3_BASELINE_FAILURES.json",
+        "stage_a3/CONTINUOUS_DIALOGUE_REPORT.md",
+        "stage_a3/results/continuous_metrics.json",
+        "stage_a3/results/realtime_metrics.json"
+      ],
+      "unresolved_problems": [
+        "D_continuous judge overall below C_normal",
+        "Human naturalness evaluation not performed",
+        "Teacher JSON truncation / fragment recovery",
+        "Paraphrase repetition remains"
+      ],
       "next_experiment": "A4 fresh-context prompt/architecture comparison (C_normal vs D_A3 vs D_A4) with fixed independent judge rubric and human-ready blind sheet.",
       "owner": "Dialogue Researcher + Independent Auditor",
-      "budget": {"gpu_cu_planned": 1.5, "tokens_planned": 150000, "status": "within 80 CU / 1B"}
+      "budget": {
+        "gpu_cu_planned": 1.5,
+        "tokens_planned": 150000,
+        "status": "within 80 CU / 1B"
+      }
     },
     {
       "id": "G2",
@@ -35,11 +57,23 @@
       "achievement_criteria": "Independent/human banter ratings significantly improve over baseline; boke/tsukkomi/joke_react are semantically appropriate and non-repetitive.",
       "current_measurement": "A3 judge joke_fresh 2.125, interaction 3.562 (C 2.188/3.625); kinds boke29/tsukkomi30/joke_react21 in D but semantic label validity not human-verified; realtime repetition loop.",
       "comparison_baseline": "A2 fixed template lines / weak ack; A3 state engine adds kinds but no judge win.",
-      "evidence_files": ["stage_a3/CONTINUOUS_DIALOGUE_REPORT.md", "stage_a3/TURN_TAKING_REPORT.md", "stage_a3/PREFERENCE_LEARNING_REPORT.md"],
-      "unresolved_problems": ["No statistically meaningful improvement in fresh independent evaluation", "Semantic repetition (socks/key/door loop)", "Preference learner overfits small synthetic labels"],
+      "evidence_files": [
+        "stage_a3/CONTINUOUS_DIALOGUE_REPORT.md",
+        "stage_a3/TURN_TAKING_REPORT.md",
+        "stage_a3/PREFERENCE_LEARNING_REPORT.md"
+      ],
+      "unresolved_problems": [
+        "No statistically meaningful improvement in fresh independent evaluation",
+        "Semantic repetition (socks/key/door loop)",
+        "Preference learner overfits small synthetic labels"
+      ],
       "next_experiment": "A4_D prompt variants: concise banter-first, anti-repetition, forced new angle; evaluate with fixed judge + pairwise preference on fresh contexts.",
       "owner": "Dialogue Researcher",
-      "budget": {"gpu_cu_planned": 1.5, "tokens_planned": 150000, "status": "planned"}
+      "budget": {
+        "gpu_cu_planned": 1.5,
+        "tokens_planned": 150000,
+        "status": "planned"
+      }
     },
     {
       "id": "G3",
@@ -48,11 +82,22 @@
       "achievement_criteria": "Substantially lower response latency and appropriate display pacing without stale lines; measured separately from model generation time.",
       "current_measurement": "Realtime a3d: 43 blocking calls, mean generation 38.28s/call (min 28.4 max 42.81), 90.4% wall time in generation; display gaps clamped 0.7-4.5s. No token-streaming.",
       "comparison_baseline": "A2 realtime 642 lines with per-event generation; A3 fewer lines (90) due blocking queue.",
-      "evidence_files": ["stage_a3/GAME_COMMENTARY_REPORT.md", "stage_a3/results/realtime_metrics.json"],
-      "unresolved_problems": ["Generation blocking prevents natural tempo", "No streaming TTFT measurement", "User waits 32-99s for responses in some cases"],
+      "evidence_files": [
+        "stage_a3/GAME_COMMENTARY_REPORT.md",
+        "stage_a3/results/realtime_metrics.json"
+      ],
+      "unresolved_problems": [
+        "Generation blocking prevents natural tempo",
+        "No streaming TTFT measurement",
+        "User waits 32-99s for responses in some cases"
+      ],
       "next_experiment": "A4-RT: prefetch/background generation while displaying + immediate user-interrupt replan + 3-event batch / token streaming prototype; measure latency and stale rate.",
       "owner": "Runtime Engineer",
-      "budget": {"gpu_cu_planned": 1.0, "tokens_planned": 150000, "status": "planned"}
+      "budget": {
+        "gpu_cu_planned": 1.0,
+        "tokens_planned": 150000,
+        "status": "planned"
+      }
     },
     {
       "id": "G4",
@@ -61,11 +106,23 @@
       "achievement_criteria": "Turn-taking patterns, backchannels, interruptions and silence are natural under independent/human evaluation; not forced alternation or forced 50:50.",
       "current_measurement": "A3 pilot: B-first 56.25%, same-speaker transition 4.17%; realtime A-first 13.3%, same-speaker 13.75%, silence 9 (all casual). Human evaluation not done.",
       "comparison_baseline": "A2 fixed A-first 100%, no silence/backchannel in realtime.",
-      "evidence_files": ["stage_a3/TURN_TAKING_REPORT.md", "stage_a3/GAME_COMMENTARY_REPORT.md", "stage_a3/results/continuous_metrics.json"],
-      "unresolved_problems": ["Backchannel type not systematically modeled", "Silence timing/naturalness unverified", "4.17% may be below target range in pilot"],
+      "evidence_files": [
+        "stage_a3/TURN_TAKING_REPORT.md",
+        "stage_a3/GAME_COMMENTARY_REPORT.md",
+        "stage_a3/results/continuous_metrics.json"
+      ],
+      "unresolved_problems": [
+        "Backchannel type not systematically modeled",
+        "Silence timing/naturalness unverified",
+        "4.17% may be below target range in pilot"
+      ],
       "next_experiment": "A4 dialogue prompt/state experiment includes explicit backchannel/silence decision and naturalness judge; keep no forced ratios.",
       "owner": "Dialogue Researcher",
-      "budget": {"gpu_cu_planned": 0.5, "tokens_planned": 50000, "status": "planned"}
+      "budget": {
+        "gpu_cu_planned": 0.5,
+        "tokens_planned": 50000,
+        "status": "planned"
+      }
     },
     {
       "id": "G5",
@@ -74,11 +131,24 @@
       "achievement_criteria": "User utterances are answered accurately and promptly (>=70% semantic responses by independent judge/human), with no stale pre-interrupt lines dominating.",
       "current_measurement": "A3 pilot explicit reply_to=user 3/12; realtime a3d 14 interrupts: 9/14 turns had >=1 explicit reply marker (raw_preview lower bound), latency 0.03-99.17s, stale lines 1-4; harness immediate replan not wired in stored log.",
       "comparison_baseline": "A2 weak ack condition `or len(text)>0`, reply_to=user 0/37.",
-      "evidence_files": ["stage_a3/TURN_TAKING_REPORT.md", "stage_a3/GAME_COMMENTARY_REPORT.md", "stage_a3/results/realtime_metrics.json"],
-      "unresolved_problems": ["Response latency and stale queue", "Semantic answer quality inconsistent", "True 3-party multi-turn evaluation absent", "Judge user_reply was always null in A3 judge run"],
+      "evidence_files": [
+        "stage_a3/TURN_TAKING_REPORT.md",
+        "stage_a3/GAME_COMMENTARY_REPORT.md",
+        "stage_a3/results/realtime_metrics.json"
+      ],
+      "unresolved_problems": [
+        "Response latency and stale queue",
+        "Semantic answer quality inconsistent",
+        "True 3-party multi-turn evaluation absent",
+        "Judge user_reply was always null in A3 judge run"
+      ],
       "next_experiment": "A4 user-interrupt focused experiment + fixed judge user_reply rubric + immediate replan in runtime prototype; run 14-20 controlled user turns.",
       "owner": "Dialogue Researcher + Runtime Engineer",
-      "budget": {"gpu_cu_planned": 1.0, "tokens_planned": 100000, "status": "planned"}
+      "budget": {
+        "gpu_cu_planned": 1.0,
+        "tokens_planned": 100000,
+        "status": "planned"
+      }
     },
     {
       "id": "G6",
@@ -87,11 +157,22 @@
       "achievement_criteria": "Personas/values remain consistent and distinguishable in blind evaluation; not merely explicit name/phrase mimicry.",
       "current_measurement": "A3 judge persona_consistency D 4.688 / C 4.812 (ceiling effect); A2 identity tests above chance; A3 persona state included in prompt.",
       "comparison_baseline": "A2 identity tests dev/test ~0.73 A/B, pair 0.48/0.58; A3 personas in state engine.",
-      "evidence_files": ["stage_a3/CONTINUOUS_DIALOGUE_REPORT.md", "stage_a2/CHARACTER_PERSONALITY_REPORT.md"],
-      "unresolved_problems": ["Human blind persona evaluation absent", "Judge scores compressed near ceiling", "Values/opinions conflict driven by authored contexts"],
+      "evidence_files": [
+        "stage_a3/CONTINUOUS_DIALOGUE_REPORT.md",
+        "stage_a2/CHARACTER_PERSONALITY_REPORT.md"
+      ],
+      "unresolved_problems": [
+        "Human blind persona evaluation absent",
+        "Judge scores compressed near ceiling",
+        "Values/opinions conflict driven by authored contexts"
+      ],
       "next_experiment": "Add value-conflict hard subset to A4 dialogue evaluation; keep human blind sheet for G6/G2.",
       "owner": "Social Intelligence Researcher",
-      "budget": {"gpu_cu_planned": 0.5, "tokens_planned": 40000, "status": "planned"}
+      "budget": {
+        "gpu_cu_planned": 0.5,
+        "tokens_planned": 40000,
+        "status": "planned"
+      }
     },
     {
       "id": "G7",
@@ -100,11 +181,22 @@
       "achievement_criteria": "Relationship state changes naturally over days/months without forced monotonic increase; verified by human/independent rubric and non-forgetting tests.",
       "current_measurement": "3 pairs x day 1/7/30/90/180; bounded 0-1; non-monotonic day30 -0.021 due authored event schedule; not emergent from dialogue inference.",
       "comparison_baseline": "A2 independent day attributes only; no sequential state carry.",
-      "evidence_files": ["stage_a3/LONG_TERM_RELATIONSHIP_REPORT.md", "stage_a3/results/longterm_metrics.json"],
-      "unresolved_problems": ["Relationship updates authored, not inferred from text", "day180 one pair generated 0 events", "Human long-term evaluation absent"],
+      "evidence_files": [
+        "stage_a3/LONG_TERM_RELATIONSHIP_REPORT.md",
+        "stage_a3/results/longterm_metrics.json"
+      ],
+      "unresolved_problems": [
+        "Relationship updates authored, not inferred from text",
+        "day180 one pair generated 0 events",
+        "Human long-term evaluation absent"
+      ],
       "next_experiment": "A4 text-to-relationship update classifier or rubric-based inference experiment with held-out days; compare authored schedule vs inferred updates.",
       "owner": "Social Intelligence Researcher",
-      "budget": {"gpu_cu_planned": 1.0, "tokens_planned": 100000, "status": "planned"}
+      "budget": {
+        "gpu_cu_planned": 1.0,
+        "tokens_planned": 100000,
+        "status": "planned"
+      }
     },
     {
       "id": "G8",
@@ -113,11 +205,23 @@
       "achievement_criteria": "Relevant shared memories/internal jokes are recalled naturally, deleted/consent-withdrawn memories are not recalled, no hallucinated IDs.",
       "current_measurement": "A3 D memory citations valid 83/84 (98.8%) vs C 0/60; C_normal hallucinated IDs; long-term false memory recalled 0/3; inside joke mention 1/3 pairs; deleted memory tests pass in Python/JVM.",
       "comparison_baseline": "A2 A2-6 memory ranker test recall@1 0.6063; deletion/tombstone tests pass.",
-      "evidence_files": ["stage_a3/TURN_TAKING_REPORT.md", "stage_a3/LONG_TERM_RELATIONSHIP_REPORT.md", "stage_a3/DATASET_CARD.md"],
-      "unresolved_problems": ["Natural usage frequency low", "Memory retrieval quality not human-evaluated", "Same memory DB reuse needs Android real-device restart test"],
+      "evidence_files": [
+        "stage_a3/TURN_TAKING_REPORT.md",
+        "stage_a3/LONG_TERM_RELATIONSHIP_REPORT.md",
+        "stage_a3/DATASET_CARD.md"
+      ],
+      "unresolved_problems": [
+        "Natural usage frequency low",
+        "Memory retrieval quality not human-evaluated",
+        "Same memory DB reuse needs Android real-device restart test"
+      ],
       "next_experiment": "Include memory-required contexts in A4 judge with memory_use criterion; test deletion/consent propagation in existing JVM tests (already passing) and document.",
       "owner": "Social Intelligence Researcher + Android Engineer",
-      "budget": {"gpu_cu_planned": 0.5, "tokens_planned": 50000, "status": "planned"}
+      "budget": {
+        "gpu_cu_planned": 0.5,
+        "tokens_planned": 50000,
+        "status": "planned"
+      }
     },
     {
       "id": "G9",
@@ -126,11 +230,24 @@
       "achievement_criteria": "Commentary reacts promptly and accurately to real game screen changes in real time; evaluated on actual game/rendered stream with screen-fit and latency metrics; real Android game screen verified.",
       "current_measurement": "A3 a3d 30.35min complete; rendered mock action game; pixel-only perception 59/59 exact on synthetic frames; 90 displayed, but generation blocking (38.28s/call), repetition and weak screen grounding; actual Android game/ML Kit not used.",
       "comparison_baseline": "A2 realtime 29.65min partial, HUD OCR synthetic; fixed examples 23.99%.",
-      "evidence_files": ["stage_a3/GAME_COMMENTARY_REPORT.md", "stage_a3/results/perception_a3.json", "stage_a3/videos/video_report.json"],
-      "unresolved_problems": ["Real game screen / Android ML Kit path untested", "Screen grounding weak", "Event bursts and latency", "No human/AI judge screen_fit for realtime log"],
+      "evidence_files": [
+        "stage_a3/GAME_COMMENTARY_REPORT.md",
+        "stage_a3/results/perception_a3.json",
+        "stage_a3/videos/video_report.json"
+      ],
+      "unresolved_problems": [
+        "Real game screen / Android ML Kit path untested",
+        "Screen grounding weak",
+        "Event bursts and latency",
+        "No human/AI judge screen_fit for realtime log"
+      ],
       "next_experiment": "A4-RT prefetch/streaming + concise screen-grounded prompt on a fresh 10-min wall-clock test; measure parse, latency, screen references and repetition; no real device available (BLOCKED).",
       "owner": "Runtime Engineer + OSS Researcher",
-      "budget": {"gpu_cu_planned": 1.0, "tokens_planned": 150000, "status": "planned"}
+      "budget": {
+        "gpu_cu_planned": 1.0,
+        "tokens_planned": 150000,
+        "status": "planned"
+      }
     },
     {
       "id": "G10",
@@ -139,11 +256,23 @@
       "achievement_criteria": "One call reliably produces multiple complete dialogue events with valid speaker/emotion/timing/reply_to schema and no example lines; parse failure rate low.",
       "current_measurement": "A3 lookahead A-G 1/2/4/6/8/variable events per call; E_8 1/8 parse fail; realtime 43 calls 16 strict JSON, 19 fragment recovery, 8 zero-event (n=5 requests); display 90 events.",
       "comparison_baseline": "A2 1 event/call 120 calls/120 events; parser defaults.",
-      "evidence_files": ["stage_a3/STREAMING_LOOKAHEAD_REPORT.md", "stage_a3/GAME_COMMENTARY_REPORT.md", "stage_a3/DATASET_CARD.md"],
-      "unresolved_problems": ["Teacher token limit truncation", "5-event request zero-parse rate", "Strict JSON ratio low"],
+      "evidence_files": [
+        "stage_a3/STREAMING_LOOKAHEAD_REPORT.md",
+        "stage_a3/GAME_COMMENTARY_REPORT.md",
+        "stage_a3/DATASET_CARD.md"
+      ],
+      "unresolved_problems": [
+        "Teacher token limit truncation",
+        "5-event request zero-parse rate",
+        "Strict JSON ratio low"
+      ],
       "next_experiment": "A4 compact schema/token-budget tuning (3 events max, max_new_tokens 560-700, optional field trimming) and parse reliability test.",
       "owner": "Runtime Engineer",
-      "budget": {"gpu_cu_planned": 0.5, "tokens_planned": 50000, "status": "planned"}
+      "budget": {
+        "gpu_cu_planned": 0.5,
+        "tokens_planned": 50000,
+        "status": "planned"
+      }
     },
     {
       "id": "G11",
@@ -152,11 +281,23 @@
       "achievement_criteria": "Lookahead reduces API calls >=30% while maintaining quality; screen changes discard/update only undisplayed stale lines; replan model generalizes beyond A2 distribution.",
       "current_measurement": "A3 A-G simulation F_variable -77.3% calls (128->29), G -72.7% but A2 replan student over-regenerates (discard19 vs2); realtime perception 59 events, replan discarded 14 stale undisplayed lines.",
       "comparison_baseline": "A2 lookahead/replan proxy 0.76-0.96x; A2 replan trained on A2 transitions.",
-      "evidence_files": ["stage_a3/STREAMING_LOOKAHEAD_REPORT.md", "stage_a3/results/lookahead_metrics.json", "stage_a3/results/realtime_metrics.json"],
-      "unresolved_problems": ["No A3-distribution replan retraining", "Offline simulation only for A-G schedule comparison", "Lookahead quality not judged"],
+      "evidence_files": [
+        "stage_a3/STREAMING_LOOKAHEAD_REPORT.md",
+        "stage_a3/results/lookahead_metrics.json",
+        "stage_a3/results/realtime_metrics.json"
+      ],
+      "unresolved_problems": [
+        "No A3-distribution replan retraining",
+        "Offline simulation only for A-G schedule comparison",
+        "Lookahead quality not judged"
+      ],
       "next_experiment": "A4 prefetch/lookahead runtime test with world_revision invalidation and optional A3/A4 replan labels (small); keep future-screen facts out of prompt.",
       "owner": "Runtime Engineer",
-      "budget": {"gpu_cu_planned": 1.0, "tokens_planned": 80000, "status": "planned"}
+      "budget": {
+        "gpu_cu_planned": 1.0,
+        "tokens_planned": 80000,
+        "status": "planned"
+      }
     },
     {
       "id": "G12",
@@ -165,11 +306,23 @@
       "achievement_criteria": "Debug-only opt-in Android integration with low memory/CPU/battery and passing JVM/instrumentation tests; no large models in APK; real device verification must be recorded separately.",
       "current_measurement": "A3 pure Java A3ContinuousDialogueSession/A3StreamingDialogueParser/A3DialogueEvent integrated into controller/AutonomyHost/debug flag default OFF; JVM 156 suites / 867 tests / 0 failures / 0 errors / 0 skipped; real device/emulator/power not run.",
       "comparison_baseline": "A2 JVM 862 tests; A3 adds 5 tests.",
-      "evidence_files": ["stage_a3/ANDROID_INTEGRATION_REPORT.md", "engawa/app/src/main/java/dev/engawa/dialogue/A3ContinuousDialogueSession.java", "engawa/app/src/test/java/dev/engawa/dialogue/A3ContinuousDialogueTest.java"],
-      "unresolved_problems": ["Real device Motorola edge 40 measurements BLOCKED/not performed", "Python-Java exhaustive parity not done", "TTS/Irodori out of scope"],
+      "evidence_files": [
+        "stage_a3/ANDROID_INTEGRATION_REPORT.md",
+        "engawa/app/src/main/java/dev/engawa/dialogue/A3ContinuousDialogueSession.java",
+        "engawa/app/src/test/java/dev/engawa/dialogue/A3ContinuousDialogueTest.java"
+      ],
+      "unresolved_problems": [
+        "Real device Motorola edge 40 measurements BLOCKED/not performed",
+        "Python-Java exhaustive parity not done",
+        "TTS/Irodori out of scope"
+      ],
       "next_experiment": "Keep JVM regression as A4 changes occur; Android real-device checks remain owner/Neon blocked.",
       "owner": "Android Engineer",
-      "budget": {"gpu_cu_planned": 0, "tokens_planned": 0, "status": "blocked_for_device"}
+      "budget": {
+        "gpu_cu_planned": 0,
+        "tokens_planned": 0,
+        "status": "blocked_for_device"
+      }
     },
     {
       "id": "G13",
@@ -178,11 +331,39 @@
       "achievement_criteria": "Existing functionality, deletion/consent/tombstone/privacy contracts and budget gates remain intact; regression tests pass.",
       "current_measurement": "A3 final full JVM regression 156 suites / 867 tests / 0 failures / 0 errors / 0 skipped after final Java edit; A3 did not add new DB or change privacy contracts; default execution path unchanged (flag OFF). Python longterm deletion checks false memory 0. Stage A2 privacy/deletion tests preserved.",
       "comparison_baseline": "A2 JVM 862 tests; A3 adds 5 tests with full regression green.",
-      "evidence_files": ["stage_a3/ANDROID_INTEGRATION_REPORT.md", "stage_a3/LONG_TERM_RELATIONSHIP_REPORT.md", "stage_a3/FINAL_REPORT.md"],
-      "unresolved_problems": ["Real device SQLite deletion/restart end-to-end BLOCKED", "No real API budget protector integration test"],
+      "evidence_files": [
+        "stage_a3/ANDROID_INTEGRATION_REPORT.md",
+        "stage_a3/LONG_TERM_RELATIONSHIP_REPORT.md",
+        "stage_a3/FINAL_REPORT.md"
+      ],
+      "unresolved_problems": [
+        "Real device SQLite deletion/restart end-to-end BLOCKED",
+        "No real API budget protector integration test"
+      ],
       "next_experiment": "Re-run full JVM regression after any A4 code change; leave device real-SQLite deletion test as BLOCKED until device access.",
       "owner": "Android Engineer + Independent Auditor",
-      "budget": {"gpu_cu_planned": 0, "tokens_planned": 0, "status": "local_verified_remote_device_blocked"}
+      "budget": {
+        "gpu_cu_planned": 0,
+        "tokens_planned": 0,
+        "status": "local_verified_remote_device_blocked"
+      }
     }
-  ]
+  ],
+  "a4_progress": {
+    "attempted": [
+      "A4-E1 GPU fresh-context dialogue comparison"
+    ],
+    "completed": [
+      "A4-DIAG-001 realtime diagnostics",
+      "workflow mock validation all scenarios",
+      "persistent goal/experiment/GPU/token ledgers"
+    ],
+    "blocked": [
+      "A4-E1 GPU: T4 OOM/bf16 slow, L4 allocation hung; 0.36 CU spent; no quality result"
+    ],
+    "next": [
+      "retry A4-E1 when L4 available / T4 float16",
+      "A4-E2 prefetch/user-interrupt prototype after GPU capacity returns"
+    ]
+  }
 }

@@ -1,6 +1,6 @@
 {
   "schema": "engawa-multi-character-dialogue-research-state-v2",
-  "updated": "2026-12-22T11:12:00+09:00",
+  "updated": "2026-12-22T11:44:00+09:00",
   "branch": "research/multi-character-dialogue",
   "base_commit_stage_a2": "a99c234540043fbd2ea1735bfc6a40ebbf3228a8",
   "stage_a2_commit": "a99c234540043fbd2ea1735bfc6a40ebbf3228a8",
@@ -8,21 +8,38 @@
   "main_merge": false,
   "default_on": false,
   "public_release": false,
-  "status": "A3_complete_A4_autonomous_research_loop_ready",
+  "status": "stage_a3_committed_workflow_validated_A4_E1_gpu_blocked_diagnostics_complete",
   "workflow": {
     "path": "~/.t3/workflows/engawa-autonomous-research.ts",
     "repo_copy": "research/multi-character-dialogue/autonomous/engawa-autonomous-research.ts",
     "mock_validation": "research/multi-character-dialogue/autonomous/workflow_mock_validation.json",
     "all_mock_passed": true,
-    "modes": ["validate", "mock-test", "approval-check", "readonly-triage", "research-cycle"],
-    "primitives_used": ["agent", "agent.try", "step", "step.try", "ask", "within", "Effect.all", "invoke", "store", "onEnd"]
+    "modes": [
+      "validate",
+      "mock-test",
+      "approval-check",
+      "readonly-triage",
+      "research-cycle"
+    ],
+    "primitives_used": [
+      "agent",
+      "agent.try",
+      "step",
+      "step.try",
+      "ask",
+      "within",
+      "Effect.all",
+      "invoke",
+      "store",
+      "onEnd"
+    ]
   },
   "budget": {
     "gpu_cap_total_cu": 80,
     "gpu_carried_stage_a2_cu": 7.89,
     "gpu_stage_a3_cu": 4.21,
-    "gpu_total_used_cu": 12.10,
-    "gpu_remaining_cu": 67.90,
+    "gpu_total_used_cu": 12.1,
+    "gpu_remaining_cu": 67.54,
     "gpu_balance_cu": 258.97,
     "gpu_reserve_min_cu": 30,
     "token_cap_total": 1000000000,
@@ -32,21 +49,52 @@
     "tokens_remaining": 996024851,
     "paid_api_calls": 0,
     "paid_api_usd": 0.0,
-    "note": "Stage A3 judge tokens not instrumented and excluded from measured total; no SFT/LoRA in A3."
+    "note": "Stage A3 judge tokens not instrumented and excluded from measured total; no SFT/LoRA in A3.",
+    "gpu_used_cu_stage_a4": 0.36,
+    "gpu_used_cu_total": 12.46,
+    "gpu_current_balance_cu": 258.61
   },
   "goals": {
     "registry": "research/multi-character-dialogue/GOAL_REGISTRY.json",
     "status_summary": {
-      "RESEARCHING": ["G2", "G3", "G5"],
-      "IMPLEMENTED": ["G1", "G4", "G6", "G7", "G8", "G9", "G10", "G11", "G12"],
-      "VERIFIED": ["G13"],
+      "RESEARCHING": [
+        "G2",
+        "G3",
+        "G5"
+      ],
+      "IMPLEMENTED": [
+        "G1",
+        "G4",
+        "G6",
+        "G7",
+        "G8",
+        "G9",
+        "G10",
+        "G11",
+        "G12"
+      ],
+      "VERIFIED": [
+        "G13"
+      ],
       "ACHIEVED": [],
-      "BLOCKED_BY_HUMAN_OR_OWNER": ["human naturalness/fun evaluation", "Motorola edge 40 real device/power/SQLite restart", "real DeepSeek API experiment", "Neon independent audit"]
+      "BLOCKED_BY_HUMAN_OR_OWNER": [
+        "human naturalness/fun evaluation",
+        "Motorola edge 40 real device/power/SQLite restart",
+        "real DeepSeek API experiment",
+        "Neon independent audit"
+      ]
     }
   },
   "stage_history": {
-    "stage_a": {"summary": "Authored oracle/state pilot, debug Android prototype", "handoff_required": true},
-    "stage_a2": {"summary": "OSS-first teacher/judge pilot, 3,892 dialogues, quality/replan models, TalkMatrix/Distilabel upstream, JVM 862 tests", "cu": 7.89, "tokens": 3414744},
+    "stage_a": {
+      "summary": "Authored oracle/state pilot, debug Android prototype",
+      "handoff_required": true
+    },
+    "stage_a2": {
+      "summary": "OSS-first teacher/judge pilot, 3,892 dialogues, quality/replan models, TalkMatrix/Distilabel upstream, JVM 862 tests",
+      "cu": 7.89,
+      "tokens": 3414744
+    },
     "stage_a3": {
       "summary": "Continuous dialogue engine, lookahead A-G, preference ranker, long-term memory/relationship, 30.35min realtime pixel game demo, Android debug path, JVM 867 tests",
       "cu": 4.21,
@@ -55,7 +103,7 @@
         "example_mimicry_stage_a2_pct": 23.99,
         "example_mimicry_a3_pct": 0.0,
         "D_continuous_judge_overall": 3.25,
-        "C_normal_judge_overall": 3.50,
+        "C_normal_judge_overall": 3.5,
         "D_first_speaker_B_pct": 56.25,
         "D_same_speaker_transition_pct": 4.17,
         "D_memory_citation_valid": "83/84",
@@ -91,14 +139,13 @@
     "Judge reason placeholder '短い理由' and unmeasured judge token counts",
     "Teacher JSON truncation with fragment recovery (fragment_objects) in majority of A3 teacher files",
     "A2 replan student over-reacts on A3 perception events; no A3 retraining yet",
-    "Large-scale generation/training not performed (only pilot)"
+    "Large-scale generation/training not performed (only pilot)",
+    "A4-E1 GPU execution blocked: T4 14.56GiB OOM at batch12 and bf16 compute emulation extremely slow; L4 allocation hung twice >150s; 0 outputs, 0.36 CU spent; retry with L4 or T4 fp16 when available."
   ],
   "next_priority": [
-    "A4-E1: fresh-context banter/repetition prompt experiment with fixed independent judge and user-reply evaluation",
-    "A4-E2: async/low-queue prefetch + strict 3-event schema + replan adaptation in short realtime run",
-    "A4-E3: immediate user-interrupt replan and screen-anchored game commentary evaluation",
-    "A4-E4: bounded dialogue-derived relationship updates and inside-joke recall",
-    "Keep human/device/API/Neon items BLOCKED until input or approval is available"
+    "Retry A4-E1 on L4 when GPU allocation available (or T4 with compute dtype float16, batch<=2, reduced tokens); no quality claim until completed",
+    "Implement A4-E2 prefetch/non-blocking + immediate user interrupt + 3-event compact schema test",
+    "Keep human evaluation/device/real API/Neon independent audit BLOCKED"
   ],
   "artifact_index": {
     "stage_a3": "research/multi-character-dialogue/stage_a3/README_STAGE_A3.md",
@@ -108,5 +155,24 @@
     "token_ledger": "research/multi-character-dialogue/TOKEN_USAGE_LEDGER.json",
     "workflow": "~/.t3/workflows/engawa-autonomous-research.ts",
     "workflow_validation": "research/multi-character-dialogue/WORKFLOW_VALIDATION_REPORT.md"
-  }
+  },
+  "active_stage": "A4_attempted_gpu_blocked",
+  "a4_attempt": {
+    "status": "BLOCKED_GPU_INFRA",
+    "attempt": "A4-E1 C_normal/D_A3/D_A4 fresh contexts offset=200",
+    "cause": "T4 14.56GiB batch12 OOM; T4 bf16 compute emulation extremely slow (>4min first batch); L4 allocation hung twice >150s",
+    "cu_spent": 0.36,
+    "outputs": 0,
+    "scripts_ready": [
+      "stage_a4/scripts/a4_engine.py",
+      "stage_a4/scripts/run_a4_e1_teacher.py",
+      "stage_a4/scripts/run_a4_e1_judge.py",
+      "stage_a4/scripts/analyze_a4_e1.py"
+    ],
+    "next": "retry L4 when available or T4 float16 compute with reduced batch/tokens; no quality claims without completed run",
+    "diagnostics": "stage_a4/results/a3_realtime_diagnostics.json"
+  },
+  "current_findings": [
+    "CPU-only A3 realtime diagnostics: game topic-loop ratio 0.8571 (socks/key/treasure/door) vs screen-word ratio 0.0952; consecutive bigram overlap mean 0.158; explicit user-response latency n=9 mean 36.89s median 38.13 max 99.17s; stale pre-reply lines mean 0.86 max 4."
+  ]
 }

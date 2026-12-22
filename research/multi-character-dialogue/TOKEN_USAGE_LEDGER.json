@@ -1,6 +1,6 @@
 {
   "schema": "engawa-token-usage-ledger-v1",
-  "updated": "2026-12-22T11:10:00+09:00",
+  "updated": "2026-12-22T11:44:00+09:00",
   "branch": "research/multi-character-dialogue",
   "budget": {
     "research_token_cap": 1000000000,
@@ -13,23 +13,52 @@
       "output": 126367,
       "total": 560405,
       "breakdown": {
-        "teacher_generation": {"input": 342350, "output": 104704, "records": 287},
-        "realtime_demo_generation": {"input": 91688, "output": 21663, "calls": 43}
+        "teacher_generation": {
+          "input": 342350,
+          "output": 104704,
+          "records": 287
+        },
+        "realtime_demo_generation": {
+          "input": 91688,
+          "output": 21663,
+          "calls": 43
+        }
       },
-      "excluded_unmeasured": ["independent judge tokens (run_a3_judge.py not instrumented)"]
+      "excluded_unmeasured": [
+        "independent judge tokens (run_a3_judge.py not instrumented)"
+      ]
     },
     "total_measured_tokens": 3975149,
     "remaining_measured_tokens": 996024851,
     "training_epoch_tokens": 0,
-    "note": "Stage A2 carry-over from instruction; A3 measured from JSONL logs. Judge tokens and overwritten initial lookahead run not counted; no epoch repetition/double count."
+    "note": "Stage A2 carry-over from instruction; A3 measured from JSONL logs. Judge tokens and overwritten initial lookahead run not counted; no epoch repetition/double count.",
+    "stage_a4_measured_tokens": 0,
+    "stage_a4_note": "A4-E1 GPU attempts produced no saved outputs; tokens unmeasured/excluded. No SFT/LoRA epochs."
   },
   "separation": {
-    "training_generation": {"input": 342350, "output": 104704},
-    "runtime_generation_demo": {"input": 91688, "output": 21663},
+    "training_generation": {
+      "input": 342350,
+      "output": 104704
+    },
+    "runtime_generation_demo": {
+      "input": 91688,
+      "output": 21663
+    },
     "model_training_epochs": 0,
     "evaluation_generation_judge": "not instrumented",
     "stage_a2_carry_over": "reported total only; see stage_a2/TOKEN_USAGE_LEDGER.json for original breakdown"
   },
-  "paid_api": {"calls": 0, "usd_spent": 0},
-  "artifacts": ["stage_a2/TOKEN_USAGE_LEDGER.json", "stage_a3/TOKEN_USAGE_LEDGER.json"]
+  "paid_api": {
+    "calls": 0,
+    "usd_spent": 0
+  },
+  "artifacts": [
+    "stage_a2/TOKEN_USAGE_LEDGER.json",
+    "stage_a3/TOKEN_USAGE_LEDGER.json"
+  ],
+  "stage_a4": {
+    "measured_tokens": 0,
+    "note": "A4-E1 attempts produced no saved output (T4 OOM / bf16 slow; L4 allocation hung). No tokens counted; no fake results.",
+    "gpu_attempts_cu": 0.36
+  }
 }
