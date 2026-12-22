@@ -20,9 +20,11 @@ Engawa は、質問に答えるだけの AI ではありません。許可され
 
 ## 現在の開発状況
 
-**2026-12-21 JST · 0.6.0-dev / Phase 19 統合済み**
+**2026-12-23 JST · 0.6.0-dev / Phase 19 統合済み（＋独立研究ブランチで PSD立ち絵感情統合・Android 15 デモ動画評価を進行中）**
 
 - **製品統合:** [main](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/main) に Phase 18・19 を統合 ([#29](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/29)、[#33](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/33))。製品統合基点は [`38c044b`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/38c044baf6055791f667dd92d2d71b284ea43e3b)。
+- **PSD立ち絵・感情統合研究（独立ブランチ・main未統合）:** VOICEROID実況のような PSD 立ち絵（ローカル読み込み方式・Git/APK非同梱）と既存感情・認知システムの統合を実施（[`research/psd-emotional-expression-integration`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/research/psd-emotional-expression-integration)）。独立評価320場面で文脈適合 `98.44%`・破綻 `0.00%`、Android 15 エミュレーター31分連続動作を確認。
+- **Android 15 実動作デモ動画評価（独立ブランチ・main未統合）:** 東北イタコ PSD 18表情の1人・2人独立制御・旧(A) vs 新(E)並列比較・先読み破棄（計22件）を Android 15 エミュレーターで全9本（A〜I・生MP4計 `453.38 MB`）実録画・評価（[レポート](research/android-demo-video-evaluation/DEMO_VIDEO_REPORT.md)・[索引](research/android-demo-video-evaluation/DEMO_VIDEO_INDEX.md)・[再現手順](research/android-demo-video-evaluation/REPRODUCE.md)）。動画B前半は T4 GPU（`Qwen/Qwen3-8B`, P50 `13.89s`）生成ログのリプレイ、その他は模擬台本＋実制御経路であり、**実機GPU・リアルタイム2〜3秒生成・人間主観評価・音声（TTS）は未達／未実施**。
 - **リポジトリ整理:** [#34](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/34)・[#35](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/35) を統合。製品と研究を分け、旧 Kiro 仕様書を現行ツリーから削除。研究成果は [research/](research/README.md) に集約・索引化。
 - **第一段階:** YouTube・X・Web の固定代理評価で全分野90%以上。**実機・人間による受入は未完了** ([#26](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/26))。
 - **公開状態:** 現在も開発版。新規公開凍結、実験機能の既定 OFF / LEGACY、DISTILLED 未解禁を維持。
@@ -79,6 +81,8 @@ research/
   perception-lab/            知覚研究
   autonomous-engine/         自律認知研究・Colabノート
   spontaneous-speech-gate/   自発発話の評価・再現資料
+  psd-emotional-expression-integration/  PSD立ち絵×感情・認知統合研究（独立ブランチ）
+  android-demo-video-evaluation/         Android 15 実動作デモ動画評価 A〜I（独立ブランチ）
   README.md                  研究成果と独立研究ブランチの索引
 .github/workflows/           CI
 ```

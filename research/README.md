@@ -33,5 +33,7 @@ Phase 14 評価ツールは新しいパスを参照する。自律エンジン�
 | キャラクター・UX | [Stage 4](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/4b6988a2e7729c2baf5d30d47ee335bb7a397134) / [実描画QA](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/2d8694bc4f4ed5b54b4a0eea9b87905d8e4511c4) |
 | 教師モデル | [Glimmer/Nemotron（GPU待ちで未実行）](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/8752da69b68fdc51c150277544507919980119b3) |
 | 統合監査 | [独立統合受入監査](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/87a2fd0c6638d011316b5feef523ace2fa4caf0a) |
+| PSD立ち絵・感情統合 | [research/psd-emotional-expression-integration](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/ac9f888)（V2独立評価 `fit=98.44%`・`contra=0.00%`・Android 15 31分連続動作検証、`T3ExpressionBridge` 整備） |
+| Android 15 デモ動画評価 | [android-demo-video-evaluation/](android-demo-video-evaluation/)（[レポート](android-demo-video-evaluation/DEMO_VIDEO_REPORT.md)・[索引](android-demo-video-evaluation/DEMO_VIDEO_INDEX.md)・[再現手順](android-demo-video-evaluation/REPRODUCE.md) — 全9本 A〜I 実録画・証拠レベル別評価・タイムコード課題報告） |
 
 詳細は [研究履歴](../engawa/RESEARCH_HISTORY.md)、[リポジトリ索引](../engawa/REPOSITORY_INDEX.md)、[全ブランチ](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/branches/all)。独立研究のデータ・重み・評価結果はその研究ブランチに保持し、main に重複コピーしない。未採用のモデルも研究記録として保持する。
