@@ -1,18 +1,38 @@
-# CURRENT_EXPERIMENT — 2026-12-22 16:32 JST
+# CURRENT_EXPERIMENT — 2026-12-22 23:14 JST
 
-- Workflow run: `45f1ac9e5be23fdff60b12888d0d2f30` (version 3, `engawa-autonomous-research`, status **waiting agent `research-2`**)
-- Cycle: 2（cycle 1は独立評価FAILで台帳更新済み）
-- Active child worktree: `C:/Users/junca/.t3/worktrees/engawa-dev/t3-26974ca9-d128e08fdca5b0b0`
-  - modified: `research/multi-character-dialogue/stage_a4/scripts/a4_prefetch_controller.py`
-  - new: `stage_a4/scripts/a4_rt_replay.py`, `stage_a4/results/a4_rt_replay_results.json`, `stage_a4/results/a4_rt_gate_preregistration.json`
-  - 実行中runの作業ツリーのため、リセット・上書き禁止。
-- 現在の実験: `A4-RT-REPLAY-001`（CPU-only、実モデル/GPU/有料APIなし）— A3実時間ログトレース（SHA256検証）に対して、A3 blocking方式 vs A4-E2 prefetch/invalidation/controller replayを比較し、user-interrupt stale破棄・表示テンポ・仮想時間遅延ゲートを検証する。`a4_rt_gate_preregistration.json` に事前登録ゲートあり。
-- Cycle 1の結果: `research-1` が1h30m timeout、`research-fallback-1` はworktree provisionのgit失敗、Antigravity evaluatorはprovider session起動失敗、OpenCodeフォールバックevaluatorが **FAIL**（新規成果なし）と判定。GOAL_REGISTRY/EXPERIMENT_LEDGER/GPU/TOKEN台帳はworkflowにより更新済み（GPU 12.46→12.90 CU、残高258.17、残67.10）。
-- GPU: T4セッション `engawa-a4-45f1ac9e` を一度確保したが現在は停止/prune済み。WSL確認: balance **258.17 CU**, rate 0.00/hr, active 0, sessionsなし。
-- 次の実験（優先）:
-  1. A4-RT-REPLAY-001の完了・独立評価・worktree変更の確認（run完了後に統合）
-  2. A4-E1 fresh-context実モデル比較（L4確保時。T4はfloat16・batch1–2で小規模pilot）
-  3. A4-E2 非同期生成/ストリーミング/即時ユーザー割込み・3発言compact schema
-  4. 画面ループ解消（最新画面アンカー優先・話題リセット・意味的反復検出）
-  5. OSS候補のL2以降再現（ライセンス確認済みのものから）
-- 状態ファイル: `LIVE_STATUS.json`, `RESEARCH_HEARTBEAT.json`, `RESEARCH_PROGRESS.md`, `GOAL_REGISTRY.json`, `EXPERIMENT_LEDGER.json`
+## 最優先指令（追加）
+- **会話生成全体を2〜3秒以内**: 最初の意味のある発言 P50 ≤1s / 全体完了 P95 ≤3s（可能なら≤2s）/ 通常発話間隔 0.15–0.60s / ユーザー割込み処理 ≤100ms。
+- TTFTのみで成功判定しない。request-start→全発話完了を計測し、comms/wait/prefill/decode/parse/display分離。
+- 出力上限 24/48/64/96/128 tokens、json_min/NDJSON/custom、2〜4短文、single/duoを比較。感情・表情・しぐさ・表示時間・優先度・有効期限・キャンセルは端末内ルール推定（T3ExpressionBridge IC-001）に寄せ、LLMから生成しない。
+- 強制JSON閉鎖・無意味な相槌・途中切断・タイムアウト/未応答は失敗。速度と自然さ・面白さ・画面整合を同時評価。
+- 高速＋高品質方式が確認できるまで静的会話データの大量生成にGPUを使わない。
+
+## 実装済み（commit `542ae2f` → `c4b32ef`、`research/multi-character-dialogue`）
+- `stage_a4/scripts/a4_latency_core.py`: 新規シナリオ12件、3形式プロンプト、ストリーミング厳格パーサ、局所メタデータ推定、表示スケジューラ、品質ヒューリスティック、P50/P95/P99
+- `stage_a4/scripts/run_a4_latency_bench.py`: 実OSSモデルGPU計測（caps/formats/modes、prefix KV cache、timeout/failure、成分分離、resume）
+- `stage_a4/scripts/run_a4_e2_bench.py`: A直列/B一括/C先読み/Dストリーム/E即時キャンセル/F選択的キャンセル/G可変長軽量制御の実モデル比較
+- `stage_a4/scripts/test_a4_latency.py`: 16 tests（既存A4テスト含め40 tests PASS）
+- `stage_a4/scripts/gpu_scout.py`: 30分間隔 G4→A100→L4、残高30 CU・累積80 CUガード、所有権保護、20分放置で所有セッション停止
+- `stage_a4/scripts/a4_gpu_worker.py` + `a4_remote_driver.py`: 5分間隔worker。スカウトが所有GPUを確保したら自動でColabにアップロード・非同期実行・結果回収・所有セッション停止・分析レポート生成
+- 詳細: `A4_LATENCY_E2_IMPLEMENTATION.md`
+
+## 現在のGPU状態（実測 2026-12-22 23:14 JST）
+- Colab: 残高 **255.28 CU**、rate **1.32 CU/hr**、active **1**、セッション `engawa-psd-emotion-gpu`（T4、別研究の所有・稼働中）
+- GPU scout（`aut_29dbd923a001qfOqN79AqId0Ze`、30分間隔）: 次回 23:32。他セッションを停止せず、重複確保せず `WAITING_SESSION_SLOT` を記録。
+- GPU worker（`aut_29e15e4f90016Ardyr7C9OvxL7`、5分間隔、次回 23:14）: scoutが所有GPUを確保した時点で自動実行を開始。
+- 予算台帳: account-side累積 **15.79 / 80 CU**（所有分14.19 + 並行他研究セッション消費分1.60を含む保守値）、残 **64.21 CU**、残高30 CU以上を維持。有料API 0/$0。
+- Tokens: A4-E1実測 124,398 を含む measured **4,099,547 / 1,000,000,000**（workflowの古いin-memory値により台帳が3,975,149へ戻っているため、cycle 12台帳更新後に復旧・記録する）。
+- 予算・状態: `GPU_RESOURCE_LEDGER.json`, `TOKEN_USAGE_LEDGER.json`, `stage_a4/GPU_ACQUISITION.json`, `stage_a4/A4_LATENCY_RUN_STATUS.json`（worker実行開始時に作成）
+
+## 実行予定（自動worker）
+1. T4: `Qwen/Qwen3-1.7B` 4bit float16 / G4・A100・L4: `Qwen/Qwen3-4B` + `Qwen/Qwen3-1.7B`（E1 Qwen3-8B 4bit 13.8 tok/s実測との比較）
+2. Latency sweep: caps 24/48/64/96/128 × 3形式 × single/duo × 5シナリオ（150リクエスト/モデル）
+3. Prefix KV cache比較: caps 48/96 × 3形式 × single/duo × 3シナリオ
+4. A4-E2 A–G比較: 4シナリオ × single/duo、event 600ms、cap64
+5. 成果物は `stage_a4/data/a4_latency_<run_id>/` に保存、`A4_LATENCY_REPORT.md` 自動生成。完了後に独立評価・品質Judge・次段へ接続。
+
+## 既存run・他研究
+- 既存自律run `45f1ac9e5be23fdff60b12888d0d2f30` は cycle 12 `research-12` 実行中（継続、停止しない）。実行中worktree/未コミット台帳更新と競合しないよう、台帳統合はcycle境界で実施。
+- 立ち絵・感情表現研究 `research/psd-emotional-expression-integration` commit `ac9f888` は IC-001 として登録済み（main未マージ）。
+- T3ExpressionBridge接続契約: 話者別独立感情状態、確定表示発言のみ同期、破棄先読みでは変更しない、無言反応可、過剰切替防止、追加APIなし。
+- 実有料DeepSeek API、Irodori TTS、mainマージ、Android実機長時間・人間評価は既存承認条件を維持。

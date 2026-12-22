@@ -214,17 +214,20 @@ def run_prefix_prefetch(engine, scenario, mode, args, seed, idx):
     box = {}
 
     def job():
-        box["rec2"] = engine.generate_request(
-            sc2, "custom", args.cap, mode, seed + 5, timeout_s=args.timeout_s,
-            temperature=args.temperature, top_p=args.top_p, stop_after_utterances=4,
-            request_key=f"C2|{scenario['id']}|{mode}|{seed}", n_utterances=3,
-        )
+        try:
+            box["rec2"] = engine.generate_request(
+                sc2, "custom", args.cap, mode, seed + 5, timeout_s=args.timeout_s,
+                temperature=args.temperature, top_p=args.top_p, stop_after_utterances=4,
+                request_key=f"C2|{scenario['id']}|{mode}|{seed}", n_utterances=3,
+            )
+        except Exception as e:
+            box["error"] = f"{type(e).__name__}:{e}"
 
     t_launch = time.perf_counter()
     th = threading.Thread(target=job)
     th.start()
     th.join()
-    rec2 = box.get("rec2") or {"events": [], "tokens_out": 0, "full_generation_ms": 0.0, "strict_success": False}
+    rec2 = box.get("rec2") or {"events": [], "tokens_out": 0, "full_generation_ms": 0.0, "strict_success": False, "error": box.get("error")}
     launch_offset = round((t_launch - t_launch) * 1000 + float(rec1.get("full_generation_ms") or 0.0), 2)
     rec2_ready = round(launch_offset + float(rec2.get("full_generation_ms") or 0.0), 2)
     display_finish = rec1.get("full_display_finish_estimate_ms") or rec1.get("full_generation_ms") or 0.0
@@ -276,6 +279,7 @@ def run_prefix_prefetch(engine, scenario, mode, args, seed, idx):
         "strict_success": method_success, "failure": not method_success,
         "method_success": method_success, "method_failure": not method_success,
         "failure_reasons": [] if method_success else ["prefetch_call_invalid_or_incomplete"],
+        "prefetch_error": rec2.get("error"),
         "calls_detail": [rec1, rec2] + ([fresh] if fresh else []),
     }
     return rec
