@@ -1,6 +1,6 @@
 {
   "schema": "engawa-multi-character-dialogue-research-state-v2",
-  "updated": "2026-12-22T11:44:00+09:00",
+  "updated": "2026-12-22T11:52:00+09:00",
   "branch": "research/multi-character-dialogue",
   "base_commit_stage_a2": "a99c234540043fbd2ea1735bfc6a40ebbf3228a8",
   "stage_a2_commit": "a99c234540043fbd2ea1735bfc6a40ebbf3228a8",
@@ -170,7 +170,13 @@
       "stage_a4/scripts/analyze_a4_e1.py"
     ],
     "next": "retry L4 when available or T4 float16 compute with reduced batch/tokens; no quality claims without completed run",
-    "diagnostics": "stage_a4/results/a3_realtime_diagnostics.json"
+    "diagnostics": "stage_a4/results/a3_realtime_diagnostics.json",
+    "prefetch_prototype": {
+      "file": "stage_a4/scripts/a4_prefetch_controller.py",
+      "tests": "stage_a4/scripts/test_a4_prefetch.py",
+      "status": "6/6 unit tests pass (mock engine, no GPU/model)",
+      "model_run": "not_run_gpu_blocked"
+    }
   },
   "current_findings": [
     "CPU-only A3 realtime diagnostics: game topic-loop ratio 0.8571 (socks/key/treasure/door) vs screen-word ratio 0.0952; consecutive bigram overlap mean 0.158; explicit user-response latency n=9 mean 36.89s median 38.13 max 99.17s; stale pre-reply lines mean 0.86 max 4."

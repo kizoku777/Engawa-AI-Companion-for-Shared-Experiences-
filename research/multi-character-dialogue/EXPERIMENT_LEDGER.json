@@ -1,6 +1,6 @@
 {
   "schema": "engawa-experiment-ledger-v1",
-  "updated": "2026-12-22T11:44:00+09:00",
+  "updated": "2026-12-22T11:52:00+09:00",
   "branch": "research/multi-character-dialogue",
   "base_commit_stage_a2": "a99c234540043fbd2ea1735bfc6a40ebbf3228a8",
   "stage_a3_commit": "aa8073f73dda28f78c8db049116c9b6f2c671ed0",
@@ -201,6 +201,28 @@
       "gpu_cu": 0.36,
       "tokens": 0,
       "next_action": "Retry on L4 when available, or T4 with bnb compute dtype float16 and batch<=2; do not report quality numbers before completion."
+    },
+    {
+      "id": "A4-E2-PROTO",
+      "date": "2026-12-22",
+      "goal_ids": [
+        "G3",
+        "G5",
+        "G9",
+        "G10",
+        "G11"
+      ],
+      "title": "Non-blocking prefetch + immediate user-interrupt/screen-change invalidation prototype",
+      "setup": "stage_a4/scripts/a4_prefetch_controller.py; mock engine unit tests test_a4_prefetch.py; no GPU/API",
+      "result": "6/6 unit tests pass: prefetch while queue non-empty; user interrupt discards queued and stale in-flight results; screen change discards stale undisplayed while keeping valid; fresh revision generation; empty-parse retry then fail-closed; low-water display prefetch",
+      "verdict": "PROTOTYPE_UNIT_VERIFIED_NO_MODEL_RUN",
+      "evidence": [
+        "stage_a4/scripts/a4_prefetch_controller.py",
+        "stage_a4/scripts/test_a4_prefetch.py",
+        "stage_a4/A4_E1_STATUS_AND_DIAGNOSTICS.md"
+      ],
+      "gpu_cu": 0,
+      "tokens": 0
     }
   ],
   "next_experiments": [

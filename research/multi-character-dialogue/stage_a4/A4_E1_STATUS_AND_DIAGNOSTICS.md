@@ -35,7 +35,23 @@
   - ユーザー応答は明示reply_to=userが付いた9ケースでも平均36.9秒・中央値38.1秒、最大99.2秒。stale発言が最大4件先行。ブロッキング生成＋割込み時即時replan未配線が主因と推定され、A4-E2（非ブロッキング/先読み＋即時replan）の優先度が高い。
 - 注意: これらは自作レンダリングゲーム・実DeepSeek APIではないQwen3-8B 4bitの単一実行ログに対するCPU診断。人間による自然さ・面白さ評価ではない。
 
-## 3. 次アクション
+## 3. A4-E2 非ブロッキング先読みコントローラ試作（CPU単体テストのみ）
+- 実装: `stage_a4/scripts/a4_prefetch_controller.py`
+  - キュー残<=1で次バッチをバックグラウンド生成（表示中に先読み）。
+  - `epoch=(world_revision, interrupt_epoch)` をキャプチャし、ユーザー割込み・画面変化でepochが変わった古いin-flight結果は**破棄**（stale_discarded）。
+  - `on_user_message`: `add_user_message` 後に即時 `replan_after_screen_change(user_interrupt=True)` で未表示を破棄（保存済みA3デモの未配線を修正する設計）。
+  - `on_screen_event`: 画面変化を取り込み即時replan、古い未表示のみ破棄。
+  - パース0件・生成例外は1回再試行し、だめならfail-closed（イベント捏造なし）。
+- 単体テスト: `stage_a4/scripts/test_a4_prefetch.py`。**6/6 pass**:
+  1. キューが空でなくても先読み開始（表示中に次バッチ生成）
+  2. ユーザー割込みで旧キュー破棄＋in-flight古い結果を破棄
+  3. 画面変化でstale未表示破棄・keepは保持・in-flight破棄
+  4. 割込み後の新revisionでfresh生成
+  5. 空パース1回再試行、連続空はfail-closed
+  6. 低watermark表示後に先読みトリガ
+- 注意: 実モデル/GPUでのA4-E2実時間計測は未実施（A4-E1のGPU割当ブロックと同じ理由）。単体テストはモックエンジンで制御ロジックのみ検証。
+
+## 4. 次アクション
 1. L4が利用可能になったら A4-E1 を再実行（batch_size=4, max_new_tokens=460, n_ctx=8）。T4しか無い場合は `bnb_4bit_compute_dtype=torch.float16` を明示し、batch_size=2以下で小規模に実行。
 2. A4-E2: 非ブロッキング先読み生成、ユーザー割込み時の即時cancel/replan、3発言compact schema、画面観察アンカーを実装した短時間実時間試験（G3/G5/G9/G10/G11）。
 3. 診断結果をGOAL_REGISTRY/EXPERIMENT_LEDGER/RESEARCH_STATEとIssue #31へ反映。
