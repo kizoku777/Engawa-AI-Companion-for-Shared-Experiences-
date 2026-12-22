@@ -1,0 +1,98 @@
+{
+  "schema": "engawa-g1-rejection-taxonomy-v1",
+  "goal_id": "G1",
+  "title": "Preregistered G1 naturalness failure taxonomy (diagnostic/screening only)",
+  "status": "PREREGISTERED_SCREENING_ONLY",
+  "preregistered_before_audit": true,
+  "achievement_claim_allowed": false,
+  "allowed_use": "Diagnostic screening of existing artifacts and future G1-A4-E1 ordinary single-event outputs. Rejection-taxonomy hits are diagnostic/screening evidence only and are never sufficient for a G1 ACHIEVED claim; objective independent judge scores and blind human ratings are required.",
+  "excluded_as_g1_evidence": [
+    "G10 SchemaFsm / constrained-decoding structural runs",
+    "A4-G10-REPAIR-001 and any other one-shot multi-event structured generation run",
+    "G10 strict_schema / natural_completion / truncation metrics",
+    "0.5B CPU prompt/budget sweeps"
+  ],
+  "normalization": "Apply NFKC, remove all whitespace and zero-width characters; exact and n-gram comparisons use the normalized string. Short generic example lines are matched by exact equality only.",
+  "categories": {
+    "example_mimicry": {
+      "definition": "An utterance exactly matches or near-duplicates a known A2 templated example line.",
+      "exact_rule": "Normalized text equality with any line in known_example_lines.",
+      "near_rule": "Character-bigram Jaccard >= 0.80 against a known_example_line whose normalized length is >= 6, or bigram containment >= 0.90 with shorter normalized length >= 8.",
+      "screening_only": true
+    },
+    "semantic_repetition": {
+      "definition": "Self-repetition within one utterance or high lexical overlap between adjacent spoken utterances of the same conversation.",
+      "intra_utterance_rule": "Duplicate normalized sentence segments (>= 6 chars) or any character 4-gram repeated >= 3 times in a >= 16-char utterance.",
+      "adjacent_pair_rule": "Character-bigram Jaccard >= 0.50 or bigram containment >= 0.75 (shorter normalized length >= 8) between adjacent spoken utterances in the same conversation.",
+      "screening_only": true
+    },
+    "user_echo": {
+      "definition": "An assistant utterance merely repeats or parrots the user's message instead of answering it.",
+      "rule": "For utterances associated with a user message: normalized equality, OR character-bigram Jaccard >= 0.65 when the user message has >= 4 normalized chars, OR bigram containment >= 0.85 with assistant normalized length <= user normalized length + 6.",
+      "screening_only": true
+    },
+    "mid_utterance_truncation": {
+      "definition": "Generation ended mid-utterance or mid-token. Explicit generation flags take precedence over text heuristics.",
+      "explicit_rule": "Use recorded flags where present: budget_forced_truncation, hit_max_new_tokens, ended_with_eos=false, incomplete raw JSON output, or recovered/truncated fragment parse format.",
+      "text_tail_rule": "On explicitly truncated calls/records, flag the last emitted utterance if it does not end with sentence-final punctuation or reaches the configured text cap (160 chars for G10).",
+      "screening_only": true
+    },
+    "prompt_meta_leakage": {
+      "definition": "Prompt, schema or meta language leaks into spoken dialogue (field names, JSON, output instructions, timing annotations, speaker labels).",
+      "rule": "Regex match of any pattern in meta_leakage_patterns against spoken utterance text; bare 'イベント' is not matched by itself and requires prompt/internal/schema context.",
+      "screening_only": true
+    }
+  },
+  "thresholds": {
+    "bigram_jaccard_repetition": 0.5,
+    "containment_repetition": 0.75,
+    "min_chars_repetition": 8,
+    "example_near_jaccard": 0.8,
+    "example_near_containment": 0.9,
+    "example_near_min_chars": 6,
+    "example_near_containment_min_chars": 8,
+    "user_echo_jaccard": 0.65,
+    "user_echo_containment": 0.85,
+    "user_echo_min_chars": 4,
+    "user_echo_max_extra_chars": 6,
+    "g10_text_cap_chars": 160
+  },
+  "known_example_lines": [
+    "え、今の見た？",
+    "見た見た、すごいな。",
+    "それ次どうするの？",
+    "上手い！",
+    "ゴールが近づいてきた！？",
+    "今のキャラ誰？",
+    "パワーアップ取ったんじゃね？",
+    "やばいやばい！",
+    "頑張れ！",
+    "え、爆発した？！",
+    "え、今の爆発見た？",
+    "ゴールが見えてきたって言ってたじゃん。"
+  ],
+  "meta_leakage_patterns": [
+    "(?i)json",
+    "(?i)speaker",
+    "(?i)reply_to",
+    "(?i)validity_condition",
+    "(?i)memory_ids",
+    "(?i)timing_ms",
+    "(?i)stance",
+    "(?i)emotion",
+    "(?i)kind",
+    "(?i)\"events\"|events\\s*[:=]",
+    "(?i)schema",
+    "プロンプト",
+    "出力形式|出力条件|制約条件|フォーマット|例文|メタ発言|配列|キー\\s*[:：]|キーを指定|キーは",
+    "キャラクター[AB]",
+    "[AB]が\\s*\\d+\\s*秒後",
+    "(?:^|[。！？!?\\s])[AB]\\s*[:：]\\s*",
+    "【[^】]*】",
+    "（\\s*[AB]\\s*）|\\(\\s*[AB]\\s*\\)",
+    "(?i)\\b(?:system|assistant|user)\\b",
+    "(?:プロンプト|内部|システム|メタ|指示|条件|出力形式|スキーマ)[^。！？!?\\n]{0,12}イベント",
+    "イベント(?:一覧|番号|スキーマ|フィールド|配列|を出力|を生成|のJSON|をJSON)",
+    "(?i)event[_ ]?(?:id|json|list|schema)"
+  ]
+}

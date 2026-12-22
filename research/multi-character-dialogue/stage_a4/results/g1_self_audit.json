@@ -1,0 +1,378 @@
+{
+  "schema": "engawa-g1-self-audit-v1",
+  "goal_id": "G1",
+  "experiment_id": "G1-AUDIT-002-CPU-SELF-AUDIT",
+  "generated_jst": "2026-12-22T22:16:13+09:00",
+  "audit_role": "SELF_AUDIT_NOT_INDEPENDENT",
+  "independent_audit_required": true,
+  "gpu_allowed_before_independent_audit": false,
+  "gpu_used": false,
+  "paid_api_calls": 0,
+  "paid_api_usd": 0.0,
+  "achieved_claim": false,
+  "passed": false,
+  "goal_status": "RESEARCHING",
+  "eval_substrate_passed_self_audit": true,
+  "failed_checks": [],
+  "checks": [
+    {
+      "check_id": "contexts_16_unique",
+      "passed": true,
+      "detail": {
+        "n_contexts": 16,
+        "unique_context_ids": true,
+        "unique_scenario_fingerprints": true,
+        "unique_persona_pairs": true,
+        "unique_worlds": true,
+        "unique_memory_sets": true
+      }
+    },
+    {
+      "check_id": "contexts_zero_overlap_offsets_0_200_400",
+      "passed": true,
+      "detail": {
+        "0": {
+          "context_ids": [],
+          "personas": [],
+          "worlds": [],
+          "memories": [],
+          "event_descriptions": [],
+          "scenario_fingerprints": 0
+        },
+        "200": {
+          "context_ids": [],
+          "personas": [],
+          "worlds": [],
+          "memories": [],
+          "event_descriptions": [],
+          "scenario_fingerprints": 0
+        },
+        "400": {
+          "context_ids": [],
+          "personas": [],
+          "worlds": [],
+          "memories": [],
+          "event_descriptions": [],
+          "scenario_fingerprints": 0
+        }
+      }
+    },
+    {
+      "check_id": "sheet_sha256_matches_key",
+      "passed": true,
+      "detail": "fd4755400d753aa12b54c833de4d3426496eef1f06de2b0cc2a87be6f4b601c2"
+    },
+    {
+      "check_id": "sheet_48_blinded_items",
+      "passed": true,
+      "detail": 48
+    },
+    {
+      "check_id": "sheet_zero_method_leaks",
+      "passed": true,
+      "detail": {
+        "method_leaks": []
+      }
+    },
+    {
+      "check_id": "sheet_zero_context_id_leaks",
+      "passed": true,
+      "detail": {
+        "context_id_leaks": []
+      }
+    },
+    {
+      "check_id": "sheet_score_cells_blank",
+      "passed": true,
+      "detail": {
+        "rows": 48
+      }
+    },
+    {
+      "check_id": "sheet_key_fresh_contexts_authored",
+      "passed": true,
+      "detail": {
+        "generator": "stage_a4/scripts/g1_authored_contexts.py:make_g1_contexts",
+        "n_contexts": 16,
+        "context_ids": [
+          "g1_c001",
+          "g1_c002",
+          "g1_c003",
+          "g1_c004",
+          "g1_c005",
+          "g1_c006",
+          "g1_c007",
+          "g1_c008",
+          "g1_c009",
+          "g1_c010",
+          "g1_c011",
+          "g1_c012",
+          "g1_c013",
+          "g1_c014",
+          "g1_c015",
+          "g1_c016"
+        ],
+        "pairwise_distinct": true,
+        "zero_overlap_with_legacy_offsets_0_200_400": true,
+        "note": "Explicit 16-row authored table; no modulo indexing over legacy PERSONA_PAIRS/SCENES/rel_stage."
+      }
+    },
+    {
+      "check_id": "sheet_key_randomization_seed",
+      "passed": true,
+      "detail": {
+        "seed": 20261222,
+        "method": "Fisher-Yates shuffle over 16 contexts x 3 conditions using Python random.Random(seed)",
+        "item_order": "shuffled",
+        "condition_labels_visible_to_raters": false,
+        "context_ids_visible_to_raters": false
+      }
+    },
+    {
+      "check_id": "sheet_order_reproducible_from_seed",
+      "passed": true,
+      "detail": {
+        "status": "BLOCKED_GPU_NO_G1_SINGLE_EVENT_OUTPUTS"
+      }
+    },
+    {
+      "check_id": "key_prereg_sha_matches",
+      "passed": true,
+      "detail": "091e44dd7c4f7bb3ea439830f7ff5750857796a325927f8ea7c417ab0dadc6df"
+    },
+    {
+      "check_id": "key_rubric_sha_matches",
+      "passed": true,
+      "detail": "bf9ef2262b83b9f2168e654caa053d0d228462ad0cfd37f325e74c6ec4ebfb92"
+    },
+    {
+      "check_id": "key_taxonomy_sha_matches",
+      "passed": true,
+      "detail": "ec43509bb3a305159e60a4205f91026be445694f7377470c3a65b03c206bb3cf"
+    },
+    {
+      "check_id": "taxonomy_no_bare_event_regex",
+      "passed": true,
+      "detail": {
+        "patterns_with_event_context": [
+          "(?:プロンプト|内部|システム|メタ|指示|条件|出力形式|スキーマ)[^。！？!?\\n]{0,12}イベント",
+          "イベント(?:一覧|番号|スキーマ|フィールド|配列|を出力|を生成|のJSON|をJSON)"
+        ]
+      }
+    },
+    {
+      "check_id": "failure_audit_recomputation_matches",
+      "passed": true,
+      "detail": {
+        "stored_schema": "engawa-g1-failure-audit-v1",
+        "stored_headline_keys": [
+          "a2_realtime_baseline",
+          "a3_continuous",
+          "a3_realtime",
+          "a4_e1_teacher",
+          "a4_g10_repair_001",
+          "a4_g10_repair_001:baseline_compact_schema_prompt",
+          "a4_g10_repair_001:constrained_schema_fsm"
+        ]
+      }
+    },
+    {
+      "check_id": "failure_audit_a3_continuous_keyed_by_method_context",
+      "passed": true,
+      "detail": "D_continuous:a3_c00005"
+    },
+    {
+      "check_id": "failure_audit_all_g1_evidence_false",
+      "passed": true,
+      "detail": [
+        "a3_continuous",
+        "a3_realtime",
+        "a2_realtime_baseline",
+        "a4_e1_teacher",
+        "a4_g10_repair_001"
+      ]
+    },
+    {
+      "check_id": "failure_audit_achieved_claim_false",
+      "passed": true,
+      "detail": {
+        "goal_status": "RESEARCHING"
+      }
+    },
+    {
+      "check_id": "diag_e1_recomputation_including_bootstrap_matches",
+      "passed": true,
+      "detail": {
+        "ci_D_A4_minus_C_normal": {
+          "mean": -0.25,
+          "ci95_low": -0.75,
+          "ci95_high": 0.25,
+          "n": 8,
+          "resamples": 10000,
+          "seed": 20261222
+        }
+      }
+    },
+    {
+      "check_id": "diag_e1_evidence_false",
+      "passed": true,
+      "detail": {
+        "goal_status": "RESEARCHING"
+      }
+    },
+    {
+      "check_id": "dataset_source_sha_matches",
+      "passed": true,
+      "detail": "543b6ed050815139785ee0850c684f5fbca4f0c1c8ac9beba072b778e135e518"
+    },
+    {
+      "check_id": "dataset_builder_sha_matches",
+      "passed": true,
+      "detail": "8b420a89b966812a6ceff8182a955091d4b796b1e33543b6973abaa911e30611"
+    },
+    {
+      "check_id": "dataset_seeds_sha_matches",
+      "passed": true,
+      "detail": "3316ede891ac7c94b64345c02c19d124155dafcd39164e8253c842ff316fb969"
+    },
+    {
+      "check_id": "dataset_hard_negatives_sha_matches",
+      "passed": true,
+      "detail": "432f56f48dc4306df33ab0e12cc18c8641e4fc0ec7d467f9df8da1c66079b499"
+    },
+    {
+      "check_id": "dataset_rebuild_stats_match",
+      "passed": true,
+      "detail": {
+        "accepted_seeds": 32,
+        "rejected_hard_negatives": 10,
+        "source_contexts": 8,
+        "user_turn_records": 16,
+        "non_user_turn_records": 16,
+        "user_records_reply_first": 16,
+        "user_records_reply_first_rate": 1.0,
+        "non_user_records_with_reply_to_user": 0,
+        "event_count_distribution": {
+          "4": 32
+        },
+        "utterances": 128,
+        "mean_chars_per_utterance": 28.02,
+        "min_chars_per_utterance": 18,
+        "max_chars_per_utterance": 37,
+        "mean_events_per_record": 4.0,
+        "unique_utterances": 128,
+        "max_bigram_jaccard_vs_heldout_contexts": 0.2381,
+        "max_bigram_jaccard_vs_existing_outputs": 0.2381
+      }
+    },
+    {
+      "check_id": "dataset_filter_all_categories",
+      "passed": true,
+      "detail": {
+        "semantic_repetition": 2,
+        "user_echo": 2,
+        "fragmented_ending": 3,
+        "example_mimicry": 2,
+        "prompt_meta_leakage": 2
+      }
+    },
+    {
+      "check_id": "dataset_leak_check_zero_copies",
+      "passed": true,
+      "detail": {
+        "max_bigram_jaccard_vs_heldout_contexts": 0.2381,
+        "max_bigram_jaccard_vs_existing_outputs": 0.2381,
+        "counts": {
+          "heldout_context_strings": 1564,
+          "g10_one_shot_output_strings": 40,
+          "existing_g1_a3_output_strings": 1580,
+          "output_corpus_strings": 1620
+        }
+      }
+    },
+    {
+      "check_id": "dataset_license_and_reviewer_status_honest",
+      "passed": true,
+      "detail": {
+        "automated_reviewer": "stage_a4/scripts/g1_build_dataset.py",
+        "automated_checks_passed": true,
+        "independent_human_review": false,
+        "status": "PENDING_INDEPENDENT_HUMAN_REVIEW",
+        "training_gate": "Do not run GPU SFT/DPO until an independent reviewer/human verifies license provenance and Japanese naturalness."
+      }
+    },
+    {
+      "check_id": "dataset_g1_evidence_false",
+      "passed": true,
+      "detail": {
+        "goal_status": "RESEARCHING"
+      }
+    },
+    {
+      "check_id": "ledger_reconciliation_recomputation_matches",
+      "passed": true,
+      "detail": {
+        "gpu_total_used_cu_recomputed": 14.19,
+        "gpu_remaining_cu_recomputed": 65.81,
+        "gpu_balance_cu_current": 256.88,
+        "gpu_canonical_total_ok": true,
+        "gpu_explicit_components_sum": 13.75,
+        "gpu_explicit_component_gap": 0.44,
+        "gpu_research_state_stale": true,
+        "tokens_total_measured_recomputed": 4099547,
+        "tokens_remaining_recomputed": 995900453,
+        "stage_a4_tokens_recomputed": 124398,
+        "token_ledger_total_ok": true,
+        "token_stage_a4_fields_stale": true,
+        "live_status_tokens_stale": true,
+        "research_state_tokens_stale": true,
+        "all_recomputed_values_consistent": true,
+        "stale_rollups_identified": 6,
+        "canonical_ledgers_modified": false
+      }
+    },
+    {
+      "check_id": "canonical_ledgers_clean_in_worktree",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check_id": "canonical_ledgers_zero_edits_from_work_base",
+      "passed": true,
+      "detail": {
+        "work_base": "e2b33db",
+        "canonical_changed": []
+      }
+    }
+  ],
+  "artifacts_sha256": {
+    "g1_preregistration.json": "091e44dd7c4f7bb3ea439830f7ff5750857796a325927f8ea7c417ab0dadc6df",
+    "g1_judge_rubric.json": "bf9ef2262b83b9f2168e654caa053d0d228462ad0cfd37f325e74c6ec4ebfb92",
+    "g1_rejection_taxonomy.json": "ec43509bb3a305159e60a4205f91026be445694f7377470c3a65b03c206bb3cf",
+    "g1_human_rating_sheet.csv": "fd4755400d753aa12b54c833de4d3426496eef1f06de2b0cc2a87be6f4b601c2",
+    "g1_human_scoring_key.json": "100fdcb59f7a062c122dfa85d47ca074943d7dadc88de65cf7b1218a23841b07",
+    "g1_failure_audit.json": "e0b9ca012392bf9ddbbf7747324f4081bde9e064db241735df061bf8e8817e1c",
+    "g1_diag_e1.json": "7042444933b541adcba2474357d4a885820025c9d558444f1de95de9bb4cd623",
+    "g1_dataset_provenance.json": "85ac6ecb3a7034d8cd24dac11bb844e3511296b2c74bf01808c3488dd3258586",
+    "g1_alignment_seeds.jsonl": "3316ede891ac7c94b64345c02c19d124155dafcd39164e8253c842ff316fb969",
+    "g1_alignment_hard_negatives.jsonl": "432f56f48dc4306df33ab0e12cc18c8641e4fc0ec7d467f9df8da1c66079b499",
+    "g1_ledger_reconciliation.json": "cffae33da94d063f91a2adc47f0dc32dddc98399e4b0be9ea7dc361f813cca04"
+  },
+  "g1_decision": {
+    "goal_status": "RESEARCHING",
+    "passed": false,
+    "achieved": false,
+    "achieved_claim": false,
+    "g1_evidence": false,
+    "judge_gate_passed": false,
+    "human_gate_passed": false,
+    "human_ratings": 0,
+    "independent_audit_completed": false,
+    "gpu_spend_authorized": false
+  },
+  "limitations": [
+    "This is a self-audit run by the producing agent, not an independent G1-AUDIT-002 reviewer; GPU spend remains blocked until an independent read-only audit passes.",
+    "The dataset seeds are AI-assisted synthetic project-original text pending independent human review; no SFT/LoRA/DPO was run.",
+    "G1 judge gate and blind human gate remain unmet (human ratings=0); G1 stays RESEARCHING with achieved=false."
+  ]
+}
