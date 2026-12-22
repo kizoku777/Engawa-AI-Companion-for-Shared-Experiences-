@@ -2,7 +2,7 @@
   "schema": "engawa-g1-diag-e1-v1",
   "goal_id": "G1",
   "experiment_id": "G1-DIAG-002",
-  "generated_jst": "2026-12-22T22:01:32+09:00",
+  "generated_jst": "2026-12-22T22:34:35+09:00",
   "status": "DIAGNOSTIC_ONLY",
   "g1_evidence": false,
   "gpu_used": false,
@@ -14,17 +14,17 @@
   "scope": "Existing A4-E1 T4 pilot only (8 contexts x 3 methods x 3 turns; 24 judge dialogues). Not the 16-context G1 final evaluation.",
   "inputs": {
     "teacher": {
-      "path": "research\\multi-character-dialogue\\stage_a4\\data\\e1_teacher.jsonl",
+      "path": "research/multi-character-dialogue/stage_a4/data/e1_teacher.jsonl",
       "sha256": "54aef6f950d937fb63eeaddd433fc014541ebc0b1c2fb6dbd68549722b0717f7",
       "records": 72
     },
     "judge": {
-      "path": "research\\multi-character-dialogue\\stage_a4\\data\\e1_judge.jsonl",
+      "path": "research/multi-character-dialogue/stage_a4/data/e1_judge.jsonl",
       "sha256": "f693150e5f61e9fc3fc217b19614641e1329b2d7f7dca036126b9eb8fd4db66e",
       "records": 24
     },
     "taxonomy": {
-      "path": "research\\multi-character-dialogue\\stage_a4\\results\\g1_rejection_taxonomy.json",
+      "path": "research/multi-character-dialogue/stage_a4/results/g1_rejection_taxonomy.json",
       "sha256": "ec43509bb3a305159e60a4205f91026be445694f7377470c3a65b03c206bb3cf"
     }
   },
@@ -38,6 +38,7 @@
         "strict_json_records": 24,
         "strict_json_rate": 1.0,
         "raw_complete_records": 24,
+        "raw_complete_no_fence_strip_records": 24,
         "raw_incomplete_records": 0,
         "parse_formats": {
           "json_object": 24
@@ -84,6 +85,7 @@
         "strict_json_records": 7,
         "strict_json_rate": 0.2917,
         "raw_complete_records": 9,
+        "raw_complete_no_fence_strip_records": 9,
         "raw_incomplete_records": 15,
         "parse_formats": {
           "json_object": 7,
@@ -136,6 +138,7 @@
         "strict_json_records": 18,
         "strict_json_rate": 0.75,
         "raw_complete_records": 24,
+        "raw_complete_no_fence_strip_records": 23,
         "raw_incomplete_records": 0,
         "parse_formats": {
           "json_object": 18,
@@ -1692,7 +1695,7 @@
       "secondary_categories": [
         "model_capability"
       ],
-      "reasoning": "D_A4 keeps the same state engine as D_A3 but replaces the explicit reply_to schema placeholder with a concrete example whose reply_to is null, while burying the 'reply_to=user is mandatory' rule inside a 6x-longer prompt (mean input tokens 1336.1 vs 410.0 for C_normal). Only 1/6 D_A4 user turns uses reply_to='user' (vs 3/6 for C_normal and D_A3). 5/6 D_A4 user turns omit the explicit reply and do not answer the query (e.g. asking who the characters are and getting boss/watermelon banter); the sole explicit reply_to='user' turn still talks about 'the user' in third person rather than answering. This is primarily a prompt/schema priority failure, with model-capability contribution (8B 4-bit misses a buried mandatory constraint).",
+      "reasoning": "D_A4 keeps the same state engine as D_A3 but replaces the explicit reply_to schema placeholder with a concrete example whose reply_to is null, while burying the 'reply_to=user is mandatory' rule inside a 3.26x-longer prompt (mean input tokens 1336.1 vs 410.0 for C_normal). Only 1/6 D_A4 user turns uses reply_to='user' (vs 3/6 for C_normal and D_A3). 5/6 D_A4 user turns omit the explicit reply and do not answer the query (e.g. asking who the characters are and getting boss/watermelon banter); the sole explicit reply_to='user' turn still talks about 'the user' in third person rather than answering. This is primarily a prompt/schema priority failure, with model-capability contribution (8B 4-bit misses a buried mandatory constraint).",
       "not_judging_artifact_because": "The reply_to metadata count comes deterministically from generated events, not from the LLM judge."
     },
     {
@@ -1987,7 +1990,7 @@
       },
       "primary_category": "none_observed",
       "secondary_categories": [],
-      "reasoning": "No intra/adjacent semantic repetition, example mimicry, prompt-meta leakage, or user echo were detected in any method's visible E1 utterances under the preregistered screening taxonomy. The crude sentence-final punctuation check flags 5/96 C_normal, 2/43 D_A3, and 12/46 D_A4 visible lines, but inspection shows casual Japanese endings without punctuation (e.g. '...だよ', '...じゃん') rather than mid-utterance truncation; only 1/72 D_A4 records (and 15/24 D_A3) has an incomplete raw JSON. These are signals to preserve, not G1 failures."
+      "reasoning": "No intra/adjacent semantic repetition, example mimicry, prompt-meta leakage, or user echo were detected in any method's visible E1 utterances under the preregistered screening taxonomy. The crude sentence-final punctuation check flags 5/96 C_normal, 2/43 D_A3, and 12/46 D_A4 visible lines, but inspection shows casual Japanese endings without punctuation (e.g. '...だよ', '...じゃん') rather than mid-utterance truncation. Using fence-stripped raw_complete, D_A4 has 24/24 raw-complete records and only 1/24 fail the no-fence-strip check (1/24 final-fence flag, not truncation); D_A3 has 15/24 incomplete raw JSON records. These are signals to preserve, not G1 failures."
     }
   ],
   "alternative_fix_contract": {
@@ -1995,6 +1998,11 @@
     "status": "PREREGISTERED_BEFORE_GPU_ALIGNMENT",
     "gpu_used": false,
     "purpose": "Factors G1-SFT-LORA-001 (or G1-RERANK-ALT-001 fallback) must fix; no GPU run is authorized until the CPU eval substrate passes its independent audit.",
+    "protocol_routing": {
+      "G1-A4-E1": "Single-event unconstrained sampling per call via stage_a4/scripts/g1_run_single_event.py on fresh g1_c001..g1_c016 contexts, float16 only, max_new_tokens<=160, no schema/grammar constrained decoding, no multi-event one-shot generation.",
+      "four_event_reply_first_contract": "Moved to separately preregistered G1-RERANK-ALT-001; G1-A4-E1 never uses the 4-event JSON-events wrapper.",
+      "sft_gate": "G1-DATA-002 dataset is parked for SFT pending independent human review; no SFT/DPO is authorized."
+    },
     "factors_required_to_fix": [
       {
         "factor": "reply-first explicit user response",

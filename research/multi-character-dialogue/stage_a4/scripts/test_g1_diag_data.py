@@ -89,6 +89,10 @@ class TestG1Diag002(unittest.TestCase):
         self.assertIn("human", joined.lower())
         self.assertEqual(d["alternative_fix_contract"]["g1_status_after_diagnosis"]["goal_status"], "RESEARCHING")
         self.assertFalse(d["alternative_fix_contract"]["g1_status_after_diagnosis"]["achieved"])
+        routing = c["protocol_routing"]
+        self.assertIn("g1_run_single_event.py", routing["G1-A4-E1"])
+        self.assertIn("G1-RERANK-ALT-001", routing["four_event_reply_first_contract"])
+        self.assertIn("parked", routing["sft_gate"])
 
     def test_diag_is_deterministic_and_recomputable(self):
         fresh = diag.run_diagnosis()
@@ -97,6 +101,23 @@ class TestG1Diag002(unittest.TestCase):
         stored_cmp.pop("generated_jst", None)
         fresh_cmp.pop("generated_jst", None)
         self.assertEqual(stored_cmp, fresh_cmp)
+
+    def test_diag_hygiene_prose_and_f6_denominator(self):
+        d = self.stored
+        tm = d["teacher"]["by_method"]
+        self.assertEqual(tm["D_A4"]["raw_complete_records"], 24)
+        self.assertEqual(tm["D_A4"]["raw_complete_no_fence_strip_records"], 23)
+        findings = {f["finding_id"]: f for f in d["findings"]}
+        f1 = findings["F1_D_A4_USER_EXPLICIT_REPLY_LOW"]["reasoning"]
+        self.assertIn("3.26x-longer", f1)
+        self.assertNotIn(" 6x-longer", f1)
+        f6 = findings["F6_POSITIVE_PRESERVED_SIGNALS"]["reasoning"]
+        self.assertIn("24/24", f6)
+        self.assertIn("1/24", f6)
+        self.assertNotIn("1/72", f6)
+        # recomputation is deterministic with new fields
+        fresh = diag.run_diagnosis()
+        self.assertEqual(tm["D_A4"]["raw_complete_no_fence_strip_records"], fresh["teacher"]["by_method"]["D_A4"]["raw_complete_no_fence_strip_records"])
 
 
 class TestG1Data001(unittest.TestCase):
@@ -112,6 +133,9 @@ class TestG1Data001(unittest.TestCase):
         self.assertEqual(p["schema"], "engawa-g1-dataset-provenance-v1")
         self.assertEqual(p["experiment_id"], "G1-DATA-001")
         self.assertEqual(p["goal_status"], "RESEARCHING")
+        self.assertEqual(p["status"], "PARKED_FOR_SFT_PENDING_INDEPENDENT_HUMAN_REVIEW")
+        self.assertTrue(p["dataset_parked_for_sft"])
+        self.assertTrue(p["sft_blocked"])
         self.assertFalse(p["g1_evidence"])
         self.assertFalse(p["gpu_used"])
         self.assertEqual(p["paid_api_calls"], 0)
@@ -152,11 +176,15 @@ class TestG1Data001(unittest.TestCase):
             parsed = json.loads(r["completion"])
             self.assertEqual(list(parsed.keys()), ["events"])
             self.assertEqual(parsed["events"], r["target_events"])
-            self.assertEqual(len(r["target_events"]), 4)
+            self.assertIn(len(r["target_events"]), (2, 3, 4))
             required_fields = {"speaker", "kind", "text", "emotion", "stance", "reply_to", "timing_ms", "memory_ids", "validity_condition"}
             for ev in r["target_events"]:
                 self.assertEqual(set(ev.keys()), required_fields)
                 self.assertIn(ev["speaker"], ("A", "B"))
+                self.assertIsInstance(ev["timing_ms"], int)
+                self.assertIsInstance(ev["memory_ids"], list)
+                self.assertTrue(ev["kind"])
+                self.assertTrue(ev["validity_condition"])
             if r["meta"]["user_text"]:
                 user_records += 1
                 self.assertEqual(r["target_events"][0]["reply_to"], "user")
@@ -210,6 +238,37 @@ class TestG1Data001(unittest.TestCase):
         self.assertEqual([r["completion"] for r in bundle["seeds"]], [r["completion"] for r in self.seeds])
         self.assertEqual([r["candidate_id"] for r in bundle["hard_negatives"]], [r["candidate_id"] for r in self.negs])
         self.assertEqual([r["violation_categories"] for r in bundle["hard_negatives"]], [r["violation_categories"] for r in self.negs])
+
+    def test_data_002_diversity_balance_and_naturalness_fixes(self):
+        stats = self.prov["stats"]
+        self.assertEqual(stats["first_speaker_counts"], {"A": 16, "B": 16})
+        self.assertEqual(stats["event_count_distribution"], {"2": 8, "3": 8, "4": 16})
+        self.assertGreaterEqual(len(stats["kind_distribution"]), 4)
+        self.assertGreaterEqual(stats["timing_ms_unique_count"], 20)
+        self.assertGreater(stats["events_with_memory_ids"], 0)
+        self.assertGreaterEqual(len(stats["validity_condition_distribution"]), 3)
+        self.assertEqual(stats["accepted_seeds"], 32)
+        self.assertEqual(stats["utterances"], 104)
+        # concrete Japanese flaws in g1d_ctx01 are fixed
+        ctx1 = self.source["contexts"][0]
+        texts = [e["text"] for t in ctx1["turns"] for e in t["events"]]
+        users = [t.get("user_text") for t in ctx1["turns"] if t.get("user_text")]
+        self.assertFalse(any("一本ください" in t for t in texts))
+        self.assertTrue(any("一個ください" in t for t in texts))
+        self.assertTrue(any("もう食べたことある？" in (u or "") for u in users))
+        self.assertFalse(any("エコバッグ" in t for t in texts))
+        self.assertEqual(self.source["created_jst"], "2026-12-22T13:00:00+09:00")
+        # provenance paths are POSIX relative and e1 output count is no longer double-counted
+        self.assertNotIn("\\", self.prov["source"]["path"])
+        self.assertNotIn("\\", self.prov["taxonomy"]["path"])
+        self.assertNotIn("\\", self.prov["artifacts"]["seeds_jsonl"])
+        self.assertEqual(self.prov["leak_check"]["existing_output_sources"]["stage_a4_e1_teacher"]["n_strings"], 413)
+        self.assertEqual(self.prov["leak_check"]["counts"]["existing_g1_a3_output_strings"], 1491)
+        # builder/audit use AST parsing instead of exec on g10 source
+        self.assertNotIn("exec(", (HERE / "g1_build_dataset.py").read_text(encoding="utf-8"))
+        self.assertNotIn("exec(", (HERE / "g1_failure_audit.py").read_text(encoding="utf-8"))
+        self.assertIn("parse_g10_contexts_source", (HERE / "g1_build_dataset.py").read_text(encoding="utf-8"))
+        self.assertIn("parse_g10_contexts_source", (HERE / "g1_failure_audit.py").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

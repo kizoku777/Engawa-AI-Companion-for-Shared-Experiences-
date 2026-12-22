@@ -2,8 +2,11 @@
   "schema": "engawa-g1-dataset-provenance-v1",
   "dataset_id": "engawa-g1-alignment-seeds-v1",
   "experiment_id": "G1-DATA-001",
-  "generated_jst": "2026-12-22T22:09:11+09:00",
-  "status": "CURATED_CPU_ONLY_PENDING_INDEPENDENT_HUMAN_REVIEW",
+  "generated_jst": "2026-12-22T22:34:34+09:00",
+  "status": "PARKED_FOR_SFT_PENDING_INDEPENDENT_HUMAN_REVIEW",
+  "dataset_parked_for_sft": true,
+  "sft_blocked": true,
+  "sft_block_reason": "Independent human review/edit of revised G1-DATA-002 seeds is unavailable in this CPU-only turn; dataset is parked and no GPU SFT/DPO is authorized.",
   "g1_evidence": false,
   "gpu_used": false,
   "paid_api_calls": 0,
@@ -25,20 +28,22 @@
       "automated_checks_passed": true,
       "independent_human_review": false,
       "status": "PENDING_INDEPENDENT_HUMAN_REVIEW",
-      "training_gate": "Do not run GPU SFT/DPO until an independent reviewer/human verifies license provenance and Japanese naturalness."
+      "training_gate": "PARKED: Do not run GPU SFT/DPO until an independent reviewer/human verifies license provenance, Japanese naturalness, and the G1-DATA-002 revisions (first-speaker balance, event-count variation, per-event metadata, ctx01 fixes).",
+      "dataset_parked_for_sft": true,
+      "sft_blocked": true
     }
   },
   "source": {
-    "path": "research\\multi-character-dialogue\\stage_a4\\data\\g1_alignment_seed_source.json",
-    "sha256": "543b6ed050815139785ee0850c684f5fbca4f0c1c8ac9beba072b778e135e518",
+    "path": "research/multi-character-dialogue/stage_a4/data/g1_alignment_seed_source.json",
+    "sha256": "573eacb3291a1b9ed33056079e5cb1fd4d8ab97ba53b70396a9c0148ab8e6ae9",
     "schema": "engawa-g1-alignment-seed-source-v1"
   },
   "builder": {
     "path": "stage_a4/scripts/g1_build_dataset.py",
-    "sha256": "8b420a89b966812a6ceff8182a955091d4b796b1e33543b6973abaa911e30611"
+    "sha256": "5c352e08e79dc7d87dc93aad19ac1b9aac61e200faf06592a927685766e7a070"
   },
   "taxonomy": {
-    "path": "research\\multi-character-dialogue\\stage_a4\\results\\g1_rejection_taxonomy.json",
+    "path": "research/multi-character-dialogue/stage_a4/results/g1_rejection_taxonomy.json",
     "sha256": "ec43509bb3a305159e60a4205f91026be445694f7377470c3a65b03c206bb3cf"
   },
   "counts": {
@@ -47,7 +52,7 @@
     "source_contexts": 8,
     "user_turn_records": 16,
     "non_user_turn_records": 16,
-    "utterances": 128
+    "utterances": 104
   },
   "stats": {
     "accepted_seeds": 32,
@@ -59,14 +64,37 @@
     "user_records_reply_first_rate": 1.0,
     "non_user_records_with_reply_to_user": 0,
     "event_count_distribution": {
-      "4": 32
+      "2": 8,
+      "3": 8,
+      "4": 16
     },
-    "utterances": 128,
-    "mean_chars_per_utterance": 28.02,
+    "first_speaker_counts": {
+      "A": 16,
+      "B": 16
+    },
+    "kind_distribution": {
+      "addition": 25,
+      "answer": 36,
+      "observation": 23,
+      "question": 1,
+      "reaction": 19
+    },
+    "validity_condition_distribution": {
+      "always": 52,
+      "memory_available": 18,
+      "screen_event_visible": 18,
+      "user_present": 16
+    },
+    "timing_ms_min": 240,
+    "timing_ms_max": 1410,
+    "timing_ms_unique_count": 33,
+    "events_with_memory_ids": 35,
+    "utterances": 104,
+    "mean_chars_per_utterance": 27.9,
     "min_chars_per_utterance": 18,
     "max_chars_per_utterance": 37,
-    "mean_events_per_record": 4.0,
-    "unique_utterances": 128,
+    "mean_events_per_record": 3.25,
+    "unique_utterances": 104,
     "max_bigram_jaccard_vs_heldout_contexts": 0.2381,
     "max_bigram_jaccard_vs_existing_outputs": 0.2381
   },
@@ -284,8 +312,8 @@
     },
     "existing_output_sources": {
       "stage_a4_e1_teacher": {
-        "path": "research\\multi-character-dialogue\\stage_a4\\data\\e1_teacher.jsonl",
-        "n_strings": 502,
+        "path": "research/multi-character-dialogue/stage_a4/data/e1_teacher.jsonl",
+        "n_strings": 413,
         "available": true
       },
       "stage_a3/data/teacher_runs/continuous.jsonl": {
@@ -311,8 +339,8 @@
     "counts": {
       "heldout_context_strings": 1564,
       "g10_one_shot_output_strings": 40,
-      "existing_g1_a3_output_strings": 1580,
-      "output_corpus_strings": 1620
+      "existing_g1_a3_output_strings": 1491,
+      "output_corpus_strings": 1531
     },
     "accepted_records_checked": 32,
     "exact_matches_vs_heldout_contexts": 0,
@@ -325,13 +353,13 @@
     "all_accepted_records_passed": true
   },
   "artifacts": {
-    "seeds_jsonl": "research\\multi-character-dialogue\\stage_a4\\data\\g1_alignment_seeds.jsonl",
-    "seeds_jsonl_sha256": "3316ede891ac7c94b64345c02c19d124155dafcd39164e8253c842ff316fb969",
-    "seeds_jsonl_bytes": 163565,
-    "hard_negatives_jsonl": "research\\multi-character-dialogue\\stage_a4\\data\\g1_alignment_hard_negatives.jsonl",
+    "seeds_jsonl": "research/multi-character-dialogue/stage_a4/data/g1_alignment_seeds.jsonl",
+    "seeds_jsonl_sha256": "74ffaef9a338dd6c5bc5f6cec9eccfbeec6361468a75143c29f869da72341b93",
+    "seeds_jsonl_bytes": 152909,
+    "hard_negatives_jsonl": "research/multi-character-dialogue/stage_a4/data/g1_alignment_hard_negatives.jsonl",
     "hard_negatives_jsonl_sha256": "432f56f48dc4306df33ab0e12cc18c8641e4fc0ec7d467f9df8da1c66079b499",
     "hard_negatives_jsonl_bytes": 24534,
-    "provenance_json": "research\\multi-character-dialogue\\stage_a4\\results\\g1_dataset_provenance.json"
+    "provenance_json": "research/multi-character-dialogue/stage_a4/results/g1_dataset_provenance.json"
   },
   "accepted_record_ids": [
     "g1d_sft_011",
@@ -380,7 +408,8 @@
     "g1d_neg10"
   ],
   "limitations": [
-    "Seeds are AI-assisted project-original synthetic text, not human-authored; CC0 provenance is clear but independent human review/human-authored curation is still required before GPU training.",
+    "Seeds are AI-assisted project-original synthetic text, not human-authored; CC0 provenance is clear but independent human review/human-authored curation is still required before GPU training. Dataset is parked for SFT.",
+    "G1-DATA-002 revisions (ctx01 naturalness fixes, balanced A/B first speaker, varied 2-4 event counts, per-event kind/timing_ms/memory_ids/validity_condition) were made by the AI author and still require independent human review/edit.",
     "Small size (32 accepted turns, 10 hard negatives) is sufficient only for a pilot SFT feasibility test, not a final alignment corpus.",
     "Leak checks prove absence of copied substrings/8-grams against collected held-out contexts and outputs, not semantic independence of every concept.",
     "No model training, GPU spend, human rating, or G1 quality claim was made; G1 remains RESEARCHING with passed=false/achieved=false."

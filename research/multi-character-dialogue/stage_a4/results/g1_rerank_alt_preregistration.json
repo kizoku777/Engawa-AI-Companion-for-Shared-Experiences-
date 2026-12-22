@@ -1,0 +1,96 @@
+{
+  "schema": "engawa-g1-rerank-alt-preregistration-v1",
+  "experiment_id": "G1-RERANK-ALT-001",
+  "goal_id": "G1",
+  "goal_title": "自然な日本語会話",
+  "preregistered_jst": "2026-12-22T22:40:00+09:00",
+  "status": "PREREGISTERED_NOT_RUN_CPU_POLICY_TESTS_ONLY",
+  "goal_status": "RESEARCHING",
+  "passed": false,
+  "achieved": false,
+  "achieved_claim": false,
+  "g1_evidence": false,
+  "separate_from_g1_a4_e1": true,
+  "scope_statement": "Separately preregistered zero-training inference-time alternative baseline on the 16 fresh authored contexts g1_c001..g1_c016. It does NOT replace or alter the G1-A4-E1 single-event ordinary comparison and cannot support a G1 achievement claim by itself. G10 SchemaFsm/constrained decoding and 0.5B CPU prompt sweeps remain excluded.",
+  "resource_gate": {
+    "current_mode": "CPU_POLICY_UNIT_TESTS_ONLY",
+    "gpu_used_this_turn": false,
+    "gpu_cu_spent_this_turn": 0.0,
+    "paid_api_calls": 0,
+    "paid_api_usd": 0.0,
+    "future_gpu_authorization": "Requires independent G1-AUDIT-002 pass, human review of G1-DATA-002 seeds, and explicit authorized Colab L4/T4 float16 session. Pilot batch 1-2, max_new_tokens<=160, stop before remaining research CU <0.5 or balance <30 CU.",
+    "spend_caps": {
+      "gpu_cu_cap_for_this_experiment": 5.0,
+      "max_pilot_contexts_before_scaleup": 2,
+      "max_total_calls_if_scaled": 192,
+      "cpu_only_tests_no_model_calls": true
+    }
+  },
+  "held_out_contexts": {
+    "generator": "stage_a4/scripts/g1_authored_contexts.py:make_g1_contexts",
+    "n_contexts": 16,
+    "context_ids": [
+      "g1_c001", "g1_c002", "g1_c003", "g1_c004",
+      "g1_c005", "g1_c006", "g1_c007", "g1_c008",
+      "g1_c009", "g1_c010", "g1_c011", "g1_c012",
+      "g1_c013", "g1_c014", "g1_c015", "g1_c016"
+    ],
+    "turns_per_context": 3
+  },
+  "conditions": {
+    "C_normal": "Concise C_normal-style baseline prompt.",
+    "D_A3": "A3 state-engine prompt condition as in G1-A4-E1.",
+    "D_A4": "A4 state-engine prompt condition as in G1-A4-E1.",
+    "D_RERANK_ALT": "Training-free policy: concise C_normal-style single-utterance prompt without JSON events wrapper or SchemaFsm, hard reply-first postcondition on user-present turns, K sampled candidates per turn reranked by the deterministic G1 screening score."
+  },
+  "policy": {
+    "K_candidates": 4,
+    "decoding": {
+      "temperature": 0.85,
+      "top_p": 0.95,
+      "max_new_tokens": 160,
+      "repetition_penalty": 1.07,
+      "do_sample": true
+    },
+    "seeds": [20261222, 20261223, 20261224, 20261225],
+    "near_duplicate_guard": 0.80,
+    "near_duplicate_containment_guard": 0.90,
+    "hard_reply_first_postcondition_on_user_turns": true,
+    "explicit_reply_signal_required_on_user_present_turns": true,
+    "no_json_events_wrapper": true,
+    "no_schema_fsm": true,
+    "rejections": [
+      "near_duplicate_0.80_guard",
+      "example_mimicry",
+      "prompt_meta_leakage",
+      "user_echo",
+      "fragmented_ending",
+      "no_explicit_reply_signal"
+    ],
+    "scoring_script": "stage_a4/scripts/g1_rerank_policy.py",
+    "deterministic_tiebreak": "score desc, then accepted, then longer text, then lexical text"
+  },
+  "evaluation": {
+    "alignment_with_g1_eval_indep_003": true,
+    "judge": "different-family non-Qwen judge at temperature 0 using g1_judge_rubric.json v1.0.0",
+    "primary_endpoint": "naturalness_jp",
+    "paired_bootstrap_resamples": 10000,
+    "paired_bootstrap_seed": 20261222,
+    "human": ">=2 blind raters on frozen 48-item sheet, >=90% coverage, scores frozen before unblinding",
+    "f4_requirement": "user_reply_quality must be non-null on every user-present item",
+    "same_gates": ["J1-J5", "H1-H3"],
+    "gates_to_beat": {
+      "primary": "D_RERANK_ALT naturalness_jp vs C_normal: non-inferior with paired 95% bootstrap CI lower bound >= -0.25 and mean >= C_normal",
+      "secondary": "overall_g1 non-inferior, example_mimicry <= 2%, meta_leakage <= 2%, user echo <= 5%, explicit user reply on all user-present items",
+      "diagnostic": "D_RERANK_ALT should reduce user_reply nulls and repetition relative to D_A4 history without harming naturalness"
+    }
+  },
+  "status_after_preregistration": {
+    "experiments_run_this_turn": [],
+    "model_calls": 0,
+    "gpu_used": false,
+    "human_ratings": 0,
+    "judge_ratings": 0,
+    "note": "Policy screening implementation and CPU unit tests only in this turn; no inference run was performed."
+  }
+}

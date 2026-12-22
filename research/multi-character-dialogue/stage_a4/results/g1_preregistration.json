@@ -69,7 +69,13 @@
       "no_multi_event_oneshot": true,
       "total_calls_planned": 144,
       "evaluation_unit": "16 contexts x 3 conditions = 48 condition-context dialogues (3 turns concatenated); paired by context_id.",
-      "render_to_judge_and_human": "Only rendered spoken utterances ('A: ...' / 'B: ...'). Hide method names, parse metadata, raw JSON wrappers, token counts and structural flags."
+      "render_to_judge_and_human": "Only rendered spoken utterances ('A: ...' / 'B: ...'). Hide method names, parse metadata, raw JSON wrappers, token counts and structural flags.",
+      "max_new_tokens_max": 160,
+      "compute_dtype": "float16",
+      "forbid_other_compute_dtypes": true,
+      "dedicated_runner": "stage_a4/scripts/g1_run_single_event.py",
+      "route_contexts": "g1_authored_contexts.make_g1_contexts (g1_c001..g1_c016)",
+      "output_unit": "one unconstrained utterance per model call; echoes of multi-event one-shot generation are excluded"
     },
     "judge": {
       "rubric_path": "stage_a4/results/g1_judge_rubric.json",
@@ -154,6 +160,32 @@
     "audit_script": "stage_a4/scripts/g1_failure_audit.py",
     "tests": "stage_a4/scripts/test_g1_eval_prep.py",
     "authored_contexts": "stage_a4/scripts/g1_authored_contexts.py",
-    "eval_fix_report": "stage_a4/G1_EVAL_FIX_002_REPORT.md"
+    "eval_fix_report": "stage_a4/G1_EVAL_FIX_002_REPORT.md",
+    "dedicated_single_event_runner": "stage_a4/scripts/g1_run_single_event.py",
+    "rerank_alt_preregistration": "stage_a4/results/g1_rerank_alt_preregistration.json",
+    "rerank_policy": "stage_a4/scripts/g1_rerank_policy.py",
+    "independent_eval_status": "stage_a4/results/g1_eval_indep_status.json",
+    "independent_eval_script": "stage_a4/scripts/g1_eval_indep.py"
+  },
+  "protocol_reconciliation": {
+    "schema": "engawa-g1-protocol-reconciliation-v1",
+    "experiment_id": "G1-PROTOCOL-FIX-001",
+    "status": "RECONCILED_BEFORE_EXECUTION",
+    "issues_found": [
+      "Legacy stage_a4/scripts/run_a4_e1_teacher.py imported a3_contexts.make_contexts(offset=...) instead of make_g1_contexts() and selected a low-precision bf16 compute path on newer GPUs.",
+      "G1-DATA-001 / alternative_fix_contract described a 4-event reply-first JSON objective (C_normal_reply_first_json_events_v1), which does not match G1-A4-E1 events_per_call=1, no_multi_event_oneshot=true, max_new_tokens<=160."
+    ],
+    "resolution": {
+      "g1_a4_e1_route": "Keep ordinary single-event unconstrained sampling per call via stage_a4/scripts/g1_run_single_event.py importing make_g1_contexts() (g1_c001..g1_c016), float16 compute only, no schema/grammar constrained decoding, no multi-event one-shot generation, max_new_tokens<=160, preregistration hashed before execution.",
+      "four_event_reply_first_objective": "Moved out of G1-A4-E1 into separately preregistered experiment G1-RERANK-ALT-001 (stage_a4/results/g1_rerank_alt_preregistration.json) as a zero-training inference-time baseline with concise C_normal-style single-utterance prompt, hard reply-first postcondition, and deterministic candidate reranking; it never substitutes for G1-A4-E1.",
+      "dataset_contract": "G1-DATA-002 remains parked for any SFT until independent human review; no LoRA SFT is authorized from this reconciliation.",
+      "legacy_runner": "stage_a4/scripts/run_a4_e1_teacher.py is retained read-only for historical artifact provenance and is superseded by g1_run_single_event.py for G1 execution."
+    },
+    "gpu_used": false,
+    "paid_api_calls": 0,
+    "goal_status": "RESEARCHING",
+    "passed": false,
+    "achieved": false,
+    "achieved_claim": false
   }
 }

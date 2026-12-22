@@ -12,6 +12,7 @@ material and are never used as G1 quality evidence.
 from __future__ import annotations
 
 import argparse
+import ast
 import hashlib
 import json
 import math
@@ -469,7 +470,7 @@ def audit_a3_continuous(taxonomy, compiled):
         "a3_continuous",
         "Stage A3 continuous teacher outputs (C_normal vs D_continuous), 16 contexts x 3 turns",
         "a3_historical_baseline_and_candidate",
-        str(path.relative_to(REPO_ROOT)),
+        path.relative_to(REPO_ROOT).as_posix(),
         data,
         utts,
         record_stats,
@@ -578,7 +579,7 @@ def audit_a3_realtime(taxonomy, compiled):
         "a3_realtime",
         "Stage A3 30.35-min realtime displayed dialogue log (43 generation calls, 81 spoken displayed lines)",
         "a3_historical_candidate",
-        str(path.relative_to(REPO_ROOT)),
+        path.relative_to(REPO_ROOT).as_posix(),
         data,
         utts,
         record_stats,
@@ -622,7 +623,7 @@ def audit_a2_realtime_baseline(taxonomy, compiled):
         "a2_realtime_baseline",
         "Stage A2 realtime baseline log (642 rows; legacy reference)",
         "legacy_baseline_reference",
-        str(path.relative_to(REPO_ROOT)),
+        path.relative_to(REPO_ROOT).as_posix(),
         data,
         utts,
         record_stats,
@@ -710,7 +711,7 @@ def audit_a4_e1_teacher(taxonomy, compiled):
             else "A4-E1 partial teacher file (not completed)"
         ),
         "a4_e1_pilot_diagnostic_only" if complete_pilot else "a4_partial_diagnostic_only",
-        str(path.relative_to(REPO_ROOT)),
+        path.relative_to(REPO_ROOT).as_posix(),
         data,
         utts,
         record_stats,
@@ -720,14 +721,27 @@ def audit_a4_e1_teacher(taxonomy, compiled):
     )
 
 
+def parse_g10_contexts_source(src: str) -> list:
+    """Parse G10_CONTEXTS from source text using AST literal parsing (no exec)."""
+    tree = ast.parse(src, filename=G10_CONTEXTS_PATH)
+    for node in tree.body:
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name) and target.id == "G10_CONTEXTS":
+                    return ast.literal_eval(node.value)
+    raise ValueError("G10_CONTEXTS assignment not found")
+
+
 def load_g10_user_map():
     try:
         src = read_git(G10_COMMIT, G10_CONTEXTS_PATH).decode("utf-8")
     except Exception:
         return {}
-    ns: dict = {}
-    exec(compile(src, G10_CONTEXTS_PATH, "exec"), ns)
-    return {c["id"]: c.get("user_message") for c in ns.get("G10_CONTEXTS", [])}
+    try:
+        contexts = parse_g10_contexts_source(src)
+    except Exception:
+        return {}
+    return {c["id"]: c.get("user_message") for c in contexts}
 
 
 def audit_a4_g10_repair(taxonomy, compiled):
@@ -904,7 +918,7 @@ def run_audit(taxonomy_path: Path = DEFAULT_TAXONOMY):
         "paid_api_calls": 0,
         "paid_api_usd": 0.0,
         "taxonomy": {
-            "path": str(taxonomy_path.relative_to(REPO_ROOT)) if taxonomy_path.is_relative_to(REPO_ROOT) else str(taxonomy_path),
+            "path": taxonomy_path.relative_to(REPO_ROOT).as_posix() if taxonomy_path.is_relative_to(REPO_ROOT) else str(taxonomy_path),
             "sha256": sha256_bytes(taxonomy_bytes),
             "achievement_claim_allowed": taxonomy.get("achievement_claim_allowed"),
             "categories": sorted(taxonomy["categories"].keys()),

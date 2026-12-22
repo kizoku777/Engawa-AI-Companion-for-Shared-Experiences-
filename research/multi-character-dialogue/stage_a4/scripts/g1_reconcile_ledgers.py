@@ -158,7 +158,7 @@ def reconcile() -> dict:
                 "canonical": gpu_ledger["usage"]["total_used_cu"],
                 "recomputed": total_from_balance,
                 "component_sum": sum_explicit_components,
-                "explanation": "Total 14.19 equals cumulative balance drop 271.07 -> 256.88 and is correct. Explicit components sum to 13.75 because the pre-E1 stage_a4 attempt is recorded as 0.36 while balance 258.97 -> 258.61 implies 0.80; the 0.44 gap is a ledger bookkeeping gap, not extra GPU spend. stage_a4_gpu.balance_before=258.17 also differs from pre-E1 end 258.61 by 0.44.",
+                "explanation": "Total 14.19 equals cumulative balance drop 271.07 -> 256.88 and is correct. Explicit components sum to 13.75 because the pre-E1 stage_a4 attempt is recorded as 0.36 (258.97 -> 258.61 = 0.36) while the balance-implied pre-E1 spend to 258.17 is 0.80 (258.97 -> 258.17); the 0.44 gap is between pre-E1 end 258.61 and E1 start 258.17, a ledger bookkeeping gap, not extra GPU spend.",
                 "recommended_workflow_action": "Keep total_used_cu=14.19, remaining_cu=65.81, balance_cu=256.88 (balance-anchored). Annotate stage_a4 pre-E1 implied CU=0.80 (or reconcile the 0.44 gap) and stage_a4_cu_implied_total=2.09. Do not alter canonical ledgers from an experiment branch.",
             },
             {
@@ -173,7 +173,7 @@ def reconcile() -> dict:
                     "stage_a4_e1_cu": e1_used,
                     "stage_a4_gpu_status": gpu_ledger["stage_a4_gpu"]["status"],
                 },
-                "explanation": "stage_a4.outcome still says A4-E1_GPU_BLOCKED_NO_RESULT (pre-E1 attempt) although stage_a4_gpu records the completed A4-E1 T4 run (1.29 CU). The 0.36 field only covers the earlier attempted run.",
+                "explanation": "stage_a4.outcome still says A4-E1_GPU_BLOCKED_NO_RESULT (pre-E1 attempt) although stage_a4_gpu records the completed A4-E1 T4 run (1.29 CU). The 0.36 field covers only the earlier attempted run (explicit 0.36; balance-implied pre-E1 0.80).",
                 "recommended_workflow_action": "Relabel stage_a4 as pre-E1 attempted run (0.36 explicit / 0.80 balance-implied) and record completed stage_a4_gpu 1.29 CU separately; total stage_a4=2.09 CU.",
             },
             {

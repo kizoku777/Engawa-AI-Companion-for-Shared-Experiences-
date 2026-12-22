@@ -9,7 +9,9 @@ contexts and G10 one-shot outputs, and writes provenance JSON + JSONL artifacts.
 from __future__ import annotations
 
 import argparse
+import ast
 import hashlib
+import re
 import json
 import statistics
 import subprocess
@@ -62,6 +64,13 @@ def norm_text(s) -> str:
     return audit.norm_text(s)
 
 
+_SPEAKER_PREFIX_RE = re.compile(r"^\s*(?:(?:キャラクター)?[AB]|ユーザー|USER|ユーザ)\s*[:：]\s*")
+
+
+def strip_speaker_prefix(s) -> str:
+    return _SPEAKER_PREFIX_RE.sub("", str(s or ""), count=1).strip()
+
+
 def ngrams(s: str, n: int) -> set[str]:
     s = norm_text(s)
     return {s[i : i + n] for i in range(len(s) - n + 1)} if len(s) >= n else set()
@@ -85,17 +94,20 @@ def build_prompt(ctx: dict, event: dict, user_text: str | None) -> str:
 def normalize_target_events(raw_events: list[dict]) -> list[dict]:
     target = []
     for idx, ev in enumerate(raw_events):
+        timing = ev.get("timing_ms")
+        if timing is None:
+            timing = (idx + 1) * 300
         target.append(
             {
                 "speaker": ev["speaker"],
-                "kind": "dialogue",
+                "kind": ev.get("kind", "dialogue"),
                 "text": ev["text"],
                 "emotion": ev.get("emotion", "neutral"),
                 "stance": ev.get("stance", "neutral"),
                 "reply_to": ev.get("reply_to"),
-                "timing_ms": (idx + 1) * 300,
-                "memory_ids": [],
-                "validity_condition": "true",
+                "timing_ms": int(timing),
+                "memory_ids": list(ev.get("memory_ids") or []),
+                "validity_condition": str(ev.get("validity_condition") or "true"),
             }
         )
     return target
@@ -141,7 +153,7 @@ def detect_violations(texts: list[str], user_text: str | None, taxonomy: dict, c
 
 
 def validate_reply_first_and_structure(ctx_turn: dict, target_events: list[dict], completion: str) -> None:
-    if not (1 <= len(target_events) <= 4):
+    if not (2 <= len(target_events) <= 4):
         raise AssertionError(f"event count out of range: {len(target_events)}")
     user_text = ctx_turn.get("user_text")
     texts = [e["text"] for e in target_events]
@@ -242,6 +254,17 @@ def _git_show(commit: str, path: str) -> bytes | None:
         return None
 
 
+def parse_g10_contexts_source(src: str) -> list:
+    """AST-literal parsing of G10_CONTEXTS without executing the source."""
+    tree = ast.parse(src, filename=G10_CONTEXTS_PATH)
+    for node in tree.body:
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name) and target.id == "G10_CONTEXTS":
+                    return ast.literal_eval(node.value)
+    raise ValueError("G10_CONTEXTS assignment not found")
+
+
 def collect_heldout_context_corpora() -> tuple[dict[str, list[str]], dict]:
     """Collect all held-out context strings: new G1 16 + legacy A3/A4 offsets + G10."""
     corpora: dict[str, list[str]] = {}
@@ -278,15 +301,13 @@ def collect_heldout_context_corpora() -> tuple[dict[str, list[str]], dict]:
     g10_strings = []
     g10_outputs = []
     if g10_ctx_bytes is not None:
-        ns: dict = {}
-        exec(compile(g10_ctx_bytes.decode("utf-8"), G10_CONTEXTS_PATH, "exec"), ns)
-        g10_strings.extend(_collect_strings(ns.get("G10_CONTEXTS", [])))
+        g10_strings.extend(_collect_strings(parse_g10_contexts_source(g10_ctx_bytes.decode("utf-8"))))
     if g10_raw_bytes is not None:
         for line in g10_raw_bytes.decode("utf-8").splitlines():
             if not line.strip():
                 continue
             row = json.loads(line)
-            g10_outputs.extend(str(e.get("text") or "") for e in row.get("emitted_events") or [] if isinstance(e, dict) and e.get("text"))
+            g10_outputs.extend(strip_speaker_prefix(str(e.get("text") or "")) for e in row.get("emitted_events") or [] if isinstance(e, dict) and e.get("text"))
     corpora["g10_contexts"] = g10_strings
     meta["g10_contexts"] = {
         "git_commit": G10_COMMIT,
@@ -316,13 +337,9 @@ def collect_existing_g1_outputs() -> tuple[list[str], dict]:
             for key in ("parsed", "displayed_this_turn", "accepted"):
                 for e in row.get(key) or []:
                     if isinstance(e, dict) and e.get("text"):
-                        outputs.append(str(e["text"]))
+                        outputs.append(strip_speaker_prefix(e["text"]))
                         n += 1
-            for e in row.get("displayed_this_turn") or []:
-                if isinstance(e, dict) and e.get("text"):
-                    outputs.append(str(e["text"]))
-                    n += 1
-        sources["stage_a4_e1_teacher"] = {"path": str(e1.relative_to(REPO_ROOT)), "n_strings": len(outputs), "available": True}
+        sources["stage_a4_e1_teacher"] = {"path": e1.relative_to(REPO_ROOT).as_posix(), "n_strings": n, "available": True}
     for rel in (
         "stage_a3/data/teacher_runs/continuous.jsonl",
         "stage_a3/data/teacher_runs/lookahead.jsonl",
@@ -341,7 +358,7 @@ def collect_existing_g1_outputs() -> tuple[list[str], dict]:
                 if isinstance(val, list):
                     for e in val:
                         if isinstance(e, dict) and e.get("text"):
-                            outputs.append(str(e["text"]))
+                            outputs.append(strip_speaker_prefix(e["text"]))
                             n += 1
         sources[rel] = {"path": rel, "n_strings": n, "available": True}
     sources["g10_one_shot_outputs"] = {"path": f"git:{G10_COMMIT}:{G10_RAW_PATH}", "available": True}
@@ -351,15 +368,16 @@ def collect_existing_g1_outputs() -> tuple[list[str], dict]:
 def leak_check_record(record: dict, heldout_strings: list[str], heldout_bigram_sets: list[set[str]], heldout_8grams: set[str], output_strings: list[str], output_bigram_sets: list[set[str]], output_8grams: set[str]) -> dict:
     """Check no exact copy and no shared 8-char substring against held-out material."""
     meta = record["meta"]
+    prompt_lines = record["prompt"].split("\n")
     context_fields = [
-        record["prompt"].split("\n")[0],
-        record["prompt"].split("\n")[1],
-        record["prompt"].split("\n")[2],
+        strip_speaker_prefix(prompt_lines[0].split(":", 1)[-1]),
+        strip_speaker_prefix(prompt_lines[1].split(":", 1)[-1]),
+        strip_speaker_prefix(prompt_lines[2].split(":", 1)[-1]),
         meta["event"]["description"],
     ]
     if meta["user_text"]:
         context_fields.append(meta["user_text"])
-    dialogue_texts = [e["text"] for e in record["target_events"]]
+    dialogue_texts = [strip_speaker_prefix(e["text"]) for e in record["target_events"]]
     all_ours = context_fields + dialogue_texts
     norm_ours = [norm_text(s) for s in all_ours]
     heldout_norm = [norm_text(s) for s in heldout_strings]
@@ -480,6 +498,11 @@ def build_dataset(source_path: Path = DEFAULT_SOURCE, taxonomy_path: Path = DEFA
     user_reply_first = sum(1 for r in all_user_records if r["target_events"][0]["reply_to"] == "user")
     nonuser_reply_user = sum(1 for r in all_nonuser_records if any(e["reply_to"] == "user" for e in r["target_events"]))
     event_counts = Counter(len(r["target_events"]) for r in seeds)
+    first_speakers = Counter(r["target_events"][0]["speaker"] for r in seeds)
+    kind_counts = Counter(e["kind"] for r in seeds for e in r["target_events"])
+    validity_counts = Counter(e["validity_condition"] for r in seeds for e in r["target_events"])
+    timing_values = [e["timing_ms"] for r in seeds for e in r["target_events"]]
+    memory_tagged = sum(1 for r in seeds for e in r["target_events"] if e["memory_ids"])
     char_lengths = [len(e["text"]) for r in seeds for e in r["target_events"]]
     max_jac_ctx = max(r["leak_check"]["max_bigram_jaccard_vs_heldout_contexts"] for r in seeds)
     max_jac_out = max(r["leak_check"]["max_bigram_jaccard_vs_existing_outputs"] for r in seeds)
@@ -509,6 +532,13 @@ def build_dataset(source_path: Path = DEFAULT_SOURCE, taxonomy_path: Path = DEFA
             "user_records_reply_first_rate": round(user_reply_first / len(all_user_records), 4) if all_user_records else None,
             "non_user_records_with_reply_to_user": nonuser_reply_user,
             "event_count_distribution": {str(k): v for k, v in sorted(event_counts.items())},
+            "first_speaker_counts": {str(k): v for k, v in sorted(first_speakers.items())},
+            "kind_distribution": {str(k): v for k, v in sorted(kind_counts.items())},
+            "validity_condition_distribution": {str(k): v for k, v in sorted(validity_counts.items())},
+            "timing_ms_min": min(timing_values),
+            "timing_ms_max": max(timing_values),
+            "timing_ms_unique_count": len(set(timing_values)),
+            "events_with_memory_ids": memory_tagged,
             "utterances": len(all_texts),
             "mean_chars_per_utterance": round(statistics.mean(char_lengths), 2),
             "min_chars_per_utterance": min(char_lengths),
@@ -535,7 +565,10 @@ def write_dataset(bundle: dict, seeds_out: Path, neg_out: Path, provenance_out: 
         "dataset_id": "engawa-g1-alignment-seeds-v1",
         "experiment_id": "G1-DATA-001",
         "generated_jst": datetime.now(JST).isoformat(timespec="seconds"),
-        "status": "CURATED_CPU_ONLY_PENDING_INDEPENDENT_HUMAN_REVIEW",
+        "status": "PARKED_FOR_SFT_PENDING_INDEPENDENT_HUMAN_REVIEW",
+        "dataset_parked_for_sft": True,
+        "sft_blocked": True,
+        "sft_block_reason": "Independent human review/edit of revised G1-DATA-002 seeds is unavailable in this CPU-only turn; dataset is parked and no GPU SFT/DPO is authorized.",
         "g1_evidence": False,
         "gpu_used": False,
         "paid_api_calls": 0,
@@ -557,16 +590,18 @@ def write_dataset(bundle: dict, seeds_out: Path, neg_out: Path, provenance_out: 
                 "automated_checks_passed": True,
                 "independent_human_review": False,
                 "status": "PENDING_INDEPENDENT_HUMAN_REVIEW",
-                "training_gate": "Do not run GPU SFT/DPO until an independent reviewer/human verifies license provenance and Japanese naturalness.",
+                "training_gate": "PARKED: Do not run GPU SFT/DPO until an independent reviewer/human verifies license provenance, Japanese naturalness, and the G1-DATA-002 revisions (first-speaker balance, event-count variation, per-event metadata, ctx01 fixes).",
+            "dataset_parked_for_sft": True,
+            "sft_blocked": True,
             },
         },
         "source": {
-            "path": str(source_path.relative_to(REPO_ROOT)) if source_path.is_relative_to(REPO_ROOT) else str(source_path),
+            "path": source_path.relative_to(REPO_ROOT).as_posix() if source_path.is_relative_to(REPO_ROOT) else str(source_path),
             "sha256": bundle["source_hash"],
             "schema": bundle["source"]["schema"],
         },
         "builder": {"path": "stage_a4/scripts/g1_build_dataset.py", "sha256": bundle["builder_hash"]},
-        "taxonomy": {"path": str(taxonomy_path.relative_to(REPO_ROOT)) if taxonomy_path.is_relative_to(REPO_ROOT) else str(taxonomy_path), "sha256": bundle["taxonomy_hash"]},
+        "taxonomy": {"path": taxonomy_path.relative_to(REPO_ROOT).as_posix() if taxonomy_path.is_relative_to(REPO_ROOT) else str(taxonomy_path), "sha256": bundle["taxonomy_hash"]},
         "counts": {
             "accepted_seeds": stats["accepted_seeds"],
             "rejected_hard_negatives": stats["rejected_hard_negatives"],
@@ -624,18 +659,19 @@ def write_dataset(bundle: dict, seeds_out: Path, neg_out: Path, provenance_out: 
             "all_accepted_records_passed": True,
         },
         "artifacts": {
-            "seeds_jsonl": str(seeds_out.relative_to(REPO_ROOT)) if seeds_out.is_relative_to(REPO_ROOT) else str(seeds_out),
+            "seeds_jsonl": seeds_out.relative_to(REPO_ROOT).as_posix() if seeds_out.is_relative_to(REPO_ROOT) else str(seeds_out),
             "seeds_jsonl_sha256": seeds_sha,
             "seeds_jsonl_bytes": len(seeds_lines.encode("utf-8")),
-            "hard_negatives_jsonl": str(neg_out.relative_to(REPO_ROOT)) if neg_out.is_relative_to(REPO_ROOT) else str(neg_out),
+            "hard_negatives_jsonl": neg_out.relative_to(REPO_ROOT).as_posix() if neg_out.is_relative_to(REPO_ROOT) else str(neg_out),
             "hard_negatives_jsonl_sha256": neg_sha,
             "hard_negatives_jsonl_bytes": len(neg_lines.encode("utf-8")),
-            "provenance_json": str(provenance_out.relative_to(REPO_ROOT)) if provenance_out.is_relative_to(REPO_ROOT) else str(provenance_out),
+            "provenance_json": provenance_out.relative_to(REPO_ROOT).as_posix() if provenance_out.is_relative_to(REPO_ROOT) else str(provenance_out),
         },
         "accepted_record_ids": [r["record_id"] for r in bundle["seeds"]],
         "rejected_candidate_ids": [r["candidate_id"] for r in bundle["hard_negatives"]],
         "limitations": [
-            "Seeds are AI-assisted project-original synthetic text, not human-authored; CC0 provenance is clear but independent human review/human-authored curation is still required before GPU training.",
+            "Seeds are AI-assisted project-original synthetic text, not human-authored; CC0 provenance is clear but independent human review/human-authored curation is still required before GPU training. Dataset is parked for SFT.",
+            "G1-DATA-002 revisions (ctx01 naturalness fixes, balanced A/B first speaker, varied 2-4 event counts, per-event kind/timing_ms/memory_ids/validity_condition) were made by the AI author and still require independent human review/edit.",
             "Small size (32 accepted turns, 10 hard negatives) is sufficient only for a pilot SFT feasibility test, not a final alignment corpus.",
             "Leak checks prove absence of copied substrings/8-grams against collected held-out contexts and outputs, not semantic independence of every concept.",
             "No model training, GPU spend, human rating, or G1 quality claim was made; G1 remains RESEARCHING with passed=false/achieved=false.",

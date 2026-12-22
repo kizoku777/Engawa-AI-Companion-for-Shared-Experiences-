@@ -52,7 +52,7 @@
 
 `stage_a4/results/g1_ledger_reconciliation.json` に全ソース値・不一致・workflow向け推奨更新を記録。
 
-- **GPU CU**: A2 start 271.07 → current 256.88 の差 **14.19 CU** が正規 `GPU_RESOURCE_LEDGER.usage.total_used_cu=14.19` と一致。残り **65.81 CU**、残高 **256.88 CU**（予備30以上）。明示内訳 A2 7.89 + A3 4.21 + A4 pre-E1 0.36 + A4-E1 1.29 = **13.75** で、**0.44 CU の差**は pre-E1 の balance 258.97→258.61（実際は0.80）と明示0.36の記録差。A4合計は balance基準で **2.09 CU**（0.80 + 1.29）。
+- **GPU CU**: A2 start 271.07 → current 256.88 の差 **14.19 CU** が正規 `GPU_RESOURCE_LEDGER.usage.total_used_cu=14.19` と一致。残り **65.81 CU**、残高 **256.88 CU**（予備30以上）。明示内訳 A2 7.89 + A3 4.21 + A4 pre-E1 0.36 + A4-E1 1.29 = **13.75** で、**0.44 CU の差**は pre-E1 の balance 258.97→258.17 = 0.80 に対し明示 0.36（258.97→258.61）と記録されている差（258.61 vs 258.17 の 0.44 が ledger 記録差）。A4合計は balance基準で **2.09 CU**（0.80 + 1.29）。
   - 古い/stale: `RESEARCH_STATE.budget` は total 12.10 / remaining 67.54 / balance 258.97 / stage_a4 0.36（平衡258.61）、`GPU_RESOURCE_LEDGER.stage_a4.outcome` は pre-E1 の `A4-E1_GPU_BLOCKED_NO_RESULT` のまま。
 - **Tokens**: JSONL実測 teacher 76,119+23,364=99,483、judge 22,815+2,100=24,915、A4-E1計 **124,398**。累積 **3,414,744 + 560,405 + 124,398 = 4,099,547**、残り **995,900,453 / 1B**。`TOKEN_USAGE_LEDGER.usage.total_measured_tokens=4,099,547` と残りは一致するが、内訳 `usage.stage_a4_measured_tokens=0`、`stage_a4.measured_tokens=0`、note が stale。`RESEARCH_STATE` は 3,975,149 / 996,024,851、`LIVE_STATUS.tokens` も 3,975,149 / 996,024,851 で A4-E1分を未反映。
 - 正規台帳のworktree変更は **0**。推奨更新は workflow が適用する（実験ブランチからは編集しない）。

@@ -84,6 +84,11 @@ def raw_complete(raw: str) -> bool:
     return bool(t) and (t.endswith("}") or t.endswith("]"))
 
 
+def raw_complete_no_fence_strip(raw: str) -> bool:
+    t = str(raw or "").strip()
+    return bool(t) and (t.endswith("}") or t.endswith("]"))
+
+
 def classify_strict_failure(row: dict) -> str:
     pm = row.get("parse_meta") or {}
     fmt = pm.get("format")
@@ -245,6 +250,7 @@ def teacher_diagnostics(rows: list[dict], taxonomy: dict, compiled) -> dict:
             "strict_json_records": strict_ok,
             "strict_json_rate": round(strict_ok / len(rs), 4),
             "raw_complete_records": sum(1 for r in rs if raw_complete(r.get("raw") or "")),
+            "raw_complete_no_fence_strip_records": sum(1 for r in rs if raw_complete_no_fence_strip(r.get("raw") or "")),
             "raw_incomplete_records": sum(1 for r in rs if not raw_complete(r.get("raw") or "")),
             "parse_formats": dict(formats),
             "fragment_or_ndjson_records": sum(1 for r in rs if (r.get("parse_meta") or {}).get("format") in ("fragment_objects", "ndjson")),
@@ -387,13 +393,17 @@ def build_findings(teacher: dict, judge: dict, taxonomy: dict) -> list[dict]:
             "reasoning": (
                 "D_A4 keeps the same state engine as D_A3 but replaces the explicit reply_to schema placeholder "
                 "with a concrete example whose reply_to is null, while burying the 'reply_to=user is mandatory' rule "
-                "inside a 6x-longer prompt (mean input tokens %.1f vs %.1f for C_normal). Only 1/6 D_A4 user turns "
+                "inside a %.2fx-longer prompt (mean input tokens %.1f vs %.1f for C_normal). Only 1/6 D_A4 user turns "
                 "uses reply_to='user' (vs 3/6 for C_normal and D_A3). 5/6 D_A4 user turns omit the explicit reply "
                 "and do not answer the query (e.g. asking who the characters are and getting boss/watermelon banter); "
                 "the sole explicit reply_to='user' turn still talks about 'the user' in third person rather than "
                 "answering. This is primarily a prompt/schema priority failure, with model-capability contribution "
                 "(8B 4-bit misses a buried mandatory constraint)."
-                % (tm["D_A4"]["mean_tokens_in_per_turn"], tm["C_normal"]["mean_tokens_in_per_turn"])
+                % (
+                    tm["D_A4"]["mean_tokens_in_per_turn"] / tm["C_normal"]["mean_tokens_in_per_turn"],
+                    tm["D_A4"]["mean_tokens_in_per_turn"],
+                    tm["C_normal"]["mean_tokens_in_per_turn"],
+                )
             ),
             "not_judging_artifact_because": "The reply_to metadata count comes deterministically from generated events, not from the LLM judge.",
         },
@@ -507,8 +517,17 @@ def build_findings(teacher: dict, judge: dict, taxonomy: dict) -> list[dict]:
                 "in any method's visible E1 utterances under the preregistered screening taxonomy. The crude sentence-final "
                 "punctuation check flags 5/96 C_normal, 2/43 D_A3, and 12/46 D_A4 visible lines, but inspection shows "
                 "casual Japanese endings without punctuation (e.g. '...だよ', '...じゃん') rather than mid-utterance "
-                "truncation; only 1/72 D_A4 records (and 15/24 D_A3) has an incomplete raw JSON. These are signals to "
-                "preserve, not G1 failures."
+                "truncation. Using fence-stripped raw_complete, D_A4 has %d/%d raw-complete records and only %d/%d "
+                "fail the no-fence-strip check (1/24 final-fence flag, not truncation); D_A3 has %d/%d incomplete "
+                "raw JSON records. These are signals to preserve, not G1 failures."
+                % (
+                    tm["D_A4"]["raw_complete_records"],
+                    tm["D_A4"]["records"],
+                    tm["D_A4"]["records"] - tm["D_A4"]["raw_complete_no_fence_strip_records"],
+                    tm["D_A4"]["records"],
+                    tm["D_A3"]["raw_incomplete_records"],
+                    tm["D_A3"]["records"],
+                )
             ),
         },
     ]
@@ -520,6 +539,11 @@ def alternative_fix_contract() -> dict:
         "status": "PREREGISTERED_BEFORE_GPU_ALIGNMENT",
         "gpu_used": False,
         "purpose": "Factors G1-SFT-LORA-001 (or G1-RERANK-ALT-001 fallback) must fix; no GPU run is authorized until the CPU eval substrate passes its independent audit.",
+        "protocol_routing": {
+            "G1-A4-E1": "Single-event unconstrained sampling per call via stage_a4/scripts/g1_run_single_event.py on fresh g1_c001..g1_c016 contexts, float16 only, max_new_tokens<=160, no schema/grammar constrained decoding, no multi-event one-shot generation.",
+            "four_event_reply_first_contract": "Moved to separately preregistered G1-RERANK-ALT-001; G1-A4-E1 never uses the 4-event JSON-events wrapper.",
+            "sft_gate": "G1-DATA-002 dataset is parked for SFT pending independent human review; no SFT/DPO is authorized.",
+        },
         "factors_required_to_fix": [
             {
                 "factor": "reply-first explicit user response",
@@ -603,9 +627,9 @@ def run_diagnosis(teacher_path: Path = DEFAULT_TEACHER, judge_path: Path = DEFAU
         "goal_status": "RESEARCHING",
         "scope": "Existing A4-E1 T4 pilot only (8 contexts x 3 methods x 3 turns; 24 judge dialogues). Not the 16-context G1 final evaluation.",
         "inputs": {
-            "teacher": {"path": str(teacher_path.relative_to(REPO_ROOT)) if teacher_path.is_relative_to(REPO_ROOT) else str(teacher_path), "sha256": sha256_file(teacher_path), "records": len(teacher_rows)},
-            "judge": {"path": str(judge_path.relative_to(REPO_ROOT)) if judge_path.is_relative_to(REPO_ROOT) else str(judge_path), "sha256": sha256_file(judge_path), "records": len(judge_rows)},
-            "taxonomy": {"path": str(taxonomy_path.relative_to(REPO_ROOT)) if taxonomy_path.is_relative_to(REPO_ROOT) else str(taxonomy_path), "sha256": sha256_file(taxonomy_path)},
+            "teacher": {"path": teacher_path.relative_to(REPO_ROOT).as_posix() if teacher_path.is_relative_to(REPO_ROOT) else str(teacher_path), "sha256": sha256_file(teacher_path), "records": len(teacher_rows)},
+            "judge": {"path": judge_path.relative_to(REPO_ROOT).as_posix() if judge_path.is_relative_to(REPO_ROOT) else str(judge_path), "sha256": sha256_file(judge_path), "records": len(judge_rows)},
+            "taxonomy": {"path": taxonomy_path.relative_to(REPO_ROOT).as_posix() if taxonomy_path.is_relative_to(REPO_ROOT) else str(taxonomy_path), "sha256": sha256_file(taxonomy_path)},
         },
         "teacher": teacher,
         "judge": judge,

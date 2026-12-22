@@ -137,6 +137,77 @@ def run_self_audit(work_base: str | None = None) -> dict:
     add("dataset_license_and_reviewer_status_honest", prov["license_audit"]["dataset_license"] == "CC0-1.0" and prov["license_audit"]["human_authored"] is False and prov["license_audit"]["reviewer_verification"]["independent_human_review"] is False and prov["license_audit"]["reviewer_verification"]["status"] == "PENDING_INDEPENDENT_HUMAN_REVIEW", prov["license_audit"]["reviewer_verification"])
     add("dataset_g1_evidence_false", prov["g1_evidence"] is False and prov["achieved_claim"] is False and prov["goal_status"] == "RESEARCHING", {"goal_status": prov["goal_status"]})
 
+    # 6b) G1-PROTOCOL-FIX-001 / G1-DATA-002 / G1-RERANK-ALT-001 CPU checks.
+    prereg_proto = load(prereg_path)["experiment"]["generation_protocol"]
+    proto_ok = (
+        prereg_proto.get("events_per_call") == 1
+        and prereg_proto.get("no_schema_fsm") is True
+        and prereg_proto.get("no_multi_event_oneshot") is True
+        and prereg_proto.get("max_new_tokens_max") == 160
+        and prereg_proto.get("compute_dtype") == "float16"
+        and load(prereg_path).get("protocol_reconciliation", {}).get("status") == "RECONCILED_BEFORE_EXECUTION"
+    )
+    add("protocol_fix_prereg_reconciled", proto_ok, {k: prereg_proto.get(k) for k in ("events_per_call", "no_schema_fsm", "no_multi_event_oneshot", "max_new_tokens_max", "compute_dtype")})
+    rerank_prereg = load(STAGE_A4 / "results" / "g1_rerank_alt_preregistration.json")
+    add(
+        "rerank_alt_prereg_separate_and_honest",
+        rerank_prereg.get("separate_from_g1_a4_e1") is True
+        and rerank_prereg.get("policy", {}).get("hard_reply_first_postcondition_on_user_turns") is True
+        and rerank_prereg.get("policy", {}).get("no_schema_fsm") is True
+        and rerank_prereg.get("policy", {}).get("near_duplicate_guard") == 0.80
+        and rerank_prereg.get("goal_status") == "RESEARCHING"
+        and rerank_prereg.get("achieved") is False,
+        {k: rerank_prereg.get(k) for k in ("experiment_id", "status", "goal_status", "separate_from_g1_a4_e1")},
+    )
+    dstats = prov["stats"]
+    data_diversity_ok = (
+        dstats.get("first_speaker_counts") == {"A": 16, "B": 16}
+        and set(dstats.get("event_count_distribution", {})) == {"2", "3", "4"}
+        and len(dstats.get("kind_distribution", {})) >= 4
+        and dstats.get("timing_ms_unique_count", 0) >= 20
+        and dstats.get("events_with_memory_ids", 0) > 0
+        and len(dstats.get("validity_condition_distribution", {})) >= 3
+    )
+    add("dataset_diversity_not_fixed_a_first", data_diversity_ok, dstats)
+    src = json.loads((STAGE_A4 / "data" / "g1_alignment_seed_source.json").read_text(encoding="utf-8"))
+    ctx1_texts = [e["text"] for t in src["contexts"][0]["turns"] for e in t["events"]]
+    ctx1_user = [t.get("user_text") for t in src["contexts"][0]["turns"] if t.get("user_text")]
+    add(
+        "dataset_ctx01_naturalness_fixes",
+        not any("一本ください" in t for t in ctx1_texts)
+        and any("もう食べたことある？" in u for u in ctx1_user)
+        and not any("エコバッグ" in t for t in ctx1_texts),
+        {"ctx01_user_texts": ctx1_user},
+    )
+    builder_src = (HERE / "g1_build_dataset.py").read_text(encoding="utf-8")
+    audit_src = (HERE / "g1_failure_audit.py").read_text(encoding="utf-8")
+    add(
+        "no_exec_of_g10_source",
+        "exec(" not in builder_src and "exec(" not in audit_src and "parse_g10_contexts_source" in builder_src and "parse_g10_contexts_source" in audit_src,
+        {"builder_has_ast_parse": "parse_g10_contexts_source" in builder_src, "audit_has_ast_parse": "parse_g10_contexts_source" in audit_src},
+    )
+    add(
+        "dataset_paths_posix",
+        "\\" not in prov["source"]["path"] and "\\" not in prov["taxonomy"]["path"] and "\\" not in prov["artifacts"]["seeds_jsonl"],
+        {"source": prov["source"]["path"], "taxonomy": prov["taxonomy"]["path"], "seeds": prov["artifacts"]["seeds_jsonl"]},
+    )
+    add(
+        "dataset_leak_check_speaker_prefix_stripped_and_413_e1_strings",
+        prov["leak_check"]["existing_output_sources"]["stage_a4_e1_teacher"]["n_strings"] == 413,
+        prov["leak_check"]["existing_output_sources"]["stage_a4_e1_teacher"],
+    )
+    indep_path = STAGE_A4 / "results" / "g1_eval_indep_status.json"
+    indep = load(indep_path) if indep_path.exists() else {}
+    add(
+        "eval_indep_status_blocked_and_honest",
+        indep.get("status") == "BLOCKED_NO_INDEPENDENT_JUDGE_OR_HUMAN_RATINGS"
+        and indep.get("judge_gate_passed") is False
+        and indep.get("human_gate_passed") is False
+        and indep.get("goal_status") == "RESEARCHING"
+        and indep.get("paid_api_calls") == 0,
+        {k: indep.get(k) for k in ("status", "judge_gate_passed", "human_gate_passed", "goal_status")},
+    )
+
     # 7) Ledger reconciliation and canonical ledger integrity.
     stored_recon = load(STAGE_A4 / "results" / "g1_ledger_reconciliation.json")
     fresh_recon = recon.reconcile()
@@ -194,6 +265,11 @@ def run_self_audit(work_base: str | None = None) -> dict:
             "g1_alignment_seeds.jsonl": sha256_file(seeds_path),
             "g1_alignment_hard_negatives.jsonl": sha256_file(negs_path),
             "g1_ledger_reconciliation.json": sha256_file(STAGE_A4 / "results" / "g1_ledger_reconciliation.json"),
+            "g1_rerank_alt_preregistration.json": sha256_file(STAGE_A4 / "results" / "g1_rerank_alt_preregistration.json"),
+            "g1_eval_indep_status.json": sha256_file(STAGE_A4 / "results" / "g1_eval_indep_status.json") if indep_path.exists() else None,
+            "g1_run_single_event.py": sha256_file(HERE / "g1_run_single_event.py"),
+            "g1_rerank_policy.py": sha256_file(HERE / "g1_rerank_policy.py"),
+            "g1_eval_indep.py": sha256_file(HERE / "g1_eval_indep.py"),
         },
         "g1_decision": g1_gate,
         "limitations": [
