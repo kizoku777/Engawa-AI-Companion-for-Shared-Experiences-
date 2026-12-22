@@ -1,6 +1,6 @@
 {
   "schema": "engawa-gpu-resource-ledger-v1",
-  "updated": "2026-12-22T21:33:00+09:00",
+  "updated": "2026-12-22T20:20:00.000Z",
   "branch": "research/multi-character-dialogue",
   "budget": {
     "gpu_cu_total_cap": 80,
@@ -17,8 +17,8 @@
   "usage": {
     "stage_a2_cu": 7.89,
     "stage_a3_cu": 4.21,
-    "total_used_cu": 14.19,
-    "remaining_cu": 65.81,
+    "total_used_cu": 23.76,
+    "remaining_cu": 56.24,
     "stage_a3_breakdown": [
       {
         "token": "a3a+a3b teacher/judge",
@@ -37,15 +37,33 @@
     "stage_a4_attempted_cu": 0.36,
     "stage_a4_note": "A4-E1 GPU attempt: T4 batch12 OOM (14.56GiB), T4 bf16 compute too slow (>4min first batch); L4 allocation hung twice; stopped; 0 outputs; 0.36 CU spent; active 0, balance 258.61.",
     "stage_a4_cu_attempted": 0.36,
-    "stage_a4_e1_gpu_cu": 1.29
+    "stage_a4_e1_gpu_cu": 1.29,
+    "stage_a4_latency_gpu_cu": 2.83,
+    "owned_cu_total": 17.02,
+    "account_wide_conservative_note": "total_used_cu=23.76 includes 14.19 owned before + 2.83 owned L4 run + 1.82 concurrent other-session usage already in prior 16.01 + 4.92 concurrent other-session usage 23:25-04:09; satisfies simultaneous-usage-inclusive 80 CU cap conservatively.",
+    "stage_a4_latency_run": {
+      "run_id": "lat_20261223_040930",
+      "gpu": "NVIDIA L4",
+      "session": "engawa-scout-l4-040306",
+      "owned_cu_delta": 2.83,
+      "balance_before": 250.14,
+      "balance_after": 247.31,
+      "remote_done_jst": "2026-12-23T04:42:09+09:00",
+      "worker_stop_jst": "2026-12-23T05:12:15+09:00",
+      "effective_command_seconds": 1907.4,
+      "idle_waste_seconds_due_to_worker_probe_truncation_bug": 1800,
+      "bug": "worker probe truncated DONE.json to 12000 chars (actual 20849) so DONE was not detected until 55-min hard timeout; fixed in a4_gpu_worker.py (full DONE up to 300000 chars; download judge_results.jsonl/speculative_probe.json).",
+      "status": "completed_and_stopped",
+      "targets_met": false
+    }
   },
   "current_balance": {
-    "balance_cu": 256.88,
+    "balance_cu": 247.31,
     "rate_cu_per_hr": 0.0,
     "active_assignments": 0,
     "sessions": [],
     "reserve_ok": true,
-    "verified_at_jst": "2026-12-22T21:33:00+09:00"
+    "verified_at_jst": "2026-12-22T20:20:00.000Z"
   },
   "paid_api": {
     "calls": 0,

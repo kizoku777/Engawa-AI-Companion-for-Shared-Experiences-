@@ -1,0 +1,58 @@
+{
+  "schema": "engawa-a4-latency-meta-v1",
+  "started_jst": "2026-12-23T04:18:35+09:00",
+  "model": "Qwen/Qwen3-4B",
+  "load_4bit": true,
+  "dtype": "torch.bfloat16",
+  "gpu": "NVIDIA L4",
+  "cuda_capability": [
+    8,
+    9
+  ],
+  "torch": "2.14.1+cu130",
+  "transformers": "5.24.1",
+  "python": "3.13.18",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "load_seconds": 6.94,
+  "use_prefix_cache": true,
+  "timeout_s": 8.0,
+  "temperature": 0.75,
+  "top_p": 0.9,
+  "seed_base": 20261222,
+  "seeds": "legacy_per_request",
+  "non_thinking": true,
+  "caps": [
+    48,
+    96
+  ],
+  "formats": [
+    "json_min",
+    "ndjson",
+    "custom"
+  ],
+  "modes": [
+    "single",
+    "duo"
+  ],
+  "scenario_ids": [
+    "lat_001",
+    "lat_002",
+    "lat_009"
+  ],
+  "stop_after_utterances": 4,
+  "note": "Local GPU run (comms_ms=0 by construction). Do not confuse with real paid API latency. Display schedule is rule-based simulation; no TTS/Android measurement.",
+  "prefix_warmup": {
+    "json_min": {
+      "prefix_build_ms": 390.59,
+      "prefix_tokens": 133
+    },
+    "ndjson": {
+      "prefix_build_ms": 390.59,
+      "prefix_tokens": 133
+    },
+    "custom": {
+      "prefix_build_ms": 390.59,
+      "prefix_tokens": 133
+    }
+  }
+}

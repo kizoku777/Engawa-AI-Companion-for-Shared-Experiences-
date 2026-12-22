@@ -1,0 +1,1132 @@
+{
+  "schema": "engawa-a4-latency-run-status-v1",
+  "state": "TIMEOUT",
+  "run_id": "lat_20261223_040930",
+  "session": "engawa-scout-l4-040306",
+  "gpu": "L4",
+  "models": [
+    "Qwen/Qwen3-4B",
+    "Qwen/Qwen3-1.7B"
+  ],
+  "started_jst": "2026-12-23T04:09:30+09:00",
+  "updated_jst": "2026-12-23T05:12:15+09:00",
+  "balance_before": 250.14,
+  "ledger_used_before": 16.01,
+  "ledger_remaining_before": 63.99,
+  "plan": {
+    "schema": "engawa-a4-latency-plan-v1",
+    "run_id": "lat_20261223_040930",
+    "gpu": "L4",
+    "session": "engawa-scout-l4-040306",
+    "models": [
+      "Qwen/Qwen3-4B",
+      "Qwen/Qwen3-1.7B"
+    ],
+    "scripts_dir": "/content/a4_latency_scripts",
+    "commands": [
+      {
+        "name": "latency_main_Qwen3_4B",
+        "script": "run_a4_latency_bench.py",
+        "out_dir": "latency_main_Qwen3_4B",
+        "args": [
+          "--out-dir",
+          "{OUT_DIR}",
+          "--model",
+          "Qwen/Qwen3-4B",
+          "--load-4bit",
+          "--timeout-s",
+          "8",
+          "--temperature",
+          "0.75",
+          "--top-p",
+          "0.9",
+          "--caps",
+          "24,48,64,96,128",
+          "--formats",
+          "json_min,ndjson,custom",
+          "--modes",
+          "single,duo",
+          "--scenario-ids",
+          "lat_001,lat_002,lat_009,lat_010,lat_011",
+          "--max-total-seconds",
+          "540"
+        ],
+        "hard_timeout_s": 780
+      },
+      {
+        "name": "latency_prefix_Qwen3_4B",
+        "script": "run_a4_latency_bench.py",
+        "out_dir": "latency_prefix_Qwen3_4B",
+        "args": [
+          "--out-dir",
+          "{OUT_DIR}",
+          "--model",
+          "Qwen/Qwen3-4B",
+          "--load-4bit",
+          "--timeout-s",
+          "8",
+          "--temperature",
+          "0.75",
+          "--top-p",
+          "0.9",
+          "--use-prefix-cache",
+          "--caps",
+          "48,96",
+          "--formats",
+          "json_min,ndjson,custom",
+          "--modes",
+          "single,duo",
+          "--scenario-ids",
+          "lat_001,lat_002,lat_009",
+          "--max-total-seconds",
+          "240"
+        ],
+        "hard_timeout_s": 480
+      },
+      {
+        "name": "e2_methods_Qwen3_4B",
+        "script": "run_a4_e2_bench.py",
+        "out_dir": "e2_methods_Qwen3_4B",
+        "args": [
+          "--out-dir",
+          "{OUT_DIR}",
+          "--model",
+          "Qwen/Qwen3-4B",
+          "--load-4bit",
+          "--timeout-s",
+          "8",
+          "--temperature",
+          "0.75",
+          "--top-p",
+          "0.9",
+          "--methods",
+          "A,B,C,D,E,F,G,H,I,J",
+          "--modes",
+          "duo,single",
+          "--scenario-ids",
+          "lat_001,lat_002,lat_003,lat_009",
+          "--cap",
+          "64",
+          "--event-ms",
+          "600",
+          "--parallel-playback-ms",
+          "1500",
+          "--max-total-seconds",
+          "540"
+        ],
+        "hard_timeout_s": 780
+      },
+      {
+        "name": "latency_main_Qwen3_17B",
+        "script": "run_a4_latency_bench.py",
+        "out_dir": "latency_main_Qwen3_17B",
+        "args": [
+          "--out-dir",
+          "{OUT_DIR}",
+          "--model",
+          "Qwen/Qwen3-1.7B",
+          "--load-4bit",
+          "--timeout-s",
+          "8",
+          "--temperature",
+          "0.75",
+          "--top-p",
+          "0.9",
+          "--caps",
+          "24,48,64,96,128",
+          "--formats",
+          "json_min,ndjson,custom",
+          "--modes",
+          "single,duo",
+          "--scenario-ids",
+          "lat_001,lat_002,lat_009,lat_010,lat_011",
+          "--max-total-seconds",
+          "540"
+        ],
+        "hard_timeout_s": 780
+      },
+      {
+        "name": "latency_prefix_Qwen3_17B",
+        "script": "run_a4_latency_bench.py",
+        "out_dir": "latency_prefix_Qwen3_17B",
+        "args": [
+          "--out-dir",
+          "{OUT_DIR}",
+          "--model",
+          "Qwen/Qwen3-1.7B",
+          "--load-4bit",
+          "--timeout-s",
+          "8",
+          "--temperature",
+          "0.75",
+          "--top-p",
+          "0.9",
+          "--use-prefix-cache",
+          "--caps",
+          "48,96",
+          "--formats",
+          "json_min,ndjson,custom",
+          "--modes",
+          "single,duo",
+          "--scenario-ids",
+          "lat_001,lat_002,lat_009",
+          "--max-total-seconds",
+          "240"
+        ],
+        "hard_timeout_s": 480
+      },
+      {
+        "name": "e2_methods_Qwen3_17B",
+        "script": "run_a4_e2_bench.py",
+        "out_dir": "e2_methods_Qwen3_17B",
+        "args": [
+          "--out-dir",
+          "{OUT_DIR}",
+          "--model",
+          "Qwen/Qwen3-1.7B",
+          "--load-4bit",
+          "--timeout-s",
+          "8",
+          "--temperature",
+          "0.75",
+          "--top-p",
+          "0.9",
+          "--methods",
+          "A,B,C,D,E,F,G,H,I,J",
+          "--modes",
+          "duo,single",
+          "--scenario-ids",
+          "lat_001,lat_002,lat_003,lat_009",
+          "--cap",
+          "64",
+          "--event-ms",
+          "600",
+          "--parallel-playback-ms",
+          "1500",
+          "--max-total-seconds",
+          "540"
+        ],
+        "hard_timeout_s": 780
+      },
+      {
+        "name": "speculative_probe",
+        "script": "run_a4_speculative_probe.py",
+        "out_dir": "speculative_probe",
+        "args": [
+          "--out-dir",
+          "{OUT_DIR}",
+          "--probe-hf"
+        ],
+        "hard_timeout_s": 120
+      },
+      {
+        "name": "constrained_packages",
+        "script": "run_a4_constrained_packages.py",
+        "out_dir": "constrained_packages",
+        "args": [
+          "--out-dir",
+          "{OUT_DIR}",
+          "--model",
+          "Qwen/Qwen3-4B",
+          "--load-4bit",
+          "--backends",
+          "unconstrained,xgrammar,llguidance",
+          "--caps",
+          "48,64",
+          "--modes",
+          "single,duo",
+          "--scenario-ids",
+          "lat_001,lat_002",
+          "--timeout-s",
+          "8",
+          "--temperature",
+          "0.75",
+          "--top-p",
+          "0.9",
+          "--try-install",
+          "--max-total-seconds",
+          "300"
+        ],
+        "hard_timeout_s": 1200
+      },
+      {
+        "name": "quality_judge",
+        "script": "run_a4_latency_judge.py",
+        "out_dir": "quality_judge",
+        "args": [
+          "--out-dir",
+          "{OUT_DIR}",
+          "--model",
+          "Qwen/Qwen2.5-3B-Instruct",
+          "--load-4bit",
+          "--max-samples",
+          "64",
+          "--batch-size",
+          "2",
+          "--max-new-tokens",
+          "100",
+          "--max-total-seconds",
+          "420",
+          "--results",
+          "{RUN_DIR}/latency_main_Qwen3_4B/results.jsonl",
+          "{RUN_DIR}/e2_methods_Qwen3_4B/results.jsonl",
+          "{RUN_DIR}/latency_main_Qwen3_17B/results.jsonl",
+          "{RUN_DIR}/e2_methods_Qwen3_17B/results.jsonl"
+        ],
+        "hard_timeout_s": 900
+      }
+    ],
+    "note": "Real OSS model GPU latency/E2 comparison + A4-E2 additional candidates (xgrammar/llguidance constrained decoding, parallel Latest/Oldest/Random policies) + auxiliary OSS LLM judge; local GPU comms=0; no paid API; timeouts/truncations/fillers count as failures. EAGLE-3/Suffix Speculation are L4/A100-only candidates and are not run on T4."
+  },
+  "remote_dir": "/content/a4_latency/lat_20261223_040930",
+  "local_dir": "C:\\Users\\junca\\.t3\\worktrees\\engawa-dev\\engawa-multi-character-dialogue\\research\\multi-character-dialogue\\stage_a4\\data\\a4_latency_lat_20261223_040930",
+  "uploads": [
+    {
+      "local": "C:\\Users\\junca\\.t3\\worktrees\\engawa-dev\\engawa-multi-character-dialogue\\research\\multi-character-dialogue\\stage_a4\\scripts\\a4_latency_core.py",
+      "remote": "/content/a4_latency_scripts/a4_latency_core.py",
+      "rc": 0,
+      "tail": " '/mnt/c/Users/junca/.t3/worktrees/engawa-dev/engawa-multi-character-dialogue/research/multi-character-dialogue/stage_a4/scripts/a4_latency_core.py' to '/content/a4_latency_scripts/a4_latency_core.py'"
+    },
+    {
+      "local": "C:\\Users\\junca\\.t3\\worktrees\\engawa-dev\\engawa-multi-character-dialogue\\research\\multi-character-dialogue\\stage_a4\\scripts\\run_a4_latency_bench.py",
+      "remote": "/content/a4_latency_scripts/run_a4_latency_bench.py",
+      "rc": 0,
+      "tail": "sers/junca/.t3/worktrees/engawa-dev/engawa-multi-character-dialogue/research/multi-character-dialogue/stage_a4/scripts/run_a4_latency_bench.py' to '/content/a4_latency_scripts/run_a4_latency_bench.py'"
+    },
+    {
+      "local": "C:\\Users\\junca\\.t3\\worktrees\\engawa-dev\\engawa-multi-character-dialogue\\research\\multi-character-dialogue\\stage_a4\\scripts\\run_a4_e2_bench.py",
+      "remote": "/content/a4_latency_scripts/run_a4_e2_bench.py",
+      "rc": 0,
+      "tail": " '/mnt/c/Users/junca/.t3/worktrees/engawa-dev/engawa-multi-character-dialogue/research/multi-character-dialogue/stage_a4/scripts/run_a4_e2_bench.py' to '/content/a4_latency_scripts/run_a4_e2_bench.py'"
+    },
+    {
+      "local": "C:\\Users\\junca\\.t3\\worktrees\\engawa-dev\\engawa-multi-character-dialogue\\research\\multi-character-dialogue\\stage_a4\\scripts\\run_a4_latency_judge.py",
+      "remote": "/content/a4_latency_scripts/run_a4_latency_judge.py",
+      "rc": 0,
+      "tail": "sers/junca/.t3/worktrees/engawa-dev/engawa-multi-character-dialogue/research/multi-character-dialogue/stage_a4/scripts/run_a4_latency_judge.py' to '/content/a4_latency_scripts/run_a4_latency_judge.py'"
+    },
+    {
+      "local": "C:\\Users\\junca\\.t3\\worktrees\\engawa-dev\\engawa-multi-character-dialogue\\research\\multi-character-dialogue\\stage_a4\\scripts\\run_a4_constrained_packages.py",
+      "remote": "/content/a4_latency_scripts/run_a4_constrained_packages.py",
+      "rc": 0,
+      "tail": "/worktrees/engawa-dev/engawa-multi-character-dialogue/research/multi-character-dialogue/stage_a4/scripts/run_a4_constrained_packages.py' to '/content/a4_latency_scripts/run_a4_constrained_packages.py'"
+    },
+    {
+      "local": "C:\\Users\\junca\\.t3\\worktrees\\engawa-dev\\engawa-multi-character-dialogue\\research\\multi-character-dialogue\\stage_a4\\scripts\\run_a4_speculative_probe.py",
+      "remote": "/content/a4_latency_scripts/run_a4_speculative_probe.py",
+      "rc": 0,
+      "tail": "ca/.t3/worktrees/engawa-dev/engawa-multi-character-dialogue/research/multi-character-dialogue/stage_a4/scripts/run_a4_speculative_probe.py' to '/content/a4_latency_scripts/run_a4_speculative_probe.py'"
+    },
+    {
+      "local": "C:\\Users\\junca\\.t3\\worktrees\\engawa-dev\\engawa-multi-character-dialogue\\research\\multi-character-dialogue\\stage_a4\\scripts\\a4_remote_driver.py",
+      "remote": "/content/a4_latency_scripts/a4_remote_driver.py",
+      "rc": 0,
+      "tail": "/mnt/c/Users/junca/.t3/worktrees/engawa-dev/engawa-multi-character-dialogue/research/multi-character-dialogue/stage_a4/scripts/a4_remote_driver.py' to '/content/a4_latency_scripts/a4_remote_driver.py'"
+    },
+    {
+      "local": "C:\\Users\\junca\\AppData\\Local\\Temp\\engawa_a4_worker\\plan_lat_20261223_040930.json",
+      "remote": "/content/a4_latency/lat_20261223_040930/plan.json",
+      "rc": 0,
+      "tail": "[colab] Uploaded '/mnt/c/Users/junca/AppData/Local/Temp/engawa_a4_worker/plan_lat_20261223_040930.json' to '/content/a4_latency/lat_20261223_040930/plan.json'"
+    }
+  ],
+  "remote_pid": 1242,
+  "launch_output": "LAUNCHED_PID 1242",
+  "elapsed_s": 3295.7,
+  "last_probe": {
+    "log_tail": "2.2, \"summary_exists\": true}, {\"name\": \"latency_main_Qwen3_17B\", \"returncode\": 0, \"elapsed_s\": 355.29, \"summary_exists\": true}, {\"name\": \"latency_prefix_Qwen3_17B\", \"returncode\": 0, \"elapsed_s\": 101.11, \"summary_exists\": true}, {\"name\": \"e2_methods_Qwen3_17B\", \"returncode\": 0, \"elapsed_s\": 209.77, \"summary_exists\": true}, {\"name\": \"speculative_probe\", \"returncode\": 0, \"elapsed_s\": 2.73, \"summary_exists\": false}, {\"name\": \"constrained_packages\", \"returncode\": 0, \"elapsed_s\": 112.29, \"summary_exists\": true}, {\"name\": \"quality_judge\", \"returncode\": 0, \"elapsed_s\": 176.2, \"summary_exists\": true}]}",
+    "pid_alive": true
+  },
+  "stop_result": {
+    "session": "engawa-scout-l4-040306",
+    "stop_output": "[colab] Stopping session 'engawa-scout-l4-040306'...\n[colab] Session terminated.",
+    "returncode": 0,
+    "still_active": false,
+    "sessions_tail": [
+      "[colab] No active sessions found on server."
+    ]
+  },
+  "finished_jst": "2026-12-23T05:12:15+09:00",
+  "usage_after": {
+    "ok": true,
+    "balance_cu": 247.31,
+    "rate_cu_per_hr": 0.0,
+    "active": 0,
+    "raw": "Current balance: 247.31 compute units\nUsage rate: 0.00/hr\nActive assignments: 0",
+    "timeout": false
+  },
+  "cu_delta_actual_balance": 2.83,
+  "downloads_count": 49,
+  "downloads_ok": 43,
+  "note": "hard runtime cap 3300.0s exceeded",
+  "artifact_summary": {
+    "local_dir": "C:\\Users\\junca\\.t3\\worktrees\\engawa-dev\\engawa-multi-character-dialogue\\research\\multi-character-dialogue\\stage_a4\\data\\a4_latency_lat_20261223_040930",
+    "commands": [
+      {
+        "name": "latency_main_Qwen3_4B",
+        "sub": "latency_main_Qwen3_4B",
+        "summary_exists": true,
+        "overall": {
+          "n": 150,
+          "failures": 91,
+          "timeouts": 0,
+          "strict_success_rate": 0.3933,
+          "first_meaningful_p50": 1185.155,
+          "full_generation_p95": 3915.647,
+          "full_under_3000ms_rate": 0.3533
+        },
+        "by_config_count": 30,
+        "meta": {
+          "model": "Qwen/Qwen3-4B",
+          "gpu": "NVIDIA L4",
+          "dtype": "torch.bfloat16",
+          "load_4bit": true,
+          "use_prefix_cache": false,
+          "wall_seconds": 481.96,
+          "completed": true,
+          "stopped_by_guard": false,
+          "new_requests": 150,
+          "unhandled_errors": 0,
+          "finished_jst": "2026-12-23T04:18:23+09:00",
+          "prefix_cache_entries": {},
+          "prefix_failures": {}
+        }
+      },
+      {
+        "name": "latency_prefix_Qwen3_4B",
+        "sub": "latency_prefix_Qwen3_4B",
+        "summary_exists": true,
+        "overall": {
+          "n": 36,
+          "failures": 19,
+          "timeouts": 0,
+          "strict_success_rate": 0.4722,
+          "first_meaningful_p50": 1180.93,
+          "full_generation_p95": 3842.21,
+          "full_under_3000ms_rate": 0.0278
+        },
+        "by_config_count": 12,
+        "meta": {
+          "model": "Qwen/Qwen3-4B",
+          "gpu": "NVIDIA L4",
+          "dtype": "torch.bfloat16",
+          "load_4bit": true,
+          "use_prefix_cache": true,
+          "wall_seconds": 132.94,
+          "completed": true,
+          "stopped_by_guard": false,
+          "new_requests": 36,
+          "unhandled_errors": 0,
+          "finished_jst": "2026-12-23T04:20:38+09:00",
+          "prefix_cache_entries": {
+            "あなたは日本語のゲーム実況・雑談を自然に生成する。画面の出来事と直前の会話に実際": 390.59
+          },
+          "prefix_failures": {}
+        }
+      },
+      {
+        "name": "e2_methods_Qwen3_4B",
+        "sub": "e2_methods_Qwen3_4B",
+        "summary_exists": true,
+        "overall": {
+          "n": 80,
+          "failures": null,
+          "timeouts": null,
+          "strict_success_rate": null,
+          "first_meaningful_p50": null,
+          "full_generation_p95": null,
+          "full_under_3000ms_rate": null
+        },
+        "by_config_count": 0,
+        "by_method": {
+          "A_serial": {
+            "n": 8,
+            "method_success_rate": 1.0,
+            "first_meaningful_p50_ms": 1143.775,
+            "full_generation_p95_ms": 3384.3039999999996,
+            "interrupt_processing_p50_ms": null
+          },
+          "B_batch": {
+            "n": 8,
+            "method_success_rate": 0.75,
+            "first_meaningful_p50_ms": 1229.1100000000001,
+            "full_generation_p95_ms": 4358.33,
+            "interrupt_processing_p50_ms": null
+          },
+          "C_prefetch": {
+            "n": 8,
+            "method_success_rate": 0.625,
+            "first_meaningful_p50_ms": 1190.9,
+            "full_generation_p95_ms": 4462.4815,
+            "interrupt_processing_p50_ms": null
+          },
+          "D_stream": {
+            "n": 8,
+            "method_success_rate": 0.75,
+            "first_meaningful_p50_ms": 1172.525,
+            "full_generation_p95_ms": 3698.7895000000003,
+            "interrupt_processing_p50_ms": null
+          },
+          "E_stream_cancel": {
+            "n": 8,
+            "method_success_rate": 1.0,
+            "first_meaningful_p50_ms": 628.925,
+            "full_generation_p95_ms": 646.942,
+            "interrupt_processing_p50_ms": 29.89
+          },
+          "F_stream_selective": {
+            "n": 8,
+            "method_success_rate": 0.875,
+            "first_meaningful_p50_ms": 612.98,
+            "full_generation_p95_ms": 642.584,
+            "interrupt_processing_p50_ms": 16.15
+          },
+          "G_variable_prefetch": {
+            "n": 8,
+            "method_success_rate": 0.875,
+            "first_meaningful_p50_ms": 628.26,
+            "full_generation_p95_ms": 661.7429999999999,
+            "interrupt_processing_p50_ms": 17.08
+          },
+          "H_parallel_latest": {
+            "n": 8,
+            "method_success_rate": 0.75,
+            "first_meaningful_p50_ms": 1339.67,
+            "full_generation_p95_ms": 7172.792,
+            "interrupt_processing_p50_ms": null
+          },
+          "I_parallel_oldest": {
+            "n": 8,
+            "method_success_rate": 0.0,
+            "first_meaningful_p50_ms": 1275.44,
+            "full_generation_p95_ms": 7389.221,
+            "interrupt_processing_p50_ms": null
+          },
+          "J_parallel_random": {
+            "n": 8,
+            "method_success_rate": 0.0,
+            "first_meaningful_p50_ms": 1268.06,
+            "full_generation_p95_ms": 7101.65,
+            "interrupt_processing_p50_ms": null
+          }
+        },
+        "meta": {
+          "model": "Qwen/Qwen3-4B",
+          "gpu": "NVIDIA L4",
+          "dtype": "torch.bfloat16",
+          "wall_seconds": 330.81,
+          "completed": true,
+          "stopped_by_guard": false,
+          "new_experiments": 80,
+          "unhandled_errors": 0,
+          "finished_jst": "2026-12-23T04:26:10+09:00"
+        }
+      },
+      {
+        "name": "latency_main_Qwen3_17B",
+        "sub": "latency_main_Qwen3_17B",
+        "summary_exists": true,
+        "overall": {
+          "n": 150,
+          "failures": 131,
+          "timeouts": 0,
+          "strict_success_rate": 0.1267,
+          "first_meaningful_p50": 1094.2800000000002,
+          "full_generation_p95": 3493.87,
+          "full_under_3000ms_rate": 0.82
+        },
+        "by_config_count": 30,
+        "meta": {
+          "model": "Qwen/Qwen3-1.7B",
+          "gpu": "NVIDIA L4",
+          "dtype": "torch.bfloat16",
+          "load_4bit": true,
+          "use_prefix_cache": false,
+          "wall_seconds": 353.86,
+          "completed": true,
+          "stopped_by_guard": false,
+          "new_requests": 150,
+          "unhandled_errors": 0,
+          "finished_jst": "2026-12-23T04:32:05+09:00",
+          "prefix_cache_entries": {},
+          "prefix_failures": {}
+        }
+      },
+      {
+        "name": "latency_prefix_Qwen3_17B",
+        "sub": "latency_prefix_Qwen3_17B",
+        "summary_exists": true,
+        "overall": {
+          "n": 36,
+          "failures": 32,
+          "timeouts": 0,
+          "strict_success_rate": 0.1111,
+          "first_meaningful_p50": 1122.37,
+          "full_generation_p95": 3978.7675,
+          "full_under_3000ms_rate": 0.8611
+        },
+        "by_config_count": 12,
+        "meta": {
+          "model": "Qwen/Qwen3-1.7B",
+          "gpu": "NVIDIA L4",
+          "dtype": "torch.bfloat16",
+          "load_4bit": true,
+          "use_prefix_cache": true,
+          "wall_seconds": 99.67,
+          "completed": true,
+          "stopped_by_guard": false,
+          "new_requests": 36,
+          "unhandled_errors": 0,
+          "finished_jst": "2026-12-23T04:33:46+09:00",
+          "prefix_cache_entries": {
+            "あなたは日本語のゲーム実況・雑談を自然に生成する。画面の出来事と直前の会話に実際": 364.27
+          },
+          "prefix_failures": {}
+        }
+      },
+      {
+        "name": "e2_methods_Qwen3_17B",
+        "sub": "e2_methods_Qwen3_17B",
+        "summary_exists": true,
+        "overall": {
+          "n": 80,
+          "failures": null,
+          "timeouts": null,
+          "strict_success_rate": null,
+          "first_meaningful_p50": null,
+          "full_generation_p95": null,
+          "full_under_3000ms_rate": null
+        },
+        "by_config_count": 0,
+        "by_method": {
+          "A_serial": {
+            "n": 8,
+            "method_success_rate": 1.0,
+            "first_meaningful_p50_ms": 687.105,
+            "full_generation_p95_ms": 1762.3464999999999,
+            "interrupt_processing_p50_ms": null
+          },
+          "B_batch": {
+            "n": 8,
+            "method_success_rate": 0.625,
+            "first_meaningful_p50_ms": 643.26,
+            "full_generation_p95_ms": 2957.718999999999,
+            "interrupt_processing_p50_ms": null
+          },
+          "C_prefetch": {
+            "n": 8,
+            "method_success_rate": 0.5,
+            "first_meaningful_p50_ms": 648.5,
+            "full_generation_p95_ms": 2528.623,
+            "interrupt_processing_p50_ms": null
+          },
+          "D_stream": {
+            "n": 8,
+            "method_success_rate": 0.625,
+            "first_meaningful_p50_ms": 633.64,
+            "full_generation_p95_ms": 2298.6465,
+            "interrupt_processing_p50_ms": null
+          },
+          "E_stream_cancel": {
+            "n": 8,
+            "method_success_rate": 0.875,
+            "first_meaningful_p50_ms": 599.765,
+            "full_generation_p95_ms": 651.2045,
+            "interrupt_processing_p50_ms": 26.46
+          },
+          "F_stream_selective": {
+            "n": 8,
+            "method_success_rate": 0.875,
+            "first_meaningful_p50_ms": 598.4,
+            "full_generation_p95_ms": 652.001,
+            "interrupt_processing_p50_ms": 34.93
+          },
+          "G_variable_prefetch": {
+            "n": 8,
+            "method_success_rate": 0.75,
+            "first_meaningful_p50_ms": 601.77,
+            "full_generation_p95_ms": 633.006,
+            "interrupt_processing_p50_ms": 1.7349999999999999
+          },
+          "H_parallel_latest": {
+            "n": 8,
+            "method_success_rate": 0.375,
+            "first_meaningful_p50_ms": 668.62,
+            "full_generation_p95_ms": 4633.2955,
+            "interrupt_processing_p50_ms": null
+          },
+          "I_parallel_oldest": {
+            "n": 8,
+            "method_success_rate": 0.0,
+            "first_meaningful_p50_ms": 997.185,
+            "full_generation_p95_ms": 5268.924,
+            "interrupt_processing_p50_ms": null
+          },
+          "J_parallel_random": {
+            "n": 8,
+            "method_success_rate": 0.0,
+            "first_meaningful_p50_ms": 1176.49,
+            "full_generation_p95_ms": 5239.572,
+            "interrupt_processing_p50_ms": null
+          }
+        },
+        "meta": {
+          "model": "Qwen/Qwen3-1.7B",
+          "gpu": "NVIDIA L4",
+          "dtype": "torch.bfloat16",
+          "wall_seconds": 208.36,
+          "completed": true,
+          "stopped_by_guard": false,
+          "new_experiments": 80,
+          "unhandled_errors": 0,
+          "finished_jst": "2026-12-23T04:37:16+09:00"
+        }
+      },
+      {
+        "name": "speculative_probe",
+        "sub": "speculative_probe",
+        "summary_exists": false
+      },
+      {
+        "name": "constrained_packages",
+        "sub": "constrained_packages",
+        "summary_exists": true,
+        "overall": {
+          "n": 24,
+          "failures": null,
+          "timeouts": null,
+          "strict_success_rate": 0.2083,
+          "first_meaningful_p50": null,
+          "full_generation_p95": null,
+          "full_under_3000ms_rate": null
+        },
+        "by_config_count": 12,
+        "meta": {
+          "schema": "engawa-a4-constrained-meta-v1",
+          "started_jst": "2026-12-23T04:37:41+09:00",
+          "model": "Qwen/Qwen3-4B",
+          "gpu": "NVIDIA L4",
+          "dtype": "torch.bfloat16",
+          "torch": "2.14.1+cu130",
+          "transformers": "5.24.1",
+          "load_seconds": 6.46,
+          "probe": {
+            "xgrammar": {
+              "installed": true,
+              "version": "unknown",
+              "install_attempted": true,
+              "error": null,
+              "install_rc": 0,
+              "install_tail": "\n"
+            },
+            "llguidance": {
+              "installed": true,
+              "version": "1.11.0",
+              "install_attempted": true,
+              "error": null,
+              "install_rc": 0,
+              "install_tail": "\n"
+            }
+          },
+          "backends_requested": [
+            "unconstrained",
+            "xgrammar",
+            "llguidance"
+          ],
+          "backends_run": [
+            "unconstrained",
+            "xgrammar",
+            "llguidance"
+          ],
+          "backends_skipped": [],
+          "prepare_errors": {},
+          "vocab_size": 151936,
+          "stop_ids": [
+            151643,
+            151645
+          ],
+          "caps": [
+            48,
+            64
+          ],
+          "modes": [
+            "single",
+            "duo"
+          ],
+          "scenario_ids": [
+            "lat_001",
+            "lat_002"
+          ],
+          "minimal_schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "e"
+            ],
+            "properties": {
+              "e": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 4,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "s",
+                    "t"
+                  ],
+                  "properties": {
+                    "s": {
+                      "type": "string",
+                      "enum": [
+                        "A",
+                        "B"
+                      ]
+                    },
+                    "t": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 30
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "note": "Real constrained-decoding package comparison; existing self-made SchemaFsm prior evidence A4-G10-REPAIR-001 referenced separately. No forced JSON repair; cap truncation/timeout failures counted.",
+          "finished_jst": "2026-12-23T04:39:10+09:00",
+          "wall_seconds": 101.91,
+          "completed": true,
+          "guard_stopped": false,
+          "requests": 24
+        }
+      },
+      {
+        "name": "quality_judge",
+        "sub": "quality_judge",
+        "summary_exists": true,
+        "overall": {
+          "n": 50,
+          "failures": null,
+          "timeouts": null,
+          "strict_success_rate": null,
+          "first_meaningful_p50": null,
+          "full_generation_p95": null,
+          "full_under_3000ms_rate": null
+        },
+        "by_config_count": 50,
+        "by_method": {
+          "Qwen/Qwen3-1.7B|A_serial|duo": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-1.7B|A_serial|single": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-1.7B|B_batch|duo": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-1.7B|B_batch|single": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-1.7B|C_prefetch|duo": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-1.7B|C_prefetch|single": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-1.7B|D_stream|duo": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-1.7B|D_stream|single": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-1.7B|E_stream_cancel|duo": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-1.7B|E_stream_cancel|single": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-1.7B|F_stream_selective|duo": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-1.7B|F_stream_selective|single": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-1.7B|G_variable_prefetch|duo": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-1.7B|G_variable_prefetch|single": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-1.7B|H_parallel_latest|duo": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-1.7B|H_parallel_latest|single": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-1.7B|I_parallel_oldest|duo": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-1.7B|I_parallel_oldest|single": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-1.7B|J_parallel_random|duo": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-1.7B|J_parallel_random|single": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-4B|A_serial|duo": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-4B|A_serial|single": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-4B|B_batch|duo": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-4B|B_batch|single": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-4B|C_prefetch|duo": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-4B|C_prefetch|single": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-4B|D_stream|duo": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-4B|D_stream|single": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-4B|E_stream_cancel|duo": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-4B|E_stream_cancel|single": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-4B|F_stream_selective|duo": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-4B|F_stream_selective|single": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-4B|G_variable_prefetch|duo": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-4B|G_variable_prefetch|single": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-4B|H_parallel_latest|duo": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-4B|H_parallel_latest|single": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-4B|I_parallel_oldest|duo": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-4B|I_parallel_oldest|single": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-4B|J_parallel_random|duo": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          },
+          "Qwen/Qwen3-4B|J_parallel_random|single": {
+            "n": 1,
+            "method_success_rate": null,
+            "first_meaningful_p50_ms": null,
+            "full_generation_p95_ms": null,
+            "interrupt_processing_p50_ms": null
+          }
+        },
+        "meta": {
+          "schema": "engawa-a4-latency-judge-meta-v1",
+          "started_jst": "2026-12-23T04:39:42+09:00",
+          "model": "Qwen/Qwen2.5-3B-Instruct",
+          "gpu": "NVIDIA L4",
+          "dtype": "torch.bfloat16",
+          "load_4bit": true,
+          "torch": "2.14.1+cu130",
+          "transformers": "5.24.1",
+          "load_seconds": 24.7,
+          "samples": 50,
+          "note": "Auxiliary OSS LLM judge (separate from policy model). Human/stronger independent judge still required for final claims.",
+          "finished_jst": "2026-12-23T04:42:07+09:00",
+          "wall_seconds": 174.75,
+          "samples_judged": 50,
+          "errors": 0,
+          "tokens_in": 26147,
+          "tokens_out": 4357,
+          "tokens_total": 30504,
+          "target_met": false
+        }
+      }
+    ]
+  },
+  "report_path": "C:\\Users\\junca\\.t3\\worktrees\\engawa-dev\\engawa-multi-character-dialogue\\research\\multi-character-dialogue\\stage_a4\\data\\a4_latency_lat_20261223_040930\\A4_LATENCY_REPORT.md",
+  "report_error": null,
+  "state_note": "Remote driver completed all 9 commands DONE at 04:42:09 JST, but worker probe truncated DONE.json (12k chars < 20,849 bytes) and did not detect until 55-min hard timeout at 05:12; artifacts complete; worker bug fixed. state remains TIMEOUT operationally, experiment completed with negative targets.",
+  "remote_done_jst": "2026-12-23T04:42:09+09:00",
+  "artifacts_complete": true,
+  "targets_met": false,
+  "effective_command_seconds": 1907.4,
+  "idle_waste_seconds_due_to_probe_bug": 1800
+}

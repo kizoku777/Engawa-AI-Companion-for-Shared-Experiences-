@@ -226,7 +226,9 @@ out={{"remote_dir": str(rd)}}
 for name in ["DONE.json", "pid.txt"]:
     p=rd/name
     if p.exists():
-        try: out[name]=p.read_text(encoding="utf-8", errors="replace")[:12000]
+        try:
+            txt=p.read_text(encoding="utf-8", errors="replace")
+            out[name]=txt if name=="pid.txt" else txt[:300000]
         except Exception as e: out[name]=repr(e)
 p=rd/"driver.log"
 out["log_tail"]="\\n".join(p.read_text(encoding="utf-8", errors="replace").splitlines()[-10:]) if p.exists() else ""
@@ -269,7 +271,7 @@ def download_artifacts(session: str, run_id: str, status: dict) -> list[dict]:
     for fname in ["DONE.json", "driver.log", "setup.log", "pid.txt"]:
         downloads.append(colab_download(session, f"{remote_root}/{fname}", local_root / fname))
     for sub in names:
-        for fname in ["results.jsonl", "summary.json", "meta.json", "progress.log", "cmd.log"]:
+        for fname in ["results.jsonl", "summary.json", "meta.json", "progress.log", "cmd.log", "judge_results.jsonl", "speculative_probe.json"]:
             downloads.append(colab_download(session, f"{remote_root}/{sub}/{fname}", local_root / sub / fname))
     return downloads
 

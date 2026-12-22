@@ -1,19 +1,53 @@
 {
-  "checked_at_jst": "2026-12-22T23:05:52+09:00",
+  "checked_at_jst": "2026-12-23T04:02:57+09:00",
   "usage": {
-    "balance_cu": 255.4,
-    "rate_cu_per_hr": 1.32,
-    "active": 1,
-    "raw": "Current balance: 255.40 compute units\nUsage rate: 1.32/hr\nActive assignments: 1"
+    "balance_cu": 250.14,
+    "rate_cu_per_hr": 0.0,
+    "active": 0,
+    "raw": "Current balance: 250.14 compute units\nUsage rate: 0.00/hr\nActive assignments: 0"
   },
-  "ledger_used_cu": 15.3,
-  "ledger_remaining_cu": 64.7,
-  "candidates_tried": [],
-  "status": "WAITING_SESSION_SLOT",
+  "ledger_used_cu": 16.01,
+  "ledger_remaining_cu": 63.99,
+  "candidates_tried": [
+    {
+      "gpu": "G4",
+      "session": "engawa-scout-g4-040306",
+      "rc": 124,
+      "tail": "[colab] Creating session 'engawa-scout-g4-040306'..."
+    },
+    {
+      "gpu": "A100",
+      "session": "engawa-scout-a100-040306",
+      "rc": 124,
+      "tail": "[colab] Creating session 'engawa-scout-a100-040306'..."
+    },
+    {
+      "gpu": "L4",
+      "session": "engawa-scout-l4-040306",
+      "rc": 0,
+      "tail": "[colab] Creating session 'engawa-scout-l4-040306'...\n[colab] Session READY."
+    }
+  ],
+  "status": "TIMEOUT",
   "session": null,
   "gpu": null,
-  "note": "An active session already occupies the account slot; scout does not stop unowned sessions and does not allocate duplicates. Wait for it to end, then retry in ~30 min.",
-  "active_sessions_readonly": [
-    "[engawa-psd-emotion-gpu] gpu-t4-s-usw4a0-3b768wnj7lv2q | Hardware: T4 | Shape: Standard | Variant: GPU"
-  ]
+  "note": "Owned GPU worker session finished state=TIMEOUT; artifacts C:\\Users\\junca\\.t3\\worktrees\\engawa-dev\\engawa-multi-character-dialogue\\research\\multi-character-dialogue\\stage_a4\\data\\a4_latency_lat_20261223_040930",
+  "acquired_at_jst": "2026-12-23T04:02:57+09:00",
+  "migration_note": "Owned scout session; verify CU budget and migrate with saved e1 IDs/seeds/ledgers; stop old GPU only after new GPU verified. Unclaimed sessions expire after 20 min.",
+  "run_id": "lat_20261223_040930",
+  "claimed_at_jst": "2026-12-23T04:10:01+09:00",
+  "worker_plan_models": [
+    "Qwen/Qwen3-4B",
+    "Qwen/Qwen3-1.7B"
+  ],
+  "finished_at_jst": "2026-12-23T05:12:16+09:00",
+  "stop_result": {
+    "session": "engawa-scout-l4-040306",
+    "stop_output": "[colab] Stopping session 'engawa-scout-l4-040306'...\n[colab] Session terminated.",
+    "returncode": 0,
+    "still_active": false,
+    "sessions_tail": [
+      "[colab] No active sessions found on server."
+    ]
+  }
 }

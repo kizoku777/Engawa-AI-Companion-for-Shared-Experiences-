@@ -33,5 +33,92 @@
       "judge_status": "pending"
     }
   ],
-  "a100_l4_notes": "A100/L4 colab new attempts timed out/not READY; no CU consumed for those attempts"
+  "a100_l4_notes": "A100/L4 colab new attempts timed out/not READY; no CU consumed for those attempts",
+  "a4_lat_001_l4_20261223": {
+    "gpu": "NVIDIA L4",
+    "run_id": "lat_20261223_040930",
+    "quantization": "4bit NF4 bf16",
+    "backend": "transformers 5.24.1 manual streaming",
+    "qwen3_4b": {
+      "strict_success_rate": 0.3933,
+      "parse_valid_rate": 0.6267,
+      "first_meaningful_ms": {
+        "p50": 1185.155,
+        "p95": 2471.0805
+      },
+      "full_generation_ms": {
+        "p50": 3177.695,
+        "p95": 3915.647
+      },
+      "full_under_3000ms_rate": 0.3533,
+      "decode_tok_per_sec_p50": 14.51
+    },
+    "qwen3_1p7b": {
+      "strict_success_rate": 0.1267,
+      "parse_valid_rate": 0.22,
+      "first_meaningful_ms": {
+        "p50": 1094.28,
+        "p95": 2244.6925
+      },
+      "full_generation_ms": {
+        "p50": 2141.86,
+        "p95": 3493.87
+      },
+      "full_under_3000ms_rate": 0.82,
+      "decode_tok_per_sec_p50": 18.845,
+      "custom_only_strict": "19/50"
+    },
+    "prefix_cache": {
+      "qwen3_4b_prefill_delta_ms": -17.4,
+      "qwen3_1p7b_prefill_delta_ms": 8.0,
+      "e2e_gain": false
+    },
+    "e2_interrupt": {
+      "p50_ms_range": [
+        1.7,
+        34.9
+      ],
+      "max_ms": 63.7,
+      "strict_success": "0/8 (cancelled before 2 utterances)"
+    },
+    "e2_promising": {
+      "qwen3_1p7b_A_serial": {
+        "strict": "8/8",
+        "first_p50_ms": 687.1,
+        "full_p95_ms": 1762.3,
+        "repetition_flag_rate": 0.5,
+        "screen_grounded_rate": 0.5
+      },
+      "qwen3_1p7b_D_stream": {
+        "strict": "5/8",
+        "first_p50_ms": 633.6,
+        "full_p95_ms": 2298.6,
+        "repetition_flag_rate": 0.0,
+        "screen_grounded_rate": 0.625
+      }
+    },
+    "constrained": {
+      "xgrammar_parse_failure": "0/8",
+      "llguidance_parse_failure": "0/8",
+      "unconstrained_parse_failure": "3/8",
+      "warm_mask_p50_ms": {
+        "xgrammar": 18.0,
+        "llguidance": 34.6
+      },
+      "cold_mask_ms": {
+        "xgrammar": 4067.6,
+        "llguidance": 2891.8
+      }
+    },
+    "judge": {
+      "model": "Qwen/Qwen2.5-3B-Instruct",
+      "parse_rate": 0.68,
+      "valid": false,
+      "note": "degenerate scores ~1.0; invalid"
+    },
+    "targets_met": false,
+    "gpu_cu": 2.83,
+    "tokens": 388591
+  },
+  "updated": "2026-12-23T05:20:00+09:00"
 }

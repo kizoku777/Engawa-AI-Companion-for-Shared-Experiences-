@@ -1,6 +1,6 @@
 {
   "schema": "engawa-token-usage-ledger-v1",
-  "updated": "2026-12-22T23:25:05+09:00",
+  "updated": "2026-12-22T20:20:00.000Z",
   "branch": "research/multi-character-dialogue",
   "budget": {
     "research_token_cap": 1000000000,
@@ -28,8 +28,8 @@
         "independent judge tokens (run_a3_judge.py not instrumented)"
       ]
     },
-    "total_measured_tokens": 4099547,
-    "remaining_measured_tokens": 995900453,
+    "total_measured_tokens": 4488138,
+    "remaining_measured_tokens": 995511862,
     "training_epoch_tokens": 0,
     "note": "Stage A2 carry-over from instruction; A3 measured from JSONL logs. Judge tokens and overwritten initial lookahead run not counted; no epoch repetition/double count.",
     "stage_a4_measured_tokens": 0,
@@ -60,7 +60,7 @@
     "measured_tokens": 0,
     "note": "Agent-reported token counts not instrumented; reservations used for cap safety; do not fabricate exact tokens.",
     "gpu_attempts_cu": 0.36,
-    "lastCycle": 12
+    "lastCycle": 19
   },
   "updated_jst": null,
   "stage_a4_a4e1_teacher": {
@@ -82,5 +82,46 @@
     "total": 124398,
     "note": "actual T4 GPU A4-E1 run"
   },
-  "a4_e1_token_restore_note": "Restored A4-E1 124,398 measured tokens after workflow stale-memory overwrite; counts are measured tokens only."
+  "a4_e1_token_restore_note": "Restored A4-E1 124,398 measured tokens after workflow stale-memory overwrite; counts are measured tokens only.",
+  "stage_a4_latency_gpu": {
+    "tokens_in": 359769,
+    "tokens_out": 28822,
+    "total": 388591,
+    "run_id": "lat_20261223_040930",
+    "breakdown": {
+      "latency_main_4b": {
+        "in": 74495,
+        "out": 6154
+      },
+      "latency_prefix_4b": {
+        "in": 18078,
+        "out": 1679
+      },
+      "latency_main_17b": {
+        "in": 74495,
+        "out": 6041
+      },
+      "latency_prefix_17b": {
+        "in": 18078,
+        "out": 1600
+      },
+      "e2_4b": {
+        "in": 67326,
+        "out": 4353
+      },
+      "e2_17b": {
+        "in": 67212,
+        "out": 3538
+      },
+      "constrained": {
+        "in": 13938,
+        "out": 1100
+      },
+      "quality_judge": {
+        "in": 26147,
+        "out": 4357
+      }
+    },
+    "note": "actual owned L4 GPU run; latency rows count full prompt tokens conservatively even with prefix cache; judge tokens included; measured only."
+  }
 }

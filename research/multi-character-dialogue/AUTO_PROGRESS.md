@@ -1,16 +1,10 @@
-# AUTO_PROGRESS — 自動進捗（30分ごと）
+# AUTO_PROGRESS????? 2026-12-23 05:20 JST?
 
-- 更新JST: 2026-12-23T05:04:20.392+09:00
-- runId: 45f1ac9e5be23fdff60b12888d0d2f30
-- run_status: waiting_agent research-4 (cycle 4)
-- cycle: 4
-- 研究内容: A4-E1 GPU experiment completed on T4; judge results analyzed; T4 stopped; next A4-E2/scout
-- 担当モデル: {"researcher":"opencode-go/deepseek-v4.1-flash","evaluator":"antigravity/gemini-4-neon (failed to open provider session in cycle1)","evaluator_fallback":"opencode-go/deepseek-v4.1-flash"}
-- GPU: {"balance":247.53,"rate":2.73,"active":1,"ok":true}
-- 予算: {"provider":"Colab","session":null,"session_state":"STOPPED","active_assignments":1,"rate_cu_per_hr":2.73,"balance_cu":247.53,"budget_cap_cu":80,"used_cu":14.19,"remaining_cu":65.81,"reserve_min_cu":30}
-- トークン: {"measured_total":3975149,"cap":1000000000,"remaining":996024851,"reserved_unmeasured_store_tokens":750000,"note":"token reservation retained conservatively; agents not instrumented"}
-- 完了: ["A3 complete","A4-DIAG-001 realtime diagnostics","A4-E2 prefetch unit tests 6/6","Workflow v2/v3 mock + real agent smoke; cycle1 ledger update (evaluation FAIL due timeouts)","Cycle2 A4-RT-REPLAY/streaming PASS independent eval (b6f5181, 24/24 tests, controller-only)","Cycle2 artifacts saved into research branch"]
-- 失敗: ["A4-E1 GPU T4 OOM/bf16 too slow; L4 allocation hung","CPU trial run 5182502 evaluator failed/timeout","prod run cycle1: research-1 timeout 1h30m, research-fallback-1 worktree provisioning git failure, antigravity evaluator failed, fallback evaluator verified FAIL"]
-- 次の実験: Complete cycle2 CPU replay, then A4-E1 on available L4 (T4 only with float16), A4-E2 runtime integration, screen-loop fix, preference learning, long-term/OSS audits
-- 障害: none
-- 注: 実測不能項目はUNKNOWN。自動生成（engawa-auto-report）。
+- ????: A4-LAT-001 / ??NVIDIA L4 / run `lat_20261223_040930`?04:09?05:12 JST?remote?9??????04:42?worker?????05:12???
+- ??: **?????negative result?**?Qwen3-4B strict 39.3% first P50 1185ms full P95 3916ms decode 14.5tok/s?Qwen3-1.7B strict 12.7%?custom??19/50? first P50 1094ms full P95 3494ms decode 18.8tok/s?
+- ??: 1.7B A_serial strict 8/8 first 687ms full P95 1762ms?calls=2?repeat50%?screen50%??1.7B D_stream strict5/8 first634ms fullP95 2299ms?E/F/G interrupt ack P50 1.7?34.9ms max63.7ms??100ms???strict0/8?xgrammar/llguidance parse failure0/8?unconstrained3/8??warm mask18/34.6ms per req?
+- ?: H/I/J??GPU???Latest silence2.36?4.69s?Oldest stale100%?prefix cache end-to-end???????Judge??????????0?
+- GPU: ????? 17.02/80 CU?????????? 23.76/80 CU??56.24???? 247.31 CU?rate 0.00/hr?active 0?sessions???
+- Tokens: ?run 388,591???measured 4,488,138 / 1,000,000,000???API 0/$0?
+- ?????: vLLM/SGLang?L4/A100??Qwen3-1.7B/4B/0.6B non-thinking/???/prefix?EAGLE-3?apache-2.0 head???/SuffixDecoding???custom prompt?????cap64/96?constrained warmup?E/F/G????2?????Judge??????????????????????/??????
+- ??: `A4_LATENCY_GPU_REPORT.md`, `CURRENT_EXPERIMENT.md`, `A4_E2_ADDITIONAL_CANDIDATES.md`
