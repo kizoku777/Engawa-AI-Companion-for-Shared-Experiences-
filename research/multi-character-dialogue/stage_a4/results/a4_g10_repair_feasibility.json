@@ -1,0 +1,111 @@
+{
+  "fsm_accepts_valid": {
+    "array_1": true,
+    "array_2": true,
+    "array_3": true
+  },
+  "fsm_rejects_invalid": {
+    "speaker_bad": true,
+    "kind_bad": true,
+    "emotion_bad": true,
+    "timing_low": true,
+    "timing_high": true,
+    "reply_to_bad": true,
+    "empty_text": true,
+    "extra_field": true,
+    "missing_field": true,
+    "too_many_events": true,
+    "truncated_array": true,
+    "empty_array": true,
+    "code_fence": true,
+    "object_wrapper": true
+  },
+  "strict_parser_accepts_valid": {
+    "array_1": true,
+    "array_2": true,
+    "array_3": true
+  },
+  "strict_parser_rejects_invalid": {
+    "speaker_bad": true,
+    "kind_bad": true,
+    "emotion_bad": true,
+    "timing_low": true,
+    "timing_high": true,
+    "reply_to_bad": true,
+    "empty_text": true,
+    "extra_field": true,
+    "missing_field": true,
+    "too_many_events": true,
+    "truncated_array": true,
+    "empty_array": true,
+    "code_fence": true,
+    "object_wrapper": true
+  },
+  "available_libraries": {
+    "outlines": false,
+    "lmformatenforcer": false,
+    "xgrammar": false,
+    "llguidance": false,
+    "jsonschema": false
+  },
+  "start_allowed_count": 2,
+  "start_allowed_texts": [
+    "[",
+    "[{"
+  ],
+  "start_all_allowed_advance": true,
+  "invalid_start_token_masked": true,
+  "synthetic_path_completed_valid_array": true,
+  "synthetic_path_steps": 73,
+  "eos_allowed_only_at_done": true,
+  "synthetic_path_mask_time_s": 0.1765,
+  "budget_forced_completion_valid": true,
+  "budget_forced_completion_details": [
+    {
+      "trial": 0,
+      "finished_done": true,
+      "tokens_used": 160,
+      "parse_ok": true,
+      "state_done_at_check": false,
+      "error": null
+    },
+    {
+      "trial": 1,
+      "finished_done": true,
+      "tokens_used": 160,
+      "parse_ok": true,
+      "state_done_at_check": false,
+      "error": null
+    },
+    {
+      "trial": 2,
+      "finished_done": true,
+      "tokens_used": 160,
+      "parse_ok": true,
+      "state_done_at_check": false,
+      "error": null
+    }
+  ],
+  "budget_forced_completion_max_new_tokens": 160,
+  "two_event_compact_sample_text": "[{\"speaker\":\"A\",\"kind\":\"observation\",\"text\":\"短い日本語の発言です\",\"emotion\":\"calm\",\"timing\":400,\"reply_to\":null},{\"speaker\":\"B\",\"kind\":\"reply\",\"text\":\"はい、そうですね\",\"emotion\":\"happy\",\"timing\":500,\"reply_to\":\"user\"}]",
+  "two_event_compact_sample_tokens": 70,
+  "two_event_budget_feasible": true,
+  "parser_valid_chunked_emits_2": true,
+  "parser_truncated_marks_failed_and_no_malformed": true,
+  "parser_cancel_fail_closed": true,
+  "parser_rejects_invalid_event_no_emit": true,
+  "failed_checks": [],
+  "all_checks_passed": true,
+  "checked_jst": "2026-12-22T20:48:38+09:00",
+  "no_compatible_library_present": true,
+  "fallback": "schema FSM over tokenizer vocabulary via transformers LogitsProcessor",
+  "prereg_path": "C:\\Users\\junca\\.t3\\worktrees\\engawa-dev\\t3-5341f965-9063407fb00c361f\\research\\multi-character-dialogue\\stage_a4\\results\\a4_g10_repair_prereg.json",
+  "environment": {
+    "python": "3.15.2",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_count": 12,
+    "torch": "2.16.0+cpu",
+    "transformers": "5.27.1",
+    "cuda_available": false
+  }
+}

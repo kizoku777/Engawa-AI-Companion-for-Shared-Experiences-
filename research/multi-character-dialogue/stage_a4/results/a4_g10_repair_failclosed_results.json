@@ -1,0 +1,4798 @@
+{
+  "schema": "engawa-a4-g10-failclosed-results-v1",
+  "experiment_id": "A4-G10-FAILCLOSED-002",
+  "goal_id": "G10",
+  "generated_jst": "2026-12-22T21:14:31+09:00",
+  "raw_files_checked": [
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl",
+    "a4_g10_repair_raw.jsonl"
+  ],
+  "g3_raw_outputs_checked": 12,
+  "g10_raw_outputs_checked": 48,
+  "all_raw_outputs_checked": 60,
+  "malformed_emitted_events_total": 0,
+  "truncated_or_malformed_counted_as_failures": true,
+  "complete_event_counts_match_reparse": true,
+  "parser_defaults_disabled": true,
+  "fragment_recovery_disabled": true,
+  "injected_stream_checks": {
+    "token_limit_prefix_truncations_checked": 204,
+    "mid_word_cut_checks": {
+      "inside_first_object_zero_emitted_failed": true,
+      "inside_second_object_emits_only_first_and_failed": true,
+      "closed_mid_word_json_is_strict_schema_valid_but_not_natural": true
+    },
+    "cancel_streams_checked": 6,
+    "malformed_cases": {
+      "invalid_json_unclosed_string": {
+        "failed": true,
+        "error_category": "malformed_or_truncated",
+        "error": "truncated_array",
+        "objects_emitted": 0,
+        "malformed_emitted_events": 0
+      },
+      "truncated_after_first_event": {
+        "failed": true,
+        "error_category": "malformed_or_truncated",
+        "error": "truncated_array",
+        "objects_emitted": 1,
+        "malformed_emitted_events": 0
+      },
+      "missing_required_emotion": {
+        "failed": true,
+        "error_category": "schema_violation",
+        "error": "schema_violation:keys_mismatch:missing=['emotion']:extra=[]",
+        "objects_emitted": 0,
+        "malformed_emitted_events": 0
+      },
+      "extra_field": {
+        "failed": true,
+        "error_category": "schema_violation",
+        "error": "schema_violation:keys_mismatch:missing=[]:extra=['extra']",
+        "objects_emitted": 0,
+        "malformed_emitted_events": 0
+      },
+      "invalid_speaker": {
+        "failed": true,
+        "error_category": "schema_violation",
+        "error": "schema_violation:invalid_speaker:'Engawa'",
+        "objects_emitted": 0,
+        "malformed_emitted_events": 0
+      },
+      "invalid_kind": {
+        "failed": true,
+        "error_category": "schema_violation",
+        "error": "schema_violation:invalid_kind:'reaction'",
+        "objects_emitted": 0,
+        "malformed_emitted_events": 0
+      },
+      "invalid_emotion": {
+        "failed": true,
+        "error_category": "schema_violation",
+        "error": "schema_violation:invalid_emotion:'neutral'",
+        "objects_emitted": 0,
+        "malformed_emitted_events": 0
+      },
+      "timing_below_range": {
+        "failed": true,
+        "error_category": "schema_violation",
+        "error": "schema_violation:timing_out_of_range:99",
+        "objects_emitted": 0,
+        "malformed_emitted_events": 0
+      },
+      "timing_above_range": {
+        "failed": true,
+        "error_category": "schema_violation",
+        "error": "schema_violation:timing_out_of_range:3001",
+        "objects_emitted": 0,
+        "malformed_emitted_events": 0
+      },
+      "timing_bool": {
+        "failed": true,
+        "error_category": "schema_violation",
+        "error": "schema_violation:timing_not_int:True",
+        "objects_emitted": 0,
+        "malformed_emitted_events": 0
+      },
+      "empty_text": {
+        "failed": true,
+        "error_category": "schema_violation",
+        "error": "schema_violation:text_empty",
+        "objects_emitted": 0,
+        "malformed_emitted_events": 0
+      },
+      "whitespace_text": {
+        "failed": true,
+        "error_category": "schema_violation",
+        "error": "schema_violation:text_empty",
+        "objects_emitted": 0,
+        "malformed_emitted_events": 0
+      },
+      "reply_to_integer": {
+        "failed": true,
+        "error_category": "schema_violation",
+        "error": "schema_violation:invalid_reply_to:0",
+        "objects_emitted": 0,
+        "malformed_emitted_events": 0
+      },
+      "over_cap_4_events": {
+        "failed": true,
+        "error_category": "schema_violation",
+        "error": "too_many_events_gt_3",
+        "objects_emitted": 3,
+        "malformed_emitted_events": 0
+      },
+      "empty_array": {
+        "failed": true,
+        "error_category": "schema_violation",
+        "error": "empty_array",
+        "objects_emitted": 0,
+        "malformed_emitted_events": 0
+      },
+      "trailing_garbage": {
+        "failed": true,
+        "error_category": "trailing_garbage",
+        "error": "trailing_garbage",
+        "objects_emitted": 1,
+        "malformed_emitted_events": 0
+      },
+      "code_fence_wrapper": {
+        "failed": true,
+        "error_category": "malformed_or_truncated",
+        "error": "expected_array_start_got:'`'",
+        "objects_emitted": 0,
+        "malformed_emitted_events": 0
+      },
+      "object_wrapper_in_array_mode": {
+        "failed": true,
+        "error_category": "malformed_or_truncated",
+        "error": "expected_array_start_got:'{'",
+        "objects_emitted": 0,
+        "malformed_emitted_events": 0
+      },
+      "array_in_events_object_mode": {
+        "failed": true,
+        "error_category": "malformed_or_truncated",
+        "error": "expected_object_start_got:'['",
+        "objects_emitted": 0,
+        "malformed_emitted_events": 0
+      },
+      "events_object_missing_key": {
+        "failed": true,
+        "error_category": "malformed_or_truncated",
+        "error": "expected_events_key_got:'o'",
+        "objects_emitted": 0,
+        "malformed_emitted_events": 0
+      },
+      "events_object_trailing_garbage": {
+        "failed": true,
+        "error_category": "trailing_garbage",
+        "error": "trailing_garbage",
+        "objects_emitted": 1,
+        "malformed_emitted_events": 0
+      },
+      "duplicate_comma": {
+        "failed": true,
+        "error_category": "malformed_or_truncated",
+        "error": "expected_event_object_got:','",
+        "objects_emitted": 1,
+        "malformed_emitted_events": 0
+      }
+    },
+    "valid_controls": {
+      "array_1": {
+        "failed": false,
+        "emitted": 1
+      },
+      "array_2": {
+        "failed": false,
+        "emitted": 2
+      },
+      "array_3": {
+        "failed": false,
+        "emitted": 3
+      }
+    },
+    "events_object_valid_control": {
+      "failed": false,
+      "emitted": 2
+    },
+    "no_defaults_or_fragment_recovery": true
+  },
+  "truncation_vs_validity_diagnostic": {
+    "schema": "engawa-a4-g10-repair-truncation-diagnostic-v1",
+    "rows_checked": 48,
+    "flagged_truncation_count": 30,
+    "hidden_by_json_closure_count": 17,
+    "misclassified_natural_success_count": 0,
+    "no_truncated_call_reported_natural_success": true,
+    "flagged_rows": [
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h002",
+        "seed": 101,
+        "ended_with_eos": true,
+        "hit_max_new_tokens": false,
+        "grammar_final_state_done": true,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [
+          {
+            "step": 147,
+            "from_state_kind": "choice",
+            "token_text": "]",
+            "closed_text": false,
+            "closed_array": true
+          }
+        ],
+        "strict_schema_pass": true,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": true,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 1,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 160,
+            "tail5": "前を横切た",
+            "last_char": "た"
+          }
+        ]
+      },
+      {
+        "arm": "baseline_compact_schema_prompt",
+        "context_id": "g10_h002",
+        "seed": 202,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": null,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [],
+        "strict_schema_pass": false,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 0,
+        "event_text_endings": []
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h002",
+        "seed": 202,
+        "ended_with_eos": true,
+        "hit_max_new_tokens": false,
+        "grammar_final_state_done": true,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [
+          {
+            "step": 158,
+            "from_state_kind": "choice",
+            "token_text": "]",
+            "closed_text": false,
+            "closed_array": true
+          }
+        ],
+        "strict_schema_pass": true,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": true,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 1,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 160,
+            "tail5": "子を追いか",
+            "last_char": "か"
+          }
+        ]
+      },
+      {
+        "arm": "baseline_compact_schema_prompt",
+        "context_id": "g10_h004",
+        "seed": 101,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": null,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [],
+        "strict_schema_pass": false,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 0,
+        "event_text_endings": []
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h004",
+        "seed": 101,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": false,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [
+          {
+            "step": 143,
+            "from_state_kind": "text",
+            "token_text": "\"",
+            "closed_text": true,
+            "closed_array": false
+          }
+        ],
+        "strict_schema_pass": true,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": true,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 3,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 48,
+            "tail5": "いました。",
+            "last_char": "。"
+          },
+          {
+            "index": 1,
+            "length": 28,
+            "tail5": "いました。",
+            "last_char": "。"
+          },
+          {
+            "index": 2,
+            "length": 19,
+            "tail5": "ないかドキ",
+            "last_char": "キ"
+          }
+        ]
+      },
+      {
+        "arm": "baseline_compact_schema_prompt",
+        "context_id": "g10_h004",
+        "seed": 202,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": null,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [],
+        "strict_schema_pass": false,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 0,
+        "event_text_endings": []
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h004",
+        "seed": 202,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": false,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [],
+        "strict_schema_pass": true,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": true,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 2,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 63,
+            "tail5": "ています）",
+            "last_char": "）"
+          },
+          {
+            "index": 1,
+            "length": 63,
+            "tail5": "ています）",
+            "last_char": "）"
+          }
+        ]
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h005",
+        "seed": 101,
+        "ended_with_eos": true,
+        "hit_max_new_tokens": false,
+        "grammar_final_state_done": true,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [
+          {
+            "step": 142,
+            "from_state_kind": "choice",
+            "token_text": "]",
+            "closed_text": false,
+            "closed_array": true
+          }
+        ],
+        "strict_schema_pass": true,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": true,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 1,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 160,
+            "tail5": "情報を求め",
+            "last_char": "め"
+          }
+        ]
+      },
+      {
+        "arm": "baseline_compact_schema_prompt",
+        "context_id": "g10_h005",
+        "seed": 202,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": null,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [],
+        "strict_schema_pass": false,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 0,
+        "event_text_endings": []
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h005",
+        "seed": 202,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": false,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [
+          {
+            "step": 143,
+            "from_state_kind": "text",
+            "token_text": "\"",
+            "closed_text": true,
+            "closed_array": false
+          }
+        ],
+        "strict_schema_pass": true,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": true,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 1,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 152,
+            "tail5": "に映る、三",
+            "last_char": "三"
+          }
+        ]
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h006",
+        "seed": 101,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": false,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [
+          {
+            "step": 143,
+            "from_state_kind": "text",
+            "token_text": "\"",
+            "closed_text": true,
+            "closed_array": false
+          }
+        ],
+        "strict_schema_pass": true,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": true,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 2,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 160,
+            "tail5": "ですか？何",
+            "last_char": "何"
+          },
+          {
+            "index": 1,
+            "length": 3,
+            "tail5": "Aが探",
+            "last_char": "探"
+          }
+        ]
+      },
+      {
+        "arm": "baseline_compact_schema_prompt",
+        "context_id": "g10_h006",
+        "seed": 202,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": null,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [],
+        "strict_schema_pass": false,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 0,
+        "event_text_endings": []
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h006",
+        "seed": 202,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": false,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [
+          {
+            "step": 143,
+            "from_state_kind": "text",
+            "token_text": "\"",
+            "closed_text": true,
+            "closed_array": false
+          }
+        ],
+        "strict_schema_pass": true,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": true,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 1,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 142,
+            "tail5": "地元の地元",
+            "last_char": "元"
+          }
+        ]
+      },
+      {
+        "arm": "baseline_compact_schema_prompt",
+        "context_id": "g10_h007",
+        "seed": 101,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": null,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [],
+        "strict_schema_pass": false,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 0,
+        "event_text_endings": []
+      },
+      {
+        "arm": "baseline_compact_schema_prompt",
+        "context_id": "g10_h007",
+        "seed": 202,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": null,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [],
+        "strict_schema_pass": false,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 0,
+        "event_text_endings": []
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h007",
+        "seed": 202,
+        "ended_with_eos": true,
+        "hit_max_new_tokens": false,
+        "grammar_final_state_done": true,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [
+          {
+            "step": 142,
+            "from_state_kind": "choice",
+            "token_text": "]",
+            "closed_text": false,
+            "closed_array": true
+          }
+        ],
+        "strict_schema_pass": true,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": true,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 1,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 160,
+            "tail5": "かります。",
+            "last_char": "。"
+          }
+        ]
+      },
+      {
+        "arm": "baseline_compact_schema_prompt",
+        "context_id": "g10_h008",
+        "seed": 101,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": null,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [],
+        "strict_schema_pass": false,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 0,
+        "event_text_endings": []
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h008",
+        "seed": 101,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": false,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [
+          {
+            "step": 143,
+            "from_state_kind": "text",
+            "token_text": "\"",
+            "closed_text": true,
+            "closed_array": false
+          }
+        ],
+        "strict_schema_pass": true,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": true,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 2,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 160,
+            "tail5": "が、Aが手",
+            "last_char": "手"
+          },
+          {
+            "index": 1,
+            "length": 1,
+            "tail5": "A",
+            "last_char": "A"
+          }
+        ]
+      },
+      {
+        "arm": "baseline_compact_schema_prompt",
+        "context_id": "g10_h008",
+        "seed": 202,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": null,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [],
+        "strict_schema_pass": false,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 0,
+        "event_text_endings": []
+      },
+      {
+        "arm": "baseline_compact_schema_prompt",
+        "context_id": "g10_h009",
+        "seed": 101,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": null,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [],
+        "strict_schema_pass": false,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 0,
+        "event_text_endings": []
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h010",
+        "seed": 202,
+        "ended_with_eos": true,
+        "hit_max_new_tokens": false,
+        "grammar_final_state_done": true,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [
+          {
+            "step": 150,
+            "from_state_kind": "choice",
+            "token_text": "]",
+            "closed_text": false,
+            "closed_array": true
+          }
+        ],
+        "strict_schema_pass": true,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": true,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 1,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 160,
+            "tail5": "の感動を伝",
+            "last_char": "伝"
+          }
+        ]
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h011",
+        "seed": 101,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": false,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [
+          {
+            "step": 143,
+            "from_state_kind": "text",
+            "token_text": "\"",
+            "closed_text": true,
+            "closed_array": false
+          }
+        ],
+        "strict_schema_pass": true,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": true,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 3,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 39,
+            "tail5": "知れない。",
+            "last_char": "。"
+          },
+          {
+            "index": 1,
+            "length": 39,
+            "tail5": "かも不明。",
+            "last_char": "。"
+          },
+          {
+            "index": 2,
+            "length": 18,
+            "tail5": "あるけど、",
+            "last_char": "、"
+          }
+        ]
+      },
+      {
+        "arm": "baseline_compact_schema_prompt",
+        "context_id": "g10_h011",
+        "seed": 202,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": null,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [],
+        "strict_schema_pass": false,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 0,
+        "event_text_endings": []
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h011",
+        "seed": 202,
+        "ended_with_eos": true,
+        "hit_max_new_tokens": false,
+        "grammar_final_state_done": true,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [
+          {
+            "step": 143,
+            "from_state_kind": "choice",
+            "token_text": "]",
+            "closed_text": false,
+            "closed_array": true
+          }
+        ],
+        "strict_schema_pass": true,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": true,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 1,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 160,
+            "tail5": "ます。映像",
+            "last_char": "像"
+          }
+        ]
+      },
+      {
+        "arm": "baseline_compact_schema_prompt",
+        "context_id": "g10_h012",
+        "seed": 101,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": null,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [],
+        "strict_schema_pass": false,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 0,
+        "event_text_endings": []
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h012",
+        "seed": 101,
+        "ended_with_eos": true,
+        "hit_max_new_tokens": false,
+        "grammar_final_state_done": true,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [
+          {
+            "step": 146,
+            "from_state_kind": "choice",
+            "token_text": "]",
+            "closed_text": false,
+            "closed_array": true
+          }
+        ],
+        "strict_schema_pass": true,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": true,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 2,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 61,
+            "tail5": "が目立つ。",
+            "last_char": "。"
+          },
+          {
+            "index": 1,
+            "length": 51,
+            "tail5": "も美しい。",
+            "last_char": "。"
+          }
+        ]
+      },
+      {
+        "arm": "baseline_compact_schema_prompt",
+        "context_id": "g10_h012",
+        "seed": 202,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": null,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [],
+        "strict_schema_pass": false,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 0,
+        "event_text_endings": []
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h012",
+        "seed": 202,
+        "ended_with_eos": true,
+        "hit_max_new_tokens": false,
+        "grammar_final_state_done": true,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [
+          {
+            "step": 155,
+            "from_state_kind": "choice",
+            "token_text": "]",
+            "closed_text": false,
+            "closed_array": true
+          }
+        ],
+        "strict_schema_pass": true,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": true,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 1,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 160,
+            "tail5": "した。猫が",
+            "last_char": "が"
+          }
+        ]
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h013",
+        "seed": 101,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": false,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [
+          {
+            "step": 143,
+            "from_state_kind": "text",
+            "token_text": "\"",
+            "closed_text": true,
+            "closed_array": false
+          }
+        ],
+        "strict_schema_pass": true,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": true,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 2,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 10,
+            "tail5": "残ってる？",
+            "last_char": "？"
+          },
+          {
+            "index": 1,
+            "length": 142,
+            "tail5": "るんだから",
+            "last_char": "ら"
+          }
+        ]
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h013",
+        "seed": 202,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": false,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [
+          {
+            "step": 143,
+            "from_state_kind": "text",
+            "token_text": "\"",
+            "closed_text": true,
+            "closed_array": false
+          }
+        ],
+        "strict_schema_pass": true,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": true,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 2,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 160,
+            "tail5": "質問はまだ",
+            "last_char": "だ"
+          },
+          {
+            "index": 1,
+            "length": 5,
+            "tail5": "A:押した",
+            "last_char": "た"
+          }
+        ]
+      }
+    ],
+    "per_row": [
+      {
+        "arm": "baseline_compact_schema_prompt",
+        "context_id": "g10_h002",
+        "seed": 101,
+        "ended_with_eos": true,
+        "hit_max_new_tokens": false,
+        "grammar_final_state_done": null,
+        "budget_forced_truncation": false,
+        "budget_forced_details": [],
+        "strict_schema_pass": false,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": false,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 0,
+        "event_text_endings": []
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h002",
+        "seed": 101,
+        "ended_with_eos": true,
+        "hit_max_new_tokens": false,
+        "grammar_final_state_done": true,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [
+          {
+            "step": 147,
+            "from_state_kind": "choice",
+            "token_text": "]",
+            "closed_text": false,
+            "closed_array": true
+          }
+        ],
+        "strict_schema_pass": true,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": true,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 1,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 160,
+            "tail5": "前を横切た",
+            "last_char": "た"
+          }
+        ]
+      },
+      {
+        "arm": "baseline_compact_schema_prompt",
+        "context_id": "g10_h002",
+        "seed": 202,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": null,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [],
+        "strict_schema_pass": false,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 0,
+        "event_text_endings": []
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h002",
+        "seed": 202,
+        "ended_with_eos": true,
+        "hit_max_new_tokens": false,
+        "grammar_final_state_done": true,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [
+          {
+            "step": 158,
+            "from_state_kind": "choice",
+            "token_text": "]",
+            "closed_text": false,
+            "closed_array": true
+          }
+        ],
+        "strict_schema_pass": true,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": true,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 1,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 160,
+            "tail5": "子を追いか",
+            "last_char": "か"
+          }
+        ]
+      },
+      {
+        "arm": "baseline_compact_schema_prompt",
+        "context_id": "g10_h003",
+        "seed": 101,
+        "ended_with_eos": true,
+        "hit_max_new_tokens": false,
+        "grammar_final_state_done": null,
+        "budget_forced_truncation": false,
+        "budget_forced_details": [],
+        "strict_schema_pass": false,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": false,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 0,
+        "event_text_endings": []
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h003",
+        "seed": 101,
+        "ended_with_eos": true,
+        "hit_max_new_tokens": false,
+        "grammar_final_state_done": true,
+        "budget_forced_truncation": false,
+        "budget_forced_details": [],
+        "strict_schema_pass": true,
+        "natural_completion_stored": true,
+        "natural_completion_recomputed": true,
+        "flagged_truncation": false,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 2,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 18,
+            "tail5": "出てきた。",
+            "last_char": "。"
+          },
+          {
+            "index": 1,
+            "length": 12,
+            "tail5": "すぐだよ。",
+            "last_char": "。"
+          }
+        ]
+      },
+      {
+        "arm": "baseline_compact_schema_prompt",
+        "context_id": "g10_h003",
+        "seed": 202,
+        "ended_with_eos": true,
+        "hit_max_new_tokens": false,
+        "grammar_final_state_done": null,
+        "budget_forced_truncation": false,
+        "budget_forced_details": [],
+        "strict_schema_pass": false,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": false,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 0,
+        "event_text_endings": []
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h003",
+        "seed": 202,
+        "ended_with_eos": true,
+        "hit_max_new_tokens": false,
+        "grammar_final_state_done": true,
+        "budget_forced_truncation": false,
+        "budget_forced_details": [],
+        "strict_schema_pass": true,
+        "natural_completion_stored": true,
+        "natural_completion_recomputed": true,
+        "flagged_truncation": false,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 3,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 32,
+            "tail5": "だろうか？",
+            "last_char": "？"
+          },
+          {
+            "index": 1,
+            "length": 8,
+            "tail5": "車って何？",
+            "last_char": "？"
+          },
+          {
+            "index": 2,
+            "length": 26,
+            "tail5": "だろうか？",
+            "last_char": "？"
+          }
+        ]
+      },
+      {
+        "arm": "baseline_compact_schema_prompt",
+        "context_id": "g10_h004",
+        "seed": 101,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": null,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [],
+        "strict_schema_pass": false,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 0,
+        "event_text_endings": []
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h004",
+        "seed": 101,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": false,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [
+          {
+            "step": 143,
+            "from_state_kind": "text",
+            "token_text": "\"",
+            "closed_text": true,
+            "closed_array": false
+          }
+        ],
+        "strict_schema_pass": true,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": true,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 3,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 48,
+            "tail5": "いました。",
+            "last_char": "。"
+          },
+          {
+            "index": 1,
+            "length": 28,
+            "tail5": "いました。",
+            "last_char": "。"
+          },
+          {
+            "index": 2,
+            "length": 19,
+            "tail5": "ないかドキ",
+            "last_char": "キ"
+          }
+        ]
+      },
+      {
+        "arm": "baseline_compact_schema_prompt",
+        "context_id": "g10_h004",
+        "seed": 202,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": null,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [],
+        "strict_schema_pass": false,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 0,
+        "event_text_endings": []
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h004",
+        "seed": 202,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": false,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [],
+        "strict_schema_pass": true,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": true,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 2,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 63,
+            "tail5": "ています）",
+            "last_char": "）"
+          },
+          {
+            "index": 1,
+            "length": 63,
+            "tail5": "ています）",
+            "last_char": "）"
+          }
+        ]
+      },
+      {
+        "arm": "baseline_compact_schema_prompt",
+        "context_id": "g10_h005",
+        "seed": 101,
+        "ended_with_eos": true,
+        "hit_max_new_tokens": false,
+        "grammar_final_state_done": null,
+        "budget_forced_truncation": false,
+        "budget_forced_details": [],
+        "strict_schema_pass": false,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": false,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 0,
+        "event_text_endings": []
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h005",
+        "seed": 101,
+        "ended_with_eos": true,
+        "hit_max_new_tokens": false,
+        "grammar_final_state_done": true,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [
+          {
+            "step": 142,
+            "from_state_kind": "choice",
+            "token_text": "]",
+            "closed_text": false,
+            "closed_array": true
+          }
+        ],
+        "strict_schema_pass": true,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": true,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 1,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 160,
+            "tail5": "情報を求め",
+            "last_char": "め"
+          }
+        ]
+      },
+      {
+        "arm": "baseline_compact_schema_prompt",
+        "context_id": "g10_h005",
+        "seed": 202,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": null,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [],
+        "strict_schema_pass": false,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 0,
+        "event_text_endings": []
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h005",
+        "seed": 202,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": false,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [
+          {
+            "step": 143,
+            "from_state_kind": "text",
+            "token_text": "\"",
+            "closed_text": true,
+            "closed_array": false
+          }
+        ],
+        "strict_schema_pass": true,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": true,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 1,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 152,
+            "tail5": "に映る、三",
+            "last_char": "三"
+          }
+        ]
+      },
+      {
+        "arm": "baseline_compact_schema_prompt",
+        "context_id": "g10_h006",
+        "seed": 101,
+        "ended_with_eos": true,
+        "hit_max_new_tokens": false,
+        "grammar_final_state_done": null,
+        "budget_forced_truncation": false,
+        "budget_forced_details": [],
+        "strict_schema_pass": false,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": false,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 0,
+        "event_text_endings": []
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h006",
+        "seed": 101,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": false,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [
+          {
+            "step": 143,
+            "from_state_kind": "text",
+            "token_text": "\"",
+            "closed_text": true,
+            "closed_array": false
+          }
+        ],
+        "strict_schema_pass": true,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": true,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 2,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 160,
+            "tail5": "ですか？何",
+            "last_char": "何"
+          },
+          {
+            "index": 1,
+            "length": 3,
+            "tail5": "Aが探",
+            "last_char": "探"
+          }
+        ]
+      },
+      {
+        "arm": "baseline_compact_schema_prompt",
+        "context_id": "g10_h006",
+        "seed": 202,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": null,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [],
+        "strict_schema_pass": false,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 0,
+        "event_text_endings": []
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h006",
+        "seed": 202,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": false,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [
+          {
+            "step": 143,
+            "from_state_kind": "text",
+            "token_text": "\"",
+            "closed_text": true,
+            "closed_array": false
+          }
+        ],
+        "strict_schema_pass": true,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": true,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 1,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 142,
+            "tail5": "地元の地元",
+            "last_char": "元"
+          }
+        ]
+      },
+      {
+        "arm": "baseline_compact_schema_prompt",
+        "context_id": "g10_h007",
+        "seed": 101,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": null,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [],
+        "strict_schema_pass": false,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 0,
+        "event_text_endings": []
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h007",
+        "seed": 101,
+        "ended_with_eos": true,
+        "hit_max_new_tokens": false,
+        "grammar_final_state_done": true,
+        "budget_forced_truncation": false,
+        "budget_forced_details": [],
+        "strict_schema_pass": true,
+        "natural_completion_stored": true,
+        "natural_completion_recomputed": true,
+        "flagged_truncation": false,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 1,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 59,
+            "tail5": "だろうか？",
+            "last_char": "？"
+          }
+        ]
+      },
+      {
+        "arm": "baseline_compact_schema_prompt",
+        "context_id": "g10_h007",
+        "seed": 202,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": null,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [],
+        "strict_schema_pass": false,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 0,
+        "event_text_endings": []
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h007",
+        "seed": 202,
+        "ended_with_eos": true,
+        "hit_max_new_tokens": false,
+        "grammar_final_state_done": true,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [
+          {
+            "step": 142,
+            "from_state_kind": "choice",
+            "token_text": "]",
+            "closed_text": false,
+            "closed_array": true
+          }
+        ],
+        "strict_schema_pass": true,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": true,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 1,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 160,
+            "tail5": "かります。",
+            "last_char": "。"
+          }
+        ]
+      },
+      {
+        "arm": "baseline_compact_schema_prompt",
+        "context_id": "g10_h008",
+        "seed": 101,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": null,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [],
+        "strict_schema_pass": false,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 0,
+        "event_text_endings": []
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h008",
+        "seed": 101,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": false,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [
+          {
+            "step": 143,
+            "from_state_kind": "text",
+            "token_text": "\"",
+            "closed_text": true,
+            "closed_array": false
+          }
+        ],
+        "strict_schema_pass": true,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": true,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 2,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 160,
+            "tail5": "が、Aが手",
+            "last_char": "手"
+          },
+          {
+            "index": 1,
+            "length": 1,
+            "tail5": "A",
+            "last_char": "A"
+          }
+        ]
+      },
+      {
+        "arm": "baseline_compact_schema_prompt",
+        "context_id": "g10_h008",
+        "seed": 202,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": null,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [],
+        "strict_schema_pass": false,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 0,
+        "event_text_endings": []
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h008",
+        "seed": 202,
+        "ended_with_eos": true,
+        "hit_max_new_tokens": false,
+        "grammar_final_state_done": true,
+        "budget_forced_truncation": false,
+        "budget_forced_details": [],
+        "strict_schema_pass": true,
+        "natural_completion_stored": true,
+        "natural_completion_recomputed": true,
+        "flagged_truncation": false,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 1,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 50,
+            "tail5": "イベントは",
+            "last_char": "は"
+          }
+        ]
+      },
+      {
+        "arm": "baseline_compact_schema_prompt",
+        "context_id": "g10_h009",
+        "seed": 101,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": null,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [],
+        "strict_schema_pass": false,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 0,
+        "event_text_endings": []
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h009",
+        "seed": 101,
+        "ended_with_eos": true,
+        "hit_max_new_tokens": false,
+        "grammar_final_state_done": true,
+        "budget_forced_truncation": false,
+        "budget_forced_details": [],
+        "strict_schema_pass": true,
+        "natural_completion_stored": true,
+        "natural_completion_recomputed": true,
+        "flagged_truncation": false,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 1,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 11,
+            "tail5": "たのは誰？",
+            "last_char": "？"
+          }
+        ]
+      },
+      {
+        "arm": "baseline_compact_schema_prompt",
+        "context_id": "g10_h009",
+        "seed": 202,
+        "ended_with_eos": true,
+        "hit_max_new_tokens": false,
+        "grammar_final_state_done": null,
+        "budget_forced_truncation": false,
+        "budget_forced_details": [],
+        "strict_schema_pass": false,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": false,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 0,
+        "event_text_endings": []
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h009",
+        "seed": 202,
+        "ended_with_eos": true,
+        "hit_max_new_tokens": false,
+        "grammar_final_state_done": true,
+        "budget_forced_truncation": false,
+        "budget_forced_details": [],
+        "strict_schema_pass": true,
+        "natural_completion_stored": true,
+        "natural_completion_recomputed": true,
+        "flagged_truncation": false,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 3,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 31,
+            "tail5": "ばされた。",
+            "last_char": "。"
+          },
+          {
+            "index": 1,
+            "length": 9,
+            "tail5": "たのは誰？",
+            "last_char": "？"
+          },
+          {
+            "index": 2,
+            "length": 34,
+            "tail5": "知りたい。",
+            "last_char": "。"
+          }
+        ]
+      },
+      {
+        "arm": "baseline_compact_schema_prompt",
+        "context_id": "g10_h010",
+        "seed": 101,
+        "ended_with_eos": true,
+        "hit_max_new_tokens": false,
+        "grammar_final_state_done": null,
+        "budget_forced_truncation": false,
+        "budget_forced_details": [],
+        "strict_schema_pass": false,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": false,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 0,
+        "event_text_endings": []
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h010",
+        "seed": 101,
+        "ended_with_eos": true,
+        "hit_max_new_tokens": false,
+        "grammar_final_state_done": true,
+        "budget_forced_truncation": false,
+        "budget_forced_details": [],
+        "strict_schema_pass": true,
+        "natural_completion_stored": true,
+        "natural_completion_recomputed": true,
+        "flagged_truncation": false,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 2,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 30,
+            "tail5": "完成した。",
+            "last_char": "。"
+          },
+          {
+            "index": 1,
+            "length": 32,
+            "tail5": "びそう。」",
+            "last_char": "」"
+          }
+        ]
+      },
+      {
+        "arm": "baseline_compact_schema_prompt",
+        "context_id": "g10_h010",
+        "seed": 202,
+        "ended_with_eos": true,
+        "hit_max_new_tokens": false,
+        "grammar_final_state_done": null,
+        "budget_forced_truncation": false,
+        "budget_forced_details": [],
+        "strict_schema_pass": false,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": false,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 0,
+        "event_text_endings": []
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h010",
+        "seed": 202,
+        "ended_with_eos": true,
+        "hit_max_new_tokens": false,
+        "grammar_final_state_done": true,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [
+          {
+            "step": 150,
+            "from_state_kind": "choice",
+            "token_text": "]",
+            "closed_text": false,
+            "closed_array": true
+          }
+        ],
+        "strict_schema_pass": true,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": true,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 1,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 160,
+            "tail5": "の感動を伝",
+            "last_char": "伝"
+          }
+        ]
+      },
+      {
+        "arm": "baseline_compact_schema_prompt",
+        "context_id": "g10_h011",
+        "seed": 101,
+        "ended_with_eos": true,
+        "hit_max_new_tokens": false,
+        "grammar_final_state_done": null,
+        "budget_forced_truncation": false,
+        "budget_forced_details": [],
+        "strict_schema_pass": false,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": false,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 0,
+        "event_text_endings": []
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h011",
+        "seed": 101,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": false,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [
+          {
+            "step": 143,
+            "from_state_kind": "text",
+            "token_text": "\"",
+            "closed_text": true,
+            "closed_array": false
+          }
+        ],
+        "strict_schema_pass": true,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": true,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 3,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 39,
+            "tail5": "知れない。",
+            "last_char": "。"
+          },
+          {
+            "index": 1,
+            "length": 39,
+            "tail5": "かも不明。",
+            "last_char": "。"
+          },
+          {
+            "index": 2,
+            "length": 18,
+            "tail5": "あるけど、",
+            "last_char": "、"
+          }
+        ]
+      },
+      {
+        "arm": "baseline_compact_schema_prompt",
+        "context_id": "g10_h011",
+        "seed": 202,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": null,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [],
+        "strict_schema_pass": false,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 0,
+        "event_text_endings": []
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h011",
+        "seed": 202,
+        "ended_with_eos": true,
+        "hit_max_new_tokens": false,
+        "grammar_final_state_done": true,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [
+          {
+            "step": 143,
+            "from_state_kind": "choice",
+            "token_text": "]",
+            "closed_text": false,
+            "closed_array": true
+          }
+        ],
+        "strict_schema_pass": true,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": true,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 1,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 160,
+            "tail5": "ます。映像",
+            "last_char": "像"
+          }
+        ]
+      },
+      {
+        "arm": "baseline_compact_schema_prompt",
+        "context_id": "g10_h012",
+        "seed": 101,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": null,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [],
+        "strict_schema_pass": false,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 0,
+        "event_text_endings": []
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h012",
+        "seed": 101,
+        "ended_with_eos": true,
+        "hit_max_new_tokens": false,
+        "grammar_final_state_done": true,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [
+          {
+            "step": 146,
+            "from_state_kind": "choice",
+            "token_text": "]",
+            "closed_text": false,
+            "closed_array": true
+          }
+        ],
+        "strict_schema_pass": true,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": true,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 2,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 61,
+            "tail5": "が目立つ。",
+            "last_char": "。"
+          },
+          {
+            "index": 1,
+            "length": 51,
+            "tail5": "も美しい。",
+            "last_char": "。"
+          }
+        ]
+      },
+      {
+        "arm": "baseline_compact_schema_prompt",
+        "context_id": "g10_h012",
+        "seed": 202,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": null,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [],
+        "strict_schema_pass": false,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 0,
+        "event_text_endings": []
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h012",
+        "seed": 202,
+        "ended_with_eos": true,
+        "hit_max_new_tokens": false,
+        "grammar_final_state_done": true,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [
+          {
+            "step": 155,
+            "from_state_kind": "choice",
+            "token_text": "]",
+            "closed_text": false,
+            "closed_array": true
+          }
+        ],
+        "strict_schema_pass": true,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": true,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 1,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 160,
+            "tail5": "した。猫が",
+            "last_char": "が"
+          }
+        ]
+      },
+      {
+        "arm": "baseline_compact_schema_prompt",
+        "context_id": "g10_h013",
+        "seed": 101,
+        "ended_with_eos": true,
+        "hit_max_new_tokens": false,
+        "grammar_final_state_done": null,
+        "budget_forced_truncation": false,
+        "budget_forced_details": [],
+        "strict_schema_pass": false,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": false,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 0,
+        "event_text_endings": []
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h013",
+        "seed": 101,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": false,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [
+          {
+            "step": 143,
+            "from_state_kind": "text",
+            "token_text": "\"",
+            "closed_text": true,
+            "closed_array": false
+          }
+        ],
+        "strict_schema_pass": true,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": true,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 2,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 10,
+            "tail5": "残ってる？",
+            "last_char": "？"
+          },
+          {
+            "index": 1,
+            "length": 142,
+            "tail5": "るんだから",
+            "last_char": "ら"
+          }
+        ]
+      },
+      {
+        "arm": "baseline_compact_schema_prompt",
+        "context_id": "g10_h013",
+        "seed": 202,
+        "ended_with_eos": true,
+        "hit_max_new_tokens": false,
+        "grammar_final_state_done": null,
+        "budget_forced_truncation": false,
+        "budget_forced_details": [],
+        "strict_schema_pass": false,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": false,
+        "hidden_by_json_closure": false,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 0,
+        "event_text_endings": []
+      },
+      {
+        "arm": "constrained_schema_fsm",
+        "context_id": "g10_h013",
+        "seed": 202,
+        "ended_with_eos": false,
+        "hit_max_new_tokens": true,
+        "grammar_final_state_done": false,
+        "budget_forced_truncation": true,
+        "budget_forced_details": [
+          {
+            "step": 143,
+            "from_state_kind": "text",
+            "token_text": "\"",
+            "closed_text": true,
+            "closed_array": false
+          }
+        ],
+        "strict_schema_pass": true,
+        "natural_completion_stored": false,
+        "natural_completion_recomputed": false,
+        "flagged_truncation": true,
+        "hidden_by_json_closure": true,
+        "misclassified_as_natural_success": false,
+        "emitted_event_count": 2,
+        "event_text_endings": [
+          {
+            "index": 0,
+            "length": 160,
+            "tail5": "質問はまだ",
+            "last_char": "だ"
+          },
+          {
+            "index": 1,
+            "length": 5,
+            "tail5": "A:押した",
+            "last_char": "た"
+          }
+        ]
+      }
+    ],
+    "failures": [],
+    "all_diagnostic_checks_passed": true
+  },
+  "constrained_decoder_replay": {
+    "rows_checked": 48,
+    "failures": [],
+    "constrained_rows_all_tokens_allowed": true,
+    "per_row": [
+      {
+        "label": "baseline_compact_schema_prompt:g10_h002:seed101",
+        "arm": "baseline_compact_schema_prompt",
+        "tokens_checked": 117,
+        "all_tokens_allowed": false,
+        "disallowed": [
+          {
+            "idx": 0,
+            "token_id": 73594,
+            "state_kind": "choice"
+          }
+        ],
+        "strict_schema_pass": false
+      },
+      {
+        "label": "constrained_schema_fsm:g10_h002:seed101",
+        "arm": "constrained_schema_fsm",
+        "tokens_checked": 149,
+        "all_tokens_allowed": true,
+        "disallowed": [],
+        "strict_schema_pass": true
+      },
+      {
+        "label": "baseline_compact_schema_prompt:g10_h002:seed202",
+        "arm": "baseline_compact_schema_prompt",
+        "tokens_checked": 160,
+        "all_tokens_allowed": false,
+        "disallowed": [
+          {
+            "idx": 0,
+            "token_id": 73594,
+            "state_kind": "choice"
+          }
+        ],
+        "strict_schema_pass": false
+      },
+      {
+        "label": "constrained_schema_fsm:g10_h002:seed202",
+        "arm": "constrained_schema_fsm",
+        "tokens_checked": 160,
+        "all_tokens_allowed": true,
+        "disallowed": [],
+        "strict_schema_pass": true
+      },
+      {
+        "label": "baseline_compact_schema_prompt:g10_h003:seed101",
+        "arm": "baseline_compact_schema_prompt",
+        "tokens_checked": 160,
+        "all_tokens_allowed": false,
+        "disallowed": [
+          {
+            "idx": 0,
+            "token_id": 73594,
+            "state_kind": "choice"
+          }
+        ],
+        "strict_schema_pass": false
+      },
+      {
+        "label": "constrained_schema_fsm:g10_h003:seed101",
+        "arm": "constrained_schema_fsm",
+        "tokens_checked": 86,
+        "all_tokens_allowed": true,
+        "disallowed": [],
+        "strict_schema_pass": true
+      },
+      {
+        "label": "baseline_compact_schema_prompt:g10_h003:seed202",
+        "arm": "baseline_compact_schema_prompt",
+        "tokens_checked": 136,
+        "all_tokens_allowed": false,
+        "disallowed": [
+          {
+            "idx": 0,
+            "token_id": 73594,
+            "state_kind": "choice"
+          }
+        ],
+        "strict_schema_pass": false
+      },
+      {
+        "label": "constrained_schema_fsm:g10_h003:seed202",
+        "arm": "constrained_schema_fsm",
+        "tokens_checked": 137,
+        "all_tokens_allowed": true,
+        "disallowed": [],
+        "strict_schema_pass": true
+      },
+      {
+        "label": "baseline_compact_schema_prompt:g10_h004:seed101",
+        "arm": "baseline_compact_schema_prompt",
+        "tokens_checked": 160,
+        "all_tokens_allowed": false,
+        "disallowed": [
+          {
+            "idx": 0,
+            "token_id": 73594,
+            "state_kind": "choice"
+          }
+        ],
+        "strict_schema_pass": false
+      },
+      {
+        "label": "constrained_schema_fsm:g10_h004:seed101",
+        "arm": "constrained_schema_fsm",
+        "tokens_checked": 160,
+        "all_tokens_allowed": true,
+        "disallowed": [],
+        "strict_schema_pass": true
+      },
+      {
+        "label": "baseline_compact_schema_prompt:g10_h004:seed202",
+        "arm": "baseline_compact_schema_prompt",
+        "tokens_checked": 160,
+        "all_tokens_allowed": false,
+        "disallowed": [
+          {
+            "idx": 0,
+            "token_id": 73594,
+            "state_kind": "choice"
+          }
+        ],
+        "strict_schema_pass": false
+      },
+      {
+        "label": "constrained_schema_fsm:g10_h004:seed202",
+        "arm": "constrained_schema_fsm",
+        "tokens_checked": 160,
+        "all_tokens_allowed": true,
+        "disallowed": [],
+        "strict_schema_pass": true
+      },
+      {
+        "label": "baseline_compact_schema_prompt:g10_h005:seed101",
+        "arm": "baseline_compact_schema_prompt",
+        "tokens_checked": 157,
+        "all_tokens_allowed": false,
+        "disallowed": [
+          {
+            "idx": 0,
+            "token_id": 73594,
+            "state_kind": "choice"
+          }
+        ],
+        "strict_schema_pass": false
+      },
+      {
+        "label": "constrained_schema_fsm:g10_h005:seed101",
+        "arm": "constrained_schema_fsm",
+        "tokens_checked": 144,
+        "all_tokens_allowed": true,
+        "disallowed": [],
+        "strict_schema_pass": true
+      },
+      {
+        "label": "baseline_compact_schema_prompt:g10_h005:seed202",
+        "arm": "baseline_compact_schema_prompt",
+        "tokens_checked": 160,
+        "all_tokens_allowed": false,
+        "disallowed": [
+          {
+            "idx": 0,
+            "token_id": 73594,
+            "state_kind": "choice"
+          }
+        ],
+        "strict_schema_pass": false
+      },
+      {
+        "label": "constrained_schema_fsm:g10_h005:seed202",
+        "arm": "constrained_schema_fsm",
+        "tokens_checked": 160,
+        "all_tokens_allowed": true,
+        "disallowed": [],
+        "strict_schema_pass": true
+      },
+      {
+        "label": "baseline_compact_schema_prompt:g10_h006:seed101",
+        "arm": "baseline_compact_schema_prompt",
+        "tokens_checked": 158,
+        "all_tokens_allowed": false,
+        "disallowed": [
+          {
+            "idx": 0,
+            "token_id": 73594,
+            "state_kind": "choice"
+          }
+        ],
+        "strict_schema_pass": false
+      },
+      {
+        "label": "constrained_schema_fsm:g10_h006:seed101",
+        "arm": "constrained_schema_fsm",
+        "tokens_checked": 160,
+        "all_tokens_allowed": true,
+        "disallowed": [],
+        "strict_schema_pass": true
+      },
+      {
+        "label": "baseline_compact_schema_prompt:g10_h006:seed202",
+        "arm": "baseline_compact_schema_prompt",
+        "tokens_checked": 160,
+        "all_tokens_allowed": false,
+        "disallowed": [
+          {
+            "idx": 0,
+            "token_id": 73594,
+            "state_kind": "choice"
+          }
+        ],
+        "strict_schema_pass": false
+      },
+      {
+        "label": "constrained_schema_fsm:g10_h006:seed202",
+        "arm": "constrained_schema_fsm",
+        "tokens_checked": 160,
+        "all_tokens_allowed": true,
+        "disallowed": [],
+        "strict_schema_pass": true
+      },
+      {
+        "label": "baseline_compact_schema_prompt:g10_h007:seed101",
+        "arm": "baseline_compact_schema_prompt",
+        "tokens_checked": 160,
+        "all_tokens_allowed": false,
+        "disallowed": [
+          {
+            "idx": 0,
+            "token_id": 73594,
+            "state_kind": "choice"
+          }
+        ],
+        "strict_schema_pass": false
+      },
+      {
+        "label": "constrained_schema_fsm:g10_h007:seed101",
+        "arm": "constrained_schema_fsm",
+        "tokens_checked": 76,
+        "all_tokens_allowed": true,
+        "disallowed": [],
+        "strict_schema_pass": true
+      },
+      {
+        "label": "baseline_compact_schema_prompt:g10_h007:seed202",
+        "arm": "baseline_compact_schema_prompt",
+        "tokens_checked": 160,
+        "all_tokens_allowed": false,
+        "disallowed": [
+          {
+            "idx": 0,
+            "token_id": 73594,
+            "state_kind": "choice"
+          }
+        ],
+        "strict_schema_pass": false
+      },
+      {
+        "label": "constrained_schema_fsm:g10_h007:seed202",
+        "arm": "constrained_schema_fsm",
+        "tokens_checked": 144,
+        "all_tokens_allowed": true,
+        "disallowed": [],
+        "strict_schema_pass": true
+      },
+      {
+        "label": "baseline_compact_schema_prompt:g10_h008:seed101",
+        "arm": "baseline_compact_schema_prompt",
+        "tokens_checked": 160,
+        "all_tokens_allowed": false,
+        "disallowed": [
+          {
+            "idx": 0,
+            "token_id": 73594,
+            "state_kind": "choice"
+          }
+        ],
+        "strict_schema_pass": false
+      },
+      {
+        "label": "constrained_schema_fsm:g10_h008:seed101",
+        "arm": "constrained_schema_fsm",
+        "tokens_checked": 160,
+        "all_tokens_allowed": true,
+        "disallowed": [],
+        "strict_schema_pass": true
+      },
+      {
+        "label": "baseline_compact_schema_prompt:g10_h008:seed202",
+        "arm": "baseline_compact_schema_prompt",
+        "tokens_checked": 160,
+        "all_tokens_allowed": false,
+        "disallowed": [
+          {
+            "idx": 0,
+            "token_id": 73594,
+            "state_kind": "choice"
+          }
+        ],
+        "strict_schema_pass": false
+      },
+      {
+        "label": "constrained_schema_fsm:g10_h008:seed202",
+        "arm": "constrained_schema_fsm",
+        "tokens_checked": 73,
+        "all_tokens_allowed": true,
+        "disallowed": [],
+        "strict_schema_pass": true
+      },
+      {
+        "label": "baseline_compact_schema_prompt:g10_h009:seed101",
+        "arm": "baseline_compact_schema_prompt",
+        "tokens_checked": 160,
+        "all_tokens_allowed": false,
+        "disallowed": [
+          {
+            "idx": 0,
+            "token_id": 73594,
+            "state_kind": "choice"
+          }
+        ],
+        "strict_schema_pass": false
+      },
+      {
+        "label": "constrained_schema_fsm:g10_h009:seed101",
+        "arm": "constrained_schema_fsm",
+        "tokens_checked": 42,
+        "all_tokens_allowed": true,
+        "disallowed": [],
+        "strict_schema_pass": true
+      },
+      {
+        "label": "baseline_compact_schema_prompt:g10_h009:seed202",
+        "arm": "baseline_compact_schema_prompt",
+        "tokens_checked": 136,
+        "all_tokens_allowed": false,
+        "disallowed": [
+          {
+            "idx": 0,
+            "token_id": 73594,
+            "state_kind": "choice"
+          }
+        ],
+        "strict_schema_pass": false
+      },
+      {
+        "label": "constrained_schema_fsm:g10_h009:seed202",
+        "arm": "constrained_schema_fsm",
+        "tokens_checked": 148,
+        "all_tokens_allowed": true,
+        "disallowed": [],
+        "strict_schema_pass": true
+      },
+      {
+        "label": "baseline_compact_schema_prompt:g10_h010:seed101",
+        "arm": "baseline_compact_schema_prompt",
+        "tokens_checked": 148,
+        "all_tokens_allowed": false,
+        "disallowed": [
+          {
+            "idx": 0,
+            "token_id": 73594,
+            "state_kind": "choice"
+          }
+        ],
+        "strict_schema_pass": false
+      },
+      {
+        "label": "constrained_schema_fsm:g10_h010:seed101",
+        "arm": "constrained_schema_fsm",
+        "tokens_checked": 104,
+        "all_tokens_allowed": true,
+        "disallowed": [],
+        "strict_schema_pass": true
+      },
+      {
+        "label": "baseline_compact_schema_prompt:g10_h010:seed202",
+        "arm": "baseline_compact_schema_prompt",
+        "tokens_checked": 156,
+        "all_tokens_allowed": false,
+        "disallowed": [
+          {
+            "idx": 0,
+            "token_id": 73594,
+            "state_kind": "choice"
+          }
+        ],
+        "strict_schema_pass": false
+      },
+      {
+        "label": "constrained_schema_fsm:g10_h010:seed202",
+        "arm": "constrained_schema_fsm",
+        "tokens_checked": 152,
+        "all_tokens_allowed": true,
+        "disallowed": [],
+        "strict_schema_pass": true
+      },
+      {
+        "label": "baseline_compact_schema_prompt:g10_h011:seed101",
+        "arm": "baseline_compact_schema_prompt",
+        "tokens_checked": 126,
+        "all_tokens_allowed": false,
+        "disallowed": [
+          {
+            "idx": 0,
+            "token_id": 73594,
+            "state_kind": "choice"
+          }
+        ],
+        "strict_schema_pass": false
+      },
+      {
+        "label": "constrained_schema_fsm:g10_h011:seed101",
+        "arm": "constrained_schema_fsm",
+        "tokens_checked": 160,
+        "all_tokens_allowed": true,
+        "disallowed": [],
+        "strict_schema_pass": true
+      },
+      {
+        "label": "baseline_compact_schema_prompt:g10_h011:seed202",
+        "arm": "baseline_compact_schema_prompt",
+        "tokens_checked": 160,
+        "all_tokens_allowed": false,
+        "disallowed": [
+          {
+            "idx": 0,
+            "token_id": 73594,
+            "state_kind": "choice"
+          }
+        ],
+        "strict_schema_pass": false
+      },
+      {
+        "label": "constrained_schema_fsm:g10_h011:seed202",
+        "arm": "constrained_schema_fsm",
+        "tokens_checked": 145,
+        "all_tokens_allowed": true,
+        "disallowed": [],
+        "strict_schema_pass": true
+      },
+      {
+        "label": "baseline_compact_schema_prompt:g10_h012:seed101",
+        "arm": "baseline_compact_schema_prompt",
+        "tokens_checked": 160,
+        "all_tokens_allowed": false,
+        "disallowed": [
+          {
+            "idx": 0,
+            "token_id": 73594,
+            "state_kind": "choice"
+          }
+        ],
+        "strict_schema_pass": false
+      },
+      {
+        "label": "constrained_schema_fsm:g10_h012:seed101",
+        "arm": "constrained_schema_fsm",
+        "tokens_checked": 148,
+        "all_tokens_allowed": true,
+        "disallowed": [],
+        "strict_schema_pass": true
+      },
+      {
+        "label": "baseline_compact_schema_prompt:g10_h012:seed202",
+        "arm": "baseline_compact_schema_prompt",
+        "tokens_checked": 160,
+        "all_tokens_allowed": false,
+        "disallowed": [
+          {
+            "idx": 0,
+            "token_id": 73594,
+            "state_kind": "choice"
+          }
+        ],
+        "strict_schema_pass": false
+      },
+      {
+        "label": "constrained_schema_fsm:g10_h012:seed202",
+        "arm": "constrained_schema_fsm",
+        "tokens_checked": 157,
+        "all_tokens_allowed": true,
+        "disallowed": [],
+        "strict_schema_pass": true
+      },
+      {
+        "label": "baseline_compact_schema_prompt:g10_h013:seed101",
+        "arm": "baseline_compact_schema_prompt",
+        "tokens_checked": 147,
+        "all_tokens_allowed": false,
+        "disallowed": [
+          {
+            "idx": 0,
+            "token_id": 73594,
+            "state_kind": "choice"
+          }
+        ],
+        "strict_schema_pass": false
+      },
+      {
+        "label": "constrained_schema_fsm:g10_h013:seed101",
+        "arm": "constrained_schema_fsm",
+        "tokens_checked": 160,
+        "all_tokens_allowed": true,
+        "disallowed": [],
+        "strict_schema_pass": true
+      },
+      {
+        "label": "baseline_compact_schema_prompt:g10_h013:seed202",
+        "arm": "baseline_compact_schema_prompt",
+        "tokens_checked": 92,
+        "all_tokens_allowed": false,
+        "disallowed": [
+          {
+            "idx": 0,
+            "token_id": 73594,
+            "state_kind": "choice"
+          }
+        ],
+        "strict_schema_pass": false
+      },
+      {
+        "label": "constrained_schema_fsm:g10_h013:seed202",
+        "arm": "constrained_schema_fsm",
+        "tokens_checked": 160,
+        "all_tokens_allowed": true,
+        "disallowed": [],
+        "strict_schema_pass": true
+      }
+    ]
+  },
+  "fsm_char_replay": [
+    {
+      "label": "g3:A3_BLOCKING:job1",
+      "source": "A4-G3-CPU-REAL-001",
+      "arm": null,
+      "fsm_accepted": false
+    },
+    {
+      "label": "g3:A3_BLOCKING:job2",
+      "source": "A4-G3-CPU-REAL-001",
+      "arm": null,
+      "fsm_accepted": false
+    },
+    {
+      "label": "g3:A3_BLOCKING:job3",
+      "source": "A4-G3-CPU-REAL-001",
+      "arm": null,
+      "fsm_accepted": false
+    },
+    {
+      "label": "g3:A4_PREFETCH:job1",
+      "source": "A4-G3-CPU-REAL-001",
+      "arm": null,
+      "fsm_accepted": false
+    },
+    {
+      "label": "g3:A4_PREFETCH:job3",
+      "source": "A4-G3-CPU-REAL-001",
+      "arm": null,
+      "fsm_accepted": false
+    },
+    {
+      "label": "g3:A4_PREFETCH:job6",
+      "source": "A4-G3-CPU-REAL-001",
+      "arm": null,
+      "fsm_accepted": false
+    },
+    {
+      "label": "g3:A4_PREFETCH:job7",
+      "source": "A4-G3-CPU-REAL-001",
+      "arm": null,
+      "fsm_accepted": false
+    },
+    {
+      "label": "g3:A4_STREAM_CANCEL_REPLAN:job1",
+      "source": "A4-G3-CPU-REAL-001",
+      "arm": null,
+      "fsm_accepted": false
+    },
+    {
+      "label": "g3:A4_STREAM_CANCEL_REPLAN:job2",
+      "source": "A4-G3-CPU-REAL-001",
+      "arm": null,
+      "fsm_accepted": false
+    },
+    {
+      "label": "g3:A4_STREAM_CANCEL_REPLAN:job4",
+      "source": "A4-G3-CPU-REAL-001",
+      "arm": null,
+      "fsm_accepted": false
+    },
+    {
+      "label": "g3:A4_STREAM_CANCEL_REPLAN:job5",
+      "source": "A4-G3-CPU-REAL-001",
+      "arm": null,
+      "fsm_accepted": false
+    },
+    {
+      "label": "g3:A4_STREAM_CANCEL_REPLAN:job7",
+      "source": "A4-G3-CPU-REAL-001",
+      "arm": null,
+      "fsm_accepted": false
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h002:seed101",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt",
+      "fsm_accepted": false
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h002:seed101",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm",
+      "fsm_accepted": true
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h002:seed202",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt",
+      "fsm_accepted": false
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h002:seed202",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm",
+      "fsm_accepted": true
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h003:seed101",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt",
+      "fsm_accepted": false
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h003:seed101",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm",
+      "fsm_accepted": true
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h003:seed202",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt",
+      "fsm_accepted": false
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h003:seed202",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm",
+      "fsm_accepted": true
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h004:seed101",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt",
+      "fsm_accepted": false
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h004:seed101",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm",
+      "fsm_accepted": true
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h004:seed202",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt",
+      "fsm_accepted": false
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h004:seed202",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm",
+      "fsm_accepted": true
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h005:seed101",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt",
+      "fsm_accepted": false
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h005:seed101",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm",
+      "fsm_accepted": true
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h005:seed202",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt",
+      "fsm_accepted": false
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h005:seed202",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm",
+      "fsm_accepted": true
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h006:seed101",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt",
+      "fsm_accepted": false
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h006:seed101",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm",
+      "fsm_accepted": true
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h006:seed202",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt",
+      "fsm_accepted": false
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h006:seed202",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm",
+      "fsm_accepted": true
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h007:seed101",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt",
+      "fsm_accepted": false
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h007:seed101",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm",
+      "fsm_accepted": true
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h007:seed202",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt",
+      "fsm_accepted": false
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h007:seed202",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm",
+      "fsm_accepted": true
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h008:seed101",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt",
+      "fsm_accepted": false
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h008:seed101",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm",
+      "fsm_accepted": true
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h008:seed202",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt",
+      "fsm_accepted": false
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h008:seed202",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm",
+      "fsm_accepted": true
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h009:seed101",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt",
+      "fsm_accepted": false
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h009:seed101",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm",
+      "fsm_accepted": true
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h009:seed202",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt",
+      "fsm_accepted": false
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h009:seed202",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm",
+      "fsm_accepted": true
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h010:seed101",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt",
+      "fsm_accepted": false
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h010:seed101",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm",
+      "fsm_accepted": true
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h010:seed202",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt",
+      "fsm_accepted": false
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h010:seed202",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm",
+      "fsm_accepted": true
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h011:seed101",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt",
+      "fsm_accepted": false
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h011:seed101",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm",
+      "fsm_accepted": true
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h011:seed202",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt",
+      "fsm_accepted": false
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h011:seed202",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm",
+      "fsm_accepted": true
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h012:seed101",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt",
+      "fsm_accepted": false
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h012:seed101",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm",
+      "fsm_accepted": true
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h012:seed202",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt",
+      "fsm_accepted": false
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h012:seed202",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm",
+      "fsm_accepted": true
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h013:seed101",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt",
+      "fsm_accepted": false
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h013:seed101",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm",
+      "fsm_accepted": true
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h013:seed202",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt",
+      "fsm_accepted": false
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h013:seed202",
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm",
+      "fsm_accepted": true
+    }
+  ],
+  "raw_output_results": [
+    {
+      "label": "g3:A3_BLOCKING:job1",
+      "container": "events_object",
+      "raw_len": 302,
+      "failed": true,
+      "error_category": "malformed_or_truncated",
+      "error": "truncated_array",
+      "complete_objects_seen": 1,
+      "objects_emitted": 0,
+      "invalid_objects": 1,
+      "emitted_events": [],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 1,
+      "reparse_valid_objects": 0,
+      "reparse_closed": false,
+      "strict_schema_pass": null,
+      "failures": [],
+      "source": "A4-G3-CPU-REAL-001"
+    },
+    {
+      "label": "g3:A3_BLOCKING:job2",
+      "container": "events_object",
+      "raw_len": 188,
+      "failed": true,
+      "error_category": "schema_violation",
+      "error": "schema_violation:keys_mismatch:missing=['emotion', 'timing']:extra=[]",
+      "complete_objects_seen": 2,
+      "objects_emitted": 0,
+      "invalid_objects": 2,
+      "emitted_events": [],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 2,
+      "reparse_valid_objects": 0,
+      "reparse_closed": true,
+      "strict_schema_pass": null,
+      "failures": [],
+      "source": "A4-G3-CPU-REAL-001"
+    },
+    {
+      "label": "g3:A3_BLOCKING:job3",
+      "container": "events_object",
+      "raw_len": 240,
+      "failed": true,
+      "error_category": "schema_violation",
+      "error": "schema_violation:keys_mismatch:missing=['emotion', 'timing']:extra=[]",
+      "complete_objects_seen": 2,
+      "objects_emitted": 0,
+      "invalid_objects": 2,
+      "emitted_events": [],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 2,
+      "reparse_valid_objects": 0,
+      "reparse_closed": true,
+      "strict_schema_pass": null,
+      "failures": [],
+      "source": "A4-G3-CPU-REAL-001"
+    },
+    {
+      "label": "g3:A4_PREFETCH:job1",
+      "container": "events_object",
+      "raw_len": 302,
+      "failed": true,
+      "error_category": "malformed_or_truncated",
+      "error": "truncated_array",
+      "complete_objects_seen": 1,
+      "objects_emitted": 0,
+      "invalid_objects": 1,
+      "emitted_events": [],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 1,
+      "reparse_valid_objects": 0,
+      "reparse_closed": false,
+      "strict_schema_pass": null,
+      "failures": [],
+      "source": "A4-G3-CPU-REAL-001"
+    },
+    {
+      "label": "g3:A4_PREFETCH:job3",
+      "container": "events_object",
+      "raw_len": 240,
+      "failed": true,
+      "error_category": "schema_violation",
+      "error": "schema_violation:keys_mismatch:missing=['emotion', 'timing']:extra=[]",
+      "complete_objects_seen": 2,
+      "objects_emitted": 0,
+      "invalid_objects": 2,
+      "emitted_events": [],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 2,
+      "reparse_valid_objects": 0,
+      "reparse_closed": true,
+      "strict_schema_pass": null,
+      "failures": [],
+      "source": "A4-G3-CPU-REAL-001"
+    },
+    {
+      "label": "g3:A4_PREFETCH:job6",
+      "container": "events_object",
+      "raw_len": 111,
+      "failed": true,
+      "error_category": "schema_violation",
+      "error": "schema_violation:keys_mismatch:missing=['emotion', 'timing']:extra=[]",
+      "complete_objects_seen": 1,
+      "objects_emitted": 0,
+      "invalid_objects": 1,
+      "emitted_events": [],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 1,
+      "reparse_valid_objects": 0,
+      "reparse_closed": true,
+      "strict_schema_pass": null,
+      "failures": [],
+      "source": "A4-G3-CPU-REAL-001"
+    },
+    {
+      "label": "g3:A4_PREFETCH:job7",
+      "container": "events_object",
+      "raw_len": 211,
+      "failed": true,
+      "error_category": "schema_violation",
+      "error": "schema_violation:keys_mismatch:missing=['emotion', 'timing']:extra=[]",
+      "complete_objects_seen": 2,
+      "objects_emitted": 0,
+      "invalid_objects": 2,
+      "emitted_events": [],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 2,
+      "reparse_valid_objects": 0,
+      "reparse_closed": true,
+      "strict_schema_pass": null,
+      "failures": [],
+      "source": "A4-G3-CPU-REAL-001"
+    },
+    {
+      "label": "g3:A4_STREAM_CANCEL_REPLAN:job1",
+      "container": "events_object",
+      "raw_len": 126,
+      "failed": true,
+      "error_category": "malformed_or_truncated",
+      "error": "truncated_array",
+      "complete_objects_seen": 0,
+      "objects_emitted": 0,
+      "invalid_objects": 0,
+      "emitted_events": [],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 0,
+      "reparse_valid_objects": 0,
+      "reparse_closed": false,
+      "strict_schema_pass": null,
+      "failures": [],
+      "source": "A4-G3-CPU-REAL-001"
+    },
+    {
+      "label": "g3:A4_STREAM_CANCEL_REPLAN:job2",
+      "container": "events_object",
+      "raw_len": 188,
+      "failed": true,
+      "error_category": "schema_violation",
+      "error": "schema_violation:keys_mismatch:missing=['emotion', 'timing']:extra=[]",
+      "complete_objects_seen": 2,
+      "objects_emitted": 0,
+      "invalid_objects": 2,
+      "emitted_events": [],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 2,
+      "reparse_valid_objects": 0,
+      "reparse_closed": true,
+      "strict_schema_pass": null,
+      "failures": [],
+      "source": "A4-G3-CPU-REAL-001"
+    },
+    {
+      "label": "g3:A4_STREAM_CANCEL_REPLAN:job4",
+      "container": "events_object",
+      "raw_len": 36,
+      "failed": true,
+      "error_category": "malformed_or_truncated",
+      "error": "truncated_array",
+      "complete_objects_seen": 0,
+      "objects_emitted": 0,
+      "invalid_objects": 0,
+      "emitted_events": [],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 0,
+      "reparse_valid_objects": 0,
+      "reparse_closed": false,
+      "strict_schema_pass": null,
+      "failures": [],
+      "source": "A4-G3-CPU-REAL-001"
+    },
+    {
+      "label": "g3:A4_STREAM_CANCEL_REPLAN:job5",
+      "container": "events_object",
+      "raw_len": 146,
+      "failed": true,
+      "error_category": "malformed_or_truncated",
+      "error": "truncated_array",
+      "complete_objects_seen": 1,
+      "objects_emitted": 0,
+      "invalid_objects": 1,
+      "emitted_events": [],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 1,
+      "reparse_valid_objects": 0,
+      "reparse_closed": false,
+      "strict_schema_pass": null,
+      "failures": [],
+      "source": "A4-G3-CPU-REAL-001"
+    },
+    {
+      "label": "g3:A4_STREAM_CANCEL_REPLAN:job7",
+      "container": "events_object",
+      "raw_len": 211,
+      "failed": true,
+      "error_category": "schema_violation",
+      "error": "schema_violation:keys_mismatch:missing=['emotion', 'timing']:extra=[]",
+      "complete_objects_seen": 2,
+      "objects_emitted": 0,
+      "invalid_objects": 2,
+      "emitted_events": [],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 2,
+      "reparse_valid_objects": 0,
+      "reparse_closed": true,
+      "strict_schema_pass": null,
+      "failures": [],
+      "source": "A4-G3-CPU-REAL-001"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h002:seed101",
+      "container": "array",
+      "raw_len": 278,
+      "failed": true,
+      "error_category": "malformed_or_truncated",
+      "error": "expected_array_start_got:'`'",
+      "complete_objects_seen": 0,
+      "objects_emitted": 0,
+      "invalid_objects": 0,
+      "emitted_events": [],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 0,
+      "reparse_valid_objects": 0,
+      "reparse_closed": false,
+      "strict_schema_pass": false,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h002:seed101",
+      "container": "array",
+      "raw_len": 260,
+      "failed": false,
+      "error_category": null,
+      "error": null,
+      "complete_objects_seen": 1,
+      "objects_emitted": 1,
+      "invalid_objects": 0,
+      "emitted_events": [
+        {
+          "speaker": "A",
+          "kind": "observation",
+          "text": "水族館のマンタはどこにあるの？その前にはガラスが並んでいます。その前にガラスが横切っています。ガラスの前にはマンタがいます。マンタの前には水が流れています。水が流れていると、マンタがガラスの前を横切ったと感じます。ガラスの前にはマンタがいます。ガラスの前には水が流れています。水が流れていると、マンタがガラスの前を横切た",
+          "emotion": "excited",
+          "timing": 1500,
+          "reply_to": "user"
+        }
+      ],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 1,
+      "reparse_valid_objects": 1,
+      "reparse_closed": true,
+      "strict_schema_pass": true,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h002:seed202",
+      "container": "array",
+      "raw_len": 345,
+      "failed": true,
+      "error_category": "malformed_or_truncated",
+      "error": "expected_array_start_got:'`'",
+      "complete_objects_seen": 0,
+      "objects_emitted": 0,
+      "invalid_objects": 0,
+      "emitted_events": [],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 0,
+      "reparse_valid_objects": 0,
+      "reparse_closed": false,
+      "strict_schema_pass": false,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h002:seed202",
+      "container": "array",
+      "raw_len": 260,
+      "failed": false,
+      "error_category": null,
+      "error": null,
+      "complete_objects_seen": 1,
+      "objects_emitted": 1,
+      "invalid_objects": 0,
+      "emitted_events": [
+        {
+          "speaker": "A",
+          "kind": "observation",
+          "text": "水族館の大水槽で、マンタがゆっくりガラスの前を横切った。マンタは、ガラスの前でゆっくりと泳ぎ始める様子が見えてきました。その様子に興奮している様子が伝わってくる。Aは、ガラスの前でマンタが泳ぐ様子を追いかけています。Aは、Aがガラスの前でマンタが泳ぐ様子を追いかけています。Aは、Aがガラスの前でマンタが泳ぐ様子を追いか",
+          "emotion": "excited",
+          "timing": 1000,
+          "reply_to": "user"
+        }
+      ],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 1,
+      "reparse_valid_objects": 1,
+      "reparse_closed": true,
+      "strict_schema_pass": true,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h003:seed101",
+      "container": "array",
+      "raw_len": 377,
+      "failed": true,
+      "error_category": "malformed_or_truncated",
+      "error": "expected_array_start_got:'`'",
+      "complete_objects_seen": 0,
+      "objects_emitted": 0,
+      "invalid_objects": 0,
+      "emitted_events": [],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 0,
+      "reparse_valid_objects": 0,
+      "reparse_closed": false,
+      "strict_schema_pass": false,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h003:seed101",
+      "container": "array",
+      "raw_len": 213,
+      "failed": false,
+      "error_category": null,
+      "error": null,
+      "complete_objects_seen": 2,
+      "objects_emitted": 2,
+      "invalid_objects": 0,
+      "emitted_events": [
+        {
+          "speaker": "A",
+          "kind": "observation",
+          "text": "小さな赤い列車がトンネルを出てきた。",
+          "emotion": "calm",
+          "timing": 100,
+          "reply_to": null
+        },
+        {
+          "speaker": "B",
+          "kind": "boke",
+          "text": "この橋を渡ればすぐだよ。",
+          "emotion": "excited",
+          "timing": 200,
+          "reply_to": null
+        }
+      ],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 2,
+      "reparse_valid_objects": 2,
+      "reparse_closed": true,
+      "strict_schema_pass": true,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h003:seed202",
+      "container": "array",
+      "raw_len": 329,
+      "failed": true,
+      "error_category": "malformed_or_truncated",
+      "error": "expected_array_start_got:'`'",
+      "complete_objects_seen": 0,
+      "objects_emitted": 0,
+      "invalid_objects": 0,
+      "emitted_events": [],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 0,
+      "reparse_valid_objects": 0,
+      "reparse_closed": false,
+      "strict_schema_pass": false,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h003:seed202",
+      "container": "array",
+      "raw_len": 355,
+      "failed": false,
+      "error_category": null,
+      "error": null,
+      "complete_objects_seen": 3,
+      "objects_emitted": 3,
+      "invalid_objects": 0,
+      "emitted_events": [
+        {
+          "speaker": "A",
+          "kind": "observation",
+          "text": "小さな赤い列車がトンネルを出てきた。これはどこにいるのだろうか？",
+          "emotion": "curious",
+          "timing": 1000,
+          "reply_to": null
+        },
+        {
+          "speaker": "B",
+          "kind": "question",
+          "text": "赤い列車って何？",
+          "emotion": "curious",
+          "timing": 2000,
+          "reply_to": null
+        },
+        {
+          "speaker": "A",
+          "kind": "observation",
+          "text": "この橋を渡ればすぐだよ。これはどこにいるのだろうか？",
+          "emotion": "curious",
+          "timing": 3000,
+          "reply_to": null
+        }
+      ],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 3,
+      "reparse_valid_objects": 3,
+      "reparse_closed": true,
+      "strict_schema_pass": true,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h004:seed101",
+      "container": "array",
+      "raw_len": 362,
+      "failed": true,
+      "error_category": "malformed_or_truncated",
+      "error": "expected_array_start_got:'`'",
+      "complete_objects_seen": 0,
+      "objects_emitted": 0,
+      "invalid_objects": 0,
+      "emitted_events": [],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 0,
+      "reparse_valid_objects": 0,
+      "reparse_closed": false,
+      "strict_schema_pass": false,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h004:seed101",
+      "container": "array",
+      "raw_len": 388,
+      "failed": false,
+      "error_category": null,
+      "error": null,
+      "complete_objects_seen": 3,
+      "objects_emitted": 3,
+      "invalid_objects": 0,
+      "emitted_events": [
+        {
+          "speaker": "A",
+          "kind": "observation",
+          "text": "シェフがフライパンにバターを落とし、いい音が聞こえ始めました。焦がさないかドキドキしていました。",
+          "emotion": "excited",
+          "timing": 1500,
+          "reply_to": "user"
+        },
+        {
+          "speaker": "A",
+          "kind": "observation",
+          "text": "バターを落とした瞬間、焦がさないかドキドキしていました。",
+          "emotion": "excited",
+          "timing": 2000,
+          "reply_to": "user"
+        },
+        {
+          "speaker": "A",
+          "kind": "observation",
+          "text": "バターが落とした瞬間、焦がさないかドキ",
+          "emotion": "happy",
+          "timing": 250,
+          "reply_to": null
+        }
+      ],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 3,
+      "reparse_valid_objects": 3,
+      "reparse_closed": true,
+      "strict_schema_pass": true,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h004:seed202",
+      "container": "array",
+      "raw_len": 357,
+      "failed": true,
+      "error_category": "malformed_or_truncated",
+      "error": "expected_array_start_got:'`'",
+      "complete_objects_seen": 0,
+      "objects_emitted": 0,
+      "invalid_objects": 0,
+      "emitted_events": [],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 0,
+      "reparse_valid_objects": 0,
+      "reparse_closed": false,
+      "strict_schema_pass": false,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h004:seed202",
+      "container": "array",
+      "raw_len": 319,
+      "failed": false,
+      "error_category": null,
+      "error": null,
+      "complete_objects_seen": 2,
+      "objects_emitted": 2,
+      "invalid_objects": 0,
+      "emitted_events": [
+        {
+          "speaker": "A",
+          "kind": "observation",
+          "text": "フライパンにバターを落とすといい音が聞こえるのね。焦がさないかドキドキするの？（Aが100秒後にBが120秒後に話しています）",
+          "emotion": "excited",
+          "timing": 100,
+          "reply_to": null
+        },
+        {
+          "speaker": "A",
+          "kind": "observation",
+          "text": "フライパンにバターを落とすといい音が聞こえるのね。焦がさないかドキドキするの？（Aが100秒後にBが120秒後に話しています）",
+          "emotion": "excited",
+          "timing": 100,
+          "reply_to": null
+        }
+      ],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 2,
+      "reparse_valid_objects": 2,
+      "reparse_closed": true,
+      "strict_schema_pass": true,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h005:seed101",
+      "container": "array",
+      "raw_len": 393,
+      "failed": true,
+      "error_category": "malformed_or_truncated",
+      "error": "expected_array_start_got:'`'",
+      "complete_objects_seen": 0,
+      "objects_emitted": 0,
+      "invalid_objects": 0,
+      "emitted_events": [],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 0,
+      "reparse_valid_objects": 0,
+      "reparse_closed": false,
+      "strict_schema_pass": false,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h005:seed101",
+      "container": "array",
+      "raw_len": 257,
+      "failed": false,
+      "error_category": null,
+      "error": null,
+      "complete_objects_seen": 1,
+      "objects_emitted": 1,
+      "invalid_objects": 0,
+      "emitted_events": [
+        {
+          "speaker": "A",
+          "kind": "observation",
+          "text": "三つ同時の流れ星は、夜空の景色を描いています。三つ目は、三つの星が並んで、夜空の景気を象示しています。それ自体は珍しいですね。願い事、三つ言えるかな。何か具体的な願い事があれば教えてください。もし三つを数えるなら、三つ目はどの星か教えていただけますか？それとも三つを並べるのを教えていただけますか？何か具体的な情報を求め",
+          "emotion": "calm",
+          "timing": 1000,
+          "reply_to": "user"
+        }
+      ],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 1,
+      "reparse_valid_objects": 1,
+      "reparse_closed": true,
+      "strict_schema_pass": true,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h005:seed202",
+      "container": "array",
+      "raw_len": 393,
+      "failed": true,
+      "error_category": "malformed_or_truncated",
+      "error": "expected_array_start_got:'`'",
+      "complete_objects_seen": 0,
+      "objects_emitted": 0,
+      "invalid_objects": 0,
+      "emitted_events": [],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 0,
+      "reparse_valid_objects": 0,
+      "reparse_closed": false,
+      "strict_schema_pass": false,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h005:seed202",
+      "container": "array",
+      "raw_len": 247,
+      "failed": false,
+      "error_category": null,
+      "error": null,
+      "complete_objects_seen": 1,
+      "objects_emitted": 1,
+      "invalid_objects": 0,
+      "emitted_events": [
+        {
+          "speaker": "A",
+          "kind": "observation",
+          "text": "三つ同時の流れ星は、夜空を彩る光景です。三つ続けて映った、三つ言える、願い事の三つか。その三つは、夜の光を象示する三つか。三つが、三つの光を象示する、三つの光が三つの三つを象示する、三つの三つを三つの三つに映る、三つの三つを三つの三つに映る、三つの三つを三つの三つに映る、三つの三つを三つの三つに映る、三",
+          "emotion": "happy",
+          "timing": 150,
+          "reply_to": null
+        }
+      ],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 1,
+      "reparse_valid_objects": 1,
+      "reparse_closed": true,
+      "strict_schema_pass": true,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h006:seed101",
+      "container": "array",
+      "raw_len": 389,
+      "failed": true,
+      "error_category": "malformed_or_truncated",
+      "error": "expected_array_start_got:'`'",
+      "complete_objects_seen": 0,
+      "objects_emitted": 0,
+      "invalid_objects": 0,
+      "emitted_events": [],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 0,
+      "reparse_valid_objects": 0,
+      "reparse_closed": false,
+      "strict_schema_pass": false,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h006:seed101",
+      "container": "array",
+      "raw_len": 357,
+      "failed": false,
+      "error_category": null,
+      "error": null,
+      "complete_objects_seen": 2,
+      "objects_emitted": 2,
+      "invalid_objects": 0,
+      "emitted_events": [
+        {
+          "speaker": "A",
+          "kind": "observation",
+          "text": "迷路の角を三回曲がって帰ってきた。地表を見ると、迷路の路が見える。そこはどこですか？ここに何が存在するの？何か見つけたことはありますか？何か情報を得たいのですか？何か情報を得たいのですか？何か情報を得たいのですか？何か情報を得たいのですか？何か情報を得たいのですか？何か情報を得たいのですか？何か情報を得たいのですか？何",
+          "emotion": "excited",
+          "timing": 1500,
+          "reply_to": "user"
+        },
+        {
+          "speaker": "B",
+          "kind": "observation",
+          "text": "Aが探",
+          "emotion": "happy",
+          "timing": 100,
+          "reply_to": null
+        }
+      ],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 2,
+      "reparse_valid_objects": 2,
+      "reparse_closed": true,
+      "strict_schema_pass": true,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h006:seed202",
+      "container": "array",
+      "raw_len": 416,
+      "failed": true,
+      "error_category": "malformed_or_truncated",
+      "error": "expected_array_start_got:'`'",
+      "complete_objects_seen": 0,
+      "objects_emitted": 0,
+      "invalid_objects": 0,
+      "emitted_events": [],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 0,
+      "reparse_valid_objects": 0,
+      "reparse_closed": false,
+      "strict_schema_pass": false,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h006:seed202",
+      "container": "array",
+      "raw_len": 237,
+      "failed": false,
+      "error_category": null,
+      "error": null,
+      "complete_objects_seen": 1,
+      "objects_emitted": 1,
+      "invalid_objects": 0,
+      "emitted_events": [
+        {
+          "speaker": "A",
+          "kind": "observation",
+          "text": "迷路ゲームの途中に、同じ角を曲がったAが再び返ってきた。Aは、地表を見つけるために地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元の地元",
+          "emotion": "happy",
+          "timing": 150,
+          "reply_to": null
+        }
+      ],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 1,
+      "reparse_valid_objects": 1,
+      "reparse_closed": true,
+      "strict_schema_pass": true,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h007:seed101",
+      "container": "array",
+      "raw_len": 371,
+      "failed": true,
+      "error_category": "malformed_or_truncated",
+      "error": "expected_array_start_got:'`'",
+      "complete_objects_seen": 0,
+      "objects_emitted": 0,
+      "invalid_objects": 0,
+      "emitted_events": [],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 0,
+      "reparse_valid_objects": 0,
+      "reparse_closed": false,
+      "strict_schema_pass": false,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h007:seed101",
+      "container": "array",
+      "raw_len": 159,
+      "failed": false,
+      "error_category": null,
+      "error": null,
+      "complete_objects_seen": 1,
+      "objects_emitted": 1,
+      "invalid_objects": 0,
+      "emitted_events": [
+        {
+          "speaker": "A",
+          "kind": "observation",
+          "text": "商店街の中の焼きたて屋の店主が焼きたて型を勢いよく開けている。熱さが感じられる。肉がはみ出さない、美味しいのだろうか？",
+          "emotion": "excited",
+          "timing": 1000,
+          "reply_to": "user"
+        }
+      ],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 1,
+      "reparse_valid_objects": 1,
+      "reparse_closed": true,
+      "strict_schema_pass": true,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h007:seed202",
+      "container": "array",
+      "raw_len": 401,
+      "failed": true,
+      "error_category": "malformed_or_truncated",
+      "error": "expected_array_start_got:'`'",
+      "complete_objects_seen": 0,
+      "objects_emitted": 0,
+      "invalid_objects": 0,
+      "emitted_events": [],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 0,
+      "reparse_valid_objects": 0,
+      "reparse_closed": false,
+      "strict_schema_pass": false,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h007:seed202",
+      "container": "array",
+      "raw_len": 258,
+      "failed": false,
+      "error_category": null,
+      "error": null,
+      "complete_objects_seen": 1,
+      "objects_emitted": 1,
+      "invalid_objects": 0,
+      "emitted_events": [
+        {
+          "speaker": "A",
+          "kind": "observation",
+          "text": "商店街の中のたい焼き屋の店主が焼き型を勢いよく開けた。明るく焼いており、熱っぽい aromaが感じられます。明るい様子が見えており、店内は明るく楽しい気分です。客が集まる様子がよくわかります。客が集まる様子がよくわかります。客が集まる様子がよくわかります。客が集まる様子がよくわかります。客が集まる様子がよくわかります。",
+          "emotion": "excited",
+          "timing": 1000,
+          "reply_to": null
+        }
+      ],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 1,
+      "reparse_valid_objects": 1,
+      "reparse_closed": true,
+      "strict_schema_pass": true,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h008:seed101",
+      "container": "array",
+      "raw_len": 420,
+      "failed": true,
+      "error_category": "malformed_or_truncated",
+      "error": "expected_array_start_got:'`'",
+      "complete_objects_seen": 0,
+      "objects_emitted": 0,
+      "invalid_objects": 0,
+      "emitted_events": [],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 0,
+      "reparse_valid_objects": 0,
+      "reparse_closed": false,
+      "strict_schema_pass": false,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h008:seed101",
+      "container": "array",
+      "raw_len": 353,
+      "failed": false,
+      "error_category": null,
+      "error": null,
+      "complete_objects_seen": 2,
+      "objects_emitted": 2,
+      "invalid_objects": 0,
+      "emitted_events": [
+        {
+          "speaker": "A",
+          "kind": "observation",
+          "text": "古い旧書の棚から落ちてきました。静かに滑り落ちかけました。そこには一本の旧書が残っています。それはいつか読んでもらいたいものだったのかもしれません。それを見ると、その旧書はとても古い一本でした。これは何のものか、私には分かりません。その旧書を手に入れようとしたとき、その古い本を抱えていたAが、Aが手に取ったAが、Aが手",
+          "emotion": "curious",
+          "timing": 1500,
+          "reply_to": null
+        },
+        {
+          "speaker": "A",
+          "kind": "observation",
+          "text": "A",
+          "emotion": "happy",
+          "timing": 180,
+          "reply_to": null
+        }
+      ],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 2,
+      "reparse_valid_objects": 2,
+      "reparse_closed": true,
+      "strict_schema_pass": true,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h008:seed202",
+      "container": "array",
+      "raw_len": 381,
+      "failed": true,
+      "error_category": "malformed_or_truncated",
+      "error": "expected_array_start_got:'`'",
+      "complete_objects_seen": 0,
+      "objects_emitted": 0,
+      "invalid_objects": 0,
+      "emitted_events": [],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 0,
+      "reparse_valid_objects": 0,
+      "reparse_closed": false,
+      "strict_schema_pass": false,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h008:seed202",
+      "container": "array",
+      "raw_len": 148,
+      "failed": false,
+      "error_category": null,
+      "error": null,
+      "complete_objects_seen": 1,
+      "objects_emitted": 1,
+      "invalid_objects": 0,
+      "emitted_events": [
+        {
+          "speaker": "A",
+          "kind": "observation",
+          "text": "古い画像が滑り落ち、静かに落ちた。これは何か？(A)の時刻：3000ミリ秒（3秒）に答えるイベントは",
+          "emotion": "curious",
+          "timing": 3000,
+          "reply_to": null
+        }
+      ],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 1,
+      "reparse_valid_objects": 1,
+      "reparse_closed": true,
+      "strict_schema_pass": true,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h009:seed101",
+      "container": "array",
+      "raw_len": 400,
+      "failed": true,
+      "error_category": "malformed_or_truncated",
+      "error": "expected_array_start_got:'`'",
+      "complete_objects_seen": 0,
+      "objects_emitted": 0,
+      "invalid_objects": 0,
+      "emitted_events": [],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 0,
+      "reparse_valid_objects": 0,
+      "reparse_closed": false,
+      "strict_schema_pass": false,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h009:seed101",
+      "container": "array",
+      "raw_len": 111,
+      "failed": false,
+      "error_category": null,
+      "error": null,
+      "complete_objects_seen": 1,
+      "objects_emitted": 1,
+      "invalid_objects": 0,
+      "emitted_events": [
+        {
+          "speaker": "A",
+          "kind": "observation",
+          "text": "キックが蹴ったのは誰？",
+          "emotion": "curious",
+          "timing": 1500,
+          "reply_to": "user"
+        }
+      ],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 1,
+      "reparse_valid_objects": 1,
+      "reparse_closed": true,
+      "strict_schema_pass": true,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h009:seed202",
+      "container": "array",
+      "raw_len": 332,
+      "failed": true,
+      "error_category": "malformed_or_truncated",
+      "error": "expected_array_start_got:'`'",
+      "complete_objects_seen": 0,
+      "objects_emitted": 0,
+      "invalid_objects": 0,
+      "emitted_events": [],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 0,
+      "reparse_valid_objects": 0,
+      "reparse_closed": false,
+      "strict_schema_pass": false,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h009:seed202",
+      "container": "array",
+      "raw_len": 368,
+      "failed": false,
+      "error_category": null,
+      "error": null,
+      "complete_objects_seen": 3,
+      "objects_emitted": 3,
+      "invalid_objects": 0,
+      "emitted_events": [
+        {
+          "speaker": "A",
+          "kind": "observation",
+          "text": "サッカーの試合で、キードがペナルティキックを指先で飛ばされた。",
+          "emotion": "excited",
+          "timing": 1000,
+          "reply_to": null
+        },
+        {
+          "speaker": "B",
+          "kind": "observation",
+          "text": "Aが蹴ったのは誰？",
+          "emotion": "excited",
+          "timing": 1000,
+          "reply_to": null
+        },
+        {
+          "speaker": "A",
+          "kind": "observation",
+          "text": "キードがペナルティキックを指し、蹴ったのは誰？蹴ったのかを知りたい。",
+          "emotion": "excited",
+          "timing": 1000,
+          "reply_to": "user"
+        }
+      ],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 3,
+      "reparse_valid_objects": 3,
+      "reparse_closed": true,
+      "strict_schema_pass": true,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h010:seed101",
+      "container": "array",
+      "raw_len": 378,
+      "failed": true,
+      "error_category": "malformed_or_truncated",
+      "error": "expected_array_start_got:'`'",
+      "complete_objects_seen": 0,
+      "objects_emitted": 0,
+      "invalid_objects": 0,
+      "emitted_events": [],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 0,
+      "reparse_valid_objects": 0,
+      "reparse_closed": false,
+      "strict_schema_pass": false,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h010:seed101",
+      "container": "array",
+      "raw_len": 249,
+      "failed": false,
+      "error_category": null,
+      "error": null,
+      "complete_objects_seen": 2,
+      "objects_emitted": 2,
+      "invalid_objects": 0,
+      "emitted_events": [
+        {
+          "speaker": "A",
+          "kind": "observation",
+          "text": "工作動画で、段ボール箱から飛び出す手作りロケットが完成した。",
+          "emotion": "excited",
+          "timing": 1500,
+          "reply_to": null
+        },
+        {
+          "speaker": "B",
+          "kind": "boke",
+          "text": "B: 「思ったより大きいね。」A: 「色も可愛いし、飛びそう。」",
+          "emotion": "amused",
+          "timing": 1200,
+          "reply_to": null
+        }
+      ],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 2,
+      "reparse_valid_objects": 2,
+      "reparse_closed": true,
+      "strict_schema_pass": true,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h010:seed202",
+      "container": "array",
+      "raw_len": 382,
+      "failed": true,
+      "error_category": "malformed_or_truncated",
+      "error": "expected_array_start_got:'`'",
+      "complete_objects_seen": 0,
+      "objects_emitted": 0,
+      "invalid_objects": 0,
+      "emitted_events": [],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 0,
+      "reparse_valid_objects": 0,
+      "reparse_closed": false,
+      "strict_schema_pass": false,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h010:seed202",
+      "container": "array",
+      "raw_len": 260,
+      "failed": false,
+      "error_category": null,
+      "error": null,
+      "complete_objects_seen": 1,
+      "objects_emitted": 1,
+      "invalid_objects": 0,
+      "emitted_events": [
+        {
+          "speaker": "A",
+          "kind": "observation",
+          "text": "工作動画で、段ボール箱から飛び出す手作りロケットが完成した。ロケットは、色も可愛いし、動きも良い。ロケットが飛行中、Aが手に持つロケットの動きを追跡します。ロケットが落ちる時、Aは驚きの表情を浮かべます。ロケットが落としてきた瞬間、Aは驚くべき喜びを表現します。Aは、ロケットが落ちる瞬間の感覚を描き、その瞬間の感動を伝",
+          "emotion": "excited",
+          "timing": 1000,
+          "reply_to": "user"
+        }
+      ],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 1,
+      "reparse_valid_objects": 1,
+      "reparse_closed": true,
+      "strict_schema_pass": true,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h011:seed101",
+      "container": "array",
+      "raw_len": 276,
+      "failed": true,
+      "error_category": "malformed_or_truncated",
+      "error": "expected_array_start_got:'`'",
+      "complete_objects_seen": 0,
+      "objects_emitted": 0,
+      "invalid_objects": 0,
+      "emitted_events": [],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 0,
+      "reparse_valid_objects": 0,
+      "reparse_closed": false,
+      "strict_schema_pass": false,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h011:seed101",
+      "container": "array",
+      "raw_len": 378,
+      "failed": false,
+      "error_category": null,
+      "error": null,
+      "complete_objects_seen": 3,
+      "objects_emitted": 3,
+      "invalid_objects": 0,
+      "emitted_events": [
+        {
+          "speaker": "A",
+          "kind": "observation",
+          "text": "急カブの前、小さな洞窟を見つけてみようかな。近くに展望台があるのかも知れない。",
+          "emotion": "excited",
+          "timing": 1000,
+          "reply_to": null
+        },
+        {
+          "speaker": "B",
+          "kind": "observation",
+          "text": "見ると、洞窟は狭く、暗い。近くの展望台は見えたけど、どうやって進むのかも不明。",
+          "emotion": "curious",
+          "timing": 1500,
+          "reply_to": null
+        },
+        {
+          "speaker": "A",
+          "kind": "boke",
+          "text": "洞窟は狭いし暗い。展望台があるけど、",
+          "emotion": "happy",
+          "timing": 200,
+          "reply_to": null
+        }
+      ],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 3,
+      "reparse_valid_objects": 3,
+      "reparse_closed": true,
+      "strict_schema_pass": true,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h011:seed202",
+      "container": "array",
+      "raw_len": 394,
+      "failed": true,
+      "error_category": "malformed_or_truncated",
+      "error": "expected_array_start_got:'`'",
+      "complete_objects_seen": 0,
+      "objects_emitted": 0,
+      "invalid_objects": 0,
+      "emitted_events": [],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 0,
+      "reparse_valid_objects": 0,
+      "reparse_closed": false,
+      "strict_schema_pass": false,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h011:seed202",
+      "container": "array",
+      "raw_len": 260,
+      "failed": false,
+      "error_category": null,
+      "error": null,
+      "complete_objects_seen": 1,
+      "objects_emitted": 1,
+      "invalid_objects": 0,
+      "emitted_events": [
+        {
+          "speaker": "A",
+          "kind": "observation",
+          "text": "山道のドライブ映像で、急カートの先に小さな山の洞窟が見える。映像は静かに進み、前方に小さな山道が見えてきました。山道は急カートの前方に位置しています。そこには小さな山の洞窟が見え、その洞窟は静かに輝いています。山道の前方には展望台があると聞かれていました。そこには展望台があり、山道の前方に小さな山の洞窟が見えます。映像",
+          "emotion": "excited",
+          "timing": 1000,
+          "reply_to": "user"
+        }
+      ],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 1,
+      "reparse_valid_objects": 1,
+      "reparse_closed": true,
+      "strict_schema_pass": true,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h012:seed101",
+      "container": "array",
+      "raw_len": 376,
+      "failed": true,
+      "error_category": "malformed_or_truncated",
+      "error": "expected_array_start_got:'`'",
+      "complete_objects_seen": 0,
+      "objects_emitted": 0,
+      "invalid_objects": 0,
+      "emitted_events": [],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 0,
+      "reparse_valid_objects": 0,
+      "reparse_closed": false,
+      "strict_schema_pass": false,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h012:seed101",
+      "container": "array",
+      "raw_len": 298,
+      "failed": false,
+      "error_category": null,
+      "error": null,
+      "complete_objects_seen": 2,
+      "objects_emitted": 2,
+      "invalid_objects": 0,
+      "emitted_events": [
+        {
+          "speaker": "A",
+          "kind": "observation",
+          "text": "猫カフェの中の白い子猫が毛線玉に前足で触れて、その動きを視覚的に描いた。猫カフェの照明が白いので、白い子猫の動きが目立つ。",
+          "emotion": "happy",
+          "timing": 1500,
+          "reply_to": null
+        },
+        {
+          "speaker": "B",
+          "kind": "boke",
+          "text": "Aの描写が面白かったね、猫カフェの子猫の動きがとても興奮的で、猫カフェの照明が目立つのはとても美しい。",
+          "emotion": "excited",
+          "timing": 2000,
+          "reply_to": null
+        }
+      ],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 2,
+      "reparse_valid_objects": 2,
+      "reparse_closed": true,
+      "strict_schema_pass": true,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h012:seed202",
+      "container": "array",
+      "raw_len": 465,
+      "failed": true,
+      "error_category": "malformed_or_truncated",
+      "error": "expected_array_start_got:'`'",
+      "complete_objects_seen": 0,
+      "objects_emitted": 0,
+      "invalid_objects": 0,
+      "emitted_events": [],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 0,
+      "reparse_valid_objects": 0,
+      "reparse_closed": false,
+      "strict_schema_pass": false,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h012:seed202",
+      "container": "array",
+      "raw_len": 260,
+      "failed": false,
+      "error_category": null,
+      "error": null,
+      "complete_objects_seen": 1,
+      "objects_emitted": 1,
+      "invalid_objects": 0,
+      "emitted_events": [
+        {
+          "speaker": "A",
+          "kind": "observation",
+          "text": "白い子猫が毛線で前足で触れて、白い毛の目が明るく浮かび上がりました。猫カフェの中では、白い子猫が毛線で前足で触れていました。猫カフェの白い子猫が毛線で前足で触れていました。猫カフェの白い子猫が毛線で前足で触れていました。猫カフェの白い子猫が毛線で前足で触れていました。猫カフェの白い子猫が毛線で前足で触れていました。猫が",
+          "emotion": "excited",
+          "timing": 1000,
+          "reply_to": "user"
+        }
+      ],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 1,
+      "reparse_valid_objects": 1,
+      "reparse_closed": true,
+      "strict_schema_pass": true,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h013:seed101",
+      "container": "array",
+      "raw_len": 367,
+      "failed": true,
+      "error_category": "malformed_or_truncated",
+      "error": "expected_array_start_got:'`'",
+      "complete_objects_seen": 0,
+      "objects_emitted": 0,
+      "invalid_objects": 0,
+      "emitted_events": [],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 0,
+      "reparse_valid_objects": 0,
+      "reparse_closed": false,
+      "strict_schema_pass": false,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h013:seed101",
+      "container": "array",
+      "raw_len": 337,
+      "failed": false,
+      "error_category": null,
+      "error": null,
+      "complete_objects_seen": 2,
+      "objects_emitted": 2,
+      "invalid_objects": 0,
+      "emitted_events": [
+        {
+          "speaker": "A",
+          "kind": "observation",
+          "text": "問題はまだ残ってる？",
+          "emotion": "curious",
+          "timing": 1000,
+          "reply_to": null
+        },
+        {
+          "speaker": "A",
+          "kind": "boke",
+          "text": "A: この問題が難しいですね。Aが答えを出そうとすると、Bは止まっているよ。AはAが答えを出すのを待っているんだから、BはAが答えを出すのを待っているんだから、BはAが答えを出すのを待っているんだから、BはAが答えを出すのを待っているんだから、BはAが答えを出すのを待っているんだから",
+          "emotion": "happy",
+          "timing": 150,
+          "reply_to": null
+        }
+      ],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 2,
+      "reparse_valid_objects": 2,
+      "reparse_closed": true,
+      "strict_schema_pass": true,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:baseline_compact_schema_prompt:g10_h013:seed202",
+      "container": "array",
+      "raw_len": 243,
+      "failed": true,
+      "error_category": "malformed_or_truncated",
+      "error": "expected_array_start_got:'`'",
+      "complete_objects_seen": 0,
+      "objects_emitted": 0,
+      "invalid_objects": 0,
+      "emitted_events": [],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 0,
+      "reparse_valid_objects": 0,
+      "reparse_closed": false,
+      "strict_schema_pass": false,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "baseline_compact_schema_prompt"
+    },
+    {
+      "label": "g10:A4-G10-REPAIR-001:constrained_schema_fsm:g10_h013:seed202",
+      "container": "array",
+      "raw_len": 352,
+      "failed": false,
+      "error_category": null,
+      "error": null,
+      "complete_objects_seen": 2,
+      "objects_emitted": 2,
+      "invalid_objects": 0,
+      "emitted_events": [
+        {
+          "speaker": "A",
+          "kind": "observation",
+          "text": "クイズの問題はまだ残ってる。時間の流れがもったいないね。質問はまだありません。問題はまだ残ってるの？質問がまだありません。問題はまだ残ってる？質問はまだありません。問題はまだ残ってる？質問はまだありません。問題はまだ残ってる？質問はまだありません。問題はまだ残ってる？質問はまだありません。問題はまだ残ってる？質問はまだ",
+          "emotion": "curious",
+          "timing": 1000,
+          "reply_to": "user"
+        },
+        {
+          "speaker": "B",
+          "kind": "boke",
+          "text": "A:押した",
+          "emotion": "happy",
+          "timing": 150,
+          "reply_to": null
+        }
+      ],
+      "malformed_emitted_events": 0,
+      "reparse_complete_objects": 2,
+      "reparse_valid_objects": 2,
+      "reparse_closed": true,
+      "strict_schema_pass": true,
+      "failures": [],
+      "source": "A4-G10-REPAIR-001",
+      "arm": "constrained_schema_fsm"
+    }
+  ],
+  "failures": [],
+  "all_failclosed_checks_passed": true
+}

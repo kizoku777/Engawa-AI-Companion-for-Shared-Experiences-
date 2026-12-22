@@ -1,0 +1,176 @@
+{
+  "schema": "engawa-a4-g10-repair-independent-audit-v1",
+  "experiment_id": "A4-G10-REPAIR-001",
+  "goal_id": "G10",
+  "independent_read_only": true,
+  "checks": {
+    "manifest_sha256": "ea713672377843826ab72611323fb975f0e49c5183407a7f36d0e6215738ebfe",
+    "manifest_sha_matches_prereg": true,
+    "manifest_sha_matches_results": true,
+    "prompt_text_has_5_25_guidance": true,
+    "prompt_text_lacks_old_20_45_guidance": true,
+    "prompt_recompute_mismatches": [],
+    "raw_row_count": 48,
+    "expected_row_count": 48,
+    "row_count_complete": true,
+    "no_duplicate_keys": true,
+    "all_contexts_in_prereg_only": true,
+    "pilot_context_absent": true,
+    "pairing_prompt_hashes_and_tokens_equal_across_arms": true,
+    "row_field_recompute_mismatches": [],
+    "rate_recompute_mismatches": [],
+    "recomputed_metrics": {
+      "baseline_compact_schema_prompt": {
+        "calls": 24,
+        "strict_schema_pass_count": 0,
+        "call_strict_schema_pass_rate": 0.0,
+        "natural_completion_count": 0,
+        "natural_completion_rate": 0.0,
+        "calls_with_ge2_natural_events": 0,
+        "calls_with_ge2_natural_events_rate": 0.0,
+        "zero_event_count": 24,
+        "zero_event_rate": 1.0,
+        "malformed_or_truncation_count": 24,
+        "malformed_or_truncation_rate": 1.0,
+        "hit_max_new_tokens_count": 13,
+        "hit_max_new_tokens_rate": 0.5417,
+        "ended_with_eos_false_count": 13,
+        "ended_with_eos_false_rate": 0.5417,
+        "budget_forced_truncation_count": 13,
+        "budget_forced_truncation_rate": 0.5417,
+        "misclassified_truncation_count": 0,
+        "grammar_final_state_done_true_count": 0,
+        "grammar_final_state_done_true_rate": null,
+        "strict_schema_vs_natural_completion_confusion": {
+          "strict_pass_natural_completion": 0,
+          "strict_pass_not_natural_completion": 0,
+          "strict_fail_natural_completion": 0,
+          "strict_fail_not_natural_completion": 24
+        }
+      },
+      "constrained_schema_fsm": {
+        "calls": 24,
+        "strict_schema_pass_count": 24,
+        "call_strict_schema_pass_rate": 1.0,
+        "natural_completion_count": 7,
+        "natural_completion_rate": 0.2917,
+        "calls_with_ge2_natural_events": 4,
+        "calls_with_ge2_natural_events_rate": 0.1667,
+        "zero_event_count": 0,
+        "zero_event_rate": 0.0,
+        "malformed_or_truncation_count": 0,
+        "malformed_or_truncation_rate": 0.0,
+        "hit_max_new_tokens_count": 9,
+        "hit_max_new_tokens_rate": 0.375,
+        "ended_with_eos_false_count": 9,
+        "ended_with_eos_false_rate": 0.375,
+        "budget_forced_truncation_count": 17,
+        "budget_forced_truncation_rate": 0.7083,
+        "misclassified_truncation_count": 0,
+        "grammar_final_state_done_true_count": 15,
+        "grammar_final_state_done_true_rate": 0.625,
+        "strict_schema_vs_natural_completion_confusion": {
+          "strict_pass_natural_completion": 7,
+          "strict_pass_not_natural_completion": 17,
+          "strict_fail_natural_completion": 0,
+          "strict_fail_not_natural_completion": 0
+        }
+      }
+    },
+    "gates_recomputed": {
+      "G10_REPAIR_A_strict_schema_validity": {
+        "passed": true,
+        "arm": "constrained_schema_fsm",
+        "metric": "call_strict_schema_pass_rate",
+        "op": ">=",
+        "threshold": 1.0,
+        "value": 1.0
+      },
+      "G10_REPAIR_B_natural_completion": {
+        "passed": false,
+        "arm": "constrained_schema_fsm",
+        "metric": "natural_completion_rate",
+        "op": ">=",
+        "threshold": 0.9,
+        "value": 0.2917
+      },
+      "G10_REPAIR_C_ge2_natural_events": {
+        "passed": false,
+        "arm": "constrained_schema_fsm",
+        "metric": "calls_with_ge2_natural_events_rate",
+        "op": ">=",
+        "threshold": 0.9,
+        "value": 0.1667
+      },
+      "G10_REPAIR_D_malformed_or_truncation": {
+        "passed": true,
+        "arm": "constrained_schema_fsm",
+        "metric": "malformed_or_truncation_rate",
+        "op": "<=",
+        "threshold": 0.02,
+        "value": 0.0
+      },
+      "G10_REPAIR_E_zero_event": {
+        "passed": true,
+        "arm": "constrained_schema_fsm",
+        "metric": "zero_event_rate",
+        "op": "<=",
+        "threshold": 0.02,
+        "value": 0.0
+      },
+      "G10_REPAIR_F_zero_misclassified_truncations": {
+        "passed": true,
+        "arm": "constrained_schema_fsm",
+        "metric": "misclassified_truncation_count",
+        "op": "==",
+        "threshold": 0,
+        "value": 0
+      }
+    },
+    "all_gates_passed_recomputed": false,
+    "all_primary_gates_passed_stored": false,
+    "results_achieved_claim_is_false": true,
+    "failclosed_all_passed": true,
+    "failclosed_malformed_emitted_total": 0,
+    "failclosed_complete_counts_match_reparse": true,
+    "failclosed_g10_rows_checked": 48,
+    "diagnostic_no_truncated_call_reported_natural_success": true,
+    "diagnostic_misclassified_natural_success_count": 0,
+    "diagnostic_flagged_truncation_count": 30,
+    "diagnostic_hidden_by_json_closure_count": 17,
+    "diagnostic_all_checks_passed": true,
+    "diagnostic_flagged_rows_have_event_endings": true,
+    "unit_tests": {
+      "returncode": 0,
+      "tail": [
+        "...............................................",
+        "----------------------------------------------------------------------",
+        "Ran 47 tests in 11.337s",
+        "",
+        "OK"
+      ],
+      "passed": true
+    },
+    "no_gpu_used": true,
+    "paid_api_usd_zero": true,
+    "canonical_ledger_edits": [],
+    "stage_a3_edits": [],
+    "git_head_at_audit": "e5e0a00003b5a169f0e2bf80869db02100caf596",
+    "git_branch_at_audit": "t3/g10-cpu-repair-experiment",
+    "working_tree_status_at_audit": [
+      "?? research/multi-character-dialogue/stage_a4/A4_G10_REPAIR_REPORT.md",
+      "?? research/multi-character-dialogue/stage_a4/results/a4_g10_repair_audit.json",
+      "?? research/multi-character-dialogue/stage_a4/results/a4_g10_repair_failclosed_results.json",
+      "?? research/multi-character-dialogue/stage_a4/results/a4_g10_repair_feasibility.json",
+      "?? research/multi-character-dialogue/stage_a4/results/a4_g10_repair_raw.jsonl",
+      "?? research/multi-character-dialogue/stage_a4/results/a4_g10_repair_results.json",
+      "?? research/multi-character-dialogue/stage_a4/results/a4_g10_repair_truncation_diagnostic.json",
+      "?? research/multi-character-dialogue/stage_a4/scripts/a4_g10_repair_independent_audit.py"
+    ]
+  },
+  "failures": [],
+  "independent_audit_passed": true,
+  "gates_all_passed_recomputed": false,
+  "achieved_claim_recommended": false,
+  "achieved_claim_note": "Independent audit verifies recomputed rates/gates and provenance. achieved_claim remains false unless pre-registered gates pass AND independent verification passes; these structural 0.5B CPU results are not evaluated under G1 and do not establish natural Japanese quality or representative-runtime performance."
+}
