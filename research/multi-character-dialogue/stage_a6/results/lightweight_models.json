@@ -1,0 +1,192 @@
+{
+  "schema": "engawa-stage-a6-lightweight-models-v1",
+  "tasks": {
+    "humor": {
+      "n_train": 3509,
+      "n_val": 732,
+      "n_test": 639,
+      "positive_rate_train": 0.0647,
+      "majority_baseline_acc": 0.9327,
+      "logistic": {
+        "accuracy": 0.8858,
+        "f1": 0.4065,
+        "precision": 0.3125,
+        "recall": 0.5814,
+        "roc_auc": 0.7779
+      },
+      "mlp": {
+        "accuracy": 0.9327,
+        "f1": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "roc_auc": 0.6789,
+        "best_epoch": 0,
+        "best_val_loss": 0.296
+      },
+      "tiny_transformer": {
+        "accuracy": 0.928,
+        "f1": 0.1154,
+        "roc_auc": 0.6769,
+        "params": 156161,
+        "vocab": 1329,
+        "seconds": 55.8
+      },
+      "onnx_head": "models/a6_humor_mlp.onnx",
+      "feature_dim": 4000,
+      "seconds": 77.9
+    },
+    "topic": {
+      "n_train": 3509,
+      "n_val": 732,
+      "n_test": 639,
+      "positive_rate_train": 0.0465,
+      "majority_baseline_acc": 0.9577,
+      "logistic": {
+        "accuracy": 0.8779,
+        "f1": 0.1333,
+        "precision": 0.0952,
+        "recall": 0.2222,
+        "roc_auc": 0.7265
+      },
+      "mlp": {
+        "accuracy": 0.9577,
+        "f1": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "roc_auc": 0.6797,
+        "best_epoch": 0,
+        "best_val_loss": 0.1751
+      },
+      "onnx_head": "models/a6_topic_mlp.onnx",
+      "seconds": 11.3
+    },
+    "grounding": {
+      "n_train": 590,
+      "n_val": 64,
+      "n_test": 68,
+      "majority_baseline_acc": 0.5,
+      "logistic": {
+        "accuracy": 0.5,
+        "f1": 0.575,
+        "precision": 0.5,
+        "recall": 0.6765,
+        "roc_auc": 0.5087
+      },
+      "mlp": {
+        "accuracy": 0.5,
+        "f1": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "roc_auc": 0.5208,
+        "best_epoch": 0,
+        "best_val_loss": 0.6957
+      },
+      "mlp_high_conf_positive": {
+        "coverage": 0.0,
+        "precision": null
+      },
+      "onnx_head": "models/a6_grounding_mlp.onnx",
+      "seconds": 3.5
+    },
+    "banter": {
+      "n_train_pairs": 3284,
+      "n_val_pairs": 685,
+      "n_test_pairs": 611,
+      "random_pair_acc": 0.5,
+      "logistic": {
+        "pair_accuracy": 0.6088,
+        "roc_auc": 0.6054
+      },
+      "rule_overlap_pair_acc": 0.4615,
+      "mlp": {
+        "pair_accuracy": 0.6007,
+        "roc_auc": 0.5885,
+        "best_epoch": 2,
+        "best_val_loss": 0.6775
+      },
+      "onnx_head": "models/a6_banter_ranker_mlp.onnx",
+      "seconds": 19.7
+    },
+    "timing": {
+      "n_train": 3509,
+      "n_val": 732,
+      "n_test": 639,
+      "gap_seconds": {
+        "median_baseline": {
+          "mae": 0.45,
+          "rmse": 1.19,
+          "r2": -0.1659
+        },
+        "ridge": {
+          "mae": 0.7,
+          "rmse": 1.12,
+          "r2": -0.033
+        },
+        "hist_gbdt": {
+          "mae": 0.73,
+          "rmse": 1.12,
+          "r2": -0.0383
+        },
+        "mlp": {
+          "mae": 0.59,
+          "rmse": 1.11,
+          "r2": -0.0125,
+          "best_epoch": 0,
+          "best_val_loss": 1.4513
+        }
+      },
+      "char_len": {
+        "median_baseline": {
+          "mae": 4.27,
+          "rmse": 5.22,
+          "r2": -0.0421
+        },
+        "ridge": {
+          "mae": 4.27,
+          "rmse": 5.19,
+          "r2": -0.0319
+        },
+        "hist_gbdt": {
+          "mae": 4.26,
+          "rmse": 5.2,
+          "r2": -0.037
+        },
+        "mlp": {
+          "mae": 4.23,
+          "rmse": 5.15,
+          "r2": -0.0164,
+          "best_epoch": 2,
+          "best_val_loss": 26.7162
+        }
+      },
+      "long_silence": {
+        "positive_rate_test": 0.0469,
+        "majority_acc": 0.9531,
+        "logistic": {
+          "accuracy": 0.7058,
+          "f1": 0.1132,
+          "precision": 0.0659,
+          "recall": 0.4,
+          "roc_auc": 0.5572
+        },
+        "mlp": {
+          "accuracy": 0.9546,
+          "f1": 0.0645,
+          "precision": 1.0,
+          "recall": 0.0333,
+          "roc_auc": 0.5655,
+          "best_epoch": 11,
+          "best_val_loss": 0.2163
+        }
+      },
+      "onnx_heads": [
+        "models/a6_timing_gap_mlp.onnx",
+        "models/a6_timing_len_mlp.onnx",
+        "models/a6_timing_silence_mlp.onnx"
+      ],
+      "seconds": 25.2
+    }
+  },
+  "started": "2026-12-23 02:52:08",
+  "finished": "2026-12-23 02:54:26"
+}

@@ -1,0 +1,63 @@
+{
+  "schema": "engawa-stage-a6-split-assertions-v1",
+  "split_by_video": {
+    "psKdvJKWUHs": "test",
+    "8rIG4OOcGg4": "test",
+    "1yqbPc1bCt0": "test",
+    "0Xpq9eZfnxg": "val",
+    "EBWiiEJ34DQ": "val",
+    "Fgt-RHCKiCo": "val",
+    "oPwhyT8b6I8": "train",
+    "EWjUl2cm1co": "train",
+    "Fbiketllu88": "train",
+    "QMtiPZ_ot9g": "train",
+    "q3gE4kI3GB0": "train",
+    "8eHNpstJP-w": "train",
+    "t99U0-3CSNc": "train",
+    "Cj3bLyb2C9s": "train",
+    "iJ-bmTmmxTc": "train",
+    "z0eBUnt9FcM": "train",
+    "ac568blycuk": "train",
+    "pKQsEZNpGDY": "train",
+    "OvwpAx5hG4s": "train",
+    "gbnDUTGH5uU": "train"
+  },
+  "video_leak_free": true,
+  "assertions": [
+    {
+      "name": "no_video_across_splits",
+      "passed": true
+    },
+    {
+      "name": "past_only_context",
+      "passed": true,
+      "note": "builder only reads previous utterances in the same video"
+    },
+    {
+      "name": "test_games_held_out",
+      "passed": true,
+      "test_games": [
+        "たった１つでも完璧なプールを作れば たくさんの人が訪れるはず【Planet Coaster 2】",
+        "最高の宇宙船を0から作れば 惑星から抜け出せるはず【Subnautica】",
+        "最後まで逃げ切れば 真の自由が手に入るはず【Escape from Duckov】"
+      ]
+    }
+  ],
+  "task_counts": {
+    "train": {
+      "next_utterance": 3509,
+      "quality_pairs": 3284,
+      "grounding_pairs": 590
+    },
+    "val": {
+      "next_utterance": 732,
+      "quality_pairs": 685,
+      "grounding_pairs": 64
+    },
+    "test": {
+      "next_utterance": 639,
+      "quality_pairs": 611,
+      "grounding_pairs": 68
+    }
+  }
+}

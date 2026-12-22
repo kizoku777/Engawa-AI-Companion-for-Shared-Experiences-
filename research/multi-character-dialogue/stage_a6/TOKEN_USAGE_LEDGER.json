@@ -1,0 +1,43 @@
+{
+  "schema": "engawa-stage-a6-token-usage-ledger-v1",
+  "updated_jst": "2026-12-23T03:22:00+09:00",
+  "paid_api": {
+    "calls": 0,
+    "usd_spent": 0.0,
+    "note": "No paid external API calls; no new model purchase."
+  },
+  "measured_llm_tokens": {
+    "gpu_training_output_tokens": {
+      "B_synthetic_sft": 108269,
+      "C_human_sft": 120578,
+      "D_mix_sft": 116559,
+      "E_dpo": "not instrumented (60 steps; exact token count not logged)"
+    },
+    "gpu_eval_generation_output_tokens": {
+      "A": 572,
+      "B": 289,
+      "C": 191,
+      "D": 307,
+      "E": 505,
+      "total": 1864
+    },
+    "judge": {
+      "samples": 120,
+      "tokens": "not instrumented (Qwen2.5-3B judge inputs/outputs not token-logged; offline OSS on owned Colab T4, no paid API)"
+    },
+    "total_measured_generated_tokens": 364766,
+    "note": "Training tokens_seen counts are from train_summary.json (tokens seen in SFT batches). Prompt tokens for eval generation and DPO/judge tokens were not instrumented; no invented counts.",
+    "simulation": {
+      "runs": 5,
+      "generations": 1011,
+      "output_tokens": 17496,
+      "note": "A/D/E 10min and A/D 30min simulated events; prompt tokens not counted."
+    }
+  },
+  "local_processing": {
+    "ocr_calls": 5367,
+    "utterances_extracted": 4900,
+    "unit": "subtitles/OCR frames, not LLM tokens; local CPU, 0 CU"
+  },
+  "notes": "Agent/OpenCode token budget is tracked by the T3 workflow, not this research ledger."
+}
