@@ -178,8 +178,16 @@ class TestPreregDesign(unittest.TestCase):
         ok, actual = M.verify_prereg_sha256()
         self.assertTrue(ok)
         self.assertEqual(actual, M.EXPECTED_PREREG_SHA256)
-        self.assertEqual(actual, "9b6046d1587faa535ce64f4b0b5ee6bd9ba75a6947aa34914919253bd4838638")
+        self.assertEqual(actual, "8b13a75a35c65f7d2ec1e49af6a7ab1ed8325f2074759240e7dc545c9b034b8a")
+        self.assertNotIn(b"\r", M.DEFAULT_PREREG.read_bytes())
         self.assertEqual(M.validate_prereg_design(self.prereg), [])
+        with tempfile.TemporaryDirectory() as td:
+            crlf = Path(td) / "crlf_prereg.json"
+            crlf.write_bytes(M.DEFAULT_PREREG.read_bytes().replace(b"\n", b"\r\n"))
+            self.assertIn(b"\r\n", crlf.read_bytes())
+            ok_crlf, actual_crlf = M.verify_prereg_sha256(crlf)
+            self.assertTrue(ok_crlf)
+            self.assertEqual(actual_crlf, "8b13a75a35c65f7d2ec1e49af6a7ab1ed8325f2074759240e7dc545c9b034b8a")
 
     def test_separate_prereg_does_not_edit_v2_and_copies_strict_gates(self):
         self.assertEqual(self.prereg["relationship_to_frozen_v2"]["frozen_v2_sha256"], M.G.EXPECTED_PREREG_V2_SHA256)
@@ -280,6 +288,8 @@ class TestPlan(unittest.TestCase):
         self.assertFalse(out["gpu_used"])
         self.assertFalse(out["research_evidence"])
         self.assertEqual(out["preregistration_sha256"], M.EXPECTED_PREREG_SHA256)
+        self.assertEqual(out["preregistration"], "stage_a4/results/g18_fp16_micro_preregistration.json")
+        self.assertNotIn(":", out["preregistration"])
         with tempfile.TemporaryDirectory() as td:
             p = Path(td) / "tampered.json"
             p.write_bytes(M.DEFAULT_PREREG.read_bytes() + b"\n")

@@ -22,7 +22,7 @@ STAGE_A4 = HERE.parent
 import g18_staged as G
 
 DEFAULT_PREREG = STAGE_A4 / "results" / "g18_fp16_micro_preregistration.json"
-EXPECTED_PREREG_SHA256 = "9b6046d1587faa535ce64f4b0b5ee6bd9ba75a6947aa34914919253bd4838638"
+EXPECTED_PREREG_SHA256 = "8b13a75a35c65f7d2ec1e49af6a7ab1ed8325f2074759240e7dc545c9b034b8a"
 EXPERIMENT_ID = "A4-LAT-GPU-SCREEN-FP16-MICRO-001"
 PRIMARY_MODEL = "Qwen/Qwen2.5-1.5B-Instruct"
 FALLBACK_MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
@@ -45,8 +45,16 @@ EXPECTED_GATES: dict[str, tuple[str, float]] = {
 
 
 def sha256_file(path: str | Path | None = None) -> str | None:
+    """Hash the canonical LF-byte form of a UTF-8 JSON artifact.
+
+    Committed JSON blobs are LF-only (.gitattributes eol=lf), but Windows
+    editors/checkouts can transiently produce CRLF.  Canonicalizing CRLF to
+    LF before hashing keeps the frozen LF pin 8b13a75a... stable on both LF
+    and Windows/CRLF copies while still rejecting any real content change.
+    """
     try:
-        return hashlib.sha256(Path(path or DEFAULT_PREREG).read_bytes()).hexdigest()
+        data = Path(path or DEFAULT_PREREG).read_bytes()
+        return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
     except Exception:
         return None
 

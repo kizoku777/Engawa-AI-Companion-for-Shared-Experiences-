@@ -21,7 +21,9 @@ GPU-enabled cycle:
 - Preregistration file:
   `stage_a4/results/g18_fp16_micro_preregistration.json`
 - SHA-256:
-  `9b6046d1587faa535ce64f4b0b5ee6bd9ba75a6947aa34914919253bd4838638`
+  `8b13a75a35c65f7d2ec1e49af6a7ab1ed8325f2074759240e7dc545c9b034b8a`
+  (canonical LF bytes; the earlier CRLF variant value was an invalid pin
+  for the committed LF blob)
 - Status: `FROZEN_BEFORE_OWNED_GPU_RUN`
 - Plan snapshot (CPU-only, not evidence):
   `stage_a4/results/g18_fp16_micro_plan.json`
@@ -123,6 +125,23 @@ Verification performed this cycle (CPU-only):
 - Full `stage_a4/scripts` test discovery: **142 tests OK** (prior 129 + new
   13; no prior test was weakened or removed).
 - No Colab command, scout allocation, GPU/model load or paid API call was made.
+
+### Pre-GPU line-ending unblock (2026-12-23)
+
+- `research/multi-character-dialogue/.gitattributes` now explicitly pins
+  `stage_a4/results/*.json` and `stage_a4/scripts/*.py` to `text eol=lf`;
+  `run_a4_g18_staged.write_json`/`append_jsonl` write `newline="\n"` so
+  regenerated artifacts stay LF on Windows.
+- `g18_fp16_micro.py` pins the LF SHA-256
+  `8b13a75a35c65f7d2ec1e49af6a7ab1ed8325f2074759240e7dc545c9b034b8a`
+  and hashes the canonical LF byte form (CRLF checkouts/copies verify to the
+  same LF pin; any content change is still rejected).
+- `g18_fp16_micro_plan.json` was regenerated with the LF pin and a
+  repo-relative `stage_a4/results/g18_fp16_micro_preregistration.json` path
+  (no embedded absolute worktree path).
+- Verified 13/13 unit tests and `--stage plan` (`pin true`, `design_valid
+  true`, counts 26 = 2 smoke + 24 gate) from the Windows worktree and from a
+  clean LF git archive checkout.
 
 ## 4. Honest boundary and next action
 

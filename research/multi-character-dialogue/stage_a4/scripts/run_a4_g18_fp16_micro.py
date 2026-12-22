@@ -35,7 +35,6 @@ from run_a4_g18_staged import (
     make_logger,
     now_iso,
     read_jsonl,
-    sha256_file,
     unhandled_error_record,
     write_json,
 )
@@ -63,7 +62,7 @@ def engine_meta(engine, args, prereg: dict, prereg_path: Path) -> dict:
         "stage": "screen_fp16_micro",
         "started_or_finished_jst": now_iso(),
         "preregistration_path": str(prereg_path),
-        PREREG_SHA_FIELD: sha256_file(prereg_path),
+        PREREG_SHA_FIELD: M.sha256_file(prereg_path),
         "prereg_schema": prereg.get("schema"),
         "prereg_version": prereg.get("version"),
         "frozen_v2_sha256_unchanged_reference": (prereg.get("relationship_to_frozen_v2") or {}).get("frozen_v2_sha256"),
@@ -127,7 +126,7 @@ def run_attempt(model: str, out_dir: Path, args, prereg: dict, prereg_path: Path
             "schema": "g18_fp16_micro_meta_v1", "goal_id": "G18", "experiment_id": M.EXPERIMENT_ID,
             "stage": "screen_fp16_micro", "model": model, "load_error": err,
             "research_evidence": False, "evidence_kind": "load_failed",
-            PREREG_SHA_FIELD: sha256_file(prereg_path), "finished_jst": now_iso(),
+            PREREG_SHA_FIELD: M.sha256_file(prereg_path), "finished_jst": now_iso(),
         }
         write_json(out_dir / "summary.json", {"schema": "g18_fp16_micro_summary_v1", "evaluation": eval_res, "meta": meta})
         write_json(out_dir / "blind_review.json", {"schema": "g18_blind_review_v1", "items": []})
@@ -329,7 +328,7 @@ def cmd_screen(args, prereg: dict, prereg_path: Path) -> dict:
         "selected_dir": selected["dir"] if selected else None,
         "selected_verdict": selected["verdict"] if selected else None,
         "next_action": next_action,
-        PREREG_SHA_FIELD: sha256_file(prereg_path),
+        PREREG_SHA_FIELD: M.sha256_file(prereg_path),
         "research_evidence": bool(selected.get("research_evidence")) if selected else False,
     }
     write_json(out_root / "screen_verdict.json", verdict)
@@ -339,8 +338,12 @@ def cmd_screen(args, prereg: dict, prereg_path: Path) -> dict:
 
 def cmd_plan(args, prereg: dict, prereg_path: Path, expected_sha: str) -> dict:
     errs = M.validate_prereg_design(prereg)
-    actual = sha256_file(prereg_path)
+    actual = M.sha256_file(prereg_path)
     primary = args.model or prereg["models"]["primary"]["id"]
+    try:
+        prereg_display = prereg_path.resolve().relative_to(M.STAGE_A4.parent).as_posix()
+    except Exception:
+        prereg_display = str(prereg_path)
     plan = M.build_fp16_plan(prereg, primary)
     smoke = [p for p in plan if p["phase"] == "smoke"]
     gate = [p for p in plan if p["phase"] == "gate"]
@@ -348,7 +351,7 @@ def cmd_plan(args, prereg: dict, prereg_path: Path, expected_sha: str) -> dict:
         "schema": "g18_fp16_micro_plan_v1",
         "goal_id": "G18",
         "experiment_id": M.EXPERIMENT_ID,
-        "preregistration": str(prereg_path),
+        "preregistration": prereg_display,
         "preregistration_sha256": actual,
         "expected_prereg_sha256": expected_sha or None,
         "preregistration_sha256_verified": bool(expected_sha) and actual == expected_sha,
