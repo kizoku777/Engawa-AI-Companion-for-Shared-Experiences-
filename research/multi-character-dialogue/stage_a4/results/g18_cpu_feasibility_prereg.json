@@ -1,0 +1,75 @@
+{
+  "schema": "g18_cpu_feasibility_prereg_v1",
+  "experiment_id": "A4-G18-CPU-FEASIBILITY-001",
+  "goal_id": "G18",
+  "created_jst": "2026-12-22T23:50:49+09:00",
+  "evidence_kind": "cpu_tokenizer_and_measured_throughput_feasibility_not_gpu_latency_evidence",
+  "research_evidence": false,
+  "primary_failure": {
+    "reason": "Primary research agent's turn was stopped: it was not done after 15m (orchestration timeout).",
+    "primary_branch_commit": "b75f3700ca0c066d306bb47e3a7f28947b6a33ee",
+    "primary_last_cpu_attempt": "Staged G18 prereg/runner existed on branch t3/g18-latency-microscreen, but its local CPU Qwen2.5-0.5B-Instruct smoke run (8s timeout) failed: load 11.69s, wall 47.70s, prefill 11.85s and 13.19s, both smoke requests timeout>8.0s with 0 output tokens and SMOKE_FAILED."
+  },
+  "alternative_method": "CPU-only deterministic token-budget and latency-feasibility audit: read-only A4-E1 T4 measured output records (72 records, 23,364 output tokens, 1692.1s -> 13.81 tok/s), local-only Qwen3-8B and Qwen2.5-0.5B-Instruct tokenizers, A4 latency prompt/formats/display scheduler. No model inference, no GPU, no network, no paid API.",
+  "data_sources": {
+    "e1_teacher_jsonl": {
+      "path": "stage_a4/data/e1_teacher.jsonl",
+      "sha256": "54aef6f950d937fb63eeaddd433fc014541ebc0b1c2fb6dbd68549722b0717f7",
+      "expected_records": 72,
+      "expected_tokens_out": 23364
+    },
+    "e1_teacher_summary_json": {
+      "path": "stage_a4/data/e1_teacher.summary.json",
+      "sha256": "48601dd0c8d19a239cb45df8377e1b2a129138bddd5c04a814f3d0df9b834715",
+      "expected_total_seconds": 1692.1
+    }
+  },
+  "tokenizers": [
+    "Qwen/Qwen3-8B",
+    "Qwen/Qwen2.5-0.5B-Instruct"
+  ],
+  "fixed_parameters": {
+    "baseline_tok_per_sec": 13.81,
+    "full_generation_target_ms": 3000,
+    "stretch_target_ms": 2000,
+    "first_meaningful_target_ms": 1000,
+    "display_gap_ms": [150, 600],
+    "caps": [24, 48, 64, 96, 128],
+    "formats": ["json_min", "ndjson", "custom"],
+    "modes": ["single", "duo"],
+    "n_utterances": [2, 3, 4],
+    "utterance_length_profiles": ["short", "medium", "long"],
+    "display_simulation_rates_tok_per_sec": [13.81, 30.0, 50.0, 100.0]
+  },
+  "pre_registered_predictions": [
+    {
+      "id": "P1_provenance",
+      "statement": "A4-E1 teacher file sha256 matches 54aef6f9...17f7, has 72 records and 23,364 output tokens; summary total_seconds is 1692.1, yielding baseline 13.81 tok/s."
+    },
+    {
+      "id": "P2_determinism",
+      "statement": "Two independent script executions produce byte-identical results JSON (excluding no wall-clock fields)."
+    },
+    {
+      "id": "P3_format_order",
+      "statement": "For matched tokenizer, scenario, mode, profile and n_utterances, mean output token count satisfies custom < ndjson < json_min."
+    },
+    {
+      "id": "P4_baseline_capacity",
+      "statement": "At 13.81 tok/s, the decode-only token capacity is 41 tokens in 3.0s and 13 tokens in 1.0s (floor)."
+    },
+    {
+      "id": "P5_e1_infeasible_at_baseline",
+      "statement": "All 72 A4-E1 teacher outputs exceed 41 tokens; projected decode-only full-generation time at 13.81 tok/s has 0% <=3000ms, P50 >20s and P95 >30s."
+    },
+    {
+      "id": "P6_required_throughput",
+      "statement": "The script reports required tok/s and speedup vs 13.81 tok/s for P95 synthetic output tokens to finish in 3s and P50 first-utterance prefix tokens to finish in 1s; no post-hoc threshold changes."
+    },
+    {
+      "id": "P7_display_pacing",
+      "statement": "Using A4 display scheduler with medium-length utterances, baseline 13.81 tok/s gives gap_within_150_600_rate = 0.0 for n=2..4, while 100 tok/s gives 1.0."
+    }
+  ],
+  "decision_rule": "Evaluate every prediction honestly and retain failures. This is CPU-only feasibility evidence and cannot satisfy G18 achievement criteria (real owned-GPU OSS run, full generation P95, first meaningful P50, quality and independent/human review). achievedClaim must be false."
+}
