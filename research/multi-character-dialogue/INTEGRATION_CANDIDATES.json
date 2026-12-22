@@ -1,0 +1,30 @@
+{
+  "schema": "engawa-integration-candidates-v1",
+  "updated": "2026-12-22T22:45:00+09:00",
+  "branch": "research/multi-character-dialogue",
+  "main_merge_allowed": false,
+  "candidates": [
+    {
+      "id": "IC-001",
+      "title": "立ち絵・感情表現統合 (T3ExpressionBridge)",
+      "status": "INTEGRATION_CANDIDATE",
+      "source_branch": "research/psd-emotional-expression-integration",
+      "source_commit": "ac9f888",
+      "handoff": "research/psd-emotional-expression-integration/T3_INTEGRATION_HANDOFF.md",
+      "entrypoint": "engawa/app/src/main/java/dev/muse/plus/T3ExpressionBridge.java",
+      "target": "A5 unified single/multi-character dialogue engine (G14-G17)",
+      "contract": {
+        "per_character_independent_emotion_state": true,
+        "sync_only_on_committed_display": true,
+        "discarded_lookahead_does_not_change_expression": true,
+        "allow_silent_reaction_to_other_speaker": true,
+        "prevent_excessive_switching_via_hold_abstain_cooldown": true,
+        "no_additional_api_communication": true
+      },
+      "privacy": "PsdEmotionDiagnostics memory-only ring buffer max40, cleared on stop; no user utterance/secret persistence",
+      "verified": ["unit/integration/regression pass", "V2 20 scenes fit 98.44% contra 0.00% nuance 98.13% pair_authenticity 100%", "Android15 emulator PSD<->Webp roundtrip/delete fallback", "1-man 10000-frame continuous 7035 evaluations, contradictions0, crash0"],
+      "unverified": ["physical Android device thermal/battery", "human subjective evaluation", "A5 single/duo/trio bridge integration tests", "A3/A4 display event wiring"],
+      "next_action": "Add speaker-aware expression sink to A5 unified engine and connect one T3ExpressionBridge per speaker; do not merge main without approval."
+    }
+  ]
+}
