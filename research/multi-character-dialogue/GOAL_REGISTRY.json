@@ -1,6 +1,6 @@
 {
   "schema": "engawa-goal-registry-v1",
-  "updated": "2026-12-22T21:33:00+09:00",
+  "updated": "2026-12-22T23:25:05+09:00",
   "branch": "research/multi-character-dialogue",
   "base_commit": "aa8073f73dda28f78c8db049116c9b6f2c671ed0",
   "status_values": [
@@ -24,11 +24,42 @@
   },
   "goals": [
     {
+      "id": "G18",
+      "title": "会話生成全体の2〜3秒以内高速化（最優先追加指令）",
+      "status": "RESEARCHING",
+      "priority": "TOP",
+      "owner": "A4 latency/E2 GPU benchmark",
+      "achievement_criteria": "Real OSS model GPU run on owned Colab GPU: first meaningful utterance P50 <= 1s; request-start -> all-utterance full generation P95 <= 3s (stretch <= 2s); normal display gap 0.15-0.60s; user interrupt processing <= 100ms. Not TTFT-only. Compare caps 24/48/64/96/128, json_min/ndjson/custom, 2-4 short utterances, single & duo, non-thinking, streaming, prefix/KV cache, quantization and lightweight models on G4/A100/L4/T4. Quality (naturalness, interest, screen fit) evaluated alongside speed; timeouts/unresponded/meaningless backchannels/truncation/forced JSON closure count as failures. Human/independent verification required for ACHIEVED.",
+      "current_measurement": "A4-E1 T4 Qwen3-8B 4bit ~13.8 tok/s baseline (1692.1s for 23364 output tokens). A4 latency/E2 benchmark suite implemented (40 CPU tests pass); real GPU run queued via scout+worker automation because Colab active slot is occupied by another research session (do not stop unowned).",
+      "comparison_baseline": "A4-E1 T4 Qwen3-8B 4bit; A3 realtime 38.28s/call; paid DeepSeek API latency not measured (separate approval).",
+      "evidence_files": [
+        "A4_LATENCY_E2_IMPLEMENTATION.md",
+        "stage_a4/scripts/a4_latency_core.py",
+        "stage_a4/scripts/run_a4_latency_bench.py",
+        "stage_a4/scripts/run_a4_e2_bench.py",
+        "stage_a4/scripts/test_a4_latency.py",
+        "stage_a4/scripts/a4_gpu_worker.py",
+        "stage_a4/scripts/gpu_scout.py"
+      ],
+      "unresolved_problems": [
+        "Real GPU measurement not yet run: Colab active slot occupied by unowned session engawa-psd-emotion-gpu (T4); scout/worker wait without stopping it or duplicating.",
+        "vLLM/SGLang backend and G4/A100/L4 vs T4 cross-GPU comparison not yet measured.",
+        "LLM/human quality evaluation of fast outputs and 10/30/60min durability not yet done."
+      ],
+      "next_experiment": "Run A4 latency/E2 via a4_gpu_worker when owned GPU is available: Qwen3-1.7B/4B 4bit streaming, caps 24/48/64/96/128 x json_min/ndjson/custom x single/duo, prefix KV cache, A-G methods; record P50/P95 split metrics, failures, quality heuristics and raw outputs for independent/human eval; then compare vLLM/SGLang/non-thinking/lightweight, prove fast+quality before large-scale data.",
+      "budget": {
+        "gpu_cu_cap": 80,
+        "reserve_min_cu": 30,
+        "token_cap": 1000000000,
+        "paid_api_usd": 0
+      }
+    },
+    {
       "id": "G1",
       "title": "自然な日本語会話",
-      "status": "RESEARCHING",
+      "status": "IMPLEMENTED",
       "achievement_criteria": "Independent judge and blind human raters show natural Japanese at least on par with C_normal baseline; no example mimicry; no incoherent/repetitive failures.",
-      "current_measurement": "A4-E1 fresh contexts (8 ctx, 24 dialogues): judge overall C_normal 3.50, D_A3 3.25, D_A4 3.25; example mimicry 0 all; user explicit reply C 0.5, D_A3 0.5, D_A4 0.167; human eval 0",
+      "current_measurement": "Independent read-only code-execution audit of commit 14a2ec146c437afff8f054ba90a70291f5a4ad82 (branch t3/g1-render-gate-fixes, worktree C:/Users/junca/.t3/worktrees/engawa-dev/t3-9c616205-9ae647b4174dd93b, pushed to origin/t3/g1-render-gate-fixes and origin/t3/g1-protocol-conformance): 0 GPU CU, 0 model calls, $0 paid API, 0 canonical ledger edits across 33fa42f..14a2ec1, c482f29..14a2ec1, and 040c38c..14a2ec1; 17/17 changed files strictly under research/multi-character-dialogue/stage_a4/, 17/17 LF-only (CR=0), byte-identical to git blob 14a2ec1, valid JSON/AST; clean worktree before and after read-only execution. All SHA-256 hashes match disk identically: 10/10 contract, 20/20 self-audit, 13/13 freeze-verification, 3/3 rerun-preregistration, and unchanged blind CSV sheet (fd475540...). Full stage_a4 unittest suite: 92/92 PASS (31.711s, exit 0, including 9/9 in test_g1_protocol_freeze.py). In-memory recomputations match stored artifacts identically: adversarial calibration 21/21 (failed_checks=[]), self-audit 42/42 (failed_checks=[]), eval_indep_status (BLOCKED_NO_INDEPENDENT_JUDGE_OR_HUMAN_RATINGS), and ledger reconciliation (14.19 CU used / 65.81 remaining / 256.88 balance, 0.44 ",
       "comparison_baseline": "A2 realtime log: example share 23.99%, fixed A-first 100%, parser defaults emotion/timing/reply_to.",
       "evidence_files": [
         "stage_a3/A3_BASELINE_FAILURES.json",
@@ -37,15 +68,13 @@
         "stage_a3/results/realtime_metrics.json"
       ],
       "unresolved_problems": [
-        "GOAL MISMATCH (G1 vs G10): Evaluation target is G1 ('自然な日本語会話': independent judge and blind human raters at least on par with C_normal, no example mimicry, no incoherent/repetitive failures), but the submitted research cycle targeted G10 (goalId='G10', A4-G10-CONSTRAINED-001 / A4-G10-FAILCLOSED-002). Its own preregistration (stage_a4/results/a4_g10_constrained_prereg.json) explicitly states 'structural reliability mechanism test, not Japanese quality or representative-runtime validation. No GPU, no paid API, no human rater, no device.' Zero G1 progress was made and blind human evaluation remains 0 (blocked).",
-        "INCOMPLETE PRIMARY RUN & MISSING ARTIFACTS: Even within G10 scope, the 144-call primary run did not finish before turn end (3/144 rows reported; 9/144 observed on disk at audit time with python.exe PID 10292 still executing a4_g10_constrained.py). Required outputs a4_g10_constrained_results.json, a4_g10_failclosed_results.json, and the G10 report do not exist; pre-registered gates G10_A/G10_B/G10_C are unmeasured.",
-        "UNCOMMITTED WORKTREE: All 18 claimed files exist in worktree C:/Users/junca/.t3/worktrees/engawa-dev/t3-6104777a-4a16fc74f4a41b1f (branch t3/g10-constrained-json-decoding, HEAD 1b3f60f) with zero canonical ledger or stage_a3 edits and 0 GPU CU / $0 paid API, but all 18 files are uncommitted (6 staged A/AM, 12 untracked ??) and unpushed.",
-        "VERIFIED READ-ONLY TESTS & FEASIBILITY: Independent read-only test run (PYTHONDONTWRITEBYTECODE=1 python -B -m unittest discover) passed 44/44 stage_a4 tests in 12.262s (10 test_a4_g10_constrained.py, 10 test_a4_g3_cpu_real.py, 6 test_a4_prefetch.py, 18 test_a4_rt.py), confirming SchemaFsm, hardened fail-closed IncrementalJsonEventParser (no defaults/fragment recovery), A4-G3-CPU-REAL-001 raw output replay (0 malformed emits), and mask replay on current G10 rows. Verified a4_g10_decoder_feasibility.json (all_checks_passed=true; start_allowed_count=2; synthetic 73 steps; budget-forced 96/82/80 tokens).",
-        "PREREGISTRATION AMENDMENT MISMATCH: a4_g10_constrained_prereg.json claims the pre-primary amendment tightened prompt text-length guidance from '20-45 chars to 5-25 chars', but stage_a4/scripts/g10_contexts.py line 169 still says '20〜45字目安、最大160字'. Confirmed forensically: g10_h001 prompt_hash (166a57fb963969ef538c3a654df5ab07a93517a5bfc997f793e518545bb40354) and prompt_tokens (364) are identical between pre-amendment a4_g10_dev_pilot_raw.jsonl and post-amendment a4_g10_dev2_raw.jsonl / a4_g10_constrained_raw.jsonl.",
-        "BUDGET-FORCED MID-WORD TRUNCATION & POOR DIALOGUE QUALITY: In the first 3 constrained primary rows (g10_h001 seeds 11, 29, 47), calls 2 and 4 hit max_new_tokens=104 (ended_with_eos=false, grammar_final_state_done=false) and cut off event 2 mid-verb ('お前、みかんの皮を拾' and 'ロボットがみかんの皮を拾') yet report strict_schema_pass=true and malformed_or_truncated=false. Call 6 (96 tokens, EOS) verbatim echoes the user question ('そのロボット、何を拾ったの？') as kind='observation', reply_to='user'. Budget-forced closure masks semantic utterance truncation as valid JSON and harms natural Japanese conversation (G1).",
-        "SCRIPT DEFECTS IDENTIFIED: (1) a4_g10_constrained.py line 756 automatically sets results['achieved_claim']=True whenever CPU 0.5B primary structural gates pass, conflicting with prereg honesty_rules ('Do not claim ... G10 achievement from schema conformance alone'); (2) a4_g10_schema.py lines 887-888 have a latent bug in _token_next_state (single-char text token would jump to nxt if called on a text state, currently unreached in _apply_mask)."
+        "VERIFIED HYGIENE, LINEAGE, REMOTE PUSH, ZERO SPEND & HASH INTEGRITY: Worktree C:/Users/junca/.t3/worktrees/engawa-dev/t3-9c616205-9ae647b4174dd93b on t3/g1-render-gate-fixes at 14a2ec146c437afff8f054ba90a70291f5a4ad82 is clean before and after read-only tests/probes. Diff 33fa42f..14a2ec1 touches exactly the 17 claimed files strictly under research/multi-character-dialogue/stage_a4/ (0 canonical ledger edits across 33fa42f..14a2ec1, c482f29..14a2ec1, and 040c38c..14a2ec1; merge 33fa42f brought only AUTO_PROGRESS.md and INTEGRATION_CANDIDATES.{json,md} from parent 3110b61). All 17 files are LF-only (CR=0), LF-terminated, valid JSON/Python AST, and byte-identical to git blob 14a2ec1. Both origin/t3/g1-render-gate-fixes and origin/t3/g1-protocol-conformance point to 14a2ec1. All locked SHA-256 hashes match disk identically (10/10 contract, 20/20 self-audit, 13/13 freeze-verification, 3/3 rerun-preregistration). Human CSV sheet remains byte-identical, blinded, and blank. Full unittest suite passes 92/92 (31.711s, exit 0), and calibration (21/21), self-audit (42/42), eval_indep_status, and ledger reconciliation all recompute identically. Zero GPU CU, zero model calls, $0 paid API; G1-DATA-002 stays parked (sft_blocked=true); g1_a4_e1_rerun_preregistration.json keeps explicit_authorization_granted=false and marks prior 6885d14 reaudit superseded.",
+        "VERIFIED CLOSURE OF PRIOR BLOCKING DEFECT 1 (UNIFIED SENTINEL-AWARE BLIND VISIBILITY — g1_visibility.py, g1_run_single_event.py, g1_eval_prep.py): Confirmed function identity (runner.visible_events_for_row is vis.visible_events_for_row and prep.visible_events_for_row is vis.visible_events_for_row) and explicit sentinel check `'displayed_this_turn' in row and row['displayed_this_turn'] is not None`. Independent probe verified that a D_A4 row with displayed_this_turn=[] and non-empty parsed and accepted ('完全に重複した発言だよ。') renders empty string '' in BOTH runner.render_blinded_dialogue() and prep.render_conversation(). Independent mocked main() probe with distinct near-duplicate suffixes across turns confirmed unresolved turn-1 duplicates trigger 2 retries, set displayed_this_turn=[], are suppressed from both blind renderers, and never enter subsequent D_A4 history prompts. Stub-model 144-row E2E test passes (32 suppressed unresolved D_A4 duplicates, 64 guard rejections, renderer agreement, J1-J5 and item-aware H1-H3 structural passes).",
+        "VERIFIED CLOSURE OF PRIOR BLOCKING DEFECT 2 (HUMAN GATE H2/H3 EDGE CASES — g1_eval_indep.py, g1_eval_prep.py, g1_human_scoring_key.json): Independent probes confirmed (a) example_mimicry_0_1 strictly enforces binary {0, 1} (rejects 0.5, '0.5', 2, -1, True, False, NaN, Inf; accepts 0, 1, 0.0, 1.0, '1', fullwidth '１'); (b) H2 counts combined per-rater rejection (naturalness_jp_1to5 <= 2.0 or example_mimicry_0_1 >= 1.0), turning the exact prior 2-rater 16-item split counterexample into bad_counts={'D_A4': 16, 'C_normal': 0}, H2=False, human_gate_passed=False, and properly counting 3-rater 2/3 split majorities as rejected; (c) g1_human_scoring_key.json accurately emits has_user_turn and user_turns matching default_user_text (18/48 user-turn items across g1_c001/004/007/010/013/016, 30/48 non-user items), and H3 accepts blank/''/'N/A'/'na'/'なし'/'該当なし'/'-'/'—'/None/omitted on non-user items while rejecting them on user items, rejecting invalid non-user values (99, 'xyz'), and failing closed on missing or non-bool ('false') metadata.",
+        "MINOR NON-BLOCKING OBSERVATIONS: (1) results/g1_protocol_freeze_verification.json line 5 contains mojibake `\"goal_title\": \"????????\"` instead of '自然な日本語会話' (cosmetic only; rerun preregistration and markdown report are valid UTF-8 Japanese); (2) on hypothetical silence-only rows without text, prep.render_conversation() emits '（沈黙）' while runner.render_blinded_dialogue() skips them (no divergence on single-event runner rows since parse_single_utterance never emits silence events); (3) human 5-point columns accept finite floats in [1.0, 5.0] such as 3.5 whereas judge items enforce integer 1..5; (4) local branch t3/g1-protocol-conformance in its older worktree stays at c482f29 while origin/t3/g1-protocol-conformance is pushed to 14a2ec1; (5) previously noted non-blocking surface-heuristic false positives in g1_rerank_policy.py remain outside G1-A4-E1 scope.",
+        "ACHIEVEMENT STATUS (G1 NOT ACHIEVED): Zero G1 single-event model generations on g1_c001..g1_c016, zero different-family non-Qwen judge ratings, and zero blind human ratings exist; G1-DATA-002 remains parked pending independent human review. Goal G1 stays RESEARCHING with achieved=false until real single-event outputs pass both independent non-Qwen judge gates (J1-J5) and blind human gates (H1-H3)."
       ],
-      "next_experiment": "Keep G1 as RESEARCHING (passed=false, achieved=false) and do not evaluate G10 structural runs under G1. For G1, run the planned A4 fresh-context dialogue comparison (C_normal vs D_A3 vs D_A4) with fixed independent judge rubric once GPU capacity (L4 or T4 float16) is available, and prepare the blind human rating sheet (human eval remains required before G1 can be ACHIEVED). Separately for G10 on branch t3/g10-constrained-json-decoding: resolve the unapplied 5-25 char prompt amendment in g10_contexts.py (or amend prereg to match actual prompt), track budget-forced mid-utterance truncation (hit_max_new_tokens / ended_with_eos=false) explicitly alongside strict_schema_pass, remove automatic achieved_claim=True in a4_g10_constrained.py:756, fix the latent _token_next_state bug in a4_g10_schema",
+      "next_experiment": "G1-REAUDIT-GATE-001 is satisfied on commit 14a2ec146c437afff8f054ba90a70291f5a4ad82 with zero blocking defects. Keep G1 RESEARCHING (achieved=false) and G1-DATA-002 parked (sft_blocked=true), and now request explicit human/workflow authorization to execute the bounded G1-A4-E1-RERUN-001 single-event generation run (144 unconstrained float16 calls over g1_c001..g1_c016 x 3 conditions x 3 turns, starting with a 2-context batch 1-2 pilot under the <=5.0 CU cap, passing --expected-prereg-sha256 c013dd23250f1157111fdc67ec66eb2fe82ee9b11be75da30b5eac58c172752b). After single-event outputs exist, run independent non-Qwen judge evaluation (J1-J5 with explicit screening_flags) and populate the blinded human sheet for >=2 blind human raters (H1-H3 frozen before unblinding). Optional cosmetic cleanup",
       "owner": "Dialogue Researcher + Independent Auditor",
       "budget": {
         "gpu_cu_planned": 1.5,
@@ -572,5 +601,5 @@
       "note": "JVM debug path 867 tests pass; device BLOCKED"
     }
   ],
-  "updated_by": "Single & Multi-Character Unified Dialogue Engine additional instruction"
+  "updated_by": "G18 top-priority 2-3s conversation generation directive"
 }
