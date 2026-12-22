@@ -1,6 +1,6 @@
 {
   "schema": "engawa-token-usage-ledger-v1",
-  "updated": "2026-12-22T12:20:39.003Z",
+  "updated": "2026-12-22T21:33:00+09:00",
   "branch": "research/multi-character-dialogue",
   "budget": {
     "research_token_cap": 1000000000,
@@ -28,8 +28,8 @@
         "independent judge tokens (run_a3_judge.py not instrumented)"
       ]
     },
-    "total_measured_tokens": 3975149,
-    "remaining_measured_tokens": 996024851,
+    "total_measured_tokens": 4099547,
+    "remaining_measured_tokens": 995900453,
     "training_epoch_tokens": 0,
     "note": "Stage A2 carry-over from instruction; A3 measured from JSONL logs. Judge tokens and overwritten initial lookahead run not counted; no epoch repetition/double count.",
     "stage_a4_measured_tokens": 0,
@@ -69,5 +69,17 @@
     "tokens_out": 23364,
     "total": 99483,
     "note": "actual T4 GPU run; add to measured total when judge completes"
+  },
+  "stage_a4_e1_gpu": {
+    "teacher": {
+      "input": 76119,
+      "output": 23364
+    },
+    "judge": {
+      "input": 22815,
+      "output": 2100
+    },
+    "total": 124398,
+    "note": "actual T4 GPU A4-E1 run"
   }
 }

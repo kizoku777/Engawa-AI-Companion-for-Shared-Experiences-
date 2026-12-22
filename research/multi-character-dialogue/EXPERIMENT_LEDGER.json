@@ -1,6 +1,6 @@
 {
   "schema": "engawa-experiment-ledger-v1",
-  "updated": "2026-12-22T08:37:04.425Z",
+  "updated": "2026-12-22T21:33:00+09:00",
   "branch": "research/multi-character-dialogue",
   "base_commit_stage_a2": "a99c234540043fbd2ea1735bfc6a40ebbf3228a8",
   "stage_a3_commit": "aa8073f73dda28f78c8db049116c9b6f2c671ed0",
@@ -291,6 +291,131 @@
       "model": "DeepSeek V4.1 Flash 1214",
       "evaluator_model": "Gemini 4 Neon (high reasoning effort)",
       "cycle": 3
+    },
+    {
+      "id": "cycle-45f1ac9e5be23fdff60b12888d0d2f30-4",
+      "date": "2026-12-22T10:28:30.772Z",
+      "goal_ids": [
+        "G3"
+      ],
+      "title": "Workflow v2 autonomous cycle 4",
+      "setup": "1) Recorded the primary failure (1h30m timeout, no result). 2) Downloaded and pinned Qwen/Qwen2.5-0.5B-Instruct revision 7ae557604adf67be50417f59c2c2f167def9a775 (apache-2.0; weights SHA-256 fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe; 988,097,824 bytes) into the local HF cache, then ran the trial offline on CPU with CUDA hidden. 3) Pre-registered six gates before execution in results/a4_g3_cpu_real_prereg.json. 4) Implemented scripts/a4_g3_cpu_real.py: a clock-driven policy harness with real TextIteratorStreamer token streaming, a real StoppingCriteria + threading.Event cooperative cancel checked at each decode step, incremental fail-closed complete-event JSON parsing, separate user_epoch/screen_epoch stale tags, user-reply screen-cancellation protection, and a 700ms display pacer. 5) Ran one bounded trial per policy with an identical 7-event schedule over 28s + 12s drain. 6) Added 7 pure unit tests for parser/gates and ran the full stage_a4 suite; wrote results JSON, raw trace JSONL and report; committed and pushed branch t3/g3-cpu-research-retry-1. No virtual time, assumed TTFT, assumed 0ms cancel ack, synthetic reply overlay, GPU, or paid API was used.",
+      "result": "Independent read-only audit of A4-G3-CPU-REAL-001 (commit 6c06357 on origin/t3/g3-cpu-research-retry-1, clean worktree, 0 canonical ledger edits, 0 GPU CU, $0 API). Verified real local Qwen/Qwen2.5-0.5B-Instruct (rev 7ae557604adf67be50417f59c2c2f167def9a775, Apache-2.0, model.safetensors 988,097,824 B, SHA-256 fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe), 32/32 stage_a4 unit tests pass (0.437s; 8 new + 6 prefetch + 18 rt), preregistration written at 19:16:21 before run 19:21:12-19:23:07 JST (105.33s perf_counter span across policies, ~6.1-6.8 decode tok/s), and bit-exact recomputation of durations, cancel-acks, display gaps, user-reply latencies, stale tags, parser outputs, and all 6 controller gates (G1-G6 PASS). A3_BLOCKING: 3 jobs, 5 displayed (3 screen, 2 user), 1/3 replied (17729.85ms), 5 stale_user / 5 stale_screen, 2 stalls >3200ms, 1 non-cancel parse failure. A4_PREFETCH: 4 jobs, 2 displayed (0 screen, 2 user), 1/3 replied (11593.63ms), 0 stale, 4 discarded stale events, 1 non-cancel parse failure. A4_STREAM_CANCEL_REPLAN: 5 jobs, 4 displayed (0 screen, 4 user), 2/3 replied (7821.02ms, 7594.83ms; median 7707.93ms), TTFT_event median 7700.01ms (first-token median 1069.41ms), 3 real cancel acks [96.49, 17.74, 41.75]ms (median 41.75ms, max 96.49ms), 3 screen events protected in-flight user replies / 0 screen cancels, 0 stale_user / 0 stale_screen, 1 discarded stale event, 0 gaps <250ms, 1 display stall of 17712.96ms, 0 non-cancel / 3 cancel-truncated parse failures, 0% strict schema compliance. Honest smoke trial passes audit (passed=true), but G3 is NOT achieved (achieved=false).",
+      "verdict": "PASSED_INDEPENDENT_EVAL",
+      "evidence": [
+        "research/multi-character-dialogue/stage_a4/results/a4_g3_cpu_real_prereg.json",
+        "research/multi-character-dialogue/stage_a4/results/a4_g3_cpu_real_results.json",
+        "research/multi-character-dialogue/stage_a4/results/a4_g3_cpu_real_trace.jsonl",
+        "research/multi-character-dialogue/stage_a4/A4_G3_CPU_REAL_REPORT.md",
+        "research/multi-character-dialogue/stage_a4/scripts/a4_g3_cpu_real.py",
+        "git commit 6c06357 on branch t3/g3-cpu-research-retry-1, pushed to origin; worktree clean; canonical ledgers untouched",
+        "Model revision 7ae557604adf67be50417f59c2c2f167def9a775; weights sha256 fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe; license apache-2.0"
+      ],
+      "gpu_cu": 0,
+      "tokens": 0,
+      "model": "DeepSeek V4.1 Flash 1214",
+      "evaluator_model": "Gemini 4 Neon (high reasoning effort)",
+      "cycle": 4
+    },
+    {
+      "id": "cycle-45f1ac9e5be23fdff60b12888d0d2f30-5",
+      "date": "2026-12-22T11:02:08.053Z",
+      "goal_ids": [
+        "G1"
+      ],
+      "title": "Workflow v2 autonomous cycle 5",
+      "setup": "Implemented a small tokenizer-vocabulary SchemaFsm constrained decoder via transformers LogitsProcessor (no outlines/xgrammar/lmformatenforcer present) with token-budget feasibility masking, exact six-field schema (speaker, kind, text, emotion, timing, reply_to), strict fail-closed incremental parser with no defaults/fragment recovery, and paired 24 contexts x 3 seeds x 2 arms CPU experiment on cached Qwen/Qwen2.5-0.5B-Instruct float32. Also imported A4-G3-CPU-REAL-001 artifacts and hardened its IncrementalJsonEventParser to exact schema with cancel/truncation failure accounting. Pre-registered before primary execution; disclosed 3-call development pilot and amended prereg before the registered primary run (max_new_tokens 104, 8 threads, shorter text guidance, budget-aware grammar closure).",
+      "result": "G1 (Natural Japanese Conversation): 0 new experiments or quality metrics produced (A3 baseline unchanged: Qwen2.5-14B judge overall 3.25 vs C_normal 3.50, human eval 0/blocked). Submitted cycle targeted G10 (A4-G10-CONSTRAINED-001) on CPU-only Qwen2.5-0.5B-Instruct (0 GPU CU, $0 paid API) and is itself incomplete: 3/144 raw rows at turn end (9/144 on disk with PID 10292 still running), no aggregated results JSON, no FAILCLOSED-002 results artifact, no report, and 18 uncommitted files on t3/g10-constrained-json-decoding. Independent read-only audit verified decoder feasibility PASS (all_checks_passed=true) and 44/44 stage_a4 unit tests PASS (12.26s). In the first 7 primary raw rows inspected: baseline 0/4 strict pass (0 events), constrained 3/3 strict pass (2 events each), but 2/3 constrained rows hit max_new_tokens=104 and forced mid-verb Japanese truncation ('を拾') while marked malformed_or_truncated=false, and 1/3 verbatim echoed the user's question.",
+      "verdict": "FAILED_INDEPENDENT_EVAL",
+      "evidence": [
+        "research/multi-character-dialogue/stage_a4/results/a4_g10_constrained_prereg.json (amended prereg registered 2026-12-22T19:54:25+09:00, discloses initial prereg and 3-call pilot)",
+        "research/multi-character-dialogue/stage_a4/results/a4_g10_decoder_feasibility.json",
+        "research/multi-character-dialogue/stage_a4/results/a4_g10_constrained_raw.jsonl (partial 3 rows only)",
+        "research/multi-character-dialogue/stage_a4/results/a4_g10_dev2_raw.jsonl (2-call smoke: constrained strict=true events=2, baseline strict=false events=0)",
+        "research/multi-character-dialogue/stage_a4/scripts/a4_g10_schema.py",
+        "research/multi-character-dialogue/stage_a4/scripts/a4_g10_constrained.py",
+        "research/multi-character-dialogue/stage_a4/scripts/a4_g10_failclosed.py"
+      ],
+      "gpu_cu": 0,
+      "tokens": 0,
+      "model": "opencode-go/deepseek-v4.1-flash (DeepSeek V4.1 Flash 1214)",
+      "evaluator_model": "Gemini 4 Neon (High)",
+      "cycle": 5
+    },
+    {
+      "id": "cycle-45f1ac9e5be23fdff60b12888d0d2f30-6",
+      "date": "2026-12-22T11:34:20.363Z",
+      "goal_ids": [
+        "G3"
+      ],
+      "title": "Workflow v2 autonomous cycle 6",
+      "setup": "Implemented nearest-rank p95/p99 (ceil-rank, monotone >= median), per-emitted/per-displayed schema validation counters that can fail G5, and pending-user priority guard in PolicyRun._set_desired for A4_PREFETCH and A4_STREAM_CANCEL_REPLAN including cancel-ack state, with regression tests. Built deterministic SimRun replay comparing A3_BLOCKING/A4_PREFETCH/A4_STREAM_CANCEL_REPLAN on identical 24-seed schedules (screen bursts, user interrupts, cancel-ack screen revisions, silence), pre-registered gates and bootstrap CIs (B=2000) before execution, then independently recomputed every metric read-only from raw JSONL. Added bounded CPU 002 pre-registration+runner reusing fixed harness with offline CPU model, fixed seed, prefill-proxy/decode/TTFT reporting, raw trace, and independent trace audit.",
+      "result": "Independent read-only audit of commit 114c8eac2ff75aea86a2cf9bb0b204931c5f77f3 (origin/t3/g3-paired-replay-benchmark, clean worktree, 19 files strictly under stage_a4/, 0 canonical ledger edits vs parent 62611a3, 0 GPU CU, $0 paid API, 44/44 unit tests pass in 0.580s). (1) A4-G3-HARNESS-FIX-001: all 3 prior harness defects fixed and verified by 13/13 regression tests (monotonic nearest-rank p95/p99, dynamic per-emitted/displayed schema_valid counters wired into G5, _set_desired pending-user priority guard). (2) A4-G3-PAIRED-REPLAY-001 (24 paired seeds x 3 policies = 72 runs, 7,309 trace rows): bit-exact deterministic trace and bootstrap CI (B=2000) reproduction, 0 raw-timestamp stale-tag mismatches, 0 metric/gate mismatches; honest FAILED_GATES_NEGATIVE_RESULT (G1/G2/G6 PASS; G3/G4/G5 FAIL). A4_STREAM_CANCEL_REPLAN reply latency P50/P95/P99 = 2946.08/4339.74/4581.16ms (vs A4_PREFETCH 9319.89/13447.75/15531.72ms, A3_BLOCKING 60153.10/82783.24/89429.51ms), 0 stale lines (vs blocking 768 stale_user/720 stale_screen), cancel-ack P95 133.37ms (231 acks), pause-to-start P95 128.07ms, 65 blocked screen overwrites, 79 protected in-flight user replies, 0 screen cancels of user replies; FAILs on unreplied user rate 21.67% (26/120 superseded by rapid next user turn) vs blocking 0.0%, display-gap P95 7220.0ms (>5000ms gate; P99 7840ms, max 8160ms, 85 stalls >3200ms), and settled screen-commentary starvation 56/60 (93.33%, only 4 screen lines displayed). (3) A4-G3-CPU-REAL-002 (offline local Qwen/Qwen2.5-0.5B-Instruct float32 CPU, fixed seed 20261222, 10 user + 10 screen events): verified genuine weights (model.safetensors 988,097,824 B, SHA-256 fdf756fa...) and 222.87s monotonic perf_counter span across 22 jobs with verbatim greedy cross-policy matches, 0 parser mismatches, 0 raw-timestamp stale mismatches; all_controller_gates_passed=false (G2 FAIL: stream 9/10 unreplied > blocking 8/10 despite latency 12831.50ms vs blocking 34284.33ms/prefetch 16041.28ms). Stream had 0 stale lines, 0 malformed emitted/displayed, 0 non-cancel parse failures (10 cancel-truncated), cancel-ack median 77.95ms (max 147.79ms, n=10), 9 protected user replies, 1 fresh screen line displayed, 57.98s max display gap, 0% strict schema, ~192ms/tok decode, first-token proxy median 1229.85ms, first-complete-event TTFT median 11851.18ms. G3 remains RESEARCHING (achieved=false).",
+      "verdict": "PASSED_INDEPENDENT_EVAL",
+      "evidence": [
+        "Harness defects fixed with regression tests in research/multi-character-dialogue/stage_a4/scripts/a4_g3_cpu_real.py and test_a4_g3_cpu_real.py: nearest-rank p95/p99 monotonic (p95([100,200])=200.0 vs old 100.0), per-emitted/per-displayed malformed counters can fail G5, _set_desired protects pending current-epoch user_reply from screen_commentary overwrite in both A4 policies including cancel-ack window.",
+        "Paired replay pre-registered before execution: results/a4_g3_paired_replay_prereg.json sha256 69be9e501771...; 24 paired seeds x 3 policies = 72 runs, 7309 raw trace rows; aggregate metrics and bootstrap CIs in results/a4_g3_paired_replay_results.json.",
+        "Paired replay result FAILED_GATES_NEGATIVE_RESULT: G1 PASS (stream stale user/screen/total 0 vs blocking stale_user 768), G2 PASS (0 actual overwrites/orphans; stream blocked 65, prefetch 116), G3 FAIL (stream unreplied rate 0.2167 > blocking 0.0 despite p50/p95 bounds passing), G4 FAIL (stream gap P95 7220ms > 5000ms; P99 7840, max 8160), G5 FAIL (stream settled screen starvation 56/60 = 0.9333; only 4 fresh screen commentary lines), G6 PASS (231 cancel acks, ack P95 133.37ms, pause P95 128.07ms, 79 protected in-flight replies, 0 screen cancels of user replies).",
+        "Paired replay latency: stream P50/P95/P99 = 2946.08/4339.74/4581.16 ms (CI95 P50 2752.50-3096.03) vs prefetch 9319.89/13447.75/15531.72 ms and blocking 60153.10/82783.24/89429.51 ms; paired stream-minus-prefetch P50 CI95 [-8305.59,-4004.68] ms.",
+        "Real CPU 002 (Qwen2.5-0.5B-Instruct, CPU float32, CUDA_VISIBLE_DEVICES='', HF offline/local_files_only, seed 20261222, 10 user + 10 screen events, 20:18:45-20:22:40 JST): stream 0 stale user/screen, 10 cancel acks median 77.95ms max 147.79ms, 0 malformed emitted/displayed, parse failures 10 cancel-truncated/0 non-cancel, 1 fresh screen commentary line displayed (screen pacing evaluable=true but n=1 weak), reply latency 12831.50ms (1/10 replied), prefill+first-token proxy median 1229.85ms, decode/token median 192.18ms, TTFT complete-event median 11851.18ms; G2 failed (stream unreplied 9 > blocking 8). Blocking 9 stale user lines, 0 fresh screen commentary, 0% strict schema.",
+        "Audits: a4_g3_paired_replay_audit.json audit_passed true (0 mismatches, gate booleans match, forbidden imports [], canonical ledgers untouched, tests pass); a4_g3_cpu_real_002_audit.json audit_passed true (85/85 checks, canonical ledgers untouched, tests pass, GPU/API zeros).",
+        "Branch t3/g3-paired-replay-benchmark pushed to origin; commit 114c8eac2ff75aea86a2cf9bb0b204931c5f77f3; working tree clean; no canonical ledger diffs vs origin/research/multi-character-dialogue."
+      ],
+      "gpu_cu": 0,
+      "tokens": 0,
+      "model": "DeepSeek V4.1 Flash 1214 (opencode-go/deepseek-v4.1-flash)",
+      "evaluator_model": "Gemini 4 Neon (High)",
+      "cycle": 6
+    },
+    {
+      "id": "cycle-45f1ac9e5be23fdff60b12888d0d2f30-7",
+      "date": "2026-12-22T12:20:39.003Z",
+      "goal_ids": [
+        "G10"
+      ],
+      "title": "Workflow v2 autonomous cycle 7",
+      "setup": "Pre-registered paired CPU structural mechanism test: 12 held-out contexts (g10_h002-g10_h013, disjoint from development pilot g10_h001), 2 seeds (101,202), 2 arms (unconstrained compact-schema prompt baseline vs SchemaFsm constrained decoding), 48 calls total, max_new_tokens=160 validated by tokenizer/FSM feasibility, float32 CPU offline cached Qwen/Qwen2.5-0.5B-Instruct revision 7ae557604adf67be50417f59c2c2f167def9a775, 8 threads, 30-min hard stop. Final prompt manifest with text/hashes/token counts recorded before execution; natural_completion = strict_schema_pass AND ended_with_eos AND grammar_final_state_done (constrained) AND NOT budget_forced_truncation. FAILCLOSED-002 replay over all 48 repaired raw rows plus G3 raw rows and targeted token-limit/mid-word-cut/malformed streams; truncation-vs-validity diagnostic reports per-event text endings for flagged truncations; independent read-only audit recomputes hashes, token counts, rates, gates, confusion matrices, tests, and provenance from raw JSONL.",
+      "result": "A4-G10-REPAIR-001 (48 paired CPU calls, Qwen2.5-0.5B-Instruct float32, max_new_tokens=160, 12 held-out contexts g10_h002-g10_h013 x 2 seeds [101,202], 1472.94s): Constrained SchemaFsm (n=24) strict_schema=24/24 (100.0%, Gate A PASS), natural_completion=7/24 (29.17%, Gate B FAIL <0.90), >=2 natural events=4/24 (16.67%, Gate C FAIL <0.90), malformed_or_truncation=0/24 (0.0%, Gate D PASS), zero_event=0/24 (0.0%, Gate E PASS), misclassified_truncations=0 (Gate F PASS), hit_max_new_tokens=9/24 (37.5%), ended_with_eos=false 9/24 (37.5%), budget_forced_truncation=17/24 (70.83%), grammar_final_state_done=15/24 (62.5%), 40/40 valid events (hist 1:12, 2:8, 3:4). Baseline (n=24) strict_schema=0/24 (all 24 code-fenced; 0/24 even if fences stripped), natural_completion=0/24, zero_event=24/24, hit_max_new_tokens=13/24 (54.17%). FAILCLOSED-002 (60 raw outputs: 12 G3 + 48 repair + synthetic streams): 0 malformed emissions, complete_event_counts_match_reparse=true, all_failclosed_checks_passed=true. Diagnostic: 30 flagged truncations (13 baseline + 17 constrained), 17 hidden by JSON closure, 0 misclassified natural successes. Unit tests: 47/47 passed.",
+      "verdict": "PASSED_INDEPENDENT_EVAL",
+      "evidence": [
+        "Pre-registration A4-G10-REPAIR-001 registered 2026-12-22T20:46:42+09:00 before model execution; prompt manifest SHA-256 ea713672377843826ab72611323fb975f0e49c5183407a7f36d0e6215738ebfe matches prereg and results; prompt text contains 5〜25字目安 and lacks old 20〜45字目安.",
+        "Raw JSONL contains 48 calls = 12 contexts g10_h002..g10_h013 x 2 seeds [101,202] x 2 arms, pairing_ok=true, no pilot g10_h001.",
+        "Constrained metrics: strict_schema_pass 24/24 (100%), natural_completion 7/24 (29.17%), >=2 natural events 4/24 (16.67%), zero_event 0/24, malformed_or_truncation 0/24, hit_max_new_tokens 9/24 (37.5%), ended_with_eos_false 9/24 (37.5%), budget_forced_truncation 17/24 (70.83%), grammar_final_state_done 15/24 (62.5%), misclassified_truncation_count 0, per-event validity 40/40 (100%).",
+        "Baseline metrics: strict_schema_pass 0/24 (0%), natural_completion 0/24, zero_event 24/24 (100%), malformed_or_truncation 24/24 (100%), hit_max_new_tokens 13/24 (54.17%), ended_with_eos_false 13/24 (54.17%), budget_forced_truncation 13/24 (54.17%).",
+        "Pre-registered gates: A strict schema (>=1.00) passed=1.00; B natural completion (>=0.90) failed=0.2917; C >=2 natural events (>=0.90) failed=0.1667; D malformed/truncation (<=0.02) passed=0.00; E zero-event (<=0.02) passed=0.00; F zero misclassified truncations (==0) passed=0. all_primary_gates_passed=false; achieved_claim=false.",
+        "FAILCLOSED-002 raw outputs checked 60 (12 G3 + 48 repair); malformed_emitted_events_total=0; complete_event_counts_match_reparse=true; truncation diagnostic hidden_by_json_closure_count=17 with per-event text endings (e.g., constrained g10_h002 seed101 tail 前を横切た, seed202 tail 子を追いか, g10_h004 seed101 event2 tail ないかドキ); no truncated call reported natural success.",
+        "Independent audit recomputed prompt hashes/token counts and rates from raw JSONL; no GPU used, paid_api_usd=0, canonical_ledger_edits=[], stage_a3_edits=[], 47/47 tests passed; branch t3/g10-cpu-repair-experiment pushed at d8390a2 (repair commit e5e0a00).",
+        "Run elapsed 1472.94s (within 30-min hard stop), complete_run=true, stopped_due_to_timebox=false; CPU float32, cached local model, offline, CUDA unavailable."
+      ],
+      "gpu_cu": 0.99,
+      "tokens": 0,
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "evaluator_model": "Gemini Neon (High reasoning effort)",
+      "cycle": 7
+    },
+    {
+      "id": "A4-E1-GPU-001",
+      "date": "2026-12-22",
+      "goal_ids": [
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6"
+      ],
+      "title": "A4-E1 fresh-context 3-method dialogue comparison on actual T4 GPU",
+      "setup": "T4 14.56GiB, Qwen3-8B 4bit float16 teacher, batch4 n_ctx8 offset200 max_new_tokens460; Qwen2.5-14B-Instruct 4bit judge; methods C_normal/D_A3/D_A4",
+      "result": "teacher completed 72 records (76,119 in/23,364 out, 1692.1s, ~13.8 tok/s); judge 24 dialogues completed (22,815 in/2,100 out); strict json C 24/24, D_A3 7/24, D_A4 18/24; visible spoken C96/D_A3 43/D_A4 46; judge overall C 3.50, D_A3 3.25, D_A4 3.25; joke_fresh C2.5, D_A3 2.125, D_A4 2.5; interaction C3.625, D_A3 3.25, D_A4 3.5; user explicit reply C0.5, D_A3 0.5, D_A4 0.167; example mimicry 0 all; T4 stopped; CU 1.29; balance 258.17->256.88",
+      "verdict": "GPU_ACTUAL_EXPERIMENT_COMPLETED_MIXED_NEGATIVE",
+      "evidence": [
+        "stage_a4/A4_E1_GPU_REPORT.md",
+        "stage_a4/results/a4_e1_metrics.json",
+        "stage_a4/data/e1_teacher.jsonl",
+        "stage_a4/data/e1_judge.jsonl"
+      ],
+      "gpu_cu": 1.29,
+      "tokens": 124398
     }
   ],
   "next_experiments": [
