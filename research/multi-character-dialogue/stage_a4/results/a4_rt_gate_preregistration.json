@@ -1,0 +1,70 @@
+{
+  "schema": "a4_rt_gate_preregistration_v1",
+  "goal_id": "G3",
+  "title": "A4-RT-GATE-001: pre-registered acceptance gates for CPU-only runtime replay/streaming experiments",
+  "created_date": "2026-12-22",
+  "pre_registered_before_experiment_run": true,
+  "evidence_label": "simulated_controller_only_cpu_no_gpu_no_paid_api",
+  "scope_note": "These gates isolate controller/scheduler/parser latency, TTFT, display pacing, and stale-line behaviour from real model generation. Passing them can only record G3 as controller-verified/GPU-validation-blocked; G3 must NOT be marked achieved from simulation alone. Semantic naturalness and screen-fit are out of scope for this gate.",
+  "provenance_requirements": {
+    "a3_trace_path": "stage_a3/data/realtime/realtime.jsonl",
+    "a3_trace_access": "read_only",
+    "expected_counts": {
+      "generation_calls": 43,
+      "generation_latency_s_mean": 38.28,
+      "generation_latency_s_min": 28.4,
+      "generation_latency_s_max": 42.81,
+      "displayed_events": 90,
+      "generated_accepted_events": 106,
+      "user_interrupts": 14,
+      "screen_events": 59
+    },
+    "require_sha256": true,
+    "require_abort_on_mismatch": true
+  },
+  "policies": [
+    "A3_BLOCKING",
+    "A4_E2_PREFETCH",
+    "A4_RT_IMMEDIATE_CANCEL_REPLAN"
+  ],
+  "gates": {
+    "G1_ZERO_STALE_LINES": {
+      "definition": "No displayed line/event whose generation epoch (world_revision, interrupt_epoch) predates the latest user interrupt or screen/revision change may be displayed after that change. Stale-burst = displaying >=2 events belonging to a superseded epoch within 250ms after an interrupt/revision change.",
+      "applies_to": ["A4_E2_PREFETCH", "A4_RT_IMMEDIATE_CANCEL_REPLAN", "STREAMING_PREFETCH"],
+      "threshold": "stale_displayed_count == 0 and stale_burst_count == 0 in every replay and stream scenario; baseline A3_BLOCKING is expected to fail (reported, not gated as pass)."
+    },
+    "G2_FAIL_CLOSED_PARSE": {
+      "definition": "No event is emitted or displayed unless its full JSON object parsed and validated. Malformed input, invalid JSON, and truncated incomplete objects must produce zero emitted/displayed events for the failing object; incomplete partial buffers are discarded. Stream failure increments parse_failure_count and does not fabricate events.",
+      "threshold": "malformed_and_truncated_cases_emitted_events == 0 and malformed_and_truncated_cases_displayed_events == 0 and fabricated_events == 0; malformed/truncated inputs detected as failure (parse_failure_count >= 1)."
+    },
+    "G3_LATENCY_IMPROVEMENT": {
+      "definition": "Under identical timing traces/chunk schedules: (a) TTFT = time from generation start to first complete validated event emitted (blocking batch emits only at generation end); (b) end-to-end user-reply latency = time from user event arrival to first displayed line replying to that user; (c) display-stall latency / explicit user-reply latency in replay.",
+      "thresholds": {
+        "streaming_ttft_vs_blocking_ms": "streaming TTFT < blocking TTFT in normal, burst, slow-tail, user_interrupt, screen_change scenarios (strictly lower by > 0 ms)",
+        "streaming_end_to_end_reply_vs_blocking_ms": "streaming prefetch end-to-end user reply latency < blocking batch and < non-streaming prefetch in user_interrupt scenario",
+        "replay_user_reply_latency": "A4_RT_IMMEDIATE_CANCEL_REPLAN mean explicit user-reply latency < A4_E2_PREFETCH mean < A3_BLOCKING mean under identical trace",
+        "replay_ttft_or_first_availability": "A4 policies' mean time from user interrupt to next fresh generation start <= A4_RT_IMMEDIATE_CANCEL_REPLAN (cancel) and non-streaming prefetch does not increase mean reply latency vs A3 blocking"
+      }
+    },
+    "G4_DISPLAY_PACING_BAND": {
+      "definition": "Display gap = ms between consecutive displayed spoken/silence events while the next event is already queued (non-stall gap). Stall gap = gap caused by empty queue waiting for generation, reported separately and excluded from pacing-band pass/fail.",
+      "declared_band_ms": [250, 3200],
+      "threshold": "100% of non-stall inter-event display gaps within [250, 3200] ms in replay and stream scenarios; no stale burst; in burst scenario consecutive display gaps >= 250 ms."
+    },
+    "G5_DETERMINISM": {
+      "seeds": [0, 1, 2],
+      "definition": "Canonical JSON hash of metrics for each policy/scenario must be identical across seeds (seeded chunk jitter must not change event-completion timestamps or displayed metrics).",
+      "threshold": "identical canonical metric hashes across all 3 seeds for every policy and scenario."
+    },
+    "G6_SENSITIVITY": {
+      "scales": [0.75, 1.0, 1.25],
+      "definition": "Scale observed generation durations by 0.75 (optimistic), 1.0 (median), 1.25 (pessimistic) in the replay trace (and generative chunk timing in stream scenarios for TTFT direction).",
+      "threshold": "G1 and direction of G3 latency ordering (immediate-cancel < prefetch < A3 blocking for explicit reply latency; streaming TTFT < blocking TTFT for all scenarios) hold at every scale."
+    }
+  },
+  "real_model_validation": {
+    "experiment_id": "A4-RT-REAL-002",
+    "status_not_executed": "conditional_gpu_required",
+    "rule": "Only if CPU gates pass, instrument the realtime harness with the same timestamp schema and run a bounded fresh-context realtime trial on an available L4. If GPU remains unavailable, record G3 as controller-verified/GPU-validation-blocked rather than achieved."
+  }
+}

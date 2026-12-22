@@ -1,13 +1,13 @@
 {
   "schema": "engawa-live-status-v1",
-  "updated_jst": "2026-12-22T16:40:00+09:00",
+  "updated_jst": "2026-12-22T18:40:00+09:00",
   "runId": "45f1ac9e5be23fdff60b12888d0d2f30",
   "workflow": "engawa-autonomous-research",
   "workflow_version": 3,
-  "run_status": "waiting_agent",
-  "current_cycle": 2,
-  "current_agent": "research-2",
-  "current_experiment": "Cycle2 independent-eval-2 running after research-2 completed (A4-RT-REPLAY-001 CPU replay/prefetch controller)",
+  "run_status": "waiting_agent research-4 (cycle 4)",
+  "current_cycle": 4,
+  "current_agent": "research-4",
+  "current_experiment": "Cycle4 G3 continuation (CPU/GPU gated research)",
   "model_roles": {
     "researcher": "opencode-go/deepseek-v4.1-flash",
     "evaluator": "antigravity/gemini-4-neon (failed to open provider session in cycle1)",
@@ -49,7 +49,9 @@
     "A3 complete",
     "A4-DIAG-001 realtime diagnostics",
     "A4-E2 prefetch unit tests 6/6",
-    "Workflow v2/v3 mock + real agent smoke; cycle1 ledger update (evaluation FAIL due timeouts)"
+    "Workflow v2/v3 mock + real agent smoke; cycle1 ledger update (evaluation FAIL due timeouts)",
+    "Cycle2 A4-RT-REPLAY/streaming PASS independent eval (b6f5181, 24/24 tests, controller-only)",
+    "Cycle2 artifacts saved into research branch"
   ],
   "failed_experiments": [
     "A4-E1 GPU T4 OOM/bf16 too slow; L4 allocation hung",

@@ -197,7 +197,7 @@ let researchWorkflowDef;
 researchWorkflowDef = workflow(
   LEGACY_WORKFLOW,
   {
-    version: 3,
+    version: 4,
     payload: InputSchema,
     concurrency: 1,
     resumeAfter: ["5 minutes", "20 minutes", "80 minutes"],
@@ -231,7 +231,7 @@ researchWorkflowDef = workflow(
     yield* title(`Engawa autonomous research v2: ${mode}${payload.scenario ? " / " + payload.scenario : ""}`);
     yield* tags(["engawa", "research", "v2", mode]);
 
-    const policy = yield* step("policy", { returns: AnySchema }, Effect.sync(() => ({ workflow: WORKFLOW, version: 3, mode, modelPolicy: MODEL_POLICY, budgetPolicy: BUDGET_POLICY, roleModels: ROLE_MODELS, repo: repoDir })));
+    const policy = yield* step("policy", { returns: AnySchema }, Effect.sync(() => ({ workflow: WORKFLOW, version: 4, mode, modelPolicy: MODEL_POLICY, budgetPolicy: BUDGET_POLICY, roleModels: ROLE_MODELS, repo: repoDir })));
 
     if (mode === "validate") {
       const ld = yield* step("validate-load-ledgers", { returns: AnySchema }, Effect.sync(() => loadLedgers(repoDir)));
@@ -445,7 +445,7 @@ researchWorkflowDef = workflow(
         project: PROJECT_ID,
         workspace: { type: "worktree", baseRef: "origin/research/multi-character-dialogue", startFromOrigin: true },
         model: ROLE_MODELS.researcher, runtimeMode: "full-access", interactionMode: "default",
-        title: `Engawa v2 research C${cycle} ${selectedGoal}`, timeout: gpuForThis ? "90 minutes" : "20 minutes", returns: ResearchSchema,
+        title: `Engawa v2 research C${cycle} ${selectedGoal}`, timeout: gpuForThis ? "60 minutes" : "15 minutes", returns: ResearchSchema,
         brief: `Goal ${selectedGoal}: ${goalObj.title || ""}\nTriage rationale: ${tri.value.rationale}\nExperiments: ${JSON.stringify(tri.value.experiments)}\nEvidence: ${JSON.stringify(tri.value.evidence)}\nBudget policy: ${JSON.stringify(BUDGET_POLICY)}\nCurrent Colab session: ${gpuForThis ? gpuSession + " (" + gpuType + ")" : "NONE (CPU-only, do NOT start GPU, do NOT call Colab)"}\nGPU rules: ${gpuForThis ? "Use only the provided Colab session. T4 must use float16 compute, never bfloat16; start with small pilot batch 1-2 and tune max_new_tokens/batch/model size. Check actual usage before heavy work; stop before remaining research CU <0.5 or balance <30 CU; never stop other sessions." : "GPU disabled for this cycle; do CPU-only work (prompt/schema design, log analysis, local evaluation, JVM tests, OSS audit, non-blocking code)."}\nRules: no paid API, no main merge, no release, no Irodori TTS, work only in your worktree, commit/push your work branch, do not modify canonical ledgers (workflow updates them). If prior attempts failed, choose a genuinely different approach. Return ResearchSchema JSON with honest metrics; achievedClaim only with strong verifiable evidence. State your model.`
       }));
       let researchResult = researchRun.outcome === "done" ? researchRun.value : null;
@@ -480,7 +480,10 @@ researchWorkflowDef = workflow(
         });
         if (evalFb.outcome === "done") { evalOutcome = evalFb.value; evaluatorModelUsed = evalFb.value.model || "opencode-go/deepseek-v4.1-flash(fallback)"; }
         else {
-          return yield* stop("independent_evaluation_failed: " + evalTry.reason + " | fallback: " + evalFb.reason);
+          evalOutcome = { verdict: "UNVALIDATED", passed: false, achieved: false, goalId: selectedGoal,
+            metricsSummary: "Independent evaluation unavailable (primary: " + String(evalTry.reason || "").slice(0, 160) + " | fallback: " + String(evalFb.reason || "").slice(0, 160) + "); saved as UNVALIDATED and continuing other research.",
+            findings: ["independent evaluation unavailable; result not verified"], nextRecommendation: "retry alternative evaluation or continue other goals; do not mark achieved", model: "none(unvalidated)" };
+          evaluatorModelUsed = "none(unvalidated)";
         }
       }
 

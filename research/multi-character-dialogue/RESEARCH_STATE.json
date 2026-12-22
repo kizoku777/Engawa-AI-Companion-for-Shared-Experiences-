@@ -1,6 +1,6 @@
 {
   "schema": "engawa-multi-character-dialogue-research-state-v2",
-  "updated": "2026-12-22T07:23:47.637Z",
+  "updated": "2026-12-22T08:37:04.425Z",
   "branch": "research/multi-character-dialogue",
   "base_commit_stage_a2": "a99c234540043fbd2ea1735bfc6a40ebbf3228a8",
   "stage_a2_commit": "a99c234540043fbd2ea1735bfc6a40ebbf3228a8",
@@ -36,7 +36,7 @@
     "v2": true,
     "file": "~/.t3/workflows/engawa-autonomous-research.ts",
     "lastRun": "45f1ac9e5be23fdff60b12888d0d2f30",
-    "lastCycle": 1
+    "lastCycle": 3
   },
   "budget": {
     "gpu_cap_total_cu": 80,
@@ -147,7 +147,7 @@
     "A4-E1 GPU execution blocked: T4 14.56GiB OOM at batch12 and bf16 compute emulation extremely slow; L4 allocation hung twice >150s; 0 outputs, 0.36 CU spent; retry with L4 or T4 fp16 when available."
   ],
   "next_priority": [
-    "Restore git remote access and worktree provisioning, then rerun the research cycle with a realistic time budget. Execute A4-RT on an available L4 (not T4 without fp16 compute) using the non-blocking prefetch controller, immediate user-interrupt cancel/replan, and a streaming prototype. Instrument and report TTFT and end-to-end response latency separately from generation time, display-gap distribution, count/rate of stale lines, and user-interrupt latency on a realtime run; do not mark G3 achieved until those measurements demonstrate lower latency and appropriate pacing without stale lines."
+    "1) Keep G3 status as RESEARCHING (not achieved). Do not merge the uncommitted retry worktree as-is: revert canonical ledger edits inside the feature branch, and either fix the two a4_g3_cpu_retry.py bugs (keep generation slot busy until duration_ms or model realistic single-event decode time; separate screen_epoch from user_interrupt_epoch) or consolidate onto the already-committed t3/a4-realtime-replay-streaming (b6f5181) codebase rather than duplicating CPU trace replays. 2) Restore git remote access / worktree provisioning so primary research cycles do not fail on fetchRemote. 3) Advance G3 past simulation by executing a real bounded streaming + immediate-cancel + user-reply-protected runtime run (A4-RT-REAL-002 on L4 GPU when available, or a provisioned small quantized CPU model) with timestamped TTFT, end-to-end reply latency, cancel-ack latency, display-gap distribution, and stale-epoch tags measured separately from total generation duration."
   ],
   "artifact_index": {
     "stage_a3": "research/multi-character-dialogue/stage_a3/README_STAGE_A3.md",

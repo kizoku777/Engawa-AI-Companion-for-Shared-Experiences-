@@ -1,6 +1,6 @@
 {
   "schema": "engawa-experiment-ledger-v1",
-  "updated": "2026-12-22T07:23:47.637Z",
+  "updated": "2026-12-22T08:37:04.425Z",
   "branch": "research/multi-character-dialogue",
   "base_commit_stage_a2": "a99c234540043fbd2ea1735bfc6a40ebbf3228a8",
   "stage_a3_commit": "aa8073f73dda28f78c8db049116c9b6f2c671ed0",
@@ -240,6 +240,57 @@
       "model": "",
       "evaluator_model": "DeepSeek V4.1 Flash 1214",
       "cycle": 1
+    },
+    {
+      "id": "cycle-45f1ac9e5be23fdff60b12888d0d2f30-2",
+      "date": "2026-12-22T07:40:20.416Z",
+      "goal_ids": [
+        "G3"
+      ],
+      "title": "Workflow v2 autonomous cycle 2",
+      "setup": "1) Pre-registered gates before running experiments (a4_rt_gate_preregistration.json). 2) Extended a4_prefetch_controller.py with optional injected virtual scheduler and optional cancel_inflight policy (default A4-E2 behavior preserved). 3) Built clock-injected deterministic replay harness around the controller using the read-only A3 a3d timing trace with sha256/count provenance checks, comparing A3_BLOCKING, A4_E2_PREFETCH, A4_RT_IMMEDIATE_CANCEL_REPLAN across scales 0.75/1.00/1.25 and seeds 0/1/2. 4) Built IncrementalEventEmitter (complete validated JSON events only, fail-closed on malformed/truncated), decoupled streaming display scheduler, and synthetic timed chunk traces for normal/burst/slow_tail/user_interrupt/screen_change comparing blocking batch, nonstream prefetch, and streaming prefetch. 5) Evaluated preregistered gates honestly without model/GPU; labelled all results simulated/controller-only.",
+      "result": "CPU-only simulated/controller-only evaluation verified bit-exact against commit b6f5181 on t3/a4-realtime-replay-streaming (0 GPU CU, $0 API, 24/24 unit tests passing). Provenance verified on read-only stage_a3/data/realtime/realtime.jsonl (sha256 747ba8166ea5745e87a892246b21999492fe48b2a00c9271aa851be431bcb6e2; 43 gens, mean 38.28s, min 28.4s, max 42.81s, 90 displayed, 106 accepted, 14 user interrupts, 59 screen events). Replay scale 1.00 (simulated): A3_BLOCKING explicit reply mean 84.17s (n=13, 1 unreplied, 41 stale, stale-before-reply max 4); A4_E2_PREFETCH 148.25s (n=10, 4 unreplied, 0 stale, 31 stale batches discarded); A4_RT_IMMEDIATE_CANCEL_REPLAN 59.57s (n=14, 0 unreplied, 0 stale, 0ms virtual fresh-start/cancel-ack, 69/69 cancels, 105 gen calls). Synthetic streaming scale 1.00: STREAMING_PREFETCH TTFT 3500ms vs 38000ms blocking (normal/user_interrupt/screen_change), 1200 vs 2500ms (burst), 2500 vs 38250ms (slow_tail); user_interrupt reply 3500ms streaming vs 68000ms nonstream vs 73110ms blocking (4 stale blocking vs 0 A4); min consecutive display gap 380.0ms across all runs (0 <250ms). Pre-registered gates: G1/G2/G4/G5 PASS, G3/G6 FAIL (all_cpu_gates_passed=false due to E2<A3 ordering failing). Real-model trial A4-RT-REAL-002 not executed; G3 remains RESEARCHING (achieved=false).",
+      "verdict": "PASSED_INDEPENDENT_EVAL",
+      "evidence": [
+        "Pre-registration written before experiment run: stage_a4/results/a4_rt_gate_preregistration.json",
+        "provenance trace sha256 747ba8166ea5745e87a892246b21999492fe48b2a00c9271aa851be431bcb6e2; verified counts 43 generations, mean 38.28s, min 28.4s, max 42.81s, 90 displayed, 106 accepted, 14 user interrupts, 59 screen events, 1645.83s generation / 1820.99s wall",
+        "Replay results: stage_a4/results/a4_rt_replay_results.json (scale 1.00 A3_BLOCKING 84.17s mean reply/41 stale; A4_E2_PREFETCH 148.25s/0 stale/4 unreplied; A4_RT_IMMEDIATE_CANCEL 59.57s/0 stale/0 unreplied/fresh-start 0ms/69 cancels ack 0ms)",
+        "Stream results: stage_a4/results/a4_rt_stream_results.json (normal TTFT 38000 vs 3500ms; slow_tail 38250 vs 2500ms; user reply 73110/68000/3500ms; screen-change ack 73110/68000/3500ms; stale 4 blocking vs 0 A4; non-stall out-of-band 0)",
+        "Gate results: stage_a4/results/a4_rt_gate_results.json (all_cpu_gates_passed=false, failed_gates=[G3_LATENCY_IMPROVEMENT_G6_SENSITIVITY], achievedClaim=false, real_model_validation.executed=false)",
+        "Report: stage_a4/A4_RT_REPORT.md; commit b6f5181 pushed to t3/a4-realtime-replay-streaming; no canonical ledgers modified; zero GPU/paid API usage this cycle"
+      ],
+      "gpu_cu": 0,
+      "tokens": 0,
+      "model": "DeepSeek V4.1 Flash 1214 (opencode-go/deepseek-v4.1-flash)",
+      "evaluator_model": "Gemini 4 Neon (High)",
+      "cycle": 2
+    },
+    {
+      "id": "cycle-45f1ac9e5be23fdff60b12888d0d2f30-3",
+      "date": "2026-12-22T08:37:04.425Z",
+      "goal_ids": [
+        "G3"
+      ],
+      "title": "Workflow v2 autonomous cycle 3",
+      "setup": "CPU-only deterministic virtual-time replay (stage_a4/scripts/a4_g3_cpu_retry.py) over the read-only A3 realtime trace (SHA-256/count provenance: 43 gens, 90 displayed, 14 user interrupts, 59 screen events, mean generation 38.28s). Compares A3_BLOCKING, A4_PREFETCH (immediate queue discard + epoch invalidation, no cancel), and A4_CANCEL_STREAM (immediate cancel/restart + simulated incremental event stream with assumed TTFT fraction, default 0.10). Includes sensitivity over scale 0.75/1.00/1.25 and TTFT fraction 0.10/0.25/0.50, determinism hashes, and unit tests. Records failure reason and alternative method in report/ledgers. No GPU, no paid API, no model/network; CPU small-model leg not run because llama_cpp is absent and no small quantized model is cached.",
+      "result": "Read-only independent eval of A4-G3-CPU-RETRY-001 (0 GPU CU, $0 API, 0 model tokens) in uncommitted worktree t3-0900d7d7-e823074ad9259e3d (branch t3/g3-cpu-research-retry, base 4fe3a09). Verified: 8/8 claimed files exist (uncommitted), A3 trace SHA-256/counts match (43 gens, mean 38.28s, 90 displayed, 14 user interrupts, 59 screen events), 13/13 unit tests pass (0.091s), in-memory recomputation matches a4_g3_cpu_retry_results.json bit-for-bit, llama_cpp absent, HF cache has only Qwen3-8B/Qwen3-VL-2B as LLMs. Scale 1.00 simulated: A3_BLOCKING reply mean 61.03s (1 unreplied, 73 stale, stale-before-reply max 4, TTFT 38.06s); A4_PREFETCH reply mean 122.16s (8 unreplied, 0 stale); A4_CANCEL_STREAM (assumed 10% TTFT) reply mean 6.65s (0 unreplied, 0 stale, TTFT 3.82s vs gen 38.24s, 143 display stalls mean 12.28s, min gap 1822.7ms, 0 <250ms). Not passed/not achieved: work is uncommitted with canonical ledger edits, two simulation bugs distort metrics (19/54 completed A4_CANCEL_STREAM gens exit 10x early at ttft_ms when n_events==1; A3_BLOCKING stale_displayed_after_user_interrupt=73 misattributes 40 screen-only stale lines vs 33 true user-stale), and no real-model measurement exists.",
+      "verdict": "FAILED_INDEPENDENT_EVAL",
+      "evidence": [
+        "research/multi-character-dialogue/stage_a4/A4_G3_CPU_RETRY_REPORT.md",
+        "research/multi-character-dialogue/stage_a4/scripts/a4_g3_cpu_retry.py",
+        "research/multi-character-dialogue/stage_a4/scripts/test_a4_g3_cpu_retry.py",
+        "research/multi-character-dialogue/stage_a4/results/a4_g3_cpu_retry_results.json",
+        "research/multi-character-dialogue/EXPERIMENT_LEDGER.json (A4-G3-CPU-RETRY-001)",
+        "research/multi-character-dialogue/GOAL_REGISTRY.json (G3 current_measurement/unresolved/next_experiment)",
+        "research/multi-character-dialogue/RESEARCH_STATE.json (a4_attempt.cpu_retry)",
+        "research/multi-character-dialogue/LIVE_STATUS.json (g3_cpu_retry)",
+        "A3 trace provenance: stage_a3/data/realtime/realtime.jsonl sha256 747ba8166ea5745e87a892246b21999492fe48b2a00c9271aa851be431bcb6e2; metrics sha256 305d6b21a75e2f098d74402d544026a4712b3ac6b722175b6637726c600790af"
+      ],
+      "gpu_cu": 0,
+      "tokens": 0,
+      "model": "DeepSeek V4.1 Flash 1214",
+      "evaluator_model": "Gemini 4 Neon (high reasoning effort)",
+      "cycle": 3
     }
   ],
   "next_experiments": [
