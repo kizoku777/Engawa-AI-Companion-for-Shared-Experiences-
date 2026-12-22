@@ -444,10 +444,40 @@ class TestE2AndReview(unittest.TestCase):
         review = {"verdict": "PASS"}
         ok = G.final_achieved(screen, None, e2, review, research_evidence=True)
         self.assertTrue(ok["achieved_claim"])
+        self.assertTrue(ok["interrupt_evidence_ok"])
         self.assertFalse(G.final_achieved(screen, None, e2, {"verdict": "PENDING"}, True)["achieved_claim"])
         self.assertFalse(G.final_achieved(screen, None, {"verdict": "FAIL"}, review, True)["achieved_claim"])
         self.assertFalse(G.final_achieved({"verdict": "NEAR_MISS"}, None, e2, review, True)["achieved_claim"])
         self.assertFalse(G.final_achieved(screen, None, e2, review, False)["achieved_claim"])
+
+    def test_final_achieved_rejects_non_event_e2_pass_without_interrupt_evidence(self):
+        # Frozen prereg e2.verdict_rule allows D to win when E/F/G fail the
+        # 100ms interrupt gate. That E2 PASS must NOT be enough for G18
+        # achieved=true because no event method demonstrated interrupt latency.
+        screen = G.evaluate_screen(pass_screen_rows(), self.prereg)
+        e2_non_event = G.evaluate_e2(self.make_e2_rows(interrupt=180.0), self.prereg)
+        self.assertEqual(e2_non_event["verdict"], "PASS")
+        self.assertEqual(e2_non_event["winner_method"], "D")
+        self.assertIn("event_methods", e2_non_event)
+        self.assertEqual(e2_non_event["event_methods"], ["E", "F", "G"])
+        self.assertFalse(G.e2_has_event_interrupt_evidence(e2_non_event))
+        res = G.final_achieved(screen, None, e2_non_event, {"verdict": "PASS"}, research_evidence=True)
+        self.assertFalse(res["achieved_claim"])
+        self.assertFalse(res["interrupt_evidence_ok"])
+        self.assertTrue(res["e2_pass"])
+        self.assertIn("e2_interrupt_evidence_not_demonstrated", res["reasons"])
+        # No method_evals at all (e.g. minimal/legacy summary) fails closed.
+        self.assertFalse(G.e2_has_event_interrupt_evidence({"verdict": "PASS"}))
+        self.assertFalse(G.final_achieved(screen, None, {"verdict": "PASS"}, {"verdict": "PASS"}, True)["achieved_claim"])
+        # Event method with no interrupt sample is not eligible evidence.
+        rows_no_sample = self.make_e2_rows(interrupt=60.0)
+        for r in rows_no_sample:
+            if r["e2_method"] in ("E", "F", "G"):
+                r.pop("interrupt_processing_ms", None)
+        e2_no_samples = G.evaluate_e2(rows_no_sample, self.prereg)
+        self.assertEqual(e2_no_samples["winner_method"], "D")
+        self.assertFalse(G.e2_has_event_interrupt_evidence(e2_no_samples))
+        self.assertFalse(G.final_achieved(screen, None, e2_no_samples, {"verdict": "PASS"}, True)["achieved_claim"])
 
     def test_cli_plan_stage_no_model(self):
         r = subprocess.run([sys.executable, str(HERE / "run_a4_g18_staged.py"), "--stage", "plan"],
@@ -470,6 +500,8 @@ class TestE2AndReview(unittest.TestCase):
         self.assertEqual(c["args"][c["args"].index("--stage") + 1], "screen")
         self.assertTrue(any("g18_staged_preregistration_v2.json" in a for a in c["args"]))
         self.assertIn("g18_staged_preregistration_v2.json", p["prereg_path"])
+        pin_idx = c["args"].index("--expected-prereg-sha256")
+        self.assertEqual(c["args"][pin_idx + 1], W.EXPECTED_PREREG_V2_SHA256)
         self.assertFalse(any("run_a4_e2_bench.py" == c["script"] or "run_a4_latency_bench.py" == c["script"] for c in p["commands"]))
 
 

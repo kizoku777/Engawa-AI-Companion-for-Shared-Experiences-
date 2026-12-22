@@ -709,6 +709,7 @@ def evaluate_e2(rows: list[dict[str, Any]], prereg: dict[str, Any],
         "method_evals": method_evals,
         "winner_method": winner,
         "eligible_methods": [m for m, _ in eligible],
+        "event_methods": sorted(event_methods),
         "research_evidence": bool(research_evidence),
     }
 
@@ -894,6 +895,44 @@ def evaluate_review(review_packet: dict[str, Any], ratings_doc: dict[str, Any],
     }
 
 
+def e2_has_event_interrupt_evidence(e2_eval: dict[str, Any] | None) -> bool:
+    """True only when an E2 event method (E/F/G) actually demonstrated the
+    G18 interrupt target with a valid sample and passed all method gates.
+
+    Frozen preregistration verdict_rule allows a non-event method (A-D) to win
+    E2 when every event method fails its interrupt gates. That is a valid E2
+    winner report, but it is NOT G18 interrupt evidence: a non-event winner
+    must not by itself satisfy the achievement criteria. This guard is applied
+    only to the final achievement claim; it does not change E2 PASS/FAIL.
+    """
+    if not isinstance(e2_eval, dict):
+        return False
+    event_methods = e2_eval.get("event_methods") or ["E", "F", "G"]
+    method_evals = e2_eval.get("method_evals") or {}
+    by_method = e2_eval.get("by_method") or {}
+    for method in event_methods:
+        ev = method_evals.get(method)
+        if not isinstance(ev, dict) or not bool(ev.get("eligible")):
+            continue
+        stats = ev.get("stats") if isinstance(ev.get("stats"), dict) else None
+        if stats is None:
+            stats = by_method.get(method) or {}
+        samples = stats.get("interrupt_samples")
+        p95 = stats.get("interrupt_processing_p95_ms")
+        max_ms = stats.get("interrupt_processing_max_ms")
+        success = stats.get("method_success_rate")
+        if not isinstance(samples, (int, float)) or samples <= 0:
+            continue
+        if not isinstance(p95, (int, float)) or p95 > 100.0:
+            continue
+        if not isinstance(max_ms, (int, float)) or max_ms > 250.0:
+            continue
+        if not isinstance(success, (int, float)) or success < 0.9:
+            continue
+        return True
+    return False
+
+
 def final_achieved(screen_eval: dict[str, Any] | None, expand_eval: dict[str, Any] | None,
                    e2_eval: dict[str, Any] | None, review_eval: dict[str, Any] | None,
                    research_evidence: bool) -> dict[str, Any]:
@@ -909,6 +948,9 @@ def final_achieved(screen_eval: dict[str, Any] | None, expand_eval: dict[str, An
     e2_ok = bool(e2_eval and e2_eval.get("verdict") == "PASS")
     if not e2_ok:
         reasons.append("e2_not_pass_on_winning_config")
+    interrupt_ok = e2_has_event_interrupt_evidence(e2_eval)
+    if not interrupt_ok:
+        reasons.append("e2_interrupt_evidence_not_demonstrated")
     review_ok = bool(review_eval and review_eval.get("verdict") == "PASS")
     if not review_ok:
         reasons.append("human_blind_review_not_pass")
@@ -918,6 +960,7 @@ def final_achieved(screen_eval: dict[str, Any] | None, expand_eval: dict[str, An
         "reasons": reasons,
         "base_speed_quality_pass": base_ok,
         "e2_pass": e2_ok,
+        "interrupt_evidence_ok": interrupt_ok,
         "human_review_pass": review_ok,
         "research_evidence": bool(research_evidence),
     }

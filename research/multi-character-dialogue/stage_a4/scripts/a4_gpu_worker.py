@@ -158,7 +158,9 @@ def build_plan(run_id: str, gpu: str, acq: dict) -> dict:
         "name": "g18_screen",
         "script": "run_a4_g18_staged.py",
         "out_dir": "g18_screen",
-        "args": ["--stage", "screen", "--prereg", prereg_path, "--out-dir", "{OUT_DIR}", "--load-4bit"],
+        "args": ["--stage", "screen", "--prereg", prereg_path,
+                 "--expected-prereg-sha256", EXPECTED_PREREG_V2_SHA256,
+                 "--out-dir", "{OUT_DIR}", "--load-4bit"],
         "hard_timeout_s": 1500,
     }]
     return {
