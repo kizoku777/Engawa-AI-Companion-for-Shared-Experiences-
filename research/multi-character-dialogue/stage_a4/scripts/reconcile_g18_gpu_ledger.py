@@ -218,7 +218,24 @@ def build_reconciliation(
             "note": "unowned active session; drift tracked separately and not attributed to G18",
         })
 
-    # Latest observation = last in chronological order of construction above.
+    # Order observations chronologically by verified_at_jst rather than relying
+    # on construction order. Undated observations (the task-brief supplied
+    # latest snapshot) are treated as newest and kept in stable input order.
+    def _obs_sort_key(obs: dict[str, Any]) -> tuple[int, float, int]:
+        verified = obs.get("verified_at_jst")
+        if not verified:
+            return (1, 0.0, 0)
+        try:
+            dt = datetime.datetime.fromisoformat(str(verified))
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=datetime.timezone(datetime.timedelta(hours=9)))
+            return (0, dt.timestamp(), 0)
+        except ValueError:
+            return (0, float("-inf"), 0)
+
+    observations.sort(key=_obs_sort_key)
+
+    # Latest observation = newest verified snapshot (undated supplied snapshot last).
     latest = observations[-1] if observations else None
     unowned_drift_latest = latest["unowned_concurrent_drift_cu"] if latest else None
     account_latest = latest["account_cumulative_cu"] if latest else None

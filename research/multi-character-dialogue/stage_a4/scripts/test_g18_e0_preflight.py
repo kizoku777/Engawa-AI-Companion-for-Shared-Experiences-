@@ -87,6 +87,43 @@ class TestGpuLedgerReconciliation(unittest.TestCase):
         self.assertEqual(rec["g18_budget"]["g18_room_before_cap_owned_only_cu"], 65.81)
         self.assertEqual(rec["g18_budget"]["g18_room_before_cap_account_side_latest_cu"], 63.99)
 
+    def test_observations_are_chronologically_ordered_with_undated_snapshot_last(self):
+        rec = R.build_reconciliation(
+            research_root=R.RESEARCH,
+            latest_balance=255.06,
+            latest_account_total=16.01,
+            latest_label="test_latest_snapshot",
+        )
+        observations = rec["unowned_concurrent_drift"]["observations"]
+        dated = [o for o in observations if o.get("verified_at_jst")]
+        self.assertEqual(len(dated), 3)
+        self.assertEqual(
+            [o["label"] for o in dated],
+            [
+                "canonical_ledger_snapshot",
+                "gpu_acquisition_scout",
+                "current_experiment_snapshot_2314_jst",
+            ],
+        )
+        timestamps = [o["verified_at_jst"] for o in dated]
+        self.assertEqual(timestamps, sorted(timestamps))
+        self.assertIsNone(observations[-1].get("verified_at_jst"))
+        self.assertEqual(observations[-1]["label"], "test_latest_snapshot")
+
+    def test_latest_snapshot_selection_uses_newest_timestamp_not_construction_order(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._copy_research_root(td)
+            ledger_path = root / "GPU_RESOURCE_LEDGER.json"
+            ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+            ledger["current_balance"]["verified_at_jst"] = "2026-12-23T00:10:00+09:00"
+            ledger["current_balance"]["balance_cu"] = 255.0
+            ledger_path.write_text(json.dumps(ledger, ensure_ascii=False, indent=2), encoding="utf-8")
+            rec = R.build_reconciliation(research_root=root)
+        observations = rec["unowned_concurrent_drift"]["observations"]
+        self.assertEqual(observations[-1]["label"], "canonical_ledger_snapshot")
+        self.assertEqual(rec["unowned_concurrent_drift"]["latest_cu"], 1.88)
+        self.assertEqual(rec["g18_budget"]["latest_balance_cu"], 255.0)
+
     def test_ledger_total_with_unexplained_drift_fails(self):
         with tempfile.TemporaryDirectory() as td:
             root = self._copy_research_root(td)
