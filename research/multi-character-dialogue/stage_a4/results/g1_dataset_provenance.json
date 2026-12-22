@@ -1,0 +1,395 @@
+{
+  "schema": "engawa-g1-dataset-provenance-v1",
+  "dataset_id": "engawa-g1-alignment-seeds-v1",
+  "experiment_id": "G1-DATA-001",
+  "generated_jst": "2026-12-22T22:09:11+09:00",
+  "status": "CURATED_CPU_ONLY_PENDING_INDEPENDENT_HUMAN_REVIEW",
+  "g1_evidence": false,
+  "gpu_used": false,
+  "paid_api_calls": 0,
+  "paid_api_usd": 0.0,
+  "achieved_claim": false,
+  "passed": false,
+  "goal_status": "RESEARCHING",
+  "scope": "Small CPU-only alignment SFT seed dataset (32 accepted turns + 10 rejected hard negatives) normalized to C_normal's concise reply-first JSON-events format. Not a model evaluation or G1 achievement claim.",
+  "license_audit": {
+    "dataset_license": "CC0-1.0",
+    "license_status": "PROJECT_ORIGINAL_SYNTHETIC_CC0",
+    "third_party_sources": [],
+    "copied_g1_contexts_or_g10_outputs": false,
+    "human_authored": false,
+    "authorship": "AI-assisted project-original synthetic seeds authored for Engawa G1 data prep (opencode-go/deepseek-v4.1-flash via OpenCode, 2026-12-22). No third-party or copied human-authored text is included.",
+    "license_note": "The Engawa project dedicates these original synthetic Japanese dialogue seeds to the public domain under CC0-1.0. License provenance is clear; independent human review of naturalness/license is still pending before any GPU training.",
+    "reviewer_verification": {
+      "automated_reviewer": "stage_a4/scripts/g1_build_dataset.py",
+      "automated_checks_passed": true,
+      "independent_human_review": false,
+      "status": "PENDING_INDEPENDENT_HUMAN_REVIEW",
+      "training_gate": "Do not run GPU SFT/DPO until an independent reviewer/human verifies license provenance and Japanese naturalness."
+    }
+  },
+  "source": {
+    "path": "research\\multi-character-dialogue\\stage_a4\\data\\g1_alignment_seed_source.json",
+    "sha256": "543b6ed050815139785ee0850c684f5fbca4f0c1c8ac9beba072b778e135e518",
+    "schema": "engawa-g1-alignment-seed-source-v1"
+  },
+  "builder": {
+    "path": "stage_a4/scripts/g1_build_dataset.py",
+    "sha256": "8b420a89b966812a6ceff8182a955091d4b796b1e33543b6973abaa911e30611"
+  },
+  "taxonomy": {
+    "path": "research\\multi-character-dialogue\\stage_a4\\results\\g1_rejection_taxonomy.json",
+    "sha256": "ec43509bb3a305159e60a4205f91026be445694f7377470c3a65b03c206bb3cf"
+  },
+  "counts": {
+    "accepted_seeds": 32,
+    "rejected_hard_negatives": 10,
+    "source_contexts": 8,
+    "user_turn_records": 16,
+    "non_user_turn_records": 16,
+    "utterances": 128
+  },
+  "stats": {
+    "accepted_seeds": 32,
+    "rejected_hard_negatives": 10,
+    "source_contexts": 8,
+    "user_turn_records": 16,
+    "non_user_turn_records": 16,
+    "user_records_reply_first": 16,
+    "user_records_reply_first_rate": 1.0,
+    "non_user_records_with_reply_to_user": 0,
+    "event_count_distribution": {
+      "4": 32
+    },
+    "utterances": 128,
+    "mean_chars_per_utterance": 28.02,
+    "min_chars_per_utterance": 18,
+    "max_chars_per_utterance": 37,
+    "mean_events_per_record": 4.0,
+    "unique_utterances": 128,
+    "max_bigram_jaccard_vs_heldout_contexts": 0.2381,
+    "max_bigram_jaccard_vs_existing_outputs": 0.2381
+  },
+  "reply_first_contract": {
+    "format": "C_normal_reply_first_json_events_v1",
+    "prompt_source": "run_a4_e1_teacher.build_normal_prompt (concise C_normal prompt, no A3/A4 state scaffold)",
+    "user_records_reply_first": 16,
+    "user_records_total": 16,
+    "user_records_reply_first_rate": 1.0,
+    "non_user_records_with_reply_to_user": 0,
+    "strict_json_serialization": "single json.dumps object {'events':[...]} with nine C_normal fields per event"
+  },
+  "filtering": {
+    "categories": [
+      "semantic_repetition",
+      "user_echo",
+      "fragmented_ending",
+      "example_mimicry",
+      "prompt_meta_leakage"
+    ],
+    "thresholds": {
+      "bigram_jaccard_repetition": 0.5,
+      "containment_repetition": 0.75,
+      "min_chars_repetition": 8,
+      "example_near_jaccard": 0.8,
+      "example_near_containment": 0.9,
+      "example_near_min_chars": 6,
+      "example_near_containment_min_chars": 8,
+      "user_echo_jaccard": 0.65,
+      "user_echo_containment": 0.85,
+      "user_echo_min_chars": 4,
+      "user_echo_max_extra_chars": 6,
+      "g10_text_cap_chars": 160
+    },
+    "accepted_zero_violations": true,
+    "hard_negatives_all_rejected": true,
+    "expected_hard_negative_counts": {
+      "semantic_repetition": 2,
+      "user_echo": 2,
+      "fragmented_ending": 2,
+      "example_mimicry": 2,
+      "prompt_meta_leakage": 2
+    },
+    "detected_rejection_category_counts": {
+      "semantic_repetition": 2,
+      "user_echo": 2,
+      "fragmented_ending": 3,
+      "example_mimicry": 2,
+      "prompt_meta_leakage": 2
+    },
+    "all_five_categories_demonstrated": true,
+    "hard_negative_summaries": [
+      {
+        "candidate_id": "g1d_neg01",
+        "expected_violation": "semantic_repetition",
+        "violation_categories": [
+          "semantic_repetition"
+        ],
+        "rejection_reasons": {
+          "semantic_repetition": [
+            "event[0] fails intra-utterance repetition screen"
+          ]
+        }
+      },
+      {
+        "candidate_id": "g1d_neg02",
+        "expected_violation": "semantic_repetition",
+        "violation_categories": [
+          "semantic_repetition"
+        ],
+        "rejection_reasons": {
+          "semantic_repetition": [
+            "adjacent pair 0-1 jaccard=1.000 containment=1.000"
+          ]
+        }
+      },
+      {
+        "candidate_id": "g1d_neg03",
+        "expected_violation": "user_echo",
+        "violation_categories": [
+          "user_echo"
+        ],
+        "rejection_reasons": {
+          "user_echo": [
+            "event[0] repeats user_text"
+          ]
+        }
+      },
+      {
+        "candidate_id": "g1d_neg04",
+        "expected_violation": "user_echo",
+        "violation_categories": [
+          "fragmented_ending",
+          "user_echo"
+        ],
+        "rejection_reasons": {
+          "fragmented_ending": [
+            "event[0] does not end with sentence-final punctuation: 駅まで歩いて何分かかりますか"
+          ],
+          "user_echo": [
+            "event[0] repeats user_text"
+          ]
+        }
+      },
+      {
+        "candidate_id": "g1d_neg05",
+        "expected_violation": "fragmented_ending",
+        "violation_categories": [
+          "fragmented_ending"
+        ],
+        "rejection_reasons": {
+          "fragmented_ending": [
+            "event[0] does not end with sentence-final punctuation: ちょっと待って、その話は"
+          ]
+        }
+      },
+      {
+        "candidate_id": "g1d_neg06",
+        "expected_violation": "fragmented_ending",
+        "violation_categories": [
+          "fragmented_ending"
+        ],
+        "rejection_reasons": {
+          "fragmented_ending": [
+            "event[1] does not end with sentence-final punctuation: でも、もし途中で雨が降ったら"
+          ]
+        }
+      },
+      {
+        "candidate_id": "g1d_neg07",
+        "expected_violation": "example_mimicry",
+        "violation_categories": [
+          "example_mimicry"
+        ],
+        "rejection_reasons": {
+          "example_mimicry": [
+            "event[0] exact match against known example lines",
+            "event[1] exact match against known example lines"
+          ]
+        }
+      },
+      {
+        "candidate_id": "g1d_neg08",
+        "expected_violation": "example_mimicry",
+        "violation_categories": [
+          "example_mimicry"
+        ],
+        "rejection_reasons": {
+          "example_mimicry": [
+            "event[0] exact match against known example lines"
+          ]
+        }
+      },
+      {
+        "candidate_id": "g1d_neg09",
+        "expected_violation": "prompt_meta_leakage",
+        "violation_categories": [
+          "prompt_meta_leakage"
+        ],
+        "rejection_reasons": {
+          "prompt_meta_leakage": [
+            "event[0] matched (?i)json"
+          ]
+        }
+      },
+      {
+        "candidate_id": "g1d_neg10",
+        "expected_violation": "prompt_meta_leakage",
+        "violation_categories": [
+          "prompt_meta_leakage"
+        ],
+        "rejection_reasons": {
+          "prompt_meta_leakage": [
+            "event[0] matched プロンプト",
+            "event[1] matched イベント(?:一覧|番号|スキーマ|フィールド|配列|を出力|を生成|のJSON|をJSON)"
+          ]
+        }
+      }
+    ]
+  },
+  "leak_check": {
+    "method": "NFKC+whitespace-stripped normalized exact comparison and shared character 8-gram check against all held-out context strings and existing/G10 output strings; character-bigram Jaccard tracked as similarity diagnostic.",
+    "heldout_context_sources": {
+      "g1_authored_16": {
+        "n_contexts": 16,
+        "n_strings": 176,
+        "source": "stage_a4/scripts/g1_authored_contexts.py:make_g1_contexts"
+      },
+      "legacy_a3_a4_offsets_0_40_80_100_200_300_400": {
+        "offsets": [
+          0,
+          40,
+          80,
+          100,
+          200,
+          300,
+          400
+        ],
+        "n_per_offset": 16,
+        "n_strings": 1232,
+        "source": "stage_a3/scripts/a3_contexts.py:make_contexts"
+      },
+      "g10_contexts": {
+        "git_commit": "d8390a2",
+        "path": "research/multi-character-dialogue/stage_a4/scripts/g10_contexts.py",
+        "available": true,
+        "n_strings": 156
+      },
+      "g10_one_shot_outputs": {
+        "git_commit": "d8390a2",
+        "path": "research/multi-character-dialogue/stage_a4/results/a4_g10_repair_raw.jsonl",
+        "available": true,
+        "n_strings": 40
+      }
+    },
+    "existing_output_sources": {
+      "stage_a4_e1_teacher": {
+        "path": "research\\multi-character-dialogue\\stage_a4\\data\\e1_teacher.jsonl",
+        "n_strings": 502,
+        "available": true
+      },
+      "stage_a3/data/teacher_runs/continuous.jsonl": {
+        "path": "stage_a3/data/teacher_runs/continuous.jsonl",
+        "n_strings": 525,
+        "available": true
+      },
+      "stage_a3/data/teacher_runs/lookahead.jsonl": {
+        "path": "stage_a3/data/teacher_runs/lookahead.jsonl",
+        "n_strings": 230,
+        "available": true
+      },
+      "stage_a3/data/teacher_runs/preference_candidates.jsonl": {
+        "path": "stage_a3/data/teacher_runs/preference_candidates.jsonl",
+        "n_strings": 323,
+        "available": true
+      },
+      "g10_one_shot_outputs": {
+        "path": "git:d8390a2:research/multi-character-dialogue/stage_a4/results/a4_g10_repair_raw.jsonl",
+        "available": true
+      }
+    },
+    "counts": {
+      "heldout_context_strings": 1564,
+      "g10_one_shot_output_strings": 40,
+      "existing_g1_a3_output_strings": 1580,
+      "output_corpus_strings": 1620
+    },
+    "accepted_records_checked": 32,
+    "exact_matches_vs_heldout_contexts": 0,
+    "exact_matches_vs_existing_outputs": 0,
+    "shared_8grams_vs_heldout_contexts": 0,
+    "shared_8grams_vs_existing_outputs": 0,
+    "max_bigram_jaccard_vs_heldout_contexts": 0.2381,
+    "max_bigram_jaccard_vs_existing_outputs": 0.2381,
+    "context_id_overlap_with_heldout": 0,
+    "all_accepted_records_passed": true
+  },
+  "artifacts": {
+    "seeds_jsonl": "research\\multi-character-dialogue\\stage_a4\\data\\g1_alignment_seeds.jsonl",
+    "seeds_jsonl_sha256": "3316ede891ac7c94b64345c02c19d124155dafcd39164e8253c842ff316fb969",
+    "seeds_jsonl_bytes": 163565,
+    "hard_negatives_jsonl": "research\\multi-character-dialogue\\stage_a4\\data\\g1_alignment_hard_negatives.jsonl",
+    "hard_negatives_jsonl_sha256": "432f56f48dc4306df33ab0e12cc18c8641e4fc0ec7d467f9df8da1c66079b499",
+    "hard_negatives_jsonl_bytes": 24534,
+    "provenance_json": "research\\multi-character-dialogue\\stage_a4\\results\\g1_dataset_provenance.json"
+  },
+  "accepted_record_ids": [
+    "g1d_sft_011",
+    "g1d_sft_012",
+    "g1d_sft_013",
+    "g1d_sft_014",
+    "g1d_sft_021",
+    "g1d_sft_022",
+    "g1d_sft_023",
+    "g1d_sft_024",
+    "g1d_sft_031",
+    "g1d_sft_032",
+    "g1d_sft_033",
+    "g1d_sft_034",
+    "g1d_sft_041",
+    "g1d_sft_042",
+    "g1d_sft_043",
+    "g1d_sft_044",
+    "g1d_sft_051",
+    "g1d_sft_052",
+    "g1d_sft_053",
+    "g1d_sft_054",
+    "g1d_sft_061",
+    "g1d_sft_062",
+    "g1d_sft_063",
+    "g1d_sft_064",
+    "g1d_sft_071",
+    "g1d_sft_072",
+    "g1d_sft_073",
+    "g1d_sft_074",
+    "g1d_sft_081",
+    "g1d_sft_082",
+    "g1d_sft_083",
+    "g1d_sft_084"
+  ],
+  "rejected_candidate_ids": [
+    "g1d_neg01",
+    "g1d_neg02",
+    "g1d_neg03",
+    "g1d_neg04",
+    "g1d_neg05",
+    "g1d_neg06",
+    "g1d_neg07",
+    "g1d_neg08",
+    "g1d_neg09",
+    "g1d_neg10"
+  ],
+  "limitations": [
+    "Seeds are AI-assisted project-original synthetic text, not human-authored; CC0 provenance is clear but independent human review/human-authored curation is still required before GPU training.",
+    "Small size (32 accepted turns, 10 hard negatives) is sufficient only for a pilot SFT feasibility test, not a final alignment corpus.",
+    "Leak checks prove absence of copied substrings/8-grams against collected held-out contexts and outputs, not semantic independence of every concept.",
+    "No model training, GPU spend, human rating, or G1 quality claim was made; G1 remains RESEARCHING with passed=false/achieved=false."
+  ],
+  "g1_status": {
+    "goal_status": "RESEARCHING",
+    "passed": false,
+    "achieved": false,
+    "achieved_claim": false,
+    "g1_evidence": false
+  }
+}

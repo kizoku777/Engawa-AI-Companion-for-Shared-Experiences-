@@ -434,7 +434,7 @@ def audit_a3_continuous(taxonomy, compiled):
                 make_utterance(
                     "a3_continuous",
                     method,
-                    cid,
+                    f"{method}:{cid}",
                     (turn, idx),
                     text,
                     user_text=row.get("user_text"),
@@ -458,6 +458,7 @@ def audit_a3_continuous(taxonomy, compiled):
     }
     extra = {
         "parse_recovered_records": dict(recovered),
+        "conversation_key_note": "conversation_id is (method, context_id) = '<method>:<cid>' so C_normal and D_continuous utterances never interleave in adjacent-pair repetition screening.",
         "condition_note": "D_continuous uses displayed_this_turn when present (matching A3 judge); otherwise parsed. C_normal uses parsed.",
         "roles_by_condition": {
             "C_normal": "A3 normal-prompt baseline condition (reference only, not G1 achievement)",
@@ -631,12 +632,15 @@ def audit_a2_realtime_baseline(taxonomy, compiled):
     )
 
 
-def audit_a4_e1_partial(taxonomy, compiled):
+def audit_a4_e1_teacher(taxonomy, compiled):
     path = STAGE_A4 / "data" / "e1_teacher.jsonl"
     if not path.exists():
         return None
     data = read_local(path)
     rows = parse_jsonl_bytes(data)
+    methods_present = sorted({str(r.get("method") or "unknown") for r in rows})
+    complete_pilot = len(rows) >= 72 and set(methods_present) == {"C_normal", "D_A3", "D_A4"}
+    corpus_key = "a4_e1_teacher" if complete_pilot else "a4_e1_partial"
     utts = []
     trunc_by_cond = Counter()
     records_by_cond = Counter()
@@ -650,7 +654,12 @@ def audit_a4_e1_partial(taxonomy, compiled):
         raw_incomplete = not (raw_stripped.endswith("}") or raw_stripped.endswith("]"))
         if raw_incomplete:
             trunc_by_cond[method] += 1
-        events = list(row.get("parsed") or [])
+        if method in ("D_A3", "D_A4") and row.get("displayed_this_turn"):
+            events = list(row.get("displayed_this_turn") or [])
+        elif method in ("D_A3", "D_A4") and row.get("accepted"):
+            events = list(row.get("accepted") or [])
+        else:
+            events = list(row.get("parsed") or [])
         last_idx = len(events) - 1
         for idx, ev in enumerate(events):
             if not isinstance(ev, dict):
@@ -661,9 +670,9 @@ def audit_a4_e1_partial(taxonomy, compiled):
             ev_trunc = bool(raw_incomplete and idx == last_idx and not ends_sentence_final(text))
             utts.append(
                 make_utterance(
-                    "a4_e1_partial",
+                    corpus_key,
                     method,
-                    cid,
+                    f"{method}:{cid}",
                     (turn, idx),
                     text,
                     user_text=row.get("user_text"),
@@ -685,13 +694,22 @@ def audit_a4_e1_partial(taxonomy, compiled):
         },
     }
     extra = {
-        "status": "PARTIAL_ABORTED_GPU_ATTEMPT_NOT_COMPLETED",
-        "note": "Eight C_normal turn-0 rows left in the worktree by the blocked T4 attempt. Not a completed experiment and not G1 evidence.",
+        "status": "COMPLETED_A4_E1_PILOT_DIAGNOSTIC_ONLY" if complete_pilot else "PARTIAL_ABORTED_GPU_ATTEMPT_NOT_COMPLETED",
+        "condition_note": "D_A3/D_A4 use displayed_this_turn when present, then accepted, else parsed; C_normal uses parsed. conversation_id is '<method>:<cid>'.",
+        "note": (
+            "Completed A4-E1 pilot teacher output (8 contexts x 3 methods x 3 turns = 72 records). Diagnostic screening only; not G1 gate evidence and 0 human ratings."
+            if complete_pilot
+            else "Incomplete A4-E1 teacher file. Not a completed experiment and not G1 evidence."
+        ),
     }
     return finish_corpus(
-        "a4_e1_partial",
-        "A4-E1 partial T4 teacher file (8 C_normal turn-0 rows only; not completed)",
-        "a4_partial_diagnostic_only",
+        corpus_key,
+        (
+            "A4-E1 pilot teacher outputs (72 records: 8 contexts x 3 methods x 3 turns; diagnostic only)"
+            if complete_pilot
+            else "A4-E1 partial teacher file (not completed)"
+        ),
+        "a4_e1_pilot_diagnostic_only" if complete_pilot else "a4_partial_diagnostic_only",
         str(path.relative_to(REPO_ROOT)),
         data,
         utts,
@@ -826,7 +844,7 @@ def run_audit(taxonomy_path: Path = DEFAULT_TAXONOMY):
         audit_a3_continuous,
         audit_a3_realtime,
         audit_a2_realtime_baseline,
-        audit_a4_e1_partial,
+        audit_a4_e1_teacher,
     ):
         corpus = builder(taxonomy, compiled)
         if corpus is not None:
@@ -897,7 +915,8 @@ def run_audit(taxonomy_path: Path = DEFAULT_TAXONOMY):
         + [
             "All rates are deterministic heuristic screening flags from the preregistered taxonomy; they are not human ratings or independent judge scores.",
             "G10 constrained/baseline runs are included only as excluded diagnostic material and do not count as G1 evidence.",
-            "A3 and A4-E1 partial rows are historical/partial artifacts, not new G1 quality results.",
+            "A3 and A4-E1 rows are historical/pilot artifacts screened here for diagnostics only, not new G1 gate results.",
+            "a3_continuous conversation keys include method ('<method>:<cid>') so C_normal and D_continuous never interleave in adjacent-pair repetition screening.",
         ],
     }
 

@@ -39,16 +39,16 @@
     },
     "prompt_meta_leakage": {
       "definition": "Prompt, schema or meta language leaks into spoken dialogue (field names, JSON, output instructions, timing annotations, speaker labels).",
-      "rule": "Regex match of any pattern in meta_leakage_patterns against spoken utterance text.",
+      "rule": "Regex match of any pattern in meta_leakage_patterns against spoken utterance text; bare 'イベント' is not matched by itself and requires prompt/internal/schema context.",
       "screening_only": true
     }
   },
   "thresholds": {
-    "bigram_jaccard_repetition": 0.50,
+    "bigram_jaccard_repetition": 0.5,
     "containment_repetition": 0.75,
     "min_chars_repetition": 8,
-    "example_near_jaccard": 0.80,
-    "example_near_containment": 0.90,
+    "example_near_jaccard": 0.8,
+    "example_near_containment": 0.9,
     "example_near_min_chars": 6,
     "example_near_containment_min_chars": 8,
     "user_echo_jaccard": 0.65,
@@ -91,6 +91,8 @@
     "【[^】]*】",
     "（\\s*[AB]\\s*）|\\(\\s*[AB]\\s*\\)",
     "(?i)\\b(?:system|assistant|user)\\b",
-    "イベント"
+    "(?:プロンプト|内部|システム|メタ|指示|条件|出力形式|スキーマ)[^。！？!?\\n]{0,12}イベント",
+    "イベント(?:一覧|番号|スキーマ|フィールド|配列|を出力|を生成|のJSON|をJSON)",
+    "(?i)event[_ ]?(?:id|json|list|schema)"
   ]
 }

@@ -30,30 +30,37 @@
       "D_A4": "A4 state-engine prompt (concise banter-first instructions, anti-repetition guidance, near-duplicate 0.80 guard)."
     },
     "fresh_held_out_contexts": {
-      "generator": "stage_a3/scripts/a3_contexts.py:make_contexts(n_ctx=16, offset=400)",
-      "offset": 400,
+      "generator": "stage_a4/scripts/g1_authored_contexts.py:make_g1_contexts",
       "n_contexts": 16,
       "context_ids": [
-        "a3_c00400",
-        "a3_c00401",
-        "a3_c00402",
-        "a3_c00403",
-        "a3_c00404",
-        "a3_c00405",
-        "a3_c00406",
-        "a3_c00407",
-        "a3_c00408",
-        "a3_c00409",
-        "a3_c00410",
-        "a3_c00411",
-        "a3_c00412",
-        "a3_c00413",
-        "a3_c00414",
-        "a3_c00415"
+        "g1_c001",
+        "g1_c002",
+        "g1_c003",
+        "g1_c004",
+        "g1_c005",
+        "g1_c006",
+        "g1_c007",
+        "g1_c008",
+        "g1_c009",
+        "g1_c010",
+        "g1_c011",
+        "g1_c012",
+        "g1_c013",
+        "g1_c014",
+        "g1_c015",
+        "g1_c016"
       ],
-      "disjointness": "Offset 400 is unused by A3 (offsets 0,40,80,100,300), the blocked A4-E1 attempt (offset 200), and G10 contexts (g10_h*). Cannot overlap any earlier run.",
+      "disjointness": "G1-EVAL-FIX-002 replaces legacy make_contexts(offset=400), whose lcm=12 modulo cycling duplicated 4 scenarios. The 16 authored rows use new g1_c* ids and an explicit personaxscenexmemoryxrelationship table. Regression checks assert 0 context-id/persona/world/memory/event-description/fingerprint overlap with legacy make_contexts at offsets 0, 200, and 400, and 0 overlap with A3/A4/G10 used ids.",
       "turns_per_context": 3,
-      "user_turns": "One user utterance on turn 1/2 for every third context, using fixed strings from the existing A4-E1 protocol; recorded in item metadata."
+      "user_turns": "One user utterance on turn 1/2 for every third context, using fixed strings from the existing A4-E1 protocol; recorded in item metadata.",
+      "pairwise_distinct": true,
+      "disjointness_verified": true,
+      "revision": "G1-EVAL-FIX-002",
+      "legacy_offsets_checked": [
+        0,
+        200,
+        400
+      ]
     },
     "generation_protocol": {
       "events_per_call": 1,
@@ -145,6 +152,8 @@
     "report": "stage_a4/G1_EVAL_PREP_REPORT.md",
     "prep_script": "stage_a4/scripts/g1_eval_prep.py",
     "audit_script": "stage_a4/scripts/g1_failure_audit.py",
-    "tests": "stage_a4/scripts/test_g1_eval_prep.py"
+    "tests": "stage_a4/scripts/test_g1_eval_prep.py",
+    "authored_contexts": "stage_a4/scripts/g1_authored_contexts.py",
+    "eval_fix_report": "stage_a4/G1_EVAL_FIX_002_REPORT.md"
   }
 }

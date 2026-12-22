@@ -1,7 +1,7 @@
 {
   "schema": "engawa-g1-failure-audit-v1",
   "goal_id": "G1",
-  "generated_jst": "2026-12-22T21:39:36+09:00",
+  "generated_jst": "2026-12-22T21:57:49+09:00",
   "status": "DIAGNOSTIC_SCREENING_ONLY",
   "evidence_role": "DIAGNOSTIC_SCREENING_ONLY",
   "achieved_claim": false,
@@ -12,7 +12,7 @@
   "paid_api_usd": 0.0,
   "taxonomy": {
     "path": "research\\multi-character-dialogue\\stage_a4\\results\\g1_rejection_taxonomy.json",
-    "sha256": "9e5d78c7bcb61093db75b48a97208682731da91f6c0f6b81ad1d15eb30c11b3c",
+    "sha256": "ec43509bb3a305159e60a4205f91026be445694f7377470c3a65b03c206bb3cf",
     "achievement_claim_allowed": false,
     "categories": [
       "example_mimicry",
@@ -27,8 +27,8 @@
       "role": "a3_historical_baseline_and_candidate",
       "g1_evidence": false,
       "utterances": 259,
-      "semantic_repetition_event_rate": 0.0,
-      "adjacent_high_overlap_pair_rate": 0.0,
+      "semantic_repetition_event_rate": 0.007722,
+      "adjacent_high_overlap_pair_rate": 0.004405,
       "user_echo_rate": 0.0,
       "user_echo_denominator": 66,
       "record_truncation_rate": 0.770833,
@@ -62,16 +62,16 @@
       "prompt_meta_leakage_rate": 0.0,
       "example_mimicry_rate": 0.320872
     },
-    "a4_e1_partial": {
-      "role": "a4_partial_diagnostic_only",
+    "a4_e1_teacher": {
+      "role": "a4_e1_pilot_diagnostic_only",
       "g1_evidence": false,
-      "utterances": 32,
+      "utterances": 185,
       "semantic_repetition_event_rate": 0.0,
       "adjacent_high_overlap_pair_rate": 0.0,
-      "user_echo_rate": null,
-      "user_echo_denominator": 0,
-      "record_truncation_rate": 0.0,
-      "event_truncation_rate": 0.0,
+      "user_echo_rate": 0.0,
+      "user_echo_denominator": 42,
+      "record_truncation_rate": 0.222222,
+      "event_truncation_rate": 0.005405,
       "prompt_meta_leakage_rate": 0.0,
       "example_mimicry_rate": 0.0
     },
@@ -132,12 +132,21 @@
         "semantic_repetition": {
           "intra_utterance_count": 0,
           "intra_utterance_rate": 0.0,
-          "adjacent_pairs_total": 243,
-          "adjacent_pairs_high_overlap": 0,
-          "adjacent_pair_rate": 0.0,
-          "repetition_event_count": 0,
-          "repetition_event_rate": 0.0,
-          "examples": []
+          "adjacent_pairs_total": 227,
+          "adjacent_pairs_high_overlap": 1,
+          "adjacent_pair_rate": 0.004405,
+          "repetition_event_count": 2,
+          "repetition_event_rate": 0.007722,
+          "examples": [
+            {
+              "type": "adjacent_pair",
+              "conversation_id": "D_continuous:a3_c00005",
+              "similarity_jaccard": 0.697,
+              "containment": 0.9583,
+              "text_a": "ああ、あのときはレーザーが爆発してたから、今回は反射でよかったな。",
+              "text_b": "あのときは爆発してたから、今回は反射でよかったな。"
+            }
+          ]
         },
         "user_echo": {
           "utterances_with_user_message": 66,
@@ -154,7 +163,7 @@
           "applicable": true,
           "examples": [
             {
-              "conversation_id": "a3_c00003",
+              "conversation_id": "D_continuous:a3_c00003",
               "text_tail": "まあ、爆発でカメラが壊れたら、ゲームの仕様でオートフォーカスが起動するってことだよ",
               "chars": 41,
               "flags": [
@@ -162,7 +171,7 @@
               ]
             },
             {
-              "conversation_id": "a3_c00012",
+              "conversation_id": "D_continuous:a3_c00012",
               "text_tail": "うん、中に靴下が入ってたから、お茶の香りが違ったのよ",
               "chars": 26,
               "flags": [
@@ -170,7 +179,7 @@
               ]
             },
             {
-              "conversation_id": "a3_c00006",
+              "conversation_id": "D_continuous:a3_c00006",
               "text_tail": "うぬぬ、また裏道からか？前回の奇襲は成功したって言ってたじゃねえか",
               "chars": 33,
               "flags": [
@@ -178,7 +187,7 @@
               ]
             },
             {
-              "conversation_id": "a3_c00012",
+              "conversation_id": "D_continuous:a3_c00012",
               "text_tail": "まあ、靴下がお茶の香りをよく引き出すって知ってるんだから",
               "chars": 28,
               "flags": [
@@ -186,7 +195,7 @@
               ]
             },
             {
-              "conversation_id": "a3_c00015",
+              "conversation_id": "D_continuous:a3_c00015",
               "text_tail": "今度は視界が遮られなかったけど、ボスの第二形態が出てきたから危険度が上がってるな",
               "chars": 40,
               "flags": [
@@ -271,7 +280,7 @@
               "examples": [
                 {
                   "type": "adjacent_pair",
-                  "conversation_id": "a3_c00005",
+                  "conversation_id": "D_continuous:a3_c00005",
                   "similarity_jaccard": 0.697,
                   "containment": 0.9583,
                   "text_a": "ああ、あのときはレーザーが爆発してたから、今回は反射でよかったな。",
@@ -294,7 +303,7 @@
               "applicable": true,
               "examples": [
                 {
-                  "conversation_id": "a3_c00003",
+                  "conversation_id": "D_continuous:a3_c00003",
                   "text_tail": "まあ、爆発でカメラが壊れたら、ゲームの仕様でオートフォーカスが起動するってことだよ",
                   "chars": 41,
                   "flags": [
@@ -302,7 +311,7 @@
                   ]
                 },
                 {
-                  "conversation_id": "a3_c00012",
+                  "conversation_id": "D_continuous:a3_c00012",
                   "text_tail": "うん、中に靴下が入ってたから、お茶の香りが違ったのよ",
                   "chars": 26,
                   "flags": [
@@ -310,7 +319,7 @@
                   ]
                 },
                 {
-                  "conversation_id": "a3_c00006",
+                  "conversation_id": "D_continuous:a3_c00006",
                   "text_tail": "うぬぬ、また裏道からか？前回の奇襲は成功したって言ってたじゃねえか",
                   "chars": 33,
                   "flags": [
@@ -318,7 +327,7 @@
                   ]
                 },
                 {
-                  "conversation_id": "a3_c00012",
+                  "conversation_id": "D_continuous:a3_c00012",
                   "text_tail": "まあ、靴下がお茶の香りをよく引き出すって知ってるんだから",
                   "chars": 28,
                   "flags": [
@@ -326,7 +335,7 @@
                   ]
                 },
                 {
-                  "conversation_id": "a3_c00015",
+                  "conversation_id": "D_continuous:a3_c00015",
                   "text_tail": "今度は視界が遮られなかったけど、ボスの第二形態が出てきたから危険度が上がってるな",
                   "chars": 40,
                   "flags": [
@@ -354,6 +363,7 @@
         "C_normal": 29,
         "D_continuous": 47
       },
+      "conversation_key_note": "conversation_id is (method, context_id) = '<method>:<cid>' so C_normal and D_continuous utterances never interleave in adjacent-pair repetition screening.",
       "condition_note": "D_continuous uses displayed_this_turn when present (matching A3 judge); otherwise parsed. C_normal uses parsed.",
       "roles_by_condition": {
         "C_normal": "A3 normal-prompt baseline condition (reference only, not G1 achievement)",
@@ -725,23 +735,23 @@
       "parse_ok_false_rows": 6,
       "note": "Legacy A2 baseline reference from stage_a2/results/commentary_realtime.jsonl; no raw completions stored, so truncation screening is not applicable."
     },
-    "a4_e1_partial": {
+    "a4_e1_teacher": {
       "schema": "engawa-g1-failure-audit-corpus-v1",
-      "corpus_key": "a4_e1_partial",
-      "label": "A4-E1 partial T4 teacher file (8 C_normal turn-0 rows only; not completed)",
-      "role": "a4_partial_diagnostic_only",
+      "corpus_key": "a4_e1_teacher",
+      "label": "A4-E1 pilot teacher outputs (72 records: 8 contexts x 3 methods x 3 turns; diagnostic only)",
+      "role": "a4_e1_pilot_diagnostic_only",
       "g1_evidence": false,
       "source_ref": "research\\multi-character-dialogue\\stage_a4\\data\\e1_teacher.jsonl",
-      "source_sha256": "4c7261584afda1155a222c1646382cdbfc33a65e99f050a8307a8a01ad96ff91",
-      "source_bytes": 28903,
-      "utterances": 32,
+      "source_sha256": "54aef6f950d937fb63eeaddd433fc014541ebc0b1c2fb6dbd68549722b0717f7",
+      "source_bytes": 379702,
+      "utterances": 185,
       "metrics": {
-        "spoken_utterances": 32,
-        "mean_chars": 21.969,
+        "spoken_utterances": 185,
+        "mean_chars": 23.027,
         "semantic_repetition": {
           "intra_utterance_count": 0,
           "intra_utterance_rate": 0.0,
-          "adjacent_pairs_total": 24,
+          "adjacent_pairs_total": 161,
           "adjacent_pairs_high_overlap": 0,
           "adjacent_pair_rate": 0.0,
           "repetition_event_count": 0,
@@ -749,19 +759,28 @@
           "examples": []
         },
         "user_echo": {
-          "utterances_with_user_message": 0,
+          "utterances_with_user_message": 42,
           "echo_count": 0,
-          "echo_rate": null,
+          "echo_rate": 0.0,
           "examples": []
         },
         "mid_utterance_truncation": {
-          "records_total": 8,
-          "records_truncated": 0,
-          "record_truncation_rate": 0.0,
-          "event_count": 0,
-          "event_rate": 0.0,
+          "records_total": 72,
+          "records_truncated": 16,
+          "record_truncation_rate": 0.222222,
+          "event_count": 1,
+          "event_rate": 0.005405,
           "applicable": true,
-          "examples": []
+          "examples": [
+            {
+              "conversation_id": "D_A3:a3_c00203",
+              "text_tail": "そろそろ答えないと、ユーザーが困っちゃうぞ",
+              "chars": 21,
+              "flags": [
+                "incomplete_raw_json"
+              ]
+            }
+          ]
         },
         "prompt_meta_leakage": {
           "count": 0,
@@ -779,14 +798,14 @@
       "by_condition": {
         "C_normal": {
           "condition": "C_normal",
-          "utterances": 32,
+          "utterances": 96,
           "metrics": {
-            "spoken_utterances": 32,
-            "mean_chars": 21.969,
+            "spoken_utterances": 96,
+            "mean_chars": 22.854,
             "semantic_repetition": {
               "intra_utterance_count": 0,
               "intra_utterance_rate": 0.0,
-              "adjacent_pairs_total": 24,
+              "adjacent_pairs_total": 88,
               "adjacent_pairs_high_overlap": 0,
               "adjacent_pair_rate": 0.0,
               "repetition_event_count": 0,
@@ -794,13 +813,13 @@
               "examples": []
             },
             "user_echo": {
-              "utterances_with_user_message": 0,
+              "utterances_with_user_message": 24,
               "echo_count": 0,
-              "echo_rate": null,
+              "echo_rate": 0.0,
               "examples": []
             },
             "mid_utterance_truncation": {
-              "records_total": 8,
+              "records_total": 24,
               "records_truncated": 0,
               "record_truncation_rate": 0.0,
               "event_count": 0,
@@ -821,10 +840,110 @@
               "examples": []
             }
           }
+        },
+        "D_A3": {
+          "condition": "D_A3",
+          "utterances": 43,
+          "metrics": {
+            "spoken_utterances": 43,
+            "mean_chars": 26.93,
+            "semantic_repetition": {
+              "intra_utterance_count": 0,
+              "intra_utterance_rate": 0.0,
+              "adjacent_pairs_total": 35,
+              "adjacent_pairs_high_overlap": 0,
+              "adjacent_pair_rate": 0.0,
+              "repetition_event_count": 0,
+              "repetition_event_rate": 0.0,
+              "examples": []
+            },
+            "user_echo": {
+              "utterances_with_user_message": 7,
+              "echo_count": 0,
+              "echo_rate": 0.0,
+              "examples": []
+            },
+            "mid_utterance_truncation": {
+              "records_total": 24,
+              "records_truncated": 15,
+              "record_truncation_rate": 0.625,
+              "event_count": 1,
+              "event_rate": 0.023256,
+              "applicable": true,
+              "examples": [
+                {
+                  "conversation_id": "D_A3:a3_c00203",
+                  "text_tail": "そろそろ答えないと、ユーザーが困っちゃうぞ",
+                  "chars": 21,
+                  "flags": [
+                    "incomplete_raw_json"
+                  ]
+                }
+              ]
+            },
+            "prompt_meta_leakage": {
+              "count": 0,
+              "rate": 0.0,
+              "examples": []
+            },
+            "example_mimicry": {
+              "count": 0,
+              "rate": 0.0,
+              "exact_count": 0,
+              "near_count": 0,
+              "examples": []
+            }
+          }
+        },
+        "D_A4": {
+          "condition": "D_A4",
+          "utterances": 46,
+          "metrics": {
+            "spoken_utterances": 46,
+            "mean_chars": 19.739,
+            "semantic_repetition": {
+              "intra_utterance_count": 0,
+              "intra_utterance_rate": 0.0,
+              "adjacent_pairs_total": 38,
+              "adjacent_pairs_high_overlap": 0,
+              "adjacent_pair_rate": 0.0,
+              "repetition_event_count": 0,
+              "repetition_event_rate": 0.0,
+              "examples": []
+            },
+            "user_echo": {
+              "utterances_with_user_message": 11,
+              "echo_count": 0,
+              "echo_rate": 0.0,
+              "examples": []
+            },
+            "mid_utterance_truncation": {
+              "records_total": 24,
+              "records_truncated": 1,
+              "record_truncation_rate": 0.041667,
+              "event_count": 0,
+              "event_rate": 0.0,
+              "applicable": true,
+              "examples": []
+            },
+            "prompt_meta_leakage": {
+              "count": 0,
+              "rate": 0.0,
+              "examples": []
+            },
+            "example_mimicry": {
+              "count": 0,
+              "rate": 0.0,
+              "exact_count": 0,
+              "near_count": 0,
+              "examples": []
+            }
+          }
         }
       },
-      "status": "PARTIAL_ABORTED_GPU_ATTEMPT_NOT_COMPLETED",
-      "note": "Eight C_normal turn-0 rows left in the worktree by the blocked T4 attempt. Not a completed experiment and not G1 evidence."
+      "status": "COMPLETED_A4_E1_PILOT_DIAGNOSTIC_ONLY",
+      "condition_note": "D_A3/D_A4 use displayed_this_turn when present, then accepted, else parsed; C_normal uses parsed. conversation_id is '<method>:<cid>'.",
+      "note": "Completed A4-E1 pilot teacher output (8 contexts x 3 methods x 3 turns = 72 records). Diagnostic screening only; not G1 gate evidence and 0 human ratings."
     },
     "a4_g10_repair_001": {
       "schema": "engawa-g1-failure-audit-corpus-v1",
@@ -965,10 +1084,6 @@
                 {
                   "pattern": "（\\s*[AB]\\s*）|\\(\\s*[AB]\\s*\\)",
                   "match": "(A)"
-                },
-                {
-                  "pattern": "イベント",
-                  "match": "イベント"
                 }
               ]
             },
@@ -1178,10 +1293,6 @@
                     {
                       "pattern": "（\\s*[AB]\\s*）|\\(\\s*[AB]\\s*\\)",
                       "match": "(A)"
-                    },
-                    {
-                      "pattern": "イベント",
-                      "match": "イベント"
                     }
                   ]
                 },
@@ -1227,6 +1338,7 @@
   "notes": [
     "All rates are deterministic heuristic screening flags from the preregistered taxonomy; they are not human ratings or independent judge scores.",
     "G10 constrained/baseline runs are included only as excluded diagnostic material and do not count as G1 evidence.",
-    "A3 and A4-E1 partial rows are historical/partial artifacts, not new G1 quality results."
+    "A3 and A4-E1 rows are historical/pilot artifacts screened here for diagnostics only, not new G1 gate results.",
+    "a3_continuous conversation keys include method ('<method>:<cid>') so C_normal and D_continuous never interleave in adjacent-pair repetition screening."
   ]
 }

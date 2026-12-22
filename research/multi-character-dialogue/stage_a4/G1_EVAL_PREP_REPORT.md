@@ -1,3 +1,5 @@
+> **SUPERSEDED / HISTORICAL SNAPSHOT (2026-12-22, G1-EVAL-FIX-002):** 本レポートは旧 `offset=400` 循環文脈・旧監査・旧シート時点の記録です。現在の評価基盤は `G1_EVAL_FIX_002_REPORT.md`、明示16文脈 `g1_c001`–`g1_c016`、再生成シート `fd475540...`、修正済み `g1_failure_audit.json` を参照してください。以下の旧offset=400・旧ハッシュ・旧テスト数は現行値ではありません。
+
 # G1-EVAL-PREP / G1-FAILURE-AUDIT Report (自然な日本語会話)
 
 - 日付: 2026-12-22 JST

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """G1-EVAL-PREP: prepare the fixed G1 judge rubric artifacts and blind human rating sheet.
 
-No GPU, no model calls, no network. The human sheet is generated from the
-preregistered fresh held-out contexts (offset=400) with randomized item order and
-method labels hidden. If --teacher is not supplied (the current BLOCKED_GPU case),
-the sheet contains the 48 blinded slots with blank dialogue and blank score cells;
-the script can deterministically populate the same slots once G1-A4-E1 single-event
-outputs exist.
+No GPU, no model calls, no network. The human sheet is generated from the 16
+explicitly authored, non-cycling held-out scenarios in g1_authored_contexts.py
+with deterministic Fisher-Yates randomization and method labels hidden. If
+--teacher is not supplied (the current BLOCKED_GPU case), the sheet contains the
+48 blinded slots with blank dialogue and blank score cells; the script can
+deterministically populate the same slots once G1-A4-E1 single-event outputs exist.
 
 G10 SchemaFsm / constrained decoding / one-shot multi-event outputs are excluded.
 """
@@ -25,14 +25,19 @@ HERE = Path(__file__).resolve().parent
 STAGE_A4 = HERE.parent
 RESEARCH_DIR = STAGE_A4.parent
 STAGE_A3 = RESEARCH_DIR / "stage_a3"
-if str(STAGE_A3 / "scripts") not in sys.path:
-    sys.path.insert(0, str(STAGE_A3 / "scripts"))
+for _p in (HERE, STAGE_A3 / "scripts"):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 
-from a3_contexts import context_split, make_contexts  # noqa: E402
+from g1_authored_contexts import (  # noqa: E402
+    assert_no_overlap_with_legacy_contexts,
+    context_split,
+    make_g1_contexts,
+    validate_g1_contexts,
+)
 
 METHODS = ("C_normal", "D_A3", "D_A4")
 DEFAULT_N_CTX = 16
-DEFAULT_OFFSET = 400
 DEFAULT_SEED = 20261222
 
 PREREG_PATH = STAGE_A4 / "results" / "g1_preregistration.json"
@@ -126,8 +131,12 @@ def render_conversation(rows: list[dict]) -> str:
     return "\n".join(lines)
 
 
-def build_blind_items(n_ctx: int, offset: int, seed: int, teacher_path: Path | None = None):
-    contexts = make_contexts(n=n_ctx, offset=offset)
+def build_blind_items(n_ctx: int, seed: int, teacher_path: Path | None = None):
+    contexts = make_g1_contexts()
+    if n_ctx != len(contexts):
+        raise ValueError(f"G1 authored context table has {len(contexts)} rows; requested n_ctx={n_ctx}")
+    validate_g1_contexts(contexts)
+    assert_no_overlap_with_legacy_contexts(offsets=(0, 200, 400), n=16)
     by_ctx = {c["context_id"]: c for c in contexts}
     teacher: dict[tuple[str, str], list[dict]] = {}
     status = "BLOCKED_GPU_NO_G1_SINGLE_EVENT_OUTPUTS"
@@ -139,7 +148,12 @@ def build_blind_items(n_ctx: int, offset: int, seed: int, teacher_path: Path | N
             key = (row.get("context_id"), row.get("method"))
             teacher.setdefault(key, []).append(row)
         expected = {(cid, m) for cid in by_ctx for m in METHODS}
-        missing = [f"{cid}:{m}" for (cid, m) in sorted(expected) if (cid, m) not in teacher]
+        for cid, m in sorted(expected):
+            got = teacher.get((cid, m), [])
+            if not got:
+                missing.append(f"{cid}:{m}")
+            elif len(got) < 3:
+                missing.append(f"{cid}:{m}:turns={len(got)}/3")
         status = "INCOMPLETE_TEACHER_OUTPUTS" if missing else "POPULATED_FROM_G1_SINGLE_EVENT_OUTPUTS"
 
     items = []
@@ -168,7 +182,7 @@ def build_blind_items(n_ctx: int, offset: int, seed: int, teacher_path: Path | N
     return samples, contexts, status, missing
 
 
-def write_outputs(samples, contexts, status, missing, out_dir: Path, seed: int, offset: int, n_ctx: int):
+def write_outputs(samples, contexts, status, missing, out_dir: Path, seed: int, n_ctx: int):
     out_dir.mkdir(parents=True, exist_ok=True)
     sheet_path = out_dir / "g1_human_rating_sheet.csv"
     key_path = out_dir / "g1_human_scoring_key.json"
@@ -213,7 +227,7 @@ def write_outputs(samples, contexts, status, missing, out_dir: Path, seed: int, 
         "status": status,
         "achieved_claim": False,
         "passed": False,
-        "g1_a4_e1_status": "BLOCKED_GPU",
+        "g1_a4_e1_status": "BLOCKED_GPU" if status == "BLOCKED_GPU_NO_G1_SINGLE_EVENT_OUTPUTS" else status,
         "randomization": {
             "seed": seed,
             "method": "Fisher-Yates shuffle over 16 contexts x 3 conditions using Python random.Random(seed)",
@@ -225,9 +239,12 @@ def write_outputs(samples, contexts, status, missing, out_dir: Path, seed: int, 
         "condition_counts": dict(Counter(s["method"] for s in samples)),
         "context_counts": dict(Counter(s["context_id"] for s in samples)),
         "fresh_contexts": {
-            "offset": offset,
+            "generator": "stage_a4/scripts/g1_authored_contexts.py:make_g1_contexts",
             "n_contexts": n_ctx,
             "context_ids": [c["context_id"] for c in contexts],
+            "pairwise_distinct": len({context_summary(c) for c in contexts}) == n_ctx,
+            "zero_overlap_with_legacy_offsets_0_200_400": True,
+            "note": "Explicit 16-row authored table; no modulo indexing over legacy PERSONA_PAIRS/SCENES/rel_stage.",
         },
         "teacher_dialogue_status": status,
         "missing_teacher_items": missing,
@@ -290,16 +307,15 @@ def main():
     ap.add_argument("--out-dir", default=str(STAGE_A4 / "human_eval"))
     ap.add_argument("--teacher", default=None, help="Optional future G1-A4-E1 single-event teacher JSONL")
     ap.add_argument("--n-ctx", type=int, default=DEFAULT_N_CTX)
-    ap.add_argument("--offset", type=int, default=DEFAULT_OFFSET)
     ap.add_argument("--seed", type=int, default=DEFAULT_SEED)
     args = ap.parse_args()
 
     validate_prep_artifacts()
     samples, contexts, status, missing = build_blind_items(
-        args.n_ctx, args.offset, args.seed, Path(args.teacher) if args.teacher else None
+        args.n_ctx, args.seed, Path(args.teacher) if args.teacher else None
     )
     sheet_path, key_path, key = write_outputs(
-        samples, contexts, status, missing, Path(args.out_dir), args.seed, args.offset, args.n_ctx
+        samples, contexts, status, missing, Path(args.out_dir), args.seed, args.n_ctx
     )
     print(
         "G1_EVAL_PREP_DONE",
