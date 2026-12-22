@@ -1,0 +1,66 @@
+{
+  "schema": "engawa-a4-g3-paired-replay-prereg-v1",
+  "experiment_id": "A4-G3-PAIRED-REPLAY-001",
+  "goal_id": "G3",
+  "registered_jst": "2026-12-22T20:12:46+09:00",
+  "registered_before_execution": true,
+  "scope": "CPU-only deterministic paired multi-seed replay of A3_BLOCKING, A4_PREFETCH, and A4_STREAM_CANCEL_REPLAN on identical event/token schedules. No model, no GPU, no network, no paid API. This is controller pacing evidence only, not G3 achievement.",
+  "policies": ["A3_BLOCKING", "A4_PREFETCH", "A4_STREAM_CANCEL_REPLAN"],
+  "paired_design": {
+    "seed_count": 24,
+    "seeds": "1..24 inclusive",
+    "seed_base": 20261222,
+    "identical_trace_per_seed_across_policies": true,
+    "events_per_seed": {"screen": 12, "user": 5},
+    "coverage": [
+      "screen bursts (350-500 ms apart while generations are in flight)",
+      "user interrupts of active screen commentary and active user replies",
+      "screen revisions 20-80 ms after user messages (inside deterministic cancel-ack window)",
+      "two scheduled silence gaps >= 4500 ms with no new events"
+    ],
+    "timing_model": {
+      "tick_ms": 20.0,
+      "display_step_ms": 700.0,
+      "pacing_min_ms": 250.0,
+      "stall_over_ms": 3200.0,
+      "horizon_ms": 120000.0,
+      "drain_ms": 15000.0,
+      "settle_ms": 6000.0,
+      "first_token_ms_range": [250.0, 750.0],
+      "token_interval_ms_range": [95.0, 170.0],
+      "tokens_per_job_range": [32, 52],
+      "first_complete_event_fraction_range": [0.35, 0.55],
+      "cancel_ack_ms_range": [40.0, 140.0],
+      "decoding": "deterministic greedy/synthetic token schedule, no randomness after seed generation"
+    },
+    "controller_semantics": {
+      "A3_BLOCKING": "FIFO one active generation, no incremental event release, no cancellation, stale lines still displayed and tagged.",
+      "A4_PREFETCH": "one active generation, no in-flight cancellation, single pending desired job, pending current-epoch user_reply protected from screen_commentary overwrite.",
+      "A4_STREAM_CANCEL_REPLAN": "incremental complete-event release, deterministic cancel-ack window, user interrupt cancels active generation, screen change cancels speculative screen_commentary but protects in-flight user_reply, pending current-epoch user_reply protected from screen_commentary overwrite including cancel-ack window, stale events filtered by separate user/screen epochs."
+    }
+  },
+  "metrics": [
+    "user-reply latency P50/P95/P99/max and unreplied user rate (first displayed user_reply line per user epoch minus user event time)",
+    "stale_user and stale_screen displayed counts, max consecutive stale_user",
+    "display-gap P50/P95/P99/max, gaps under 250 ms, stalls over 3200 ms",
+    "screen-commentary starvation: settled screen revisions (no newer screen event for >= 6000 ms or end of run) with zero fresh displayed screen_commentary line for that screen epoch; also raw missing-epoch count/rate",
+    "cancel/pause overhead: cancel-ack P50/P95/max, user-interrupt pause-to-fresh-reply-start P50/P95/max, cancelled active-generation waste",
+    "pending user overwrite count, blocked screen-overwrite attempts, orphaned latest-user reply count",
+    "bootstrap 95% confidence intervals over paired seeds (B=2000, seed=987654321), plus paired stream-minus-baseline differences"
+  ],
+  "pre_registered_gates": {
+    "G1_zero_stale_tags": "A4_STREAM_CANCEL_REPLAN has zero stale_user, zero stale_screen, zero stale_total displayed lines across all 24 seeds, and fewer stale_user lines than A3_BLOCKING.",
+    "G2_no_user_reply_overwrite": "zero actual pending-user overwrites for all policies, zero orphaned latest-user replies for stream and prefetch, and at least one blocked screen-overwrite attempt for stream (protection exercised).",
+    "G3_bounded_reply_latency": "stream user-reply P50 and P95 <= A4_PREFETCH and <= A3_BLOCKING; stream P50/P95/P99 non-null; stream P95 <= 12000 ms; stream P99 <= 15000 ms; stream unreplied user rate <= A3_BLOCKING.",
+    "G4_bounded_display_stalls": "stream display-gap P95 <= 5000 ms, P99 <= 9000 ms, max <= 15000 ms; zero consecutive display gaps under 250 ms.",
+    "G5_no_screen_commentary_starvation": "stream settled screen revision count > 0 and settled screen starvation count == 0 and rate == 0.0.",
+    "G6_bounded_cancel_overhead_and_protection": "stream has >= 1 cancel ack, cancel-ack P95 <= 500 ms, user-interrupt pause-to-start P95 <= 1000 ms, zero screen events cancelling in-flight user replies, and >= 1 protected in-flight user reply."
+  },
+  "gate_failure_policy": "If any pre-registered gate fails, record the paired result as FAILED_GATES_NEGATIVE_RESULT with honest metrics; do not change gates or claim success.",
+  "honesty_rules": [
+    "No model/GPU/API is used and no model-quality or naturalness claim is made.",
+    "G3 remains RESEARCHING and achieved=false regardless of gate outcome.",
+    "All reported metrics must be recomputable read-only from raw JSONL by an independent audit.",
+    "No canonical ledger files are edited by this research branch."
+  ]
+}

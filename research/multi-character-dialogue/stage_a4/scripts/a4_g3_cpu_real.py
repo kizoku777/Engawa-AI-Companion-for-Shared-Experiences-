@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import platform
 import queue
@@ -103,6 +104,24 @@ ALLOWED_SPEAKERS = {"A", "B"}
 
 def now_jst() -> str:
     return datetime.now(timezone(timedelta(hours=9))).isoformat(timespec="seconds")
+
+
+def percentile_nearest_rank(values, pct: float):
+    """Nearest-rank percentile with rank = ceil(pct/100 * n).
+
+    Unlike int(pct/100 * (n - 1)) indexing, this is monotone for all pct and
+    guarantees p95 >= median >= min and p99 >= p95 for any non-empty sample.
+    """
+    if not values:
+        return None
+    xs = sorted(float(v) for v in values)
+    if pct <= 0:
+        return round(xs[0], 2)
+    if pct >= 100:
+        return round(xs[-1], 2)
+    rank = math.ceil((pct / 100.0) * len(xs))
+    idx = min(max(rank - 1, 0), len(xs) - 1)
+    return round(xs[idx], 2)
 
 
 def sha256_file(path: Path) -> str:
@@ -491,6 +510,11 @@ class PolicyRun:
         self.current_screen = ""
         self.screen_protected_inflight = 0
         self.screen_cancelled_inflight_user_reply = 0
+        self.malformed_emitted_events = 0
+        self.malformed_displayed_events = 0
+        self.malformed_emitted_samples = []
+        self.malformed_displayed_samples = []
+        self.pending_user_overwrite_blocked_count = 0
         self.queued_dropped = 0
         self.dropped_pending_at_horizon = 0
         self.schedule_index = 0
@@ -560,6 +584,32 @@ class PolicyRun:
         )
         self.worker.start()
 
+    def _set_desired(self, job: Job) -> bool:
+        """Install `job` as the single pending job without losing a pending user reply.
+
+        A pending user_reply for the current user epoch has higher priority than
+        screen_commentary. This applies to both A4_PREFETCH and
+        A4_STREAM_CANCEL_REPLAN, including the cancel-ack window where `active`
+        is still finishing after a user interrupt.
+        """
+        cur = self.desired
+        if (
+            cur is not None
+            and job.purpose == "screen_commentary"
+            and cur.purpose == "user_reply"
+            and cur.user_epoch >= self.user_epoch
+        ):
+            self.pending_user_overwrite_blocked_count += 1
+            return False
+        self.desired = job
+        return True
+
+    def _start_desired_if_idle(self, now: float):
+        if self.active is None and self.desired is not None and now - self.t0 < self.horizon_s:
+            nxt = self.desired
+            self.desired = None
+            self._start_job(nxt, now)
+
     # -- schedule handling -------------------------------------------------
     def on_event(self, kind: str, text: str, event_index: int, now: float):
         if self.policy == "A3_BLOCKING":
@@ -606,10 +656,8 @@ class PolicyRun:
                 if self.active.purpose == "user_reply" and self.active.user_epoch == self.user_epoch and self.active.cancel_reason == "screen_change":
                     self.screen_cancelled_inflight_user_reply += 1
             self._drop_stale_queued()
-        self.desired = job
-        if self.active is None and now - self.t0 < self.horizon_s:
-            self._start_job(job, now)
-            self.desired = None
+        self._set_desired(job)
+        self._start_desired_if_idle(now)
 
     def _process_queue(self, now: float):
         while True:
@@ -621,6 +669,11 @@ class PolicyRun:
             if typ == "event":
                 _, job_id, obj, emit_t, strict_ok = item
                 job = self.jobs[job_id]
+                if not schema_valid(obj):
+                    self.malformed_emitted_events += 1
+                    if len(self.malformed_emitted_samples) < 10:
+                        self.malformed_emitted_samples.append({"job_id": job_id, "obj": obj, "t": round(emit_t - self.t0, 4)})
+                    continue
                 line = {
                     "job_id": job_id,
                     "purpose": job.purpose,
@@ -685,6 +738,11 @@ class PolicyRun:
             su, ss = self._is_stale(line)
             if self.policy != "A3_BLOCKING" and (su or ss):
                 self.queued_dropped += 1
+                continue
+            if not schema_valid(line):
+                self.malformed_displayed_events += 1
+                if len(self.malformed_displayed_samples) < 10:
+                    self.malformed_displayed_samples.append({"job_id": line.get("job_id"), "line": line, "t": round(now - self.t0, 4)})
                 continue
             display_t = time.perf_counter()
             rec = dict(line)
@@ -778,8 +836,9 @@ class PolicyRun:
         disp_times = [d["displayed_t"] for d in self.displayed]
         gaps_ms = [round((disp_times[i] - disp_times[i - 1]) * 1000.0, 2) for i in range(1, len(disp_times))]
         gap_min = min(gaps_ms) if gaps_ms else None
-        gap_p50 = statistics.median(gaps_ms) if gaps_ms else None
-        gap_p95 = sorted(gaps_ms)[int(0.95 * (len(gaps_ms) - 1))] if gaps_ms else None
+        gap_p50 = round(statistics.median(gaps_ms), 2) if gaps_ms else None
+        gap_p95 = percentile_nearest_rank(gaps_ms, 95)
+        gap_p99 = percentile_nearest_rank(gaps_ms, 99)
         gap_max = max(gaps_ms) if gaps_ms else None
         stale_user_lines = [d for d in self.displayed if d["stale_user"]]
         stale_screen_lines = [d for d in self.displayed if d["stale_screen"]]
@@ -816,7 +875,8 @@ class PolicyRun:
             "unreplied_user_count": len(user_results) - len(reply_lats),
             "user_reply_latency_ms": reply_lats,
             "user_reply_p50_ms": round(statistics.median(reply_lats), 2) if reply_lats else None,
-            "user_reply_p95_ms": sorted(reply_lats)[int(0.95 * (len(reply_lats) - 1))] if reply_lats else None,
+            "user_reply_p95_ms": percentile_nearest_rank(reply_lats, 95),
+            "user_reply_p99_ms": percentile_nearest_rank(reply_lats, 99),
             "user_reply_max_ms": max(reply_lats) if reply_lats else None,
             "generation_duration_ms": durations,
             "generation_duration_median_ms": round(statistics.median(durations), 2) if durations else None,
@@ -840,6 +900,7 @@ class PolicyRun:
             "display_gap_min_ms": gap_min,
             "display_gap_p50_ms": gap_p50,
             "display_gap_p95_ms": gap_p95,
+            "display_gap_p99_ms": gap_p99,
             "display_gap_max_ms": gap_max,
             "display_gaps_under_250ms": sum(1 for g in gaps_ms if g < 250.0),
             "display_stalls_over_3200ms": sum(1 for g in gaps_ms if g > PACING_MAX_MS),
@@ -852,7 +913,11 @@ class PolicyRun:
             "non_cancel_parse_failures": non_cancel_parse_failures,
             "cancel_truncated": cancel_truncated,
             "generation_errors": len(gen_errors),
-            "malformed_emitted_events": 0,
+            "malformed_emitted_events": self.malformed_emitted_events,
+            "malformed_displayed_events": self.malformed_displayed_events,
+            "malformed_emitted_samples": self.malformed_emitted_samples,
+            "malformed_displayed_samples": self.malformed_displayed_samples,
+            "pending_user_overwrite_blocked_count": self.pending_user_overwrite_blocked_count,
             "screen_protected_inflight_count": self.screen_protected_inflight,
             "screen_cancelled_inflight_user_reply_count": self.screen_cancelled_inflight_user_reply,
             "trace_rows": self.trace_rows,
@@ -884,7 +949,10 @@ def evaluate_gates(per_policy: dict) -> dict:
     g3 = (ack is not None and stream["cancel_ack_count"] >= 1 and ack <= 1000.0)
     g4 = (stream["screen_cancelled_inflight_user_reply_count"] == 0 and
           stream["screen_protected_inflight_count"] >= 1)
-    g5 = all(p["malformed_emitted_events"] == 0 for p in per_policy.values())
+    g5 = all(
+        p.get("malformed_emitted_events", 0) == 0 and p.get("malformed_displayed_events", 0) == 0
+        for p in per_policy.values()
+    )
     g6 = all(p["display_gaps_under_250ms"] == 0 for p in per_policy.values())
     gates = {
         "G1_zero_stale_user": {"passed": bool(g1), "stream_stale_user": stream["stale_user_displayed_count"],
@@ -897,7 +965,9 @@ def evaluate_gates(per_policy: dict) -> dict:
         "G4_user_reply_protection": {"passed": bool(g4),
                                      "protected_screen_inflight_count": stream["screen_protected_inflight_count"],
                                      "screen_cancelled_inflight_user_reply": stream["screen_cancelled_inflight_user_reply_count"]},
-        "G5_fail_closed_parse": {"passed": bool(g5), "malformed_emitted_events": sum(p["malformed_emitted_events"] for p in per_policy.values()),
+        "G5_fail_closed_parse": {"passed": bool(g5),
+                                 "malformed_emitted_events": sum(p.get("malformed_emitted_events", 0) for p in per_policy.values()),
+                                 "malformed_displayed_events": sum(p.get("malformed_displayed_events", 0) for p in per_policy.values()),
                                  "stream_parse_failures": stream["parse_failures"],
                                  "stream_non_cancel_parse_failures": stream["non_cancel_parse_failures"],
                                  "stream_cancel_truncated": stream["cancel_truncated"]},
