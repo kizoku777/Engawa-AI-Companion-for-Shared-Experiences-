@@ -2,7 +2,7 @@
   "schema": "engawa-g1-self-audit-v1",
   "goal_id": "G1",
   "experiment_id": "G1-AUDIT-002-CPU-SELF-AUDIT",
-  "generated_jst": "2026-12-22T22:34:43+09:00",
+  "generated_jst": "2026-12-22T23:00:05+09:00",
   "audit_role": "SELF_AUDIT_NOT_INDEPENDENT",
   "independent_audit_required": true,
   "gpu_allowed_before_independent_audit": false,
@@ -449,6 +449,31 @@
       }
     },
     {
+      "check_id": "g1_adversarial_calibration_passed_and_honest",
+      "passed": true,
+      "detail": {
+        "passed": true,
+        "failed_checks": [],
+        "checks": 17
+      }
+    },
+    {
+      "check_id": "g1_protocol_conformance_contract_hashes_match",
+      "passed": true,
+      "detail": {
+        "locked_artifacts": [
+          "scripts/g1_run_single_event.py",
+          "scripts/g1_eval_indep.py",
+          "scripts/g1_rerank_policy.py",
+          "results/g1_rerank_alt_preregistration.json",
+          "results/g1_preregistration.json",
+          "results/g1_judge_rubric.json",
+          "results/g1_rejection_taxonomy.json"
+        ],
+        "all_hashes_match": true
+      }
+    },
+    {
       "check_id": "ledger_reconciliation_recomputation_matches",
       "passed": true,
       "detail": {
@@ -480,7 +505,7 @@
       "check_id": "canonical_ledgers_zero_edits_from_work_base",
       "passed": true,
       "detail": {
-        "work_base": "e2b33db",
+        "work_base": "040c38cee8bd082cfe178e3fd9299c0ab26310bb",
         "canonical_changed": []
       }
     }
@@ -496,12 +521,14 @@
     "g1_dataset_provenance.json": "aecd1b5b097fa1f37f39849a13c46afdf871771e955ac9aec46cbc623929e80b",
     "g1_alignment_seeds.jsonl": "74ffaef9a338dd6c5bc5f6cec9eccfbeec6361468a75143c29f869da72341b93",
     "g1_alignment_hard_negatives.jsonl": "432f56f48dc4306df33ab0e12cc18c8641e4fc0ec7d467f9df8da1c66079b499",
-    "g1_ledger_reconciliation.json": "fc60832a4ef4659fbd28cbeb3dcfa559db1a75156e98e88cec888262b1bc8c23",
-    "g1_rerank_alt_preregistration.json": "bf688af602ffcd6b380a45f2a0173469141379087ef337ea8720f3c2c11203c1",
-    "g1_eval_indep_status.json": "c1abdcf5f01197407d7dbc518c53aeb4c711a0063b7e2353ee2a770eaef59ddf",
-    "g1_run_single_event.py": "78e92ab2e3d9b38ba94ca15a110fc5352bf52ff8a31123700572ba6fa5ff348a",
-    "g1_rerank_policy.py": "4c7ae7226c9736803d0cd56a72ce38d4373c5b3970c61c05383c2a3a39496d81",
-    "g1_eval_indep.py": "6061ad7ccd37892ddd2f21d3446e70bdb40dbf87444073741b508c9a4404b21c"
+    "g1_ledger_reconciliation.json": "797c89fb8c2ad59992e83a9722a740c07ee1e88b98ed8fdc1829d5ea8b6f2854",
+    "g1_rerank_alt_preregistration.json": "006aeb40ed02cd6555dad99ee0fe17b1354d6def6216ec0c605d41dbe24bfc44",
+    "g1_eval_indep_status.json": "83295efd9c2f6fdfc7c743a23e1628df800e805579087687b1dcb28080c1fbd4",
+    "g1_run_single_event.py": "e93d6906307d75abe2dd5eca36ea85160a1f6cff9b63a965f795bdb76dc798a4",
+    "g1_rerank_policy.py": "015d2ab09033a6fd61f2b9f3df5a9813f33a9852922eaaa8d482fb31683f3024",
+    "g1_eval_indep.py": "ad9f1e5cbab35b4ff014da2a9b9002fbdab8c6a87afba7382e8bbf45bc1b9285",
+    "g1_adversarial_calibration.json": "a2f8e1fa69e06f58391cc1f2553b79174d8a343c3a933482896f45979eb7b36b",
+    "g1_protocol_conformance_contract.json": "149b437b7e06b1a995e9371923d03e8eaf96ff695a8ab892c587fd8a39af73d7"
   },
   "g1_decision": {
     "goal_status": "RESEARCHING",

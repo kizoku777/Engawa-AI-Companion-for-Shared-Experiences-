@@ -34,6 +34,8 @@ import g1_reconcile_ledgers as recon  # noqa: E402
 DEFAULT_OUT = STAGE_A4 / "results" / "g1_self_audit.json"
 JST = timezone(timedelta(hours=9))
 CANONICAL_LEDGERS = recon.CANONICAL_LEDGERS
+# Branch work base for G1-PROTOCOL-CONFORMANCE-001 (merge commit on top of cc54909).
+SELF_AUDIT_WORK_BASE = "040c38cee8bd082cfe178e3fd9299c0ab26310bb"
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -207,6 +209,35 @@ def run_self_audit(work_base: str | None = None) -> dict:
         and indep.get("paid_api_calls") == 0,
         {k: indep.get(k) for k in ("status", "judge_gate_passed", "human_gate_passed", "goal_status")},
     )
+    calib_path = STAGE_A4 / "results" / "g1_adversarial_calibration.json"
+    contract_path = STAGE_A4 / "results" / "g1_protocol_conformance_contract.json"
+    calib = load(calib_path) if calib_path.exists() else {}
+    contract = load(contract_path) if contract_path.exists() else {}
+    add(
+        "g1_adversarial_calibration_passed_and_honest",
+        calib.get("experiment_id") == "G1-GATE-ADVERSARIAL-CALIBRATION-001"
+        and calib.get("passed") is True
+        and calib.get("failed_checks") == []
+        and calib.get("gpu_used") is False
+        and calib.get("model_calls") == 0
+        and calib.get("achieved") is False
+        and calib.get("achieved_claim") is False
+        and calib.get("goal_status") == "RESEARCHING",
+        {"passed": calib.get("passed"), "failed_checks": calib.get("failed_checks"), "checks": len(calib.get("checks", []))},
+    )
+    contract_hashes = contract.get("locked_artifact_sha256", {})
+    contract_ok = bool(contract_hashes) and all(
+        sha256_file(STAGE_A4 / rel) == digest for rel, digest in contract_hashes.items()
+    )
+    add(
+        "g1_protocol_conformance_contract_hashes_match",
+        contract.get("schema") == "engawa-g1-protocol-conformance-contract-v1"
+        and contract.get("gpu_used") is False
+        and contract.get("model_calls") == 0
+        and contract.get("achieved") is False
+        and contract_ok,
+        {"locked_artifacts": list(contract_hashes.keys()), "all_hashes_match": contract_ok},
+    )
 
     # 7) Ledger reconciliation and canonical ledger integrity.
     stored_recon = load(STAGE_A4 / "results" / "g1_ledger_reconciliation.json")
@@ -270,6 +301,8 @@ def run_self_audit(work_base: str | None = None) -> dict:
             "g1_run_single_event.py": sha256_file(HERE / "g1_run_single_event.py"),
             "g1_rerank_policy.py": sha256_file(HERE / "g1_rerank_policy.py"),
             "g1_eval_indep.py": sha256_file(HERE / "g1_eval_indep.py"),
+            "g1_adversarial_calibration.json": sha256_file(calib_path) if calib_path.exists() else None,
+            "g1_protocol_conformance_contract.json": sha256_file(contract_path) if contract_path.exists() else None,
         },
         "g1_decision": g1_gate,
         "limitations": [

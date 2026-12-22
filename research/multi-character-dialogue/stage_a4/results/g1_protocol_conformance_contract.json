@@ -1,0 +1,145 @@
+{
+  "schema": "engawa-g1-protocol-conformance-contract-v1",
+  "experiment_id": "G1-PROTOCOL-CONFORMANCE-001",
+  "goal_id": "G1",
+  "goal_status": "RESEARCHING",
+  "passed": false,
+  "achieved": false,
+  "achieved_claim": false,
+  "g1_evidence": false,
+  "gpu_used": false,
+  "paid_api_calls": 0,
+  "model_calls": 0,
+  "conditions": {
+    "C_normal": {
+      "stateful": false,
+      "history_scaffolding": false,
+      "relationship_scaffolding": false,
+      "shared_memory_scaffolding": false,
+      "near_duplicate_guard": null
+    },
+    "D_A3": {
+      "stateful": true,
+      "history_scaffolding": true,
+      "history_turns": [
+        0,
+        1,
+        2
+      ],
+      "relationship_scaffolding": true,
+      "shared_memory_scaffolding": true,
+      "near_duplicate_guard": null
+    },
+    "D_A4": {
+      "stateful": true,
+      "history_scaffolding": true,
+      "history_turns": [
+        0,
+        1,
+        2
+      ],
+      "relationship_scaffolding": true,
+      "shared_memory_scaffolding": true,
+      "near_duplicate_guard": 0.8,
+      "near_duplicate_containment_guard": 0.9,
+      "fail_closed_when_unresolved": true
+    }
+  },
+  "screening_j4": {
+    "required_methods": [
+      "C_normal",
+      "D_A4"
+    ],
+    "required_keys": [
+      "semantic_repetition",
+      "mid_utterance_truncation",
+      "user_echo"
+    ],
+    "absolute_caps": {
+      "semantic_repetition": 0.05,
+      "mid_utterance_truncation": 0.02,
+      "user_echo": 0.05
+    },
+    "relative_cap_vs_C_normal": 0.05,
+    "omitted_or_malformed_fails_closed": true
+  },
+  "judge_contexts": {
+    "expected_context_ids": [
+      "g1_c001",
+      "g1_c002",
+      "g1_c003",
+      "g1_c004",
+      "g1_c005",
+      "g1_c006",
+      "g1_c007",
+      "g1_c008",
+      "g1_c009",
+      "g1_c010",
+      "g1_c011",
+      "g1_c012",
+      "g1_c013",
+      "g1_c014",
+      "g1_c015",
+      "g1_c016"
+    ],
+    "expected_methods": [
+      "C_normal",
+      "D_A3",
+      "D_A4"
+    ],
+    "expected_items": 48,
+    "duplicates_rejected": true
+  },
+  "human_gates": {
+    "h2": {
+      "d_a4_rejection_cap": 0.1,
+      "relative_gap_cap_vs_c_normal": 0.1,
+      "numeric_parsing": [
+        "int",
+        "float",
+        "str"
+      ],
+      "poor_c_normal_does_not_penalize_d_a4": true
+    },
+    "h3": {
+      "required_columns": [
+        "naturalness_jp_1to5",
+        "coherence_1to5",
+        "repetition_1to5",
+        "example_mimicry_0_1",
+        "user_reply_quality_1to5",
+        "overall_g1_1to5"
+      ],
+      "non_blank_required": true,
+      "min_raters": 2,
+      "min_coverage": 0.9
+    },
+    "cli_requires_explicit_human_freeze": [
+      "--human-frozen",
+      "--human-frozen-sha256"
+    ]
+  },
+  "rerank_policy": {
+    "single_utterance_per_call": true,
+    "no_json_events_wrapper": true,
+    "no_schema_fsm": true,
+    "explicit_reply_signal": "reject particle/function-char-only overlap; require content-morpheme/kanji/katakana/question-type evidence",
+    "sort_order": [
+      "score desc",
+      "accepted first",
+      "longer text first",
+      "lexical ascending"
+    ],
+    "precondition_violating_candidates_never_selected": true,
+    "max_total_calls_if_scaled": 336
+  },
+  "locked_artifact_sha256": {
+    "scripts/g1_run_single_event.py": "e93d6906307d75abe2dd5eca36ea85160a1f6cff9b63a965f795bdb76dc798a4",
+    "scripts/g1_eval_indep.py": "ad9f1e5cbab35b4ff014da2a9b9002fbdab8c6a87afba7382e8bbf45bc1b9285",
+    "scripts/g1_rerank_policy.py": "015d2ab09033a6fd61f2b9f3df5a9813f33a9852922eaaa8d482fb31683f3024",
+    "results/g1_rerank_alt_preregistration.json": "006aeb40ed02cd6555dad99ee0fe17b1354d6def6216ec0c605d41dbe24bfc44",
+    "results/g1_preregistration.json": "c013dd23250f1157111fdc67ec66eb2fe82ee9b11be75da30b5eac58c172752b",
+    "results/g1_judge_rubric.json": "bf9ef2262b83b9f2168e654caa053d0d228462ad0cfd37f325e74c6ec4ebfb92",
+    "results/g1_rejection_taxonomy.json": "ec43509bb3a305159e60a4205f91026be445694f7377470c3a65b03c206bb3cf"
+  }
+}

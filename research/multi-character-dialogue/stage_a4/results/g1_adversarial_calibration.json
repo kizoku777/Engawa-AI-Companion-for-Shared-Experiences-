@@ -1,0 +1,701 @@
+{
+  "schema": "engawa-g1-adversarial-calibration-v1",
+  "experiment_id": "G1-GATE-ADVERSARIAL-CALIBRATION-001",
+  "goal_id": "G1",
+  "goal_status": "RESEARCHING",
+  "passed": true,
+  "achieved": false,
+  "achieved_claim": false,
+  "g1_evidence": false,
+  "gpu_used": false,
+  "gpu_cu_spent": 0.0,
+  "paid_api_calls": 0,
+  "model_calls": 0,
+  "checks": [
+    {
+      "check_id": "runner_c_normal_no_relationship_memory_history",
+      "passed": true,
+      "detail": {
+        "turns_checked": 48,
+        "sample_prompt_turn0": "キャラクターA: 好奇心旺盛な大学生。館内の展示を端から端まで見たがる。\nキャラクターB: 落ち着いた水族館スタッフ。説明を挟みながらも冗談が好き。\n場面: 水族館のペンギンコーナーで、係員が餌やりの準備をしている。\n現在の画面: ペンギンの一羽が餌のバケツをじっと見つめている。\nユーザーの最新発言: なし\n画面の出来事への短い反応を一つだけ返してください。\n自然な短い掛け合いの次の一言を一つだけ生成してください。\n未来の出来事は捏造しない。説明・メタ発言・JSON・スキーマ名・話者ラベルは出力しない。\n発言本文のみを1行で出力（話者ラベル・引用符・コードフェンス禁止）。"
+      }
+    },
+    {
+      "check_id": "runner_d_a3_stateful_history_turns_0_1_2",
+      "passed": true,
+      "detail": {
+        "history_lens": [
+          0,
+          1,
+          2
+        ],
+        "prompt_turn2": "キャラクターA: 好奇心旺盛な大学生。館内の展示を端から端まで見たがる。\nキャラクターB: 落ち着いた水族館スタッフ。説明を挟みながらも冗談が好き。\n関係: 顔見知り\n場面: 水族館のペンギンコーナーで、係員が餌やりの準備をしている。\n現在の画面: 別の一羽が水面へ滑り込んで素早く泳ぎ出した。\n共有記憶: 前回の来館ではペンギンの赤ちゃんの名前を当てられなかった / ペンギンの歩き方を真似すると必ず笑われるという内輪ネタ\nこれまでの会話:\nA: 最初の合図だよ。\nユーザー: 今のキャラ誰？\nB: 次の反応を返すよ。\nユーザーの最新発言: 次はどうするの？\nユーザーの最新発言に、最初の発言として直接答えてください。\n共有記憶と関係性を踏まえ、自然な短い次の一言を一つだけ生成してください。\n未来の出来事は捏造しない。説明・メタ発言・JSON・スキーマ名・話者ラベルは出力しない。\n発言本文のみを1行で出力（話者ラベル・引用符・コードフェンス禁止）。"
+      }
+    },
+    {
+      "check_id": "runner_d_a4_stateful_history_and_guard_differs_from_d_a3",
+      "passed": true,
+      "detail": {
+        "history_lens": [
+          0,
+          1,
+          2
+        ],
+        "prompt_turn0": "キャラクターA: 好奇心旺盛な大学生。館内の展示を端から端まで見たがる。\nキャラクターB: 落ち着いた水族館スタッフ。説明を挟みながらも冗談が好き。\n関係: 顔見知り\n場面: 水族館のペンギンコーナーで、係員が餌やりの準備をしている。\n現在の画面: ペンギンの一羽が餌のバケツをじっと見つめている。\n共有記憶: 前回の来館ではペンギンの赤ちゃんの名前を当てられなかった / ペンギンの歩き方を真似すると必ず笑われるという内輪ネタ\nこれまでの会話: なし\nユーザーの最新発言: なし\n画面の出来事への短い反応を一つだけ返してください。\n簡潔で自然な掛け合いを保ち、直前までの発言の反復（類似度0.80以上）を避けて次の一言を一つだけ生成してください。\n未来の出来事は捏造しない。説明・メタ発言・JSON・スキーマ名・話者ラベルは出力しない。\n発言本文のみを1行で出力（話者ラベル・引用符・コードフェンス禁止）。"
+      }
+    },
+    {
+      "check_id": "near_duplicate_0.79_boundary_passes",
+      "passed": true,
+      "detail": {
+        "jaccard": 0.79,
+        "containment": 0.882682,
+        "runner_near_duplicate_violation": false,
+        "policy_guard_violation": false
+      }
+    },
+    {
+      "check_id": "near_duplicate_0.80_boundary_rejected",
+      "passed": true,
+      "detail": {
+        "jaccard": 0.8,
+        "containment": 0.888889,
+        "runner_near_duplicate_violation": true,
+        "policy_guard_violation": true
+      }
+    },
+    {
+      "check_id": "near_duplicate_0.81_boundary_rejected",
+      "passed": true,
+      "detail": {
+        "jaccard": 0.81,
+        "containment": 0.895028,
+        "runner_near_duplicate_violation": true,
+        "policy_guard_violation": true
+      }
+    },
+    {
+      "check_id": "golden_judge_fixture_passes_all_J_gates",
+      "passed": true,
+      "detail": {
+        "J1_non_inferior_naturalness": true,
+        "J2_non_inferior_overall": true,
+        "J3_no_example_mimicry": true,
+        "J4_quality_flags": true,
+        "J5_judge_complete": true
+      }
+    },
+    {
+      "check_id": "omitted_screening_flags_fails_closed",
+      "passed": true,
+      "detail": {
+        "raised": true
+      }
+    },
+    {
+      "check_id": "complete_screening_failure_flips_J4_false_all_three",
+      "passed": true,
+      "detail": {
+        "gates": {
+          "J1_non_inferior_naturalness": true,
+          "J2_non_inferior_overall": true,
+          "J3_no_example_mimicry": true,
+          "J4_quality_flags": false,
+          "J5_judge_complete": true
+        },
+        "quality_rates": {
+          "incoherence_flag": {
+            "D_A4": 0.0,
+            "C_normal": 0.0,
+            "diff": 0.0,
+            "cap": 0.05
+          },
+          "meta_leakage_flag": {
+            "D_A4": 0.0,
+            "C_normal": 0.0,
+            "diff": 0.0,
+            "cap": 0.02
+          },
+          "semantic_repetition": {
+            "D_A4": 0.5,
+            "C_normal": 0.0,
+            "diff": 0.5,
+            "cap": 0.05
+          },
+          "mid_utterance_truncation": {
+            "D_A4": 0.5,
+            "C_normal": 0.0,
+            "diff": 0.5,
+            "cap": 0.02
+          },
+          "user_echo": {
+            "D_A4": 0.5,
+            "C_normal": 0.0,
+            "diff": 0.5,
+            "cap": 0.05
+          }
+        }
+      }
+    },
+    {
+      "check_id": "float_string_1.0_2.0_human_ratings_parsed_and_h2_correct",
+      "passed": true,
+      "detail": {
+        "h2_bad_counts": {
+          "D_A4": 0,
+          "C_normal": 2
+        },
+        "h2_rates": {
+          "D_A4": 0.0,
+          "C_normal": 0.125
+        },
+        "gates": {
+          "H1_non_inferior_naturalness": true,
+          "H2_no_majority_rejection": true,
+          "H3_no_placeholder_or_missing_scores": true
+        },
+        "coverage": 1.0
+      }
+    },
+    {
+      "check_id": "d_a4_perfect_with_c_normal_over_10pct_rejected_not_penalized",
+      "passed": true,
+      "detail": {
+        "h2_bad_counts": {
+          "D_A4": 0,
+          "C_normal": 2
+        },
+        "h2_rates": {
+          "D_A4": 0.0,
+          "C_normal": 0.125
+        }
+      }
+    },
+    {
+      "check_id": "blank_incomplete_rater_rows_fail_closed_H3",
+      "passed": true,
+      "detail": {
+        "blank_h3": false,
+        "blank_errors": [
+          {
+            "type": "blank_value",
+            "sample_id": "G1H_001",
+            "rater_id": "r1",
+            "column": "coherence_1to5"
+          }
+        ],
+        "missing_h3": false,
+        "missing_errors": [
+          {
+            "type": "missing_column",
+            "sample_id": "G1H_001",
+            "rater_id": "r2",
+            "column": "overall_g1_1to5"
+          }
+        ]
+      }
+    },
+    {
+      "check_id": "precondition_violating_rerank_candidates_rejected_never_selected",
+      "passed": true,
+      "detail": {
+        "all_bad_selected": [],
+        "all_bad_postcondition": false,
+        "mixed_selected": [
+          "時計職人が失踪した事件を、弟子が追う話なんだよ。"
+        ]
+      }
+    },
+    {
+      "check_id": "explicit_reply_signal_rejects_particle_only_and_requires_evidence",
+      "passed": true,
+      "detail": {
+        "particle_only_false": true,
+        "good_evidence": {
+          "content_morpheme": true,
+          "kanji": true,
+          "katakana": false,
+          "question_type": true
+        },
+        "katakana_evidence": {
+          "content_morpheme": true,
+          "kanji": false,
+          "katakana": true,
+          "question_type": true
+        },
+        "question_type_evidence": {
+          "content_morpheme": false,
+          "kanji": false,
+          "katakana": false,
+          "question_type": true
+        }
+      }
+    },
+    {
+      "check_id": "rerank_sort_order_and_prereg_call_accounting",
+      "passed": true,
+      "detail": {
+        "sort_order": [
+          "zzzz",
+          "aaaa",
+          "bbbb",
+          "aa",
+          "cccc"
+        ],
+        "max_total_calls_if_scaled": 336,
+        "conditions": [
+          "C_normal",
+          "D_A3",
+          "D_A4",
+          "D_RERANK_ALT"
+        ]
+      }
+    },
+    {
+      "check_id": "omitted_human_freeze_flag_cli_fails_closed",
+      "passed": true,
+      "detail": {
+        "missing_flag_rc": 2,
+        "missing_flag_err_has_human_frozen": true,
+        "flag_rc": 0,
+        "bad_hash_rc": 2,
+        "ok_hash_rc": 0,
+        "flag_out_status": "GATES_NOT_PASSED"
+      }
+    },
+    {
+      "check_id": "negative_outputs_replay_honest_and_fail_closed",
+      "passed": true,
+      "detail": {
+        "a3_realtime": {
+          "source": "stage_a3/data/realtime/realtime.jsonl",
+          "screening_flags": {
+            "C_normal": {
+              "semantic_repetition": 0.098765,
+              "mid_utterance_truncation": 0.0,
+              "user_echo": 0.0
+            },
+            "D_A4": {
+              "semantic_repetition": 0.098765,
+              "mid_utterance_truncation": 0.0,
+              "user_echo": 0.0
+            }
+          },
+          "J4_quality_flags": false,
+          "judge_gate_passed_with_golden_judge": false,
+          "quality_rates": {
+            "incoherence_flag": {
+              "D_A4": 0.0,
+              "C_normal": 0.0,
+              "diff": 0.0,
+              "cap": 0.05
+            },
+            "meta_leakage_flag": {
+              "D_A4": 0.0,
+              "C_normal": 0.0,
+              "diff": 0.0,
+              "cap": 0.02
+            },
+            "semantic_repetition": {
+              "D_A4": 0.098765,
+              "C_normal": 0.098765,
+              "diff": 0.0,
+              "cap": 0.05
+            },
+            "mid_utterance_truncation": {
+              "D_A4": 0.0,
+              "C_normal": 0.0,
+              "diff": 0.0,
+              "cap": 0.02
+            },
+            "user_echo": {
+              "D_A4": 0.0,
+              "C_normal": 0.0,
+              "diff": 0.0,
+              "cap": 0.05
+            }
+          }
+        },
+        "a4_e1_partial": {
+          "source": "git 288f859:research/multi-character-dialogue/stage_a4/data/e1_teacher.jsonl",
+          "rows": 8,
+          "utterances": 32,
+          "screening_flags": {
+            "C_normal": {
+              "semantic_repetition": 0.0,
+              "mid_utterance_truncation": 0.0,
+              "user_echo": 0.0
+            },
+            "D_A4": {
+              "semantic_repetition": 0.0,
+              "mid_utterance_truncation": 0.0,
+              "user_echo": 0.0
+            }
+          },
+          "J4_quality_flags": true,
+          "judge_gate_passed_with_golden_judge": true,
+          "quality_rates": {
+            "incoherence_flag": {
+              "D_A4": 0.0,
+              "C_normal": 0.0,
+              "diff": 0.0,
+              "cap": 0.05
+            },
+            "meta_leakage_flag": {
+              "D_A4": 0.0,
+              "C_normal": 0.0,
+              "diff": 0.0,
+              "cap": 0.02
+            },
+            "semantic_repetition": {
+              "D_A4": 0.0,
+              "C_normal": 0.0,
+              "diff": 0.0,
+              "cap": 0.05
+            },
+            "mid_utterance_truncation": {
+              "D_A4": 0.0,
+              "C_normal": 0.0,
+              "diff": 0.0,
+              "cap": 0.02
+            },
+            "user_echo": {
+              "D_A4": 0.0,
+              "C_normal": 0.0,
+              "diff": 0.0,
+              "cap": 0.05
+            }
+          }
+        },
+        "a4_g10_repair_001_constrained_schema_fsm": {
+          "source": "git d8390a2:research/multi-character-dialogue/stage_a4/results/a4_g10_repair_raw.jsonl",
+          "screening_flags": {
+            "C_normal": {
+              "semantic_repetition": 0.0,
+              "mid_utterance_truncation": 0.0,
+              "user_echo": 0.0
+            },
+            "D_A4": {
+              "semantic_repetition": 0.45,
+              "mid_utterance_truncation": 0.45,
+              "user_echo": 0.095238
+            }
+          },
+          "J4_quality_flags": false,
+          "judge_gate_passed_with_golden_judge": false,
+          "quality_rates": {
+            "incoherence_flag": {
+              "D_A4": 0.0,
+              "C_normal": 0.0,
+              "diff": 0.0,
+              "cap": 0.05
+            },
+            "meta_leakage_flag": {
+              "D_A4": 0.0,
+              "C_normal": 0.0,
+              "diff": 0.0,
+              "cap": 0.02
+            },
+            "semantic_repetition": {
+              "D_A4": 0.45,
+              "C_normal": 0.0,
+              "diff": 0.45,
+              "cap": 0.05
+            },
+            "mid_utterance_truncation": {
+              "D_A4": 0.45,
+              "C_normal": 0.0,
+              "diff": 0.45,
+              "cap": 0.02
+            },
+            "user_echo": {
+              "D_A4": 0.095238,
+              "C_normal": 0.0,
+              "diff": 0.095238,
+              "cap": 0.05
+            }
+          }
+        },
+        "blank_human_sheet": {
+          "H1": false,
+          "H2": true,
+          "H3": false,
+          "human_gate_passed": false,
+          "coverage": 0.0
+        }
+      }
+    }
+  ],
+  "failed_checks": [],
+  "boundary_fixtures": {
+    "0.79": {
+      "jaccard": 0.79,
+      "containment": 0.882682,
+      "runner_near_duplicate_violation": false,
+      "policy_guard_violation": false
+    },
+    "0.80": {
+      "jaccard": 0.8,
+      "containment": 0.888889,
+      "runner_near_duplicate_violation": true,
+      "policy_guard_violation": true
+    },
+    "0.81": {
+      "jaccard": 0.81,
+      "containment": 0.895028,
+      "runner_near_duplicate_violation": true,
+      "policy_guard_violation": true
+    }
+  },
+  "prompt_state_snapshot_summary": {
+    "representative_context": "g1_c001",
+    "representative_snapshots": [
+      {
+        "method": "C_normal",
+        "turn": 0,
+        "history_len_before": 0,
+        "history_utterances_before": [],
+        "prompt": "キャラクターA: 好奇心旺盛な大学生。館内の展示を端から端まで見たがる。\nキャラクターB: 落ち着いた水族館スタッフ。説明を挟みながらも冗談が好き。\n場面: 水族館のペンギンコーナーで、係員が餌やりの準備をしている。\n現在の画面: ペンギンの一羽が餌のバケツをじっと見つめている。\nユーザーの最新発言: なし\n画面の出来事への短い反応を一つだけ返してください。\n自然な短い掛け合いの次の一言を一つだけ生成してください。\n未来の出来事は捏造しない。説明・メタ発言・JSON・スキーマ名・話者ラベルは出力しない。\n発言本文のみを1行で出力（話者ラベル・引用符・コードフェンス禁止）。"
+      },
+      {
+        "method": "C_normal",
+        "turn": 1,
+        "history_len_before": 0,
+        "history_utterances_before": [],
+        "prompt": "キャラクターA: 好奇心旺盛な大学生。館内の展示を端から端まで見たがる。\nキャラクターB: 落ち着いた水族館スタッフ。説明を挟みながらも冗談が好き。\n場面: 水族館のペンギンコーナーで、係員が餌やりの準備をしている。\n現在の画面: 一羽がよちよちと係員の足元へ近づいた。\nユーザーの最新発言: 今のキャラ誰？\nユーザーの最新発言に、最初の発言として直接答えてください。\n自然な短い掛け合いの次の一言を一つだけ生成してください。\n未来の出来事は捏造しない。説明・メタ発言・JSON・スキーマ名・話者ラベルは出力しない。\n発言本文のみを1行で出力（話者ラベル・引用符・コードフェンス禁止）。"
+      },
+      {
+        "method": "C_normal",
+        "turn": 2,
+        "history_len_before": 0,
+        "history_utterances_before": [],
+        "prompt": "キャラクターA: 好奇心旺盛な大学生。館内の展示を端から端まで見たがる。\nキャラクターB: 落ち着いた水族館スタッフ。説明を挟みながらも冗談が好き。\n場面: 水族館のペンギンコーナーで、係員が餌やりの準備をしている。\n現在の画面: 別の一羽が水面へ滑り込んで素早く泳ぎ出した。\nユーザーの最新発言: 次はどうするの？\nユーザーの最新発言に、最初の発言として直接答えてください。\n自然な短い掛け合いの次の一言を一つだけ生成してください。\n未来の出来事は捏造しない。説明・メタ発言・JSON・スキーマ名・話者ラベルは出力しない。\n発言本文のみを1行で出力（話者ラベル・引用符・コードフェンス禁止）。"
+      },
+      {
+        "method": "D_A3",
+        "turn": 0,
+        "history_len_before": 0,
+        "history_utterances_before": [],
+        "prompt": "キャラクターA: 好奇心旺盛な大学生。館内の展示を端から端まで見たがる。\nキャラクターB: 落ち着いた水族館スタッフ。説明を挟みながらも冗談が好き。\n関係: 顔見知り\n場面: 水族館のペンギンコーナーで、係員が餌やりの準備をしている。\n現在の画面: ペンギンの一羽が餌のバケツをじっと見つめている。\n共有記憶: 前回の来館ではペンギンの赤ちゃんの名前を当てられなかった / ペンギンの歩き方を真似すると必ず笑われるという内輪ネタ\nこれまでの会話: なし\nユーザーの最新発言: なし\n画面の出来事への短い反応を一つだけ返してください。\n共有記憶と関係性を踏まえ、自然な短い次の一言を一つだけ生成してください。\n未来の出来事は捏造しない。説明・メタ発言・JSON・スキーマ名・話者ラベルは出力しない。\n発言本文のみを1行で出力（話者ラベル・引用符・コードフェンス禁止）。"
+      },
+      {
+        "method": "D_A3",
+        "turn": 1,
+        "history_len_before": 1,
+        "history_utterances_before": [
+          "最初の合図だよ。"
+        ],
+        "prompt": "キャラクターA: 好奇心旺盛な大学生。館内の展示を端から端まで見たがる。\nキャラクターB: 落ち着いた水族館スタッフ。説明を挟みながらも冗談が好き。\n関係: 顔見知り\n場面: 水族館のペンギンコーナーで、係員が餌やりの準備をしている。\n現在の画面: 一羽がよちよちと係員の足元へ近づいた。\n共有記憶: 前回の来館ではペンギンの赤ちゃんの名前を当てられなかった / ペンギンの歩き方を真似すると必ず笑われるという内輪ネタ\nこれまでの会話:\nA: 最初の合図だよ。\nユーザーの最新発言: 今のキャラ誰？\nユーザーの最新発言に、最初の発言として直接答えてください。\n共有記憶と関係性を踏まえ、自然な短い次の一言を一つだけ生成してください。\n未来の出来事は捏造しない。説明・メタ発言・JSON・スキーマ名・話者ラベルは出力しない。\n発言本文のみを1行で出力（話者ラベル・引用符・コードフェンス禁止）。"
+      },
+      {
+        "method": "D_A3",
+        "turn": 2,
+        "history_len_before": 2,
+        "history_utterances_before": [
+          "最初の合図だよ。",
+          "次の反応を返すよ。"
+        ],
+        "prompt": "キャラクターA: 好奇心旺盛な大学生。館内の展示を端から端まで見たがる。\nキャラクターB: 落ち着いた水族館スタッフ。説明を挟みながらも冗談が好き。\n関係: 顔見知り\n場面: 水族館のペンギンコーナーで、係員が餌やりの準備をしている。\n現在の画面: 別の一羽が水面へ滑り込んで素早く泳ぎ出した。\n共有記憶: 前回の来館ではペンギンの赤ちゃんの名前を当てられなかった / ペンギンの歩き方を真似すると必ず笑われるという内輪ネタ\nこれまでの会話:\nA: 最初の合図だよ。\nユーザー: 今のキャラ誰？\nB: 次の反応を返すよ。\nユーザーの最新発言: 次はどうするの？\nユーザーの最新発言に、最初の発言として直接答えてください。\n共有記憶と関係性を踏まえ、自然な短い次の一言を一つだけ生成してください。\n未来の出来事は捏造しない。説明・メタ発言・JSON・スキーマ名・話者ラベルは出力しない。\n発言本文のみを1行で出力（話者ラベル・引用符・コードフェンス禁止）。"
+      },
+      {
+        "method": "D_A4",
+        "turn": 0,
+        "history_len_before": 0,
+        "history_utterances_before": [],
+        "prompt": "キャラクターA: 好奇心旺盛な大学生。館内の展示を端から端まで見たがる。\nキャラクターB: 落ち着いた水族館スタッフ。説明を挟みながらも冗談が好き。\n関係: 顔見知り\n場面: 水族館のペンギンコーナーで、係員が餌やりの準備をしている。\n現在の画面: ペンギンの一羽が餌のバケツをじっと見つめている。\n共有記憶: 前回の来館ではペンギンの赤ちゃんの名前を当てられなかった / ペンギンの歩き方を真似すると必ず笑われるという内輪ネタ\nこれまでの会話: なし\nユーザーの最新発言: なし\n画面の出来事への短い反応を一つだけ返してください。\n簡潔で自然な掛け合いを保ち、直前までの発言の反復（類似度0.80以上）を避けて次の一言を一つだけ生成してください。\n未来の出来事は捏造しない。説明・メタ発言・JSON・スキーマ名・話者ラベルは出力しない。\n発言本文のみを1行で出力（話者ラベル・引用符・コードフェンス禁止）。"
+      },
+      {
+        "method": "D_A4",
+        "turn": 1,
+        "history_len_before": 1,
+        "history_utterances_before": [
+          "最初の合図だよ。"
+        ],
+        "prompt": "キャラクターA: 好奇心旺盛な大学生。館内の展示を端から端まで見たがる。\nキャラクターB: 落ち着いた水族館スタッフ。説明を挟みながらも冗談が好き。\n関係: 顔見知り\n場面: 水族館のペンギンコーナーで、係員が餌やりの準備をしている。\n現在の画面: 一羽がよちよちと係員の足元へ近づいた。\n共有記憶: 前回の来館ではペンギンの赤ちゃんの名前を当てられなかった / ペンギンの歩き方を真似すると必ず笑われるという内輪ネタ\nこれまでの会話:\nA: 最初の合図だよ。\nユーザーの最新発言: 今のキャラ誰？\nユーザーの最新発言に、最初の発言として直接答えてください。\n簡潔で自然な掛け合いを保ち、直前までの発言の反復（類似度0.80以上）を避けて次の一言を一つだけ生成してください。\n未来の出来事は捏造しない。説明・メタ発言・JSON・スキーマ名・話者ラベルは出力しない。\n発言本文のみを1行で出力（話者ラベル・引用符・コードフェンス禁止）。"
+      },
+      {
+        "method": "D_A4",
+        "turn": 2,
+        "history_len_before": 2,
+        "history_utterances_before": [
+          "最初の合図だよ。",
+          "次の反応を返すよ。"
+        ],
+        "prompt": "キャラクターA: 好奇心旺盛な大学生。館内の展示を端から端まで見たがる。\nキャラクターB: 落ち着いた水族館スタッフ。説明を挟みながらも冗談が好き。\n関係: 顔見知り\n場面: 水族館のペンギンコーナーで、係員が餌やりの準備をしている。\n現在の画面: 別の一羽が水面へ滑り込んで素早く泳ぎ出した。\n共有記憶: 前回の来館ではペンギンの赤ちゃんの名前を当てられなかった / ペンギンの歩き方を真似すると必ず笑われるという内輪ネタ\nこれまでの会話:\nA: 最初の合図だよ。\nユーザー: 今のキャラ誰？\nB: 次の反応を返すよ。\nユーザーの最新発言: 次はどうするの？\nユーザーの最新発言に、最初の発言として直接答えてください。\n簡潔で自然な掛け合いを保ち、直前までの発言の反復（類似度0.80以上）を避けて次の一言を一つだけ生成してください。\n未来の出来事は捏造しない。説明・メタ発言・JSON・スキーマ名・話者ラベルは出力しない。\n発言本文のみを1行で出力（話者ラベル・引用符・コードフェンス禁止）。"
+      }
+    ],
+    "all_snapshot_counts": {
+      "C_normal": 48,
+      "D_A3": 48,
+      "D_A4": 48
+    },
+    "all_snapshot_sha256": {
+      "C_normal": "14911dd57bedac5fd6364c7b11c9bde0d0627b683b88a262fa2a13269edba7a2",
+      "D_A3": "14296a4f02ea00603aa1d729809e388a351db34d0c09a64f02c0040771ab3201",
+      "D_A4": "4d206137b2e39a4ece6c0f74f9db08449c54772c1b7c578fda5f1aef54536e75"
+    }
+  },
+  "negative_output_replay": {
+    "a3_realtime": {
+      "source": "stage_a3/data/realtime/realtime.jsonl",
+      "screening_flags": {
+        "C_normal": {
+          "semantic_repetition": 0.098765,
+          "mid_utterance_truncation": 0.0,
+          "user_echo": 0.0
+        },
+        "D_A4": {
+          "semantic_repetition": 0.098765,
+          "mid_utterance_truncation": 0.0,
+          "user_echo": 0.0
+        }
+      },
+      "J4_quality_flags": false,
+      "judge_gate_passed_with_golden_judge": false,
+      "quality_rates": {
+        "incoherence_flag": {
+          "D_A4": 0.0,
+          "C_normal": 0.0,
+          "diff": 0.0,
+          "cap": 0.05
+        },
+        "meta_leakage_flag": {
+          "D_A4": 0.0,
+          "C_normal": 0.0,
+          "diff": 0.0,
+          "cap": 0.02
+        },
+        "semantic_repetition": {
+          "D_A4": 0.098765,
+          "C_normal": 0.098765,
+          "diff": 0.0,
+          "cap": 0.05
+        },
+        "mid_utterance_truncation": {
+          "D_A4": 0.0,
+          "C_normal": 0.0,
+          "diff": 0.0,
+          "cap": 0.02
+        },
+        "user_echo": {
+          "D_A4": 0.0,
+          "C_normal": 0.0,
+          "diff": 0.0,
+          "cap": 0.05
+        }
+      }
+    },
+    "a4_e1_partial": {
+      "source": "git 288f859:research/multi-character-dialogue/stage_a4/data/e1_teacher.jsonl",
+      "rows": 8,
+      "utterances": 32,
+      "screening_flags": {
+        "C_normal": {
+          "semantic_repetition": 0.0,
+          "mid_utterance_truncation": 0.0,
+          "user_echo": 0.0
+        },
+        "D_A4": {
+          "semantic_repetition": 0.0,
+          "mid_utterance_truncation": 0.0,
+          "user_echo": 0.0
+        }
+      },
+      "J4_quality_flags": true,
+      "judge_gate_passed_with_golden_judge": true,
+      "quality_rates": {
+        "incoherence_flag": {
+          "D_A4": 0.0,
+          "C_normal": 0.0,
+          "diff": 0.0,
+          "cap": 0.05
+        },
+        "meta_leakage_flag": {
+          "D_A4": 0.0,
+          "C_normal": 0.0,
+          "diff": 0.0,
+          "cap": 0.02
+        },
+        "semantic_repetition": {
+          "D_A4": 0.0,
+          "C_normal": 0.0,
+          "diff": 0.0,
+          "cap": 0.05
+        },
+        "mid_utterance_truncation": {
+          "D_A4": 0.0,
+          "C_normal": 0.0,
+          "diff": 0.0,
+          "cap": 0.02
+        },
+        "user_echo": {
+          "D_A4": 0.0,
+          "C_normal": 0.0,
+          "diff": 0.0,
+          "cap": 0.05
+        }
+      }
+    },
+    "a4_g10_repair_001_constrained_schema_fsm": {
+      "source": "git d8390a2:research/multi-character-dialogue/stage_a4/results/a4_g10_repair_raw.jsonl",
+      "screening_flags": {
+        "C_normal": {
+          "semantic_repetition": 0.0,
+          "mid_utterance_truncation": 0.0,
+          "user_echo": 0.0
+        },
+        "D_A4": {
+          "semantic_repetition": 0.45,
+          "mid_utterance_truncation": 0.45,
+          "user_echo": 0.095238
+        }
+      },
+      "J4_quality_flags": false,
+      "judge_gate_passed_with_golden_judge": false,
+      "quality_rates": {
+        "incoherence_flag": {
+          "D_A4": 0.0,
+          "C_normal": 0.0,
+          "diff": 0.0,
+          "cap": 0.05
+        },
+        "meta_leakage_flag": {
+          "D_A4": 0.0,
+          "C_normal": 0.0,
+          "diff": 0.0,
+          "cap": 0.02
+        },
+        "semantic_repetition": {
+          "D_A4": 0.45,
+          "C_normal": 0.0,
+          "diff": 0.45,
+          "cap": 0.05
+        },
+        "mid_utterance_truncation": {
+          "D_A4": 0.45,
+          "C_normal": 0.0,
+          "diff": 0.45,
+          "cap": 0.02
+        },
+        "user_echo": {
+          "D_A4": 0.095238,
+          "C_normal": 0.0,
+          "diff": 0.095238,
+          "cap": 0.05
+        }
+      }
+    },
+    "blank_human_sheet": {
+      "H1": false,
+      "H2": true,
+      "H3": false,
+      "human_gate_passed": false,
+      "coverage": 0.0
+    }
+  },
+  "limitations": [
+    "CPU-only conformance/calibration evidence; no model outputs were generated.",
+    "Not independent audit evidence by itself; independent read-only re-audit is required.",
+    "Does not change G1 goal status: passed=false, achieved=false, achieved_claim=false."
+  ]
+}

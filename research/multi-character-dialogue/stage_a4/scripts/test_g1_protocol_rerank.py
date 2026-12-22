@@ -182,14 +182,23 @@ class TestG1EvalIndep003(unittest.TestCase):
                 nat = 4 if method != "C_normal" else 3
                 ov = 4 if method != "C_normal" else 3
                 items.append(self._item(cid, method, i % 3 == 0, natural=nat, overall=ov, urq=4))
-        gate = indep.apply_judge_gates(items)
+        screening = {
+            "C_normal": {"semantic_repetition": 0.0, "mid_utterance_truncation": 0.0, "user_echo": 0.0},
+            "D_A4": {"semantic_repetition": 0.0, "mid_utterance_truncation": 0.0, "user_echo": 0.0},
+        }
+        gate = indep.apply_judge_gates(items, screening)
         self.assertTrue(gate["judge_gate_passed"])
         self.assertTrue(all(gate["gates"].values()))
         self.assertEqual(gate["naturalness_jp"]["bootstrap"]["resamples"], 10000)
         self.assertEqual(gate["naturalness_jp"]["bootstrap"]["seed"], 20261222)
         self.assertEqual(gate["user_reply_nonnull_items"], gate["user_present_items"])
-        gate2 = indep.apply_judge_gates(list(items))
+        gate2 = indep.apply_judge_gates(list(items), screening)
         self.assertEqual(gate, gate2)
+        # J4 fails closed when screening_flags are omitted or malformed.
+        with self.assertRaises(ValueError):
+            indep.apply_judge_gates(items)
+        with self.assertRaises(ValueError):
+            indep.apply_judge_gates(items, {"C_normal": {}, "D_A4": {}})
         # break J1: make D_A4 naturalness lower than C_normal
         broken = []
         for it in items:
@@ -197,16 +206,58 @@ class TestG1EvalIndep003(unittest.TestCase):
             if it2["method"] == "D_A4":
                 it2["scores"]["naturalness_jp"] = 2
             broken.append(it2)
-        self.assertFalse(indep.apply_judge_gates(broken)["gates"]["J1_non_inferior_naturalness"])
+        self.assertFalse(indep.apply_judge_gates(broken, screening)["gates"]["J1_non_inferior_naturalness"])
+        # break J4 via screening threshold and via relative gap
+        bad_screen = {
+            "C_normal": {"semantic_repetition": 0.0, "mid_utterance_truncation": 0.0, "user_echo": 0.0},
+            "D_A4": {"semantic_repetition": 0.06, "mid_utterance_truncation": 0.0, "user_echo": 0.0},
+        }
+        self.assertFalse(indep.apply_judge_gates(items, bad_screen)["gates"]["J4_quality_flags"])
+        # screening absolute caps apply to all three screening metrics
+        for key, over, ok in (
+            ("semantic_repetition", 0.051, 0.05),
+            ("mid_utterance_truncation", 0.021, 0.02),
+            ("user_echo", 0.051, 0.05),
+        ):
+            all_zero = {"semantic_repetition": 0.0, "mid_utterance_truncation": 0.0, "user_echo": 0.0}
+            sf_over = {
+                "C_normal": dict(all_zero),
+                "D_A4": {**all_zero, key: over},
+            }
+            sf_ok = {
+                "C_normal": dict(all_zero),
+                "D_A4": {**all_zero, key: ok},
+            }
+            self.assertFalse(indep.apply_judge_gates(items, sf_over)["gates"]["J4_quality_flags"], key)
+            self.assertTrue(indep.apply_judge_gates(items, sf_ok)["gates"]["J4_quality_flags"], key)
+        # High C_normal screening rate does not penalize a compliant D_A4.
+        high_c = {
+            "C_normal": {"semantic_repetition": 0.5, "mid_utterance_truncation": 0.4, "user_echo": 0.3},
+            "D_A4": {"semantic_repetition": 0.0, "mid_utterance_truncation": 0.0, "user_echo": 0.0},
+        }
+        self.assertTrue(indep.apply_judge_gates(items, high_c)["gates"]["J4_quality_flags"])
+        # exact context coverage / duplicate rejection
+        dup = items + [json.loads(json.dumps(items[0]))]
+        with self.assertRaises(ValueError):
+            indep.apply_judge_gates(dup, screening)
+        wrong_ctx = json.loads(json.dumps(items))
+        wrong_ctx[0]["context_id"] = "g1_c017"
+        with self.assertRaises(ValueError):
+            indep.apply_judge_gates(wrong_ctx, screening)
 
     def test_human_gate_requires_frozen_ratings_and_coverage(self):
         key = json.loads((STAGE_A4 / "human_eval" / "g1_human_scoring_key.json").read_text(encoding="utf-8"))
-        ratings = {}
-        for s in key["samples"]:
-            ratings[s["sample_id"]] = [
-                {"rater_id": "r1", "naturalness_jp_1to5": 4, "example_mimicry_0_1": 0},
-                {"rater_id": "r2", "naturalness_jp_1to5": 4, "example_mimicry_0_1": 0},
-            ]
+        full = {
+            "rater_id": "r1",
+            "naturalness_jp_1to5": 4,
+            "coherence_1to5": 4,
+            "repetition_1to5": 4,
+            "example_mimicry_0_1": 0,
+            "user_reply_quality_1to5": 4,
+            "overall_g1_1to5": 4,
+        }
+        full2 = dict(full, rater_id="r2")
+        ratings = {s["sample_id"]: [dict(full), dict(full2)] for s in key["samples"]}
         with self.assertRaises(ValueError):
             indep.apply_human_gates(ratings, frozen_before_unblind=False)
         h = indep.apply_human_gates(ratings, frozen_before_unblind=True)

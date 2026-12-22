@@ -19,6 +19,24 @@
   "paired_bootstrap_resamples": 10000,
   "paired_bootstrap_seed": 20261222,
   "f4_user_reply_null_fix": "user_reply_quality must be non-null on every user-present item; null raises USER_REPLY_NULL_ON_USER_PRESENT",
+  "j4_screening_contract": {
+    "required_methods": [
+      "C_normal",
+      "D_A4"
+    ],
+    "required_keys": [
+      "semantic_repetition",
+      "mid_utterance_truncation",
+      "user_echo"
+    ],
+    "absolute_caps": {
+      "semantic_repetition": 0.05,
+      "mid_utterance_truncation": 0.02,
+      "user_echo": 0.05
+    },
+    "relative_cap_vs_C_normal": 0.05,
+    "omitted_fails_closed": true
+  },
   "prereg_goal_status": "RESEARCHING",
   "limitations": [
     "No different-family non-Qwen judge outputs exist yet.",

@@ -110,7 +110,7 @@ class TestG1SelfAudit(unittest.TestCase):
             self.assertIn(required, ids)
 
     def test_self_audit_recomputable(self):
-        fresh = selfaudit.run_self_audit("e2b33db")
+        fresh = selfaudit.run_self_audit(selfaudit.SELF_AUDIT_WORK_BASE)
         a = dict(self.stored)
         b = dict(fresh)
         a.pop("generated_jst", None)

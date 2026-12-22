@@ -22,7 +22,7 @@
     "spend_caps": {
       "gpu_cu_cap_for_this_experiment": 5.0,
       "max_pilot_contexts_before_scaleup": 2,
-      "max_total_calls_if_scaled": 192,
+      "max_total_calls_if_scaled": 336,
       "cpu_only_tests_no_model_calls": true
     }
   },
@@ -38,13 +38,16 @@
     "turns_per_context": 3
   },
   "conditions": {
-    "C_normal": "Concise C_normal-style baseline prompt.",
-    "D_A3": "A3 state-engine prompt condition as in G1-A4-E1.",
-    "D_A4": "A4 state-engine prompt condition as in G1-A4-E1.",
-    "D_RERANK_ALT": "Training-free policy: concise C_normal-style single-utterance prompt without JSON events wrapper or SchemaFsm, hard reply-first postcondition on user-present turns, K sampled candidates per turn reranked by the deterministic G1 screening score."
+    "C_normal": "Concise C_normal-style baseline prompt without relationship/shared-memory/history scaffolding (stateless).",
+    "D_A3": "A3 state-engine prompt condition as in G1-A4-E1: relationship, shared memories and accumulated prior-turn dialogue history across turns 0->1->2.",
+    "D_A4": "A4 state-engine prompt condition as in G1-A4-E1: relationship, shared memories, accumulated prior-turn dialogue history and near-duplicate 0.80 guard.",
+    "D_RERANK_ALT": "Training-free policy: concise C_normal-style single-utterance prompt without JSON events wrapper, state history scaffolding or SchemaFsm, hard reply-first postcondition on user-present turns, K sampled candidates per turn reranked by the deterministic G1 screening score."
   },
   "policy": {
     "K_candidates": 4,
+    "events_per_call": 1,
+    "single_utterance_per_call": true,
+    "no_multi_event_oneshot": true,
     "decoding": {
       "temperature": 0.85,
       "top_p": 0.95,
@@ -57,6 +60,7 @@
     "near_duplicate_containment_guard": 0.90,
     "hard_reply_first_postcondition_on_user_turns": true,
     "explicit_reply_signal_required_on_user_present_turns": true,
+    "explicit_reply_signal_contract": "Reject overlaps made only of Japanese particles/function characters; require content-morpheme, kanji, katakana or question-type evidence.",
     "no_json_events_wrapper": true,
     "no_schema_fsm": true,
     "rejections": [
@@ -70,13 +74,33 @@
     "scoring_script": "stage_a4/scripts/g1_rerank_policy.py",
     "deterministic_tiebreak": "score desc, then accepted, then longer text, then lexical text"
   },
+  "call_accounting": {
+    "conditions": ["C_normal", "D_A3", "D_A4", "D_RERANK_ALT"],
+    "contexts": 16,
+    "turns_per_context": 3,
+    "candidates_per_turn_by_condition": {
+      "C_normal": 1,
+      "D_A3": 1,
+      "D_A4": 1,
+      "D_RERANK_ALT": 4
+    },
+    "calls_by_condition": {
+      "C_normal": 48,
+      "D_A3": 48,
+      "D_A4": 48,
+      "D_RERANK_ALT": 192
+    },
+    "total_calls_if_scaled": 336,
+    "formula": "16 contexts x 3 turns x (1 + 1 + 1 + K=4 candidates) = 336 single-utterance calls",
+    "note": "All four conditions use one unconstrained utterance per call and no JSON events wrapper; only D_RERANK_ALT draws K=4 candidates per turn."
+  },
   "evaluation": {
     "alignment_with_g1_eval_indep_003": true,
     "judge": "different-family non-Qwen judge at temperature 0 using g1_judge_rubric.json v1.0.0",
     "primary_endpoint": "naturalness_jp",
     "paired_bootstrap_resamples": 10000,
     "paired_bootstrap_seed": 20261222,
-    "human": ">=2 blind raters on frozen 48-item sheet, >=90% coverage, scores frozen before unblinding",
+    "human": ">=2 blind raters on frozen 48-item sheet, >=90% coverage, all six required rating columns non-blank, scores frozen before unblinding",
     "f4_requirement": "user_reply_quality must be non-null on every user-present item",
     "same_gates": ["J1-J5", "H1-H3"],
     "gates_to_beat": {
@@ -91,6 +115,6 @@
     "gpu_used": false,
     "human_ratings": 0,
     "judge_ratings": 0,
-    "note": "Policy screening implementation and CPU unit tests only in this turn; no inference run was performed."
+    "note": "Policy screening implementation, conformance patch and CPU unit tests only in this turn; no inference run was performed."
   }
 }
