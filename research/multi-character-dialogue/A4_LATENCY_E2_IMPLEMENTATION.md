@@ -39,3 +39,10 @@
 5. 完了後: 結果を分析し、独立評価・品質Judge・次段（高速＋高品質方式の確定→大規模生成/選好学習/蒸留）へ接続
 
 注: 本番の実DeepSeek API速度とは混同しない（本実験はColab GPU上のOSSモデル実測）。TTS/Android実機計測は未実施。
+
+## 追記 (2026-12-22 23:55 JST, CPU-only pre-registration cycle)
+- G18の段階的スクリーニングを事前登録: stage_a4/results/g18_staged_preregistration.json (sha256 3f0556773a81c0d8b55000e932c559bcb969be48bd800f56cd17f9cf866e2a66)
+- 実装: stage_a4/scripts/g18_staged.py, stage_a4/scripts/run_a4_g18_staged.py, stage_a4/scripts/test_g18_staged.py (20 tests PASS; 既存16 testsもPASS)
+- 詳細: stage_a4/G18_STAGED_PREREGISTRATION.md
+- 次のGPU実行はまず A4-LAT-GPU-SCREEN-001 (smoke 2 + 32 requests, cap48, ndjson/custom, single/duo, 4 scenarios x 2 seeds) のみ。PASS/NEAR_MISS時のみExpand、人間ブラインド評価PASS後にE2。広い150リクエストスイープは先行実行しない。
+- このサイクルはGPU無効・CPUのみ。実GPU計測・E2・人間評価は未実施のため G18 は ACHIEVED ではない。
