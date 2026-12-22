@@ -1,0 +1,608 @@
+{
+  "schema": "engawa-g18-e0-preflight-v1",
+  "generated_at_jst": "2026-12-23T00:14:39+09:00",
+  "goal_id": "G18",
+  "experiment_id": "A4-G18-E0-CPU-PREFLIGHT-001",
+  "evidence_kind": "cpu_prompt_preflight_no_gpu_no_model_weights",
+  "achievedClaim": false,
+  "g18_achievement_evidence": false,
+  "gpuUsed": false,
+  "gpuSession": "none (CPU-only; no GPU startup, no Colab calls)",
+  "paid_api": {
+    "calls": 0,
+    "usd_spent": 0
+  },
+  "scope": {
+    "scenario_count": 12,
+    "modes": [
+      "single",
+      "duo"
+    ],
+    "formats": [
+      "json_min",
+      "ndjson",
+      "custom"
+    ],
+    "caps": [
+      24,
+      48,
+      64,
+      96,
+      128
+    ],
+    "n_utterances": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "configs_without_cap": 288,
+    "configs_with_cap": 1440,
+    "format_instruction_placement": "user_turn_only_for_all_formats",
+    "legacy_bug": "ndjson/custom previously duplicated FORMAT_INSTRUCTIONS in system and user turns",
+    "prompt_matrix_sha256": "9b4ba81b1366adc268d76b29be536ab7ed7cc6382b9abf88d7ff1bafaee567ad"
+  },
+  "format_checks": {
+    "json_min": {
+      "format_instruction_in_system_count": 0,
+      "format_instruction_in_user_count": 96,
+      "format_instruction_in_combined_count": 96,
+      "output_format_heading_count": 96,
+      "system_prompt_equals_base": true,
+      "placement": "user_only_once",
+      "passed": true
+    },
+    "ndjson": {
+      "format_instruction_in_system_count": 0,
+      "format_instruction_in_user_count": 96,
+      "format_instruction_in_combined_count": 96,
+      "output_format_heading_count": 96,
+      "system_prompt_equals_base": true,
+      "placement": "user_only_once",
+      "passed": true
+    },
+    "custom": {
+      "format_instruction_in_system_count": 0,
+      "format_instruction_in_user_count": 96,
+      "format_instruction_in_combined_count": 96,
+      "output_format_heading_count": 96,
+      "system_prompt_equals_base": true,
+      "placement": "user_only_once",
+      "passed": true
+    }
+  },
+  "cap_equalization": {
+    "24": {
+      "configs_checked": 288,
+      "all_equal_for_same_key": true,
+      "unique_fingerprints": 288,
+      "same_fingerprint_set_as_other_caps": true,
+      "passed": true
+    },
+    "48": {
+      "configs_checked": 288,
+      "all_equal_for_same_key": true,
+      "unique_fingerprints": 288,
+      "same_fingerprint_set_as_other_caps": true,
+      "passed": true
+    },
+    "64": {
+      "configs_checked": 288,
+      "all_equal_for_same_key": true,
+      "unique_fingerprints": 288,
+      "same_fingerprint_set_as_other_caps": true,
+      "passed": true
+    },
+    "96": {
+      "configs_checked": 288,
+      "all_equal_for_same_key": true,
+      "unique_fingerprints": 288,
+      "same_fingerprint_set_as_other_caps": true,
+      "passed": true
+    },
+    "128": {
+      "configs_checked": 288,
+      "all_equal_for_same_key": true,
+      "unique_fingerprints": 288,
+      "same_fingerprint_set_as_other_caps": true,
+      "passed": true
+    }
+  },
+  "mode_rule_checks": {
+    "single_omits_persona_b": true,
+    "duo_includes_persona_b": true,
+    "single_is_A_only": true,
+    "duo_allows_A_and_B": true
+  },
+  "proxy_token_audit": {
+    "json_min": {
+      "fixed_total": {
+        "n": 96,
+        "mean": 616.167,
+        "p50": 606.5,
+        "p95": 671.0,
+        "min": 565,
+        "max": 676
+      },
+      "legacy_total": {
+        "n": 96,
+        "mean": 616.167,
+        "p50": 606.5,
+        "p95": 671.0,
+        "min": 565,
+        "max": 676
+      },
+      "delta_legacy_minus_fixed": {
+        "n": 96,
+        "mean": 0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "min": 0,
+        "max": 0
+      },
+      "duplicate_copy_removed": false
+    },
+    "ndjson": {
+      "fixed_total": {
+        "n": 96,
+        "mean": 583.167,
+        "p50": 573.5,
+        "p95": 638.0,
+        "min": 532,
+        "max": 643
+      },
+      "legacy_total": {
+        "n": 96,
+        "mean": 730.167,
+        "p50": 720.5,
+        "p95": 785.0,
+        "min": 679,
+        "max": 790
+      },
+      "delta_legacy_minus_fixed": {
+        "n": 96,
+        "mean": 147,
+        "p50": 147.0,
+        "p95": 147.0,
+        "min": 147,
+        "max": 147
+      },
+      "duplicate_copy_removed": true
+    },
+    "custom": {
+      "fixed_total": {
+        "n": 96,
+        "mean": 582.167,
+        "p50": 572.5,
+        "p95": 637.0,
+        "min": 531,
+        "max": 642
+      },
+      "legacy_total": {
+        "n": 96,
+        "mean": 728.167,
+        "p50": 718.5,
+        "p95": 783.0,
+        "min": 677,
+        "max": 788
+      },
+      "delta_legacy_minus_fixed": {
+        "n": 96,
+        "mean": 146,
+        "p50": 146.0,
+        "p95": 146.0,
+        "min": 146,
+        "max": 146
+      },
+      "duplicate_copy_removed": true
+    }
+  },
+  "tokenizer_audit": {
+    "Qwen/Qwen3-8B": {
+      "snapshot": "b968826d9c46dd6066d109eabc6255188de91218",
+      "vocab_size": 151669,
+      "by_format": {
+        "json_min": {
+          "fixed_total": {
+            "n": 96,
+            "mean": 492.25,
+            "p50": 488.0,
+            "p95": 531.0,
+            "min": 452,
+            "max": 544
+          },
+          "legacy_total": {
+            "n": 96,
+            "mean": 492.25,
+            "p50": 488.0,
+            "p95": 531.0,
+            "min": 452,
+            "max": 544
+          },
+          "delta_legacy_minus_fixed": {
+            "n": 96,
+            "mean": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "fixed_system": {
+            "n": 96,
+            "mean": 145,
+            "p50": 145.0,
+            "p95": 145.0,
+            "min": 145,
+            "max": 145
+          },
+          "legacy_system": {
+            "n": 96,
+            "mean": 145,
+            "p50": 145.0,
+            "p95": 145.0,
+            "min": 145,
+            "max": 145
+          },
+          "fixed_user": {
+            "n": 96,
+            "mean": 347.25,
+            "p50": 343.0,
+            "p95": 386.0,
+            "min": 307,
+            "max": 399
+          },
+          "legacy_user": {
+            "n": 96,
+            "mean": 347.25,
+            "p50": 343.0,
+            "p95": 386.0,
+            "min": 307,
+            "max": 399
+          }
+        },
+        "ndjson": {
+          "fixed_total": {
+            "n": 96,
+            "mean": 479.25,
+            "p50": 475.0,
+            "p95": 518.0,
+            "min": 439,
+            "max": 531
+          },
+          "legacy_total": {
+            "n": 96,
+            "mean": 593.25,
+            "p50": 589.0,
+            "p95": 632.0,
+            "min": 553,
+            "max": 645
+          },
+          "delta_legacy_minus_fixed": {
+            "n": 96,
+            "mean": 114,
+            "p50": 114.0,
+            "p95": 114.0,
+            "min": 114,
+            "max": 114
+          },
+          "fixed_system": {
+            "n": 96,
+            "mean": 145,
+            "p50": 145.0,
+            "p95": 145.0,
+            "min": 145,
+            "max": 145
+          },
+          "legacy_system": {
+            "n": 96,
+            "mean": 259,
+            "p50": 259.0,
+            "p95": 259.0,
+            "min": 259,
+            "max": 259
+          },
+          "fixed_user": {
+            "n": 96,
+            "mean": 334.25,
+            "p50": 330.0,
+            "p95": 373.0,
+            "min": 294,
+            "max": 386
+          },
+          "legacy_user": {
+            "n": 96,
+            "mean": 334.25,
+            "p50": 330.0,
+            "p95": 373.0,
+            "min": 294,
+            "max": 386
+          }
+        },
+        "custom": {
+          "fixed_total": {
+            "n": 96,
+            "mean": 485.25,
+            "p50": 481.0,
+            "p95": 524.0,
+            "min": 445,
+            "max": 537
+          },
+          "legacy_total": {
+            "n": 96,
+            "mean": 605.25,
+            "p50": 601.0,
+            "p95": 644.0,
+            "min": 565,
+            "max": 657
+          },
+          "delta_legacy_minus_fixed": {
+            "n": 96,
+            "mean": 120,
+            "p50": 120.0,
+            "p95": 120.0,
+            "min": 120,
+            "max": 120
+          },
+          "fixed_system": {
+            "n": 96,
+            "mean": 145,
+            "p50": 145.0,
+            "p95": 145.0,
+            "min": 145,
+            "max": 145
+          },
+          "legacy_system": {
+            "n": 96,
+            "mean": 265,
+            "p50": 265.0,
+            "p95": 265.0,
+            "min": 265,
+            "max": 265
+          },
+          "fixed_user": {
+            "n": 96,
+            "mean": 340.25,
+            "p50": 336.0,
+            "p95": 379.0,
+            "min": 300,
+            "max": 392
+          },
+          "legacy_user": {
+            "n": 96,
+            "mean": 340.25,
+            "p50": 336.0,
+            "p95": 379.0,
+            "min": 300,
+            "max": 392
+          }
+        }
+      }
+    },
+    "Qwen/Qwen2.5-0.5B-Instruct": {
+      "snapshot": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "vocab_size": 151665,
+      "by_format": {
+        "json_min": {
+          "fixed_total": {
+            "n": 96,
+            "mean": 488.25,
+            "p50": 484.0,
+            "p95": 527.0,
+            "min": 448,
+            "max": 540
+          },
+          "legacy_total": {
+            "n": 96,
+            "mean": 488.25,
+            "p50": 484.0,
+            "p95": 527.0,
+            "min": 448,
+            "max": 540
+          },
+          "delta_legacy_minus_fixed": {
+            "n": 96,
+            "mean": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "fixed_system": {
+            "n": 96,
+            "mean": 141,
+            "p50": 141.0,
+            "p95": 141.0,
+            "min": 141,
+            "max": 141
+          },
+          "legacy_system": {
+            "n": 96,
+            "mean": 141,
+            "p50": 141.0,
+            "p95": 141.0,
+            "min": 141,
+            "max": 141
+          },
+          "fixed_user": {
+            "n": 96,
+            "mean": 347.25,
+            "p50": 343.0,
+            "p95": 386.0,
+            "min": 307,
+            "max": 399
+          },
+          "legacy_user": {
+            "n": 96,
+            "mean": 347.25,
+            "p50": 343.0,
+            "p95": 386.0,
+            "min": 307,
+            "max": 399
+          }
+        },
+        "ndjson": {
+          "fixed_total": {
+            "n": 96,
+            "mean": 475.25,
+            "p50": 471.0,
+            "p95": 514.0,
+            "min": 435,
+            "max": 527
+          },
+          "legacy_total": {
+            "n": 96,
+            "mean": 589.25,
+            "p50": 585.0,
+            "p95": 628.0,
+            "min": 549,
+            "max": 641
+          },
+          "delta_legacy_minus_fixed": {
+            "n": 96,
+            "mean": 114,
+            "p50": 114.0,
+            "p95": 114.0,
+            "min": 114,
+            "max": 114
+          },
+          "fixed_system": {
+            "n": 96,
+            "mean": 141,
+            "p50": 141.0,
+            "p95": 141.0,
+            "min": 141,
+            "max": 141
+          },
+          "legacy_system": {
+            "n": 96,
+            "mean": 255,
+            "p50": 255.0,
+            "p95": 255.0,
+            "min": 255,
+            "max": 255
+          },
+          "fixed_user": {
+            "n": 96,
+            "mean": 334.25,
+            "p50": 330.0,
+            "p95": 373.0,
+            "min": 294,
+            "max": 386
+          },
+          "legacy_user": {
+            "n": 96,
+            "mean": 334.25,
+            "p50": 330.0,
+            "p95": 373.0,
+            "min": 294,
+            "max": 386
+          }
+        },
+        "custom": {
+          "fixed_total": {
+            "n": 96,
+            "mean": 481.25,
+            "p50": 477.0,
+            "p95": 520.0,
+            "min": 441,
+            "max": 533
+          },
+          "legacy_total": {
+            "n": 96,
+            "mean": 601.25,
+            "p50": 597.0,
+            "p95": 640.0,
+            "min": 561,
+            "max": 653
+          },
+          "delta_legacy_minus_fixed": {
+            "n": 96,
+            "mean": 120,
+            "p50": 120.0,
+            "p95": 120.0,
+            "min": 120,
+            "max": 120
+          },
+          "fixed_system": {
+            "n": 96,
+            "mean": 141,
+            "p50": 141.0,
+            "p95": 141.0,
+            "min": 141,
+            "max": 141
+          },
+          "legacy_system": {
+            "n": 96,
+            "mean": 261,
+            "p50": 261.0,
+            "p95": 261.0,
+            "min": 261,
+            "max": 261
+          },
+          "fixed_user": {
+            "n": 96,
+            "mean": 340.25,
+            "p50": 336.0,
+            "p95": 379.0,
+            "min": 300,
+            "max": 392
+          },
+          "legacy_user": {
+            "n": 96,
+            "mean": 340.25,
+            "p50": 336.0,
+            "p95": 379.0,
+            "min": 300,
+            "max": 392
+          }
+        }
+      }
+    }
+  },
+  "tokenizer_errors": {},
+  "tokenizer_checks": {
+    "Qwen/Qwen3-8B": {
+      "available": true,
+      "ndjson_delta_mean": 114,
+      "custom_delta_mean": 120,
+      "json_min_delta_mean": 0,
+      "ndjson_minus_custom_delta_difference": -6,
+      "passed": true
+    },
+    "Qwen/Qwen2.5-0.5B-Instruct": {
+      "available": true,
+      "ndjson_delta_mean": 114,
+      "custom_delta_mean": 120,
+      "json_min_delta_mean": 0,
+      "ndjson_minus_custom_delta_difference": -6,
+      "passed": true
+    }
+  },
+  "checks": {
+    "format_instructions_once_all_formats_modes": true,
+    "system_prompt_identical_across_all_formats_modes": true,
+    "prompts_identical_across_caps_24_48_64_96_128": true,
+    "mode_rules_preserved": true,
+    "proxy_token_count_regression_ndjson_custom_removed": true,
+    "actual_tokenizer_token_count_regression": true,
+    "tokenizer_system_tokens_equal_across_formats": true,
+    "all_available_checks_passed": true
+  },
+  "reconciliation_summary": {
+    "path": "stage_a4/results/g18_gpu_cu_reconciliation.json",
+    "sha256": "60a223e70b48ee2e2ee81c8eeefd3a691e5871bf4c045d77d53c6635d01605ac",
+    "passed": true,
+    "owned_cumulative_cu": 14.19,
+    "unowned_drift_latest_cu": 1.82,
+    "account_side_latest_cu": 16.01,
+    "g18_dedicated_gpu_cu_spent": 0.0
+  },
+  "environment": {
+    "python": "3.15.2",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "transformers": "5.27.1",
+    "tokenizers_local_only": true,
+    "model_weights_loaded": false
+  },
+  "note": "CPU preflight only: prompt equality/token counts and CU ledger reconciliation. Not real GPU latency or quality evidence; G18 remains not achieved."
+}

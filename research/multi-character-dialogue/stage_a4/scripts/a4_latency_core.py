@@ -242,12 +242,12 @@ def build_prompt(scenario: dict[str, Any], fmt: str, n_utterances: int = 3) -> t
             f"【生成】{'A' if mode == 'single' else 'AとB'}による短い発言を{n_utterances}個程度（2〜4個）生成する。"
             "各発言は25文字以内。直前の履歴と同じ内容・言い換えを繰り返さない。"
         )
+    # Format instructions live in exactly one place (the user turn) for every
+    # format. The system block stays identical across formats so prefix/KV
+    # caches can be shared and format comparisons are not confounded by a
+    # duplicated instruction block.
     lines.append(FORMAT_INSTRUCTIONS[fmt])
-    # Keep persona/rules in system block for prefix-cache experiments.
-    sys_parts = [SYSTEM_PROMPT]
-    if fmt in ("ndjson", "custom"):
-        sys_parts.append(FORMAT_INSTRUCTIONS[fmt])
-    return "\n".join(sys_parts), "\n".join(lines)
+    return SYSTEM_PROMPT, "\n".join(lines)
 
 
 # ---------------------------------------------------------------------------
