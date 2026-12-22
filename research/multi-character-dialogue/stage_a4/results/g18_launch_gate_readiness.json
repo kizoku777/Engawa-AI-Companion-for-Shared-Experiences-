@@ -1,0 +1,48 @@
+{
+  "schema": "g18_launch_gate_v1",
+  "goal_id": "G18",
+  "generated_jst": "2026-12-23T03:11:59+09:00",
+  "status": "BLOCKED_NO_OWNED_GPU_SLOT",
+  "launch_allowed": false,
+  "gpu_used": false,
+  "gpu_session": null,
+  "research_evidence": false,
+  "evidence_kind": "cpu_only_launch_precondition_check_not_research_evidence",
+  "preregistration": {
+    "path": "stage_a4/results/g18_staged_preregistration_v2.json",
+    "expected_sha256": "7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c",
+    "actual_sha256": "7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c",
+    "pin_ok": true,
+    "error": null
+  },
+  "plans": {
+    "screen_primary": 34,
+    "screen_smoke": 2,
+    "screen_gate": 32,
+    "expand": 150,
+    "e2": 56
+  },
+  "plan_error": null,
+  "acquisition": {
+    "path": "stage_a4/GPU_ACQUISITION.json",
+    "status": "WAITING_SESSION_SLOT",
+    "session": null,
+    "gpu": null,
+    "owned_slot_present": false,
+    "checked_at_jst": "2026-12-22T23:05:52+09:00",
+    "active_sessions_readonly": [
+      "[engawa-psd-emotion-gpu] gpu-t4-s-usw4a0-3b768wnj7lv2q | Hardware: T4 | Shape: Standard | Variant: GPU"
+    ],
+    "error": null,
+    "note": "An active session already occupies the account slot; scout does not stop unowned sessions and does not allocate duplicates. Wait for it to end, then retry in ~30 min."
+  },
+  "budget": {
+    "path": "GPU_RESOURCE_LEDGER.json",
+    "gpu_cap_cu": 80.0,
+    "total_used_cu": 14.19,
+    "remaining_cu": 65.81,
+    "budget_blocked": false,
+    "error": null
+  },
+  "next_action": "Do not launch GPU/model work; wait for an owned AVAILABLE GPU slot and a GPU-enabled cycle."
+}

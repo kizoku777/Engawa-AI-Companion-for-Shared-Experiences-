@@ -1,0 +1,186 @@
+{
+  "schema": "engawa-g18-gpu-cu-reconciliation-v2",
+  "generated_at_jst": "2026-12-23T00:29:48+09:00",
+  "goal_id": "G18",
+  "branch": "t3/g18-conversation-speed",
+  "integrated_source_branches": [
+    "t3/g18-conversation-latency@472988c",
+    "t3/g18-latency-microscreen@b75f370"
+  ],
+  "canonical_ledgers_modified": false,
+  "starting_balance_cu": 271.07,
+  "owned_final_balance_cu": 256.88,
+  "owned_balance_chain_delta_cu": 14.19,
+  "ledger_reported_total_used_cu": 14.19,
+  "ledger_total_minus_owned_cu": 0.0,
+  "ledger_total_includes_unowned_drift": false,
+  "owned_total_source": "recomputed independently from stage A2/A3 ledgers, stage-A4 CU log and stage_a4_gpu balance delta; does not require usage.total_used_cu to equal owned total",
+  "naive_named_stage_fields_sum_cu": 13.75,
+  "owned_residual_gap_before_log_reconciliation_cu": 0.44,
+  "unrecovered_gap_before_log_reconciliation_cu": 0.44,
+  "owned_components": [
+    {
+      "component": "stage_a2_gpu",
+      "cu": 7.89,
+      "source": "stage_a2/GPU_RESOURCE_LEDGER.json",
+      "basis": "balance 271.07 -> 263.18"
+    },
+    {
+      "component": "stage_a3_gpu",
+      "cu": 4.21,
+      "source": "stage_a3/GPU_RESOURCE_LEDGER.json",
+      "basis": "balance 263.18 -> 258.97"
+    },
+    {
+      "component": "stage_a4_e1_attempt",
+      "cu": 0.36,
+      "source": "GPU_RESOURCE_LEDGER.json usage.stage_a4_attempted_cu",
+      "basis": "balance 258.97 -> 258.61; sessions sum=0.36"
+    },
+    {
+      "component": "stage_a4_workflow_v2_cycle1_g3",
+      "cu": 0.44,
+      "source": "stage_a4/logs/cu_usage_log.jsonl",
+      "basis": "recorded balance 258.61 -> 258.17; omitted from named ledger fields"
+    },
+    {
+      "component": "stage_a4_e1_gpu",
+      "cu": 1.29,
+      "source": "GPU_RESOURCE_LEDGER.json stage_a4_gpu",
+      "basis": "balance 258.17 -> 256.88; delta=1.29"
+    }
+  ],
+  "owned_cumulative_cu": 14.19,
+  "stage_a4_owned_cumulative_cu": 2.09,
+  "prior_a4_components_cu": {
+    "a4_e1_attempt": 0.36,
+    "workflow_v2_cycle1_g3": 0.44,
+    "a4_e1_gpu": 1.29
+  },
+  "unowned_concurrent_drift": {
+    "definition": "account_cumulative_from_start_balance_minus_owned_cumulative",
+    "attributed_to_g18": false,
+    "operation_policy": "never stop unowned sessions; never charge their drift to G18 dedicated spend",
+    "latest_cu": 1.82,
+    "observations": [
+      {
+        "label": "canonical_ledger_snapshot",
+        "source": "GPU_RESOURCE_LEDGER.json current_balance",
+        "verified_at_jst": "2026-12-22T21:33:00+09:00",
+        "balance_cu": 256.88,
+        "account_cumulative_cu": 14.19,
+        "owned_cumulative_cu": 14.19,
+        "unowned_concurrent_drift_cu": 0.0,
+        "active_assignments": 0
+      },
+      {
+        "label": "gpu_acquisition_scout",
+        "source": "stage_a4/GPU_ACQUISITION.json",
+        "verified_at_jst": "2026-12-22T23:05:52+09:00",
+        "balance_cu": 255.4,
+        "account_cumulative_cu": 15.67,
+        "owned_cumulative_cu": 14.19,
+        "unowned_concurrent_drift_cu": 1.48,
+        "active_assignments": 1,
+        "active_sessions_readonly": [
+          "[engawa-psd-emotion-gpu] gpu-t4-s-usw4a0-3b768wnj7lv2q | Hardware: T4 | Shape: Standard | Variant: GPU"
+        ]
+      },
+      {
+        "label": "current_experiment_snapshot_2314_jst",
+        "source": "CURRENT_EXPERIMENT.md",
+        "verified_at_jst": "2026-12-22T23:14:00+09:00",
+        "balance_cu": 255.28,
+        "account_cumulative_cu": 15.79,
+        "owned_cumulative_cu": 14.19,
+        "unowned_concurrent_drift_cu": 1.6,
+        "active_assignments": 1,
+        "note": "active 1 is unowned session engawa-psd-emotion-gpu; not stopped"
+      },
+      {
+        "label": "task_brief_latest_snapshot_255_06_16_01",
+        "source": "task brief supplied observation; not re-probed (GPU/Colab disabled this cycle)",
+        "verified_at_jst": null,
+        "balance_cu": 255.06,
+        "account_cumulative_cu": 16.01,
+        "owned_cumulative_cu": 14.19,
+        "unowned_concurrent_drift_cu": 1.82,
+        "active_assignments": 1,
+        "note": "unowned active session; drift tracked separately and not attributed to G18"
+      }
+    ]
+  },
+  "g18_budget": {
+    "gpu_cu_total_cap": 80.0,
+    "reserve_min_cu": 30.0,
+    "g18_dedicated_gpu_cu_spent": 0.0,
+    "g18_new_charge_cu_this_cycle": 0.0,
+    "g18_room_before_cap_owned_only_cu": 65.81,
+    "g18_room_before_cap_account_side_latest_cu": 63.99,
+    "latest_account_side_cumulative_cu": 16.01,
+    "latest_balance_cu": 255.06,
+    "reserve_ok_latest": true,
+    "charge_rule": "charge only owned G18 session balance delta to g18_dedicated_gpu_cu_spent/stage_a4_latency_gpu_cu; keep unowned drift in this separate reconciliation"
+  },
+  "paid_api": {
+    "calls": 0,
+    "usd_spent": 0
+  },
+  "checks": [
+    {
+      "name": "a2_balance_delta_matches",
+      "passed": true,
+      "detail": "271.07-263.18=7.89 vs 7.89"
+    },
+    {
+      "name": "a3_balance_delta_matches",
+      "passed": true,
+      "detail": "263.18-258.97=4.21 vs 4.21"
+    },
+    {
+      "name": "a4_attempt_alias_fields_equal",
+      "passed": true,
+      "detail": "aliases=[0.36, 0.36], sessions_sum=0.36"
+    },
+    {
+      "name": "a4_e1_alias_fields_equal",
+      "passed": true,
+      "detail": "aliases=[1.29], balance_delta=1.29"
+    },
+    {
+      "name": "missing_0_44_explained_by_cu_log",
+      "passed": true,
+      "detail": "owned_gap=0.44, log_amount=0.44, balance_delta=0.44"
+    },
+    {
+      "name": "owned_balance_chain_matches",
+      "passed": true,
+      "detail": "owned chain 271.07 -> 256.88 = 14.19 vs recomputed components=14.19 (independent of usage.total_used_cu)"
+    },
+    {
+      "name": "ledger_total_reconciles_owned_plus_drift",
+      "passed": true,
+      "detail": "ledger_total=14.19, owned=14.19, ledger_minus_owned=0.00, drift_latest=1.82, account_latest=16.01"
+    },
+    {
+      "name": "unowned_drift_not_attributed_to_g18",
+      "passed": true,
+      "detail": "drift_latest=1.82, g18_dedicated_spent=0.0"
+    },
+    {
+      "name": "g18_room_matches_owned_cap_math",
+      "passed": true,
+      "detail": "80.00-14.19=65.81"
+    }
+  ],
+  "passed": true,
+  "source_sha256": {
+    "stage_a2/GPU_RESOURCE_LEDGER.json": "5a486538ac93c66a8304f3c5769d335e01aab65f06d302f300a58279090bf852",
+    "stage_a3/GPU_RESOURCE_LEDGER.json": "bce1ecd954434136eaf04479e4828dfec35b6f46659f9203572fb60d73bd4aa2",
+    "GPU_RESOURCE_LEDGER.json": "1a26952401558ebb76a7e6622002e92e24884205762f19987c32b5f409aec446",
+    "stage_a4/logs/cu_usage_log.jsonl": "97e4aac3fee75126c4b85985bbce42cd61940eed206949dbcecb595bbe3be4a0",
+    "stage_a4/GPU_ACQUISITION.json": "e5d6e388ac2999988c26db7424a0e513e29b270db0c9abb00e799bffd1b62d1f",
+    "CURRENT_EXPERIMENT.md": "d35b326067f7061545e2975852822228f471dd0cdcf9326d8fe146ee2ff5a0e9"
+  },
+  "note": "Read-only reconciliation. No canonical ledger was edited; workflow owns those updates."
+}
