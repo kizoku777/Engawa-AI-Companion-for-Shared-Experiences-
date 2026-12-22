@@ -1,0 +1,554 @@
+#!/usr/bin/env python3
+"""CPU-only unit tests for G18 staged preregistration logic (no GPU/model/API)."""
+from __future__ import annotations
+import json
+import subprocess
+import sys
+import tempfile
+import types
+import unittest
+from pathlib import Path
+from unittest import mock
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import g18_staged as G
+
+
+def make_row(sid="lat_001", fmt="ndjson", mode="single", cap=48, seed=20261222,
+             first=500.0, full=1800.0, phase="gate", has_q=False, strict=True, failure=False,
+             gap_rate=1.0, repetition=False, grounded=True, user_reply=True, raw="A|画面がすごい！",
+             events=None, **extra):
+    if events is None:
+        events = [
+            {"speaker": "A", "text": "足場が崩れた、まずい！", "meaningful": True, "complete": True},
+            {"speaker": "B", "text": "下が危ない、戻ろう。", "meaningful": True, "complete": True},
+        ]
+    row = {
+        "request_key": G.make_request_key("m", sid, mode, fmt, cap, seed),
+        "phase": phase, "scenario_id": sid, "format": fmt, "mode": mode, "cap": cap, "seed": seed,
+        "first_meaningful_ms": first, "full_generation_ms": full, "strict_success": strict,
+        "failure": failure, "timeout": False, "truncated": False, "raw": raw, "events": events,
+        "user_question_present": has_q,
+        "user_question": "今って何位？" if has_q else None,
+        "gap_within_target_rate": gap_rate,
+        "display_gaps_actual_ms": [300.0], "prefill_ms": 100.0, "decode_compute_ms": 1200.0,
+        "parse_ms": 1.0, "preprocess_ms": 5.0, "ttft_ms": 200.0, "tokens_out": 30,
+        "decode_tok_per_sec": 25.0, "full_display_start_ms": full + 200.0,
+        "quality": {
+            "repetition_flag": repetition, "screen_grounded_heuristic": grounded,
+            "user_reply_heuristic": user_reply, "mean_chars": 12.0,
+        },
+    }
+    row.update(extra)
+    return row
+
+
+def pass_screen_rows(n=32, **overrides):
+    rows = []
+    for i in range(n):
+        sid = ["lat_001", "lat_002", "lat_009", "lat_010"][i % 4]
+        rows.append(make_row(
+            sid=sid, fmt=["ndjson", "custom"][(i // 4) % 2], mode=["single", "duo"][(i // 8) % 2],
+            seed=20261222 + (i // 16), has_q=sid in ("lat_002", "lat_009"),
+            **overrides,
+        ))
+    return rows
+
+
+class TestPreregAndPlans(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.prereg = G.load_prereg()
+
+    def test_prereg_frozen_and_thresholds(self):
+        self.assertEqual(self.prereg["schema"], "g18_staged_preregistration_v1")
+        self.assertEqual(self.prereg["goal_id"], "G18")
+        thresholds = {g["metric"]: (g["op"], g["threshold"]) for g in self.prereg["screen"]["gates"]}
+        self.assertEqual(thresholds["first_meaningful_p50_ms"], ("<=", 1000))
+        self.assertEqual(thresholds["full_generation_p95_ms"], ("<=", 3000))
+        self.assertEqual(self.prereg["budget"]["paid_api_usd"], 0.0)
+        self.assertTrue(self.prereg["evidence_rules"]["real_oss_gpu_required_for_achieved"])
+
+    def test_screen_plan_counts_and_uniqueness(self):
+        model = self.prereg["models"]["primary"]["id"]
+        plan = G.build_screen_plan(self.prereg, model)
+        smoke = [p for p in plan if p["phase"] == "smoke"]
+        gate = [p for p in plan if p["phase"] == "gate"]
+        self.assertEqual(len(smoke), 2)
+        self.assertEqual(len(gate), 32)
+        self.assertEqual(len({p["request_key"] for p in plan}), 34)
+        self.assertEqual({p["format"] for p in gate}, {"ndjson", "custom"})
+        self.assertEqual({p["mode"] for p in gate}, {"single", "duo"})
+        self.assertEqual({p["seed"] for p in gate}, {20261222, 20261223})
+        self.assertEqual({p["scenario_id"] for p in gate}, {"lat_001", "lat_002", "lat_009", "lat_010"})
+        self.assertTrue(all(p["cap"] == 48 for p in plan))
+        # early stop at n=16 sees all four configs per seed
+        first16 = gate[:16]
+        self.assertEqual({(p["format"], p["mode"]) for p in first16},
+                         {("ndjson", "single"), ("ndjson", "duo"), ("custom", "single"), ("custom", "duo")})
+
+    def test_fallback_and_expand_and_e2_counts(self):
+        for m in self.prereg["fallback"]["models"]:
+            self.assertEqual(len(G.build_screen_plan(self.prereg, m)), 34)
+        exp = G.build_expand_plan(self.prereg, "m")
+        self.assertEqual(len(exp), 150)
+        self.assertEqual(len({p["request_key"] for p in exp}), 150)
+        self.assertEqual([p["cap"] for p in exp[:30]], [24] * 30)
+        e2 = G.build_e2_plan(self.prereg, "m", "ndjson")
+        self.assertEqual(len(e2), 56)
+        self.assertEqual({p["e2_method"] for p in e2}, set("ABCDEFG"))
+        self.assertEqual({p["format"] for p in e2}, {"ndjson"})
+
+
+class TestScreenGates(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.prereg = G.load_prereg()
+
+    def test_screen_pass(self):
+        ev = G.evaluate_screen(pass_screen_rows(), self.prereg)
+        self.assertEqual(ev["verdict"], "PASS")
+        self.assertTrue(ev["all_gates_pass"])
+        self.assertEqual(ev["completed_requests"], 32)
+        self.assertAlmostEqual(ev["metrics"]["first_meaningful_p50_ms"], 500.0)
+        self.assertAlmostEqual(ev["metrics"]["full_generation_p95_ms"], 1800.0)
+
+    def test_screen_near_miss_and_fail(self):
+        ev = G.evaluate_screen(pass_screen_rows(full=3200.0, first=900.0), self.prereg)
+        self.assertEqual(ev["verdict"], "NEAR_MISS")
+        self.assertTrue(ev["near_miss"])
+        ev2 = G.evaluate_screen(pass_screen_rows(full=3500.0), self.prereg)
+        self.assertEqual(ev2["verdict"], "FAIL")
+
+    def test_screen_quality_and_failure_gates(self):
+        ev = G.evaluate_screen(pass_screen_rows(repetition=True), self.prereg)
+        self.assertEqual(ev["verdict"], "FAIL")
+        self.assertFalse(ev["quality_ok"])
+        ev2 = G.evaluate_screen(pass_screen_rows(raw="<think>考え中</think>\nA|やばい！"), self.prereg)
+        self.assertEqual(ev2["verdict"], "FAIL")
+        self.assertGreater(ev2["metrics"]["thinking_leak_rate"], 0.0)
+
+    def test_early_stop_and_fallback_trigger(self):
+        rows = pass_screen_rows(n=16, full=3600.0)
+        es = G.should_early_stop(rows, self.prereg)
+        self.assertIsNotNone(es)
+        self.assertEqual(es["reason"], "full_generation_p95_gt_3000ms")
+        self.assertEqual(es["at_n"], 16)
+        # not checked before min_gate_requests
+        self.assertIsNone(G.should_early_stop(rows[:8], self.prereg))
+        ev = G.evaluate_screen(rows, self.prereg, early_stop_info=es)
+        self.assertEqual(ev["verdict"], "FAIL_EARLY_STOP")
+        self.assertTrue(G.fallback_triggered(ev, self.prereg))
+
+    def test_incomplete_and_cpu_not_achieved(self):
+        rows = pass_screen_rows(n=24)
+        ev = G.evaluate_screen(rows, self.prereg)
+        self.assertEqual(ev["verdict"], "INCOMPLETE")
+        ev_cpu = G.evaluate_screen(pass_screen_rows(), self.prereg, research_evidence=False)
+        self.assertEqual(ev_cpu["verdict"], "PASS")
+        final = G.final_achieved(ev_cpu, None, {"verdict": "PASS"}, {"verdict": "PASS"}, research_evidence=False)
+        self.assertFalse(final["achieved_claim"])
+        self.assertIn("not_real_owned_gpu_research_evidence", final["reasons"])
+
+    def test_smoke_rows_excluded(self):
+        rows = [make_row(phase="smoke", full=9999.0, failure=True)] + pass_screen_rows()
+        ev = G.evaluate_screen(rows, self.prereg)
+        self.assertEqual(ev["verdict"], "PASS")
+        self.assertEqual(ev["completed_requests"], 32)
+        self.assertEqual(ev["smoke_requests"], 1)
+        self.assertEqual(ev["smoke_failures"], 1)
+
+
+class TestExpandGates(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.prereg = G.load_prereg()
+
+    def make_expand_rows(self, cap_values, full_by_cap=None):
+        rows = []
+        full_by_cap = full_by_cap or {}
+        for cap in cap_values:
+            for fmt in ("json_min", "ndjson", "custom"):
+                for mode in ("single", "duo"):
+                    for sid in ("lat_001", "lat_002", "lat_003", "lat_009", "lat_010"):
+                        rows.append(make_row(
+                            sid=sid, fmt=fmt, mode=mode, cap=cap, has_q=sid in ("lat_002", "lat_009"),
+                            full=full_by_cap.get(cap, 1800.0),
+                        ))
+        return rows
+
+    def test_expand_pass_best_config_and_early_stop(self):
+        rows = self.make_expand_rows([24, 48])
+        self.assertIsNotNone(G.should_stop_higher_caps(self.make_expand_rows([24], {24: 3600.0}), self.prereg))
+        self.assertIsNone(G.should_stop_higher_caps(self.make_expand_rows([24]), self.prereg))
+        ev = G.evaluate_expand(rows, self.prereg)
+        self.assertEqual(ev["verdict"], "INCOMPLETE")
+        rows_all = self.make_expand_rows([24, 48, 64, 96, 128])
+        ev_all = G.evaluate_expand(rows_all, self.prereg)
+        self.assertEqual(ev_all["verdict"], "PASS")
+        self.assertEqual(ev_all["best_config"]["cap"], 24)
+        self.assertEqual(ev_all["best_config"]["format"], "ndjson")
+        self.assertEqual(ev_all["best_config"]["mode"], "single")
+
+    def test_expand_early_stop_higher_caps(self):
+        rows = self.make_expand_rows([24, 48], {24: 1800.0, 48: 3600.0})
+        es = G.should_stop_higher_caps(rows, self.prereg)
+        self.assertIsNotNone(es)
+        self.assertEqual(es["cap"], 48)
+        ev = G.evaluate_expand(rows, self.prereg, early_stop_info={"stop_higher_caps": True, "cap": 48})
+        self.assertEqual(ev["verdict"], "PASS")  # cap24 config passes; early stop at 48 expected
+        self.assertEqual(ev["best_config"]["cap"], 24)
+
+
+class TestE2AndReview(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.prereg = G.load_prereg()
+
+    def make_e2_rows(self, interrupt=60.0, success=True, incomplete_method=None):
+        rows = []
+        for method in "ABCDEFG":
+            for mode in ("duo", "single"):
+                for sid in ("lat_001", "lat_002", "lat_003", "lat_009"):
+                    r = {
+                        "request_key": f"{method}|{sid}|{mode}|20261222", "phase": "gate",
+                        "e2_method": method, "scenario_id": sid, "mode": mode, "seed": 20261222,
+                        "first_meaningful_ms": 500.0, "full_generation_ms": 1900.0,
+                        "method_success": success, "timeout": False, "calls": 1, "tokens_total": 30,
+                        "gap_within_target_rate": 1.0, "stale_discard_rate": 0.0,
+                        "wasted_tokens_after_event": 0,
+                        "user_question_present": sid == "lat_002", "user_reply_heuristic": True,
+                        "repetition_flag": False, "screen_grounded_heuristic": True,
+                    }
+                    if method in ("E", "F", "G"):
+                        r["interrupt_processing_ms"] = interrupt
+                        r["user_response_from_interrupt_ms"] = 900.0
+                    if method == incomplete_method:
+                        r["_skip"] = True
+                    rows.append(r)
+        if incomplete_method:
+            rows = [r for r in rows if not r.get("_skip")]
+        return rows
+
+    def test_e2_pass_and_winner(self):
+        rows = self.make_e2_rows(interrupt=60.0)
+        ev = G.evaluate_e2(rows, self.prereg)
+        self.assertEqual(ev["verdict"], "PASS")
+        self.assertEqual(ev["winner_method"], "G")
+        self.assertEqual(ev["completed_requests"], 56)
+        ev_prov = G.evaluate_e2(rows, self.prereg, provisional=True)
+        self.assertEqual(ev_prov["verdict"], "PASS_PROVISIONAL")
+
+    def test_e2_interrupt_fail_and_incomplete(self):
+        rows = self.make_e2_rows(interrupt=180.0)
+        ev = G.evaluate_e2(rows, self.prereg)
+        self.assertEqual(ev["verdict"], "FAIL")
+        self.assertIsNone(ev["winner_method"])
+        rows_inc = self.make_e2_rows(interrupt=60.0, incomplete_method="G")
+        ev_inc = G.evaluate_e2(rows_inc, self.prereg)
+        self.assertEqual(ev_inc["verdict"], "INCOMPLETE")
+
+    def test_e2_summary_normalizes_runner_method_labels(self):
+        rows = [
+            {"e2_method": "A_serial", "method_success": True, "full_generation_ms": 3600.0},
+            {"e2_method": "E_stream_cancel", "method_success": True, "interrupt_processing_ms": 40.0},
+            {"e2_method": "G_variable_prefetch", "method_success": True, "interrupt_processing_ms": 35.0},
+        ]
+        s = G.summarize_e2_methods(rows)
+        self.assertEqual(set(s), {"A", "E", "G"})
+        self.assertEqual(s["E"]["interrupt_samples"], 1)
+
+    def test_blind_review_hides_config_and_scores(self):
+        rows = pass_screen_rows()
+        packet, keymap = G.build_blind_review(rows, self.prereg)
+        self.assertEqual(len(packet["items"]), 32)
+        self.assertEqual(len(keymap["key"]), 32)
+        blob = json.dumps(packet, ensure_ascii=False)
+        for forbidden in ("ndjson", "custom", "single", "duo", "cap", "request_key", "Qwen", "first_meaningful"):
+            self.assertNotIn(forbidden, blob)
+        ratings = []
+        for it in packet["items"]:
+            ratings.append({
+                "blind_id": it["blind_id"], "reviewer_id": "human_reviewer_1",
+                "naturalness": 4, "interest": 4, "screen_fit": 4,
+                "major_issue": False,
+                "user_answer_correct": True if it.get("user_question") else None,
+            })
+        doc = {"reviewers": [{"reviewer_id": "human_reviewer_1", "independent": True, "conflict_of_interest": False}],
+               "ratings": ratings}
+        ev = G.evaluate_review(packet, doc, self.prereg)
+        self.assertEqual(ev["verdict"], "PASS")
+        self.assertEqual(ev["metrics"]["coverage"], 1.0)
+        self.assertAlmostEqual(ev["metrics"]["naturalness_mean"], 4.0)
+        # forbidden reviewer cannot pass
+        doc_bad = json.loads(json.dumps(doc))
+        doc_bad["reviewers"][0]["reviewer_id"] = "a4_latency_author"
+        for r in doc_bad["ratings"]:
+            r["reviewer_id"] = "a4_latency_author"
+        ev_bad = G.evaluate_review(packet, doc_bad, self.prereg)
+        self.assertNotEqual(ev_bad["verdict"], "PASS")
+        # low quality fails
+        doc_low = json.loads(json.dumps(doc))
+        for r in doc_low["ratings"]:
+            r["naturalness"] = 2
+        ev_low = G.evaluate_review(packet, doc_low, self.prereg)
+        self.assertEqual(ev_low["verdict"], "FAIL")
+        # missing items -> pending
+        doc_missing = json.loads(json.dumps(doc))
+        doc_missing["ratings"] = doc_missing["ratings"][:10]
+        ev_missing = G.evaluate_review(packet, doc_missing, self.prereg)
+        self.assertEqual(ev_missing["verdict"], "PENDING")
+
+    def test_final_achieved_requires_all(self):
+        screen = G.evaluate_screen(pass_screen_rows(), self.prereg)
+        e2 = G.evaluate_e2(self.make_e2_rows(), self.prereg)
+        review = {"verdict": "PASS"}
+        ok = G.final_achieved(screen, None, e2, review, research_evidence=True)
+        self.assertTrue(ok["achieved_claim"])
+        self.assertFalse(G.final_achieved(screen, None, e2, {"verdict": "PENDING"}, True)["achieved_claim"])
+        self.assertFalse(G.final_achieved(screen, None, {"verdict": "FAIL"}, review, True)["achieved_claim"])
+        self.assertFalse(G.final_achieved({"verdict": "NEAR_MISS"}, None, e2, review, True)["achieved_claim"])
+        self.assertFalse(G.final_achieved(screen, None, e2, review, False)["achieved_claim"])
+
+    def test_cli_plan_stage_no_model(self):
+        r = subprocess.run([sys.executable, str(HERE / "run_a4_g18_staged.py"), "--stage", "plan"],
+                           capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        data = json.loads(r.stdout)
+        self.assertEqual(data["screen_primary"]["count"], 34)
+        self.assertEqual(data["expand"]["count"], 150)
+        self.assertEqual(data["e2"]["count"], 56)
+
+    def test_worker_plan_is_staged_screen_only(self):
+        import a4_gpu_worker as W
+        p = W.build_plan("test_run", "T4", {"session": "owned_session"})
+        self.assertEqual(p["schema"], "engawa-a4-latency-plan-v2")
+        self.assertEqual(len(p["commands"]), 1)
+        c = p["commands"][0]
+        self.assertEqual(c["script"], "run_a4_g18_staged.py")
+        self.assertEqual(c["out_dir"], "g18_screen")
+        self.assertIn("--stage", c["args"])
+        self.assertEqual(c["args"][c["args"].index("--stage") + 1], "screen")
+        self.assertTrue(any("g18_staged_preregistration.json" in a for a in c["args"]))
+        self.assertFalse(any("run_a4_e2_bench.py" == c["script"] or "run_a4_latency_bench.py" == c["script"] for c in p["commands"]))
+
+
+class FakeEngine:
+    def __init__(self, *a, **kw):
+        self.model_name = a[0] if a else kw.get("model_name", "fake")
+        self.gpu_name = "CPU"
+        self.cuda = False
+        self.capability = None
+        self.compute_dtype = "fake32"
+        self.transformers_version = "fake"
+        self.torch = types.SimpleNamespace(__version__="0.0")
+        self.load_seconds = 0.0
+        self.use_prefix_cache = bool(kw.get("use_prefix_cache", False))
+        self.prefix_cache = {}
+        self.mode = kw.get("mode", "pass")
+
+    def generate_request(self, scenario, fmt, cap, mode, seed, **kw):
+        key = kw.get("request_key", "")
+        if self.mode == "smoke_timeout" and key.startswith("smoke|"):
+            return {"request_key": key, "scenario_id": scenario["id"], "format": fmt, "cap": cap,
+                    "mode": mode, "seed": seed, "error": "timeout>8.0s", "timeout": True,
+                    "failure": True, "strict_success": False, "events": [], "raw": "",
+                    "full_generation_ms": 8001.0, "user_question_present": bool(scenario.get("user_question")),
+                    "quality": {}}
+        if self.mode == "smoke_soft_fail" and key.startswith("smoke|"):
+            return {"request_key": key, "scenario_id": scenario["id"], "format": fmt, "cap": cap,
+                    "mode": mode, "seed": seed, "error": None, "timeout": False,
+                    "failure": True, "strict_success": False, "strict_parse_valid": False,
+                    "events": [], "raw": "", "full_generation_ms": 12.0,
+                    "user_question_present": bool(scenario.get("user_question")), "quality": {}}
+        if self.mode == "raise_gate" and not key.startswith("smoke|"):
+            raise RuntimeError("boom")
+        full = 3500.0 if self.mode == "slow" else 1800.0
+        rec = {
+            "request_key": key, "scenario_id": scenario["id"], "format": fmt, "cap": cap,
+            "mode": mode, "seed": seed, "first_meaningful_ms": 500.0, "full_generation_ms": full,
+            "strict_success": True, "strict_parse_valid": True, "failure": False, "timeout": False,
+            "truncated": False,
+            "raw": "A|足場が崩れた、まずい！\nB|下が危ない、戻ろう。",
+            "events": [{"speaker": "A", "text": "足場が崩れた、まずい！", "meaningful": True, "complete": True},
+                       {"speaker": "B", "text": "下が危ない、戻ろう。", "meaningful": True, "complete": True}],
+            "meaningful_count": 2, "complete_count": 2, "all_events_meaningful": True,
+            "user_question_present": bool(scenario.get("user_question")),
+            "user_question": scenario.get("user_question"),
+            "gap_within_target_rate": 1.0, "display_gaps_actual_ms": [300.0],
+            "full_display_start_ms": full + 200.0,
+            "prefill_ms": 100.0, "decode_compute_ms": 1000.0, "decode_ms": 1100.0, "parse_ms": 1.0,
+            "preprocess_ms": 5.0, "ttft_ms": 150.0, "tokens_out": 30, "decode_tok_per_sec": 25.0,
+            "quality": {"repetition_flag": False, "screen_grounded_heuristic": True,
+                        "user_reply_heuristic": True, "mean_chars": 12.0},
+        }
+        ev = kw.get("event")
+        if isinstance(ev, dict):
+            t_ms = float(ev.get("time_ms") or 600.0)
+            rec.update({
+                "event": ev, "event_type": ev.get("type"), "event_time_ms": t_ms,
+                "event_fired": True, "event_ack_ms": round(t_ms + 40.0, 2),
+                "event_not_triggered": False, "interrupt_processing_ms": 40.0,
+                "cancelled": True, "cancel_mode": ev.get("cancel_mode") or "immediate",
+                "stale_discard_rate": 0.0, "wasted_tokens_after_event": 0,
+            })
+        return rec
+
+
+def make_runner_args(out_dir, **kw):
+    base = dict(
+        model="", load_4bit=False, allow_cpu=True, resume=False, overwrite=True,
+        max_wall_seconds=0.0, max_requests=0, no_auto_fallback=False,
+        include_fallback_models=False, provisional=False,
+    )
+    base.update(kw)
+    return types.SimpleNamespace(**base)
+
+
+class TestStagedRunnerWithFakeEngine(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.prereg = G.load_prereg()
+        cls.prereg_path = G.DEFAULT_PREREG
+
+    def test_runner_without_gpu_runs_screen_and_marks_not_evidence(self):
+        import run_a4_g18_staged as R
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "attempt"
+            args = make_runner_args(out, model=self.prereg["models"]["primary"]["id"], max_requests=4)
+            with mock.patch("run_a4_latency_bench.HFStreamEngine", FakeEngine):
+                res = R.run_screen_attempt(self.prereg["models"]["primary"]["id"], out, args, self.prereg, self.prereg_path)
+            self.assertEqual(res["verdict"], "FAIL_BUDGET_STOP")
+            self.assertFalse(res["research_evidence"])
+            rows = R.read_jsonl(out / "results.jsonl")
+            self.assertEqual(len([r for r in rows if r["phase"] == "smoke"]), 2)
+            self.assertEqual(len([r for r in rows if r["phase"] == "gate"]), 2)
+            summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
+            self.assertFalse(summary["meta"]["research_evidence"])
+            self.assertEqual(summary["meta"]["preregistration_sha256"], R.sha256_file(self.prereg_path))
+            self.assertTrue((out / "blind_review.json").exists())
+            self.assertTrue((out / "blind_key.json").exists())
+
+    def test_runner_early_stop_and_smoke_abort(self):
+        import run_a4_g18_staged as R
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "slow"
+            args = make_runner_args(out, model=self.prereg["models"]["primary"]["id"])
+            with mock.patch("run_a4_latency_bench.HFStreamEngine", lambda *a, **kw: FakeEngine(*a, mode="slow", **kw)):
+                res = R.run_screen_attempt(self.prereg["models"]["primary"]["id"], out, args, self.prereg, self.prereg_path)
+            self.assertEqual(res["verdict"], "FAIL_EARLY_STOP")
+            rows = R.read_jsonl(out / "results.jsonl")
+            self.assertEqual(len([r for r in rows if r["phase"] == "gate"]), 16)
+            out2 = Path(td) / "smoke_fail"
+            args2 = make_runner_args(out2, model=self.prereg["models"]["primary"]["id"])
+            with mock.patch("run_a4_latency_bench.HFStreamEngine", lambda *a, **kw: FakeEngine(*a, mode="smoke_timeout", **kw)):
+                res2 = R.run_screen_attempt(self.prereg["models"]["primary"]["id"], out2, args2, self.prereg, self.prereg_path)
+            self.assertEqual(res2["verdict"], "SMOKE_FAILED")
+            rows2 = R.read_jsonl(out2 / "results.jsonl")
+            self.assertEqual(len([r for r in rows2 if r["phase"] == "gate"]), 0)
+            self.assertTrue(R.G.fallback_triggered(json.loads((out2 / "summary.json").read_text(encoding="utf-8"))["evaluation"], self.prereg))
+
+    def test_fallback_wall_cap_uses_fallback_budget(self):
+        import run_a4_g18_staged as R
+        fb = self.prereg["fallback"]["models"][0]
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "fb"
+            args = make_runner_args(out, model=fb, max_requests=2)
+            with mock.patch("run_a4_latency_bench.HFStreamEngine", FakeEngine):
+                R.run_screen_attempt(fb, out, args, self.prereg, self.prereg_path)
+            summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
+            self.assertEqual(summary["meta"]["wall_cap_seconds"], float(self.prereg["fallback"]["hard_caps"]["max_wall_seconds"]))
+
+    def test_runner_resume_respects_previous_screen_early_stop(self):
+        import run_a4_g18_staged as R
+        model = self.prereg["models"]["primary"]["id"]
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "slow"
+            args = make_runner_args(out, model=model, overwrite=True)
+            with mock.patch("run_a4_latency_bench.HFStreamEngine", lambda *a, **kw: FakeEngine(*a, mode="slow", **kw)):
+                res1 = R.run_screen_attempt(model, out, args, self.prereg, self.prereg_path)
+            self.assertEqual(res1["verdict"], "FAIL_EARLY_STOP")
+            rows1 = R.read_jsonl(out / "results.jsonl")
+            self.assertEqual(len([r for r in rows1 if r["phase"] == "gate"]), 16)
+            args2 = make_runner_args(out, model=model, overwrite=False, resume=True)
+            with mock.patch("run_a4_latency_bench.HFStreamEngine", FakeEngine):
+                res2 = R.run_screen_attempt(model, out, args2, self.prereg, self.prereg_path)
+            rows2 = R.read_jsonl(out / "results.jsonl")
+            self.assertEqual(len([r for r in rows2 if r["phase"] == "gate"]), 16)
+            self.assertEqual(res2["verdict"], "FAIL_EARLY_STOP")
+            summary2 = json.loads((out / "summary.json").read_text(encoding="utf-8"))
+            self.assertEqual(summary2["meta"]["new_requests"], 0)
+            self.assertEqual(summary2["meta"]["early_stop"]["reason"], "full_generation_p95_gt_3000ms")
+
+    def test_runner_smoke_failure_without_error_signal_aborts_gates(self):
+        import run_a4_g18_staged as R
+        model = self.prereg["models"]["primary"]["id"]
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "soft_fail"
+            args = make_runner_args(out, model=model, overwrite=True)
+            with mock.patch("run_a4_latency_bench.HFStreamEngine", lambda *a, **kw: FakeEngine(*a, mode="smoke_soft_fail", **kw)):
+                res = R.run_screen_attempt(model, out, args, self.prereg, self.prereg_path)
+            self.assertEqual(res["verdict"], "SMOKE_FAILED")
+            rows = R.read_jsonl(out / "results.jsonl")
+            self.assertEqual(len([r for r in rows if r["phase"] == "gate"]), 0)
+            summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
+            self.assertTrue(R.G.fallback_triggered(summary["evaluation"], self.prereg))
+
+    def test_runner_unhandled_error_keeps_elapsed_latency(self):
+        import run_a4_g18_staged as R
+        model = self.prereg["models"]["primary"]["id"]
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "raise"
+            args = make_runner_args(out, model=model, overwrite=True)
+            with mock.patch("run_a4_latency_bench.HFStreamEngine", lambda *a, **kw: FakeEngine(*a, mode="raise_gate", **kw)):
+                res = R.run_screen_attempt(model, out, args, self.prereg, self.prereg_path)
+            self.assertEqual(res["verdict"], "FAIL_EARLY_STOP")
+            gate_rows = [r for r in R.read_jsonl(out / "results.jsonl") if r["phase"] == "gate"]
+            self.assertEqual(len(gate_rows), 16)
+            for r in gate_rows:
+                self.assertIsInstance(r.get("full_generation_ms"), (int, float))
+                self.assertTrue(r["failure"])
+                self.assertIn("unhandled:RuntimeError:boom", r["error"])
+
+    def test_runner_resume_respects_previous_expand_cap_early_stop(self):
+        import run_a4_g18_staged as R
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "expand"
+            args = make_runner_args(out, overwrite=True)
+            with mock.patch("run_a4_latency_bench.HFStreamEngine", lambda *a, **kw: FakeEngine(*a, mode="slow", **kw)):
+                res1 = R.run_expand("m", out, args, self.prereg, self.prereg_path)
+            self.assertEqual(res1["verdict"], "FAIL")
+            self.assertEqual(len(R.read_jsonl(out / "results.jsonl")), 30)
+            args2 = make_runner_args(out, overwrite=False, resume=True)
+            with mock.patch("run_a4_latency_bench.HFStreamEngine", FakeEngine):
+                res2 = R.run_expand("m", out, args2, self.prereg, self.prereg_path)
+            self.assertEqual(len(R.read_jsonl(out / "results.jsonl")), 30)
+            summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
+            self.assertTrue(summary["evaluation"]["early_stop"]["stop_higher_caps"])
+            self.assertEqual(summary["evaluation"]["early_stop"]["cap"], 24)
+            self.assertEqual(summary["meta"]["new_requests"], 0)
+            self.assertEqual(res2["verdict"], "FAIL")
+
+    def test_runner_e2_normalizes_methods_and_passes_with_fake_engine(self):
+        import run_a4_g18_staged as R
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "e2"
+            args = make_runner_args(out, overwrite=True)
+            with mock.patch("run_a4_latency_bench.HFStreamEngine", FakeEngine):
+                res = R.run_e2("m", "ndjson", out, args, self.prereg, self.prereg_path)
+            self.assertEqual(res["verdict"], "PASS")
+            self.assertEqual(res["winner_method"], "G")
+            rows = R.read_jsonl(out / "results.jsonl")
+            self.assertEqual(len(rows), 56)
+            self.assertEqual({r["e2_method"] for r in rows}, set("ABCDEFG"))
+            self.assertTrue(any(r.get("e2_method_label") == "G_variable_prefetch" for r in rows))
+            summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
+            self.assertEqual(set(summary["evaluation"]["by_method"]), set("ABCDEFG"))
+            packet = json.loads((out / "blind_review.json").read_text(encoding="utf-8"))
+            self.assertEqual(len(packet["items"]), 8)
+            self.assertFalse(res["research_evidence"])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
