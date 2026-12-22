@@ -8,6 +8,24 @@ An AI companion for Android 14+ that shares everyday smartphone experiences. An 
 
 Rather than simply answering questions, Engawa aims to understand permitted screen and playback-audio signals, recall shared experiences, and choose comments, expressive gestures, or quiet presence.
 
+## What we’re building
+
+**December 22, 2026** · The Android 14+ development build is **0.6.0-dev (Phase 19)**. Both projects below are on research branches. Neither ships in main or the public preview.
+
+### Two characters commenting on a game
+
+When the player falls into the same pit again, one character might remember the last attempt and the other might tease them about it. If the player speaks up, the pair should drop any stale lines and respond. We’re testing how two characters use screen changes and shared memories to decide who speaks next and when to stay quiet.
+
+A [30-minute trial](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/e9a630e2dcc29c90dbf317ae4f5e82f0d936f90f/research/multi-character-dialogue/stage_a3/GAME_COMMENTARY_REPORT.md) combined casual conversation with commentary on a custom game. It displayed 81 spoken lines as text and nine pauses. Generating a batch of lines took 38.28 seconds on average, leaving gaps in the conversation. [Follow-up work](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/e9a630e2dcc29c90dbf317ae4f5e82f0d936f90f/research/multi-character-dialogue/AUTO_PROGRESS.md) explores prefetching, streaming and interruptions.
+
+### Expressions that fit the conversation
+
+A character saying “I wasn’t surprised” should rarely look startled. The [Android prototype](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/49dce4b527f0059b156884417437238e22b1758c/research/psd-emotional-expression-integration/ANDROID_INTEGRATION_HANDOFF.md) uses negation, quoted speech, mood and shared memories to choose among 18 expressions while preserving the existing motion. Users supply a local PSD or ZIP. The artwork is excluded and both import and emotional expression controls default to off.
+
+After rule changes, the system matched the expected context in [98.44% of 320 synthetic scenes](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/49dce4b527f0059b156884417437238e22b1758c/research/psd-emotional-expression-integration/ABLATION_AND_INDEPENDENT_EVAL_REPORT.md). Human review of natural conversations is pending.
+
+[Research notes in Japanese](research/README.md) · [Draft integration PR #36](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/36)
+
 ## The experience we are aiming for
 
 - Watch YouTube together and react to the content and earlier scenes.
@@ -18,7 +36,7 @@ Rather than simply answering questions, Engawa aims to understand permitted scre
 
 These are product goals and design directions. The development version integrates the foundations below; actual experience quality is still being evaluated.
 
-## Current status
+## What is in main
 
 **2026-12-21 JST · 0.6.0-dev / Phase 19 integrated**
 

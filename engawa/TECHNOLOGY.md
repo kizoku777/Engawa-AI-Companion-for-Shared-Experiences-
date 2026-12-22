@@ -4,6 +4,11 @@
 
 [トップ](../README.md) · [状態と検証](DEVELOPMENT_STATUS.md) · [研究索引](REPOSITORY_INDEX.md)
 
+## 研究ブランチの実行経路（2026-12-22、main 未統合）
+
+- [PSD連携](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/49dce4b527f0059b156884417437238e22b1758c/research/psd-emotional-expression-integration/ANDROID_INTEGRATION_HANDOFF.md) では MuseOverlay の発話と感情信号を PsdEmotionExpressionAdapter に渡す。SpeechGestureConsistencyGuard が否定・引用などを扱い、TemporalExpressionController が重複反応を抑える。画像素材は利用者が端末内で指定する。
+- [掛け合い](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/e9a630e2dcc29c90dbf317ae4f5e82f0d936f90f/research/multi-character-dialogue/stage_a3/FINAL_REPORT.md) では話者、話題、直近の会話、共有記憶を保持し、台詞の生成と表示時刻の決定を分ける。GPU上で使ったQwenは実験用。製品のAPI接続先は変更していない。
+
 ## データの流れ
 
 ```mermaid
