@@ -36,6 +36,7 @@
 - **C2 EAGLE-3 / Suffix Speculation（L4/A100のみ）**: `run_a4_speculative_probe.py`。Qwen3-8B draft headは `thoughtworks/Qwen3-8B-Eagle3` と `RedHatAI/Qwen3-8B-speculator.eagle3` がapache-2.0確認済み、`AngelSlim` 4B/8Bはlicense Noneのため利用除外。SuffixDecodingはarXiv:2411.04975（CC BY 4.0）、ArcticInference/vLLMはApache-2.0。T4では重いフレームワークを実行しない（`SKIPPED_T4_POLICY`）。
 - **C3 並列候補生成 + Latest/Oldest/Random**: arXiv:2606.13322（Kawamatsu et al., IJCAI-ECAI 2026 Demos、CC BY 4.0、HTML/abs確認済み）のバッファ選択ポリシーを `run_a4_e2_bench.py` に H/I/J として追加（既存A〜G維持）。single-GPUでは候補生成が直列化されることを記録し、真の並列はvLLM/SGLang導入可能なL4/A100で別途検証。silence/stale selection/screen matchを計測。
 - 除外: Proact-VL(404)、LiveCC(license None)、AngelSlim draft heads(license None)。T4重フレームワーク移行なし、有料APIなし、mainマージなし。
+- G18 pre-GPU v2監査のcorrectness修正 C1–C5（singleモード非A話者拒否、ユーザー質問エコー拒否、finalize時first timing補完、strict parser厳格化、E2 single-mode speaker違反強制失敗）をcanonical scriptsへ統合（commit `5418b9fa`、テスト60件PASS）。
 - 実測GPU状態: 02:36 JST時点で active 1 は別研究 `engawa-a6-gpu`（T4）。残高 **251.14 CU**、rate 1.32/hr。scoutは `WAITING_SESSION_SLOT`、workerは待機中（他セッションは停止しない）。テスト49件+worker mock PASS。
 
 ## 既存run・他研究

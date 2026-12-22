@@ -54,7 +54,7 @@ def load_rows(paths: list[str]) -> list[dict]:
 
 def select_samples(rows: list[dict], max_total: int = 64) -> list[dict]:
     latency = [r for r in rows if r.get("schema") == "engawa-a4-latency-v1" and not r.get("failure")]
-    e2 = [r for r in rows if r.get("schema") == "engawa-a4-e2-v1" and r.get("method_success")]
+    e2 = [r for r in rows if r.get("schema") == "engawa-a4-e2-v1" and (r.get("method_success") or r.get("events"))]
     # E2 rows contain nested calls_detail; only keep top-level if it has events/raw (B/D/E/F/G) or synthesize from priority/events for A/C.
     selected: list[dict] = []
     models = sorted({str(r.get("model")) for r in rows if r.get("model")})

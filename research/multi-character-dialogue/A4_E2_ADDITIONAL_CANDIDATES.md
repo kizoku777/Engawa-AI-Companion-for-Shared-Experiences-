@@ -35,7 +35,7 @@
   - `I_parallel_oldest`: 最古Aを選択（古い画面のまま提示するstale selection率を計測）。
   - `J_parallel_random`: seed固定のRandom参照。
 - **計測**: inter_utterance_silence_ms、stale_selection_rate、screen_match_at_boundary、first_visible、full generation、tokens/calls、品質/反復/画面整合、method_success。単一GPUでは候補A/Bのモデル呼び出しは直列化されるため `parallel_execution=serialized_single_gpu_candidates_not_true_concurrent` と明記し、真の並列推論はvLLM/SGLang導入可能なL4/A100で別途検証する。
-- **実装**: `stage_a4/scripts/run_a4_e2_bench.py` に H/I/J を追加（worker planは A〜J を実行）。既存A〜Gは維持。
+- **実装**: `stage_a4/scripts/run_a4_e2_bench.py` に H/I/J を追加（worker planは A〜J を実行）。既存A〜Gは維持。G18 v2監査のcorrectness修正C1–C5（single-mode非A話者違反の強制失敗を含む）を適用済み（commit `5418b9fa`、テスト60件PASS）。
 
 ## 除外・禁止事項
 - **Proact-VL**: 既存監査で404のため候補から除外、使用しない。
