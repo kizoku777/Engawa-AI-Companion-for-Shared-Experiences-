@@ -1,0 +1,2125 @@
+{
+  "experiment_id": "A4-RT-REPLAY-001",
+  "label": "simulated_controller_only_cpu_no_gpu_no_paid_api",
+  "virtual_time_unit": "ms",
+  "provenance": {
+    "trace_path": "stage_a3/data/realtime/realtime.jsonl",
+    "trace_sha256": "747ba8166ea5745e87a892246b21999492fe48b2a00c9271aa851be431bcb6e2",
+    "metrics_path": "stage_a3/results/realtime_metrics.json",
+    "metrics_sha256": "305d6b21a75e2f098d74402d544026a4712b3ac6b722175b6637726c600790af",
+    "expected_counts": {
+      "generation_calls": 43,
+      "generation_latency_s_mean": 38.28,
+      "generation_latency_s_min": 28.4,
+      "generation_latency_s_max": 42.81,
+      "displayed_events": 90,
+      "generated_accepted_events": 106,
+      "user_interrupts": 14,
+      "screen_events": 59
+    },
+    "observed_counts": {
+      "generation_calls": 43,
+      "generation_latency_s_mean": 38.28,
+      "generation_latency_s_min": 28.4,
+      "generation_latency_s_max": 42.81,
+      "displayed_events": 90,
+      "generated_accepted_events": 106,
+      "user_interrupts": 14,
+      "screen_events": 59
+    },
+    "mismatches": {},
+    "extra_cross_checks": {
+      "recorded_generation_seconds_sum": 1645.83,
+      "metrics_generation_seconds_sum": 1645.83,
+      "recorded_last_row_t_wall_seconds": 1820.744,
+      "metrics_observed_wall_seconds": 1820.99,
+      "wall_seconds_delta": 0.246,
+      "recorded_state_stats": {
+        "generated": 106,
+        "displayed": 90,
+        "rejected_duplicate": 15,
+        "rejected_example": 0,
+        "discarded_replan": 14,
+        "kept_replan": 93,
+        "replans": 59,
+        "user_interrupts": 14,
+        "silence_events": 9
+      }
+    },
+    "read_only": true
+  },
+  "pacing_band_ms": [
+    250,
+    3200
+  ],
+  "horizon_ms": 1820990.0,
+  "note": "Fake engine replays observed A3 generation durations and user/perception arrival times. Semantic reply overlay assumes the first spoken event of the next fresh generation after an unresolved user message is reply_to_user=True (simulated semantics, not a model result).",
+  "runs_by_scale": {
+    "0.75": {
+      "A3_BLOCKING": {
+        "policy": "A3_BLOCKING",
+        "scale": 0.75,
+        "displayed_total": 139,
+        "spoken_displayed": 124,
+        "generation_calls": 56,
+        "controller_stats": {
+          "generation_calls": 56,
+          "applied_batches": 45,
+          "applied_events": 148,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "empty_failures": 0,
+          "retries": 0,
+          "user_interrupts": 14,
+          "screen_replans": 59,
+          "cancelled_batches": 0,
+          "cancel_acks": 0
+        },
+        "stale_displayed_total": 71,
+        "stale_displayed_after_user_interrupt": 33,
+        "stale_displayed_after_screen_change": 57,
+        "stale_burst_count": 0,
+        "user_interrupts": 14,
+        "screen_events": 59,
+        "explicit_user_reply": {
+          "n": 13,
+          "n_unreplied": 1,
+          "mean_ms": 64335.673,
+          "median_ms": 47306.0,
+          "max_ms": 174184.0,
+          "min_ms": 33651.0
+        },
+        "stale_lines_before_reply": {
+          "n": 14,
+          "mean": 2.071,
+          "max": 5,
+          "total": 29
+        },
+        "fresh_generation_start_latency": {
+          "n": 14,
+          "mean_ms": 16323.804,
+          "median_ms": 15956.0,
+          "max_ms": 31635.5
+        },
+        "explicit_reply_phase_split": {
+          "casual_before_600s": {
+            "n_replied": 5,
+            "mean_ms": 54803.1
+          },
+          "game_from_600s": {
+            "n_replied": 8,
+            "mean_ms": 70293.531
+          }
+        },
+        "per_user": [
+          {
+            "t_ms": 75099.0,
+            "reply_t_ms": 114840.5,
+            "latency_ms": 39741.5,
+            "stale_lines_before_reply": 3,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 14457.5
+          },
+          {
+            "t_ms": 187087.0,
+            "reply_t_ms": 243384.0,
+            "latency_ms": 56297.0,
+            "stale_lines_before_reply": 4,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 31635.5
+          },
+          {
+            "t_ms": 272829.0,
+            "reply_t_ms": 343536.75,
+            "latency_ms": 70707.75,
+            "stale_lines_before_reply": 3,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 9390.75
+          },
+          {
+            "t_ms": 405856.0,
+            "reply_t_ms": 449862.5,
+            "latency_ms": 44006.5,
+            "stale_lines_before_reply": 2,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 12403.0
+          },
+          {
+            "t_ms": 537012.0,
+            "reply_t_ms": 600274.75,
+            "latency_ms": 63262.75,
+            "stale_lines_before_reply": 2,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 31313.5
+          },
+          {
+            "t_ms": 676711.0,
+            "reply_t_ms": 729511.5,
+            "latency_ms": 52800.5,
+            "stale_lines_before_reply": 2,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 30793.25
+          },
+          {
+            "t_ms": 768979.0,
+            "reply_t_ms": 803463.75,
+            "latency_ms": 34484.75,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 2621.0
+          },
+          {
+            "t_ms": 900269.0,
+            "reply_t_ms": 933920.0,
+            "latency_ms": 33651.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 1817.25
+          },
+          {
+            "t_ms": 1074854.0,
+            "reply_t_ms": 1213971.0,
+            "latency_ms": 139117.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 1546.0
+          },
+          {
+            "t_ms": 1203013.0,
+            "reply_t_ms": 1377197.0,
+            "latency_ms": 174184.0,
+            "stale_lines_before_reply": 5,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 23758.0
+          },
+          {
+            "t_ms": 1329891.0,
+            "reply_t_ms": 1377197.0,
+            "latency_ms": 47306.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 15374.0
+          },
+          {
+            "t_ms": 1463490.0,
+            "reply_t_ms": 1502473.25,
+            "latency_ms": 38983.25,
+            "stale_lines_before_reply": 4,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 16538.0
+          },
+          {
+            "t_ms": 1615339.0,
+            "reply_t_ms": 1657160.75,
+            "latency_ms": 41821.75,
+            "stale_lines_before_reply": 4,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 17160.25
+          },
+          {
+            "t_ms": 1774535.0,
+            "reply_t_ms": null,
+            "latency_ms": null,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": false,
+            "fresh_generation_start_latency_ms": 19725.25
+          }
+        ],
+        "cancel_replan": {
+          "events": 73,
+          "cancelled_events": 0,
+          "cancel_ack_n": 0,
+          "cancel_ack_mean_ms": null,
+          "cancel_ack_max_ms": null
+        },
+        "display_gap_ms": {
+          "non_stall_n": 94,
+          "non_stall_mean": 2470.638,
+          "non_stall_median": 3135.0,
+          "non_stall_p95": 3200.0,
+          "non_stall_max": 3200.0,
+          "non_stall_in_band": 94,
+          "non_stall_out_band": 0,
+          "non_stall_out_band_values": [],
+          "stall_n": 44,
+          "stall_mean": 34914.812,
+          "stall_median": 28365.0,
+          "stall_max": 140938.25
+        },
+        "queue_depth": {
+          "mean_after_display": 1.374,
+          "max_after_display": 4
+        },
+        "generation_available_ms": {
+          "mean_duration": 28164.08
+        }
+      },
+      "A4_E2_PREFETCH": {
+        "policy": "A4_E2_PREFETCH",
+        "scale": 0.75,
+        "displayed_total": 80,
+        "spoken_displayed": 74,
+        "generation_calls": 61,
+        "controller_stats": {
+          "generation_calls": 61,
+          "applied_batches": 24,
+          "applied_events": 84,
+          "stale_discarded_batches": 33,
+          "stale_discarded_events": 80,
+          "empty_failures": 0,
+          "retries": 3,
+          "user_interrupts": 14,
+          "screen_replans": 59,
+          "cancelled_batches": 0,
+          "cancel_acks": 0
+        },
+        "stale_displayed_total": 0,
+        "stale_displayed_after_user_interrupt": 0,
+        "stale_displayed_after_screen_change": 0,
+        "stale_burst_count": 0,
+        "user_interrupts": 14,
+        "screen_events": 59,
+        "explicit_user_reply": {
+          "n": 13,
+          "n_unreplied": 1,
+          "mean_ms": 93813.154,
+          "median_ms": 69187.0,
+          "max_ms": 253131.0,
+          "min_ms": 24909.0
+        },
+        "stale_lines_before_reply": {
+          "n": 14,
+          "mean": 0,
+          "max": 0,
+          "total": 0
+        },
+        "fresh_generation_start_latency": {
+          "n": 14,
+          "mean_ms": 14321.071,
+          "median_ms": 15650.5,
+          "max_ms": 29889.0
+        },
+        "explicit_reply_phase_split": {
+          "casual_before_600s": {
+            "n_replied": 5,
+            "mean_ms": 41943.4
+          },
+          "game_from_600s": {
+            "n_replied": 8,
+            "mean_ms": 126231.75
+          }
+        },
+        "per_user": [
+          {
+            "t_ms": 75099.0,
+            "reply_t_ms": 111000.0,
+            "latency_ms": 35901.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 10501.0
+          },
+          {
+            "t_ms": 187087.0,
+            "reply_t_ms": 227000.0,
+            "latency_ms": 39913.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 15113.0
+          },
+          {
+            "t_ms": 272829.0,
+            "reply_t_ms": 321200.0,
+            "latency_ms": 48371.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 18371.0
+          },
+          {
+            "t_ms": 405856.0,
+            "reply_t_ms": 446200.0,
+            "latency_ms": 40344.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 12944.0
+          },
+          {
+            "t_ms": 537012.0,
+            "reply_t_ms": 582200.0,
+            "latency_ms": 45188.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 16188.0
+          },
+          {
+            "t_ms": 676711.0,
+            "reply_t_ms": 889600.0,
+            "latency_ms": 212889.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 29889.0
+          },
+          {
+            "t_ms": 768979.0,
+            "reply_t_ms": 889600.0,
+            "latency_ms": 120621.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 1421.0
+          },
+          {
+            "t_ms": 900269.0,
+            "reply_t_ms": 1153400.0,
+            "latency_ms": 253131.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 24931.0
+          },
+          {
+            "t_ms": 1074854.0,
+            "reply_t_ms": 1153400.0,
+            "latency_ms": 78546.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 25146.0
+          },
+          {
+            "t_ms": 1203013.0,
+            "reply_t_ms": 1272200.0,
+            "latency_ms": 69187.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 4987.0
+          },
+          {
+            "t_ms": 1329891.0,
+            "reply_t_ms": 1354800.0,
+            "latency_ms": 24909.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 278.0
+          },
+          {
+            "t_ms": 1463490.0,
+            "reply_t_ms": 1604400.0,
+            "latency_ms": 140910.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 1615339.0,
+            "reply_t_ms": 1725000.0,
+            "latency_ms": 109661.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 21661.0
+          },
+          {
+            "t_ms": 1774535.0,
+            "reply_t_ms": null,
+            "latency_ms": null,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": false,
+            "fresh_generation_start_latency_ms": 19065.0
+          }
+        ],
+        "cancel_replan": {
+          "events": 73,
+          "cancelled_events": 0,
+          "cancel_ack_n": 0,
+          "cancel_ack_mean_ms": null,
+          "cancel_ack_max_ms": null
+        },
+        "display_gap_ms": {
+          "non_stall_n": 56,
+          "non_stall_mean": 2434.464,
+          "non_stall_median": 3135.0,
+          "non_stall_p95": 3200.0,
+          "non_stall_max": 3200.0,
+          "non_stall_in_band": 56,
+          "non_stall_out_band": 0,
+          "non_stall_out_band_values": [],
+          "stall_n": 23,
+          "stall_mean": 68229.13,
+          "stall_median": 49210.0,
+          "stall_max": 259000.0
+        },
+        "queue_depth": {
+          "mean_after_display": 1.425,
+          "max_after_display": 4
+        },
+        "generation_available_ms": {
+          "mean_duration": 28363.02
+        }
+      },
+      "A4_RT_IMMEDIATE_CANCEL_REPLAN": {
+        "policy": "A4_RT_IMMEDIATE_CANCEL_REPLAN",
+        "scale": 0.75,
+        "displayed_total": 123,
+        "spoken_displayed": 114,
+        "generation_calls": 115,
+        "controller_stats": {
+          "generation_calls": 115,
+          "applied_batches": 38,
+          "applied_events": 128,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "empty_failures": 0,
+          "retries": 5,
+          "user_interrupts": 14,
+          "screen_replans": 59,
+          "cancelled_batches": 71,
+          "cancel_acks": 71
+        },
+        "stale_displayed_total": 0,
+        "stale_displayed_after_user_interrupt": 0,
+        "stale_displayed_after_screen_change": 0,
+        "stale_burst_count": 0,
+        "user_interrupts": 14,
+        "screen_events": 59,
+        "explicit_user_reply": {
+          "n": 14,
+          "n_unreplied": 0,
+          "mean_ms": 32745.429,
+          "median_ms": 27545.0,
+          "max_ms": 71621.0,
+          "min_ms": 21709.0
+        },
+        "stale_lines_before_reply": {
+          "n": 14,
+          "mean": 0,
+          "max": 0,
+          "total": 0
+        },
+        "fresh_generation_start_latency": {
+          "n": 14,
+          "mean_ms": 0.0,
+          "median_ms": 0.0,
+          "max_ms": 0.0
+        },
+        "explicit_reply_phase_split": {
+          "casual_before_600s": {
+            "n_replied": 5,
+            "mean_ms": 27303.4
+          },
+          "game_from_600s": {
+            "n_replied": 9,
+            "mean_ms": 35768.778
+          }
+        },
+        "per_user": [
+          {
+            "t_ms": 75099.0,
+            "reply_t_ms": 100400.0,
+            "latency_ms": 25301.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 187087.0,
+            "reply_t_ms": 211800.0,
+            "latency_ms": 24713.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 272829.0,
+            "reply_t_ms": 302800.0,
+            "latency_ms": 29971.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 405856.0,
+            "reply_t_ms": 433400.0,
+            "latency_ms": 27544.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 537012.0,
+            "reply_t_ms": 566000.0,
+            "latency_ms": 28988.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 676711.0,
+            "reply_t_ms": 712000.0,
+            "latency_ms": 35289.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 768979.0,
+            "reply_t_ms": 840600.0,
+            "latency_ms": 71621.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 900269.0,
+            "reply_t_ms": 922800.0,
+            "latency_ms": 22531.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 1074854.0,
+            "reply_t_ms": 1102400.0,
+            "latency_ms": 27546.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 1203013.0,
+            "reply_t_ms": 1260800.0,
+            "latency_ms": 57787.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 1329891.0,
+            "reply_t_ms": 1351600.0,
+            "latency_ms": 21709.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 1463490.0,
+            "reply_t_ms": 1488200.0,
+            "latency_ms": 24710.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 1615339.0,
+            "reply_t_ms": 1642800.0,
+            "latency_ms": 27461.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 1774535.0,
+            "reply_t_ms": 1807800.0,
+            "latency_ms": 33265.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          }
+        ],
+        "cancel_replan": {
+          "events": 73,
+          "cancelled_events": 73,
+          "cancel_ack_n": 71,
+          "cancel_ack_mean_ms": 0.0,
+          "cancel_ack_max_ms": 0.0
+        },
+        "display_gap_ms": {
+          "non_stall_n": 85,
+          "non_stall_mean": 2506.588,
+          "non_stall_median": 3200.0,
+          "non_stall_p95": 3200.0,
+          "non_stall_max": 3200.0,
+          "non_stall_in_band": 85,
+          "non_stall_out_band": 0,
+          "non_stall_out_band_values": [],
+          "stall_n": 37,
+          "stall_mean": 42543.514,
+          "stall_median": 39510.0,
+          "stall_max": 88200.0
+        },
+        "queue_depth": {
+          "mean_after_display": 1.35,
+          "max_after_display": 4
+        },
+        "generation_available_ms": {
+          "mean_duration": 28635.672
+        }
+      }
+    },
+    "1.00": {
+      "A3_BLOCKING": {
+        "policy": "A3_BLOCKING",
+        "scale": 1.0,
+        "displayed_total": 87,
+        "spoken_displayed": 78,
+        "generation_calls": 44,
+        "controller_stats": {
+          "generation_calls": 44,
+          "applied_batches": 33,
+          "applied_events": 106,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "empty_failures": 0,
+          "retries": 0,
+          "user_interrupts": 14,
+          "screen_replans": 59,
+          "cancelled_batches": 0,
+          "cancel_acks": 0
+        },
+        "stale_displayed_total": 41,
+        "stale_displayed_after_user_interrupt": 24,
+        "stale_displayed_after_screen_change": 26,
+        "stale_burst_count": 0,
+        "user_interrupts": 14,
+        "screen_events": 59,
+        "explicit_user_reply": {
+          "n": 13,
+          "n_unreplied": 1,
+          "mean_ms": 84167.154,
+          "median_ms": 78034.0,
+          "max_ms": 224337.0,
+          "min_ms": 29874.0
+        },
+        "stale_lines_before_reply": {
+          "n": 14,
+          "mean": 1.571,
+          "max": 4,
+          "total": 22
+        },
+        "fresh_generation_start_latency": {
+          "n": 14,
+          "mean_ms": 25449.357,
+          "median_ms": 34272.5,
+          "max_ms": 47138.0
+        },
+        "explicit_reply_phase_split": {
+          "casual_before_600s": {
+            "n_replied": 5,
+            "mean_ms": 54855.2
+          },
+          "game_from_600s": {
+            "n_replied": 8,
+            "mean_ms": 102487.125
+          }
+        },
+        "per_user": [
+          {
+            "t_ms": 75099.0,
+            "reply_t_ms": 113042.0,
+            "latency_ms": 37943.0,
+            "stale_lines_before_reply": 3,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 8016.0
+          },
+          {
+            "t_ms": 187087.0,
+            "reply_t_ms": 224422.0,
+            "latency_ms": 37335.0,
+            "stale_lines_before_reply": 2,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 2964.0
+          },
+          {
+            "t_ms": 272829.0,
+            "reply_t_ms": 310162.0,
+            "latency_ms": 37333.0,
+            "stale_lines_before_reply": 2,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 4451.0
+          },
+          {
+            "t_ms": 405856.0,
+            "reply_t_ms": 483890.0,
+            "latency_ms": 78034.0,
+            "stale_lines_before_reply": 4,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 43283.0
+          },
+          {
+            "t_ms": 537012.0,
+            "reply_t_ms": 620643.0,
+            "latency_ms": 83631.0,
+            "stale_lines_before_reply": 4,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 47138.0
+          },
+          {
+            "t_ms": 676711.0,
+            "reply_t_ms": 719927.0,
+            "latency_ms": 43216.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 689.0
+          },
+          {
+            "t_ms": 768979.0,
+            "reply_t_ms": 851802.0,
+            "latency_ms": 82823.0,
+            "stale_lines_before_reply": 1,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 40421.0
+          },
+          {
+            "t_ms": 900269.0,
+            "reply_t_ms": 930143.0,
+            "latency_ms": 29874.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 531.0
+          },
+          {
+            "t_ms": 1074854.0,
+            "reply_t_ms": 1196960.0,
+            "latency_ms": 122106.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 37210.0
+          },
+          {
+            "t_ms": 1203013.0,
+            "reply_t_ms": 1280587.0,
+            "latency_ms": 77574.0,
+            "stale_lines_before_reply": 4,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 34987.0
+          },
+          {
+            "t_ms": 1329891.0,
+            "reply_t_ms": 1554228.0,
+            "latency_ms": 224337.0,
+            "stale_lines_before_reply": 2,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 40909.0
+          },
+          {
+            "t_ms": 1463490.0,
+            "reply_t_ms": 1554228.0,
+            "latency_ms": 90738.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 24928.0
+          },
+          {
+            "t_ms": 1615339.0,
+            "reply_t_ms": 1764568.0,
+            "latency_ms": 149229.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 33558.0
+          },
+          {
+            "t_ms": 1774535.0,
+            "reply_t_ms": null,
+            "latency_ms": null,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": false,
+            "fresh_generation_start_latency_ms": 37206.0
+          }
+        ],
+        "cancel_replan": {
+          "events": 73,
+          "cancelled_events": 0,
+          "cancel_ack_n": 0,
+          "cancel_ack_mean_ms": null,
+          "cancel_ack_max_ms": null
+        },
+        "display_gap_ms": {
+          "non_stall_n": 54,
+          "non_stall_mean": 2512.037,
+          "non_stall_median": 3135.0,
+          "non_stall_p95": 3200.0,
+          "non_stall_max": 3200.0,
+          "non_stall_in_band": 54,
+          "non_stall_out_band": 0,
+          "non_stall_out_band_values": [],
+          "stall_n": 32,
+          "stall_mean": 51304.156,
+          "stall_median": 40006.5,
+          "stall_max": 186709.0
+        },
+        "queue_depth": {
+          "mean_after_display": 1.437,
+          "max_after_display": 4
+        },
+        "generation_available_ms": {
+          "mean_duration": 38186.0
+        }
+      },
+      "A4_E2_PREFETCH": {
+        "policy": "A4_E2_PREFETCH",
+        "scale": 1.0,
+        "displayed_total": 46,
+        "spoken_displayed": 41,
+        "generation_calls": 47,
+        "controller_stats": {
+          "generation_calls": 47,
+          "applied_batches": 15,
+          "applied_events": 55,
+          "stale_discarded_batches": 31,
+          "stale_discarded_events": 62,
+          "empty_failures": 0,
+          "retries": 0,
+          "user_interrupts": 14,
+          "screen_replans": 59,
+          "cancelled_batches": 0,
+          "cancel_acks": 0
+        },
+        "stale_displayed_total": 0,
+        "stale_displayed_after_user_interrupt": 0,
+        "stale_displayed_after_screen_change": 0,
+        "stale_burst_count": 0,
+        "user_interrupts": 14,
+        "screen_events": 59,
+        "explicit_user_reply": {
+          "n": 10,
+          "n_unreplied": 4,
+          "mean_ms": 148249.1,
+          "median_ms": 68650.0,
+          "max_ms": 474289.0,
+          "min_ms": 30101.0
+        },
+        "stale_lines_before_reply": {
+          "n": 14,
+          "mean": 0,
+          "max": 0,
+          "total": 0
+        },
+        "fresh_generation_start_latency": {
+          "n": 14,
+          "mean_ms": 14580.286,
+          "median_ms": 7196.0,
+          "max_ms": 36987.0
+        },
+        "explicit_reply_phase_split": {
+          "casual_before_600s": {
+            "n_replied": 5,
+            "mean_ms": 45543.4
+          },
+          "game_from_600s": {
+            "n_replied": 5,
+            "mean_ms": 250954.8
+          }
+        },
+        "per_user": [
+          {
+            "t_ms": 75099.0,
+            "reply_t_ms": 105200.0,
+            "latency_ms": 30101.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 187087.0,
+            "reply_t_ms": 252800.0,
+            "latency_ms": 65713.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 28313.0
+          },
+          {
+            "t_ms": 272829.0,
+            "reply_t_ms": 327000.0,
+            "latency_ms": 54171.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 18971.0
+          },
+          {
+            "t_ms": 405856.0,
+            "reply_t_ms": 447000.0,
+            "latency_ms": 41144.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 6344.0
+          },
+          {
+            "t_ms": 537012.0,
+            "reply_t_ms": 573600.0,
+            "latency_ms": 36588.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 676711.0,
+            "reply_t_ms": 1151000.0,
+            "latency_ms": 474289.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 35089.0
+          },
+          {
+            "t_ms": 768979.0,
+            "reply_t_ms": 1151000.0,
+            "latency_ms": 382021.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 24021.0
+          },
+          {
+            "t_ms": 900269.0,
+            "reply_t_ms": 1151000.0,
+            "latency_ms": 250731.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 6931.0
+          },
+          {
+            "t_ms": 1074854.0,
+            "reply_t_ms": 1151000.0,
+            "latency_ms": 76146.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 2546.0
+          },
+          {
+            "t_ms": 1203013.0,
+            "reply_t_ms": 1274600.0,
+            "latency_ms": 71587.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 36987.0
+          },
+          {
+            "t_ms": 1329891.0,
+            "reply_t_ms": null,
+            "latency_ms": null,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": false,
+            "fresh_generation_start_latency_ms": 35709.0
+          },
+          {
+            "t_ms": 1463490.0,
+            "reply_t_ms": null,
+            "latency_ms": null,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": false,
+            "fresh_generation_start_latency_ms": 910.0
+          },
+          {
+            "t_ms": 1615339.0,
+            "reply_t_ms": null,
+            "latency_ms": null,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": false,
+            "fresh_generation_start_latency_ms": 7461.0
+          },
+          {
+            "t_ms": 1774535.0,
+            "reply_t_ms": null,
+            "latency_ms": null,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": false,
+            "fresh_generation_start_latency_ms": 842.0
+          }
+        ],
+        "cancel_replan": {
+          "events": 73,
+          "cancelled_events": 0,
+          "cancel_ack_n": 0,
+          "cancel_ack_mean_ms": null,
+          "cancel_ack_max_ms": null
+        },
+        "display_gap_ms": {
+          "non_stall_n": 31,
+          "non_stall_mean": 2211.613,
+          "non_stall_median": 2860.0,
+          "non_stall_p95": 3200.0,
+          "non_stall_max": 3200.0,
+          "non_stall_in_band": 31,
+          "non_stall_out_band": 0,
+          "non_stall_out_band_values": [],
+          "stall_n": 14,
+          "stall_mean": 83917.143,
+          "stall_median": 39070.0,
+          "stall_max": 524400.0
+        },
+        "queue_depth": {
+          "mean_after_display": 1.609,
+          "max_after_display": 4
+        },
+        "generation_available_ms": {
+          "mean_duration": 37798.298
+        }
+      },
+      "A4_RT_IMMEDIATE_CANCEL_REPLAN": {
+        "policy": "A4_RT_IMMEDIATE_CANCEL_REPLAN",
+        "scale": 1.0,
+        "displayed_total": 93,
+        "spoken_displayed": 80,
+        "generation_calls": 105,
+        "controller_stats": {
+          "generation_calls": 105,
+          "applied_batches": 31,
+          "applied_events": 105,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "empty_failures": 0,
+          "retries": 4,
+          "user_interrupts": 14,
+          "screen_replans": 59,
+          "cancelled_batches": 69,
+          "cancel_acks": 69
+        },
+        "stale_displayed_total": 0,
+        "stale_displayed_after_user_interrupt": 0,
+        "stale_displayed_after_screen_change": 0,
+        "stale_burst_count": 0,
+        "user_interrupts": 14,
+        "screen_events": 59,
+        "explicit_user_reply": {
+          "n": 14,
+          "n_unreplied": 0,
+          "mean_ms": 59574.0,
+          "median_ms": 53926.0,
+          "max_ms": 113621.0,
+          "min_ms": 28510.0
+        },
+        "stale_lines_before_reply": {
+          "n": 14,
+          "mean": 0,
+          "max": 0,
+          "total": 0
+        },
+        "fresh_generation_start_latency": {
+          "n": 14,
+          "mean_ms": 0.0,
+          "median_ms": 0.0,
+          "max_ms": 0.0
+        },
+        "explicit_reply_phase_split": {
+          "casual_before_600s": {
+            "n_replied": 5,
+            "mean_ms": 46863.4
+          },
+          "game_from_600s": {
+            "n_replied": 9,
+            "mean_ms": 66635.444
+          }
+        },
+        "per_user": [
+          {
+            "t_ms": 75099.0,
+            "reply_t_ms": 105200.0,
+            "latency_ms": 30101.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 187087.0,
+            "reply_t_ms": 224600.0,
+            "latency_ms": 37513.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 272829.0,
+            "reply_t_ms": 354800.0,
+            "latency_ms": 81971.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 405856.0,
+            "reply_t_ms": 448000.0,
+            "latency_ms": 42144.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 537012.0,
+            "reply_t_ms": 579600.0,
+            "latency_ms": 42588.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 676711.0,
+            "reply_t_ms": 768600.0,
+            "latency_ms": 91889.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 768979.0,
+            "reply_t_ms": 882600.0,
+            "latency_ms": 113621.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 900269.0,
+            "reply_t_ms": 975600.0,
+            "latency_ms": 75331.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 1074854.0,
+            "reply_t_ms": 1152400.0,
+            "latency_ms": 77546.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 1203013.0,
+            "reply_t_ms": 1266800.0,
+            "latency_ms": 63787.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 1329891.0,
+            "reply_t_ms": 1403000.0,
+            "latency_ms": 73109.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 1463490.0,
+            "reply_t_ms": 1492000.0,
+            "latency_ms": 28510.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 1615339.0,
+            "reply_t_ms": 1647200.0,
+            "latency_ms": 31861.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 1774535.0,
+            "reply_t_ms": 1818600.0,
+            "latency_ms": 44065.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          }
+        ],
+        "cancel_replan": {
+          "events": 73,
+          "cancelled_events": 73,
+          "cancel_ack_n": 69,
+          "cancel_ack_mean_ms": 0.0,
+          "cancel_ack_max_ms": 0.0
+        },
+        "display_gap_ms": {
+          "non_stall_n": 62,
+          "non_stall_mean": 2429.839,
+          "non_stall_median": 3025.0,
+          "non_stall_p95": 3200.0,
+          "non_stall_max": 3200.0,
+          "non_stall_in_band": 62,
+          "non_stall_out_band": 0,
+          "non_stall_out_band_values": [],
+          "stall_n": 30,
+          "stall_mean": 54517.667,
+          "stall_median": 44325.0,
+          "stall_max": 132420.0
+        },
+        "queue_depth": {
+          "mean_after_display": 1.473,
+          "max_after_display": 4
+        },
+        "generation_available_ms": {
+          "mean_duration": 38010.971
+        }
+      }
+    },
+    "1.25": {
+      "A3_BLOCKING": {
+        "policy": "A3_BLOCKING",
+        "scale": 1.25,
+        "displayed_total": 93,
+        "spoken_displayed": 84,
+        "generation_calls": 35,
+        "controller_stats": {
+          "generation_calls": 35,
+          "applied_batches": 29,
+          "applied_events": 96,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "empty_failures": 0,
+          "retries": 0,
+          "user_interrupts": 14,
+          "screen_replans": 59,
+          "cancelled_batches": 0,
+          "cancel_acks": 0
+        },
+        "stale_displayed_total": 69,
+        "stale_displayed_after_user_interrupt": 36,
+        "stale_displayed_after_screen_change": 51,
+        "stale_burst_count": 0,
+        "user_interrupts": 14,
+        "screen_events": 59,
+        "explicit_user_reply": {
+          "n": 13,
+          "n_unreplied": 1,
+          "mean_ms": 123139.404,
+          "median_ms": 86555.5,
+          "max_ms": 264925.75,
+          "min_ms": 51578.0
+        },
+        "stale_lines_before_reply": {
+          "n": 14,
+          "mean": 2.571,
+          "max": 4,
+          "total": 36
+        },
+        "fresh_generation_start_latency": {
+          "n": 14,
+          "mean_ms": 27781.411,
+          "median_ms": 26169.375,
+          "max_ms": 52832.0
+        },
+        "explicit_reply_phase_split": {
+          "casual_before_600s": {
+            "n_replied": 5,
+            "mean_ms": 118551.9
+          },
+          "game_from_600s": {
+            "n_replied": 8,
+            "mean_ms": 126006.594
+          }
+        },
+        "per_user": [
+          {
+            "t_ms": 75099.0,
+            "reply_t_ms": 137287.5,
+            "latency_ms": 62188.5,
+            "stale_lines_before_reply": 4,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 24779.75
+          },
+          {
+            "t_ms": 187087.0,
+            "reply_t_ms": 273642.5,
+            "latency_ms": 86555.5,
+            "stale_lines_before_reply": 4,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 43591.75
+          },
+          {
+            "t_ms": 272829.0,
+            "reply_t_ms": 535561.25,
+            "latency_ms": 262732.25,
+            "stale_lines_before_reply": 4,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 7063.5
+          },
+          {
+            "t_ms": 405856.0,
+            "reply_t_ms": 535561.25,
+            "latency_ms": 129705.25,
+            "stale_lines_before_reply": 3,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 27510.25
+          },
+          {
+            "t_ms": 537012.0,
+            "reply_t_ms": 588590.0,
+            "latency_ms": 51578.0,
+            "stale_lines_before_reply": 3,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 8139.25
+          },
+          {
+            "t_ms": 676711.0,
+            "reply_t_ms": 754573.75,
+            "latency_ms": 77862.75,
+            "stale_lines_before_reply": 4,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 32246.5
+          },
+          {
+            "t_ms": 768979.0,
+            "reply_t_ms": 874342.5,
+            "latency_ms": 105363.5,
+            "stale_lines_before_reply": 4,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 52204.75
+          },
+          {
+            "t_ms": 900269.0,
+            "reply_t_ms": 980883.75,
+            "latency_ms": 80614.75,
+            "stale_lines_before_reply": 1,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 32531.0
+          },
+          {
+            "t_ms": 1074854.0,
+            "reply_t_ms": 1136361.25,
+            "latency_ms": 61507.25,
+            "stale_lines_before_reply": 2,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 24828.5
+          },
+          {
+            "t_ms": 1203013.0,
+            "reply_t_ms": 1467938.75,
+            "latency_ms": 264925.75,
+            "stale_lines_before_reply": 2,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 52832.0
+          },
+          {
+            "t_ms": 1329891.0,
+            "reply_t_ms": 1467938.75,
+            "latency_ms": 138047.75,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 31927.75
+          },
+          {
+            "t_ms": 1463490.0,
+            "reply_t_ms": 1679280.0,
+            "latency_ms": 215790.0,
+            "stale_lines_before_reply": 3,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 9618.75
+          },
+          {
+            "t_ms": 1615339.0,
+            "reply_t_ms": 1679280.0,
+            "latency_ms": 63941.0,
+            "stale_lines_before_reply": 2,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 20773.5
+          },
+          {
+            "t_ms": 1774535.0,
+            "reply_t_ms": null,
+            "latency_ms": null,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": false,
+            "fresh_generation_start_latency_ms": 20892.5
+          }
+        ],
+        "cancel_replan": {
+          "events": 73,
+          "cancelled_events": 0,
+          "cancel_ack_n": 0,
+          "cancel_ack_mean_ms": null,
+          "cancel_ack_max_ms": null
+        },
+        "display_gap_ms": {
+          "non_stall_n": 64,
+          "non_stall_mean": 2497.656,
+          "non_stall_median": 3195.0,
+          "non_stall_p95": 3200.0,
+          "non_stall_max": 3200.0,
+          "non_stall_in_band": 64,
+          "non_stall_out_band": 0,
+          "non_stall_out_band_values": [],
+          "stall_n": 28,
+          "stall_mean": 52960.089,
+          "stall_median": 48825.625,
+          "stall_max": 212093.75
+        },
+        "queue_depth": {
+          "mean_after_display": 1.355,
+          "max_after_display": 4
+        },
+        "generation_available_ms": {
+          "mean_duration": 47738.393
+        }
+      },
+      "A4_E2_PREFETCH": {
+        "policy": "A4_E2_PREFETCH",
+        "scale": 1.25,
+        "displayed_total": 27,
+        "spoken_displayed": 24,
+        "generation_calls": 38,
+        "controller_stats": {
+          "generation_calls": 38,
+          "applied_batches": 8,
+          "applied_events": 27,
+          "stale_discarded_batches": 29,
+          "stale_discarded_events": 74,
+          "empty_failures": 0,
+          "retries": 0,
+          "user_interrupts": 14,
+          "screen_replans": 59,
+          "cancelled_batches": 0,
+          "cancel_acks": 0
+        },
+        "stale_displayed_total": 0,
+        "stale_displayed_after_user_interrupt": 0,
+        "stale_displayed_after_screen_change": 0,
+        "stale_burst_count": 0,
+        "user_interrupts": 14,
+        "screen_events": 59,
+        "explicit_user_reply": {
+          "n": 5,
+          "n_unreplied": 9,
+          "mean_ms": 71623.4,
+          "median_ms": 70313.0,
+          "max_ms": 95944.0,
+          "min_ms": 52701.0
+        },
+        "stale_lines_before_reply": {
+          "n": 14,
+          "mean": 0,
+          "max": 0,
+          "total": 0
+        },
+        "fresh_generation_start_latency": {
+          "n": 14,
+          "mean_ms": 25888.286,
+          "median_ms": 26029.5,
+          "max_ms": 47710.0
+        },
+        "explicit_reply_phase_split": {
+          "casual_before_600s": {
+            "n_replied": 5,
+            "mean_ms": 71623.4
+          },
+          "game_from_600s": {
+            "n_replied": 0,
+            "mean_ms": null
+          }
+        },
+        "per_user": [
+          {
+            "t_ms": 75099.0,
+            "reply_t_ms": 127800.0,
+            "latency_ms": 52701.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 15101.0
+          },
+          {
+            "t_ms": 187087.0,
+            "reply_t_ms": 257400.0,
+            "latency_ms": 70313.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 27313.0
+          },
+          {
+            "t_ms": 272829.0,
+            "reply_t_ms": 349200.0,
+            "latency_ms": 76371.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 35171.0
+          },
+          {
+            "t_ms": 405856.0,
+            "reply_t_ms": 501800.0,
+            "latency_ms": 95944.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 46144.0
+          },
+          {
+            "t_ms": 537012.0,
+            "reply_t_ms": 599800.0,
+            "latency_ms": 62788.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 14788.0
+          },
+          {
+            "t_ms": 676711.0,
+            "reply_t_ms": null,
+            "latency_ms": null,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": false,
+            "fresh_generation_start_latency_ms": 21689.0
+          },
+          {
+            "t_ms": 768979.0,
+            "reply_t_ms": null,
+            "latency_ms": null,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": false,
+            "fresh_generation_start_latency_ms": 33021.0
+          },
+          {
+            "t_ms": 900269.0,
+            "reply_t_ms": null,
+            "latency_ms": null,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": false,
+            "fresh_generation_start_latency_ms": 3331.0
+          },
+          {
+            "t_ms": 1074854.0,
+            "reply_t_ms": null,
+            "latency_ms": null,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": false,
+            "fresh_generation_start_latency_ms": 24746.0
+          },
+          {
+            "t_ms": 1203013.0,
+            "reply_t_ms": null,
+            "latency_ms": null,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": false,
+            "fresh_generation_start_latency_ms": 2787.0
+          },
+          {
+            "t_ms": 1329891.0,
+            "reply_t_ms": null,
+            "latency_ms": null,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": false,
+            "fresh_generation_start_latency_ms": 35509.0
+          },
+          {
+            "t_ms": 1463490.0,
+            "reply_t_ms": null,
+            "latency_ms": null,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": false,
+            "fresh_generation_start_latency_ms": 47710.0
+          },
+          {
+            "t_ms": 1615339.0,
+            "reply_t_ms": null,
+            "latency_ms": null,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": false,
+            "fresh_generation_start_latency_ms": 45661.0
+          },
+          {
+            "t_ms": 1774535.0,
+            "reply_t_ms": null,
+            "latency_ms": null,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": false,
+            "fresh_generation_start_latency_ms": 9465.0
+          }
+        ],
+        "cancel_replan": {
+          "events": 73,
+          "cancelled_events": 0,
+          "cancel_ack_n": 0,
+          "cancel_ack_mean_ms": null,
+          "cancel_ack_max_ms": null
+        },
+        "display_gap_ms": {
+          "non_stall_n": 19,
+          "non_stall_mean": 2273.158,
+          "non_stall_median": 2860.0,
+          "non_stall_p95": 3200.0,
+          "non_stall_max": 3200.0,
+          "non_stall_in_band": 19,
+          "non_stall_out_band": 0,
+          "non_stall_out_band_values": [],
+          "stall_n": 7,
+          "stall_mean": 73781.429,
+          "stall_median": 82410.0,
+          "stall_max": 99200.0
+        },
+        "queue_depth": {
+          "mean_after_display": 1.259,
+          "max_after_display": 3
+        },
+        "generation_available_ms": {
+          "mean_duration": 47533.125
+        }
+      },
+      "A4_RT_IMMEDIATE_CANCEL_REPLAN": {
+        "policy": "A4_RT_IMMEDIATE_CANCEL_REPLAN",
+        "scale": 1.25,
+        "displayed_total": 61,
+        "spoken_displayed": 54,
+        "generation_calls": 90,
+        "controller_stats": {
+          "generation_calls": 90,
+          "applied_batches": 18,
+          "applied_events": 72,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "empty_failures": 0,
+          "retries": 1,
+          "user_interrupts": 14,
+          "screen_replans": 59,
+          "cancelled_batches": 70,
+          "cancel_acks": 70
+        },
+        "stale_displayed_total": 0,
+        "stale_displayed_after_user_interrupt": 0,
+        "stale_displayed_after_screen_change": 0,
+        "stale_burst_count": 0,
+        "user_interrupts": 14,
+        "screen_events": 59,
+        "explicit_user_reply": {
+          "n": 14,
+          "n_unreplied": 0,
+          "mean_ms": 104759.714,
+          "median_ms": 60359.5,
+          "max_ms": 349910.0,
+          "min_ms": 37501.0
+        },
+        "stale_lines_before_reply": {
+          "n": 14,
+          "mean": 0,
+          "max": 0,
+          "total": 0
+        },
+        "fresh_generation_start_latency": {
+          "n": 14,
+          "mean_ms": 0.0,
+          "median_ms": 0.0,
+          "max_ms": 0.0
+        },
+        "explicit_reply_phase_split": {
+          "casual_before_600s": {
+            "n_replied": 5,
+            "mean_ms": 44903.4
+          },
+          "game_from_600s": {
+            "n_replied": 9,
+            "mean_ms": 138013.222
+          }
+        },
+        "per_user": [
+          {
+            "t_ms": 75099.0,
+            "reply_t_ms": 112600.0,
+            "latency_ms": 37501.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 187087.0,
+            "reply_t_ms": 230200.0,
+            "latency_ms": 43113.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 272829.0,
+            "reply_t_ms": 314000.0,
+            "latency_ms": 41171.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 405856.0,
+            "reply_t_ms": 455800.0,
+            "latency_ms": 49944.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 537012.0,
+            "reply_t_ms": 589800.0,
+            "latency_ms": 52788.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 676711.0,
+            "reply_t_ms": 762800.0,
+            "latency_ms": 86089.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 768979.0,
+            "reply_t_ms": 847400.0,
+            "latency_ms": 78421.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 900269.0,
+            "reply_t_ms": 968200.0,
+            "latency_ms": 67931.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 1074854.0,
+            "reply_t_ms": 1115800.0,
+            "latency_ms": 40946.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 1203013.0,
+            "reply_t_ms": 1457400.0,
+            "latency_ms": 254387.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 1329891.0,
+            "reply_t_ms": 1457400.0,
+            "latency_ms": 127509.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 1463490.0,
+            "reply_t_ms": 1813400.0,
+            "latency_ms": 349910.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 1615339.0,
+            "reply_t_ms": 1813400.0,
+            "latency_ms": 198061.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          },
+          {
+            "t_ms": 1774535.0,
+            "reply_t_ms": 1813400.0,
+            "latency_ms": 38865.0,
+            "stale_lines_before_reply": 0,
+            "stale_burst": 0,
+            "replied": true,
+            "fresh_generation_start_latency_ms": 0.0
+          }
+        ],
+        "cancel_replan": {
+          "events": 73,
+          "cancelled_events": 73,
+          "cancel_ack_n": 70,
+          "cancel_ack_mean_ms": 0.0,
+          "cancel_ack_max_ms": 0.0
+        },
+        "display_gap_ms": {
+          "non_stall_n": 43,
+          "non_stall_mean": 1878.605,
+          "non_stall_median": 2310.0,
+          "non_stall_p95": 3200.0,
+          "non_stall_max": 3200.0,
+          "non_stall_in_band": 43,
+          "non_stall_out_band": 0,
+          "non_stall_out_band_values": [],
+          "stall_n": 17,
+          "stall_mean": 99434.118,
+          "stall_median": 71000.0,
+          "stall_max": 352220.0
+        },
+        "queue_depth": {
+          "mean_after_display": 1.656,
+          "max_after_display": 4
+        },
+        "generation_available_ms": {
+          "mean_duration": 47532.583
+        }
+      }
+    }
+  },
+  "determinism": {
+    "0.75": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "hashes": {
+        "0": {
+          "A3_BLOCKING": "12ad325053146faae3ae536f3145433b8dcd8d37c2b6342e5ffc606932a004b3",
+          "A4_E2_PREFETCH": "2d46086600a3e9c9e0d213e5b1449988bb17d72a7b48273eb1b1a49386802f9f",
+          "A4_RT_IMMEDIATE_CANCEL_REPLAN": "84a53407851328b89c08ef5fac7dcda2b42371af80b2937d529bf09bc9ab9689"
+        },
+        "1": {
+          "A3_BLOCKING": "12ad325053146faae3ae536f3145433b8dcd8d37c2b6342e5ffc606932a004b3",
+          "A4_E2_PREFETCH": "2d46086600a3e9c9e0d213e5b1449988bb17d72a7b48273eb1b1a49386802f9f",
+          "A4_RT_IMMEDIATE_CANCEL_REPLAN": "84a53407851328b89c08ef5fac7dcda2b42371af80b2937d529bf09bc9ab9689"
+        },
+        "2": {
+          "A3_BLOCKING": "12ad325053146faae3ae536f3145433b8dcd8d37c2b6342e5ffc606932a004b3",
+          "A4_E2_PREFETCH": "2d46086600a3e9c9e0d213e5b1449988bb17d72a7b48273eb1b1a49386802f9f",
+          "A4_RT_IMMEDIATE_CANCEL_REPLAN": "84a53407851328b89c08ef5fac7dcda2b42371af80b2937d529bf09bc9ab9689"
+        }
+      },
+      "identical_across_seeds": true
+    },
+    "1.00": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "hashes": {
+        "0": {
+          "A3_BLOCKING": "16893b849564337686f19bc3e4c9efe19594d4b5b9f128dcf99570e49009b8fb",
+          "A4_E2_PREFETCH": "75ddc2f2ad09d53114b1c907f253cbef7dd5ebb21eb487662c8d4b8a01b1433d",
+          "A4_RT_IMMEDIATE_CANCEL_REPLAN": "f13047d7cfb07b6f624fd329c6448a61dc12dd0601f609e9e17f6895ff5b4db5"
+        },
+        "1": {
+          "A3_BLOCKING": "16893b849564337686f19bc3e4c9efe19594d4b5b9f128dcf99570e49009b8fb",
+          "A4_E2_PREFETCH": "75ddc2f2ad09d53114b1c907f253cbef7dd5ebb21eb487662c8d4b8a01b1433d",
+          "A4_RT_IMMEDIATE_CANCEL_REPLAN": "f13047d7cfb07b6f624fd329c6448a61dc12dd0601f609e9e17f6895ff5b4db5"
+        },
+        "2": {
+          "A3_BLOCKING": "16893b849564337686f19bc3e4c9efe19594d4b5b9f128dcf99570e49009b8fb",
+          "A4_E2_PREFETCH": "75ddc2f2ad09d53114b1c907f253cbef7dd5ebb21eb487662c8d4b8a01b1433d",
+          "A4_RT_IMMEDIATE_CANCEL_REPLAN": "f13047d7cfb07b6f624fd329c6448a61dc12dd0601f609e9e17f6895ff5b4db5"
+        }
+      },
+      "identical_across_seeds": true
+    },
+    "1.25": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "hashes": {
+        "0": {
+          "A3_BLOCKING": "9b752e7856086c8a03d4391dddc30822a3ba3c96022fa0b59805978dc5910df0",
+          "A4_E2_PREFETCH": "b7849afe0a32146f45ba1fab7d5197a91248f1264cbf4d9784fa667e76e60fa9",
+          "A4_RT_IMMEDIATE_CANCEL_REPLAN": "9a4256d6e0daba5a94b639641f6d3f54d5bffb55a987d9ededa24bbfa32bbb19"
+        },
+        "1": {
+          "A3_BLOCKING": "9b752e7856086c8a03d4391dddc30822a3ba3c96022fa0b59805978dc5910df0",
+          "A4_E2_PREFETCH": "b7849afe0a32146f45ba1fab7d5197a91248f1264cbf4d9784fa667e76e60fa9",
+          "A4_RT_IMMEDIATE_CANCEL_REPLAN": "9a4256d6e0daba5a94b639641f6d3f54d5bffb55a987d9ededa24bbfa32bbb19"
+        },
+        "2": {
+          "A3_BLOCKING": "9b752e7856086c8a03d4391dddc30822a3ba3c96022fa0b59805978dc5910df0",
+          "A4_E2_PREFETCH": "b7849afe0a32146f45ba1fab7d5197a91248f1264cbf4d9784fa667e76e60fa9",
+          "A4_RT_IMMEDIATE_CANCEL_REPLAN": "9a4256d6e0daba5a94b639641f6d3f54d5bffb55a987d9ededa24bbfa32bbb19"
+        }
+      },
+      "identical_across_seeds": true
+    }
+  },
+  "recorded_a3_user_diagnostics_reference": {
+    "explicit_reply_latency_s": {
+      "n": 9,
+      "mean": 36.89,
+      "median": 38.13,
+      "max": 99.17
+    },
+    "stale_lines_before_reply": {
+      "n": 14,
+      "mean": 0.86,
+      "max": 4
+    }
+  },
+  "summary_scale_1_00": {
+    "A3_BLOCKING": {
+      "explicit_user_reply_mean_ms": 84167.154,
+      "explicit_user_reply_median_ms": 78034.0,
+      "explicit_user_reply_max_ms": 224337.0,
+      "explicit_user_reply_n": 13,
+      "stale_displayed_total": 41,
+      "stale_burst_count": 0,
+      "stale_lines_before_reply_mean": 1.571,
+      "stale_lines_before_reply_max": 4,
+      "non_stall_gap_mean_ms": 2512.037,
+      "non_stall_gap_p95_ms": 3200.0,
+      "non_stall_gap_out_of_band": 0,
+      "stall_gap_mean_ms": 51304.156,
+      "stall_gap_median_ms": 40006.5,
+      "displayed_total": 87,
+      "generation_calls": 44,
+      "cancelled_batches": 0,
+      "stale_discarded_batches": 0,
+      "queue_depth_max": 4
+    },
+    "A4_E2_PREFETCH": {
+      "explicit_user_reply_mean_ms": 148249.1,
+      "explicit_user_reply_median_ms": 68650.0,
+      "explicit_user_reply_max_ms": 474289.0,
+      "explicit_user_reply_n": 10,
+      "stale_displayed_total": 0,
+      "stale_burst_count": 0,
+      "stale_lines_before_reply_mean": 0,
+      "stale_lines_before_reply_max": 0,
+      "non_stall_gap_mean_ms": 2211.613,
+      "non_stall_gap_p95_ms": 3200.0,
+      "non_stall_gap_out_of_band": 0,
+      "stall_gap_mean_ms": 83917.143,
+      "stall_gap_median_ms": 39070.0,
+      "displayed_total": 46,
+      "generation_calls": 47,
+      "cancelled_batches": 0,
+      "stale_discarded_batches": 31,
+      "queue_depth_max": 4
+    },
+    "A4_RT_IMMEDIATE_CANCEL_REPLAN": {
+      "explicit_user_reply_mean_ms": 59574.0,
+      "explicit_user_reply_median_ms": 53926.0,
+      "explicit_user_reply_max_ms": 113621.0,
+      "explicit_user_reply_n": 14,
+      "stale_displayed_total": 0,
+      "stale_burst_count": 0,
+      "stale_lines_before_reply_mean": 0,
+      "stale_lines_before_reply_max": 0,
+      "non_stall_gap_mean_ms": 2429.839,
+      "non_stall_gap_p95_ms": 3200.0,
+      "non_stall_gap_out_of_band": 0,
+      "stall_gap_mean_ms": 54517.667,
+      "stall_gap_median_ms": 44325.0,
+      "displayed_total": 93,
+      "generation_calls": 105,
+      "cancelled_batches": 69,
+      "stale_discarded_batches": 0,
+      "queue_depth_max": 4
+    }
+  }
+}

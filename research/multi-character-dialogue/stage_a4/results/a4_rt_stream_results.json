@@ -1,0 +1,3620 @@
+{
+  "experiment_id": "A4-RT-STREAM-001",
+  "label": "simulated_controller_only_cpu_no_gpu_no_paid_api",
+  "virtual_time_unit": "ms",
+  "pacing_band_ms": [
+    250,
+    3200
+  ],
+  "synthetic_note": "Synthetic Japanese event JSON split into seeded character chunks with fixed per-event completion timestamps and modeled generation durations; not a model output or naturalness/screen-fit evaluation.",
+  "parser_fail_closed_probes": {
+    "valid_chunked": {
+      "emitted": 4,
+      "failed": false,
+      "error": null
+    },
+    "malformed_first_object": {
+      "emitted": 0,
+      "failed": true,
+      "error": "invalid_event_json:Illegal trailing comma before end of object: line 1 column 31 (char 30)"
+    },
+    "truncated_mid_first_object": {
+      "emitted": 0,
+      "failed": true,
+      "error": "truncated_incomplete_event"
+    },
+    "truncated_mid_second_object": {
+      "emitted": 1,
+      "failed": true,
+      "error": "truncated_incomplete_event",
+      "emitted_texts": [
+        "この前の話だけど、それって本当にそうなの？"
+      ]
+    },
+    "cancelled_partial": {
+      "emitted_after_cancel": 0,
+      "cancelled": true,
+      "partial_buffer_discarded": 45
+    }
+  },
+  "runs_by_scale": {
+    "0.75": {
+      "normal": {
+        "BLOCKING_BATCH": {
+          "policy": "BLOCKING_BATCH",
+          "scenario": "normal",
+          "seed": 0,
+          "scale": 0.75,
+          "ttft_first_gen_ms": 28500.0,
+          "ttft_mean_ms": 28500.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 28500.0,
+              "profile": "normal",
+              "duration_ms": 28500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 28500.0,
+              "profile": "normal",
+              "duration_ms": 28500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 28500.0,
+          "user_reply_delay_ms": null,
+          "screen_change_ack_display_latency_ms": null,
+          "displayed_total": 8,
+          "spoken_displayed": 8,
+          "emitted_events_total": 0,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 0,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 6,
+            "non_stall_mean": 1703.333,
+            "non_stall_median": 2310.0,
+            "non_stall_max": 2420.0,
+            "non_stall_in_band": 6,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 1,
+            "stall_mean": 28500.0,
+            "stall_max": 28500.0
+          },
+          "queue_depth": {
+            "mean_after_display": 1.5,
+            "max_after_display": 3
+          },
+          "generation_count": 2
+        },
+        "NONSTREAM_PREFETCH": {
+          "policy": "NONSTREAM_PREFETCH",
+          "scenario": "normal",
+          "seed": 0,
+          "scale": 0.75,
+          "ttft_first_gen_ms": 28500.0,
+          "ttft_mean_ms": 28500.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 28500.0,
+              "profile": "normal",
+              "duration_ms": 28500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 28500.0,
+              "profile": "normal",
+              "duration_ms": 28500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 28500.0,
+          "user_reply_delay_ms": null,
+          "screen_change_ack_display_latency_ms": null,
+          "displayed_total": 8,
+          "spoken_displayed": 8,
+          "emitted_events_total": 0,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 0,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 6,
+            "non_stall_mean": 1703.333,
+            "non_stall_median": 2310.0,
+            "non_stall_max": 2420.0,
+            "non_stall_in_band": 6,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 1,
+            "stall_mean": 28120.0,
+            "stall_max": 28120.0
+          },
+          "queue_depth": {
+            "mean_after_display": 1.5,
+            "max_after_display": 3
+          },
+          "generation_count": 2
+        },
+        "STREAMING_PREFETCH": {
+          "policy": "STREAMING_PREFETCH",
+          "scenario": "normal",
+          "seed": 0,
+          "scale": 0.75,
+          "ttft_first_gen_ms": 2625.0,
+          "ttft_mean_ms": 2625.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 2625.0,
+              "profile": "normal",
+              "duration_ms": 28500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 2625.0,
+              "profile": "normal",
+              "duration_ms": 28500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 2625.0,
+          "user_reply_delay_ms": null,
+          "screen_change_ack_display_latency_ms": null,
+          "displayed_total": 8,
+          "spoken_displayed": 8,
+          "emitted_events_total": 8,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 0,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 0,
+            "non_stall_mean": null,
+            "non_stall_median": null,
+            "non_stall_max": null,
+            "non_stall_in_band": 0,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 7,
+            "stall_mean": 7714.286,
+            "stall_max": 17625.0
+          },
+          "queue_depth": {
+            "mean_after_display": 0,
+            "max_after_display": 0
+          },
+          "generation_count": 2
+        }
+      },
+      "burst": {
+        "BLOCKING_BATCH": {
+          "policy": "BLOCKING_BATCH",
+          "scenario": "burst",
+          "seed": 0,
+          "scale": 0.75,
+          "ttft_first_gen_ms": 1875.0,
+          "ttft_mean_ms": 1875.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 1875.0,
+              "profile": "burst",
+              "duration_ms": 1875.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 1875.0,
+              "profile": "burst",
+              "duration_ms": 1875.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 3,
+              "ttft_ms": 1875.0,
+              "profile": "burst",
+              "duration_ms": 1875.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 4,
+              "ttft_ms": 1875.0,
+              "profile": "burst",
+              "duration_ms": 1875.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 5,
+              "ttft_ms": 1875.0,
+              "profile": "burst",
+              "duration_ms": 1875.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 1875.0,
+          "user_reply_delay_ms": null,
+          "screen_change_ack_display_latency_ms": null,
+          "displayed_total": 20,
+          "spoken_displayed": 20,
+          "emitted_events_total": 0,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 0,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 15,
+            "non_stall_mean": 1703.333,
+            "non_stall_median": 2310.0,
+            "non_stall_max": 2420.0,
+            "non_stall_in_band": 15,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 4,
+            "stall_mean": 2090.0,
+            "stall_max": 2090.0
+          },
+          "queue_depth": {
+            "mean_after_display": 1.5,
+            "max_after_display": 3
+          },
+          "generation_count": 5
+        },
+        "NONSTREAM_PREFETCH": {
+          "policy": "NONSTREAM_PREFETCH",
+          "scenario": "burst",
+          "seed": 0,
+          "scale": 0.75,
+          "ttft_first_gen_ms": 1875.0,
+          "ttft_mean_ms": 1875.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 1875.0,
+              "profile": "burst",
+              "duration_ms": 1875.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 1875.0,
+              "profile": "burst",
+              "duration_ms": 1875.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 3,
+              "ttft_ms": 1875.0,
+              "profile": "burst",
+              "duration_ms": 1875.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 4,
+              "ttft_ms": 1875.0,
+              "profile": "burst",
+              "duration_ms": 1875.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 5,
+              "ttft_ms": 1875.0,
+              "profile": "burst",
+              "duration_ms": 1875.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 1875.0,
+          "user_reply_delay_ms": null,
+          "screen_change_ack_display_latency_ms": null,
+          "displayed_total": 20,
+          "spoken_displayed": 20,
+          "emitted_events_total": 0,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 0,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 15,
+            "non_stall_mean": 1703.333,
+            "non_stall_median": 2310.0,
+            "non_stall_max": 2420.0,
+            "non_stall_in_band": 15,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 4,
+            "stall_mean": 2090.0,
+            "stall_max": 2090.0
+          },
+          "queue_depth": {
+            "mean_after_display": 1.5,
+            "max_after_display": 3
+          },
+          "generation_count": 5
+        },
+        "STREAMING_PREFETCH": {
+          "policy": "STREAMING_PREFETCH",
+          "scenario": "burst",
+          "seed": 0,
+          "scale": 0.75,
+          "ttft_first_gen_ms": 900.0,
+          "ttft_mean_ms": 900.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 900.0,
+              "profile": "burst",
+              "duration_ms": 1875.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 900.0,
+              "profile": "burst",
+              "duration_ms": 1875.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 3,
+              "ttft_ms": 900.0,
+              "profile": "burst",
+              "duration_ms": 1875.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 4,
+              "ttft_ms": 900.0,
+              "profile": "burst",
+              "duration_ms": 1875.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 5,
+              "ttft_ms": 900.0,
+              "profile": "burst",
+              "duration_ms": 1875.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 900.0,
+          "user_reply_delay_ms": null,
+          "screen_change_ack_display_latency_ms": null,
+          "displayed_total": 20,
+          "spoken_displayed": 20,
+          "emitted_events_total": 20,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 0,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 14,
+            "non_stall_mean": 1660.0,
+            "non_stall_median": 2310.0,
+            "non_stall_max": 2420.0,
+            "non_stall_in_band": 14,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 5,
+            "stall_mean": 2134.0,
+            "stall_max": 2310.0
+          },
+          "queue_depth": {
+            "mean_after_display": 1.35,
+            "max_after_display": 3
+          },
+          "generation_count": 5
+        }
+      },
+      "slow_tail": {
+        "BLOCKING_BATCH": {
+          "policy": "BLOCKING_BATCH",
+          "scenario": "slow_tail",
+          "seed": 0,
+          "scale": 0.75,
+          "ttft_first_gen_ms": 28687.5,
+          "ttft_mean_ms": 28687.5,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 28687.5,
+              "profile": "slow_tail",
+              "duration_ms": 28687.5,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 28687.5,
+              "profile": "slow_tail",
+              "duration_ms": 28687.5,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 28687.5,
+          "user_reply_delay_ms": null,
+          "screen_change_ack_display_latency_ms": null,
+          "displayed_total": 8,
+          "spoken_displayed": 8,
+          "emitted_events_total": 0,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 0,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 6,
+            "non_stall_mean": 1703.333,
+            "non_stall_median": 2310.0,
+            "non_stall_max": 2420.0,
+            "non_stall_in_band": 6,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 1,
+            "stall_mean": 28687.5,
+            "stall_max": 28687.5
+          },
+          "queue_depth": {
+            "mean_after_display": 1.5,
+            "max_after_display": 3
+          },
+          "generation_count": 2
+        },
+        "NONSTREAM_PREFETCH": {
+          "policy": "NONSTREAM_PREFETCH",
+          "scenario": "slow_tail",
+          "seed": 0,
+          "scale": 0.75,
+          "ttft_first_gen_ms": 28687.5,
+          "ttft_mean_ms": 28687.5,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 28687.5,
+              "profile": "slow_tail",
+              "duration_ms": 28687.5,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 28687.5,
+              "profile": "slow_tail",
+              "duration_ms": 28687.5,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 28687.5,
+          "user_reply_delay_ms": null,
+          "screen_change_ack_display_latency_ms": null,
+          "displayed_total": 8,
+          "spoken_displayed": 8,
+          "emitted_events_total": 0,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 0,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 6,
+            "non_stall_mean": 1703.333,
+            "non_stall_median": 2310.0,
+            "non_stall_max": 2420.0,
+            "non_stall_in_band": 6,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 1,
+            "stall_mean": 28307.5,
+            "stall_max": 28307.5
+          },
+          "queue_depth": {
+            "mean_after_display": 1.5,
+            "max_after_display": 3
+          },
+          "generation_count": 2
+        },
+        "STREAMING_PREFETCH": {
+          "policy": "STREAMING_PREFETCH",
+          "scenario": "slow_tail",
+          "seed": 0,
+          "scale": 0.75,
+          "ttft_first_gen_ms": 1875.0,
+          "ttft_mean_ms": 1875.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 1875.0,
+              "profile": "slow_tail",
+              "duration_ms": 28687.5,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 1875.0,
+              "profile": "slow_tail",
+              "duration_ms": 28687.5,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 1875.0,
+          "user_reply_delay_ms": null,
+          "screen_change_ack_display_latency_ms": null,
+          "displayed_total": 8,
+          "spoken_displayed": 8,
+          "emitted_events_total": 8,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 0,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 0,
+            "non_stall_mean": null,
+            "non_stall_median": null,
+            "non_stall_max": null,
+            "non_stall_in_band": 0,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 7,
+            "stall_mean": 7901.786,
+            "stall_max": 21895.0
+          },
+          "queue_depth": {
+            "mean_after_display": 0,
+            "max_after_display": 0
+          },
+          "generation_count": 2
+        }
+      },
+      "user_interrupt": {
+        "BLOCKING_BATCH": {
+          "policy": "BLOCKING_BATCH",
+          "scenario": "user_interrupt",
+          "seed": 0,
+          "scale": 0.75,
+          "ttft_first_gen_ms": 28500.0,
+          "ttft_mean_ms": 28500.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 28500.0,
+              "profile": "normal",
+              "duration_ms": 28500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 28500.0,
+              "profile": "fresh_user",
+              "duration_ms": 28500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 28500.0,
+          "user_reply_delay_ms": 54110.0,
+          "screen_change_ack_display_latency_ms": null,
+          "displayed_total": 7,
+          "spoken_displayed": 7,
+          "emitted_events_total": 0,
+          "stale_displayed_total": 4,
+          "stale_displayed_after_user_interrupt": 4,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 0,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 5,
+            "non_stall_mean": 1472.0,
+            "non_stall_median": 1870.0,
+            "non_stall_max": 2420.0,
+            "non_stall_in_band": 5,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 1,
+            "stall_mean": 28500.0,
+            "stall_max": 28500.0
+          },
+          "queue_depth": {
+            "mean_after_display": 1.286,
+            "max_after_display": 3
+          },
+          "generation_count": 2
+        },
+        "NONSTREAM_PREFETCH": {
+          "policy": "NONSTREAM_PREFETCH",
+          "scenario": "user_interrupt",
+          "seed": 0,
+          "scale": 0.75,
+          "ttft_first_gen_ms": 28500.0,
+          "ttft_mean_ms": 28500.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 28500.0,
+              "profile": "normal",
+              "duration_ms": 28500.0,
+              "cancelled": false,
+              "stale_discarded": true
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 28500.0,
+              "profile": "fresh_user",
+              "duration_ms": 28500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 57000.0,
+          "user_reply_delay_ms": 49000.0,
+          "screen_change_ack_display_latency_ms": null,
+          "displayed_total": 3,
+          "spoken_displayed": 3,
+          "emitted_events_total": 0,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 1,
+          "stale_discarded_events": 4,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 1,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 2,
+            "non_stall_mean": 1125.0,
+            "non_stall_median": 1125.0,
+            "non_stall_max": 1870.0,
+            "non_stall_in_band": 2,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 0,
+            "stall_mean": null,
+            "stall_max": null
+          },
+          "queue_depth": {
+            "mean_after_display": 1,
+            "max_after_display": 2
+          },
+          "generation_count": 2
+        },
+        "STREAMING_PREFETCH": {
+          "policy": "STREAMING_PREFETCH",
+          "scenario": "user_interrupt",
+          "seed": 0,
+          "scale": 0.75,
+          "ttft_first_gen_ms": 2625.0,
+          "ttft_mean_ms": 2625.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 2625.0,
+              "profile": "normal",
+              "duration_ms": 28500.0,
+              "cancelled": true,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 2625.0,
+              "profile": "fresh_user",
+              "duration_ms": 28500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 2625.0,
+          "user_reply_delay_ms": 2625.0,
+          "screen_change_ack_display_latency_ms": null,
+          "displayed_total": 5,
+          "spoken_displayed": 5,
+          "emitted_events_total": 5,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 1,
+          "partial_buffers_discarded_chars": 68,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 1,
+            "n_cancelled": 1,
+            "ack_n": 1,
+            "ack_mean_ms": 0.0,
+            "ack_max_ms": 0.0
+          },
+          "display_gap_ms": {
+            "non_stall_n": 0,
+            "non_stall_mean": null,
+            "non_stall_median": null,
+            "non_stall_max": null,
+            "non_stall_in_band": 0,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 4,
+            "stall_mean": 3968.75,
+            "stall_max": 4250.0
+          },
+          "queue_depth": {
+            "mean_after_display": 0,
+            "max_after_display": 0
+          },
+          "generation_count": 2
+        }
+      },
+      "screen_change": {
+        "BLOCKING_BATCH": {
+          "policy": "BLOCKING_BATCH",
+          "scenario": "screen_change",
+          "seed": 0,
+          "scale": 0.75,
+          "ttft_first_gen_ms": 28500.0,
+          "ttft_mean_ms": 28500.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 28500.0,
+              "profile": "normal",
+              "duration_ms": 28500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 28500.0,
+              "profile": "fresh_screen",
+              "duration_ms": 28500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 28500.0,
+          "user_reply_delay_ms": null,
+          "screen_change_ack_display_latency_ms": 54110.0,
+          "displayed_total": 7,
+          "spoken_displayed": 7,
+          "emitted_events_total": 0,
+          "stale_displayed_total": 4,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 4,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 0,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 5,
+            "non_stall_mean": 1202.0,
+            "non_stall_median": 520.0,
+            "non_stall_max": 2420.0,
+            "non_stall_in_band": 5,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 1,
+            "stall_mean": 28500.0,
+            "stall_max": 28500.0
+          },
+          "queue_depth": {
+            "mean_after_display": 1.286,
+            "max_after_display": 3
+          },
+          "generation_count": 2
+        },
+        "NONSTREAM_PREFETCH": {
+          "policy": "NONSTREAM_PREFETCH",
+          "scenario": "screen_change",
+          "seed": 0,
+          "scale": 0.75,
+          "ttft_first_gen_ms": 28500.0,
+          "ttft_mean_ms": 28500.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 28500.0,
+              "profile": "normal",
+              "duration_ms": 28500.0,
+              "cancelled": false,
+              "stale_discarded": true
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 28500.0,
+              "profile": "fresh_screen",
+              "duration_ms": 28500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 57000.0,
+          "user_reply_delay_ms": null,
+          "screen_change_ack_display_latency_ms": 49000.0,
+          "displayed_total": 3,
+          "spoken_displayed": 3,
+          "emitted_events_total": 0,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 1,
+          "stale_discarded_events": 4,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 1,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 2,
+            "non_stall_mean": 450.0,
+            "non_stall_median": 450.0,
+            "non_stall_max": 520.0,
+            "non_stall_in_band": 2,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 0,
+            "stall_mean": null,
+            "stall_max": null
+          },
+          "queue_depth": {
+            "mean_after_display": 1,
+            "max_after_display": 2
+          },
+          "generation_count": 2
+        },
+        "STREAMING_PREFETCH": {
+          "policy": "STREAMING_PREFETCH",
+          "scenario": "screen_change",
+          "seed": 0,
+          "scale": 0.75,
+          "ttft_first_gen_ms": 2625.0,
+          "ttft_mean_ms": 2625.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 2625.0,
+              "profile": "normal",
+              "duration_ms": 28500.0,
+              "cancelled": true,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 2625.0,
+              "profile": "fresh_screen",
+              "duration_ms": 28500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 2625.0,
+          "user_reply_delay_ms": null,
+          "screen_change_ack_display_latency_ms": 2625.0,
+          "displayed_total": 5,
+          "spoken_displayed": 5,
+          "emitted_events_total": 5,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 1,
+          "partial_buffers_discarded_chars": 68,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 1,
+            "n_cancelled": 1,
+            "ack_n": 1,
+            "ack_mean_ms": 0.0,
+            "ack_max_ms": 0.0
+          },
+          "display_gap_ms": {
+            "non_stall_n": 0,
+            "non_stall_mean": null,
+            "non_stall_median": null,
+            "non_stall_max": null,
+            "non_stall_in_band": 0,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 4,
+            "stall_mean": 3968.75,
+            "stall_max": 4250.0
+          },
+          "queue_depth": {
+            "mean_after_display": 0,
+            "max_after_display": 0
+          },
+          "generation_count": 2
+        }
+      }
+    },
+    "1.00": {
+      "normal": {
+        "BLOCKING_BATCH": {
+          "policy": "BLOCKING_BATCH",
+          "scenario": "normal",
+          "seed": 0,
+          "scale": 1.0,
+          "ttft_first_gen_ms": 38000.0,
+          "ttft_mean_ms": 38000.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 38000.0,
+              "profile": "normal",
+              "duration_ms": 38000.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 38000.0,
+              "profile": "normal",
+              "duration_ms": 38000.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 38000.0,
+          "user_reply_delay_ms": null,
+          "screen_change_ack_display_latency_ms": null,
+          "displayed_total": 8,
+          "spoken_displayed": 8,
+          "emitted_events_total": 0,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 0,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 6,
+            "non_stall_mean": 1703.333,
+            "non_stall_median": 2310.0,
+            "non_stall_max": 2420.0,
+            "non_stall_in_band": 6,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 1,
+            "stall_mean": 38000.0,
+            "stall_max": 38000.0
+          },
+          "queue_depth": {
+            "mean_after_display": 1.5,
+            "max_after_display": 3
+          },
+          "generation_count": 2
+        },
+        "NONSTREAM_PREFETCH": {
+          "policy": "NONSTREAM_PREFETCH",
+          "scenario": "normal",
+          "seed": 0,
+          "scale": 1.0,
+          "ttft_first_gen_ms": 38000.0,
+          "ttft_mean_ms": 38000.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 38000.0,
+              "profile": "normal",
+              "duration_ms": 38000.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 38000.0,
+              "profile": "normal",
+              "duration_ms": 38000.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 38000.0,
+          "user_reply_delay_ms": null,
+          "screen_change_ack_display_latency_ms": null,
+          "displayed_total": 8,
+          "spoken_displayed": 8,
+          "emitted_events_total": 0,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 0,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 6,
+            "non_stall_mean": 1703.333,
+            "non_stall_median": 2310.0,
+            "non_stall_max": 2420.0,
+            "non_stall_in_band": 6,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 1,
+            "stall_mean": 37620.0,
+            "stall_max": 37620.0
+          },
+          "queue_depth": {
+            "mean_after_display": 1.5,
+            "max_after_display": 3
+          },
+          "generation_count": 2
+        },
+        "STREAMING_PREFETCH": {
+          "policy": "STREAMING_PREFETCH",
+          "scenario": "normal",
+          "seed": 0,
+          "scale": 1.0,
+          "ttft_first_gen_ms": 3500.0,
+          "ttft_mean_ms": 3500.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 3500.0,
+              "profile": "normal",
+              "duration_ms": 38000.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 3500.0,
+              "profile": "normal",
+              "duration_ms": 38000.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 3500.0,
+          "user_reply_delay_ms": null,
+          "screen_change_ack_display_latency_ms": null,
+          "displayed_total": 8,
+          "spoken_displayed": 8,
+          "emitted_events_total": 8,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 0,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 0,
+            "non_stall_mean": null,
+            "non_stall_median": null,
+            "non_stall_max": null,
+            "non_stall_in_band": 0,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 7,
+            "stall_mean": 10285.714,
+            "stall_max": 23500.0
+          },
+          "queue_depth": {
+            "mean_after_display": 0,
+            "max_after_display": 0
+          },
+          "generation_count": 2
+        }
+      },
+      "burst": {
+        "BLOCKING_BATCH": {
+          "policy": "BLOCKING_BATCH",
+          "scenario": "burst",
+          "seed": 0,
+          "scale": 1.0,
+          "ttft_first_gen_ms": 2500.0,
+          "ttft_mean_ms": 2500.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 2500.0,
+              "profile": "burst",
+              "duration_ms": 2500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 2500.0,
+              "profile": "burst",
+              "duration_ms": 2500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 3,
+              "ttft_ms": 2500.0,
+              "profile": "burst",
+              "duration_ms": 2500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 4,
+              "ttft_ms": 2500.0,
+              "profile": "burst",
+              "duration_ms": 2500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 5,
+              "ttft_ms": 2500.0,
+              "profile": "burst",
+              "duration_ms": 2500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 2500.0,
+          "user_reply_delay_ms": null,
+          "screen_change_ack_display_latency_ms": null,
+          "displayed_total": 20,
+          "spoken_displayed": 20,
+          "emitted_events_total": 0,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 0,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 15,
+            "non_stall_mean": 1703.333,
+            "non_stall_median": 2310.0,
+            "non_stall_max": 2420.0,
+            "non_stall_in_band": 15,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 4,
+            "stall_mean": 2500.0,
+            "stall_max": 2500.0
+          },
+          "queue_depth": {
+            "mean_after_display": 1.5,
+            "max_after_display": 3
+          },
+          "generation_count": 5
+        },
+        "NONSTREAM_PREFETCH": {
+          "policy": "NONSTREAM_PREFETCH",
+          "scenario": "burst",
+          "seed": 0,
+          "scale": 1.0,
+          "ttft_first_gen_ms": 2500.0,
+          "ttft_mean_ms": 2500.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 2500.0,
+              "profile": "burst",
+              "duration_ms": 2500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 2500.0,
+              "profile": "burst",
+              "duration_ms": 2500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 3,
+              "ttft_ms": 2500.0,
+              "profile": "burst",
+              "duration_ms": 2500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 4,
+              "ttft_ms": 2500.0,
+              "profile": "burst",
+              "duration_ms": 2500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 5,
+              "ttft_ms": 2500.0,
+              "profile": "burst",
+              "duration_ms": 2500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 2500.0,
+          "user_reply_delay_ms": null,
+          "screen_change_ack_display_latency_ms": null,
+          "displayed_total": 20,
+          "spoken_displayed": 20,
+          "emitted_events_total": 0,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 0,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 15,
+            "non_stall_mean": 1703.333,
+            "non_stall_median": 2310.0,
+            "non_stall_max": 2420.0,
+            "non_stall_in_band": 15,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 4,
+            "stall_mean": 2120.0,
+            "stall_max": 2120.0
+          },
+          "queue_depth": {
+            "mean_after_display": 1.5,
+            "max_after_display": 3
+          },
+          "generation_count": 5
+        },
+        "STREAMING_PREFETCH": {
+          "policy": "STREAMING_PREFETCH",
+          "scenario": "burst",
+          "seed": 0,
+          "scale": 1.0,
+          "ttft_first_gen_ms": 1200.0,
+          "ttft_mean_ms": 1200.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 1200.0,
+              "profile": "burst",
+              "duration_ms": 2500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 1200.0,
+              "profile": "burst",
+              "duration_ms": 2500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 3,
+              "ttft_ms": 1200.0,
+              "profile": "burst",
+              "duration_ms": 2500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 4,
+              "ttft_ms": 1200.0,
+              "profile": "burst",
+              "duration_ms": 2500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 5,
+              "ttft_ms": 1200.0,
+              "profile": "burst",
+              "duration_ms": 2500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 1200.0,
+          "user_reply_delay_ms": null,
+          "screen_change_ack_display_latency_ms": null,
+          "displayed_total": 20,
+          "spoken_displayed": 20,
+          "emitted_events_total": 20,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 0,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 14,
+            "non_stall_mean": 1660.0,
+            "non_stall_median": 2310.0,
+            "non_stall_max": 2420.0,
+            "non_stall_in_band": 14,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 5,
+            "stall_mean": 2134.0,
+            "stall_max": 2310.0
+          },
+          "queue_depth": {
+            "mean_after_display": 1.35,
+            "max_after_display": 3
+          },
+          "generation_count": 5
+        }
+      },
+      "slow_tail": {
+        "BLOCKING_BATCH": {
+          "policy": "BLOCKING_BATCH",
+          "scenario": "slow_tail",
+          "seed": 0,
+          "scale": 1.0,
+          "ttft_first_gen_ms": 38250.0,
+          "ttft_mean_ms": 38250.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 38250.0,
+              "profile": "slow_tail",
+              "duration_ms": 38250.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 38250.0,
+              "profile": "slow_tail",
+              "duration_ms": 38250.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 38250.0,
+          "user_reply_delay_ms": null,
+          "screen_change_ack_display_latency_ms": null,
+          "displayed_total": 8,
+          "spoken_displayed": 8,
+          "emitted_events_total": 0,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 0,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 6,
+            "non_stall_mean": 1703.333,
+            "non_stall_median": 2310.0,
+            "non_stall_max": 2420.0,
+            "non_stall_in_band": 6,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 1,
+            "stall_mean": 38250.0,
+            "stall_max": 38250.0
+          },
+          "queue_depth": {
+            "mean_after_display": 1.5,
+            "max_after_display": 3
+          },
+          "generation_count": 2
+        },
+        "NONSTREAM_PREFETCH": {
+          "policy": "NONSTREAM_PREFETCH",
+          "scenario": "slow_tail",
+          "seed": 0,
+          "scale": 1.0,
+          "ttft_first_gen_ms": 38250.0,
+          "ttft_mean_ms": 38250.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 38250.0,
+              "profile": "slow_tail",
+              "duration_ms": 38250.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 38250.0,
+              "profile": "slow_tail",
+              "duration_ms": 38250.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 38250.0,
+          "user_reply_delay_ms": null,
+          "screen_change_ack_display_latency_ms": null,
+          "displayed_total": 8,
+          "spoken_displayed": 8,
+          "emitted_events_total": 0,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 0,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 6,
+            "non_stall_mean": 1703.333,
+            "non_stall_median": 2310.0,
+            "non_stall_max": 2420.0,
+            "non_stall_in_band": 6,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 1,
+            "stall_mean": 37870.0,
+            "stall_max": 37870.0
+          },
+          "queue_depth": {
+            "mean_after_display": 1.5,
+            "max_after_display": 3
+          },
+          "generation_count": 2
+        },
+        "STREAMING_PREFETCH": {
+          "policy": "STREAMING_PREFETCH",
+          "scenario": "slow_tail",
+          "seed": 0,
+          "scale": 1.0,
+          "ttft_first_gen_ms": 2500.0,
+          "ttft_mean_ms": 2500.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 2500.0,
+              "profile": "slow_tail",
+              "duration_ms": 38250.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 2500.0,
+              "profile": "slow_tail",
+              "duration_ms": 38250.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 2500.0,
+          "user_reply_delay_ms": null,
+          "screen_change_ack_display_latency_ms": null,
+          "displayed_total": 8,
+          "spoken_displayed": 8,
+          "emitted_events_total": 8,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 0,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 0,
+            "non_stall_mean": null,
+            "non_stall_median": null,
+            "non_stall_max": null,
+            "non_stall_in_band": 0,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 7,
+            "stall_mean": 10535.714,
+            "stall_max": 30500.0
+          },
+          "queue_depth": {
+            "mean_after_display": 0,
+            "max_after_display": 0
+          },
+          "generation_count": 2
+        }
+      },
+      "user_interrupt": {
+        "BLOCKING_BATCH": {
+          "policy": "BLOCKING_BATCH",
+          "scenario": "user_interrupt",
+          "seed": 0,
+          "scale": 1.0,
+          "ttft_first_gen_ms": 38000.0,
+          "ttft_mean_ms": 38000.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 38000.0,
+              "profile": "normal",
+              "duration_ms": 38000.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 38000.0,
+              "profile": "fresh_user",
+              "duration_ms": 38000.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 38000.0,
+          "user_reply_delay_ms": 73110.0,
+          "screen_change_ack_display_latency_ms": null,
+          "displayed_total": 7,
+          "spoken_displayed": 7,
+          "emitted_events_total": 0,
+          "stale_displayed_total": 4,
+          "stale_displayed_after_user_interrupt": 4,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 0,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 5,
+            "non_stall_mean": 1472.0,
+            "non_stall_median": 1870.0,
+            "non_stall_max": 2420.0,
+            "non_stall_in_band": 5,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 1,
+            "stall_mean": 38000.0,
+            "stall_max": 38000.0
+          },
+          "queue_depth": {
+            "mean_after_display": 1.286,
+            "max_after_display": 3
+          },
+          "generation_count": 2
+        },
+        "NONSTREAM_PREFETCH": {
+          "policy": "NONSTREAM_PREFETCH",
+          "scenario": "user_interrupt",
+          "seed": 0,
+          "scale": 1.0,
+          "ttft_first_gen_ms": 38000.0,
+          "ttft_mean_ms": 38000.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 38000.0,
+              "profile": "normal",
+              "duration_ms": 38000.0,
+              "cancelled": false,
+              "stale_discarded": true
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 38000.0,
+              "profile": "fresh_user",
+              "duration_ms": 38000.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 76000.0,
+          "user_reply_delay_ms": 68000.0,
+          "screen_change_ack_display_latency_ms": null,
+          "displayed_total": 3,
+          "spoken_displayed": 3,
+          "emitted_events_total": 0,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 1,
+          "stale_discarded_events": 4,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 1,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 2,
+            "non_stall_mean": 1125.0,
+            "non_stall_median": 1125.0,
+            "non_stall_max": 1870.0,
+            "non_stall_in_band": 2,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 0,
+            "stall_mean": null,
+            "stall_max": null
+          },
+          "queue_depth": {
+            "mean_after_display": 1,
+            "max_after_display": 2
+          },
+          "generation_count": 2
+        },
+        "STREAMING_PREFETCH": {
+          "policy": "STREAMING_PREFETCH",
+          "scenario": "user_interrupt",
+          "seed": 0,
+          "scale": 1.0,
+          "ttft_first_gen_ms": 3500.0,
+          "ttft_mean_ms": 3500.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 3500.0,
+              "profile": "normal",
+              "duration_ms": 38000.0,
+              "cancelled": true,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 3500.0,
+              "profile": "fresh_user",
+              "duration_ms": 38000.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 3500.0,
+          "user_reply_delay_ms": 3500.0,
+          "screen_change_ack_display_latency_ms": null,
+          "displayed_total": 4,
+          "spoken_displayed": 4,
+          "emitted_events_total": 4,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 1,
+          "partial_buffers_discarded_chars": 166,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 1,
+            "n_cancelled": 1,
+            "ack_n": 1,
+            "ack_mean_ms": 0.0,
+            "ack_max_ms": 0.0
+          },
+          "display_gap_ms": {
+            "non_stall_n": 0,
+            "non_stall_mean": null,
+            "non_stall_median": null,
+            "non_stall_max": null,
+            "non_stall_in_band": 0,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 3,
+            "stall_mean": 6166.667,
+            "stall_max": 8000.0
+          },
+          "queue_depth": {
+            "mean_after_display": 0,
+            "max_after_display": 0
+          },
+          "generation_count": 2
+        }
+      },
+      "screen_change": {
+        "BLOCKING_BATCH": {
+          "policy": "BLOCKING_BATCH",
+          "scenario": "screen_change",
+          "seed": 0,
+          "scale": 1.0,
+          "ttft_first_gen_ms": 38000.0,
+          "ttft_mean_ms": 38000.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 38000.0,
+              "profile": "normal",
+              "duration_ms": 38000.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 38000.0,
+              "profile": "fresh_screen",
+              "duration_ms": 38000.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 38000.0,
+          "user_reply_delay_ms": null,
+          "screen_change_ack_display_latency_ms": 73110.0,
+          "displayed_total": 7,
+          "spoken_displayed": 7,
+          "emitted_events_total": 0,
+          "stale_displayed_total": 4,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 4,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 0,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 5,
+            "non_stall_mean": 1202.0,
+            "non_stall_median": 520.0,
+            "non_stall_max": 2420.0,
+            "non_stall_in_band": 5,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 1,
+            "stall_mean": 38000.0,
+            "stall_max": 38000.0
+          },
+          "queue_depth": {
+            "mean_after_display": 1.286,
+            "max_after_display": 3
+          },
+          "generation_count": 2
+        },
+        "NONSTREAM_PREFETCH": {
+          "policy": "NONSTREAM_PREFETCH",
+          "scenario": "screen_change",
+          "seed": 0,
+          "scale": 1.0,
+          "ttft_first_gen_ms": 38000.0,
+          "ttft_mean_ms": 38000.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 38000.0,
+              "profile": "normal",
+              "duration_ms": 38000.0,
+              "cancelled": false,
+              "stale_discarded": true
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 38000.0,
+              "profile": "fresh_screen",
+              "duration_ms": 38000.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 76000.0,
+          "user_reply_delay_ms": null,
+          "screen_change_ack_display_latency_ms": 68000.0,
+          "displayed_total": 3,
+          "spoken_displayed": 3,
+          "emitted_events_total": 0,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 1,
+          "stale_discarded_events": 4,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 1,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 2,
+            "non_stall_mean": 450.0,
+            "non_stall_median": 450.0,
+            "non_stall_max": 520.0,
+            "non_stall_in_band": 2,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 0,
+            "stall_mean": null,
+            "stall_max": null
+          },
+          "queue_depth": {
+            "mean_after_display": 1,
+            "max_after_display": 2
+          },
+          "generation_count": 2
+        },
+        "STREAMING_PREFETCH": {
+          "policy": "STREAMING_PREFETCH",
+          "scenario": "screen_change",
+          "seed": 0,
+          "scale": 1.0,
+          "ttft_first_gen_ms": 3500.0,
+          "ttft_mean_ms": 3500.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 3500.0,
+              "profile": "normal",
+              "duration_ms": 38000.0,
+              "cancelled": true,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 3500.0,
+              "profile": "fresh_screen",
+              "duration_ms": 38000.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 3500.0,
+          "user_reply_delay_ms": null,
+          "screen_change_ack_display_latency_ms": 3500.0,
+          "displayed_total": 4,
+          "spoken_displayed": 4,
+          "emitted_events_total": 4,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 1,
+          "partial_buffers_discarded_chars": 166,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 1,
+            "n_cancelled": 1,
+            "ack_n": 1,
+            "ack_mean_ms": 0.0,
+            "ack_max_ms": 0.0
+          },
+          "display_gap_ms": {
+            "non_stall_n": 0,
+            "non_stall_mean": null,
+            "non_stall_median": null,
+            "non_stall_max": null,
+            "non_stall_in_band": 0,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 3,
+            "stall_mean": 6166.667,
+            "stall_max": 8000.0
+          },
+          "queue_depth": {
+            "mean_after_display": 0,
+            "max_after_display": 0
+          },
+          "generation_count": 2
+        }
+      }
+    },
+    "1.25": {
+      "normal": {
+        "BLOCKING_BATCH": {
+          "policy": "BLOCKING_BATCH",
+          "scenario": "normal",
+          "seed": 0,
+          "scale": 1.25,
+          "ttft_first_gen_ms": 47500.0,
+          "ttft_mean_ms": 47500.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 47500.0,
+              "profile": "normal",
+              "duration_ms": 47500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": null,
+              "profile": "normal",
+              "duration_ms": 47500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 47500.0,
+          "user_reply_delay_ms": null,
+          "screen_change_ack_display_latency_ms": null,
+          "displayed_total": 4,
+          "spoken_displayed": 4,
+          "emitted_events_total": 0,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 0,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 3,
+            "non_stall_mean": 1703.333,
+            "non_stall_median": 2310.0,
+            "non_stall_max": 2420.0,
+            "non_stall_in_band": 3,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 0,
+            "stall_mean": null,
+            "stall_max": null
+          },
+          "queue_depth": {
+            "mean_after_display": 1.5,
+            "max_after_display": 3
+          },
+          "generation_count": 2
+        },
+        "NONSTREAM_PREFETCH": {
+          "policy": "NONSTREAM_PREFETCH",
+          "scenario": "normal",
+          "seed": 0,
+          "scale": 1.25,
+          "ttft_first_gen_ms": 47500.0,
+          "ttft_mean_ms": 47500.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 47500.0,
+              "profile": "normal",
+              "duration_ms": 47500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": null,
+              "profile": "normal",
+              "duration_ms": 47500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 47500.0,
+          "user_reply_delay_ms": null,
+          "screen_change_ack_display_latency_ms": null,
+          "displayed_total": 4,
+          "spoken_displayed": 4,
+          "emitted_events_total": 0,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 0,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 3,
+            "non_stall_mean": 1703.333,
+            "non_stall_median": 2310.0,
+            "non_stall_max": 2420.0,
+            "non_stall_in_band": 3,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 0,
+            "stall_mean": null,
+            "stall_max": null
+          },
+          "queue_depth": {
+            "mean_after_display": 1.5,
+            "max_after_display": 3
+          },
+          "generation_count": 2
+        },
+        "STREAMING_PREFETCH": {
+          "policy": "STREAMING_PREFETCH",
+          "scenario": "normal",
+          "seed": 0,
+          "scale": 1.25,
+          "ttft_first_gen_ms": 4375.0,
+          "ttft_mean_ms": 4375.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 4375.0,
+              "profile": "normal",
+              "duration_ms": 47500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 4375.0,
+              "profile": "normal",
+              "duration_ms": 47500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 4375.0,
+          "user_reply_delay_ms": null,
+          "screen_change_ack_display_latency_ms": null,
+          "displayed_total": 8,
+          "spoken_displayed": 8,
+          "emitted_events_total": 8,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 0,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 0,
+            "non_stall_mean": null,
+            "non_stall_median": null,
+            "non_stall_max": null,
+            "non_stall_in_band": 0,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 7,
+            "stall_mean": 12857.143,
+            "stall_max": 29375.0
+          },
+          "queue_depth": {
+            "mean_after_display": 0,
+            "max_after_display": 0
+          },
+          "generation_count": 2
+        }
+      },
+      "burst": {
+        "BLOCKING_BATCH": {
+          "policy": "BLOCKING_BATCH",
+          "scenario": "burst",
+          "seed": 0,
+          "scale": 1.25,
+          "ttft_first_gen_ms": 3125.0,
+          "ttft_mean_ms": 3125.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 3125.0,
+              "profile": "burst",
+              "duration_ms": 3125.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 3125.0,
+              "profile": "burst",
+              "duration_ms": 3125.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 3,
+              "ttft_ms": 3125.0,
+              "profile": "burst",
+              "duration_ms": 3125.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 4,
+              "ttft_ms": 3125.0,
+              "profile": "burst",
+              "duration_ms": 3125.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 5,
+              "ttft_ms": 3125.0,
+              "profile": "burst",
+              "duration_ms": 3125.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 3125.0,
+          "user_reply_delay_ms": null,
+          "screen_change_ack_display_latency_ms": null,
+          "displayed_total": 18,
+          "spoken_displayed": 18,
+          "emitted_events_total": 0,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 0,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 13,
+            "non_stall_mean": 1750.0,
+            "non_stall_median": 2310.0,
+            "non_stall_max": 2420.0,
+            "non_stall_in_band": 13,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 4,
+            "stall_mean": 3125.0,
+            "stall_max": 3125.0
+          },
+          "queue_depth": {
+            "mean_after_display": 1.611,
+            "max_after_display": 3
+          },
+          "generation_count": 5
+        },
+        "NONSTREAM_PREFETCH": {
+          "policy": "NONSTREAM_PREFETCH",
+          "scenario": "burst",
+          "seed": 0,
+          "scale": 1.25,
+          "ttft_first_gen_ms": 3125.0,
+          "ttft_mean_ms": 3125.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 3125.0,
+              "profile": "burst",
+              "duration_ms": 3125.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 3125.0,
+              "profile": "burst",
+              "duration_ms": 3125.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 3,
+              "ttft_ms": 3125.0,
+              "profile": "burst",
+              "duration_ms": 3125.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 4,
+              "ttft_ms": 3125.0,
+              "profile": "burst",
+              "duration_ms": 3125.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 5,
+              "ttft_ms": 3125.0,
+              "profile": "burst",
+              "duration_ms": 3125.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 3125.0,
+          "user_reply_delay_ms": null,
+          "screen_change_ack_display_latency_ms": null,
+          "displayed_total": 20,
+          "spoken_displayed": 20,
+          "emitted_events_total": 0,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 0,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 15,
+            "non_stall_mean": 1703.333,
+            "non_stall_median": 2310.0,
+            "non_stall_max": 2420.0,
+            "non_stall_in_band": 15,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 4,
+            "stall_mean": 2745.0,
+            "stall_max": 2745.0
+          },
+          "queue_depth": {
+            "mean_after_display": 1.5,
+            "max_after_display": 3
+          },
+          "generation_count": 5
+        },
+        "STREAMING_PREFETCH": {
+          "policy": "STREAMING_PREFETCH",
+          "scenario": "burst",
+          "seed": 0,
+          "scale": 1.25,
+          "ttft_first_gen_ms": 1500.0,
+          "ttft_mean_ms": 1500.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 1500.0,
+              "profile": "burst",
+              "duration_ms": 3125.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 1500.0,
+              "profile": "burst",
+              "duration_ms": 3125.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 3,
+              "ttft_ms": 1500.0,
+              "profile": "burst",
+              "duration_ms": 3125.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 4,
+              "ttft_ms": 1500.0,
+              "profile": "burst",
+              "duration_ms": 3125.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 5,
+              "ttft_ms": 1500.0,
+              "profile": "burst",
+              "duration_ms": 3125.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 1500.0,
+          "user_reply_delay_ms": null,
+          "screen_change_ack_display_latency_ms": null,
+          "displayed_total": 20,
+          "spoken_displayed": 20,
+          "emitted_events_total": 20,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 0,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 14,
+            "non_stall_mean": 1660.0,
+            "non_stall_median": 2310.0,
+            "non_stall_max": 2420.0,
+            "non_stall_in_band": 14,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 5,
+            "stall_mean": 2134.0,
+            "stall_max": 2310.0
+          },
+          "queue_depth": {
+            "mean_after_display": 0.95,
+            "max_after_display": 2
+          },
+          "generation_count": 5
+        }
+      },
+      "slow_tail": {
+        "BLOCKING_BATCH": {
+          "policy": "BLOCKING_BATCH",
+          "scenario": "slow_tail",
+          "seed": 0,
+          "scale": 1.25,
+          "ttft_first_gen_ms": 47812.5,
+          "ttft_mean_ms": 47812.5,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 47812.5,
+              "profile": "slow_tail",
+              "duration_ms": 47812.5,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 47812.5,
+              "profile": "slow_tail",
+              "duration_ms": 47812.5,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 47812.5,
+          "user_reply_delay_ms": null,
+          "screen_change_ack_display_latency_ms": null,
+          "displayed_total": 8,
+          "spoken_displayed": 8,
+          "emitted_events_total": 0,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 0,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 6,
+            "non_stall_mean": 1703.333,
+            "non_stall_median": 2310.0,
+            "non_stall_max": 2420.0,
+            "non_stall_in_band": 6,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 1,
+            "stall_mean": 47812.5,
+            "stall_max": 47812.5
+          },
+          "queue_depth": {
+            "mean_after_display": 1.5,
+            "max_after_display": 3
+          },
+          "generation_count": 2
+        },
+        "NONSTREAM_PREFETCH": {
+          "policy": "NONSTREAM_PREFETCH",
+          "scenario": "slow_tail",
+          "seed": 0,
+          "scale": 1.25,
+          "ttft_first_gen_ms": 47812.5,
+          "ttft_mean_ms": 47812.5,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 47812.5,
+              "profile": "slow_tail",
+              "duration_ms": 47812.5,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 47812.5,
+              "profile": "slow_tail",
+              "duration_ms": 47812.5,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 47812.5,
+          "user_reply_delay_ms": null,
+          "screen_change_ack_display_latency_ms": null,
+          "displayed_total": 8,
+          "spoken_displayed": 8,
+          "emitted_events_total": 0,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 0,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 6,
+            "non_stall_mean": 1703.333,
+            "non_stall_median": 2310.0,
+            "non_stall_max": 2420.0,
+            "non_stall_in_band": 6,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 1,
+            "stall_mean": 47432.5,
+            "stall_max": 47432.5
+          },
+          "queue_depth": {
+            "mean_after_display": 1.5,
+            "max_after_display": 3
+          },
+          "generation_count": 2
+        },
+        "STREAMING_PREFETCH": {
+          "policy": "STREAMING_PREFETCH",
+          "scenario": "slow_tail",
+          "seed": 0,
+          "scale": 1.25,
+          "ttft_first_gen_ms": 3125.0,
+          "ttft_mean_ms": 3125.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 3125.0,
+              "profile": "slow_tail",
+              "duration_ms": 47812.5,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 3125.0,
+              "profile": "slow_tail",
+              "duration_ms": 47812.5,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 3125.0,
+          "user_reply_delay_ms": null,
+          "screen_change_ack_display_latency_ms": null,
+          "displayed_total": 8,
+          "spoken_displayed": 8,
+          "emitted_events_total": 8,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 0,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 0,
+            "non_stall_mean": null,
+            "non_stall_median": null,
+            "non_stall_max": null,
+            "non_stall_in_band": 0,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 7,
+            "stall_mean": 13169.643,
+            "stall_max": 38125.0
+          },
+          "queue_depth": {
+            "mean_after_display": 0,
+            "max_after_display": 0
+          },
+          "generation_count": 2
+        }
+      },
+      "user_interrupt": {
+        "BLOCKING_BATCH": {
+          "policy": "BLOCKING_BATCH",
+          "scenario": "user_interrupt",
+          "seed": 0,
+          "scale": 1.25,
+          "ttft_first_gen_ms": 47500.0,
+          "ttft_mean_ms": 47500.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 47500.0,
+              "profile": "normal",
+              "duration_ms": 47500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 47500.0,
+              "profile": "fresh_user",
+              "duration_ms": 47500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 47500.0,
+          "user_reply_delay_ms": 92110.0,
+          "screen_change_ack_display_latency_ms": null,
+          "displayed_total": 7,
+          "spoken_displayed": 7,
+          "emitted_events_total": 0,
+          "stale_displayed_total": 4,
+          "stale_displayed_after_user_interrupt": 4,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 0,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 5,
+            "non_stall_mean": 1472.0,
+            "non_stall_median": 1870.0,
+            "non_stall_max": 2420.0,
+            "non_stall_in_band": 5,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 1,
+            "stall_mean": 47500.0,
+            "stall_max": 47500.0
+          },
+          "queue_depth": {
+            "mean_after_display": 1.286,
+            "max_after_display": 3
+          },
+          "generation_count": 2
+        },
+        "NONSTREAM_PREFETCH": {
+          "policy": "NONSTREAM_PREFETCH",
+          "scenario": "user_interrupt",
+          "seed": 0,
+          "scale": 1.25,
+          "ttft_first_gen_ms": 47500.0,
+          "ttft_mean_ms": 47500.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 47500.0,
+              "profile": "normal",
+              "duration_ms": 47500.0,
+              "cancelled": false,
+              "stale_discarded": true
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 47500.0,
+              "profile": "fresh_user",
+              "duration_ms": 47500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 95000.0,
+          "user_reply_delay_ms": 87000.0,
+          "screen_change_ack_display_latency_ms": null,
+          "displayed_total": 3,
+          "spoken_displayed": 3,
+          "emitted_events_total": 0,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 1,
+          "stale_discarded_events": 4,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 1,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 2,
+            "non_stall_mean": 1125.0,
+            "non_stall_median": 1125.0,
+            "non_stall_max": 1870.0,
+            "non_stall_in_band": 2,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 0,
+            "stall_mean": null,
+            "stall_max": null
+          },
+          "queue_depth": {
+            "mean_after_display": 1,
+            "max_after_display": 2
+          },
+          "generation_count": 2
+        },
+        "STREAMING_PREFETCH": {
+          "policy": "STREAMING_PREFETCH",
+          "scenario": "user_interrupt",
+          "seed": 0,
+          "scale": 1.25,
+          "ttft_first_gen_ms": 4375.0,
+          "ttft_mean_ms": 4375.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 4375.0,
+              "profile": "normal",
+              "duration_ms": 47500.0,
+              "cancelled": true,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 4375.0,
+              "profile": "fresh_user",
+              "duration_ms": 47500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 4375.0,
+          "user_reply_delay_ms": 4375.0,
+          "screen_change_ack_display_latency_ms": null,
+          "displayed_total": 4,
+          "spoken_displayed": 4,
+          "emitted_events_total": 4,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 1,
+          "partial_buffers_discarded_chars": 107,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 1,
+            "n_cancelled": 1,
+            "ack_n": 1,
+            "ack_mean_ms": 0.0,
+            "ack_max_ms": 0.0
+          },
+          "display_gap_ms": {
+            "non_stall_n": 0,
+            "non_stall_mean": null,
+            "non_stall_median": null,
+            "non_stall_max": null,
+            "non_stall_in_band": 0,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 3,
+            "stall_mean": 7041.667,
+            "stall_max": 8000.0
+          },
+          "queue_depth": {
+            "mean_after_display": 0,
+            "max_after_display": 0
+          },
+          "generation_count": 2
+        }
+      },
+      "screen_change": {
+        "BLOCKING_BATCH": {
+          "policy": "BLOCKING_BATCH",
+          "scenario": "screen_change",
+          "seed": 0,
+          "scale": 1.25,
+          "ttft_first_gen_ms": 47500.0,
+          "ttft_mean_ms": 47500.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 47500.0,
+              "profile": "normal",
+              "duration_ms": 47500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 47500.0,
+              "profile": "fresh_screen",
+              "duration_ms": 47500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 47500.0,
+          "user_reply_delay_ms": null,
+          "screen_change_ack_display_latency_ms": 92110.0,
+          "displayed_total": 7,
+          "spoken_displayed": 7,
+          "emitted_events_total": 0,
+          "stale_displayed_total": 4,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 4,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 0,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 5,
+            "non_stall_mean": 1202.0,
+            "non_stall_median": 520.0,
+            "non_stall_max": 2420.0,
+            "non_stall_in_band": 5,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 1,
+            "stall_mean": 47500.0,
+            "stall_max": 47500.0
+          },
+          "queue_depth": {
+            "mean_after_display": 1.286,
+            "max_after_display": 3
+          },
+          "generation_count": 2
+        },
+        "NONSTREAM_PREFETCH": {
+          "policy": "NONSTREAM_PREFETCH",
+          "scenario": "screen_change",
+          "seed": 0,
+          "scale": 1.25,
+          "ttft_first_gen_ms": 47500.0,
+          "ttft_mean_ms": 47500.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 47500.0,
+              "profile": "normal",
+              "duration_ms": 47500.0,
+              "cancelled": false,
+              "stale_discarded": true
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 47500.0,
+              "profile": "fresh_screen",
+              "duration_ms": 47500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 95000.0,
+          "user_reply_delay_ms": null,
+          "screen_change_ack_display_latency_ms": 87000.0,
+          "displayed_total": 3,
+          "spoken_displayed": 3,
+          "emitted_events_total": 0,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 0,
+          "partial_buffers_discarded_chars": 0,
+          "stale_discarded_batches": 1,
+          "stale_discarded_events": 4,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 1,
+            "n_cancelled": 0,
+            "ack_n": 0,
+            "ack_mean_ms": null,
+            "ack_max_ms": null
+          },
+          "display_gap_ms": {
+            "non_stall_n": 2,
+            "non_stall_mean": 450.0,
+            "non_stall_median": 450.0,
+            "non_stall_max": 520.0,
+            "non_stall_in_band": 2,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 0,
+            "stall_mean": null,
+            "stall_max": null
+          },
+          "queue_depth": {
+            "mean_after_display": 1,
+            "max_after_display": 2
+          },
+          "generation_count": 2
+        },
+        "STREAMING_PREFETCH": {
+          "policy": "STREAMING_PREFETCH",
+          "scenario": "screen_change",
+          "seed": 0,
+          "scale": 1.25,
+          "ttft_first_gen_ms": 4375.0,
+          "ttft_mean_ms": 4375.0,
+          "ttft_by_generation": [
+            {
+              "gen_id": 1,
+              "ttft_ms": 4375.0,
+              "profile": "normal",
+              "duration_ms": 47500.0,
+              "cancelled": true,
+              "stale_discarded": false
+            },
+            {
+              "gen_id": 2,
+              "ttft_ms": 4375.0,
+              "profile": "fresh_screen",
+              "duration_ms": 47500.0,
+              "cancelled": false,
+              "stale_discarded": false
+            }
+          ],
+          "time_to_first_displayed_line_ms": 4375.0,
+          "user_reply_delay_ms": null,
+          "screen_change_ack_display_latency_ms": 4375.0,
+          "displayed_total": 4,
+          "spoken_displayed": 4,
+          "emitted_events_total": 4,
+          "stale_displayed_total": 0,
+          "stale_displayed_after_user_interrupt": 0,
+          "stale_displayed_after_screen_change": 0,
+          "stale_burst_count": 0,
+          "stale_discarded_queued_events": 0,
+          "stale_cancelled_streams": 1,
+          "partial_buffers_discarded_chars": 107,
+          "stale_discarded_batches": 0,
+          "stale_discarded_events": 0,
+          "parse_failure_count": 0,
+          "malformed_or_partial_events_emitted": 0,
+          "cancel_ack": {
+            "n": 1,
+            "n_cancelled": 1,
+            "ack_n": 1,
+            "ack_mean_ms": 0.0,
+            "ack_max_ms": 0.0
+          },
+          "display_gap_ms": {
+            "non_stall_n": 0,
+            "non_stall_mean": null,
+            "non_stall_median": null,
+            "non_stall_max": null,
+            "non_stall_in_band": 0,
+            "non_stall_out_band": 0,
+            "non_stall_out_band_values": [],
+            "stall_n": 3,
+            "stall_mean": 7041.667,
+            "stall_max": 8000.0
+          },
+          "queue_depth": {
+            "mean_after_display": 0,
+            "max_after_display": 0
+          },
+          "generation_count": 2
+        }
+      }
+    }
+  },
+  "determinism": {
+    "0.75": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "all_identical": true,
+      "n_metric_hashes": 15
+    },
+    "1.00": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "all_identical": true,
+      "n_metric_hashes": 15
+    },
+    "1.25": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "all_identical": true,
+      "n_metric_hashes": 15
+    }
+  },
+  "summary_scale_1_00": {
+    "normal": {
+      "BLOCKING_BATCH": {
+        "ttft_first_gen_ms": 38000.0,
+        "time_to_first_displayed_line_ms": 38000.0,
+        "user_reply_delay_ms": null,
+        "screen_change_ack_display_latency_ms": null,
+        "stale_displayed_total": 0,
+        "stale_burst_count": 0,
+        "stale_discarded_queued_events": 0,
+        "stale_cancelled_streams": 0,
+        "non_stall_gap_out_of_band": 0,
+        "non_stall_gap_mean_ms": 1703.333,
+        "non_stall_gap_max_ms": 2420.0,
+        "stall_gap_mean_ms": 38000.0,
+        "displayed_total": 8,
+        "emitted_events_total": 0,
+        "generation_count": 2,
+        "parse_failure_count": 0
+      },
+      "NONSTREAM_PREFETCH": {
+        "ttft_first_gen_ms": 38000.0,
+        "time_to_first_displayed_line_ms": 38000.0,
+        "user_reply_delay_ms": null,
+        "screen_change_ack_display_latency_ms": null,
+        "stale_displayed_total": 0,
+        "stale_burst_count": 0,
+        "stale_discarded_queued_events": 0,
+        "stale_cancelled_streams": 0,
+        "non_stall_gap_out_of_band": 0,
+        "non_stall_gap_mean_ms": 1703.333,
+        "non_stall_gap_max_ms": 2420.0,
+        "stall_gap_mean_ms": 37620.0,
+        "displayed_total": 8,
+        "emitted_events_total": 0,
+        "generation_count": 2,
+        "parse_failure_count": 0
+      },
+      "STREAMING_PREFETCH": {
+        "ttft_first_gen_ms": 3500.0,
+        "time_to_first_displayed_line_ms": 3500.0,
+        "user_reply_delay_ms": null,
+        "screen_change_ack_display_latency_ms": null,
+        "stale_displayed_total": 0,
+        "stale_burst_count": 0,
+        "stale_discarded_queued_events": 0,
+        "stale_cancelled_streams": 0,
+        "non_stall_gap_out_of_band": 0,
+        "non_stall_gap_mean_ms": null,
+        "non_stall_gap_max_ms": null,
+        "stall_gap_mean_ms": 10285.714,
+        "displayed_total": 8,
+        "emitted_events_total": 8,
+        "generation_count": 2,
+        "parse_failure_count": 0
+      }
+    },
+    "burst": {
+      "BLOCKING_BATCH": {
+        "ttft_first_gen_ms": 2500.0,
+        "time_to_first_displayed_line_ms": 2500.0,
+        "user_reply_delay_ms": null,
+        "screen_change_ack_display_latency_ms": null,
+        "stale_displayed_total": 0,
+        "stale_burst_count": 0,
+        "stale_discarded_queued_events": 0,
+        "stale_cancelled_streams": 0,
+        "non_stall_gap_out_of_band": 0,
+        "non_stall_gap_mean_ms": 1703.333,
+        "non_stall_gap_max_ms": 2420.0,
+        "stall_gap_mean_ms": 2500.0,
+        "displayed_total": 20,
+        "emitted_events_total": 0,
+        "generation_count": 5,
+        "parse_failure_count": 0
+      },
+      "NONSTREAM_PREFETCH": {
+        "ttft_first_gen_ms": 2500.0,
+        "time_to_first_displayed_line_ms": 2500.0,
+        "user_reply_delay_ms": null,
+        "screen_change_ack_display_latency_ms": null,
+        "stale_displayed_total": 0,
+        "stale_burst_count": 0,
+        "stale_discarded_queued_events": 0,
+        "stale_cancelled_streams": 0,
+        "non_stall_gap_out_of_band": 0,
+        "non_stall_gap_mean_ms": 1703.333,
+        "non_stall_gap_max_ms": 2420.0,
+        "stall_gap_mean_ms": 2120.0,
+        "displayed_total": 20,
+        "emitted_events_total": 0,
+        "generation_count": 5,
+        "parse_failure_count": 0
+      },
+      "STREAMING_PREFETCH": {
+        "ttft_first_gen_ms": 1200.0,
+        "time_to_first_displayed_line_ms": 1200.0,
+        "user_reply_delay_ms": null,
+        "screen_change_ack_display_latency_ms": null,
+        "stale_displayed_total": 0,
+        "stale_burst_count": 0,
+        "stale_discarded_queued_events": 0,
+        "stale_cancelled_streams": 0,
+        "non_stall_gap_out_of_band": 0,
+        "non_stall_gap_mean_ms": 1660.0,
+        "non_stall_gap_max_ms": 2420.0,
+        "stall_gap_mean_ms": 2134.0,
+        "displayed_total": 20,
+        "emitted_events_total": 20,
+        "generation_count": 5,
+        "parse_failure_count": 0
+      }
+    },
+    "slow_tail": {
+      "BLOCKING_BATCH": {
+        "ttft_first_gen_ms": 38250.0,
+        "time_to_first_displayed_line_ms": 38250.0,
+        "user_reply_delay_ms": null,
+        "screen_change_ack_display_latency_ms": null,
+        "stale_displayed_total": 0,
+        "stale_burst_count": 0,
+        "stale_discarded_queued_events": 0,
+        "stale_cancelled_streams": 0,
+        "non_stall_gap_out_of_band": 0,
+        "non_stall_gap_mean_ms": 1703.333,
+        "non_stall_gap_max_ms": 2420.0,
+        "stall_gap_mean_ms": 38250.0,
+        "displayed_total": 8,
+        "emitted_events_total": 0,
+        "generation_count": 2,
+        "parse_failure_count": 0
+      },
+      "NONSTREAM_PREFETCH": {
+        "ttft_first_gen_ms": 38250.0,
+        "time_to_first_displayed_line_ms": 38250.0,
+        "user_reply_delay_ms": null,
+        "screen_change_ack_display_latency_ms": null,
+        "stale_displayed_total": 0,
+        "stale_burst_count": 0,
+        "stale_discarded_queued_events": 0,
+        "stale_cancelled_streams": 0,
+        "non_stall_gap_out_of_band": 0,
+        "non_stall_gap_mean_ms": 1703.333,
+        "non_stall_gap_max_ms": 2420.0,
+        "stall_gap_mean_ms": 37870.0,
+        "displayed_total": 8,
+        "emitted_events_total": 0,
+        "generation_count": 2,
+        "parse_failure_count": 0
+      },
+      "STREAMING_PREFETCH": {
+        "ttft_first_gen_ms": 2500.0,
+        "time_to_first_displayed_line_ms": 2500.0,
+        "user_reply_delay_ms": null,
+        "screen_change_ack_display_latency_ms": null,
+        "stale_displayed_total": 0,
+        "stale_burst_count": 0,
+        "stale_discarded_queued_events": 0,
+        "stale_cancelled_streams": 0,
+        "non_stall_gap_out_of_band": 0,
+        "non_stall_gap_mean_ms": null,
+        "non_stall_gap_max_ms": null,
+        "stall_gap_mean_ms": 10535.714,
+        "displayed_total": 8,
+        "emitted_events_total": 8,
+        "generation_count": 2,
+        "parse_failure_count": 0
+      }
+    },
+    "user_interrupt": {
+      "BLOCKING_BATCH": {
+        "ttft_first_gen_ms": 38000.0,
+        "time_to_first_displayed_line_ms": 38000.0,
+        "user_reply_delay_ms": 73110.0,
+        "screen_change_ack_display_latency_ms": null,
+        "stale_displayed_total": 4,
+        "stale_burst_count": 0,
+        "stale_discarded_queued_events": 0,
+        "stale_cancelled_streams": 0,
+        "non_stall_gap_out_of_band": 0,
+        "non_stall_gap_mean_ms": 1472.0,
+        "non_stall_gap_max_ms": 2420.0,
+        "stall_gap_mean_ms": 38000.0,
+        "displayed_total": 7,
+        "emitted_events_total": 0,
+        "generation_count": 2,
+        "parse_failure_count": 0
+      },
+      "NONSTREAM_PREFETCH": {
+        "ttft_first_gen_ms": 38000.0,
+        "time_to_first_displayed_line_ms": 76000.0,
+        "user_reply_delay_ms": 68000.0,
+        "screen_change_ack_display_latency_ms": null,
+        "stale_displayed_total": 0,
+        "stale_burst_count": 0,
+        "stale_discarded_queued_events": 0,
+        "stale_cancelled_streams": 0,
+        "non_stall_gap_out_of_band": 0,
+        "non_stall_gap_mean_ms": 1125.0,
+        "non_stall_gap_max_ms": 1870.0,
+        "stall_gap_mean_ms": null,
+        "displayed_total": 3,
+        "emitted_events_total": 0,
+        "generation_count": 2,
+        "parse_failure_count": 0
+      },
+      "STREAMING_PREFETCH": {
+        "ttft_first_gen_ms": 3500.0,
+        "time_to_first_displayed_line_ms": 3500.0,
+        "user_reply_delay_ms": 3500.0,
+        "screen_change_ack_display_latency_ms": null,
+        "stale_displayed_total": 0,
+        "stale_burst_count": 0,
+        "stale_discarded_queued_events": 0,
+        "stale_cancelled_streams": 1,
+        "non_stall_gap_out_of_band": 0,
+        "non_stall_gap_mean_ms": null,
+        "non_stall_gap_max_ms": null,
+        "stall_gap_mean_ms": 6166.667,
+        "displayed_total": 4,
+        "emitted_events_total": 4,
+        "generation_count": 2,
+        "parse_failure_count": 0
+      }
+    },
+    "screen_change": {
+      "BLOCKING_BATCH": {
+        "ttft_first_gen_ms": 38000.0,
+        "time_to_first_displayed_line_ms": 38000.0,
+        "user_reply_delay_ms": null,
+        "screen_change_ack_display_latency_ms": 73110.0,
+        "stale_displayed_total": 4,
+        "stale_burst_count": 0,
+        "stale_discarded_queued_events": 0,
+        "stale_cancelled_streams": 0,
+        "non_stall_gap_out_of_band": 0,
+        "non_stall_gap_mean_ms": 1202.0,
+        "non_stall_gap_max_ms": 2420.0,
+        "stall_gap_mean_ms": 38000.0,
+        "displayed_total": 7,
+        "emitted_events_total": 0,
+        "generation_count": 2,
+        "parse_failure_count": 0
+      },
+      "NONSTREAM_PREFETCH": {
+        "ttft_first_gen_ms": 38000.0,
+        "time_to_first_displayed_line_ms": 76000.0,
+        "user_reply_delay_ms": null,
+        "screen_change_ack_display_latency_ms": 68000.0,
+        "stale_displayed_total": 0,
+        "stale_burst_count": 0,
+        "stale_discarded_queued_events": 0,
+        "stale_cancelled_streams": 0,
+        "non_stall_gap_out_of_band": 0,
+        "non_stall_gap_mean_ms": 450.0,
+        "non_stall_gap_max_ms": 520.0,
+        "stall_gap_mean_ms": null,
+        "displayed_total": 3,
+        "emitted_events_total": 0,
+        "generation_count": 2,
+        "parse_failure_count": 0
+      },
+      "STREAMING_PREFETCH": {
+        "ttft_first_gen_ms": 3500.0,
+        "time_to_first_displayed_line_ms": 3500.0,
+        "user_reply_delay_ms": null,
+        "screen_change_ack_display_latency_ms": 3500.0,
+        "stale_displayed_total": 0,
+        "stale_burst_count": 0,
+        "stale_discarded_queued_events": 0,
+        "stale_cancelled_streams": 1,
+        "non_stall_gap_out_of_band": 0,
+        "non_stall_gap_mean_ms": null,
+        "non_stall_gap_max_ms": null,
+        "stall_gap_mean_ms": 6166.667,
+        "displayed_total": 4,
+        "emitted_events_total": 4,
+        "generation_count": 2,
+        "parse_failure_count": 0
+      }
+    }
+  }
+}

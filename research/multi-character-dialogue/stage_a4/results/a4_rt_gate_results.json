@@ -1,0 +1,319 @@
+{
+  "experiment_id": "A4-RT-GATE-001",
+  "goal_id": "G3",
+  "preregistration_path": "stage_a4/results/a4_rt_gate_preregistration.json",
+  "preregistration_sha256": "9e70f653b53a79d49909b076ebc5db1aa9be9ac8934e1a178d0127b618b93dbe",
+  "label": "simulated_controller_only_cpu_no_gpu_no_paid_api",
+  "gates": {
+    "G1_ZERO_STALE_LINES": {
+      "passed": true,
+      "n_checks": 36,
+      "failed_checks": [],
+      "baseline_blocking_expected_failures": {
+        "replay_A3_BLOCKING_scale_1.00_stale": 41,
+        "stream_BLOCKING_BATCH_user_interrupt_scale_1.00_stale": 4,
+        "stream_BLOCKING_BATCH_screen_change_scale_1.00_stale": 4
+      },
+      "label": "simulated_controller_only_cpu"
+    },
+    "G2_FAIL_CLOSED_PARSE": {
+      "passed": true,
+      "checks": {
+        "malformed_first_object_emitted_zero": true,
+        "truncated_mid_first_object_emitted_zero": true,
+        "cancelled_partial_emits_zero": true,
+        "valid_chunked_emits_all_complete": true,
+        "truncated_mid_second_emits_only_complete_first": true,
+        "all_stream_runs_zero_partial_emitted": true
+      },
+      "label": "simulated_controller_only_cpu"
+    },
+    "G3_LATENCY_IMPROVEMENT": {
+      "passed": false,
+      "subgates": {
+        "streaming_ttft_vs_blocking_all_scenarios_scales": {
+          "passed": true,
+          "checks": [
+            {
+              "scale": "0.75",
+              "scenario": "normal",
+              "streaming_ttft_ms": 2625.0,
+              "nonstream_ttft_ms": 28500.0,
+              "blocking_ttft_ms": 28500.0,
+              "streaming_lt_blocking": true
+            },
+            {
+              "scale": "0.75",
+              "scenario": "burst",
+              "streaming_ttft_ms": 900.0,
+              "nonstream_ttft_ms": 1875.0,
+              "blocking_ttft_ms": 1875.0,
+              "streaming_lt_blocking": true
+            },
+            {
+              "scale": "0.75",
+              "scenario": "slow_tail",
+              "streaming_ttft_ms": 1875.0,
+              "nonstream_ttft_ms": 28687.5,
+              "blocking_ttft_ms": 28687.5,
+              "streaming_lt_blocking": true
+            },
+            {
+              "scale": "0.75",
+              "scenario": "user_interrupt",
+              "streaming_ttft_ms": 2625.0,
+              "nonstream_ttft_ms": 28500.0,
+              "blocking_ttft_ms": 28500.0,
+              "streaming_lt_blocking": true
+            },
+            {
+              "scale": "0.75",
+              "scenario": "screen_change",
+              "streaming_ttft_ms": 2625.0,
+              "nonstream_ttft_ms": 28500.0,
+              "blocking_ttft_ms": 28500.0,
+              "streaming_lt_blocking": true
+            },
+            {
+              "scale": "1.00",
+              "scenario": "normal",
+              "streaming_ttft_ms": 3500.0,
+              "nonstream_ttft_ms": 38000.0,
+              "blocking_ttft_ms": 38000.0,
+              "streaming_lt_blocking": true
+            },
+            {
+              "scale": "1.00",
+              "scenario": "burst",
+              "streaming_ttft_ms": 1200.0,
+              "nonstream_ttft_ms": 2500.0,
+              "blocking_ttft_ms": 2500.0,
+              "streaming_lt_blocking": true
+            },
+            {
+              "scale": "1.00",
+              "scenario": "slow_tail",
+              "streaming_ttft_ms": 2500.0,
+              "nonstream_ttft_ms": 38250.0,
+              "blocking_ttft_ms": 38250.0,
+              "streaming_lt_blocking": true
+            },
+            {
+              "scale": "1.00",
+              "scenario": "user_interrupt",
+              "streaming_ttft_ms": 3500.0,
+              "nonstream_ttft_ms": 38000.0,
+              "blocking_ttft_ms": 38000.0,
+              "streaming_lt_blocking": true
+            },
+            {
+              "scale": "1.00",
+              "scenario": "screen_change",
+              "streaming_ttft_ms": 3500.0,
+              "nonstream_ttft_ms": 38000.0,
+              "blocking_ttft_ms": 38000.0,
+              "streaming_lt_blocking": true
+            },
+            {
+              "scale": "1.25",
+              "scenario": "normal",
+              "streaming_ttft_ms": 4375.0,
+              "nonstream_ttft_ms": 47500.0,
+              "blocking_ttft_ms": 47500.0,
+              "streaming_lt_blocking": true
+            },
+            {
+              "scale": "1.25",
+              "scenario": "burst",
+              "streaming_ttft_ms": 1500.0,
+              "nonstream_ttft_ms": 3125.0,
+              "blocking_ttft_ms": 3125.0,
+              "streaming_lt_blocking": true
+            },
+            {
+              "scale": "1.25",
+              "scenario": "slow_tail",
+              "streaming_ttft_ms": 3125.0,
+              "nonstream_ttft_ms": 47812.5,
+              "blocking_ttft_ms": 47812.5,
+              "streaming_lt_blocking": true
+            },
+            {
+              "scale": "1.25",
+              "scenario": "user_interrupt",
+              "streaming_ttft_ms": 4375.0,
+              "nonstream_ttft_ms": 47500.0,
+              "blocking_ttft_ms": 47500.0,
+              "streaming_lt_blocking": true
+            },
+            {
+              "scale": "1.25",
+              "scenario": "screen_change",
+              "streaming_ttft_ms": 4375.0,
+              "nonstream_ttft_ms": 47500.0,
+              "blocking_ttft_ms": 47500.0,
+              "streaming_lt_blocking": true
+            }
+          ]
+        },
+        "streaming_reply_vs_blocking_and_nonstream": {
+          "passed": true,
+          "checks": [
+            {
+              "scale": "0.75",
+              "streaming_reply_ms": 2625.0,
+              "nonstream_reply_ms": 49000.0,
+              "blocking_reply_ms": 54110.0,
+              "streaming_lt_blocking_and_nonstream": true
+            },
+            {
+              "scale": "1.00",
+              "streaming_reply_ms": 3500.0,
+              "nonstream_reply_ms": 68000.0,
+              "blocking_reply_ms": 73110.0,
+              "streaming_lt_blocking_and_nonstream": true
+            },
+            {
+              "scale": "1.25",
+              "streaming_reply_ms": 4375.0,
+              "nonstream_reply_ms": 87000.0,
+              "blocking_reply_ms": 92110.0,
+              "streaming_lt_blocking_and_nonstream": true
+            }
+          ]
+        },
+        "replay_user_reply_latency_cancel_lt_E2_lt_A3": {
+          "passed": false,
+          "checks": [
+            {
+              "scale": "0.75",
+              "A3_mean_ms": 64335.673,
+              "A3_replied": 13,
+              "A3_unreplied": 1,
+              "E2_mean_ms": 93813.154,
+              "E2_replied": 13,
+              "E2_unreplied": 1,
+              "CANCEL_mean_ms": 32745.429,
+              "CANCEL_replied": 14,
+              "CANCEL_unreplied": 0,
+              "ordering_cancel_lt_e2_lt_a3": false
+            },
+            {
+              "scale": "1.00",
+              "A3_mean_ms": 84167.154,
+              "A3_replied": 13,
+              "A3_unreplied": 1,
+              "E2_mean_ms": 148249.1,
+              "E2_replied": 10,
+              "E2_unreplied": 4,
+              "CANCEL_mean_ms": 59574.0,
+              "CANCEL_replied": 14,
+              "CANCEL_unreplied": 0,
+              "ordering_cancel_lt_e2_lt_a3": false
+            },
+            {
+              "scale": "1.25",
+              "A3_mean_ms": 123139.404,
+              "A3_replied": 13,
+              "A3_unreplied": 1,
+              "E2_mean_ms": 71623.4,
+              "E2_replied": 5,
+              "E2_unreplied": 9,
+              "CANCEL_mean_ms": 104759.714,
+              "CANCEL_replied": 14,
+              "CANCEL_unreplied": 0,
+              "ordering_cancel_lt_e2_lt_a3": false
+            }
+          ]
+        },
+        "replay_fresh_generation_start_cancel_lt_E2": {
+          "passed": true,
+          "checks": [
+            {
+              "scale": "0.75",
+              "cancel_fresh_start_mean_ms": 0.0,
+              "E2_fresh_start_mean_ms": 14321.071,
+              "A3_fresh_start_mean_ms": 16323.804,
+              "cancel_lt_E2": true
+            },
+            {
+              "scale": "1.00",
+              "cancel_fresh_start_mean_ms": 0.0,
+              "E2_fresh_start_mean_ms": 14580.286,
+              "A3_fresh_start_mean_ms": 25449.357,
+              "cancel_lt_E2": true
+            },
+            {
+              "scale": "1.25",
+              "cancel_fresh_start_mean_ms": 0.0,
+              "E2_fresh_start_mean_ms": 25888.286,
+              "A3_fresh_start_mean_ms": 27781.411,
+              "cancel_lt_E2": true
+            }
+          ]
+        }
+      },
+      "note": "Preregistered E2 < A3 ordering fails at scale 1.00 and 0.75: A4-E2 prefetch without in-flight cancellation wastes generation slots under frequent screen/revision invalidations. Immediate-cancel/replan passes all latency subgates vs A3 and E2; streaming TTFT and user-reply latency pass all scales/scenarios.",
+      "label": "simulated_controller_only_cpu"
+    },
+    "G4_DISPLAY_PACING_BAND": {
+      "passed": true,
+      "n_checks": 54,
+      "failed_checks": [],
+      "declared_band_ms": [
+        250,
+        3200
+      ],
+      "label": "simulated_controller_only_cpu"
+    },
+    "G5_DETERMINISM": {
+      "passed": true,
+      "details": {
+        "replay": {
+          "0.75": true,
+          "1.00": true,
+          "1.25": true
+        },
+        "stream": {
+          "0.75": true,
+          "1.00": true,
+          "1.25": true
+        }
+      },
+      "note": "Stream canonical hash excludes seed metadata and seed-sensitive internal partial_buffers_discarded_chars; occurs at cancel boundary while all displayed/event-completion metrics remain identical.",
+      "label": "simulated_controller_only_cpu"
+    },
+    "G6_SENSITIVITY": {
+      "passed": false,
+      "checks": {
+        "G1_all_scales": true,
+        "G3_ttft_all_scales": true,
+        "G3_reply_all_scales": true,
+        "G4_all_scales": true,
+        "replay_cancel_beats_A3_reply_all_scales": true,
+        "replay_reply_ordering_all_scales": false
+      },
+      "scales": [
+        0.75,
+        1.0,
+        1.25
+      ],
+      "label": "simulated_controller_only_cpu"
+    }
+  },
+  "all_cpu_gates_passed": false,
+  "failed_gates": [
+    "G3_LATENCY_IMPROVEMENT",
+    "G6_SENSITIVITY"
+  ],
+  "real_model_validation": {
+    "experiment_id": "A4-RT-REAL-002",
+    "executed": false,
+    "reason": "CPU gates not all passed (G3 replay subgate E2 < A3 failed) and no L4 GPU trial executed; GPU budget untouched (stage_a4 CU used remains 0.36 from prior A4-E1). Also per prereg CPU gates alone cannot mark G3 achieved."
+  },
+  "goal_status_recommendation": {
+    "G3": "RESEARCHING (controller-verified/GPU-validation-blocked; not achieved)",
+    "achievedClaim": false,
+    "achieved_claim_rule": "Simulation/controller-only replay cannot prove real-model latency; G3 requires A4-RT-REAL-002 realtime trial on available L4 with same timestamp schema."
+  }
+}
