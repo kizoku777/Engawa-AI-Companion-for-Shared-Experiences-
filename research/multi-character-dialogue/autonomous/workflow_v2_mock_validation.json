@@ -1,0 +1,101 @@
+{
+  "normal": {
+    "runId": "f25bfd5816002e71935ff1859b8b0ef4",
+    "status": "completed",
+    "result": {
+      "workflow": "engawa-autonomous-research-v2",
+      "version": 2,
+      "mode": "mock-test",
+      "scenario": "normal",
+      "runKey": "v2-normal-1797911317",
+      "outcome": "completed",
+      "score": {
+        "score": 4,
+        "passed": true,
+        "reason": "mock evaluation passed"
+      },
+      "retried": false,
+      "attempts": 1,
+      "stored": {
+        "key": "engawa-autonomous-research/mock/v2-normal-1797911317",
+        "previous": 0,
+        "value": 1
+      },
+      "parallel": [
+        "dialogue_researcher",
+        "runtime_engineer"
+      ],
+      "cleanupLog": "C:\\Users\\junca\\.t3\\workflows\\engawa-autonomous-research.cleanup.jsonl"
+    },
+    "detail": null
+  },
+  "eval-fail": {
+    "runId": "a49cf83afe11407a941f0a3af639cb0f",
+    "status": "completed",
+    "result": {
+      "workflow": "engawa-autonomous-research-v2",
+      "version": 2,
+      "mode": "mock-test",
+      "scenario": "eval-fail",
+      "runKey": "v2-evalfail-1797911317",
+      "outcome": "completed",
+      "score": {
+        "score": 4,
+        "passed": true,
+        "reason": "mock retry evaluation passed"
+      },
+      "retried": true,
+      "attempts": 2,
+      "stored": {
+        "key": "engawa-autonomous-research/mock/v2-evalfail-1797911317",
+        "previous": 0,
+        "value": 1
+      },
+      "parallel": [
+        "dialogue_researcher",
+        "runtime_engineer"
+      ],
+      "cleanupLog": "C:\\Users\\junca\\.t3\\workflows\\engawa-autonomous-research.cleanup.jsonl"
+    },
+    "detail": null
+  },
+  "eval-fail-hard": {
+    "runId": "aa2bbab89e6a2ca984a9138d52f9343e",
+    "status": "stopped",
+    "result": null,
+    "detail": "evaluation_failed_after_retries: mock hard failure"
+  },
+  "budget-stop": {
+    "runId": "cc8f7608584e2903c88bdfeb9019d0be",
+    "status": "stopped",
+    "result": null,
+    "detail": "budget_exhausted: mock GPU CU cap reached (80 CU)"
+  },
+  "token-budget-stop": {
+    "runId": "dcfc76e961432dbf6a252f71b4c6b819",
+    "status": "stopped",
+    "result": null,
+    "detail": "token_budget_exhausted: mock research token cap reached"
+  },
+  "resume": {
+    "runId": "ee7ef3a6ca40a985481ce59f312373f1",
+    "before": "paused",
+    "resumeRc": 0,
+    "after": "completed",
+    "result": {
+      "workflow": "engawa-autonomous-research-v2",
+      "version": 2,
+      "mode": "mock-test",
+      "scenario": "resume",
+      "runKey": "v2-resume-1797911317",
+      "outcome": "completed",
+      "resumed": "resumed-ok",
+      "stored": {
+        "key": "engawa-autonomous-research/mock/v2-resume-1797911317",
+        "previous": 0,
+        "value": 1
+      },
+      "cleanupLog": "C:\\Users\\junca\\.t3\\workflows\\engawa-autonomous-research.cleanup.jsonl"
+    }
+  }
+}

@@ -1,0 +1,246 @@
+{
+  "run": {
+    "runId": "5182502c8256cb3170eabfb764fa8cee",
+    "workflow": "engawa-autonomous-research",
+    "version": 2,
+    "title": "Engawa autonomous research v2: research-cycle",
+    "status": "waiting",
+    "detail": "agent research-1",
+    "result": null,
+    "pauses": 0,
+    "retired": false,
+    "resumesAt": null,
+    "parentRunId": null,
+    "parentStep": null,
+    "tags": [
+      "engawa",
+      "research",
+      "v2",
+      "research-cycle"
+    ],
+    "startedAt": "2026-12-22T03:49:31.678Z",
+    "updatedAt": "2026-12-22T03:50:06.217Z",
+    "endedAt": null
+  },
+  "steps": [
+    {
+      "name": "@pool:engawa-autonomous-research",
+      "kind": "queue",
+      "status": "completed",
+      "attempts": 1,
+      "detail": null,
+      "threadId": null,
+      "environmentId": null,
+      "result": null,
+      "said": null,
+      "startedAt": "2026-12-22T03:49:31.694Z",
+      "endedAt": "2026-12-22T03:49:31.708Z"
+    },
+    {
+      "name": "policy",
+      "kind": "step",
+      "status": "completed",
+      "attempts": 1,
+      "detail": null,
+      "threadId": null,
+      "environmentId": null,
+      "result": {
+        "workflow": "engawa-autonomous-research-v2",
+        "version": 2,
+        "mode": "research-cycle",
+        "modelPolicy": {
+          "primary": {
+            "instanceId": "opencode",
+            "model": "opencode-go/deepseek-v4.1-flash"
+          },
+          "independentEvaluator": {
+            "instanceId": "antigravity",
+            "model": "gemini-4-neon"
+          },
+          "evaluatorFallback": {
+            "instanceId": "opencode",
+            "model": "opencode-go/deepseek-v4.1-flash"
+          },
+          "fallbackToOtherModels": false,
+          "fallbackOnlyForEvaluatorWhenAntigravityUnavailable": true,
+          "extraBillingAllowed": false,
+          "paidExternalApiAllowed": false,
+          "colabGpuAllowedWithoutApproval": true,
+          "note": "v2: no silent model fallback; evaluator prefers available Antigravity Neon (gemini-4-neon) and explicitly records fallback if unavailable. No paid API."
+        },
+        "budgetPolicy": {
+          "gpuCapCu": 80,
+          "reserveMinCu": 30,
+          "tokenCap": 1000000000,
+          "paidApiUsd": 0,
+          "noAdditionalCuPurchase": true
+        },
+        "roleModels": {
+          "director": {
+            "instanceId": "opencode",
+            "model": "opencode-go/deepseek-v4.1-flash"
+          },
+          "researcher": {
+            "instanceId": "opencode",
+            "model": "opencode-go/deepseek-v4.1-flash"
+          },
+          "evaluator": {
+            "instanceId": "antigravity",
+            "model": "gemini-4-neon"
+          },
+          "evaluatorFallback": {
+            "instanceId": "opencode",
+            "model": "opencode-go/deepseek-v4.1-flash"
+          }
+        },
+        "repo": "C:/Users/junca/.t3/worktrees/engawa-dev/engawa-multi-character-dialogue"
+      },
+      "said": null,
+      "startedAt": "2026-12-22T03:49:31.737Z",
+      "endedAt": "2026-12-22T03:49:31.737Z"
+    },
+    {
+      "name": "load-ledgers",
+      "kind": "step",
+      "status": "completed",
+      "attempts": 1,
+      "detail": null,
+      "threadId": null,
+      "environmentId": null,
+      "result": "{\"rd\":\"C:\\\\Users\\\\junca\\\\.t3\\\\worktrees\\\\engawa-dev\\\\engawa-multi-character-dialogue\\\\research\\\\multi-character-dialogue\",\"goals\":{\"schema\":\"engawa-goal-registry-v1\",\"updated\":\"2026-12-22T11:52:00+09:00\",\"branch\":\"research/multi-character-dialogue\",\"base_commit\":\"aa8073f73dda28f78c8db049116c9b6f2c671ed0\",\"status_values\":[\"NOT_STARTED\",\"RESEARCHING\",\"IMPLEMENTED\",\"VERIFIED\",\"FAILED\",\"BLOCKED\",\"ACHIEVED\"],\"policies\":{\"no_achieved_without_independent_verification\":true,\"human_eval_device_real_api_are_blocked_not_achieved\":true,\"paid_api_calls\":0,\"gpu_total_budget_cu\":80,\"gpu_reserve_min_cu\":30,\"token_total_budget\":1000000000,\"irodori_tts\":false,\"main_merge_allowed\":false},\"goals\":[{\"id\":\"G1\",\"title\":\"自然な日本語会話\",\"status\":\"RESEARCHING\",\"achievement_criteria\":\"Independent judge and blind human raters show natural Japanese at least on par with C_normal baseline; no example mimicry; no incoherent/repetitive failures.\",\"current_measurement\":\"A3 Pilot: example mimicry 0% (A2 23.99%), context-specific 55.73%, but independent Qwen2.5-14B judge overall 3.25 vs C_normal 3.50 (n=16). Human evaluation 0. Realtime 30.35min completed but repetitive loops observed.\",\"comparison_baseline\":\"A2 realtime log: example share 23.99%, fixed A-first 100%, parser defaults emotion/timing/reply_to.\",\"evidence_files\":[\"stage_a3/A3_BASELINE_FAILURES.json\",\"stage_a3/CONTINUOUS_DIALOGUE_REPORT.md\",\"stage_a3/results/continuous_metrics.json\",\"stage_a3/results/realtime_metrics.json\"],\"unresolved_problems\":[\"D_continuous judge overall below C_normal\",\"Human naturalness evaluation not performed\",\"Teacher JSON truncation / fragment recovery\",\"Paraphrase repetition remains\"],\"next_experiment\":\"A4 fresh-context prompt/architecture comparison (C_normal vs D_A3 vs D_A4) with fixed independent judge rubric and human-ready blind sheet.\",\"owner\":\"Dialogue Researcher + Independent Auditor\",\"budget\":{\"gpu_cu_planned\":1.5,\"tokens_planned\":150000,\"status\":\"within 80 CU / 1B\"}},{\"id\":\"G2\",\"title\":\"複数キャラクターの面白い掛け合い\",\"status\":\"RESEARCHING\",\"achievement_criteria\":\"Independent/human banter ratings significantly improve over baseline; boke/tsukkomi/joke_react are semantically appropriate and non-repetitive.\",\"current_measurement\":\"A3 judge joke_fresh 2.125, interaction 3.562 (C 2.188/3.625); kinds boke29/tsukkomi30/joke_react21 in D but semantic label validity not human-verified; realtime repetition loop.\",\"comparison_baseline\":\"A2 fixed template lines / weak ack; A3 state engine adds kinds but no judge win.\",\"evidence_files\":[\"stage_a3/CONTINUOUS_DIALOGUE_REPORT.md\",\"stage_a3/TURN_TAKING_REPORT.md\",\"stage_a3/PREFERENCE_LEARNING_REPORT.md\"],\"unresolved_problems\":[\"No statistically meaningful improvement in fresh independent evaluation\",\"Semantic repetition (socks/key/door loop)\",\"Preference learner overfits small synthetic labels\"],\"next_experiment\":\"A4_D prompt variants: concise banter-first, anti-repetition, forced new angle; evaluate with fixed judge + pairwise preference on fresh contexts.\",\"owner\":\"Dialogue Researcher\",\"budget\":{\"gpu_cu_planned\":1.5,\"tokens_planned\":150000,\"status\":\"planned\"}},{\"id\":\"G3\",\"title\":\"軽快な発話テンポ\",\"status\":\"RESEARCHING\",\"achievement_criteria\":\"Substantially lower response latency and appropriate display pacing without stale lines; measured separately from model generation time.\",\"current_measurement\":\"Realtime a3d: 43 blocking calls, mean generation 38.28s/call (min 28.4 max 42.81), 90.4% wall time in generation; display gaps clamped 0.7-4.5s. No token-streaming.\",\"comparison_baseline\":\"A2 realtime 642 lines with per-event generation; A3 fewer lines (90) due blocking queue.\",\"evidence_files\":[\"stage_a3/GAME_COMMENTARY_REPORT.md\",\"stage_a3/results/realtime_metrics.json\"],\"unresolved_problems\":[\"Generation blocking prevents natural tempo\",\"No streaming TTFT measurement\",\"User waits 32-99s for responses in some cases\"],\"next_experiment\":\"A4-RT: prefetch/background generation while displaying + immediate user-interrupt replan + 3-event batch / token streaming prototype; measure latency and stale rate.\",\"owner\":\"Runtime Engineer\",\"budget\":{\"gpu_cu_planned\":1,\"tokens_planned\":150000,\"status\":\"planned\"}},{\"id\":\"G4\",\"title\":\"自然な発話権移動、相槌、沈黙\",\"status\":\"IMPLEMENTED\",\"achievement_criteria\":\"Turn-taking patterns, backchannels, interruptions and silence are natural under independent/human evaluation; not forced alternation or forced 50:50.\",\"current_measurement\":\"A3 pilot: B-first 56.25%, same-speaker transition 4.17%; realtime A-first 13.3%, same-speaker 13.75%, silence 9 (all casual). Human evaluation not done.\",\"comparison_baseline\":\"A2 fixed A-first 100%, no silence/backchannel in realtime.\",\"evidence_files\":[\"stage_a3/TURN_TAKING_REPORT.md\",\"stage_a3/GAME_COMMENTARY_REPORT.md\",\"stage_a3/results/continuous_metrics.json\"],\"unresolved_problems\":[\"Backchannel type not systematically modeled\",\"Silence timing/naturalness unverified\",\"4.17% may be below target range in pilot\"],\"next_experiment\":\"A4 dialogue prompt/state experiment includes explicit backchannel/silence decision and naturalness judge; keep no forced ratios.\",\"owner\":\"Dialogue Researcher\",\"budget\":{\"gpu_cu_planned\":0.5,\"tokens_planned\":50000,\"status\":\"planned\"}},{\"id\":\"G5\",\"title\":\"ユーザーを含む3者会話\",\"status\":\"RESEARCHING\",\"achievement_criteria\":\"User utterances are answered accurately and promptly (>=70% semantic responses by independent judge/human), with no stale pre-interrupt lines dominating.\",\"current_measurement\":\"A3 pilot explicit reply_to=user 3/12; realtime a3d 14 interrupts: 9/14 turns had >=1 explicit reply marker (raw_preview lower bound), latency 0.03-99.17s, stale lines 1-4; harness immediate replan not wired in stored log.\",\"comparison_baseline\":\"A2 weak ack condition `or len(text)>0`, reply_to=user 0/37.\",\"evidence_files\":[\"stage_a3/TURN_TAKING_REPORT.md\",\"stage_a3/GAME_COMMENTARY_REPORT.md\",\"stage_a3/results/realtime_metrics.json\"],\"unresolved_problems\":[\"Response latency and stale queue\",\"Semantic answer quality inconsistent\",\"True 3-party multi-turn evaluation absent\",\"Judge user_reply was always null in A3 judge run\"],\"next_experiment\":\"A4 user-interrupt focused experiment + fixed judge user_reply rubric + immediate replan in runtime prototype; run 14-20 controlled user turns.\",\"owner\":\"Dialogue Researcher + Runtime Engineer\",\"budget\":{\"gpu_cu_planned\":1,\"tokens_planned\":100000,\"status\":\"planned\"}},{\"id\":\"G6\",\"title\":\"キャラクターごとの人格と価値観\",\"status\":\"IMPLEMENTED\",\"achievement_criteria\":\"Personas/values remain consistent and distinguishable in blind evaluation; not merely explicit name/phrase mimicry.\",\"current_measurement\":\"A3 judge persona_consistency D 4.688 / C 4.812 (ceiling effect); A2 identity tests above chance; A3 persona state included in prompt.\",\"comparison_baseline\":\"A2 identity tests dev/test ~0.73 A/B, pair 0.48/0.58; A3 personas in state engine.\",\"evidence_files\":[\"stage_a3/CONTINUOUS_DIALOGUE_REPORT.md\",\"stage_a2/CHARACTER_PERSONALITY_REPORT.md\"],\"unresolved_problems\":[\"Human blind persona evaluation absent\",\"Judge scores compressed near ceiling\",\"Values/opinions conflict driven by authored contexts\"],\"next_experiment\":\"Add value-conflict hard subset to A4 dialogue evaluation; keep human blind sheet for G6/G2.\",\"owner\":\"Social Intelligence Researcher\",\"budget\":{\"gpu_cu_planned\":0.5,\"tokens_planned\":40000,\"status\":\"planned\"}},{\"id\":\"G7\",\"title\":\"長期的な関係性の変化\",\"status\":\"IMPLEMENTED\",\"achievement_criteria\":\"Relationship state changes naturally over days/months without forced monotonic increase; verified by human/independent rubric and non-forgetting tests.\",\"current_measurement\":\"3 pairs x day 1/7/30/90/180; bounded 0-1; non-monotonic day30 -0.021 due authored event schedule; not emergent from dialogue inference.\",\"comparison_baseline\":\"A2 independent day attributes only; no sequential state carry.\",\"evidence_files\":[\"stage_a3/LONG_TERM_RELATIONSHIP_REPORT.md\",\"stage_a3/results/longterm_metrics.json\"],\"unresolved_problems\":[\"Relationship updates authored, not inferred from text\",\"day180 one pair generated 0 …",
+      "said": null,
+      "startedAt": "2026-12-22T03:49:31.741Z",
+      "endedAt": "2026-12-22T03:49:31.743Z"
+    },
+    {
+      "name": "start-ms",
+      "kind": "step",
+      "status": "completed",
+      "attempts": 1,
+      "detail": null,
+      "threadId": null,
+      "environmentId": null,
+      "result": 1797911371749,
+      "said": null,
+      "startedAt": "2026-12-22T03:49:31.748Z",
+      "endedAt": "2026-12-22T03:49:31.749Z"
+    },
+    {
+      "name": "now-1",
+      "kind": "step",
+      "status": "completed",
+      "attempts": 1,
+      "detail": null,
+      "threadId": null,
+      "environmentId": null,
+      "result": 1797911371753,
+      "said": null,
+      "startedAt": "2026-12-22T03:49:31.753Z",
+      "endedAt": "2026-12-22T03:49:31.753Z"
+    },
+    {
+      "name": "load-ledgers-c1",
+      "kind": "step",
+      "status": "completed",
+      "attempts": 1,
+      "detail": null,
+      "threadId": null,
+      "environmentId": null,
+      "result": "{\"rd\":\"C:\\\\Users\\\\junca\\\\.t3\\\\worktrees\\\\engawa-dev\\\\engawa-multi-character-dialogue\\\\research\\\\multi-character-dialogue\",\"goals\":{\"schema\":\"engawa-goal-registry-v1\",\"updated\":\"2026-12-22T11:52:00+09:00\",\"branch\":\"research/multi-character-dialogue\",\"base_commit\":\"aa8073f73dda28f78c8db049116c9b6f2c671ed0\",\"status_values\":[\"NOT_STARTED\",\"RESEARCHING\",\"IMPLEMENTED\",\"VERIFIED\",\"FAILED\",\"BLOCKED\",\"ACHIEVED\"],\"policies\":{\"no_achieved_without_independent_verification\":true,\"human_eval_device_real_api_are_blocked_not_achieved\":true,\"paid_api_calls\":0,\"gpu_total_budget_cu\":80,\"gpu_reserve_min_cu\":30,\"token_total_budget\":1000000000,\"irodori_tts\":false,\"main_merge_allowed\":false},\"goals\":[{\"id\":\"G1\",\"title\":\"自然な日本語会話\",\"status\":\"RESEARCHING\",\"achievement_criteria\":\"Independent judge and blind human raters show natural Japanese at least on par with C_normal baseline; no example mimicry; no incoherent/repetitive failures.\",\"current_measurement\":\"A3 Pilot: example mimicry 0% (A2 23.99%), context-specific 55.73%, but independent Qwen2.5-14B judge overall 3.25 vs C_normal 3.50 (n=16). Human evaluation 0. Realtime 30.35min completed but repetitive loops observed.\",\"comparison_baseline\":\"A2 realtime log: example share 23.99%, fixed A-first 100%, parser defaults emotion/timing/reply_to.\",\"evidence_files\":[\"stage_a3/A3_BASELINE_FAILURES.json\",\"stage_a3/CONTINUOUS_DIALOGUE_REPORT.md\",\"stage_a3/results/continuous_metrics.json\",\"stage_a3/results/realtime_metrics.json\"],\"unresolved_problems\":[\"D_continuous judge overall below C_normal\",\"Human naturalness evaluation not performed\",\"Teacher JSON truncation / fragment recovery\",\"Paraphrase repetition remains\"],\"next_experiment\":\"A4 fresh-context prompt/architecture comparison (C_normal vs D_A3 vs D_A4) with fixed independent judge rubric and human-ready blind sheet.\",\"owner\":\"Dialogue Researcher + Independent Auditor\",\"budget\":{\"gpu_cu_planned\":1.5,\"tokens_planned\":150000,\"status\":\"within 80 CU / 1B\"}},{\"id\":\"G2\",\"title\":\"複数キャラクターの面白い掛け合い\",\"status\":\"RESEARCHING\",\"achievement_criteria\":\"Independent/human banter ratings significantly improve over baseline; boke/tsukkomi/joke_react are semantically appropriate and non-repetitive.\",\"current_measurement\":\"A3 judge joke_fresh 2.125, interaction 3.562 (C 2.188/3.625); kinds boke29/tsukkomi30/joke_react21 in D but semantic label validity not human-verified; realtime repetition loop.\",\"comparison_baseline\":\"A2 fixed template lines / weak ack; A3 state engine adds kinds but no judge win.\",\"evidence_files\":[\"stage_a3/CONTINUOUS_DIALOGUE_REPORT.md\",\"stage_a3/TURN_TAKING_REPORT.md\",\"stage_a3/PREFERENCE_LEARNING_REPORT.md\"],\"unresolved_problems\":[\"No statistically meaningful improvement in fresh independent evaluation\",\"Semantic repetition (socks/key/door loop)\",\"Preference learner overfits small synthetic labels\"],\"next_experiment\":\"A4_D prompt variants: concise banter-first, anti-repetition, forced new angle; evaluate with fixed judge + pairwise preference on fresh contexts.\",\"owner\":\"Dialogue Researcher\",\"budget\":{\"gpu_cu_planned\":1.5,\"tokens_planned\":150000,\"status\":\"planned\"}},{\"id\":\"G3\",\"title\":\"軽快な発話テンポ\",\"status\":\"RESEARCHING\",\"achievement_criteria\":\"Substantially lower response latency and appropriate display pacing without stale lines; measured separately from model generation time.\",\"current_measurement\":\"Realtime a3d: 43 blocking calls, mean generation 38.28s/call (min 28.4 max 42.81), 90.4% wall time in generation; display gaps clamped 0.7-4.5s. No token-streaming.\",\"comparison_baseline\":\"A2 realtime 642 lines with per-event generation; A3 fewer lines (90) due blocking queue.\",\"evidence_files\":[\"stage_a3/GAME_COMMENTARY_REPORT.md\",\"stage_a3/results/realtime_metrics.json\"],\"unresolved_problems\":[\"Generation blocking prevents natural tempo\",\"No streaming TTFT measurement\",\"User waits 32-99s for responses in some cases\"],\"next_experiment\":\"A4-RT: prefetch/background generation while displaying + immediate user-interrupt replan + 3-event batch / token streaming prototype; measure latency and stale rate.\",\"owner\":\"Runtime Engineer\",\"budget\":{\"gpu_cu_planned\":1,\"tokens_planned\":150000,\"status\":\"planned\"}},{\"id\":\"G4\",\"title\":\"自然な発話権移動、相槌、沈黙\",\"status\":\"IMPLEMENTED\",\"achievement_criteria\":\"Turn-taking patterns, backchannels, interruptions and silence are natural under independent/human evaluation; not forced alternation or forced 50:50.\",\"current_measurement\":\"A3 pilot: B-first 56.25%, same-speaker transition 4.17%; realtime A-first 13.3%, same-speaker 13.75%, silence 9 (all casual). Human evaluation not done.\",\"comparison_baseline\":\"A2 fixed A-first 100%, no silence/backchannel in realtime.\",\"evidence_files\":[\"stage_a3/TURN_TAKING_REPORT.md\",\"stage_a3/GAME_COMMENTARY_REPORT.md\",\"stage_a3/results/continuous_metrics.json\"],\"unresolved_problems\":[\"Backchannel type not systematically modeled\",\"Silence timing/naturalness unverified\",\"4.17% may be below target range in pilot\"],\"next_experiment\":\"A4 dialogue prompt/state experiment includes explicit backchannel/silence decision and naturalness judge; keep no forced ratios.\",\"owner\":\"Dialogue Researcher\",\"budget\":{\"gpu_cu_planned\":0.5,\"tokens_planned\":50000,\"status\":\"planned\"}},{\"id\":\"G5\",\"title\":\"ユーザーを含む3者会話\",\"status\":\"RESEARCHING\",\"achievement_criteria\":\"User utterances are answered accurately and promptly (>=70% semantic responses by independent judge/human), with no stale pre-interrupt lines dominating.\",\"current_measurement\":\"A3 pilot explicit reply_to=user 3/12; realtime a3d 14 interrupts: 9/14 turns had >=1 explicit reply marker (raw_preview lower bound), latency 0.03-99.17s, stale lines 1-4; harness immediate replan not wired in stored log.\",\"comparison_baseline\":\"A2 weak ack condition `or len(text)>0`, reply_to=user 0/37.\",\"evidence_files\":[\"stage_a3/TURN_TAKING_REPORT.md\",\"stage_a3/GAME_COMMENTARY_REPORT.md\",\"stage_a3/results/realtime_metrics.json\"],\"unresolved_problems\":[\"Response latency and stale queue\",\"Semantic answer quality inconsistent\",\"True 3-party multi-turn evaluation absent\",\"Judge user_reply was always null in A3 judge run\"],\"next_experiment\":\"A4 user-interrupt focused experiment + fixed judge user_reply rubric + immediate replan in runtime prototype; run 14-20 controlled user turns.\",\"owner\":\"Dialogue Researcher + Runtime Engineer\",\"budget\":{\"gpu_cu_planned\":1,\"tokens_planned\":100000,\"status\":\"planned\"}},{\"id\":\"G6\",\"title\":\"キャラクターごとの人格と価値観\",\"status\":\"IMPLEMENTED\",\"achievement_criteria\":\"Personas/values remain consistent and distinguishable in blind evaluation; not merely explicit name/phrase mimicry.\",\"current_measurement\":\"A3 judge persona_consistency D 4.688 / C 4.812 (ceiling effect); A2 identity tests above chance; A3 persona state included in prompt.\",\"comparison_baseline\":\"A2 identity tests dev/test ~0.73 A/B, pair 0.48/0.58; A3 personas in state engine.\",\"evidence_files\":[\"stage_a3/CONTINUOUS_DIALOGUE_REPORT.md\",\"stage_a2/CHARACTER_PERSONALITY_REPORT.md\"],\"unresolved_problems\":[\"Human blind persona evaluation absent\",\"Judge scores compressed near ceiling\",\"Values/opinions conflict driven by authored contexts\"],\"next_experiment\":\"Add value-conflict hard subset to A4 dialogue evaluation; keep human blind sheet for G6/G2.\",\"owner\":\"Social Intelligence Researcher\",\"budget\":{\"gpu_cu_planned\":0.5,\"tokens_planned\":40000,\"status\":\"planned\"}},{\"id\":\"G7\",\"title\":\"長期的な関係性の変化\",\"status\":\"IMPLEMENTED\",\"achievement_criteria\":\"Relationship state changes naturally over days/months without forced monotonic increase; verified by human/independent rubric and non-forgetting tests.\",\"current_measurement\":\"3 pairs x day 1/7/30/90/180; bounded 0-1; non-monotonic day30 -0.021 due authored event schedule; not emergent from dialogue inference.\",\"comparison_baseline\":\"A2 independent day attributes only; no sequential state carry.\",\"evidence_files\":[\"stage_a3/LONG_TERM_RELATIONSHIP_REPORT.md\",\"stage_a3/results/longterm_metrics.json\"],\"unresolved_problems\":[\"Relationship updates authored, not inferred from text\",\"day180 one pair generated 0 …",
+      "said": null,
+      "startedAt": "2026-12-22T03:49:31.763Z",
+      "endedAt": "2026-12-22T03:49:31.765Z"
+    },
+    {
+      "name": "checkpoint-1",
+      "kind": "step",
+      "status": "completed",
+      "attempts": 1,
+      "detail": null,
+      "threadId": null,
+      "environmentId": null,
+      "result": "",
+      "said": null,
+      "startedAt": "2026-12-22T03:49:31.770Z",
+      "endedAt": "2026-12-22T03:49:31.771Z"
+    },
+    {
+      "name": "triage-1",
+      "kind": "agent",
+      "status": "completed",
+      "attempts": 1,
+      "detail": null,
+      "threadId": "workflow:985006e4656fd04e1488920813a17bdd14d3a42d6d4e323e58ceae2e8c3bb54b",
+      "environmentId": null,
+      "result": {
+        "selectedGoal": "G3",
+        "rationale": "G3 (軽快な発話テンポ) is the only eligible RESEARCHING goal and directly covers the measured failure: blocking generation (mean 38.28s/call, 90.4% wall time) and user-response waits up to 99.17s with stale pre-reply lines. Prior attempt A4-E2-PROTO only proved the prefetch/immediate-interrupt controller in 6 mock unit tests, and A4-E1 was blocked by GPU infrastructure (T4 OOM/bf16 slow, L4 allocation hung), so the proposed A4-RT (non-blocking prefetch + streaming TTFT + user-interrupt replan) still lacked any real model/timing run. Alternative approach: decouple G3 measurement from GPU availability by using CPU-only local inference with a small quantized open-weight model (no GPU, no paid API) plus a deterministic trace-replay timing harness that replays the A3 realtime log with the new async/streaming controller. This measures real TTFT/token cadence/interrupt latency on CPU (clearly scoped as a small-model latency prototype, not a quality claim) and separately validates stale-rate/display-gap behavior under controlled latency distributions. If CPU throughput is too low even at 0.5B-1.5B Q4, fall back to the trace-replay harness for controller correctness and mark real-model latency measurement BLOCKED rather than claiming improvement.",
+        "experiments": [
+          "A4-RT-CPU-001: run stage_a4 prefetch controller against a CPU-only local small quantized model (Qwen2.5-0.5B/1.5B GGUF via llama.cpp, no GPU/paid API) on a fixed ~5-min replay scenario with compact 3-event schema and token streaming; measure TTFT, inter-display gap, strict parse rate, user-interrupt-to-first-relevant-line latency, and stale displayed lines; compare async prefetch+streaming vs blocking baseline; no quality claim.",
+          "A4-RT-TRACE-001: deterministic trace-replay timing simulator (mock engine, parameterized by A3 measured 28-43s latency and token streaming offsets) re-running A3's 14 user interrupts and screen-change events through PrefetchController; assert stale displayed rate, queued-line discard counts, display gaps, and replan latency. Label all results as simulated.",
+          "A4-RT-INT-001: integrate PrefetchController epoch/invalidation logic with an adapter to the A3 realtime engine (or pure-Python shadow adapter) and add tests for token-stream partial display, interrupt cancellation, and screen-change invalidation; if Java path is touched, rerun JVM regression.",
+          "Decision gate: if CPU streaming still yields unusable TTFT (>10s median) at 0.5B Q4, record CPU path infeasible and rely on trace-replay only for controller validation; keep real-model latency as BLOCKED_CPU_INSUFFICIENT."
+        ],
+        "evidence": [
+          "GOAL_REGISTRY.json: G3 status RESEARCHING; next_experiment A4-RT prefetch/background generation + immediate user-interrupt replan + 3-event batch/token streaming; unresolved: blocking generation, no streaming TTFT measurement, 32-99s user waits.",
+          "EXPERIMENT_LEDGER.json A3-RT-001: 30.35min, 43 calls, 90 displayed, mean generation 38.28s, 16/43 strict JSON, 8 zero-parse, 14 stale replan discards.",
+          "EXPERIMENT_LEDGER.json A4-DIAG-001 / stage_a4/results/a3_realtime_diagnostics.json: user explicit latency n=9 mean 36.89s median 38.13 max 99.17s; stale pre-reply lines mean 0.86 max 4.",
+          "EXPERIMENT_LEDGER.json A4-E1-ATTEMPT: BLOCKED_GPU_INFRA, T4 OOM/bf16 slow, L4 allocation hung, 0 outputs, 0.36 CU spent.",
+          "EXPERIMENT_LEDGER.json A4-E2-PROTO and stage_a4/scripts/a4_prefetch_controller.py + test_a4_prefetch.py: 6/6 unit tests pass on mock engine, no model run; RESEARCH_STATE notes model_run not_run_gpu_blocked.",
+          "RESEARCH_STATE.json next_priority: implement A4-E2 prefetch/non-blocking + immediate user interrupt + 3-event compact schema test; GPU budgets: 12.46 CU used, 67.54 CU usable remaining, reserve 30 CU, paid API 0 calls/$0."
+        ],
+        "stopRecommended": false,
+        "stopReason": "G3 is not achieved: real streaming TTFT and interrupt latency under non-blocking generation have never been measured, and the CPU-only alternative has not yet been run. Stopping is premature while a no-GPU, no-paid-API experiment is feasible; only the real-model leg should be marked blocked if CPU throughput proves insufficient.",
+        "model": "DeepSeek V4.1 Flash 1214"
+      },
+      "said": "Submitted the G3 research selection as JSON.\n\n- **Goal:** G3 — 軽快な発話テンポ\n- **Approach:** CPU-only alternative to the GPU-blocked A4 path — small quantized local model with streaming/prefetch controller + deterministic trace-replay timing harness using A3 measured latency characteristics.\n- **Stop recommended:** No (feasible no-GPU experiment remains).\n- **Model:** DeepSeek V4.1 Flash 1214",
+      "startedAt": "2026-12-22T03:49:31.777Z",
+      "endedAt": "2026-12-22T03:50:06.063Z"
+    },
+    {
+      "name": "reserve-1",
+      "kind": "step",
+      "status": "completed",
+      "attempts": 1,
+      "detail": null,
+      "threadId": null,
+      "environmentId": null,
+      "result": {
+        "ok": true,
+        "gpuReserved": 0,
+        "tokenReserved": 250000,
+        "gpuNeed": 0,
+        "tokenNeed": 250000
+      },
+      "said": null,
+      "startedAt": "2026-12-22T03:50:06.070Z",
+      "endedAt": "2026-12-22T03:50:06.072Z"
+    },
+    {
+      "name": "@pool:engawa-research-gpu",
+      "kind": "queue",
+      "status": "completed",
+      "attempts": 1,
+      "detail": null,
+      "threadId": null,
+      "environmentId": null,
+      "result": null,
+      "said": null,
+      "startedAt": "2026-12-22T03:50:06.083Z",
+      "endedAt": "2026-12-22T03:50:06.102Z"
+    },
+    {
+      "name": "research-1",
+      "kind": "agent",
+      "status": "running",
+      "attempts": 1,
+      "detail": null,
+      "threadId": "workflow:0871ec7a22fa47400650ac4ef93673866e593f3837d5cfe5f9cbbe08d44f6b97",
+      "environmentId": null,
+      "result": null,
+      "said": null,
+      "startedAt": "2026-12-22T03:50:06.111Z",
+      "endedAt": null
+    }
+  ]
+}
