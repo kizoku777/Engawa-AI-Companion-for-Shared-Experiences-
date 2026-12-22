@@ -1,0 +1,75 @@
+{
+  "schema": "engawa_a3_token_usage_v1",
+  "generated_at_jst": "2026-12-22T10:58:25+09:00",
+  "budget": {
+    "stage_a3_token_cap_total": 1000000000,
+    "note": "total A3 tokens <= 1B instruction; measured subtotal far below cap; judge token counts not instrumented."
+  },
+  "separation": {
+    "training_data_generation_pilot": {
+      "records": 287,
+      "parsed_events": 899,
+      "tokens_in": 342350,
+      "tokens_out": 104704,
+      "generation_seconds": 1036.98,
+      "note": "lookahead is the retry run (teacher_runs2 identical copy, not double counted). An initial lookahead run truncated and was overwritten; its tokens were not logged separately and are omitted from the measured total."
+    },
+    "independent_evaluation_synthetic_judge": {
+      "preference_judge": {
+        "path": "results/preference_judge.jsonl",
+        "records": 120,
+        "parse_ok": 120,
+        "model": "Qwen/Qwen2.5-14B-Instruct",
+        "tokens_in": null,
+        "tokens_out": null,
+        "token_note": "NOT INSTRUMENTED: run_a3_judge.py did not accumulate tokenizer token counts. Raw output text avg chars=228.9; prompt includes rubric+candidate. Not included in measured token total.",
+        "role": "independent_evaluation_synthetic_not_human_gt"
+      },
+      "continuous_judge": {
+        "path": "results/continuous_judge.jsonl",
+        "records": 32,
+        "parse_ok": 32,
+        "model": "Qwen/Qwen2.5-14B-Instruct",
+        "tokens_in": null,
+        "tokens_out": null,
+        "token_note": "NOT INSTRUMENTED: run_a3_judge.py did not accumulate tokenizer token counts. Raw output text avg chars=236.4; prompt includes rubric+candidate. Not included in measured token total.",
+        "role": "independent_evaluation_synthetic_not_human_gt"
+      }
+    },
+    "runtime_demo_actual_wallclock": {
+      "path": "data/realtime/realtime.jsonl",
+      "kind": "actual_wallclock_runtime_demo_not_training",
+      "records_generation_calls": 43,
+      "displayed_events": 90,
+      "user_messages": 14,
+      "perception_events": 59,
+      "wall_minutes_observed": 1820.994,
+      "complete": true,
+      "tokens_in": 91688,
+      "tokens_out": 21663,
+      "note": "actual Qwen3-8B 4bit calls during 30-min real-time demo; tokens counted per logged generation record (input includes prompt/history, output includes generation)."
+    },
+    "model_training_tokens": {
+      "preference_ranker_training": {
+        "tokens": 0,
+        "note": "local CPU TF-IDF / e5-small embedding pairwise logistic; no LLM token consumption; e5 inputs not counted as API tokens"
+      }
+    },
+    "unique_vs_epoch": {
+      "unique_teacher_records": 287,
+      "unique_student_epochs": 0,
+      "note": "no SFT/LoRA epochs were run in A3; teacher records are unique; lookahead retry copy not double counted."
+    }
+  },
+  "measured_subtotal": {
+    "tokens_in": 434038,
+    "tokens_out": 126367,
+    "total": 560405,
+    "includes": "teacher_runs 4 files + realtime demo generations; excludes judge (not instrumented) and initial overwritten lookahead run."
+  },
+  "judge_not_instrumented": true,
+  "paid_api_tokens": {
+    "deepseek_api_calls": 0,
+    "cost_usd": 0
+  }
+}

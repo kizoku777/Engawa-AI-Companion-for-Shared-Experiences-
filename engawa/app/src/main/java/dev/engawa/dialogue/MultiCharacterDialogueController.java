@@ -14,6 +14,7 @@ public final class MultiCharacterDialogueController {
     private final DialogueMemoryStore memory = new DialogueMemoryStore(relationship, lookahead);
     private final SemanticDeltaReplanner replanner = new SemanticDeltaReplanner();
     private DialogueQualityStudent debugQualityStudent;
+    private A3ContinuousDialogueSession a3Session;
     private MultiSpeakerStreamParser parser;
     private long generationId = -1;
     private long worldRevision = 0;
@@ -80,6 +81,15 @@ public final class MultiCharacterDialogueController {
     public synchronized void offerLookahead(LookaheadQueue.Candidate c) { lookahead.offer(c); }
     /** Debug-only opt-in: attach the A2 distilled surface-text quality student (default null = disabled). */
     public synchronized void enableDebugQualityStudent(DialogueQualityStudent student) { this.debugQualityStudent = student; }
+    /**
+     * Debug-only opt-in A3 stateful multi-character session sharing this controller's single memory,
+     * relationship and lookahead state. Default behavior is unchanged until explicitly called.
+     */
+    public synchronized A3ContinuousDialogueSession a3Session(String personaA, String personaB) {
+        if (a3Session == null) a3Session = new A3ContinuousDialogueSession(personaA, personaB, memory, relationship, lookahead, output);
+        return a3Session;
+    }
+    public synchronized A3ContinuousDialogueSession a3SessionOrNull() { return a3Session; }
     /**
      * Offer a multi-line lookahead plan only if the opt-in A2 quality student accepts the whole dialogue.
      * Default behavior (student disabled) is unchanged. Returns true if offered.

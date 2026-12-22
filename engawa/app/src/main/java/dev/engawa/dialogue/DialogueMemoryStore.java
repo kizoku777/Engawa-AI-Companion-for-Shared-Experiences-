@@ -55,6 +55,39 @@ public final class DialogueMemoryStore {
         for (Entry e : retrieve(query)) sb.append('[').append(e.id).append("] ").append(e.kind).append(": ").append(e.text).append('\n');
         return sb.toString();
     }
+    /** A3: Japanese-unsegmented top-k retrieval by char-bigram overlap, reusing the same single memory store. */
+    public List<Entry> retrieveTopK(String query, int limit) {
+        java.util.Set<String> qg = bigrams(query == null ? "" : query);
+        List<Entry> candidates = new ArrayList<>();
+        for (Entry e : entries.values()) {
+            if (e.deleted || tombstones.containsKey(e.id) || tombstones.containsValue(hash(e.text))) continue;
+            candidates.add(e);
+        }
+        candidates.sort((a, b) -> {
+            double sa = overlap(qg, bigrams(a.text)) + ("inside_joke".equals(a.kind) ? 0.25 : 0.0) + ("shared_event".equals(a.kind) ? 0.08 : 0.0);
+            double sb = overlap(qg, bigrams(b.text)) + ("inside_joke".equals(b.kind) ? 0.25 : 0.0) + ("shared_event".equals(b.kind) ? 0.08 : 0.0);
+            int c = Double.compare(sb, sa); return c != 0 ? c : a.id.compareTo(b.id);
+        });
+        List<Entry> out = new ArrayList<>();
+        for (int i = 0; i < candidates.size() && out.size() < Math.max(1, limit); i++) out.add(candidates.get(i));
+        for (String kind : new String[]{"shared_event", "inside_joke"}) {
+            boolean has = false; for (Entry e : out) if (kind.equals(e.kind)) { has = true; break; }
+            if (!has) { for (Entry e : candidates) if (kind.equals(e.kind)) { if (out.size() >= limit) out.remove(out.size() - 1); out.add(e); break; } }
+        }
+        return out;
+    }
+    private static java.util.Set<String> bigrams(String s) {
+        String t = s.replaceAll("[\\s\\u3000]+", "");
+        java.util.Set<String> g = new java.util.HashSet<>();
+        if (t.length() < 2) { if (!t.isEmpty()) g.add(t); return g; }
+        for (int i = 0; i < t.length() - 1; i++) g.add(t.substring(i, i + 2));
+        return g;
+    }
+    private static double overlap(java.util.Set<String> a, java.util.Set<String> b) {
+        if (a.isEmpty() || b.isEmpty()) return 0.0;
+        int inter = 0; for (String x : a) if (b.contains(x)) inter++;
+        return (double) inter / (a.size() + b.size() - inter);
+    }
     public int deleteMemory(String id) {
         Entry target = entries.get(id); if (target == null) return 0;
         target.deleted = true; tombstones.put(id, hash(target.text));

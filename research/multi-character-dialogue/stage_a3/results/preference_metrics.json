@@ -1,0 +1,132 @@
+{
+  "n_candidates_with_judge": 120,
+  "splits": {
+    "train": 72,
+    "dev": 6,
+    "test": 42
+  },
+  "methods": {
+    "heuristic_surface": {
+      "dev": {
+        "n_contexts": 1,
+        "n_pairs": 5,
+        "pairwise_acc": 0.8,
+        "listwise_top1": null,
+        "n_top1": 0,
+        "mean_spearman": 0.4174
+      },
+      "test_sealed_once": {
+        "n_contexts": 7,
+        "n_pairs": 34,
+        "pairwise_acc": 0.5294,
+        "listwise_top1": null,
+        "n_top1": 0,
+        "mean_spearman": -0.1034
+      }
+    },
+    "tfidf_ridge": {
+      "train": {
+        "n_contexts": 12,
+        "n_pairs": 57,
+        "pairwise_acc": 1.0,
+        "listwise_top1": 1.0,
+        "n_top1": 2,
+        "mean_spearman": 0.7756
+      },
+      "dev": {
+        "n_contexts": 1,
+        "n_pairs": 5,
+        "pairwise_acc": 0.0,
+        "listwise_top1": null,
+        "n_top1": 0,
+        "mean_spearman": -0.6547
+      },
+      "test_sealed_once": {
+        "n_contexts": 7,
+        "n_pairs": 34,
+        "pairwise_acc": 0.5588,
+        "listwise_top1": null,
+        "n_top1": 0,
+        "mean_spearman": 0.0828
+      }
+    },
+    "tfidf_pairwise_logistic": {
+      "train": {
+        "n_contexts": 12,
+        "n_pairs": 57,
+        "pairwise_acc": 1.0,
+        "listwise_top1": 1.0,
+        "n_top1": 2,
+        "mean_spearman": 0.7756
+      },
+      "dev": {
+        "n_contexts": 1,
+        "n_pairs": 5,
+        "pairwise_acc": 0.6,
+        "listwise_top1": null,
+        "n_top1": 0,
+        "mean_spearman": 0.1309
+      },
+      "test_sealed_once": {
+        "n_contexts": 7,
+        "n_pairs": 34,
+        "pairwise_acc": 0.5882,
+        "listwise_top1": null,
+        "n_top1": 0,
+        "mean_spearman": 0.1352
+      }
+    },
+    "e5_ridge": {
+      "train": {
+        "n_contexts": 12,
+        "n_pairs": 57,
+        "pairwise_acc": 0.6316,
+        "listwise_top1": 0.0,
+        "n_top1": 2,
+        "mean_spearman": 0.1984
+      },
+      "dev": {
+        "n_contexts": 1,
+        "n_pairs": 5,
+        "pairwise_acc": 0.2,
+        "listwise_top1": null,
+        "n_top1": 0,
+        "mean_spearman": -0.3928
+      },
+      "test_sealed_once": {
+        "n_contexts": 7,
+        "n_pairs": 34,
+        "pairwise_acc": 0.5588,
+        "listwise_top1": null,
+        "n_top1": 0,
+        "mean_spearman": 0.0609
+      }
+    },
+    "e5_pairwise_logistic": {
+      "train": {
+        "n_contexts": 12,
+        "n_pairs": 57,
+        "pairwise_acc": 1.0,
+        "listwise_top1": 1.0,
+        "n_top1": 2,
+        "mean_spearman": 0.7756
+      },
+      "dev": {
+        "n_contexts": 1,
+        "n_pairs": 5,
+        "pairwise_acc": 0.2,
+        "listwise_top1": null,
+        "n_top1": 0,
+        "mean_spearman": -0.3928
+      },
+      "test_sealed_once": {
+        "n_contexts": 7,
+        "n_pairs": 34,
+        "pairwise_acc": 0.7059,
+        "listwise_top1": null,
+        "n_top1": 0,
+        "mean_spearman": 0.3227
+      }
+    }
+  }
+}

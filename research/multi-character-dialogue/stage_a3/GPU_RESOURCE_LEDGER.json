@@ -1,0 +1,44 @@
+{
+  "schema": "engawa_a3_gpu_resource_v1",
+  "generated_at_jst": "2026-12-22T10:58:25+09:00",
+  "baseline_before_a3_cu": 263.18,
+  "baseline_note": "balance before A3 extra GPU work (after Stage A2 stopped); from logs/cu_usage_log.jsonl",
+  "sessions": [
+    {
+      "session": "engawa-mcd-a3a",
+      "role": "teacher generation continuous/longterm/preference",
+      "cu_note": "combined a3a+a3b drop 263.18 -> 261.29 = 1.89 CU"
+    },
+    {
+      "session": "engawa-mcd-a3b",
+      "role": "independent judge + lookahead retry completed earlier",
+      "cu_note": "included in combined a3a+a3b drop"
+    },
+    {
+      "session": "engawa-mcd-a3c",
+      "role": "first realtime demo attempt (crashed at 0.41 min due to dict attribute bug)",
+      "cu_delta": 0.95
+    },
+    {
+      "session": "engawa-mcd-a3d",
+      "role": "final 30-min realtime demo Qwen3-8B 4bit",
+      "cu_delta": 1.37
+    }
+  ],
+  "a3_additional_cu": 4.21,
+  "a3_additional_cu_cap": 42.11,
+  "a3_additional_cu_within_cap": true,
+  "total_stage_gpu_cap_note": "A3 total <= 50 CU budget（A3追加42.11 CU上限）; A3 actual addition ~= a3_additional_cu; Stage A/A2 historical usage not re-counted here",
+  "final_balance_cu": 258.97,
+  "final_rate_cu_per_hr": 0.0,
+  "final_active_assignments": 0,
+  "reserve_min_cu": 30.0,
+  "reserve_ok": true,
+  "paid_api_usd": 0,
+  "rate_card_note": "Colab free L4 session observed rate ~2.73 CU/hr while active; free-tier CU balance observed via `colab --auth adc usage`",
+  "evidence": [
+    "stage_a3/logs/cu_usage_log.jsonl",
+    "stage_a3/logs/*download*.log",
+    "A3_FINAL verification command output recorded in FINAL_REPORT.md"
+  ]
+}

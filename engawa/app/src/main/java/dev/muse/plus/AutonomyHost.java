@@ -1024,4 +1024,20 @@ final class AutonomyHost {
         };
         return new dev.engawa.dialogue.MultiCharacterDialogueController(adapter);
     }
+
+    /**
+     * Debug-only default-OFF A3 stateful multi-character session entry point. Shares the same
+     * AutonomyHost ownership gate and SpeechOutputAdapter; returns null unless the debug flag is enabled.
+     */
+    static dev.engawa.dialogue.A3ContinuousDialogueSession multiCharacterA3Session(Store store, SpeechOutput output, String personaA, String personaB) {
+        if (output == null || !MultiCharacterFlags.enabled(store)) return null;
+        dev.engawa.dialogue.SpeechOutputAdapter adapter = new dev.engawa.dialogue.SpeechOutputAdapter() {
+            @Override public void present(dev.engawa.dialogue.DialogueEvent event) {
+                output.speak(event.text(), false, () -> {});
+            }
+            @Override public void cancelGeneration(long generationId) { output.stop(); }
+            @Override public void cancelAll() { output.stop(); }
+        };
+        return new dev.engawa.dialogue.MultiCharacterDialogueController(adapter).a3Session(personaA, personaB);
+    }
 }

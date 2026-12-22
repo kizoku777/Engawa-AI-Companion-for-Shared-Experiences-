@@ -1,0 +1,1720 @@
+{
+  "source": "C:\\Users\\junca\\.t3\\worktrees\\engawa-dev\\engawa-multi-character-dialogue\\research\\multi-character-dialogue\\stage_a3\\data\\realtime\\realtime.jsonl",
+  "complete": true,
+  "summary_wall_minutes_observed": 1820.994,
+  "observed_wall_seconds_from_log": 1820.99,
+  "observed_wall_minutes_from_log": 30.35,
+  "target_minutes": 30.05,
+  "ended_with_error": false,
+  "error": null,
+  "generation_calls": 43,
+  "tokens_in": 91688,
+  "tokens_out": 21663,
+  "generation_seconds_sum": 1645.83,
+  "generation_latency_s_mean": 38.28,
+  "generation_latency_s_min": 28.4,
+  "generation_latency_s_max": 42.81,
+  "n_requested_total": 196,
+  "n_parsed_total": 121,
+  "n_accepted_total": 106,
+  "parse_strict_json_object_ok_calls": 16,
+  "parse_not_strict_calls": 27,
+  "parse_zero_event_calls": 8,
+  "parse_partial_recovery_calls": 19,
+  "parse_note": "strict whole-JSON ok only for json_object format; fragment_objects/ndjson recovered complete events from truncated/malformed output; zero_event calls (mostly game phase n_requested=5) wasted tokens with no displayed event.",
+  "state_stats_from_summary": {
+    "generated": 106,
+    "displayed": 90,
+    "rejected_duplicate": 15,
+    "rejected_example": 0,
+    "discarded_replan": 14,
+    "kept_replan": 93,
+    "replans": 59,
+    "user_interrupts": 14,
+    "silence_events": 9
+  },
+  "undisplayed_at_end": 2,
+  "summary_field_note": "summary.json field 'wall_minutes_observed' contains SECONDS (1820.994 -> 30.35 min) due a naming bug in the demo script; analysis uses seconds.",
+  "displayed_total": 90,
+  "displayed_per_generation": 2.09,
+  "phases": {
+    "casual_chat": {
+      "displayed": 48,
+      "speaker_counts": {
+        "B": 22,
+        "A": 17,
+        "SILENCE": 9
+      },
+      "kind_counts": {
+        "question": 9,
+        "boke": 10,
+        "tsukkomi": 10,
+        "joke_react": 4,
+        "silence": 9,
+        "question/concerned": 1,
+        "boke/amused": 2,
+        "tsukkomi/annoyed": 1,
+        "joke_react/happy": 1,
+        "tsukkomi/deadpan": 1
+      },
+      "silence": 9,
+      "chars_mean": 23.0
+    },
+    "game_commentary": {
+      "displayed": 42,
+      "speaker_counts": {
+        "B": 23,
+        "A": 19
+      },
+      "kind_counts": {
+        "question": 5,
+        "boke": 11,
+        "tsukkomi": 11,
+        "joke_react": 1,
+        "question/suspicious": 2,
+        "boke/amused": 2,
+        "speech": 8,
+        "missing": 2
+      },
+      "silence": 0,
+      "chars_mean": 36.0
+    }
+  },
+  "first_speaker_by_generation": {
+    "B": 26,
+    "A": 4
+  },
+  "first_speaker_A_rate_by_generation": 0.1333,
+  "speaker_counts": {
+    "B": 45,
+    "A": 36,
+    "SILENCE": 9
+  },
+  "turn_kind_counts": {
+    "question": 14,
+    "boke": 21,
+    "tsukkomi": 21,
+    "joke_react": 5,
+    "silence": 9,
+    "question/concerned": 1,
+    "boke/amused": 4,
+    "tsukkomi/annoyed": 1,
+    "joke_react/happy": 1,
+    "tsukkomi/deadpan": 1,
+    "question/suspicious": 2,
+    "speech": 8,
+    "missing": 2
+  },
+  "silence_total": 9,
+  "same_speaker_transition_rate": 0.1375,
+  "transition_count": 80,
+  "generation_speaker_patterns_top": [
+    [
+      "BABA",
+      7
+    ],
+    [
+      "BA",
+      7
+    ],
+    [
+      "BABSILENCE",
+      6
+    ],
+    [
+      "BAB",
+      4
+    ],
+    [
+      "ABSILENCE",
+      2
+    ],
+    [
+      "B",
+      2
+    ],
+    [
+      "SILENCE",
+      1
+    ],
+    [
+      "AA",
+      1
+    ],
+    [
+      "A",
+      1
+    ]
+  ],
+  "emotion_present_rate": 0.8889,
+  "emotion_distribution": {
+    "curious": 15,
+    "amused": 22,
+    "annoyed": 5,
+    "happy": 7,
+    "concerned": 2,
+    "calm": 9,
+    "deadpan": 16,
+    "幽うつ": 1,
+    "neutral": 2,
+    "suspicious": 1
+  },
+  "stance_present_rate": 0.8889,
+  "model_timing_present_rate": 0.7444,
+  "spoken_only_rates": {
+    "spoken_displayed": 81,
+    "emotion_present": 0.8765,
+    "stance_present": 0.8765,
+    "model_timing_present": 0.8272
+  },
+  "reply_to_user_explicit_count": 14,
+  "generation_raw_previews_parseable": 43,
+  "reply_to_user_explicit_count_from_raw_preview_lower_bound": 14,
+  "reply_to_log_note": "displayed log field reply_to_user was logged via a wrong key during the live run and is always null; explicit reply_to='user' is reconstructed from generation raw_preview (all calls completed with strict JSON).",
+  "forbidden_example_counts": {
+    "え、今の見た？": 0,
+    "見た見た、すごいな。": 0
+  },
+  "forbidden_example_share": 0.0,
+  "user_interrupts": 14,
+  "user_event_details": [
+    {
+      "t_wall": 75.099,
+      "user_text": "今のキャラ誰？",
+      "following_displayed": 10,
+      "explicit_reply_to_user": 1,
+      "lexical_or_explicit_overlap": 1,
+      "first_explicit_reply_t": 149.76,
+      "first_explicit_reply_latency_s": 74.66,
+      "stale_pre_interrupt_lines_before_reply": 3,
+      "following_lines": [
+        {
+          "t": 77.85,
+          "speaker": "A",
+          "text": "うん、そうね！でもね、宝箱にはなぜか靴下が入っているから、誰かが見つけてくれたら…",
+          "reply_to": null,
+          "reply_to_user": false,
+          "kind": "boke",
+          "gen": 2
+        },
+        {
+          "t": 81.103,
+          "speaker": "B",
+          "text": "なぜ靴下が…？それって、その写真を守るために隠したの？",
+          "reply_to": 1,
+          "reply_to_user": false,
+          "kind": "question",
+          "gen": 2
+        },
+        {
+          "t": 84.105,
+          "speaker": "SILENCE",
+          "text": "",
+          "reply_to": null,
+          "reply_to_user": false,
+          "kind": "silence",
+          "gen": 2
+        },
+        {
+          "t": 114.29,
+          "speaker": "A",
+          "text": "あっ、これは私のことだよ！",
+          "reply_to": 5,
+          "reply_to_user": false,
+          "kind": "boke",
+          "gen": 3
+        },
+        {
+          "t": 115.04,
+          "speaker": "B",
+          "text": "でも、なんで宝箱に靴下が…？",
+          "reply_to": 6,
+          "reply_to_user": false,
+          "kind": "tsukkomi",
+          "gen": 3
+        },
+        {
+          "t": 115.791,
+          "speaker": "SILENCE",
+          "text": "",
+          "reply_to": null,
+          "reply_to_user": false,
+          "kind": "silence",
+          "gen": 3
+        },
+        {
+          "t": 149.76,
+          "speaker": "B",
+          "text": "お前の宝箱、どこに隠してるんだ？",
+          "reply_to": "user",
+          "reply_to_user": true,
+          "kind": "question/concerned",
+          "gen": 4
+        },
+        {
+          "t": 151.761,
+          "speaker": "A",
+          "text": "うーん…まあ、秘密の宝庫みたいなところだよ",
+          "reply_to": null,
+          "reply_to_user": false,
+          "kind": "boke/amused",
+          "gen": 4
+        },
+        {
+          "t": 154.263,
+          "speaker": "B",
+          "text": "秘密の宝庫？それって、靴下と一緒に隠してあるの？",
+          "reply_to": 10,
+          "reply_to_user": false,
+          "kind": "tsukkomi/annoyed",
+          "gen": 4
+        },
+        {
+          "t": 155.013,
+          "speaker": "A",
+          "text": "あっ、それは…秘密の宝庫の鍵を忘れちゃったからだよ！",
+          "reply_to": null,
+          "reply_to_user": false,
+          "kind": "joke_react/happy",
+          "gen": 4
+        }
+      ]
+    },
+    {
+      "t_wall": 187.087,
+      "user_text": "それ、次どうするの？",
+      "following_displayed": 8,
+      "explicit_reply_to_user": 1,
+      "lexical_or_explicit_overlap": 5,
+      "first_explicit_reply_t": 229.22,
+      "first_explicit_reply_latency_s": 42.13,
+      "stale_pre_interrupt_lines_before_reply": 4,
+      "following_lines": [
+        {
+          "t": 187.087,
+          "speaker": "B",
+          "text": "秘密の宝庫の鍵を忘れたって、それってどこに隠してあるの？",
+          "reply_to": 15,
+          "reply_to_user": false,
+          "kind": "question",
+          "gen": 5
+        },
+        {
+          "t": 190.339,
+          "speaker": "A",
+          "text": "うーん…まあ、鍵はその靴下の中に隠してあるよ！",
+          "reply_to": 10,
+          "reply_to_user": false,
+          "kind": "boke",
+          "gen": 5
+        },
+        {
+          "t": 193.091,
+          "speaker": "B",
+          "text": "靴下の中に鍵が隠されてるって、それって誰が履くの？",
+          "reply_to": 15,
+          "reply_to_user": false,
+          "kind": "tsukkomi",
+          "gen": 5
+        },
+        {
+          "t": 193.842,
+          "speaker": "SILENCE",
+          "text": "",
+          "reply_to": null,
+          "reply_to_user": false,
+          "kind": "silence",
+          "gen": 5
+        },
+        {
+          "t": 228.47,
+          "speaker": "B",
+          "text": "鍵が靴下の中に隠されてるって、それって誰が履くの？",
+          "reply_to": 19,
+          "reply_to_user": false,
+          "kind": "question",
+          "gen": 6
+        },
+        {
+          "t": 229.22,
+          "speaker": "A",
+          "text": "あっ、それは私が履くんだよ！秘密の宝庫の鍵を忘れたから、靴下の中に隠してあるんだよ！",
+          "reply_to": "user",
+          "reply_to_user": true,
+          "kind": "joke_react",
+          "gen": 6
+        },
+        {
+          "t": 232.472,
+          "speaker": "B",
+          "text": "じゃあ、その靴下を履いたら、鍵が出てこないの？",
+          "reply_to": 18,
+          "reply_to_user": false,
+          "kind": "tsukkomi",
+          "gen": 6
+        },
+        {
+          "t": 235.224,
+          "speaker": "SILENCE",
+          "text": "",
+          "reply_to": null,
+          "reply_to_user": false,
+          "kind": "silence",
+          "gen": 6
+        }
+      ]
+    },
+    {
+      "t_wall": 272.829,
+      "user_text": "今の展開どう思う？",
+      "following_displayed": 10,
+      "explicit_reply_to_user": 0,
+      "lexical_or_explicit_overlap": 0,
+      "first_explicit_reply_t": null,
+      "first_explicit_reply_latency_s": null,
+      "stale_pre_interrupt_lines_before_reply": 0,
+      "following_lines": [
+        {
+          "t": 272.829,
+          "speaker": "B",
+          "text": "ああ、だからその靴下を履いたら、秘密の宝庫の鍵が出てこないってこと？",
+          "reply_to": 23,
+          "reply_to_user": false,
+          "kind": "tsukkomi",
+          "gen": 7
+        },
+        {
+          "t": 276.081,
+          "speaker": "A",
+          "text": "いや、その靴下は秘密の宝庫の鍵の代わりに使うんだよ！",
+          "reply_to": null,
+          "reply_to_user": false,
+          "kind": "boke",
+          "gen": 7
+        },
+        {
+          "t": 279.083,
+          "speaker": "B",
+          "text": "秘密の宝庫の鍵の代わりに…それって、鍵がないからって、他のもので代用するの？",
+          "reply_to": null,
+          "reply_to_user": false,
+          "kind": "question",
+          "gen": 7
+        },
+        {
+          "t": 282.335,
+          "speaker": "SILENCE",
+          "text": "",
+          "reply_to": null,
+          "reply_to_user": false,
+          "kind": "silence",
+          "gen": 7
+        },
+        {
+          "t": 315.475,
+          "speaker": "A",
+          "text": "ああ、その靴下を履いたら、鍵が出てこなくなるんだよ！",
+          "reply_to": null,
+          "reply_to_user": false,
+          "kind": "boke/amused",
+          "gen": 8
+        },
+        {
+          "t": 318.477,
+          "speaker": "B",
+          "text": "じゃあ、その靴下を履いたら、秘密の宝庫の鍵が出てこないの？",
+          "reply_to": 27,
+          "reply_to_user": false,
+          "kind": "tsukkomi/deadpan",
+          "gen": 8
+        },
+        {
+          "t": 321.729,
+          "speaker": "SILENCE",
+          "text": "",
+          "reply_to": null,
+          "reply_to_user": false,
+          "kind": "silence",
+          "gen": 8
+        },
+        {
+          "t": 357.167,
+          "speaker": "B",
+          "text": "秘密の宝庫の鍵を履くって…それって、秘密の宝庫のドアが足で開くの？",
+          "reply_to": 30,
+          "reply_to_user": false,
+          "kind": "tsukkomi",
+          "gen": 9
+        },
+        {
+          "t": 360.419,
+          "speaker": "A",
+          "text": "いや、その靴下は秘密の宝庫のドアを開けるための「足」なんだよ！",
+          "reply_to": null,
+          "reply_to_user": false,
+          "kind": "boke",
+          "gen": 9
+        },
+        {
+          "t": 363.671,
+          "speaker": "B",
+          "text": "じゃあ、その靴下は秘密の宝庫のドアの「足」に使われたら、鍵はどこに置くの？",
+          "reply_to": 30,
+          "reply_to_user": false,
+          "kind": "question",
+          "gen": 9
+        }
+      ]
+    },
+    {
+      "t_wall": 405.856,
+      "user_text": "上手い！",
+      "following_displayed": 9,
+      "explicit_reply_to_user": 0,
+      "lexical_or_explicit_overlap": 0,
+      "first_explicit_reply_t": null,
+      "first_explicit_reply_latency_s": null,
+      "stale_pre_interrupt_lines_before_reply": 0,
+      "following_lines": [
+        {
+          "t": 405.856,
+          "speaker": "SILENCE",
+          "text": "",
+          "reply_to": null,
+          "reply_to_user": false,
+          "kind": "silence",
+          "gen": 10
+        },
+        {
+          "t": 445.943,
+          "speaker": "B",
+          "text": "秘密の宝庫のドアが足で開くって、その足は誰の足なんですか？",
+          "reply_to": 35,
+          "reply_to_user": false,
+          "kind": "tsukkomi",
+          "gen": 11
+        },
+        {
+          "t": 449.195,
+          "speaker": "A",
+          "text": "ああ、その靴下は秘密の宝庫のドアを開けるための「足」なので、ドアに履きつけるんだよ！",
+          "reply_to": 33,
+          "reply_to_user": false,
+          "kind": "boke",
+          "gen": 11
+        },
+        {
+          "t": 452.447,
+          "speaker": "B",
+          "text": "じゃあ、そのドアに履きつける足は、鍵のない状態で開けられるの？",
+          "reply_to": 34,
+          "reply_to_user": false,
+          "kind": "question",
+          "gen": 11
+        },
+        {
+          "t": 455.698,
+          "speaker": "A",
+          "text": "そのドアは足で開くけど、鍵は別の場所に隠してあるんだよ！",
+          "reply_to": null,
+          "reply_to_user": false,
+          "kind": "joke_react",
+          "gen": 11
+        },
+        {
+          "t": 490.708,
+          "speaker": "B",
+          "text": "じゃあ、その鍵はどこに隠してあるの？",
+          "reply_to": 41,
+          "reply_to_user": false,
+          "kind": "question",
+          "gen": 12
+        },
+        {
+          "t": 492.709,
+          "speaker": "A",
+          "text": "鍵は…秘密の宝庫の入り口に隠してあるんだ！",
+          "reply_to": 41,
+          "reply_to_user": false,
+          "kind": "boke",
+          "gen": 12
+        },
+        {
+          "t": 495.211,
+          "speaker": "B",
+          "text": "じゃあ、その鍵は秘密の宝庫の入り口に隠してあるって、誰がそれを隠したの？",
+          "reply_to": 41,
+          "reply_to_user": false,
+          "kind": "tsukkomi",
+          "gen": 12
+        },
+        {
+          "t": 498.463,
+          "speaker": "SILENCE",
+          "text": "",
+          "reply_to": null,
+          "reply_to_user": false,
+          "kind": "silence",
+          "gen": 12
+        }
+      ]
+    },
+    {
+      "t_wall": 537.012,
+      "user_text": "ちょっと待って、今の説明して",
+      "following_displayed": 10,
+      "explicit_reply_to_user": 1,
+      "lexical_or_explicit_overlap": 6,
+      "first_explicit_reply_t": 582.41,
+      "first_explicit_reply_latency_s": 45.4,
+      "stale_pre_interrupt_lines_before_reply": 2,
+      "following_lines": [
+        {
+          "t": 537.012,
+          "speaker": "A",
+          "text": "ああ、その鍵は秘密の宝庫の入り口に隠してあるんだよ！",
+          "reply_to": 43,
+          "reply_to_user": false,
+          "kind": "boke",
+          "gen": 13
+        },
+        {
+          "t": 540.014,
+          "speaker": "A",
+          "text": "そうそう、秘密の宝庫の鍵は、秘密の宝庫のドアに隠されているんだよ！",
+          "reply_to": 44,
+          "reply_to_user": false,
+          "kind": "joke_react",
+          "gen": 13
+        },
+        {
+          "t": 582.41,
+          "speaker": "B",
+          "text": "秘密の宝庫の鍵は、秘密の宝庫のドアに隠されてるって、それって自明じゃないですか？",
+          "reply_to": "user",
+          "reply_to_user": true,
+          "kind": "question",
+          "gen": 14
+        },
+        {
+          "t": 585.662,
+          "speaker": "A",
+          "text": "だって、鍵を隠す場所に鍵が隠れてるようなもの。ロジックが循環してるんですよ！",
+          "reply_to": 44,
+          "reply_to_user": false,
+          "kind": "boke",
+          "gen": 14
+        },
+        {
+          "t": 588.913,
+          "speaker": "B",
+          "text": "それって、自分自身を鍵としてのドアに隠すってことですか？",
+          "reply_to": 48,
+          "reply_to_user": false,
+          "kind": "tsukkomi",
+          "gen": 14
+        },
+        {
+          "t": 592.165,
+          "speaker": "SILENCE",
+          "text": "",
+          "reply_to": null,
+          "reply_to_user": false,
+          "kind": "silence",
+          "gen": 14
+        },
+        {
+          "t": 628.976,
+          "speaker": "B",
+          "text": "それって、秘密の宝庫の鍵が秘密の宝庫のドアを開けるために使われてるってことですか？",
+          "reply_to": 50,
+          "reply_to_user": false,
+          "kind": "question",
+          "gen": 15
+        },
+        {
+          "t": 632.267,
+          "speaker": "A",
+          "text": "まさに！鍵はドアを開けるための「足」として使われてるんだよ！",
+          "reply_to": 51,
+          "reply_to_user": false,
+          "kind": "boke",
+          "gen": 15
+        },
+        {
+          "t": 635.519,
+          "speaker": "B",
+          "text": "でも、その「足」は誰の足なんですか？",
+          "reply_to": 50,
+          "reply_to_user": false,
+          "kind": "tsukkomi",
+          "gen": 15
+        },
+        {
+          "t": 636.269,
+          "speaker": "A",
+          "text": "その足は……秘密の宝庫のドアに履きつける「あなた」の足だよ！",
+          "reply_to": 51,
+          "reply_to_user": false,
+          "kind": "joke_react",
+          "gen": 15
+        }
+      ]
+    },
+    {
+      "t_wall": 676.711,
+      "user_text": "今のキャラ誰？",
+      "following_displayed": 4,
+      "explicit_reply_to_user": 0,
+      "lexical_or_explicit_overlap": 0,
+      "first_explicit_reply_t": null,
+      "first_explicit_reply_latency_s": null,
+      "stale_pre_interrupt_lines_before_reply": 0,
+      "following_lines": [
+        {
+          "t": 676.739,
+          "speaker": "B",
+          "text": "じゃあ、その「あなた」の足は、秘密の宝庫のドアに履きつける前に、誰が履きつけるんですか？",
+          "reply_to": 56,
+          "reply_to_user": false,
+          "kind": "question",
+          "gen": 16
+        },
+        {
+          "t": 680.057,
+          "speaker": "A",
+          "text": "それは……秘密の宝庫のドアが、あなたの足を「履きつける」ために生まれたんです！",
+          "reply_to": 55,
+          "reply_to_user": false,
+          "kind": "boke",
+          "gen": 16
+        },
+        {
+          "t": 683.309,
+          "speaker": "B",
+          "text": "つまり、ドアが自分の足を「履きつける」ための仕組みになってるってことですか？",
+          "reply_to": null,
+          "reply_to_user": false,
+          "kind": "tsukkomi",
+          "gen": 16
+        },
+        {
+          "t": 726.122,
+          "speaker": "A",
+          "text": "ああ、その足は……秘密の宝庫のドアが、あなたの足を「履きつける」ために生まれたんです！",
+          "reply_to": null,
+          "reply_to_user": false,
+          "kind": "boke",
+          "gen": 17
+        }
+      ]
+    },
+    {
+      "t_wall": 768.979,
+      "user_text": "それ、次どうするの？",
+      "following_displayed": 6,
+      "explicit_reply_to_user": 1,
+      "lexical_or_explicit_overlap": 3,
+      "first_explicit_reply_t": 769.007,
+      "first_explicit_reply_latency_s": 0.03,
+      "stale_pre_interrupt_lines_before_reply": 0,
+      "following_lines": [
+        {
+          "t": 769.007,
+          "speaker": "B",
+          "text": "今のは、誰のキャラクターなんですか？",
+          "reply_to": "user",
+          "reply_to_user": true,
+          "kind": "question/suspicious",
+          "gen": 18
+        },
+        {
+          "t": 807.759,
+          "speaker": "B",
+          "text": "秘密の宝庫のドアが自分の足を「履きつける」ための仕組みになったって、それって自明じゃないですか？",
+          "reply_to": 63,
+          "reply_to_user": false,
+          "kind": "question/suspicious",
+          "gen": 19
+        },
+        {
+          "t": 811.092,
+          "speaker": "A",
+          "text": "でも、その足は秘密の宝庫のドアが、あなたの足を「履きつける」ために生まれたんです！",
+          "reply_to": 60,
+          "reply_to_user": false,
+          "kind": "boke/amused",
+          "gen": 19
+        },
+        {
+          "t": 853.78,
+          "speaker": "B",
+          "text": "秘密の宝庫のドアが自らの足を「履きつける」ために進化したって……",
+          "reply_to": 65,
+          "reply_to_user": false,
+          "kind": "tsukkomi",
+          "gen": 20
+        },
+        {
+          "t": 857.058,
+          "speaker": "A",
+          "text": "そのドアが「履きつける」ための仕組みになったってことで、今度はドアがドアを開けるんです！",
+          "reply_to": 65,
+          "reply_to_user": false,
+          "kind": "boke/amused",
+          "gen": 20
+        },
+        {
+          "t": 899.742,
+          "speaker": "B",
+          "text": "ドアがドアを開けるって、それって自らの存在意義を再確認してるってことですか？",
+          "reply_to": 67,
+          "reply_to_user": false,
+          "kind": "tsukkomi",
+          "gen": 21
+        }
+      ]
+    },
+    {
+      "t_wall": 900.269,
+      "user_text": "今の展開どう思う？",
+      "following_displayed": 10,
+      "explicit_reply_to_user": 4,
+      "lexical_or_explicit_overlap": 4,
+      "first_explicit_reply_t": 932.676,
+      "first_explicit_reply_latency_s": 32.41,
+      "stale_pre_interrupt_lines_before_reply": 1,
+      "following_lines": [
+        {
+          "t": 903.047,
+          "speaker": "A",
+          "text": "ドアがドアを開けるんです！だから、次はドアがドアの外へ「跳び出す」んですよ！",
+          "reply_to": null,
+          "reply_to_user": false,
+          "kind": "boke",
+          "gen": 21
+        },
+        {
+          "t": 932.676,
+          "speaker": "B",
+          "text": "ドアが跳び出すって、新しいボス出現の演出ですか？",
+          "reply_to": "user",
+          "reply_to_user": true,
+          "kind": "question",
+          "gen": 22
+        },
+        {
+          "t": 935.427,
+          "speaker": "A",
+          "text": "そう！ドアが外へ跳び出すんです！",
+          "reply_to": "user",
+          "reply_to_user": true,
+          "kind": "boke",
+          "gen": 22
+        },
+        {
+          "t": 936.178,
+          "speaker": "B",
+          "text": "だったら、その跳び出し先はどこ？",
+          "reply_to": "user",
+          "reply_to_user": true,
+          "kind": "tsukkomi",
+          "gen": 22
+        },
+        {
+          "t": 936.928,
+          "speaker": "A",
+          "text": "秘密の宝庫のドアの外に……",
+          "reply_to": "user",
+          "reply_to_user": true,
+          "kind": "boke",
+          "gen": 22
+        },
+        {
+          "t": 979.614,
+          "speaker": "B",
+          "text": "秘密の宝庫のドアの外に……って、それって今度は別のゲームのステージへ転移するんですか？",
+          "reply_to": 74,
+          "reply_to_user": false,
+          "kind": "tsukkomi",
+          "gen": 23
+        },
+        {
+          "t": 982.919,
+          "speaker": "A",
+          "text": "いや、その外はまだ完全に『秘密』なんです！ドアの外側には……",
+          "reply_to": 73,
+          "reply_to_user": false,
+          "kind": "boke",
+          "gen": 23
+        },
+        {
+          "t": 986.171,
+          "speaker": "B",
+          "text": "じゃあその『秘密』の中に、今度は靴下が埋まってますか？",
+          "reply_to": 74,
+          "reply_to_user": false,
+          "kind": "question",
+          "gen": 23
+        },
+        {
+          "t": 1028.942,
+          "speaker": "B",
+          "text": "靴下が埋まってるとしたら、そのドアの外側はすでに『秘密』なわけじゃなくて『謎』なんですよ。",
+          "reply_to": 77,
+          "reply_to_user": false,
+          "kind": "tsukkomi",
+          "gen": 24
+        },
+        {
+          "t": 1032.221,
+          "speaker": "A",
+          "text": "あ、でもその靴下、秘密の宝庫のドアが履きつけるための「足」なんだから、外に出すのはちょっと……",
+          "reply_to": 77,
+          "reply_to_user": false,
+          "kind": "boke",
+          "gen": 24
+        }
+      ]
+    },
+    {
+      "t_wall": 1074.854,
+      "user_text": "上手い！",
+      "following_displayed": 0,
+      "explicit_reply_to_user": 0,
+      "lexical_or_explicit_overlap": 0,
+      "first_explicit_reply_t": null,
+      "first_explicit_reply_latency_s": null,
+      "stale_pre_interrupt_lines_before_reply": 0,
+      "following_lines": []
+    },
+    {
+      "t_wall": 1203.013,
+      "user_text": "ちょっと待って、今の説明して",
+      "following_displayed": 5,
+      "explicit_reply_to_user": 2,
+      "lexical_or_explicit_overlap": 5,
+      "first_explicit_reply_t": 1203.042,
+      "first_explicit_reply_latency_s": 0.03,
+      "stale_pre_interrupt_lines_before_reply": 0,
+      "following_lines": [
+        {
+          "t": 1203.042,
+          "speaker": "B",
+          "text": "ドアが跳び出すのって、意外と物理法則に反していますよね。",
+          "reply_to": "user",
+          "reply_to_user": true,
+          "kind": "tsukkomi",
+          "gen": 28
+        },
+        {
+          "t": 1206.178,
+          "speaker": "A",
+          "text": "でもドアなら重力なんて無視できますよ！",
+          "reply_to": "user",
+          "reply_to_user": true,
+          "kind": "boke",
+          "gen": 28
+        },
+        {
+          "t": 1280.288,
+          "speaker": "B",
+          "text": "ドアの外側に靴下が埋まってるって、ゲームの謎解き要素としてはちょっと退屈じゃないですか？",
+          "reply_to": 79,
+          "reply_to_user": false,
+          "kind": "tsukkomi",
+          "gen": 30
+        },
+        {
+          "t": 1283.594,
+          "speaker": "A",
+          "text": "でもその靴下、秘密の宝庫のドアが履きつけるための「足」なんだから、外に出すのはちょっと……",
+          "reply_to": 79,
+          "reply_to_user": false,
+          "kind": "boke",
+          "gen": 30
+        },
+        {
+          "t": 1286.846,
+          "speaker": "B",
+          "text": "あの爆発でドアが跳び出したけど、今度はドアが跳び出すのって、物理法則に反してるよね？",
+          "reply_to": null,
+          "reply_to_user": false,
+          "kind": "question",
+          "gen": 30
+        }
+      ]
+    },
+    {
+      "t_wall": 1329.891,
+      "user_text": "今のキャラ誰？",
+      "following_displayed": 6,
+      "explicit_reply_to_user": 2,
+      "lexical_or_explicit_overlap": 2,
+      "first_explicit_reply_t": 1368.018,
+      "first_explicit_reply_latency_s": 38.13,
+      "stale_pre_interrupt_lines_before_reply": 2,
+      "following_lines": [
+        {
+          "t": 1329.918,
+          "speaker": "B",
+          "text": "ドアが跳び出すのに靴下が必要って、ゲームの物理法則が逆に跳び出しちゃったってこと？",
+          "reply_to": 86,
+          "reply_to_user": false,
+          "kind": "tsukkomi",
+          "gen": 31
+        },
+        {
+          "t": 1333.197,
+          "speaker": "A",
+          "text": "ええと、その靴下は秘密の宝庫のドアの『足』として、宇宙の引力のバランスを取るための……？",
+          "reply_to": 77,
+          "reply_to_user": false,
+          "kind": "boke",
+          "gen": 31
+        },
+        {
+          "t": 1368.018,
+          "speaker": "B",
+          "text": "今のキャラは……ああ、お前らがずっと言ってた「ドアの靴下理論」に嵌ってるから、正直言って分からない。",
+          "reply_to": "user",
+          "reply_to_user": true,
+          "kind": "speech",
+          "gen": 32
+        },
+        {
+          "t": 1371.297,
+          "speaker": "A",
+          "text": "へへ、そうやって逆に謎を深めるのが、このゲームの醍醐味だよね？",
+          "reply_to": "user",
+          "reply_to_user": true,
+          "kind": "speech",
+          "gen": 32
+        },
+        {
+          "t": 1374.549,
+          "speaker": "B",
+          "text": "というか、ドアが跳び出すたびに靴下が増えてるってことは、ゲームの物理法則が崩れ始めているってことでは？",
+          "reply_to": null,
+          "reply_to_user": false,
+          "kind": "speech",
+          "gen": 32
+        },
+        {
+          "t": 1377.801,
+          "speaker": "A",
+          "text": "ああ、その靴下はドアの足として、宇宙の引力を支えているんだよ。でも今度は……",
+          "reply_to": null,
+          "reply_to_user": false,
+          "kind": "speech",
+          "gen": 32
+        }
+      ]
+    },
+    {
+      "t_wall": 1463.49,
+      "user_text": "それ、次どうするの？",
+      "following_displayed": 4,
+      "explicit_reply_to_user": 1,
+      "lexical_or_explicit_overlap": 2,
+      "first_explicit_reply_t": 1562.665,
+      "first_explicit_reply_latency_s": 99.17,
+      "stale_pre_interrupt_lines_before_reply": 0,
+      "following_lines": [
+        {
+          "t": 1562.665,
+          "speaker": "B",
+          "text": "ドアが跳び出すたびに靴下が増え続けるってことは、ゲーム内の物理法則がどんどん崩れていくってことだよね？",
+          "reply_to": "user",
+          "reply_to_user": true,
+          "kind": "speech",
+          "gen": 37
+        },
+        {
+          "t": 1566.053,
+          "speaker": "A",
+          "text": "でもその靴下はドアの『足』として、宇宙の引力を支えているんだよ。でも今度は……",
+          "reply_to": null,
+          "reply_to_user": false,
+          "kind": "speech",
+          "gen": 37
+        },
+        {
+          "t": 1569.305,
+          "speaker": "B",
+          "text": "さっきの爆発でドアが跳び出したけど、この靴下が増える速度が異常すぎない？",
+          "reply_to": null,
+          "reply_to_user": false,
+          "kind": "speech",
+          "gen": 37
+        },
+        {
+          "t": 1572.557,
+          "speaker": "A",
+          "text": "ゲームの物理法則が狂ってるとこ、もうわかってるよ。でもそれって、プレイヤーの選択が影響してるってこと？",
+          "reply_to": null,
+          "reply_to_user": false,
+          "kind": "speech",
+          "gen": 37
+        }
+      ]
+    },
+    {
+      "t_wall": 1615.339,
+      "user_text": "今の展開どう思う？",
+      "following_displayed": 1,
+      "explicit_reply_to_user": 0,
+      "lexical_or_explicit_overlap": 0,
+      "first_explicit_reply_t": null,
+      "first_explicit_reply_latency_s": null,
+      "stale_pre_interrupt_lines_before_reply": 0,
+      "following_lines": [
+        {
+          "t": 1615.366,
+          "speaker": "B",
+          "text": "ドアの足としての靴下が増える速度が、ゲームの物理法則に追いついてないってこと？",
+          "reply_to": null,
+          "reply_to_user": false,
+          "kind": "tsukkomi",
+          "gen": 38
+        }
+      ]
+    },
+    {
+      "t_wall": 1774.535,
+      "user_text": "上手い！",
+      "following_displayed": 2,
+      "explicit_reply_to_user": 1,
+      "lexical_or_explicit_overlap": 1,
+      "first_explicit_reply_t": 1774.564,
+      "first_explicit_reply_latency_s": 0.03,
+      "stale_pre_interrupt_lines_before_reply": 0,
+      "following_lines": [
+        {
+          "t": 1774.564,
+          "speaker": "B",
+          "text": "爆発でドアが跳び出したけど、この靴下が増える速度が異常すぎない？",
+          "reply_to": "user",
+          "reply_to_user": true,
+          "kind": "missing",
+          "gen": 42
+        },
+        {
+          "t": 1777.96,
+          "speaker": "A",
+          "text": "ゲーム内での物理法則が狂ってるとこ、もうわかってるよ。",
+          "reply_to": null,
+          "reply_to_user": false,
+          "kind": "missing",
+          "gen": 42
+        }
+      ]
+    }
+  ],
+  "note_user_handling": "Realtime demo script adds user_message to state but does not call replan/re-generate immediately on interrupt and uses blocking generation; in-flight/queued lines may display before the user-aware reply. The engine/Java session supports immediate safety replan, but this demo harness did not wire it for user interrupts.",
+  "perception_events": 59,
+  "perception_accuracy_vs_visible_event": 1.0,
+  "perception_details": [
+    {
+      "t_wall": 628.915,
+      "visible_event": "BOSS_JUMP",
+      "perceived_guess": "BOSS_JUMP",
+      "change_score": 0.0,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 4,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 629.227,
+      "visible_event": "EXPLOSION",
+      "perceived_guess": "EXPLOSION",
+      "change_score": 0.2884,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 3,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 676.711,
+      "visible_event": "POWERUP",
+      "perceived_guess": "POWERUP",
+      "change_score": 0.2784,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 1,
+        "kept": 3,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 676.989,
+      "visible_event": "BOSS_JUMP",
+      "perceived_guess": "BOSS_JUMP",
+      "change_score": 0.0788,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 2,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 680.018,
+      "visible_event": "EXPLOSION",
+      "perceived_guess": "EXPLOSION",
+      "change_score": 0.3433,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 2,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 726.095,
+      "visible_event": "POWERUP",
+      "perceived_guess": "POWERUP",
+      "change_score": 0.3264,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 1,
+        "kept": 1,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 768.979,
+      "visible_event": "BOSS_JUMP",
+      "perceived_guess": "BOSS_JUMP",
+      "change_score": 0.0826,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 1,
+        "kept": 1,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 807.732,
+      "visible_event": "EXPLOSION",
+      "perceived_guess": "EXPLOSION",
+      "change_score": 0.349,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 1,
+        "kept": 2,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 808.009,
+      "visible_event": "POWERUP",
+      "perceived_guess": "POWERUP",
+      "change_score": 0.3282,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 1,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 808.286,
+      "visible_event": "BOSS_JUMP",
+      "perceived_guess": "BOSS_JUMP",
+      "change_score": 0.0787,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 1,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 808.562,
+      "visible_event": "EXPLOSION",
+      "perceived_guess": "EXPLOSION",
+      "change_score": 0.3385,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 1,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 853.752,
+      "visible_event": "POWERUP",
+      "perceived_guess": "POWERUP",
+      "change_score": 0.3251,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 2,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 854.03,
+      "visible_event": "BOSS_JUMP",
+      "perceived_guess": "BOSS_JUMP",
+      "change_score": 0.0788,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 1,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 899.714,
+      "visible_event": "EXPLOSION",
+      "perceived_guess": "EXPLOSION",
+      "change_score": 0.3481,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 2,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 899.992,
+      "visible_event": "POWERUP",
+      "perceived_guess": "POWERUP",
+      "change_score": 0.3272,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 1,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 900.269,
+      "visible_event": "BOSS_JUMP",
+      "perceived_guess": "BOSS_JUMP",
+      "change_score": 0.0784,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 1,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 932.649,
+      "visible_event": "EXPLOSION",
+      "perceived_guess": "EXPLOSION",
+      "change_score": 0.2934,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 1,
+        "kept": 4,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 979.585,
+      "visible_event": "POWERUP",
+      "perceived_guess": "POWERUP",
+      "change_score": 0.2804,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 3,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 979.864,
+      "visible_event": "BOSS_JUMP",
+      "perceived_guess": "BOSS_JUMP",
+      "change_score": 0.0786,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 2,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 980.14,
+      "visible_event": "EXPLOSION",
+      "perceived_guess": "EXPLOSION",
+      "change_score": 0.3068,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 2,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 1028.915,
+      "visible_event": "POWERUP",
+      "perceived_guess": "POWERUP",
+      "change_score": 0.2955,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 2,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 1029.193,
+      "visible_event": "BOSS_JUMP",
+      "perceived_guess": "BOSS_JUMP",
+      "change_score": 0.0788,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 1,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 1074.854,
+      "visible_event": "EXPLOSION",
+      "perceived_guess": "EXPLOSION",
+      "change_score": 0.3368,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 0,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 1117.546,
+      "visible_event": "POWERUP",
+      "perceived_guess": "POWERUP",
+      "change_score": 0.32,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 0,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 1160.282,
+      "visible_event": "BOSS_JUMP",
+      "perceived_guess": "BOSS_JUMP",
+      "change_score": 0.0831,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 0,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 1203.013,
+      "visible_event": "EXPLOSION",
+      "perceived_guess": "EXPLOSION",
+      "change_score": 0.2836,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 1,
+        "kept": 2,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 1203.292,
+      "visible_event": "POWERUP",
+      "perceived_guess": "POWERUP",
+      "change_score": 0.2675,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 1,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 1203.569,
+      "visible_event": "BOSS_JUMP",
+      "perceived_guess": "BOSS_JUMP",
+      "change_score": 0.0787,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 1,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 1203.846,
+      "visible_event": "EXPLOSION",
+      "perceived_guess": "EXPLOSION",
+      "change_score": 0.2951,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 1,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 1204.123,
+      "visible_event": "POWERUP",
+      "perceived_guess": "POWERUP",
+      "change_score": 0.2814,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 1,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 1204.4,
+      "visible_event": "BOSS_JUMP",
+      "perceived_guess": "BOSS_JUMP",
+      "change_score": 0.0787,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 1,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 1237.387,
+      "visible_event": "EXPLOSION",
+      "perceived_guess": "EXPLOSION",
+      "change_score": 0.2937,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 5,
+        "kept": 0,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 1280.26,
+      "visible_event": "POWERUP",
+      "perceived_guess": "POWERUP",
+      "change_score": 0.2801,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 1,
+        "kept": 3,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 1280.538,
+      "visible_event": "BOSS_JUMP",
+      "perceived_guess": "BOSS_JUMP",
+      "change_score": 0.0785,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 2,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 1280.815,
+      "visible_event": "EXPLOSION",
+      "perceived_guess": "EXPLOSION",
+      "change_score": 0.3334,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 2,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 1329.891,
+      "visible_event": "POWERUP",
+      "perceived_guess": "POWERUP",
+      "change_score": 0.32,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 2,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 1330.169,
+      "visible_event": "BOSS_JUMP",
+      "perceived_guess": "BOSS_JUMP",
+      "change_score": 0.0788,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 1,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 1367.991,
+      "visible_event": "EXPLOSION",
+      "perceived_guess": "EXPLOSION",
+      "change_score": 0.348,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 1,
+        "kept": 4,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 1368.268,
+      "visible_event": "POWERUP",
+      "perceived_guess": "POWERUP",
+      "change_score": 0.3274,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 3,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 1420.549,
+      "visible_event": "BOSS_JUMP",
+      "perceived_guess": "BOSS_JUMP",
+      "change_score": 0.0826,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 0,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 1463.49,
+      "visible_event": "EXPLOSION",
+      "perceived_guess": "EXPLOSION",
+      "change_score": 0.3107,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 0,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 1496.253,
+      "visible_event": "POWERUP",
+      "perceived_guess": "POWERUP",
+      "change_score": 0.296,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 0,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 1533.948,
+      "visible_event": "BOSS_JUMP",
+      "perceived_guess": "BOSS_JUMP",
+      "change_score": 0.0823,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 0,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 1562.637,
+      "visible_event": "EXPLOSION",
+      "perceived_guess": "EXPLOSION",
+      "change_score": 0.3516,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 1,
+        "kept": 4,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 1562.915,
+      "visible_event": "POWERUP",
+      "perceived_guess": "POWERUP",
+      "change_score": 0.3306,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 3,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 1563.191,
+      "visible_event": "BOSS_JUMP",
+      "perceived_guess": "BOSS_JUMP",
+      "change_score": 0.0788,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 3,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 1563.469,
+      "visible_event": "EXPLOSION",
+      "perceived_guess": "EXPLOSION",
+      "change_score": 0.3147,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 3,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 1563.747,
+      "visible_event": "POWERUP",
+      "perceived_guess": "POWERUP",
+      "change_score": 0.2994,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 3,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 1564.025,
+      "visible_event": "BOSS_JUMP",
+      "perceived_guess": "BOSS_JUMP",
+      "change_score": 0.0787,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 3,
+        "reason": "rendered_screen_change"
+      }
+    },
+    {
+      "t_wall": 1615.339,
+      "visible_event": "EXPLOSION",
+      "perceived_guess": "EXPLOSION",
+      "change_score": 0.3093,
+      "replan": {
+        "action": "PARTIAL_DISCARD",
+        "discarded": 0,
+        "kept": 1,
+        "reason": "rendered_screen_change"
+      }
+    }
+  ],
+  "note": "observed wall-clock log from actual Qwen3-8B 4bit run; perception accuracy is audit-only comparison to hidden visible_event (not used in prompt)."
+}
