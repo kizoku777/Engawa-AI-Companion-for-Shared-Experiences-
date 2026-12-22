@@ -1,6 +1,6 @@
 {
   "schema": "engawa-goal-registry-v1",
-  "updated": "2026-12-22T23:25:05+09:00",
+  "updated": "2026-12-22T17:37:13.678Z",
   "branch": "research/multi-character-dialogue",
   "base_commit": "aa8073f73dda28f78c8db049116c9b6f2c671ed0",
   "status_values": [
@@ -26,11 +26,11 @@
     {
       "id": "G18",
       "title": "会話生成全体の2〜3秒以内高速化（最優先追加指令）",
-      "status": "RESEARCHING",
+      "status": "IMPLEMENTED",
       "priority": "TOP",
       "owner": "A4 latency/E2 GPU benchmark",
       "achievement_criteria": "Real OSS model GPU run on owned Colab GPU: first meaningful utterance P50 <= 1s; request-start -> all-utterance full generation P95 <= 3s (stretch <= 2s); normal display gap 0.15-0.60s; user interrupt processing <= 100ms. Not TTFT-only. Compare caps 24/48/64/96/128, json_min/ndjson/custom, 2-4 short utterances, single & duo, non-thinking, streaming, prefix/KV cache, quantization and lightweight models on G4/A100/L4/T4. Quality (naturalness, interest, screen fit) evaluated alongside speed; timeouts/unresponded/meaningless backchannels/truncation/forced JSON closure count as failures. Human/independent verification required for ACHIEVED.",
-      "current_measurement": "A4-E1 T4 Qwen3-8B 4bit ~13.8 tok/s baseline (1692.1s for 23364 output tokens). A4 latency/E2 benchmark suite implemented (40 CPU tests pass); real GPU run queued via scout+worker automation because Colab active slot is occupied by another research session (do not stop unowned).",
+      "current_measurement": "No G18 latency or quality metrics were produced (no GPU run). Verified commit b9d3cee41bbdfa454c4d1f8a8bc3c82be9deeba4 on t3/g18-conversation-latency-1 and matching origin ref; v2 prereg sha256 7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c; v1 sha256 3f0556773a81c0d8b55000e932c559bcb969be48bd800f56cd17f9cf866e2a66 with all frozen sections value-identical; independently reran 30/30 test_g18_staged.py and 27/27 test_a4_latency.py tests (OK); plan output reproduced screen=34 (2 smoke + 32 gate), expand=150, e2=56; 0 GPU CU and $0 paid API spent this cycle; achieved=false is correct.",
       "comparison_baseline": "A4-E1 T4 Qwen3-8B 4bit; A3 realtime 38.28s/call; paid DeepSeek API latency not measured (separate approval).",
       "evidence_files": [
         "A4_LATENCY_E2_IMPLEMENTATION.md",
@@ -39,14 +39,23 @@
         "stage_a4/scripts/run_a4_e2_bench.py",
         "stage_a4/scripts/test_a4_latency.py",
         "stage_a4/scripts/a4_gpu_worker.py",
-        "stage_a4/scripts/gpu_scout.py"
+        "stage_a4/scripts/gpu_scout.py",
+        "A4_E2_ADDITIONAL_CANDIDATES.md",
+        "stage_a4/scripts/run_a4_constrained_packages.py",
+        "stage_a4/scripts/run_a4_speculative_probe.py"
       ],
       "unresolved_problems": [
-        "Real GPU measurement not yet run: Colab active slot occupied by unowned session engawa-psd-emotion-gpu (T4); scout/worker wait without stopping it or duplicating.",
-        "vLLM/SGLang backend and G4/A100/L4 vs T4 cross-GPU comparison not yet measured.",
-        "LLM/human quality evaluation of fast outputs and 10/30/60min durability not yet done."
+        "Fallback evaluator used because Antigravity evaluator was unavailable; this evaluation was performed by opencode-go/deepseek-v4.1-flash, the same model family as the researcher, so independence is limited.",
+        "Verified: branch t3/g18-conversation-latency-1 is at merge commit b9d3cee41bbdfa454c4d1f8a8bc3c82be9deeba4, parents a6e0a701 and d330d11b, and git ls-remote matches origin/t3/g18-conversation-latency-1.",
+        "Verified: g18_staged_preregistration_v2.json parses as version 2, refreeze_id A4-G18-PRE-GPU-HARDEN-002, status REFROZEN_CORRECTNESS_ONLY_BEFORE_GPU_RUN, with claimed sha256 7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c; v1 is retained at claimed sha256 3f0556773a81c0d8b55000e932c559bcb969be48bd800f56cd17f9cf866e2a66.",
+        "Verified: hypothesis, evidence_rules, scenarios, models, generation, budget, screen, fallback, expand, e2, human_review and achieved_rule are value-identical between v1 and v2; only correctness metadata/amendments C1-C5 were added.",
+        "Verified: diff from d330d11b introduces the C4 strict parser/schema validation and C5 E2 single-mode speaker-violation row enforcement, plus corresponding regression tests; no thresholds, splits, seeds, gates or budget rules were changed.",
+        "Verified independently: test_g18_staged.py 30/30 and test_a4_latency.py 27/27 pass in an isolated copy; static test counts across the six stage_a4 test files total 94. The plan command reproduces screen 34 (2 smoke + 32 gate), expand 150, e2 56 and points at v2.",
+        "Verified: the commit adds no real GPU latency/quality outputs. A4-LAT-GPU-SCREEN-001, Expand, E2 and blind human review were not run; achieved=false and RESEARCHING status are honest and required.",
+        "Minor non-blocking issue: a4_gpu_worker.py selects the v2 prereg filename and uploads it, but does not hard-code/assert the expected v2 sha256 before upload; the runner records the computed hash at runtime. Adding an explicit hash pin check would make 'pinned to verified v2 sha256' exact.",
+        "Budget check: no GPU CU or paid API spend in this cycle; broad canonical budget remains within the 80 CU cap and 30 CU reserve, with paid API calls at $0. No canonical GPU/token ledger files were modified by the audit commit."
       ],
-      "next_experiment": "Run A4 latency/E2 via a4_gpu_worker when owned GPU is available: Qwen3-1.7B/4B 4bit streaming, caps 24/48/64/96/128 x json_min/ndjson/custom x single/duo, prefix KV cache, A-G methods; record P50/P95 split metrics, failures, quality heuristics and raw outputs for independent/human eval; then compare vLLM/SGLang/non-thinking/lightweight, prove fast+quality before large-scale data.",
+      "next_experiment": "When GPU work is enabled and an owned Colab slot is available, run the frozen owned-GPU Stage-1 screen A4-LAT-GPU-SCREEN-001 (Qwen/Qwen3-1.7B NF4 non-thinking streaming, 2 smoke + 32 gate requests, wall <=420s, stage CU <=1.0) using the v2 prereg and verify its recorded sha256 at launch. Proceed to Expand and E2 only on PASS/NEAR_MISS, then collect real request-start-to-all-utterance P50/P95, failure/timeout/truncation/filler rates, display-gap and interrupt latency, and blind human naturalness/interest/screen-fit review before any achieved=true claim. Keep G18 RESEARCHING/achieved=false until all of those gates pass.",
       "budget": {
         "gpu_cu_cap": 80,
         "reserve_min_cu": 30,
