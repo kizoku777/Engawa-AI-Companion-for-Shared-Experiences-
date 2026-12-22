@@ -129,91 +129,34 @@ def ledger_budget():
 
 
 def build_plan(run_id: str, gpu: str, acq: dict) -> dict:
-    gpu_u = str(gpu or "").upper()
-    # Lightweight real-time model first; high-end GPUs additionally test 4B.
-    if "T4" in gpu_u:
-        models = ["Qwen/Qwen3-1.7B"]
-        limits = {"main": 720, "prefix": 300, "e2": 780, "constrained": 300, "judge": 420}
-    else:
-        models = ["Qwen/Qwen3-4B", "Qwen/Qwen3-1.7B"]
-        limits = {"main": 540, "prefix": 240, "e2": 540, "constrained": 300, "judge": 420}
-    commands = []
-    for mi, model in enumerate(models):
-        tag = model.split("/")[-1].replace(".", "").replace("-", "_")
-        common = ["--model", model, "--load-4bit", "--timeout-s", "8", "--temperature", "0.75", "--top-p", "0.9"]
-        commands.append({
-            "name": f"latency_main_{tag}",
-            "script": "run_a4_latency_bench.py",
-            "out_dir": f"latency_main_{tag}",
-            "args": ["--out-dir", "{OUT_DIR}"] + common + [
-                "--caps", "24,48,64,96,128", "--formats", "json_min,ndjson,custom", "--modes", "single,duo",
-                "--scenario-ids", "lat_001,lat_002,lat_009,lat_010,lat_011",
-                "--max-total-seconds", str(limits["main"]),
-            ],
-            "hard_timeout_s": limits["main"] + 240,
-        })
-        commands.append({
-            "name": f"latency_prefix_{tag}",
-            "script": "run_a4_latency_bench.py",
-            "out_dir": f"latency_prefix_{tag}",
-            "args": ["--out-dir", "{OUT_DIR}"] + common + [
-                "--use-prefix-cache", "--caps", "48,96", "--formats", "json_min,ndjson,custom", "--modes", "single,duo",
-                "--scenario-ids", "lat_001,lat_002,lat_009", "--max-total-seconds", str(limits["prefix"]),
-            ],
-            "hard_timeout_s": limits["prefix"] + 240,
-        })
-        commands.append({
-            "name": f"e2_methods_{tag}",
-            "script": "run_a4_e2_bench.py",
-            "out_dir": f"e2_methods_{tag}",
-            "args": ["--out-dir", "{OUT_DIR}"] + common + [
-                "--methods", "A,B,C,D,E,F,G,H,I,J", "--modes", "duo,single",
-                "--scenario-ids", "lat_001,lat_002,lat_003,lat_009", "--cap", "64", "--event-ms", "600",
-                "--parallel-playback-ms", "1500", "--max-total-seconds", str(limits["e2"]),
-            ],
-            "hard_timeout_s": limits["e2"] + 240,
-        })
-    commands.append({
-        "name": "speculative_probe",
-        "script": "run_a4_speculative_probe.py",
-        "out_dir": "speculative_probe",
-        "args": ["--out-dir", "{OUT_DIR}", "--probe-hf"],
-        "hard_timeout_s": 120,
-    })
-    commands.append({
-        "name": "constrained_packages",
-        "script": "run_a4_constrained_packages.py",
-        "out_dir": "constrained_packages",
-        "args": ["--out-dir", "{OUT_DIR}", "--model", models[0], "--load-4bit",
-                 "--backends", "unconstrained,xgrammar,llguidance", "--caps", "48,64",
-                 "--modes", "single,duo", "--scenario-ids", "lat_001,lat_002",
-                 "--timeout-s", "8", "--temperature", "0.75", "--top-p", "0.9",
-                 "--try-install", "--max-total-seconds", str(limits["constrained"])],
-        "hard_timeout_s": limits["constrained"] + 900,
-    })
-    result_paths = []
-    for model in models:
-        tag = model.split("/")[-1].replace(".", "").replace("-", "_")
-        result_paths.append("{RUN_DIR}/latency_main_" + tag + "/results.jsonl")
-        result_paths.append("{RUN_DIR}/e2_methods_" + tag + "/results.jsonl")
-    commands.append({
-        "name": "quality_judge",
-        "script": "run_a4_latency_judge.py",
-        "out_dir": "quality_judge",
-        "args": ["--out-dir", "{OUT_DIR}", "--model", "Qwen/Qwen2.5-3B-Instruct", "--load-4bit",
-                 "--max-samples", "64", "--batch-size", "2", "--max-new-tokens", "100",
-                 "--max-total-seconds", "420", "--results"] + result_paths,
-        "hard_timeout_s": 900,
-    })
+    """G18 staged micro-screen first (pre-registered). No broad 150-request sweep.
+
+    The runner itself applies the frozen prereg gates, smoke abort, early stop on
+    full P95>3s or failure rate>25%, hard wall caps, 4bit non-thinking streaming,
+    and auto-fallback to Qwen2.5-1.5B/0.5B-Instruct only when the primary fails
+    speed/memory gates. Expand/E2 and additional candidate probes are
+    intentionally NOT launched here: they require reviewing the screen verdict
+    (and human review for E2/ACHIEVED).
+    """
+    prereg_path = f"{REMOTE_SCRIPTS}/g18_staged_preregistration_v2.json"
+    commands = [{
+        "name": "g18_screen",
+        "script": "run_a4_g18_staged.py",
+        "out_dir": "g18_screen",
+        "args": ["--stage", "screen", "--prereg", prereg_path, "--out-dir", "{OUT_DIR}", "--load-4bit"],
+        "hard_timeout_s": 1500,
+    }]
     return {
-        "schema": "engawa-a4-latency-plan-v1",
+        "schema": "engawa-a4-latency-plan-v2",
         "run_id": run_id,
         "gpu": gpu,
         "session": acq.get("session"),
-        "models": models,
+        "models": ["Qwen/Qwen3-1.7B"],
+        "fallback_models": ["Qwen/Qwen2.5-1.5B-Instruct", "Qwen/Qwen2.5-0.5B-Instruct"],
         "scripts_dir": REMOTE_SCRIPTS,
+        "prereg_path": prereg_path,
         "commands": commands,
-        "note": "Real OSS model GPU latency/E2 comparison + A4-E2 additional candidates (xgrammar/llguidance constrained decoding, parallel Latest/Oldest/Random policies) + auxiliary OSS LLM judge; local GPU comms=0; no paid API; timeouts/truncations/fillers count as failures. EAGLE-3/Suffix Speculation are L4/A100-only candidates and are not run on T4.",
+        "note": "G18 staged screen only: 2-request smoke + 32 pre-registered gate requests (cap48, ndjson/custom, single/duo, 4 scenarios x 2 seeds), early stop, then fallback only on primary failure. Real OSS model GPU run; local comms=0; no paid API; timeouts/truncations/fillers count as failures. Expand/E2 and additional candidates (xgrammar/llguidance constrained decoding, parallel Latest/Oldest/Random policies, L4/A100-only EAGLE-3/Suffix speculation) are follow-up stages requiring verdict/human review.",
     }
 
 
@@ -237,7 +180,7 @@ if isinstance(pid, str) and pid.strip().isdigit():
         os.kill(pidn, 0); out["pid_alive"]=True
     except Exception:
         out["pid_alive"]=False
-for sub in ["latency_main_Qwen3_17B","latency_prefix_Qwen3_17B","e2_methods_Qwen3_17B","latency_main_Qwen3_4B","latency_prefix_Qwen3_4B","e2_methods_Qwen3_4B","constrained_packages","speculative_probe","quality_judge"]:
+for sub in ["latency_main_Qwen3_17B","latency_prefix_Qwen3_17B","e2_methods_Qwen3_17B","latency_main_Qwen3_4B","latency_prefix_Qwen3_4B","e2_methods_Qwen3_4B","g18_screen","g18_screen/attempt_0_Qwen3_17B","g18_screen/attempt_1_Qwen25_15B_Instruct","g18_screen/attempt_2_Qwen25_05B_Instruct","constrained_packages","speculative_probe","quality_judge"]:
     sp=rd/sub/"progress.log"
     if sp.exists():
         out[sub]="\\n".join(sp.read_text(encoding="utf-8", errors="replace").splitlines()[-2:])
@@ -269,8 +212,13 @@ def download_artifacts(session: str, run_id: str, status: dict) -> list[dict]:
     for fname in ["DONE.json", "driver.log", "setup.log", "pid.txt"]:
         downloads.append(colab_download(session, f"{remote_root}/{fname}", local_root / fname))
     for sub in names:
-        for fname in ["results.jsonl", "summary.json", "meta.json", "progress.log", "cmd.log"]:
+        for fname in ["results.jsonl", "summary.json", "meta.json", "progress.log", "cmd.log",
+                      "screen_verdict.json", "expand_verdict.json", "e2_verdict.json",
+                      "blind_review.json", "blind_key.json"]:
             downloads.append(colab_download(session, f"{remote_root}/{sub}/{fname}", local_root / sub / fname))
+        for att in ["attempt_0_Qwen3_17B", "attempt_1_Qwen25_15B_Instruct", "attempt_2_Qwen25_05B_Instruct"]:
+            for fname in ["results.jsonl", "summary.json", "blind_review.json", "blind_key.json", "progress.log"]:
+                downloads.append(colab_download(session, f"{remote_root}/{sub}/{att}/{fname}", local_root / sub / att / fname))
     return downloads
 
 
@@ -281,6 +229,39 @@ def summarize_local_artifacts(run_id: str, plan: dict) -> dict:
         sub = cmd.get("out_dir", cmd["name"])
         sp = local_root / sub / "summary.json"
         entry = {"name": cmd["name"], "sub": sub, "summary_exists": sp.exists()}
+        sv = local_root / sub / "screen_verdict.json"
+        if sv.exists():
+            try:
+                sd = json.loads(sv.read_text(encoding="utf-8"))
+                entry["screen_verdict"] = {
+                    "selected_model": sd.get("selected_model"), "selected_verdict": sd.get("selected_verdict"),
+                    "next_action": sd.get("next_action"),
+                    "attempts": [{"model": a.get("model"), "verdict": a.get("verdict"), "metrics": a.get("metrics"), "dir": a.get("dir")} for a in sd.get("attempts", [])],
+                }
+            except Exception as e:
+                entry["screen_verdict_parse_error"] = repr(e)
+        attempt_summaries = []
+        for ap in sorted((local_root / sub).glob("attempt_*/summary.json")):
+            try:
+                s = json.loads(ap.read_text(encoding="utf-8"))
+                ev = s.get("evaluation", {})
+                attempt_summaries.append({
+                    "dir": str(ap.parent), "verdict": ev.get("verdict"),
+                    "completed_requests": ev.get("completed_requests"),
+                    "metrics": {k: (ev.get("metrics") or {}).get(k) for k in (
+                        "n", "failure_rate", "strict_success_rate", "first_meaningful_p50_ms",
+                        "full_generation_p95_ms", "display_gap_within_150_600_rate",
+                        "repetition_flag_rate", "screen_grounded_rate", "user_reply_heuristic_rate")},
+                    "research_evidence": (s.get("meta") or {}).get("research_evidence"),
+                    "gpu": (s.get("meta") or {}).get("gpu"),
+                })
+            except Exception as e:
+                attempt_summaries.append({"dir": str(ap.parent), "error": repr(e)})
+        if attempt_summaries:
+            entry["attempt_summaries"] = attempt_summaries
+        if not sp.exists():
+            out["commands"].append(entry)
+            continue
         if sp.exists():
             try:
                 s = json.loads(sp.read_text(encoding="utf-8"))
@@ -417,8 +398,12 @@ def start_job(acq: dict):
         print("WORKER_FAILED_SETUP_DIRS", out[-300:])
         return
     uploads = []
-    for fname in ["a4_latency_core.py", "run_a4_latency_bench.py", "run_a4_e2_bench.py", "run_a4_latency_judge.py", "run_a4_constrained_packages.py", "run_a4_speculative_probe.py", "a4_remote_driver.py"]:
+    for fname in ["a4_latency_core.py", "run_a4_latency_bench.py", "run_a4_e2_bench.py", "a4_remote_driver.py",
+                  "run_a4_latency_judge.py", "g18_staged.py", "run_a4_g18_staged.py",
+                  "run_a4_constrained_packages.py", "run_a4_speculative_probe.py"]:
         uploads.append(colab_upload(session, SCRIPTS / fname, f"{REMOTE_SCRIPTS}/{fname}"))
+    for fname in ["g18_staged_preregistration.json", "g18_staged_preregistration_v2.json"]:
+        uploads.append(colab_upload(session, ROOT / "results" / fname, f"{REMOTE_SCRIPTS}/{fname}"))
     plan_local = TEMP_DIR / f"plan_{run_id}.json"
     plan_local.write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
     uploads.append(colab_upload(session, plan_local, f"{remote_dir}/plan.json"))
