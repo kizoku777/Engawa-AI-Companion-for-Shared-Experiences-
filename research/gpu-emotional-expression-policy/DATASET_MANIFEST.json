@@ -1,0 +1,303 @@
+{
+  "schema": "engawa-psd-emotion-dataset-manifest-v1",
+  "generated_utc": "2026-12-22T16:26:58.507481+00:00",
+  "branch": "research/gpu-emotional-expression-policy",
+  "base_commit": "0c02739",
+  "provenance": {
+    "source": "Newly authored synthetic Japanese scenarios (templates + hand-authored OOD gold); no private user conversations, no scraped personal data, no existing Antigravity evaluation rows reused.",
+    "template_generated_rows": 5825,
+    "author_gold_rows": 200,
+    "teacher_input_policy": "Labels, expected answers, teacher metadata and split-internal IDs are stripped from teacher input files.",
+    "leakage_controls": {
+      "split_unit": "family_id for template families; sequence_id kept whole for multi-turn sequences; author gold has unique family prefixes",
+      "families_crossing_splits": 0,
+      "sequences_crossing_splits": 0,
+      "pilot_overlap_with_expanded_600": 0,
+      "gold_overlap_with_train_or_dev": 0,
+      "train_teacher_labels_only_used_for_training": true
+    },
+    "privacy": "No real user data, no PII, no screen/OCR/ASR captures. Scenario text is synthetic."
+  },
+  "counts": {
+    "total": 6025,
+    "splits": {
+      "train": 4200,
+      "dev": 707,
+      "test_id": 707,
+      "test_ood_extra": 211,
+      "test_ood": 200
+    },
+    "categories": {
+      "daily_chat": 300,
+      "student_life": 300,
+      "study_physics_math": 300,
+      "anime_coview": 300,
+      "game_streaming": 300,
+      "sns_browsing": 300,
+      "youtube_watching": 300,
+      "reading": 300,
+      "small_talk": 300,
+      "humor": 300,
+      "foreshadowing_payoff": 300,
+      "shared_experience": 300,
+      "emotional_conversation": 300,
+      "long_silence": 300,
+      "recognition_error_correction": 300,
+      "irony_indirect": 300,
+      "negation_quote": 300,
+      "persona_expressiveness": 300,
+      "memory_familiarity": 300,
+      "temporal_sequences": 325
+    },
+    "category_by_split": {
+      "anime_coview": {
+        "train": 210,
+        "dev": 35,
+        "test_id": 35,
+        "test_ood_extra": 10,
+        "test_ood": 10
+      },
+      "daily_chat": {
+        "train": 210,
+        "dev": 35,
+        "test_id": 35,
+        "test_ood_extra": 10,
+        "test_ood": 10
+      },
+      "emotional_conversation": {
+        "train": 210,
+        "dev": 35,
+        "test_id": 35,
+        "test_ood_extra": 10,
+        "test_ood": 10
+      },
+      "foreshadowing_payoff": {
+        "train": 210,
+        "dev": 35,
+        "test_id": 35,
+        "test_ood_extra": 10,
+        "test_ood": 10
+      },
+      "game_streaming": {
+        "train": 210,
+        "dev": 35,
+        "test_id": 35,
+        "test_ood_extra": 10,
+        "test_ood": 10
+      },
+      "humor": {
+        "train": 210,
+        "dev": 35,
+        "test_id": 35,
+        "test_ood_extra": 10,
+        "test_ood": 10
+      },
+      "irony_indirect": {
+        "train": 210,
+        "dev": 35,
+        "test_id": 35,
+        "test_ood_extra": 10,
+        "test_ood": 10
+      },
+      "long_silence": {
+        "train": 210,
+        "dev": 35,
+        "test_id": 35,
+        "test_ood_extra": 10,
+        "test_ood": 10
+      },
+      "memory_familiarity": {
+        "train": 210,
+        "dev": 35,
+        "test_id": 35,
+        "test_ood_extra": 10,
+        "test_ood": 10
+      },
+      "negation_quote": {
+        "train": 210,
+        "dev": 35,
+        "test_id": 35,
+        "test_ood_extra": 10,
+        "test_ood": 10
+      },
+      "persona_expressiveness": {
+        "train": 210,
+        "dev": 35,
+        "test_id": 35,
+        "test_ood_extra": 10,
+        "test_ood": 10
+      },
+      "reading": {
+        "train": 210,
+        "dev": 35,
+        "test_id": 35,
+        "test_ood_extra": 10,
+        "test_ood": 10
+      },
+      "recognition_error_correction": {
+        "train": 210,
+        "dev": 35,
+        "test_id": 35,
+        "test_ood_extra": 10,
+        "test_ood": 10
+      },
+      "shared_experience": {
+        "train": 210,
+        "dev": 35,
+        "test_id": 35,
+        "test_ood_extra": 10,
+        "test_ood": 10
+      },
+      "small_talk": {
+        "train": 210,
+        "dev": 35,
+        "test_id": 35,
+        "test_ood_extra": 10,
+        "test_ood": 10
+      },
+      "sns_browsing": {
+        "train": 210,
+        "dev": 35,
+        "test_id": 35,
+        "test_ood_extra": 10,
+        "test_ood": 10
+      },
+      "student_life": {
+        "train": 210,
+        "dev": 35,
+        "test_id": 35,
+        "test_ood_extra": 10,
+        "test_ood": 10
+      },
+      "study_physics_math": {
+        "train": 210,
+        "dev": 35,
+        "test_id": 35,
+        "test_ood_extra": 10,
+        "test_ood": 10
+      },
+      "temporal_sequences": {
+        "train": 210,
+        "dev": 42,
+        "test_id": 42,
+        "test_ood_extra": 21,
+        "test_ood": 10
+      },
+      "youtube_watching": {
+        "train": 210,
+        "dev": 35,
+        "test_id": 35,
+        "test_ood_extra": 10,
+        "test_ood": 10
+      }
+    },
+    "labels_source": {
+      "weak_template": 5825,
+      "author_gold": 200
+    },
+    "unique_families": 500,
+    "unique_sequences": 107
+  },
+  "teacher_labels": {
+    "consensus_rows": 920,
+    "consensus_pilot_train": 300,
+    "consensus_expanded_600_train": 0,
+    "consensus_expanded_300_train": 300,
+    "consensus_gold_ood": 200,
+    "consensus_policy": "majority/priority consensus of teachers passing pilot JSON-validity >=90% and >=200 pilot items; author weak/gold labels retained separately",
+    "consensus_file": "data/teacher_consensus.jsonl"
+  },
+  "author_gold_reference": {
+    "path": "data/gold_eval_ood.jsonl",
+    "n": 200,
+    "type": "author-constructed reference labels, NOT human-subject evaluation; independent of templates/teacher labels"
+  },
+  "features_and_constraints": {
+    "output_vocab": "18 existing PSD presets only; gesture derived from preset->motion mapping",
+    "allowed_presets": [
+      "normal_open",
+      "normal_close",
+      "smile_small",
+      "normal2_open",
+      "normal2_close",
+      "surprise",
+      "shy_happy",
+      "big_smile",
+      "sparkle_excited",
+      "smug_cat",
+      "jito_tsukkomi",
+      "angry_shout",
+      "question",
+      "confused",
+      "sweat_panic",
+      "shock_scream",
+      "sleepy_calm",
+      "wink_giggle"
+    ],
+    "image_data_included": false,
+    "additional_api_calls": 0,
+    "real_user_data_sent_to_colab": false
+  },
+  "files": [
+    {
+      "path": "data/scenarios_all.jsonl",
+      "bytes": 11785155,
+      "sha256": "26d96b080506b6990e260792319e868dcb949571d0f24816a4780241e1a982ed"
+    },
+    {
+      "path": "data/gold_eval_ood.jsonl",
+      "bytes": 387818,
+      "sha256": "5760e3951201d65b5027eba6b1974f0cb5210f239476bbc18ed1d8d871ac401a"
+    },
+    {
+      "path": "data/pilot_420.jsonl",
+      "bytes": 822614,
+      "sha256": "d79e9cdb8d2c0af4c2f8408f5b5e7620b1f513946169b328c7198a243f6824d2"
+    },
+    {
+      "path": "data/split_stats.json",
+      "bytes": 5647,
+      "sha256": "2fcd67d2332d91eedac51f6b467c71701b50e90569e3d9126cb10c70ad156ab8"
+    },
+    {
+      "path": "data/teacher_inputs_pilot.jsonl",
+      "bytes": 470807,
+      "sha256": "9911458dd869957ba5e0f11f0c2251faa5d977d26985253ab55c1c4ce4abe0fc"
+    },
+    {
+      "path": "data/teacher_inputs_gold.jsonl",
+      "bytes": 213178,
+      "sha256": "44d58b0f1b30209fd1b0e1a6f94c7050ceeef8612279ef26c31e12614529df76"
+    },
+    {
+      "path": "data/teacher_inputs_sarashina80.jsonl",
+      "bytes": 90019,
+      "sha256": "50d1625787a1242e869449e9da47ba2bb07713342962ffe55a684b6bb07c0c67"
+    },
+    {
+      "path": "data/expanded_300_rows.jsonl",
+      "bytes": 586870,
+      "sha256": "faf9ba4a4bf6569d5c7ae5ded88daffc92c2cd79c988345a1e2d68b0684c015a"
+    },
+    {
+      "path": "data/teacher_inputs_expanded300.jsonl",
+      "bytes": 335740,
+      "sha256": "ba1b8a42a8ecc4ba67b668713594b1d2d81a2ab584814d369cf4778ddcc89aac"
+    },
+    {
+      "path": "data/teacher_consensus.jsonl",
+      "bytes": 903687,
+      "sha256": "d55cc9995ae8abfe19ec339a6477fa0c8b2b51e3dd0a858913c36eca24390c77"
+    },
+    {
+      "path": "data/human_review_queue.json",
+      "bytes": 289812,
+      "sha256": "68ed183eee01f38d8161c8b9bc0bb2f1ec859886436efb00ba6dd5b4e3463c61"
+    }
+  ],
+  "notes": [
+    "test_ood_extra (211) and test_id (707) use weak template labels, not author gold; report them as auxiliary generalization checks only.",
+    "Teacher agreement is not accuracy; teachers are not treated as absolute truth.",
+    "Human review queue is preserved but human evaluation is not completed."
+  ]
+}

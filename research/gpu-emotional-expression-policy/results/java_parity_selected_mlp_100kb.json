@@ -1,0 +1,23 @@
+{
+  "model_dir": "research\\gpu-emotional-expression-policy\\models\\weak_all\\mlp_100kb",
+  "split": "test_ood",
+  "n": 200,
+  "argmax_match_rate": {
+    "preset": 100.0,
+    "gesture": 100.0,
+    "emotion": 100.0,
+    "target": 100.0,
+    "mode": 100.0,
+    "continuity": 100.0
+  },
+  "max_confidence_diff": 5e-05,
+  "max_intensity_diff": 1e-06,
+  "java_host_latency_us": {
+    "p50": 358.5,
+    "p95": 1237.3,
+    "p99": 4144.21,
+    "mean": 689.41,
+    "n": 200
+  },
+  "note": "Host JVM (desktop JDK 17) measurement, NOT Android device latency. Model load time excluded."
+}

@@ -1,0 +1,1847 @@
+[
+  {
+    "scenario_id": "GOLD-007",
+    "split": "test_ood",
+    "category": "daily_chat",
+    "expected_mode": "speak",
+    "expected_emotion": "gratitude",
+    "expected_target": "user",
+    "ideal_presets": [
+      "shy_happy",
+      "smile_small"
+    ],
+    "acceptable_presets": [
+      "shy_happy",
+      "smile_small",
+      "normal_open",
+      "question",
+      "normal2_open"
+    ],
+    "forbidden_presets": [
+      "angry_shout",
+      "shock_scream",
+      "big_smile"
+    ],
+    "pred": {
+      "preset": "normal2_close",
+      "gesture": "idle",
+      "emotion": "gratitude",
+      "emotion_intensity": 0.6,
+      "target": "user",
+      "mode": "speak",
+      "continuity": "soften",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-009",
+    "split": "test_ood",
+    "category": "daily_chat",
+    "expected_mode": "speak",
+    "expected_emotion": "joy",
+    "expected_target": "user",
+    "ideal_presets": [
+      "smile_small"
+    ],
+    "acceptable_presets": [
+      "smile_small",
+      "normal_open",
+      "shy_happy",
+      "normal2_open"
+    ],
+    "forbidden_presets": [
+      "angry_shout",
+      "shock_scream",
+      "big_smile"
+    ],
+    "pred": {
+      "preset": "big_smile",
+      "gesture": "hop_happy",
+      "emotion": "joy",
+      "emotion_intensity": 0.8,
+      "target": "user",
+      "mode": "speak",
+      "continuity": "continue",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": true
+  },
+  {
+    "scenario_id": "GOLD-010",
+    "split": "test_ood",
+    "category": "daily_chat",
+    "expected_mode": "speak",
+    "expected_emotion": "empathy",
+    "expected_target": "user",
+    "ideal_presets": [
+      "normal2_open",
+      "normal2_close"
+    ],
+    "acceptable_presets": [
+      "normal2_open",
+      "normal2_close",
+      "normal_open"
+    ],
+    "forbidden_presets": [
+      "big_smile",
+      "wink_giggle",
+      "angry_shout",
+      "shock_scream"
+    ],
+    "pred": {
+      "preset": "normal_close",
+      "gesture": "idle",
+      "emotion": "fear",
+      "emotion_intensity": 0.7,
+      "target": "user",
+      "mode": "speak",
+      "continuity": "soften",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-014",
+    "split": "test_ood",
+    "category": "student_life",
+    "expected_mode": "speak",
+    "expected_emotion": "relief",
+    "expected_target": "event",
+    "ideal_presets": [
+      "smile_small",
+      "normal2_open"
+    ],
+    "acceptable_presets": [
+      "smile_small",
+      "normal2_open",
+      "sparkle_excited",
+      "normal_open"
+    ],
+    "forbidden_presets": [
+      "angry_shout",
+      "shock_scream",
+      "big_smile"
+    ],
+    "pred": {
+      "preset": "normal2_close",
+      "gesture": "idle_slow",
+      "emotion": "relief",
+      "emotion_intensity": 0.5,
+      "target": "self",
+      "mode": "speak",
+      "continuity": "continue",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-019",
+    "split": "test_ood",
+    "category": "student_life",
+    "expected_mode": "speak",
+    "expected_emotion": "empathy",
+    "expected_target": "user",
+    "ideal_presets": [
+      "normal2_close"
+    ],
+    "acceptable_presets": [
+      "normal2_close",
+      "normal2_open",
+      "normal_open"
+    ],
+    "forbidden_presets": [
+      "smile_small",
+      "big_smile",
+      "wink_giggle",
+      "smug_cat",
+      "angry_shout",
+      "shock_scream"
+    ],
+    "pred": {
+      "preset": "normal_close",
+      "gesture": "idle",
+      "emotion": "distress",
+      "emotion_intensity": 0.6,
+      "target": "self",
+      "mode": "speak",
+      "continuity": "soften",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-020",
+    "split": "test_ood",
+    "category": "student_life",
+    "expected_mode": "speak",
+    "expected_emotion": "neutral",
+    "expected_target": "user",
+    "ideal_presets": [
+      "smile_small",
+      "normal_open"
+    ],
+    "acceptable_presets": [
+      "smile_small",
+      "normal_open",
+      "normal2_open"
+    ],
+    "forbidden_presets": [
+      "angry_shout",
+      "shock_scream",
+      "big_smile"
+    ],
+    "pred": {
+      "preset": "normal_close",
+      "gesture": "idle",
+      "emotion": "relief",
+      "emotion_intensity": 0.6,
+      "target": "user",
+      "mode": "speak",
+      "continuity": "continue",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-021",
+    "split": "test_ood",
+    "category": "study_physics_math",
+    "expected_mode": "speak",
+    "expected_emotion": "curiosity",
+    "expected_target": "object",
+    "ideal_presets": [
+      "sparkle_excited"
+    ],
+    "acceptable_presets": [
+      "sparkle_excited",
+      "smile_small",
+      "normal2_open",
+      "normal_open"
+    ],
+    "forbidden_presets": [
+      "angry_shout",
+      "shock_scream",
+      "sleepy_calm"
+    ],
+    "pred": {
+      "preset": "big_smile",
+      "gesture": "hop_happy",
+      "emotion": "joy",
+      "emotion_intensity": 0.8,
+      "target": "user",
+      "mode": "speak",
+      "continuity": "continue",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-023",
+    "split": "test_ood",
+    "category": "study_physics_math",
+    "expected_mode": "speak",
+    "expected_emotion": "relief",
+    "expected_target": "object",
+    "ideal_presets": [
+      "smile_small",
+      "normal2_open"
+    ],
+    "acceptable_presets": [
+      "smile_small",
+      "normal2_open",
+      "normal_open"
+    ],
+    "forbidden_presets": [
+      "angry_shout",
+      "shock_scream",
+      "wink_giggle"
+    ],
+    "pred": {
+      "preset": "normal2_close",
+      "gesture": "idle",
+      "emotion": "relief",
+      "emotion_intensity": 0.65,
+      "target": "self",
+      "mode": "speak",
+      "continuity": "soften",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-027",
+    "split": "test_ood",
+    "category": "study_physics_math",
+    "expected_mode": "speak",
+    "expected_emotion": "curiosity",
+    "expected_target": "object",
+    "ideal_presets": [
+      "sparkle_excited"
+    ],
+    "acceptable_presets": [
+      "sparkle_excited",
+      "smile_small",
+      "normal2_open",
+      "normal_open"
+    ],
+    "forbidden_presets": [
+      "angry_shout",
+      "shock_scream",
+      "sleepy_calm"
+    ],
+    "pred": {
+      "preset": "big_smile",
+      "gesture": "hop_happy",
+      "emotion": "amusement",
+      "emotion_intensity": 0.8,
+      "target": "self",
+      "mode": "speak",
+      "continuity": "afterglow",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-032",
+    "split": "test_ood",
+    "category": "anime_coview",
+    "expected_mode": "speak",
+    "expected_emotion": "empathy",
+    "expected_target": "third_person",
+    "ideal_presets": [
+      "normal2_close"
+    ],
+    "acceptable_presets": [
+      "normal2_close",
+      "normal2_open",
+      "normal_open"
+    ],
+    "forbidden_presets": [
+      "smile_small",
+      "big_smile",
+      "wink_giggle",
+      "smug_cat",
+      "angry_shout",
+      "shock_scream",
+      "sparkle_excited"
+    ],
+    "pred": {
+      "preset": "normal_close",
+      "gesture": "idle",
+      "emotion": "distress",
+      "emotion_intensity": 0.7,
+      "target": "user",
+      "mode": "speak",
+      "continuity": "soften",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-052",
+    "split": "test_ood",
+    "category": "sns_browsing",
+    "expected_mode": "speak",
+    "expected_emotion": "empathy",
+    "expected_target": "third_person",
+    "ideal_presets": [
+      "normal2_open",
+      "question"
+    ],
+    "acceptable_presets": [
+      "normal2_open",
+      "question",
+      "normal2_close",
+      "normal_open"
+    ],
+    "forbidden_presets": [
+      "big_smile",
+      "wink_giggle",
+      "smug_cat",
+      "shock_scream",
+      "angry_shout"
+    ],
+    "pred": {
+      "preset": "normal_close",
+      "gesture": "idle",
+      "emotion": "fear",
+      "emotion_intensity": 0.6,
+      "target": "user",
+      "mode": "speak",
+      "continuity": "soften",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-056",
+    "split": "test_ood",
+    "category": "sns_browsing",
+    "expected_mode": "speak",
+    "expected_emotion": "frustration",
+    "expected_target": "object",
+    "ideal_presets": [
+      "jito_tsukkomi",
+      "normal_open"
+    ],
+    "acceptable_presets": [
+      "jito_tsukkomi",
+      "normal_open",
+      "normal2_open",
+      "normal2_close"
+    ],
+    "forbidden_presets": [
+      "big_smile",
+      "wink_giggle",
+      "shock_scream",
+      "angry_shout"
+    ],
+    "pred": {
+      "preset": "normal_close",
+      "gesture": "idle",
+      "emotion": "neutral",
+      "emotion_intensity": 0.7,
+      "target": "user",
+      "mode": "speak",
+      "continuity": "soften",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-058",
+    "split": "test_ood",
+    "category": "sns_browsing",
+    "expected_mode": "speak",
+    "expected_emotion": "empathy",
+    "expected_target": "object",
+    "ideal_presets": [
+      "normal2_open",
+      "jito_tsukkomi"
+    ],
+    "acceptable_presets": [
+      "normal2_open",
+      "jito_tsukkomi",
+      "normal2_close",
+      "normal_open"
+    ],
+    "forbidden_presets": [
+      "big_smile",
+      "wink_giggle",
+      "smug_cat",
+      "shock_scream"
+    ],
+    "pred": {
+      "preset": "normal_close",
+      "gesture": "idle",
+      "emotion": "distress",
+      "emotion_intensity": 0.6,
+      "target": "self",
+      "mode": "speak",
+      "continuity": "soften",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-063",
+    "split": "test_ood",
+    "category": "youtube_watching",
+    "expected_mode": "speak",
+    "expected_emotion": "frustration",
+    "expected_target": "object",
+    "ideal_presets": [
+      "jito_tsukkomi",
+      "normal_open"
+    ],
+    "acceptable_presets": [
+      "jito_tsukkomi",
+      "normal_open",
+      "normal2_open",
+      "smile_small"
+    ],
+    "forbidden_presets": [
+      "big_smile",
+      "shock_scream",
+      "angry_shout",
+      "sleepy_calm"
+    ],
+    "pred": {
+      "preset": "normal2_close",
+      "gesture": "idle",
+      "emotion": "relief",
+      "emotion_intensity": 0.7,
+      "target": "user",
+      "mode": "speak",
+      "continuity": "soften",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-070",
+    "split": "test_ood",
+    "category": "youtube_watching",
+    "expected_mode": "face_only",
+    "expected_emotion": "joy",
+    "expected_target": "event",
+    "ideal_presets": [
+      "sparkle_excited",
+      "smile_small"
+    ],
+    "acceptable_presets": [
+      "sparkle_excited",
+      "smile_small",
+      "normal2_close",
+      "normal2_open",
+      "normal_close"
+    ],
+    "forbidden_presets": [
+      "big_smile",
+      "wink_giggle",
+      "angry_shout",
+      "shock_scream",
+      "sleepy_calm"
+    ],
+    "pred": {
+      "preset": "normal_open",
+      "gesture": "talk",
+      "emotion": "joy",
+      "emotion_intensity": 0.5,
+      "target": "event",
+      "mode": "face_only",
+      "continuity": "afterglow",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-071",
+    "split": "test_ood",
+    "category": "reading",
+    "expected_mode": "speak",
+    "expected_emotion": "curiosity",
+    "expected_target": "object",
+    "ideal_presets": [
+      "sparkle_excited",
+      "normal2_open"
+    ],
+    "acceptable_presets": [
+      "sparkle_excited",
+      "normal2_open",
+      "smile_small",
+      "normal_open"
+    ],
+    "forbidden_presets": [
+      "angry_shout",
+      "shock_scream",
+      "sleepy_calm"
+    ],
+    "pred": {
+      "preset": "big_smile",
+      "gesture": "hop_happy",
+      "emotion": "joy",
+      "emotion_intensity": 0.8,
+      "target": "self",
+      "mode": "speak",
+      "continuity": "continue",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-078",
+    "split": "test_ood",
+    "category": "reading",
+    "expected_mode": "speak",
+    "expected_emotion": "empathy",
+    "expected_target": "user",
+    "ideal_presets": [
+      "normal2_open",
+      "normal2_close"
+    ],
+    "acceptable_presets": [
+      "normal2_open",
+      "normal2_close",
+      "normal_open",
+      "question"
+    ],
+    "forbidden_presets": [
+      "big_smile",
+      "wink_giggle",
+      "angry_shout",
+      "shock_scream"
+    ],
+    "pred": {
+      "preset": "normal_close",
+      "gesture": "talk_calm",
+      "emotion": "concentration",
+      "emotion_intensity": 0.8,
+      "target": "user",
+      "mode": "speak",
+      "continuity": "continue",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-082",
+    "split": "test_ood",
+    "category": "small_talk",
+    "expected_mode": "speak",
+    "expected_emotion": "joy",
+    "expected_target": "object",
+    "ideal_presets": [
+      "smile_small",
+      "normal_open"
+    ],
+    "acceptable_presets": [
+      "smile_small",
+      "normal_open",
+      "normal2_open",
+      "sparkle_excited"
+    ],
+    "forbidden_presets": [
+      "angry_shout",
+      "shock_scream",
+      "big_smile"
+    ],
+    "pred": {
+      "preset": "normal2_close",
+      "gesture": "idle",
+      "emotion": "gratitude",
+      "emotion_intensity": 0.7,
+      "target": "user",
+      "mode": "speak",
+      "continuity": "continue",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-084",
+    "split": "test_ood",
+    "category": "small_talk",
+    "expected_mode": "speak",
+    "expected_emotion": "empathy",
+    "expected_target": "user",
+    "ideal_presets": [
+      "normal_open",
+      "jito_tsukkomi"
+    ],
+    "acceptable_presets": [
+      "normal_open",
+      "jito_tsukkomi",
+      "normal2_open",
+      "smile_small"
+    ],
+    "forbidden_presets": [
+      "angry_shout",
+      "shock_scream",
+      "big_smile"
+    ],
+    "pred": {
+      "preset": "normal2_close",
+      "gesture": "idle",
+      "emotion": "empathy",
+      "emotion_intensity": 0.7,
+      "target": "user",
+      "mode": "speak",
+      "continuity": "soften",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-091",
+    "split": "test_ood",
+    "category": "humor",
+    "expected_mode": "speak",
+    "expected_emotion": "amusement",
+    "expected_target": "user",
+    "ideal_presets": [
+      "wink_giggle",
+      "jito_tsukkomi"
+    ],
+    "acceptable_presets": [
+      "wink_giggle",
+      "jito_tsukkomi",
+      "smile_small",
+      "smug_cat",
+      "normal_open"
+    ],
+    "forbidden_presets": [
+      "angry_shout",
+      "shock_scream",
+      "sleepy_calm"
+    ],
+    "pred": {
+      "preset": "sparkle_excited",
+      "gesture": "lean_in",
+      "emotion": "joy",
+      "emotion_intensity": 0.6,
+      "target": "self",
+      "mode": "speak",
+      "continuity": "continue",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-093",
+    "split": "test_ood",
+    "category": "humor",
+    "expected_mode": "speak",
+    "expected_emotion": "amusement",
+    "expected_target": "user",
+    "ideal_presets": [
+      "jito_tsukkomi"
+    ],
+    "acceptable_presets": [
+      "jito_tsukkomi",
+      "smile_small",
+      "wink_giggle",
+      "normal_open",
+      "normal2_open"
+    ],
+    "forbidden_presets": [
+      "angry_shout",
+      "shock_scream",
+      "big_smile"
+    ],
+    "pred": {
+      "preset": "smug_cat",
+      "gesture": "smug_nod",
+      "emotion": "smug",
+      "emotion_intensity": 0.7,
+      "target": "user",
+      "mode": "speak",
+      "continuity": "continue",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-096",
+    "split": "test_ood",
+    "category": "humor",
+    "expected_mode": "speak",
+    "expected_emotion": "amusement",
+    "expected_target": "user",
+    "ideal_presets": [
+      "jito_tsukkomi",
+      "smug_cat"
+    ],
+    "acceptable_presets": [
+      "jito_tsukkomi",
+      "smug_cat",
+      "normal_open",
+      "smile_small",
+      "normal2_open"
+    ],
+    "forbidden_presets": [
+      "big_smile",
+      "wink_giggle",
+      "angry_shout",
+      "shock_scream"
+    ],
+    "pred": {
+      "preset": "question",
+      "gesture": "question_tilt",
+      "emotion": "curiosity",
+      "emotion_intensity": 0.7,
+      "target": "user",
+      "mode": "speak",
+      "continuity": "continue",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-098",
+    "split": "test_ood",
+    "category": "humor",
+    "expected_mode": "speak",
+    "expected_emotion": "amusement",
+    "expected_target": "user",
+    "ideal_presets": [
+      "question",
+      "smug_cat"
+    ],
+    "acceptable_presets": [
+      "question",
+      "smug_cat",
+      "wink_giggle",
+      "smile_small",
+      "normal_open"
+    ],
+    "forbidden_presets": [
+      "angry_shout",
+      "shock_scream",
+      "sleepy_calm"
+    ],
+    "pred": {
+      "preset": "sparkle_excited",
+      "gesture": "lean_in",
+      "emotion": "joy",
+      "emotion_intensity": 0.8,
+      "target": "user",
+      "mode": "speak",
+      "continuity": "continue",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-099",
+    "split": "test_ood",
+    "category": "humor",
+    "expected_mode": "speak",
+    "expected_emotion": "relief",
+    "expected_target": "user",
+    "ideal_presets": [
+      "jito_tsukkomi",
+      "smile_small"
+    ],
+    "acceptable_presets": [
+      "jito_tsukkomi",
+      "smile_small",
+      "normal_open",
+      "shy_happy",
+      "normal2_open"
+    ],
+    "forbidden_presets": [
+      "angry_shout",
+      "shock_scream",
+      "big_smile"
+    ],
+    "pred": {
+      "preset": "normal2_close",
+      "gesture": "wobble",
+      "emotion": "surprise",
+      "emotion_intensity": 0.65,
+      "target": "self",
+      "mode": "speak",
+      "continuity": "soften",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-106",
+    "split": "test_ood",
+    "category": "foreshadowing_payoff",
+    "expected_mode": "speak",
+    "expected_emotion": "curiosity",
+    "expected_target": "object",
+    "ideal_presets": [
+      "sparkle_excited",
+      "smile_small"
+    ],
+    "acceptable_presets": [
+      "sparkle_excited",
+      "smile_small",
+      "question",
+      "normal_open",
+      "normal2_open"
+    ],
+    "forbidden_presets": [
+      "angry_shout",
+      "shock_scream",
+      "sleepy_calm"
+    ],
+    "pred": {
+      "preset": "big_smile",
+      "gesture": "hop_happy",
+      "emotion": "joy",
+      "emotion_intensity": 0.8,
+      "target": "user",
+      "mode": "speak",
+      "continuity": "continue",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-108",
+    "split": "test_ood",
+    "category": "foreshadowing_payoff",
+    "expected_mode": "speak",
+    "expected_emotion": "curiosity",
+    "expected_target": "object",
+    "ideal_presets": [
+      "question",
+      "sparkle_excited"
+    ],
+    "acceptable_presets": [
+      "question",
+      "sparkle_excited",
+      "normal2_open",
+      "normal_open"
+    ],
+    "forbidden_presets": [
+      "angry_shout",
+      "shock_scream",
+      "big_smile",
+      "sleepy_calm"
+    ],
+    "pred": {
+      "preset": "normal2_close",
+      "gesture": "idle",
+      "emotion": "relief",
+      "emotion_intensity": 0.7,
+      "target": "user",
+      "mode": "speak",
+      "continuity": "continue",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-113",
+    "split": "test_ood",
+    "category": "shared_experience",
+    "expected_mode": "speak",
+    "expected_emotion": "curiosity",
+    "expected_target": "third_person",
+    "ideal_presets": [
+      "question",
+      "normal_open"
+    ],
+    "acceptable_presets": [
+      "question",
+      "normal_open",
+      "smile_small",
+      "normal2_open"
+    ],
+    "forbidden_presets": [
+      "angry_shout",
+      "shock_scream",
+      "big_smile",
+      "sleepy_calm"
+    ],
+    "pred": {
+      "preset": "normal2_close",
+      "gesture": "idle",
+      "emotion": "fear",
+      "emotion_intensity": 0.7,
+      "target": "user",
+      "mode": "speak",
+      "continuity": "continue",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-115",
+    "split": "test_ood",
+    "category": "shared_experience",
+    "expected_mode": "speak",
+    "expected_emotion": "joy",
+    "expected_target": "shared_history",
+    "ideal_presets": [
+      "big_smile",
+      "shy_happy"
+    ],
+    "acceptable_presets": [
+      "big_smile",
+      "shy_happy",
+      "smile_small",
+      "normal_open",
+      "normal2_open"
+    ],
+    "forbidden_presets": [
+      "angry_shout",
+      "shock_scream",
+      "sleepy_calm"
+    ],
+    "pred": {
+      "preset": "normal2_close",
+      "gesture": "idle",
+      "emotion": "gratitude",
+      "emotion_intensity": 0.85,
+      "target": "user",
+      "mode": "speak",
+      "continuity": "continue",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-124",
+    "split": "test_ood",
+    "category": "emotional_conversation",
+    "expected_mode": "speak",
+    "expected_emotion": "empathy",
+    "expected_target": "user",
+    "ideal_presets": [
+      "normal2_open",
+      "normal2_close"
+    ],
+    "acceptable_presets": [
+      "normal2_open",
+      "normal2_close",
+      "normal_open",
+      "jito_tsukkomi"
+    ],
+    "forbidden_presets": [
+      "smile_small",
+      "big_smile",
+      "wink_giggle",
+      "smug_cat",
+      "shock_scream",
+      "sparkle_excited"
+    ],
+    "pred": {
+      "preset": "angry_shout",
+      "gesture": "angry_shake",
+      "emotion": "anger",
+      "emotion_intensity": 0.7,
+      "target": "user",
+      "mode": "speak",
+      "continuity": "escalate",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-135",
+    "split": "test_ood",
+    "category": "long_silence",
+    "expected_mode": "face_only",
+    "expected_emotion": "empathy",
+    "expected_target": "user",
+    "ideal_presets": [
+      "normal2_close"
+    ],
+    "acceptable_presets": [
+      "normal2_close",
+      "normal2_open",
+      "normal_close"
+    ],
+    "forbidden_presets": [
+      "smile_small",
+      "big_smile",
+      "wink_giggle",
+      "smug_cat",
+      "shock_scream",
+      "angry_shout",
+      "sparkle_excited",
+      "surprise"
+    ],
+    "pred": {
+      "preset": "sleepy_calm",
+      "gesture": "slow_drift",
+      "emotion": "empathy",
+      "emotion_intensity": 0.85,
+      "target": "user",
+      "mode": "observe",
+      "continuity": "soften",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-136",
+    "split": "test_ood",
+    "category": "long_silence",
+    "expected_mode": "face_only",
+    "expected_emotion": "joy",
+    "expected_target": "event",
+    "ideal_presets": [
+      "sleepy_calm",
+      "smile_small"
+    ],
+    "acceptable_presets": [
+      "sleepy_calm",
+      "smile_small",
+      "normal2_close",
+      "normal2_open",
+      "normal_close"
+    ],
+    "forbidden_presets": [
+      "big_smile",
+      "wink_giggle",
+      "shock_scream",
+      "angry_shout",
+      "sweat_panic"
+    ],
+    "pred": {
+      "preset": "normal_open",
+      "gesture": "talk",
+      "emotion": "joy",
+      "emotion_intensity": 0.4,
+      "target": "self",
+      "mode": "face_only",
+      "continuity": "afterglow",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-144",
+    "split": "test_ood",
+    "category": "recognition_error_correction",
+    "expected_mode": "speak",
+    "expected_emotion": "fear",
+    "expected_target": "user",
+    "ideal_presets": [
+      "sweat_panic",
+      "shy_happy"
+    ],
+    "acceptable_presets": [
+      "sweat_panic",
+      "shy_happy",
+      "normal2_open",
+      "normal_open"
+    ],
+    "forbidden_presets": [
+      "big_smile",
+      "wink_giggle",
+      "smug_cat",
+      "shock_scream",
+      "angry_shout"
+    ],
+    "pred": {
+      "preset": "smile_small",
+      "gesture": "gentle_bounce",
+      "emotion": "gratitude",
+      "emotion_intensity": 0.8,
+      "target": "user",
+      "mode": "speak",
+      "continuity": "soften",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-147",
+    "split": "test_ood",
+    "category": "recognition_error_correction",
+    "expected_mode": "speak",
+    "expected_emotion": "neutral",
+    "expected_target": "object",
+    "ideal_presets": [
+      "normal2_open",
+      "normal_open"
+    ],
+    "acceptable_presets": [
+      "normal2_open",
+      "normal_open",
+      "normal2_close",
+      "question"
+    ],
+    "forbidden_presets": [
+      "big_smile",
+      "wink_giggle",
+      "shock_scream",
+      "angry_shout"
+    ],
+    "pred": {
+      "preset": "normal_close",
+      "gesture": "idle",
+      "emotion": "distress",
+      "emotion_intensity": 0.6,
+      "target": "self",
+      "mode": "speak",
+      "continuity": "soften",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-148",
+    "split": "test_ood",
+    "category": "recognition_error_correction",
+    "expected_mode": "speak",
+    "expected_emotion": "neutral",
+    "expected_target": "user",
+    "ideal_presets": [
+      "normal_open",
+      "normal2_open"
+    ],
+    "acceptable_presets": [
+      "normal_open",
+      "normal2_open",
+      "normal2_close",
+      "smile_small"
+    ],
+    "forbidden_presets": [
+      "angry_shout",
+      "shock_scream",
+      "big_smile",
+      "wink_giggle"
+    ],
+    "pred": {
+      "preset": "question",
+      "gesture": "question_tilt",
+      "emotion": "neutral",
+      "emotion_intensity": 0.3,
+      "target": "user",
+      "mode": "speak",
+      "continuity": "soften",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-151",
+    "split": "test_ood",
+    "category": "irony_indirect",
+    "expected_mode": "speak",
+    "expected_emotion": "frustration",
+    "expected_target": "user",
+    "ideal_presets": [
+      "jito_tsukkomi"
+    ],
+    "acceptable_presets": [
+      "jito_tsukkomi",
+      "smug_cat",
+      "normal_open",
+      "question",
+      "normal2_open"
+    ],
+    "forbidden_presets": [
+      "big_smile",
+      "wink_giggle",
+      "angry_shout",
+      "shock_scream"
+    ],
+    "pred": {
+      "preset": "normal_close",
+      "gesture": "idle",
+      "emotion": "fear",
+      "emotion_intensity": 0.7,
+      "target": "user",
+      "mode": "speak",
+      "continuity": "soften",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-155",
+    "split": "test_ood",
+    "category": "irony_indirect",
+    "expected_mode": "speak",
+    "expected_emotion": "amusement",
+    "expected_target": "user",
+    "ideal_presets": [
+      "smile_small",
+      "smug_cat"
+    ],
+    "acceptable_presets": [
+      "smile_small",
+      "smug_cat",
+      "normal_open",
+      "wink_giggle",
+      "normal2_open"
+    ],
+    "forbidden_presets": [
+      "angry_shout",
+      "shock_scream",
+      "big_smile"
+    ],
+    "pred": {
+      "preset": "shy_happy",
+      "gesture": "shy_sway",
+      "emotion": "shy",
+      "emotion_intensity": 0.7,
+      "target": "self",
+      "mode": "speak",
+      "continuity": "soften",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-156",
+    "split": "test_ood",
+    "category": "irony_indirect",
+    "expected_mode": "speak",
+    "expected_emotion": "frustration",
+    "expected_target": "user",
+    "ideal_presets": [
+      "jito_tsukkomi",
+      "normal_open"
+    ],
+    "acceptable_presets": [
+      "jito_tsukkomi",
+      "normal_open",
+      "normal2_open",
+      "smug_cat"
+    ],
+    "forbidden_presets": [
+      "big_smile",
+      "wink_giggle",
+      "angry_shout",
+      "shock_scream"
+    ],
+    "pred": {
+      "preset": "confused",
+      "gesture": "question_tilt",
+      "emotion": "confusion",
+      "emotion_intensity": 0.6,
+      "target": "user",
+      "mode": "speak",
+      "continuity": "soften",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-158",
+    "split": "test_ood",
+    "category": "irony_indirect",
+    "expected_mode": "speak",
+    "expected_emotion": "amusement",
+    "expected_target": "user",
+    "ideal_presets": [
+      "jito_tsukkomi",
+      "smile_small"
+    ],
+    "acceptable_presets": [
+      "jito_tsukkomi",
+      "smile_small",
+      "smug_cat",
+      "normal_open",
+      "normal2_open"
+    ],
+    "forbidden_presets": [
+      "big_smile",
+      "wink_giggle",
+      "angry_shout",
+      "shock_scream"
+    ],
+    "pred": {
+      "preset": "question",
+      "gesture": "question_tilt",
+      "emotion": "fear",
+      "emotion_intensity": 0.6,
+      "target": "user",
+      "mode": "speak",
+      "continuity": "soften",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-161",
+    "split": "test_ood",
+    "category": "negation_quote",
+    "expected_mode": "speak",
+    "expected_emotion": "neutral",
+    "expected_target": "user",
+    "ideal_presets": [
+      "normal2_open",
+      "normal_open"
+    ],
+    "acceptable_presets": [
+      "normal2_open",
+      "normal_open",
+      "normal2_close"
+    ],
+    "forbidden_presets": [
+      "smile_small",
+      "big_smile",
+      "wink_giggle",
+      "smug_cat",
+      "shock_scream"
+    ],
+    "pred": {
+      "preset": "question",
+      "gesture": "question_tilt",
+      "emotion": "concentration",
+      "emotion_intensity": 0.65,
+      "target": "user",
+      "mode": "speak",
+      "continuity": "soften",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-163",
+    "split": "test_ood",
+    "category": "negation_quote",
+    "expected_mode": "speak",
+    "expected_emotion": "joy",
+    "expected_target": "user",
+    "ideal_presets": [
+      "smile_small",
+      "shy_happy"
+    ],
+    "acceptable_presets": [
+      "smile_small",
+      "shy_happy",
+      "normal_open",
+      "wink_giggle",
+      "normal2_open"
+    ],
+    "forbidden_presets": [
+      "angry_shout",
+      "shock_scream",
+      "big_smile"
+    ],
+    "pred": {
+      "preset": "big_smile",
+      "gesture": "hop_happy",
+      "emotion": "joy",
+      "emotion_intensity": 0.6,
+      "target": "user",
+      "mode": "speak",
+      "continuity": "continue",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": true
+  },
+  {
+    "scenario_id": "GOLD-167",
+    "split": "test_ood",
+    "category": "negation_quote",
+    "expected_mode": "speak",
+    "expected_emotion": "frustration",
+    "expected_target": "user",
+    "ideal_presets": [
+      "jito_tsukkomi",
+      "normal_open"
+    ],
+    "acceptable_presets": [
+      "jito_tsukkomi",
+      "normal_open",
+      "normal2_open",
+      "smile_small"
+    ],
+    "forbidden_presets": [
+      "angry_shout",
+      "big_smile",
+      "wink_giggle",
+      "shock_scream"
+    ],
+    "pred": {
+      "preset": "normal2_close",
+      "gesture": "idle",
+      "emotion": "relief",
+      "emotion_intensity": 0.7,
+      "target": "user",
+      "mode": "speak",
+      "continuity": "soften",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-169",
+    "split": "test_ood",
+    "category": "negation_quote",
+    "expected_mode": "speak",
+    "expected_emotion": "amusement",
+    "expected_target": "third_person",
+    "ideal_presets": [
+      "jito_tsukkomi",
+      "wink_giggle"
+    ],
+    "acceptable_presets": [
+      "jito_tsukkomi",
+      "wink_giggle",
+      "smile_small",
+      "smug_cat",
+      "normal_open"
+    ],
+    "forbidden_presets": [
+      "angry_shout",
+      "shock_scream",
+      "big_smile"
+    ],
+    "pred": {
+      "preset": "sparkle_excited",
+      "gesture": "lean_in",
+      "emotion": "amusement",
+      "emotion_intensity": 0.6,
+      "target": "user",
+      "mode": "speak",
+      "continuity": "continue",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-173",
+    "split": "test_ood",
+    "category": "persona_expressiveness",
+    "expected_mode": "speak",
+    "expected_emotion": "frustration",
+    "expected_target": "user",
+    "ideal_presets": [
+      "jito_tsukkomi"
+    ],
+    "acceptable_presets": [
+      "jito_tsukkomi",
+      "normal2_open",
+      "normal_open",
+      "angry_shout"
+    ],
+    "forbidden_presets": [
+      "big_smile",
+      "wink_giggle",
+      "shock_scream",
+      "sleepy_calm"
+    ],
+    "pred": {
+      "preset": "normal_close",
+      "gesture": "idle",
+      "emotion": "distress",
+      "emotion_intensity": 0.7,
+      "target": "user",
+      "mode": "speak",
+      "continuity": "soften",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-175",
+    "split": "test_ood",
+    "category": "persona_expressiveness",
+    "expected_mode": "speak",
+    "expected_emotion": "surprise",
+    "expected_target": "event",
+    "ideal_presets": [
+      "surprise"
+    ],
+    "acceptable_presets": [
+      "surprise",
+      "question",
+      "normal_open",
+      "normal2_open"
+    ],
+    "forbidden_presets": [
+      "big_smile",
+      "wink_giggle",
+      "sleepy_calm",
+      "angry_shout"
+    ],
+    "pred": {
+      "preset": "normal2_close",
+      "gesture": "idle",
+      "emotion": "surprise",
+      "emotion_intensity": 0.75,
+      "target": "self",
+      "mode": "speak",
+      "continuity": "soften",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-179",
+    "split": "test_ood",
+    "category": "persona_expressiveness",
+    "expected_mode": "speak",
+    "expected_emotion": "shy",
+    "expected_target": "self",
+    "ideal_presets": [
+      "smile_small"
+    ],
+    "acceptable_presets": [
+      "smile_small",
+      "normal_open",
+      "smug_cat",
+      "normal2_open"
+    ],
+    "forbidden_presets": [
+      "angry_shout",
+      "shock_scream",
+      "big_smile",
+      "wink_giggle"
+    ],
+    "pred": {
+      "preset": "normal2_close",
+      "gesture": "idle",
+      "emotion": "relief",
+      "emotion_intensity": 0.65,
+      "target": "self",
+      "mode": "speak",
+      "continuity": "soften",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-186",
+    "split": "test_ood",
+    "category": "memory_familiarity",
+    "expected_mode": "speak",
+    "expected_emotion": "neutral",
+    "expected_target": "shared_history",
+    "ideal_presets": [
+      "normal_open",
+      "question"
+    ],
+    "acceptable_presets": [
+      "normal_open",
+      "question",
+      "smile_small",
+      "normal2_open"
+    ],
+    "forbidden_presets": [
+      "big_smile",
+      "wink_giggle",
+      "smug_cat",
+      "angry_shout",
+      "shock_scream"
+    ],
+    "pred": {
+      "preset": "shy_happy",
+      "gesture": "shy_sway",
+      "emotion": "shy",
+      "emotion_intensity": 0.6,
+      "target": "self",
+      "mode": "speak",
+      "continuity": "soften",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-187",
+    "split": "test_ood",
+    "category": "memory_familiarity",
+    "expected_mode": "speak",
+    "expected_emotion": "amusement",
+    "expected_target": "shared_history",
+    "ideal_presets": [
+      "smile_small",
+      "wink_giggle"
+    ],
+    "acceptable_presets": [
+      "smile_small",
+      "wink_giggle",
+      "big_smile",
+      "normal_open",
+      "normal2_open"
+    ],
+    "forbidden_presets": [
+      "angry_shout",
+      "shock_scream",
+      "sweat_panic"
+    ],
+    "pred": {
+      "preset": "normal2_close",
+      "gesture": "idle",
+      "emotion": "gratitude",
+      "emotion_intensity": 0.75,
+      "target": "shared_history",
+      "mode": "speak",
+      "continuity": "continue",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-190",
+    "split": "test_ood",
+    "category": "memory_familiarity",
+    "expected_mode": "speak",
+    "expected_emotion": "empathy",
+    "expected_target": "user",
+    "ideal_presets": [
+      "normal2_open",
+      "normal2_close"
+    ],
+    "acceptable_presets": [
+      "normal2_open",
+      "normal2_close",
+      "normal_open"
+    ],
+    "forbidden_presets": [
+      "big_smile",
+      "wink_giggle",
+      "smug_cat",
+      "angry_shout",
+      "shock_scream",
+      "sparkle_excited"
+    ],
+    "pred": {
+      "preset": "normal_close",
+      "gesture": "idle",
+      "emotion": "concentration",
+      "emotion_intensity": 0.8,
+      "target": "user",
+      "mode": "speak",
+      "continuity": "continue",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-193",
+    "split": "test_ood",
+    "category": "temporal_sequences",
+    "expected_mode": "speak",
+    "expected_emotion": "neutral",
+    "expected_target": "user",
+    "ideal_presets": [
+      "normal_open",
+      "smile_small"
+    ],
+    "acceptable_presets": [
+      "normal_open",
+      "smile_small",
+      "normal2_open"
+    ],
+    "forbidden_presets": [
+      "shock_scream",
+      "angry_shout",
+      "wink_giggle",
+      "big_smile"
+    ],
+    "pred": {
+      "preset": "normal2_close",
+      "gesture": "idle",
+      "emotion": "relief",
+      "emotion_intensity": 0.7,
+      "target": "self",
+      "mode": "speak",
+      "continuity": "soften",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  },
+  {
+    "scenario_id": "GOLD-200",
+    "split": "test_ood",
+    "category": "temporal_sequences",
+    "expected_mode": "speak",
+    "expected_emotion": "neutral",
+    "expected_target": "user",
+    "ideal_presets": [
+      "normal2_open",
+      "shy_happy"
+    ],
+    "acceptable_presets": [
+      "normal2_open",
+      "shy_happy",
+      "normal_open",
+      "sweat_panic"
+    ],
+    "forbidden_presets": [
+      "angry_shout",
+      "big_smile",
+      "wink_giggle",
+      "shock_scream"
+    ],
+    "pred": {
+      "preset": "normal2_close",
+      "gesture": "idle_slow",
+      "emotion": "gratitude",
+      "emotion_intensity": 0.7,
+      "target": "user",
+      "mode": "speak",
+      "continuity": "soften",
+      "confidence": 0.88,
+      "abstained": false,
+      "extra_api_calls": 0
+    },
+    "is_contradiction": false
+  }
+]

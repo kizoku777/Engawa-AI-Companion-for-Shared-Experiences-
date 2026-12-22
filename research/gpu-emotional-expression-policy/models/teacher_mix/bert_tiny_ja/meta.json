@@ -1,0 +1,158 @@
+{
+  "schema": "engawa-psd-emotion-bert-tiny-ja-v1",
+  "base_model": "bluolightning/bert-tiny-japanese-char",
+  "base_license": "Apache-2.0",
+  "base_model_url": "https://huggingface.co/bluolightning/bert-tiny-japanese-char",
+  "architecture": "4-layer char BERT encoder (256 hidden) + dense runtime features -> 192 MLP -> multihead",
+  "regime": "teacher_mix",
+  "train_rows": 4200,
+  "teacher_labeled_rows": 600,
+  "weak_labeled_rows": 3600,
+  "epochs": 8,
+  "seed": 20261222,
+  "lr": 0.0001,
+  "batch_size": 32,
+  "max_length": 128,
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 7.4196,
+      "dev_weak_preset_rate": 14.85,
+      "seconds": 4.7
+    },
+    {
+      "epoch": 2,
+      "loss": 6.2927,
+      "dev_weak_preset_rate": 30.83,
+      "seconds": 4.0
+    },
+    {
+      "epoch": 3,
+      "loss": 5.5447,
+      "dev_weak_preset_rate": 36.92,
+      "seconds": 4.7
+    },
+    {
+      "epoch": 4,
+      "loss": 5.0188,
+      "dev_weak_preset_rate": 45.97,
+      "seconds": 4.0
+    },
+    {
+      "epoch": 5,
+      "loss": 4.587,
+      "dev_weak_preset_rate": 53.47,
+      "seconds": 4.0
+    },
+    {
+      "epoch": 6,
+      "loss": 4.2098,
+      "dev_weak_preset_rate": 62.8,
+      "seconds": 4.6
+    },
+    {
+      "epoch": 7,
+      "loss": 3.9755,
+      "dev_weak_preset_rate": 53.75,
+      "seconds": 4.0
+    },
+    {
+      "epoch": 8,
+      "loss": 3.7777,
+      "dev_weak_preset_rate": 53.75,
+      "seconds": 4.0
+    }
+  ],
+  "classes": {
+    "preset": [
+      "normal_open",
+      "normal_close",
+      "smile_small",
+      "normal2_open",
+      "normal2_close",
+      "surprise",
+      "shy_happy",
+      "big_smile",
+      "sparkle_excited",
+      "smug_cat",
+      "jito_tsukkomi",
+      "angry_shout",
+      "question",
+      "confused",
+      "sweat_panic",
+      "shock_scream",
+      "sleepy_calm",
+      "wink_giggle"
+    ],
+    "emotion": [
+      "neutral",
+      "joy",
+      "relief",
+      "gratitude",
+      "shy",
+      "smug",
+      "surprise",
+      "confusion",
+      "distress",
+      "fear",
+      "anger",
+      "frustration",
+      "curiosity",
+      "concentration",
+      "sleepy",
+      "amusement",
+      "empathy"
+    ],
+    "target": [
+      "self",
+      "user",
+      "third_person",
+      "event",
+      "object",
+      "shared_history",
+      "none"
+    ],
+    "mode": [
+      "speak",
+      "face_only",
+      "observe"
+    ],
+    "continuity": [
+      "new",
+      "continue",
+      "soften",
+      "escalate",
+      "landing",
+      "reset",
+      "afterglow",
+      "suppress"
+    ]
+  },
+  "heads": [
+    "preset",
+    "emotion",
+    "target",
+    "mode",
+    "continuity",
+    "intensity",
+    "abstain"
+  ],
+  "fp16_bytes": 9873909,
+  "fp16_mb": 9.42,
+  "int8_npz_bytes": 4634328,
+  "int8_mb": 4.42,
+  "int8_sha256": "156d8323e5fd675fadcaaff9572f0b4907bfaa9e90a48f75eb025d2767454ea7",
+  "quantization_note": "fp16 checkpoint is loadable with the training script; int8 npz stores per-row quantised embeddings/linear weights and fp16 small tensors for size-comparison and future TFLite/ONNX conversion",
+  "license": "Apache-2.0 (base model Apache-2.0; fine-tuned research weights)",
+  "latency_eval_gpu_ms": {
+    "p50": 4.582198000207427,
+    "p95": 7.267914799376739,
+    "p99": 8.425569161190651
+  },
+  "latency_host_cpu_fp32_ms": {
+    "p50": 9.140707498772827,
+    "p95": 11.530003999541805,
+    "p99": 14.918092751322549,
+    "n": 120
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "schema": "engawa-psd-emotion-gbdt-v1",
+  "model_type": "hist-gradient-boosting + char tfidf",
+  "capacity_tag": "1mb",
+  "regime": "teacher_mix",
+  "train_rows": 4200,
+  "teacher_labeled_rows": 600,
+  "weak_labeled_rows": 3600,
+  "config": {
+    "max_iter": 90,
+    "max_leaf_nodes": 31,
+    "max_bins": 128,
+    "tfidf_features": 384,
+    "learning_rate": 0.1
+  },
+  "artifact_bytes": 13299999,
+  "artifact_kb": 12988.28,
+  "classes": {
+    "preset": [
+      "normal_open",
+      "normal_close",
+      "smile_small",
+      "normal2_open",
+      "normal2_close",
+      "surprise",
+      "shy_happy",
+      "big_smile",
+      "sparkle_excited",
+      "smug_cat",
+      "jito_tsukkomi",
+      "angry_shout",
+      "question",
+      "confused",
+      "sweat_panic",
+      "shock_scream",
+      "sleepy_calm",
+      "wink_giggle"
+    ],
+    "emotion": [
+      "neutral",
+      "joy",
+      "relief",
+      "gratitude",
+      "shy",
+      "smug",
+      "surprise",
+      "confusion",
+      "distress",
+      "fear",
+      "anger",
+      "frustration",
+      "curiosity",
+      "concentration",
+      "sleepy",
+      "amusement",
+      "empathy"
+    ],
+    "target": [
+      "self",
+      "user",
+      "third_person",
+      "event",
+      "object",
+      "shared_history",
+      "none"
+    ],
+    "mode": [
+      "speak",
+      "face_only",
+      "observe"
+    ],
+    "continuity": [
+      "new",
+      "continue",
+      "soften",
+      "escalate",
+      "landing",
+      "reset",
+      "afterglow",
+      "suppress"
+    ]
+  },
+  "seed": 20261222,
+  "license": "Apache-2.0 (pure research artifact; no third-party weights)"
+}
