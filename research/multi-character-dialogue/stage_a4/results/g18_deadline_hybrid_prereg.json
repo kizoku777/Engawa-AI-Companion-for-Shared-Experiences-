@@ -1,0 +1,106 @@
+{
+  "schema": "g18_deadline_hybrid_prereg_v1",
+  "experiment_id": "A4-G18-DEADLINE-HYBRID-001",
+  "goal_id": "G18",
+  "created_jst": "2026-12-23T04:30:00+09:00",
+  "status": "CPU_ONLY_NOT_RESEARCH_EVIDENCE",
+  "hypothesis": "A deadline-bounded hybrid controller that always prepares a grounded zero-decode local plan, accepts validated complete LLM utterances only when they arrive before hard per-slot deadlines, and otherwise fills missing slots locally, can guarantee the G18 timing envelope (first meaningful <=1000 ms, full generation <=3000 ms, normal display gaps 150-600 ms, interrupt handling <=100 ms) regardless of LLM speed while still using the LLM whenever it is fast. Local composer v2 is also expected to pass the frozen 32-row heuristic gates, but heuristic PASS is not a quality or G18 achievement claim.",
+  "method": {
+    "script": "stage_a4/scripts/a4_g18_deadline_hybrid.py",
+    "local_composer": "local_grounded_composer_v2: 12 hand-authored event-grounded 3-utterance plans, single-mode A-only, user-question first-line answer, strict format serialization/parsing, local metadata and display pacing",
+    "controller": "deadline-bounded per-slot selection over complete validated candidate utterances: first deadline 950 ms, full deadline 2800 ms, slot deadline = min(full deadline, previous display + 600 ms), hard minimum gap 150 ms; first-deadline miss cancels LLM and commits all local; later misses fill only that slot from local while keeping future LLM eligibility",
+    "candidate_acceptance": "meaningful, semantically complete, allowed speaker for mode, <=35 chars, not a verbatim user-question echo, not an exact normalized duplicate of an already selected utterance (LLM or local)",
+    "interrupt_policy": "synchronous cancel of pending LLM work and local fill of remaining slots; interrupt handling measured in CPU time",
+    "llm_trace_input": "synthetic complete-event arrival traces (controller validation only), NOT model output or GPU evidence",
+    "gpu": false,
+    "paid_api": false
+  },
+  "constants": {
+    "first_meaningful_deadline_ms": 950.0,
+    "full_generation_deadline_ms": 2800.0,
+    "hard_gate_first_meaningful_ms": 1000.0,
+    "hard_gate_full_generation_ms": 3000.0,
+    "min_display_gap_ms": 150.0,
+    "max_display_gap_ms": 600.0,
+    "target_utterances": 3,
+    "interrupt_budget_ms": 100.0,
+    "max_utterance_chars": 35
+  },
+  "matrix": {
+    "local_composer": {
+      "scenarios": 12,
+      "modes": 2,
+      "formats": 3,
+      "repeats": 5,
+      "warmup_requests": 24,
+      "measured_requests": 360
+    },
+    "frozen_screen_gate_check": {
+      "source_prereg": "stage_a4/results/g18_staged_preregistration_v2.json",
+      "expected_sha256": "7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c",
+      "gate_rows": 32,
+      "cap": 48,
+      "note": "Heuristic evaluation only; research_evidence=false; cannot support G18 achieved."
+    },
+    "controller_trace_replay": {
+      "profiles": [
+        "fast_gpu_like",
+        "borderline_gpu_like",
+        "slow_cpu_like",
+        "invalid_first_then_valid",
+        "stream_ended_empty",
+        "interrupt_at_600"
+      ],
+      "scenarios": 12,
+      "modes": 2,
+      "formats": 3,
+      "measured_requests": 432,
+      "note": "Synthetic arrival traces only; controller validation, not real model evidence."
+    },
+    "operating_envelope": {
+      "ttft_ms_values": [100, 250, 400, 600, 800, 950, 1100],
+      "event_interval_ms_values": [150, 300, 450, 600, 750],
+      "scenarios": 4,
+      "note": "Analytical grid mapping when the LLM stream wins vs local fallback; not evidence."
+    }
+  },
+  "trace_profiles": {
+    "fast_gpu_like": {"llm_arrivals_ms": [350, 700, 1050], "llm_done_ms": 1100, "interrupt_ms": null},
+    "borderline_gpu_like": {"llm_arrivals_ms": [850, 1500, 2200], "llm_done_ms": 2300, "interrupt_ms": null},
+    "slow_cpu_like": {"llm_arrivals_ms": [13560, 15000, 17000], "llm_done_ms": null, "interrupt_ms": null},
+    "invalid_first_then_valid": {"llm_arrivals_ms": [200, 700, 1000, 1300], "llm_done_ms": 1400, "interrupt_ms": null, "note": "first event is user-question echo when present, otherwise filler 'うん'"},
+    "stream_ended_empty": {"llm_arrivals_ms": [], "llm_done_ms": 120, "interrupt_ms": null},
+    "interrupt_at_600": {"llm_arrivals_ms": [300, 700, 1100], "llm_done_ms": 1200, "interrupt_ms": 600}
+  },
+  "predictions": [
+    {
+      "id": "P1",
+      "description": "Local grounded composer v2 completes 360/360 local rows with strict success and passes the frozen 32-row screen heuristic gates (research_evidence=false)."
+    },
+    {
+      "id": "P2",
+      "description": "All synthetic controller trace rows satisfy hard gates: first meaningful <=1000 ms, full generation <=3000 ms, and every display gap in 150-600 ms."
+    },
+    {
+      "id": "P3",
+      "description": "Trace profiles behave as designed: fast profile uses LLM only; slow CPU-like profile uses local only; borderline profile mixes LLM/local; stream-ended-empty falls back within 200 ms."
+    },
+    {
+      "id": "P4",
+      "description": "In the interrupt_at_600 trace profile, every interrupt is processed within 100 ms and pending LLM events are cancelled."
+    },
+    {
+      "id": "P5",
+      "description": "achievedClaim remains false because this is CPU-only controller/local-composer validation with no owned-GPU OSS evidence and no human blind review."
+    }
+  ],
+  "evidence_rules": {
+    "real_oss_gpu_required_for_achieved": true,
+    "human_blind_review_required": true,
+    "synthetic_trace_is_not_research_evidence": true,
+    "local_composer_is_not_llm_or_gpu_evidence": true,
+    "research_evidence": false,
+    "achievedClaim": false
+  },
+  "achieved_rule": "achieved=false: CPU local composer plus synthetic trace replay is not owned-GPU OSS evidence and has no independent human blind review. The frozen v2 owned-GPU primary A4-LAT-GPU-SCREEN-001 remains the first mandated real measurement; this experiment only establishes the deadline fallback architecture and controller behavior."
+}

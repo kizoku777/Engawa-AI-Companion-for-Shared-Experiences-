@@ -1,0 +1,1211 @@
+{
+  "schema": "g18_deadline_hybrid_results_v1",
+  "experiment_id": "A4-G18-DEADLINE-HYBRID-001",
+  "goal_id": "G18",
+  "finished_jst": "2026-12-23T04:18:38+09:00",
+  "preregistration_sha256": "b7be3b9b03d5710d82fc84cf6f150825f2f9d25e5a4004b291eeb063b6b8ede4",
+  "frozen_v2_preregistration_sha256": "7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c",
+  "frozen_v2_preregistration_sha256_verified": true,
+  "research_evidence": false,
+  "evidence_kind": "cpu_local_grounded_composer_and_synthetic_controller_trace_validation_not_research_evidence",
+  "gpuUsed": false,
+  "gpuSession": "none",
+  "paid_api_usd": 0.0,
+  "achievedClaim": false,
+  "controller_constants": {
+    "first_meaningful_deadline_ms": 950.0,
+    "full_generation_deadline_ms": 2800.0,
+    "min_gap_ms": 150.0,
+    "max_gap_ms": 600.0,
+    "target_utterances": 3,
+    "interrupt_budget_ms": 100.0,
+    "local_model": "local_grounded_composer_v2"
+  },
+  "local_composer": {
+    "measured_requests": 360,
+    "summary": {
+      "overall": {
+        "n": 360,
+        "failures": 0,
+        "timeouts": 0,
+        "strict_success_rate": 1.0,
+        "failure_rate": 0.0,
+        "first_meaningful_ms": {
+          "p50": 0.1372,
+          "p95": 0.204665,
+          "p99": 0.3519110000000009
+        },
+        "full_generation_ms": {
+          "p50": 0.1372,
+          "p95": 0.204665,
+          "p99": 0.3519110000000009
+        },
+        "full_display_ms": {
+          "p50": 849.6700000000001,
+          "p95": 1056.17,
+          "p99": 1085.1641000000002
+        },
+        "prefill_ms_p50": 0.0,
+        "decode_ms_p50": 0.0,
+        "parse_ms_p50": 0.0829,
+        "client_ms_p50": 0.04825,
+        "display_schedule_ms_p50": 849.5008499999999,
+        "tokens_out_p50": 0.0,
+        "decode_tok_per_sec_p50": null,
+        "first_meaningful_under_1000ms_rate": 1.0,
+        "full_under_2000ms_rate": 1.0,
+        "full_under_3000ms_rate": 1.0,
+        "mean_display_gap_ms": 422.67,
+        "gap_within_150_600_rate": 1.0,
+        "user_reply_heuristic_rate": 1,
+        "screen_grounded_rate": 1,
+        "repetition_flag_rate": 0,
+        "mean_chars": 11.9
+      },
+      "overall_success_only": {
+        "n": 360,
+        "failures": 0,
+        "timeouts": 0,
+        "strict_success_rate": 1.0,
+        "failure_rate": 0.0,
+        "first_meaningful_ms": {
+          "p50": 0.1372,
+          "p95": 0.204665,
+          "p99": 0.3519110000000009
+        },
+        "full_generation_ms": {
+          "p50": 0.1372,
+          "p95": 0.204665,
+          "p99": 0.3519110000000009
+        },
+        "full_display_ms": {
+          "p50": 849.6700000000001,
+          "p95": 1056.17,
+          "p99": 1085.1641000000002
+        },
+        "prefill_ms_p50": 0.0,
+        "decode_ms_p50": 0.0,
+        "parse_ms_p50": 0.0829,
+        "client_ms_p50": 0.04825,
+        "display_schedule_ms_p50": 849.5008499999999,
+        "tokens_out_p50": 0.0,
+        "decode_tok_per_sec_p50": null,
+        "first_meaningful_under_1000ms_rate": 1.0,
+        "full_under_2000ms_rate": 1.0,
+        "full_under_3000ms_rate": 1.0,
+        "mean_display_gap_ms": 422.67,
+        "gap_within_150_600_rate": 1.0,
+        "user_reply_heuristic_rate": 1,
+        "screen_grounded_rate": 1,
+        "repetition_flag_rate": 0,
+        "mean_chars": 11.9
+      },
+      "by_config": {
+        "cap=48|fmt=custom|mode=duo": {
+          "n": 60,
+          "failures": 0,
+          "timeouts": 0,
+          "strict_success_rate": 1.0,
+          "failure_rate": 0.0,
+          "first_meaningful_ms": {
+            "p50": 0.10985,
+            "p95": 0.12819499999999998,
+            "p99": 0.135842
+          },
+          "full_generation_ms": {
+            "p50": 0.10985,
+            "p95": 0.12819499999999998,
+            "p99": 0.135842
+          },
+          "full_display_ms": {
+            "p50": 846.115,
+            "p95": 1085.11,
+            "p99": 1085.1141
+          },
+          "prefill_ms_p50": 0.0,
+          "decode_ms_p50": 0.0,
+          "parse_ms_p50": 0.0736,
+          "client_ms_p50": 0.0361,
+          "display_schedule_ms_p50": 845.9996000000001,
+          "tokens_out_p50": 0.0,
+          "decode_tok_per_sec_p50": null,
+          "first_meaningful_under_1000ms_rate": 1.0,
+          "full_under_2000ms_rate": 1.0,
+          "full_under_3000ms_rate": 1.0,
+          "mean_display_gap_ms": 421.12,
+          "gap_within_150_600_rate": 1.0,
+          "user_reply_heuristic_rate": 1,
+          "screen_grounded_rate": 1,
+          "repetition_flag_rate": 0,
+          "mean_chars": 11.9
+        },
+        "cap=48|fmt=custom|mode=single": {
+          "n": 60,
+          "failures": 0,
+          "timeouts": 0,
+          "strict_success_rate": 1.0,
+          "failure_rate": 0.0,
+          "first_meaningful_ms": {
+            "p50": 0.11065,
+            "p95": 0.16843499999999995,
+            "p99": 0.2529789999999995
+          },
+          "full_generation_ms": {
+            "p50": 0.11065,
+            "p95": 0.16843499999999995,
+            "p99": 0.2529789999999995
+          },
+          "full_display_ms": {
+            "p50": 855.59,
+            "p95": 1056.1105,
+            "p99": 1056.1405
+          },
+          "prefill_ms_p50": 0.0,
+          "decode_ms_p50": 0.0,
+          "parse_ms_p50": 0.07435,
+          "client_ms_p50": 0.0363,
+          "display_schedule_ms_p50": 855.49965,
+          "tokens_out_p50": 0.0,
+          "decode_tok_per_sec_p50": null,
+          "first_meaningful_under_1000ms_rate": 1.0,
+          "full_under_2000ms_rate": 1.0,
+          "full_under_3000ms_rate": 1.0,
+          "mean_display_gap_ms": 424.21,
+          "gap_within_150_600_rate": 1.0,
+          "user_reply_heuristic_rate": 1,
+          "screen_grounded_rate": 1,
+          "repetition_flag_rate": 0,
+          "mean_chars": 11.9
+        },
+        "cap=48|fmt=json_min|mode=duo": {
+          "n": 60,
+          "failures": 0,
+          "timeouts": 0,
+          "strict_success_rate": 1.0,
+          "failure_rate": 0.0,
+          "first_meaningful_ms": {
+            "p50": 0.16465000000000002,
+            "p95": 0.23416499999999998,
+            "p99": 0.3020319999999995
+          },
+          "full_generation_ms": {
+            "p50": 0.16465000000000002,
+            "p95": 0.23416499999999998,
+            "p99": 0.3020319999999995
+          },
+          "full_display_ms": {
+            "p50": 846.155,
+            "p95": 1085.1605000000002,
+            "p99": 1085.1864
+          },
+          "prefill_ms_p50": 0.0,
+          "decode_ms_p50": 0.0,
+          "parse_ms_p50": 0.11735000000000001,
+          "client_ms_p50": 0.04755,
+          "display_schedule_ms_p50": 846.00035,
+          "tokens_out_p50": 0.0,
+          "decode_tok_per_sec_p50": null,
+          "first_meaningful_under_1000ms_rate": 1.0,
+          "full_under_2000ms_rate": 1.0,
+          "full_under_3000ms_rate": 1.0,
+          "mean_display_gap_ms": 421.12,
+          "gap_within_150_600_rate": 1.0,
+          "user_reply_heuristic_rate": 1,
+          "screen_grounded_rate": 1,
+          "repetition_flag_rate": 0,
+          "mean_chars": 11.9
+        },
+        "cap=48|fmt=json_min|mode=single": {
+          "n": 60,
+          "failures": 0,
+          "timeouts": 0,
+          "strict_success_rate": 1.0,
+          "failure_rate": 0.0,
+          "first_meaningful_ms": {
+            "p50": 0.16885,
+            "p95": 0.21543499999999993,
+            "p99": 0.375112
+          },
+          "full_generation_ms": {
+            "p50": 0.16885,
+            "p95": 0.21543499999999993,
+            "p99": 0.375112
+          },
+          "full_display_ms": {
+            "p50": 855.655,
+            "p95": 1056.17,
+            "p99": 1056.2933
+          },
+          "prefill_ms_p50": 0.0,
+          "decode_ms_p50": 0.0,
+          "parse_ms_p50": 0.1185,
+          "client_ms_p50": 0.04975,
+          "display_schedule_ms_p50": 855.49865,
+          "tokens_out_p50": 0.0,
+          "decode_tok_per_sec_p50": null,
+          "first_meaningful_under_1000ms_rate": 1.0,
+          "full_under_2000ms_rate": 1.0,
+          "full_under_3000ms_rate": 1.0,
+          "mean_display_gap_ms": 424.21,
+          "gap_within_150_600_rate": 1.0,
+          "user_reply_heuristic_rate": 1,
+          "screen_grounded_rate": 1,
+          "repetition_flag_rate": 0,
+          "mean_chars": 11.9
+        },
+        "cap=48|fmt=ndjson|mode=duo": {
+          "n": 60,
+          "failures": 0,
+          "timeouts": 0,
+          "strict_success_rate": 1.0,
+          "failure_rate": 0.0,
+          "first_meaningful_ms": {
+            "p50": 0.13824999999999998,
+            "p95": 0.19082999999999986,
+            "p99": 0.2666559999999998
+          },
+          "full_generation_ms": {
+            "p50": 0.13824999999999998,
+            "p95": 0.19082999999999986,
+            "p99": 0.2666559999999998
+          },
+          "full_display_ms": {
+            "p50": 846.135,
+            "p95": 1085.1305000000002,
+            "p99": 1085.1623000000002
+          },
+          "prefill_ms_p50": 0.0,
+          "decode_ms_p50": 0.0,
+          "parse_ms_p50": 0.08275,
+          "client_ms_p50": 0.05505,
+          "display_schedule_ms_p50": 846.0002999999999,
+          "tokens_out_p50": 0.0,
+          "decode_tok_per_sec_p50": null,
+          "first_meaningful_under_1000ms_rate": 1.0,
+          "full_under_2000ms_rate": 1.0,
+          "full_under_3000ms_rate": 1.0,
+          "mean_display_gap_ms": 421.12,
+          "gap_within_150_600_rate": 1.0,
+          "user_reply_heuristic_rate": 1,
+          "screen_grounded_rate": 1,
+          "repetition_flag_rate": 0,
+          "mean_chars": 11.9
+        },
+        "cap=48|fmt=ndjson|mode=single": {
+          "n": 60,
+          "failures": 0,
+          "timeouts": 0,
+          "strict_success_rate": 1.0,
+          "failure_rate": 0.0,
+          "first_meaningful_ms": {
+            "p50": 0.13840000000000002,
+            "p95": 0.19145999999999994,
+            "p99": 0.4492179999999983
+          },
+          "full_generation_ms": {
+            "p50": 0.13840000000000002,
+            "p95": 0.19145999999999994,
+            "p99": 0.4492179999999983
+          },
+          "full_display_ms": {
+            "p50": 855.665,
+            "p95": 1056.14,
+            "p99": 1056.1641000000002
+          },
+          "prefill_ms_p50": 0.0,
+          "decode_ms_p50": 0.0,
+          "parse_ms_p50": 0.0813,
+          "client_ms_p50": 0.0568,
+          "display_schedule_ms_p50": 855.5000500000001,
+          "tokens_out_p50": 0.0,
+          "decode_tok_per_sec_p50": null,
+          "first_meaningful_under_1000ms_rate": 1.0,
+          "full_under_2000ms_rate": 1.0,
+          "full_under_3000ms_rate": 1.0,
+          "mean_display_gap_ms": 424.21,
+          "gap_within_150_600_rate": 1.0,
+          "user_reply_heuristic_rate": 1,
+          "screen_grounded_rate": 1,
+          "repetition_flag_rate": 0,
+          "mean_chars": 11.9
+        }
+      },
+      "targets": {
+        "first_meaningful_p50_ms": 1000,
+        "full_generation_p95_ms": 3000,
+        "full_generation_stretch_p95_ms": 2000,
+        "display_gap_ms": [
+          150,
+          600
+        ],
+        "user_interrupt_processing_ms": 100
+      }
+    },
+    "frozen_screen_gate_check": {
+      "rows": 32,
+      "verdict": "PASS",
+      "all_gates_pass": true,
+      "gates": [
+        {
+          "metric": "first_meaningful_p50_ms",
+          "op": "<=",
+          "threshold": 1000,
+          "actual": 0.11860000000000001,
+          "passed": true,
+          "group": "speed"
+        },
+        {
+          "metric": "full_generation_p95_ms",
+          "op": "<=",
+          "threshold": 3000,
+          "actual": 0.219285,
+          "passed": true,
+          "group": "speed",
+          "stretch_threshold": 2000,
+          "stretch_met": true
+        },
+        {
+          "metric": "display_gap_within_150_600_rate",
+          "op": ">=",
+          "threshold": 0.9,
+          "actual": 1.0,
+          "passed": true,
+          "group": "pacing"
+        },
+        {
+          "metric": "failure_rate",
+          "op": "<=",
+          "threshold": 0.1,
+          "actual": 0.0,
+          "passed": true,
+          "group": "reliability"
+        },
+        {
+          "metric": "strict_success_rate",
+          "op": ">=",
+          "threshold": 0.9,
+          "actual": 1.0,
+          "passed": true,
+          "group": "reliability"
+        },
+        {
+          "metric": "thinking_leak_rate",
+          "op": "<=",
+          "threshold": 0.0,
+          "actual": 0.0,
+          "passed": true,
+          "group": "reliability"
+        },
+        {
+          "metric": "repetition_flag_rate",
+          "op": "<=",
+          "threshold": 0.1,
+          "actual": 0.0,
+          "passed": true,
+          "group": "quality_heuristic"
+        },
+        {
+          "metric": "screen_grounded_rate",
+          "op": ">=",
+          "threshold": 0.8,
+          "actual": 1.0,
+          "passed": true,
+          "group": "quality_heuristic"
+        },
+        {
+          "metric": "user_reply_heuristic_rate",
+          "op": ">=",
+          "threshold": 0.8,
+          "actual": 1.0,
+          "passed": true,
+          "group": "quality_heuristic"
+        },
+        {
+          "metric": "mean_chars",
+          "op": "<=",
+          "threshold": 25.0,
+          "actual": 11.42,
+          "passed": true,
+          "group": "quality_heuristic"
+        }
+      ],
+      "metrics": {
+        "n": 32,
+        "failures": 0,
+        "failure_rate": 0.0,
+        "timeouts": 0,
+        "timeout_rate": 0.0,
+        "truncated": 0,
+        "truncated_rate": 0.0,
+        "filler_or_meaningless_count": 0,
+        "filler_or_meaningless_rate": 0.0,
+        "strict_parse_invalid_count": 0,
+        "strict_parse_invalid_rate": 0.0,
+        "incomplete_last_utterance_count": 0,
+        "incomplete_last_utterance_rate": 0.0,
+        "forced_json_closure_required_count": 0,
+        "forced_json_closure_required_rate": 0.0,
+        "thinking_leak_count": 0,
+        "thinking_leak_rate": 0.0,
+        "strict_success_count": 32,
+        "strict_success_rate": 1.0,
+        "single_mode_speaker_violation_count": 0,
+        "single_mode_speaker_violation_rate": 0.0,
+        "first_meaningful_ms": {
+          "p50": 0.11860000000000001,
+          "p95": 0.219285,
+          "p99": 0.24834300000000004
+        },
+        "full_generation_ms": {
+          "p50": 0.11860000000000001,
+          "p95": 0.219285,
+          "p99": 0.24834300000000004
+        },
+        "full_display_start_ms": {
+          "p50": 899.145,
+          "p95": 1085.098
+        },
+        "first_meaningful_p50_ms": 0.11860000000000001,
+        "first_meaningful_p95_ms": 0.219285,
+        "full_generation_p50_ms": 0.11860000000000001,
+        "full_generation_p95_ms": 0.219285,
+        "full_generation_p99_ms": 0.24834300000000004,
+        "full_display_p95_ms": 1085.098,
+        "prefill_ms_p50": 0.0,
+        "decode_ms_p50": 0.0,
+        "parse_ms_p50": 0.0752,
+        "preprocess_ms_p50": 0.04235,
+        "ttft_ms_p50": 0.11860000000000001,
+        "tokens_out_p50": 0.0,
+        "decode_tok_per_sec_p50": null,
+        "display_gap_within_150_600_rate": 1.0,
+        "display_gap_pooled_within_150_600_rate": 1.0,
+        "mean_display_gap_ms": 440.0,
+        "repetition_flag_rate": 0.0,
+        "screen_grounded_rate": 1.0,
+        "user_reply_heuristic_rate": 1.0,
+        "user_question_rows": 16,
+        "mean_chars": 11.42,
+        "mean_chars_row_average": 11.4,
+        "full_under_2000ms_rate": 1.0,
+        "full_under_3000ms_rate": 1.0,
+        "first_under_1000ms_rate": 1.0
+      },
+      "research_evidence": false,
+      "note": "Heuristic gate evaluation only; local composer is not an OSS model and not GPU evidence. PASS does not certify quality."
+    },
+    "blind_review_packet": {
+      "items": 32,
+      "written": "g18_deadline_hybrid_blind_review.json",
+      "key_written": "g18_deadline_hybrid_blind_key.json",
+      "human_review_status": "NOT_RUN"
+    }
+  },
+  "controller_trace_replay": {
+    "note": "Synthetic complete-event arrival traces for controller validation only. NOT real model or GPU evidence.",
+    "rows": 432,
+    "profiles": {
+      "borderline_gpu_like": {
+        "n": 72,
+        "failures": 0,
+        "failure_rate": 0.0,
+        "strict_success_rate": 1.0,
+        "first_meaningful_p50_ms": 850.11985,
+        "first_meaningful_p95_ms": 850.15909,
+        "full_generation_p50_ms": 2050.11985,
+        "full_generation_p95_ms": 2050.15909,
+        "full_generation_p99_ms": 2050.19708,
+        "display_gap_within_150_600_rate": 1.0,
+        "mean_display_gap_ms": 600.0,
+        "screen_grounded_rate": 1.0,
+        "user_reply_heuristic_rate": 1.0,
+        "repetition_flag_rate": 0.0,
+        "used_mode_counts": {
+          "llm_only": 0,
+          "hybrid": 72,
+          "local_only": 0
+        },
+        "fallback_triggered_rate": 1.0,
+        "mean_llm_events_used": 1,
+        "mean_local_events_used": 2,
+        "mean_invalid_events_ignored": 1,
+        "mean_pending_events_discarded": 1,
+        "interrupt_rows": 0,
+        "interrupt_processing_p95_ms": null,
+        "interrupt_processing_max_ms": null,
+        "interrupt_processing_le_100ms_rate": null,
+        "hard_deadline_violations": 0,
+        "design_deadline_violations": 0
+      },
+      "fast_gpu_like": {
+        "n": 72,
+        "failures": 0,
+        "failure_rate": 0.0,
+        "strict_success_rate": 1.0,
+        "first_meaningful_p50_ms": 350.11469999999997,
+        "first_meaningful_p95_ms": 350.16199,
+        "full_generation_p50_ms": 1050.1147,
+        "full_generation_p95_ms": 1050.16199,
+        "full_generation_p99_ms": 1051.886107,
+        "display_gap_within_150_600_rate": 1.0,
+        "mean_display_gap_ms": 426.17,
+        "screen_grounded_rate": 1.0,
+        "user_reply_heuristic_rate": 1.0,
+        "repetition_flag_rate": 0.0,
+        "used_mode_counts": {
+          "llm_only": 72,
+          "hybrid": 0,
+          "local_only": 0
+        },
+        "fallback_triggered_rate": 0.0,
+        "mean_llm_events_used": 3,
+        "mean_local_events_used": 0,
+        "mean_invalid_events_ignored": 0,
+        "mean_pending_events_discarded": 0,
+        "interrupt_rows": 0,
+        "interrupt_processing_p95_ms": null,
+        "interrupt_processing_max_ms": null,
+        "interrupt_processing_le_100ms_rate": null,
+        "hard_deadline_violations": 0,
+        "design_deadline_violations": 0
+      },
+      "interrupt_at_600": {
+        "n": 72,
+        "failures": 0,
+        "failure_rate": 0.0,
+        "strict_success_rate": 1.0,
+        "first_meaningful_p50_ms": 300.1142,
+        "first_meaningful_p95_ms": 300.170645,
+        "full_generation_p50_ms": 600.1142,
+        "full_generation_p95_ms": 600.170645,
+        "full_generation_p99_ms": 600.186452,
+        "display_gap_within_150_600_rate": 1.0,
+        "mean_display_gap_ms": 423.19,
+        "screen_grounded_rate": 1.0,
+        "user_reply_heuristic_rate": 1.0,
+        "repetition_flag_rate": 0.0,
+        "used_mode_counts": {
+          "llm_only": 0,
+          "hybrid": 72,
+          "local_only": 0
+        },
+        "fallback_triggered_rate": 1.0,
+        "mean_llm_events_used": 1,
+        "mean_local_events_used": 2,
+        "mean_invalid_events_ignored": 0,
+        "mean_pending_events_discarded": 2,
+        "interrupt_rows": 72,
+        "interrupt_processing_p95_ms": 0.08484000000000001,
+        "interrupt_processing_max_ms": 0.0922,
+        "interrupt_processing_le_100ms_rate": 1.0,
+        "hard_deadline_violations": 0,
+        "design_deadline_violations": 0
+      },
+      "invalid_first_then_valid": {
+        "n": 72,
+        "failures": 0,
+        "failure_rate": 0.0,
+        "strict_success_rate": 1.0,
+        "first_meaningful_p50_ms": 700.1115,
+        "first_meaningful_p95_ms": 700.160495,
+        "full_generation_p50_ms": 1300.1115,
+        "full_generation_p95_ms": 1300.160495,
+        "full_generation_p99_ms": 1300.479118,
+        "display_gap_within_150_600_rate": 1.0,
+        "mean_display_gap_ms": 423.19,
+        "screen_grounded_rate": 1.0,
+        "user_reply_heuristic_rate": 1.0,
+        "repetition_flag_rate": 0.0,
+        "used_mode_counts": {
+          "llm_only": 72,
+          "hybrid": 0,
+          "local_only": 0
+        },
+        "fallback_triggered_rate": 0.0,
+        "mean_llm_events_used": 3,
+        "mean_local_events_used": 0,
+        "mean_invalid_events_ignored": 1,
+        "mean_pending_events_discarded": 0,
+        "interrupt_rows": 0,
+        "interrupt_processing_p95_ms": null,
+        "interrupt_processing_max_ms": null,
+        "interrupt_processing_le_100ms_rate": null,
+        "hard_deadline_violations": 0,
+        "design_deadline_violations": 0
+      },
+      "slow_cpu_like": {
+        "n": 72,
+        "failures": 0,
+        "failure_rate": 0.0,
+        "strict_success_rate": 1.0,
+        "first_meaningful_p50_ms": 950.11045,
+        "first_meaningful_p95_ms": 950.165115,
+        "full_generation_p50_ms": 950.11045,
+        "full_generation_p95_ms": 950.165115,
+        "full_generation_p99_ms": 950.214747,
+        "display_gap_within_150_600_rate": 1.0,
+        "mean_display_gap_ms": 422.67,
+        "screen_grounded_rate": 1.0,
+        "user_reply_heuristic_rate": 1.0,
+        "repetition_flag_rate": 0.0,
+        "used_mode_counts": {
+          "llm_only": 0,
+          "hybrid": 0,
+          "local_only": 72
+        },
+        "fallback_triggered_rate": 1.0,
+        "mean_llm_events_used": 0,
+        "mean_local_events_used": 3,
+        "mean_invalid_events_ignored": 0,
+        "mean_pending_events_discarded": 3,
+        "interrupt_rows": 0,
+        "interrupt_processing_p95_ms": null,
+        "interrupt_processing_max_ms": null,
+        "interrupt_processing_le_100ms_rate": null,
+        "hard_deadline_violations": 0,
+        "design_deadline_violations": 0
+      },
+      "stream_ended_empty": {
+        "n": 72,
+        "failures": 0,
+        "failure_rate": 0.0,
+        "strict_success_rate": 1.0,
+        "first_meaningful_p50_ms": 120.11705,
+        "first_meaningful_p95_ms": 120.165145,
+        "full_generation_p50_ms": 120.11705,
+        "full_generation_p95_ms": 120.165145,
+        "full_generation_p99_ms": 120.306466,
+        "display_gap_within_150_600_rate": 1.0,
+        "mean_display_gap_ms": 422.67,
+        "screen_grounded_rate": 1.0,
+        "user_reply_heuristic_rate": 1.0,
+        "repetition_flag_rate": 0.0,
+        "used_mode_counts": {
+          "llm_only": 0,
+          "hybrid": 0,
+          "local_only": 72
+        },
+        "fallback_triggered_rate": 1.0,
+        "mean_llm_events_used": 0,
+        "mean_local_events_used": 3,
+        "mean_invalid_events_ignored": 0,
+        "mean_pending_events_discarded": 0,
+        "interrupt_rows": 0,
+        "interrupt_processing_p95_ms": null,
+        "interrupt_processing_max_ms": null,
+        "interrupt_processing_le_100ms_rate": null,
+        "hard_deadline_violations": 0,
+        "design_deadline_violations": 0
+      }
+    },
+    "hard_deadline_violations": 0,
+    "gap_violation_rows": 0,
+    "operating_envelope": {
+      "note": "Analytical trace replay; NOT GPU/model research evidence.",
+      "ttft_ms_values": [
+        100.0,
+        250.0,
+        400.0,
+        600.0,
+        800.0,
+        950.0,
+        1100.0
+      ],
+      "event_interval_ms_values": [
+        150.0,
+        300.0,
+        450.0,
+        600.0,
+        750.0
+      ],
+      "grid": [
+        {
+          "ttft_ms": 100.0,
+          "event_interval_ms": 150.0,
+          "n": 4,
+          "all_llm_rate": 1.0,
+          "hybrid_rate": 0.0,
+          "local_fallback_rate": 0.0,
+          "first_meaningful_p95_ms": 100.14153499999999,
+          "full_generation_p95_ms": 400.141535,
+          "hard_deadline_violations": 0
+        },
+        {
+          "ttft_ms": 100.0,
+          "event_interval_ms": 300.0,
+          "n": 4,
+          "all_llm_rate": 1.0,
+          "hybrid_rate": 0.0,
+          "local_fallback_rate": 0.0,
+          "first_meaningful_p95_ms": 100.216215,
+          "full_generation_p95_ms": 700.216215,
+          "hard_deadline_violations": 0
+        },
+        {
+          "ttft_ms": 100.0,
+          "event_interval_ms": 450.0,
+          "n": 4,
+          "all_llm_rate": 1.0,
+          "hybrid_rate": 0.0,
+          "local_fallback_rate": 0.0,
+          "first_meaningful_p95_ms": 100.13509,
+          "full_generation_p95_ms": 1000.13509,
+          "hard_deadline_violations": 0
+        },
+        {
+          "ttft_ms": 100.0,
+          "event_interval_ms": 600.0,
+          "n": 4,
+          "all_llm_rate": 1.0,
+          "hybrid_rate": 0.0,
+          "local_fallback_rate": 0.0,
+          "first_meaningful_p95_ms": 100.09846,
+          "full_generation_p95_ms": 1300.0984600000002,
+          "hard_deadline_violations": 0
+        },
+        {
+          "ttft_ms": 100.0,
+          "event_interval_ms": 750.0,
+          "n": 4,
+          "all_llm_rate": 0.0,
+          "hybrid_rate": 1.0,
+          "local_fallback_rate": 0.0,
+          "first_meaningful_p95_ms": 100.094565,
+          "full_generation_p95_ms": 1300.094565,
+          "hard_deadline_violations": 0
+        },
+        {
+          "ttft_ms": 250.0,
+          "event_interval_ms": 150.0,
+          "n": 4,
+          "all_llm_rate": 1.0,
+          "hybrid_rate": 0.0,
+          "local_fallback_rate": 0.0,
+          "first_meaningful_p95_ms": 250.085745,
+          "full_generation_p95_ms": 550.085745,
+          "hard_deadline_violations": 0
+        },
+        {
+          "ttft_ms": 250.0,
+          "event_interval_ms": 300.0,
+          "n": 4,
+          "all_llm_rate": 1.0,
+          "hybrid_rate": 0.0,
+          "local_fallback_rate": 0.0,
+          "first_meaningful_p95_ms": 250.08409,
+          "full_generation_p95_ms": 850.0840900000001,
+          "hard_deadline_violations": 0
+        },
+        {
+          "ttft_ms": 250.0,
+          "event_interval_ms": 450.0,
+          "n": 4,
+          "all_llm_rate": 1.0,
+          "hybrid_rate": 0.0,
+          "local_fallback_rate": 0.0,
+          "first_meaningful_p95_ms": 250.15553,
+          "full_generation_p95_ms": 1150.15553,
+          "hard_deadline_violations": 0
+        },
+        {
+          "ttft_ms": 250.0,
+          "event_interval_ms": 600.0,
+          "n": 4,
+          "all_llm_rate": 1.0,
+          "hybrid_rate": 0.0,
+          "local_fallback_rate": 0.0,
+          "first_meaningful_p95_ms": 250.08910500000002,
+          "full_generation_p95_ms": 1450.089105,
+          "hard_deadline_violations": 0
+        },
+        {
+          "ttft_ms": 250.0,
+          "event_interval_ms": 750.0,
+          "n": 4,
+          "all_llm_rate": 0.0,
+          "hybrid_rate": 1.0,
+          "local_fallback_rate": 0.0,
+          "first_meaningful_p95_ms": 250.098465,
+          "full_generation_p95_ms": 1450.098465,
+          "hard_deadline_violations": 0
+        },
+        {
+          "ttft_ms": 400.0,
+          "event_interval_ms": 150.0,
+          "n": 4,
+          "all_llm_rate": 1.0,
+          "hybrid_rate": 0.0,
+          "local_fallback_rate": 0.0,
+          "first_meaningful_p95_ms": 400.082775,
+          "full_generation_p95_ms": 700.082775,
+          "hard_deadline_violations": 0
+        },
+        {
+          "ttft_ms": 400.0,
+          "event_interval_ms": 300.0,
+          "n": 4,
+          "all_llm_rate": 1.0,
+          "hybrid_rate": 0.0,
+          "local_fallback_rate": 0.0,
+          "first_meaningful_p95_ms": 400.0798,
+          "full_generation_p95_ms": 1000.0798,
+          "hard_deadline_violations": 0
+        },
+        {
+          "ttft_ms": 400.0,
+          "event_interval_ms": 450.0,
+          "n": 4,
+          "all_llm_rate": 1.0,
+          "hybrid_rate": 0.0,
+          "local_fallback_rate": 0.0,
+          "first_meaningful_p95_ms": 400.079425,
+          "full_generation_p95_ms": 1300.0794250000001,
+          "hard_deadline_violations": 0
+        },
+        {
+          "ttft_ms": 400.0,
+          "event_interval_ms": 600.0,
+          "n": 4,
+          "all_llm_rate": 1.0,
+          "hybrid_rate": 0.0,
+          "local_fallback_rate": 0.0,
+          "first_meaningful_p95_ms": 400.173125,
+          "full_generation_p95_ms": 1600.1731249999998,
+          "hard_deadline_violations": 0
+        },
+        {
+          "ttft_ms": 400.0,
+          "event_interval_ms": 750.0,
+          "n": 4,
+          "all_llm_rate": 0.0,
+          "hybrid_rate": 1.0,
+          "local_fallback_rate": 0.0,
+          "first_meaningful_p95_ms": 400.09418,
+          "full_generation_p95_ms": 1600.09418,
+          "hard_deadline_violations": 0
+        },
+        {
+          "ttft_ms": 600.0,
+          "event_interval_ms": 150.0,
+          "n": 4,
+          "all_llm_rate": 1.0,
+          "hybrid_rate": 0.0,
+          "local_fallback_rate": 0.0,
+          "first_meaningful_p95_ms": 600.0975000000001,
+          "full_generation_p95_ms": 900.0975000000001,
+          "hard_deadline_violations": 0
+        },
+        {
+          "ttft_ms": 600.0,
+          "event_interval_ms": 300.0,
+          "n": 4,
+          "all_llm_rate": 1.0,
+          "hybrid_rate": 0.0,
+          "local_fallback_rate": 0.0,
+          "first_meaningful_p95_ms": 600.0941200000001,
+          "full_generation_p95_ms": 1200.09412,
+          "hard_deadline_violations": 0
+        },
+        {
+          "ttft_ms": 600.0,
+          "event_interval_ms": 450.0,
+          "n": 4,
+          "all_llm_rate": 1.0,
+          "hybrid_rate": 0.0,
+          "local_fallback_rate": 0.0,
+          "first_meaningful_p95_ms": 600.065775,
+          "full_generation_p95_ms": 1500.065775,
+          "hard_deadline_violations": 0
+        },
+        {
+          "ttft_ms": 600.0,
+          "event_interval_ms": 600.0,
+          "n": 4,
+          "all_llm_rate": 1.0,
+          "hybrid_rate": 0.0,
+          "local_fallback_rate": 0.0,
+          "first_meaningful_p95_ms": 600.0574849999999,
+          "full_generation_p95_ms": 1800.057485,
+          "hard_deadline_violations": 0
+        },
+        {
+          "ttft_ms": 600.0,
+          "event_interval_ms": 750.0,
+          "n": 4,
+          "all_llm_rate": 0.0,
+          "hybrid_rate": 1.0,
+          "local_fallback_rate": 0.0,
+          "first_meaningful_p95_ms": 600.0768549999999,
+          "full_generation_p95_ms": 1800.076855,
+          "hard_deadline_violations": 0
+        },
+        {
+          "ttft_ms": 800.0,
+          "event_interval_ms": 150.0,
+          "n": 4,
+          "all_llm_rate": 1.0,
+          "hybrid_rate": 0.0,
+          "local_fallback_rate": 0.0,
+          "first_meaningful_p95_ms": 800.0777850000001,
+          "full_generation_p95_ms": 1100.077785,
+          "hard_deadline_violations": 0
+        },
+        {
+          "ttft_ms": 800.0,
+          "event_interval_ms": 300.0,
+          "n": 4,
+          "all_llm_rate": 1.0,
+          "hybrid_rate": 0.0,
+          "local_fallback_rate": 0.0,
+          "first_meaningful_p95_ms": 800.092785,
+          "full_generation_p95_ms": 1400.092785,
+          "hard_deadline_violations": 0
+        },
+        {
+          "ttft_ms": 800.0,
+          "event_interval_ms": 450.0,
+          "n": 4,
+          "all_llm_rate": 1.0,
+          "hybrid_rate": 0.0,
+          "local_fallback_rate": 0.0,
+          "first_meaningful_p95_ms": 800.087405,
+          "full_generation_p95_ms": 1700.087405,
+          "hard_deadline_violations": 0
+        },
+        {
+          "ttft_ms": 800.0,
+          "event_interval_ms": 600.0,
+          "n": 4,
+          "all_llm_rate": 1.0,
+          "hybrid_rate": 0.0,
+          "local_fallback_rate": 0.0,
+          "first_meaningful_p95_ms": 800.07792,
+          "full_generation_p95_ms": 2000.07792,
+          "hard_deadline_violations": 0
+        },
+        {
+          "ttft_ms": 800.0,
+          "event_interval_ms": 750.0,
+          "n": 4,
+          "all_llm_rate": 0.0,
+          "hybrid_rate": 1.0,
+          "local_fallback_rate": 0.0,
+          "first_meaningful_p95_ms": 800.102205,
+          "full_generation_p95_ms": 2000.102205,
+          "hard_deadline_violations": 0
+        },
+        {
+          "ttft_ms": 950.0,
+          "event_interval_ms": 150.0,
+          "n": 4,
+          "all_llm_rate": 1.0,
+          "hybrid_rate": 0.0,
+          "local_fallback_rate": 0.0,
+          "first_meaningful_p95_ms": 950.079005,
+          "full_generation_p95_ms": 1250.0790049999998,
+          "hard_deadline_violations": 0
+        },
+        {
+          "ttft_ms": 950.0,
+          "event_interval_ms": 300.0,
+          "n": 4,
+          "all_llm_rate": 1.0,
+          "hybrid_rate": 0.0,
+          "local_fallback_rate": 0.0,
+          "first_meaningful_p95_ms": 950.09353,
+          "full_generation_p95_ms": 1550.0935299999999,
+          "hard_deadline_violations": 0
+        },
+        {
+          "ttft_ms": 950.0,
+          "event_interval_ms": 450.0,
+          "n": 4,
+          "all_llm_rate": 1.0,
+          "hybrid_rate": 0.0,
+          "local_fallback_rate": 0.0,
+          "first_meaningful_p95_ms": 950.0785400000001,
+          "full_generation_p95_ms": 1850.07854,
+          "hard_deadline_violations": 0
+        },
+        {
+          "ttft_ms": 950.0,
+          "event_interval_ms": 600.0,
+          "n": 4,
+          "all_llm_rate": 1.0,
+          "hybrid_rate": 0.0,
+          "local_fallback_rate": 0.0,
+          "first_meaningful_p95_ms": 950.089165,
+          "full_generation_p95_ms": 2150.089165,
+          "hard_deadline_violations": 0
+        },
+        {
+          "ttft_ms": 950.0,
+          "event_interval_ms": 750.0,
+          "n": 4,
+          "all_llm_rate": 0.0,
+          "hybrid_rate": 1.0,
+          "local_fallback_rate": 0.0,
+          "first_meaningful_p95_ms": 950.08259,
+          "full_generation_p95_ms": 2150.08259,
+          "hard_deadline_violations": 0
+        },
+        {
+          "ttft_ms": 1100.0,
+          "event_interval_ms": 150.0,
+          "n": 4,
+          "all_llm_rate": 0.0,
+          "hybrid_rate": 0.0,
+          "local_fallback_rate": 1.0,
+          "first_meaningful_p95_ms": 950.10474,
+          "full_generation_p95_ms": 950.10474,
+          "hard_deadline_violations": 0
+        },
+        {
+          "ttft_ms": 1100.0,
+          "event_interval_ms": 300.0,
+          "n": 4,
+          "all_llm_rate": 0.0,
+          "hybrid_rate": 0.0,
+          "local_fallback_rate": 1.0,
+          "first_meaningful_p95_ms": 950.0949499999999,
+          "full_generation_p95_ms": 950.0949499999999,
+          "hard_deadline_violations": 0
+        },
+        {
+          "ttft_ms": 1100.0,
+          "event_interval_ms": 450.0,
+          "n": 4,
+          "all_llm_rate": 0.0,
+          "hybrid_rate": 0.0,
+          "local_fallback_rate": 1.0,
+          "first_meaningful_p95_ms": 950.0797,
+          "full_generation_p95_ms": 950.0797,
+          "hard_deadline_violations": 0
+        },
+        {
+          "ttft_ms": 1100.0,
+          "event_interval_ms": 600.0,
+          "n": 4,
+          "all_llm_rate": 0.0,
+          "hybrid_rate": 0.0,
+          "local_fallback_rate": 1.0,
+          "first_meaningful_p95_ms": 950.074305,
+          "full_generation_p95_ms": 950.074305,
+          "hard_deadline_violations": 0
+        },
+        {
+          "ttft_ms": 1100.0,
+          "event_interval_ms": 750.0,
+          "n": 4,
+          "all_llm_rate": 0.0,
+          "hybrid_rate": 0.0,
+          "local_fallback_rate": 1.0,
+          "first_meaningful_p95_ms": 950.09476,
+          "full_generation_p95_ms": 950.09476,
+          "hard_deadline_violations": 0
+        }
+      ]
+    }
+  },
+  "predictions": [
+    {
+      "id": "P1",
+      "description": "Local grounded composer v2 completes 360/360 local rows with strict success and passes the frozen 32-row screen heuristic gates (research_evidence=false).",
+      "passed": true,
+      "observed": {
+        "local_rows": 360,
+        "local_strict_success_rate": 1.0,
+        "local_failure_rate": 0.0,
+        "local_full_p50_ms": 0.1372,
+        "local_full_p95_ms": 0.204665,
+        "frozen_screen_verdict": "PASS",
+        "frozen_screen_gates_failed": []
+      }
+    },
+    {
+      "id": "P2",
+      "description": "All synthetic controller trace rows satisfy hard gates: first meaningful <= 1000 ms, full generation <= 3000 ms, and every display gap in 150-600 ms.",
+      "passed": true,
+      "observed": {
+        "controller_rows": 432,
+        "hard_deadline_violations": 0,
+        "gap_violation_rows": 0
+      }
+    },
+    {
+      "id": "P3",
+      "description": "Trace profiles behave as designed: fast profile uses LLM only; slow CPU-like profile uses local only; borderline profile mixes LLM/local; stream-ended-empty falls back within 200 ms.",
+      "passed": true,
+      "observed": {
+        "fast_used_modes": {
+          "llm_only": 72,
+          "hybrid": 0,
+          "local_only": 0
+        },
+        "slow_used_modes": {
+          "llm_only": 0,
+          "hybrid": 0,
+          "local_only": 72
+        },
+        "borderline_used_modes": {
+          "llm_only": 0,
+          "hybrid": 72,
+          "local_only": 0
+        },
+        "borderline_fallback_triggered_rate": 1.0,
+        "stream_ended_empty_full_p95_ms": 120.165145
+      }
+    },
+    {
+      "id": "P4",
+      "description": "In the interrupt_at_600 trace profile, every interrupt is processed within 100 ms and pending LLM events are cancelled (no pending LLM event is committed after the interrupt).",
+      "passed": true,
+      "observed": {
+        "interrupt_rows": 72,
+        "interrupt_processing_p95_ms": 0.08484000000000001,
+        "interrupt_processing_max_ms": 0.0922,
+        "le_100ms_rate": 1.0,
+        "used_mode_counts": {
+          "llm_only": 0,
+          "hybrid": 72,
+          "local_only": 0
+        }
+      }
+    },
+    {
+      "id": "P5",
+      "description": "achievedClaim remains false because this is CPU-only controller/local-composer validation with no owned-GPU OSS evidence and no human blind review.",
+      "passed": true,
+      "observed": {
+        "achieved_claim": false,
+        "reasons": [
+          "not_real_owned_gpu_research_evidence",
+          "e2_not_pass_on_winning_config",
+          "e2_interrupt_evidence_not_demonstrated",
+          "human_blind_review_not_pass"
+        ]
+      }
+    }
+  ],
+  "final_achieved": {
+    "achieved": false,
+    "achieved_claim": false,
+    "reasons": [
+      "not_real_owned_gpu_research_evidence",
+      "e2_not_pass_on_winning_config",
+      "e2_interrupt_evidence_not_demonstrated",
+      "human_blind_review_not_pass"
+    ],
+    "base_speed_quality_pass": true,
+    "e2_pass": false,
+    "interrupt_evidence_ok": false,
+    "human_review_pass": false,
+    "research_evidence": false
+  },
+  "unresolved": [
+    "No owned-GPU OSS latency/quality run was possible in this GPU-disabled cycle; frozen v2 primary and FP16 micro remain unexecuted.",
+    "Synthetic controller traces are not model evidence; real LLM arrival distributions on G4/A100/L4/T4 are still unknown.",
+    "Local composer v2 quality is heuristic-only; independent blind human review has NOT_RUN.",
+    "G18 achievement still requires qualifying owned-GPU screen/expand/E2 and human blind review PASS."
+  ]
+}
