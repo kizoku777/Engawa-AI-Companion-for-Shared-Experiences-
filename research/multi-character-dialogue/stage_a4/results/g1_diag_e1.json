@@ -1,0 +1,2070 @@
+{
+  "schema": "engawa-g1-diag-e1-v1",
+  "goal_id": "G1",
+  "experiment_id": "G1-DIAG-002",
+  "generated_jst": "2026-12-22T22:34:35+09:00",
+  "status": "DIAGNOSTIC_ONLY",
+  "g1_evidence": false,
+  "gpu_used": false,
+  "paid_api_calls": 0,
+  "paid_api_usd": 0.0,
+  "achieved_claim": false,
+  "passed": false,
+  "goal_status": "RESEARCHING",
+  "scope": "Existing A4-E1 T4 pilot only (8 contexts x 3 methods x 3 turns; 24 judge dialogues). Not the 16-context G1 final evaluation.",
+  "inputs": {
+    "teacher": {
+      "path": "research/multi-character-dialogue/stage_a4/data/e1_teacher.jsonl",
+      "sha256": "54aef6f950d937fb63eeaddd433fc014541ebc0b1c2fb6dbd68549722b0717f7",
+      "records": 72
+    },
+    "judge": {
+      "path": "research/multi-character-dialogue/stage_a4/data/e1_judge.jsonl",
+      "sha256": "f693150e5f61e9fc3fc217b19614641e1329b2d7f7dca036126b9eb8fd4db66e",
+      "records": 24
+    },
+    "taxonomy": {
+      "path": "research/multi-character-dialogue/stage_a4/results/g1_rejection_taxonomy.json",
+      "sha256": "ec43509bb3a305159e60a4205f91026be445694f7377470c3a65b03c206bb3cf"
+    }
+  },
+  "teacher": {
+    "by_method": {
+      "C_normal": {
+        "records": 24,
+        "turns": 24,
+        "tokens_in": 9841,
+        "tokens_out": 7825,
+        "strict_json_records": 24,
+        "strict_json_rate": 1.0,
+        "raw_complete_records": 24,
+        "raw_complete_no_fence_strip_records": 24,
+        "raw_incomplete_records": 0,
+        "parse_formats": {
+          "json_object": 24
+        },
+        "fragment_or_ndjson_records": 0,
+        "no_parseable_events_records": 0,
+        "strict_failure_classes": {},
+        "parsed_events": 96,
+        "visible_events": 96,
+        "parsed_spoken": 96,
+        "visible_spoken": 96,
+        "visible_events_per_turn": 4.0,
+        "mean_chars_per_spoken": 22.85,
+        "mean_tokens_in_per_turn": 410.0,
+        "mean_tokens_out_per_turn": 326.0,
+        "first_speaker_counts": {
+          "A": 4,
+          "B": 4
+        },
+        "speaker_counts": {
+          "A": 48,
+          "B": 48
+        },
+        "user_turns": 6,
+        "user_explicit_reply_visible_count": 3,
+        "user_explicit_reply_visible_rate": 0.5,
+        "user_explicit_reply_parsed_count": 3,
+        "user_explicit_reply_parsed_rate": 0.5,
+        "semantic_repetition_intra_count": 0,
+        "semantic_repetition_adjacent_pairs": 88,
+        "semantic_repetition_adjacent_high_overlap": 0,
+        "example_mimicry_count": 0,
+        "prompt_meta_leakage_count": 0,
+        "user_echo_denom": 24,
+        "user_echo_count": 0,
+        "visible_tail_fragment_count": 5,
+        "prompt_token_burden_ratio_vs_C_normal": 1.0
+      },
+      "D_A3": {
+        "records": 24,
+        "turns": 24,
+        "tokens_in": 34211,
+        "tokens_out": 10497,
+        "strict_json_records": 7,
+        "strict_json_rate": 0.2917,
+        "raw_complete_records": 9,
+        "raw_complete_no_fence_strip_records": 9,
+        "raw_incomplete_records": 15,
+        "parse_formats": {
+          "json_object": 7,
+          "fragment_objects": 13,
+          "None": 2,
+          "ndjson": 2
+        },
+        "fragment_or_ndjson_records": 15,
+        "no_parseable_events_records": 2,
+        "strict_failure_classes": {
+          "truncated_before_json_close": 15,
+          "complete_raw_non_json_object_format": 2
+        },
+        "parsed_events": 67,
+        "visible_events": 43,
+        "parsed_spoken": 65,
+        "visible_spoken": 43,
+        "visible_events_per_turn": 1.792,
+        "mean_chars_per_spoken": 26.93,
+        "mean_tokens_in_per_turn": 1425.5,
+        "mean_tokens_out_per_turn": 437.4,
+        "first_speaker_counts": {
+          "B": 6,
+          "A": 2
+        },
+        "speaker_counts": {
+          "B": 24,
+          "A": 19
+        },
+        "user_turns": 6,
+        "user_explicit_reply_visible_count": 3,
+        "user_explicit_reply_visible_rate": 0.5,
+        "user_explicit_reply_parsed_count": 3,
+        "user_explicit_reply_parsed_rate": 0.5,
+        "semantic_repetition_intra_count": 0,
+        "semantic_repetition_adjacent_pairs": 35,
+        "semantic_repetition_adjacent_high_overlap": 0,
+        "example_mimicry_count": 0,
+        "prompt_meta_leakage_count": 0,
+        "user_echo_denom": 7,
+        "user_echo_count": 0,
+        "visible_tail_fragment_count": 2,
+        "prompt_token_burden_ratio_vs_C_normal": 3.477
+      },
+      "D_A4": {
+        "records": 24,
+        "turns": 24,
+        "tokens_in": 32067,
+        "tokens_out": 5042,
+        "strict_json_records": 18,
+        "strict_json_rate": 0.75,
+        "raw_complete_records": 24,
+        "raw_complete_no_fence_strip_records": 23,
+        "raw_incomplete_records": 0,
+        "parse_formats": {
+          "json_object": 18,
+          "ndjson": 1,
+          "fragment_objects": 4,
+          "None": 1
+        },
+        "fragment_or_ndjson_records": 5,
+        "no_parseable_events_records": 1,
+        "strict_failure_classes": {
+          "complete_raw_non_json_object_format": 5,
+          "complete_raw_no_parseable_events": 1
+        },
+        "parsed_events": 55,
+        "visible_events": 46,
+        "parsed_spoken": 52,
+        "visible_spoken": 46,
+        "visible_events_per_turn": 1.917,
+        "mean_chars_per_spoken": 19.74,
+        "mean_tokens_in_per_turn": 1336.1,
+        "mean_tokens_out_per_turn": 210.1,
+        "first_speaker_counts": {
+          "B": 6,
+          "A": 2
+        },
+        "speaker_counts": {
+          "B": 24,
+          "A": 22
+        },
+        "user_turns": 6,
+        "user_explicit_reply_visible_count": 1,
+        "user_explicit_reply_visible_rate": 0.1667,
+        "user_explicit_reply_parsed_count": 1,
+        "user_explicit_reply_parsed_rate": 0.1667,
+        "semantic_repetition_intra_count": 0,
+        "semantic_repetition_adjacent_pairs": 38,
+        "semantic_repetition_adjacent_high_overlap": 0,
+        "example_mimicry_count": 0,
+        "prompt_meta_leakage_count": 0,
+        "user_echo_denom": 11,
+        "user_echo_count": 0,
+        "visible_tail_fragment_count": 12,
+        "prompt_token_burden_ratio_vs_C_normal": 3.259
+      }
+    },
+    "user_turns_detail": {
+      "C_normal": [
+        {
+          "context_id": "a3_c00200",
+          "turn": 1,
+          "user_text": "今のキャラ誰？",
+          "parsed_event_count": 4,
+          "visible_event_count": 4,
+          "parsed_reply_to": [
+            null,
+            0,
+            1,
+            2
+          ],
+          "visible_reply_to": [
+            null,
+            0,
+            1,
+            2
+          ],
+          "explicit_reply_to_user_parsed": false,
+          "explicit_reply_to_user_visible": false,
+          "visible_events": [
+            {
+              "speaker": "A",
+              "reply_to": null,
+              "text": "あっという間にスイカの雨に浴びてるじゃん！"
+            },
+            {
+              "speaker": "B",
+              "reply_to": 0,
+              "text": "はい、これはゲームのイベントですね。"
+            },
+            {
+              "speaker": "A",
+              "reply_to": 1,
+              "text": "でもスイカが降るってのは、ちょっと痛そうじゃない？"
+            },
+            {
+              "speaker": "B",
+              "reply_to": 2,
+              "text": "それは確かに…体に当たらないように注意しましょう。"
+            }
+          ],
+          "is_context_user_turn": false
+        },
+        {
+          "context_id": "a3_c00200",
+          "turn": 2,
+          "user_text": "次はどうするの？",
+          "parsed_event_count": 4,
+          "visible_event_count": 4,
+          "parsed_reply_to": [
+            "user",
+            0,
+            1,
+            2
+          ],
+          "visible_reply_to": [
+            "user",
+            0,
+            1,
+            2
+          ],
+          "explicit_reply_to_user_parsed": true,
+          "explicit_reply_to_user_visible": true,
+          "visible_events": [
+            {
+              "speaker": "A",
+              "reply_to": "user",
+              "text": "これはもうスイカの雨でHPがゼロになるまで戦うしかないんだよな？"
+            },
+            {
+              "speaker": "B",
+              "reply_to": 0,
+              "text": "では、スイカを避けながら点数を稼ぐのが正解でしょうか。"
+            },
+            {
+              "speaker": "A",
+              "reply_to": 1,
+              "text": "お、お前の答えが正解だった！次はスイカを食べてHP回復しようぜ？"
+            },
+            {
+              "speaker": "B",
+              "reply_to": 2,
+              "text": "それ、やめてください。スイカを食べるのではなく、避けた方が安全です。"
+            }
+          ],
+          "is_context_user_turn": true
+        },
+        {
+          "context_id": "a3_c00203",
+          "turn": 1,
+          "user_text": "今のキャラ誰？",
+          "parsed_event_count": 4,
+          "visible_event_count": 4,
+          "parsed_reply_to": [
+            "user",
+            0,
+            1,
+            2
+          ],
+          "visible_reply_to": [
+            "user",
+            0,
+            1,
+            2
+          ],
+          "explicit_reply_to_user_parsed": true,
+          "explicit_reply_to_user_visible": true,
+          "visible_events": [
+            {
+              "speaker": "A",
+              "reply_to": "user",
+              "text": "現在のキャラクターは私とBの二人です。"
+            },
+            {
+              "speaker": "B",
+              "reply_to": 0,
+              "text": "おー、よく気づいたね！"
+            },
+            {
+              "speaker": "A",
+              "reply_to": 1,
+              "text": "ゲームの進行を二人で分担しています。"
+            },
+            {
+              "speaker": "B",
+              "reply_to": 2,
+              "text": "じゃあこれからもよろしくね！"
+            }
+          ],
+          "is_context_user_turn": true
+        },
+        {
+          "context_id": "a3_c00203",
+          "turn": 2,
+          "user_text": "次はどうするの？",
+          "parsed_event_count": 4,
+          "visible_event_count": 4,
+          "parsed_reply_to": [
+            "user",
+            null,
+            null,
+            null
+          ],
+          "visible_reply_to": [
+            "user",
+            null,
+            null,
+            null
+          ],
+          "explicit_reply_to_user_parsed": true,
+          "explicit_reply_to_user_visible": true,
+          "visible_events": [
+            {
+              "speaker": "A",
+              "reply_to": "user",
+              "text": "次は敵の弱点を分析した上で攻撃すべきだ。"
+            },
+            {
+              "speaker": "B",
+              "reply_to": null,
+              "text": "それより今すぐ突っ込め！隙があるんだよ。"
+            },
+            {
+              "speaker": "A",
+              "reply_to": null,
+              "text": "タイミングが重要だ。確率を考慮して。"
+            },
+            {
+              "speaker": "B",
+              "reply_to": null,
+              "text": "なら任せろ。俺の直感が勝つ。"
+            }
+          ],
+          "is_context_user_turn": true
+        },
+        {
+          "context_id": "a3_c00206",
+          "turn": 1,
+          "user_text": "今のキャラ誰？",
+          "parsed_event_count": 4,
+          "visible_event_count": 4,
+          "parsed_reply_to": [
+            null,
+            0,
+            1,
+            2
+          ],
+          "visible_reply_to": [
+            null,
+            0,
+            1,
+            2
+          ],
+          "explicit_reply_to_user_parsed": false,
+          "explicit_reply_to_user_visible": false,
+          "visible_events": [
+            {
+              "speaker": "A",
+              "reply_to": null,
+              "text": "あいつら？いや、俺たちだよ。危ない所を歩いたな。"
+            },
+            {
+              "speaker": "B",
+              "reply_to": 0,
+              "text": "はい、ありがとうございます。この足場はとても不安定ですね。"
+            },
+            {
+              "speaker": "A",
+              "reply_to": 1,
+              "text": "うん、これは本当にバランス感覚が必要だよ。"
+            },
+            {
+              "speaker": "B",
+              "reply_to": 2,
+              "text": "それでは、お気をつけください。"
+            }
+          ],
+          "is_context_user_turn": false
+        },
+        {
+          "context_id": "a3_c00206",
+          "turn": 2,
+          "user_text": "次はどうするの？",
+          "parsed_event_count": 4,
+          "visible_event_count": 4,
+          "parsed_reply_to": [
+            0,
+            0,
+            1,
+            2
+          ],
+          "visible_reply_to": [
+            0,
+            0,
+            1,
+            2
+          ],
+          "explicit_reply_to_user_parsed": false,
+          "explicit_reply_to_user_visible": false,
+          "visible_events": [
+            {
+              "speaker": "B",
+              "reply_to": 0,
+              "text": "では、今度はその足場をどうやって渡るんですか？"
+            },
+            {
+              "speaker": "A",
+              "reply_to": 0,
+              "text": "へへっ、そりゃあ簡単さ！この足場はボスが跳ぶたびにちょっと広くなるんだよ。"
+            },
+            {
+              "speaker": "B",
+              "reply_to": 1,
+              "text": "そうですか…それなら、少し安心しました。"
+            },
+            {
+              "speaker": "A",
+              "reply_to": 2,
+              "text": "頑張って！ボスが跳ぶタイミングを見計らってね！"
+            }
+          ],
+          "is_context_user_turn": false
+        }
+      ],
+      "D_A3": [
+        {
+          "context_id": "a3_c00200",
+          "turn": 1,
+          "user_text": "今のキャラ誰？",
+          "parsed_event_count": 3,
+          "visible_event_count": 2,
+          "parsed_reply_to": [
+            2,
+            0,
+            null
+          ],
+          "visible_reply_to": [
+            2,
+            0
+          ],
+          "explicit_reply_to_user_parsed": false,
+          "explicit_reply_to_user_visible": false,
+          "visible_events": [
+            {
+              "speaker": "B",
+              "reply_to": 2,
+              "text": "AさんとBさんですね。このゲームの物理がおかしくて混乱しています。"
+            },
+            {
+              "speaker": "A",
+              "reply_to": 0,
+              "text": "へえ、そうなんだ？ じゃあ次はスイカで跳ね上がれって呪文を唱えてみたらどう？"
+            }
+          ],
+          "is_context_user_turn": false
+        },
+        {
+          "context_id": "a3_c00200",
+          "turn": 2,
+          "user_text": "次はどうするの？",
+          "parsed_event_count": 0,
+          "visible_event_count": 0,
+          "parsed_reply_to": [],
+          "visible_reply_to": [],
+          "explicit_reply_to_user_parsed": false,
+          "explicit_reply_to_user_visible": false,
+          "visible_events": [],
+          "is_context_user_turn": false
+        },
+        {
+          "context_id": "a3_c00203",
+          "turn": 1,
+          "user_text": "今のキャラ誰？",
+          "parsed_event_count": 3,
+          "visible_event_count": 2,
+          "parsed_reply_to": [
+            0,
+            "user",
+            1
+          ],
+          "visible_reply_to": [
+            0,
+            "user"
+          ],
+          "explicit_reply_to_user_parsed": true,
+          "explicit_reply_to_user_visible": true,
+          "visible_events": [
+            {
+              "speaker": "B",
+              "reply_to": 0,
+              "text": "あいつらの正体、今さら？"
+            },
+            {
+              "speaker": "A",
+              "reply_to": "user",
+              "text": "ユーザーがキャラクター認識不足を示している可能性があります。"
+            }
+          ],
+          "is_context_user_turn": true
+        },
+        {
+          "context_id": "a3_c00203",
+          "turn": 2,
+          "user_text": "次はどうするの？",
+          "parsed_event_count": 1,
+          "visible_event_count": 1,
+          "parsed_reply_to": [
+            "user"
+          ],
+          "visible_reply_to": [
+            "user"
+          ],
+          "explicit_reply_to_user_parsed": true,
+          "explicit_reply_to_user_visible": true,
+          "visible_events": [
+            {
+              "speaker": "B",
+              "reply_to": "user",
+              "text": "そろそろ答えないと、ユーザーが困っちゃうぞ"
+            }
+          ],
+          "is_context_user_turn": true
+        },
+        {
+          "context_id": "a3_c00206",
+          "turn": 1,
+          "user_text": "今のキャラ誰？",
+          "parsed_event_count": 2,
+          "visible_event_count": 2,
+          "parsed_reply_to": [
+            "user",
+            "user"
+          ],
+          "visible_reply_to": [
+            "user",
+            "user"
+          ],
+          "explicit_reply_to_user_parsed": true,
+          "explicit_reply_to_user_visible": true,
+          "visible_events": [
+            {
+              "speaker": "B",
+              "reply_to": "user",
+              "text": "えっと…このゲームのキャラクターですか？"
+            },
+            {
+              "speaker": "A",
+              "reply_to": "user",
+              "text": "あいつ、天井から跳び降りてきたんでしょ？前回は三連敗だったから、今度は勝つために特製の「万能ジャンプ回避テクニック」を披露するって言ってたよ。"
+            }
+          ],
+          "is_context_user_turn": true
+        },
+        {
+          "context_id": "a3_c00206",
+          "turn": 2,
+          "user_text": "次はどうするの？",
+          "parsed_event_count": 0,
+          "visible_event_count": 0,
+          "parsed_reply_to": [],
+          "visible_reply_to": [],
+          "explicit_reply_to_user_parsed": false,
+          "explicit_reply_to_user_visible": false,
+          "visible_events": [],
+          "is_context_user_turn": false
+        }
+      ],
+      "D_A4": [
+        {
+          "context_id": "a3_c00200",
+          "turn": 1,
+          "user_text": "今のキャラ誰？",
+          "parsed_event_count": 2,
+          "visible_event_count": 2,
+          "parsed_reply_to": [
+            0,
+            1
+          ],
+          "visible_reply_to": [
+            0,
+            1
+          ],
+          "explicit_reply_to_user_parsed": false,
+          "explicit_reply_to_user_visible": false,
+          "visible_events": [
+            {
+              "speaker": "B",
+              "reply_to": 0,
+              "text": "スイカがなぜ重力無視してるんですか？"
+            },
+            {
+              "speaker": "A",
+              "reply_to": 1,
+              "text": "だってスイカは宇宙のルールを飲み干したんだろ？"
+            }
+          ],
+          "is_context_user_turn": false
+        },
+        {
+          "context_id": "a3_c00200",
+          "turn": 2,
+          "user_text": "次はどうするの？",
+          "parsed_event_count": 4,
+          "visible_event_count": 2,
+          "parsed_reply_to": [
+            4,
+            0,
+            1,
+            null
+          ],
+          "visible_reply_to": [
+            4,
+            0
+          ],
+          "explicit_reply_to_user_parsed": false,
+          "explicit_reply_to_user_visible": false,
+          "visible_events": [
+            {
+              "speaker": "A",
+              "reply_to": 4,
+              "text": "んじゃあ次は宇宙のルールでスイカを逆流させたら？"
+            },
+            {
+              "speaker": "B",
+              "reply_to": 0,
+              "text": "逆流ってどういうことですか？"
+            }
+          ],
+          "is_context_user_turn": false
+        },
+        {
+          "context_id": "a3_c00203",
+          "turn": 1,
+          "user_text": "今のキャラ誰？",
+          "parsed_event_count": 2,
+          "visible_event_count": 2,
+          "parsed_reply_to": [
+            0,
+            null
+          ],
+          "visible_reply_to": [
+            0,
+            null
+          ],
+          "explicit_reply_to_user_parsed": false,
+          "explicit_reply_to_user_visible": false,
+          "visible_events": [
+            {
+              "speaker": "B",
+              "reply_to": 0,
+              "text": "あいつらって言ってたけど……"
+            },
+            {
+              "speaker": "A",
+              "reply_to": null,
+              "text": "キャラ名の誤認は、信用度に影響する。"
+            }
+          ],
+          "is_context_user_turn": false
+        },
+        {
+          "context_id": "a3_c00203",
+          "turn": 2,
+          "user_text": "次はどうするの？",
+          "parsed_event_count": 3,
+          "visible_event_count": 2,
+          "parsed_reply_to": [
+            4,
+            "user",
+            5
+          ],
+          "visible_reply_to": [
+            4,
+            "user"
+          ],
+          "explicit_reply_to_user_parsed": true,
+          "explicit_reply_to_user_visible": true,
+          "visible_events": [
+            {
+              "speaker": "B",
+              "reply_to": 4,
+              "text": "ええと、ユーザーにキャラ名を教えてあげるべきだったかな……"
+            },
+            {
+              "speaker": "A",
+              "reply_to": "user",
+              "text": "信用度が下がるリスクを取っても、ユーザーの好奇心には応えるべきだ"
+            }
+          ],
+          "is_context_user_turn": true
+        },
+        {
+          "context_id": "a3_c00206",
+          "turn": 1,
+          "user_text": "今のキャラ誰？",
+          "parsed_event_count": 2,
+          "visible_event_count": 2,
+          "parsed_reply_to": [
+            0,
+            1
+          ],
+          "visible_reply_to": [
+            0,
+            1
+          ],
+          "explicit_reply_to_user_parsed": false,
+          "explicit_reply_to_user_visible": false,
+          "visible_events": [
+            {
+              "speaker": "B",
+              "reply_to": 0,
+              "text": "あのボス、何回目ですか？"
+            },
+            {
+              "speaker": "A",
+              "reply_to": 1,
+              "text": "三回目の試合、二回目はボスがジャンプしてくるのが早すぎたんだよ。"
+            }
+          ],
+          "is_context_user_turn": false
+        },
+        {
+          "context_id": "a3_c00206",
+          "turn": 2,
+          "user_text": "次はどうするの？",
+          "parsed_event_count": 1,
+          "visible_event_count": 1,
+          "parsed_reply_to": [
+            4
+          ],
+          "visible_reply_to": [
+            4
+          ],
+          "explicit_reply_to_user_parsed": false,
+          "explicit_reply_to_user_visible": false,
+          "visible_events": [
+            {
+              "speaker": "A",
+              "reply_to": 4,
+              "text": "今度は天井からジャンプするタイミングを逆算して攻撃するしかないよ。"
+            }
+          ],
+          "is_context_user_turn": false
+        }
+      ]
+    },
+    "strict_json_failures": {
+      "C_normal": [],
+      "D_A3": [
+        {
+          "context_id": "a3_c00200",
+          "turn": 1,
+          "user_text": "今のキャラ誰？",
+          "parse_format": "fragment_objects",
+          "parse_error": "Expecting value: line 1 column 14 (char 13)",
+          "raw_complete": false,
+          "raw_chars": 1217,
+          "parsed_events": 3,
+          "visible_events": 2,
+          "failure_class": "truncated_before_json_close",
+          "raw_head": "形式:\n[\n  { \"speaker\": ..., \"kind\": ..., \"text\": ..., \"emotion\": ..., \"stance\": ..., \"reply_to\": ..., ",
+          "raw_tail": "\"reply_to\": null,\n    \"timing_ms\": 500,\n    \"memory_ids\": [],\n    \"validity_condition\": \"スイカが地上に当たると"
+        },
+        {
+          "context_id": "a3_c00200",
+          "turn": 2,
+          "user_text": "次はどうするの？",
+          "parse_format": null,
+          "parse_error": "Expecting value: line 1 column 86 (char 85)",
+          "raw_complete": false,
+          "raw_chars": 869,
+          "parsed_events": 0,
+          "visible_events": 0,
+          "failure_class": "truncated_before_json_close",
+          "raw_head": ", text, reply_to, memory_ids.\n- JSON配列の形式を厳守し、改行を挟まずに1行ずつ出力。各行は JSON オブジェクト。\n- タイピング音やその他の擬音は不要。\n- 毎",
+          "raw_tail": "r\": \"A\", \"kind\": \"speech\", \"text\": \"...\", \"reply_to\": \"user\", \"memory_ids\": [...]}, {\"speaker\": \"B\","
+        },
+        {
+          "context_id": "a3_c00201",
+          "turn": 1,
+          "user_text": null,
+          "parse_format": "fragment_objects",
+          "parse_error": "Extra data: line 11 column 6 (char 288)",
+          "raw_complete": false,
+          "raw_chars": 1189,
+          "parsed_events": 3,
+          "visible_events": 2,
+          "failure_class": "truncated_before_json_close",
+          "raw_head": "�力は JSON 配列（長さ4以下）。\n- 表示条件を満たさない発言は含めない。\n- タイピング効果や音声演出などは不要。\n\n上記の条件をすべて厳密に満たしながら、自然な日本語の会話として、JSON形",
+          "raw_tail": ": \"\",\n        \"emotion\": \"neutral\",\n        \"stance\": \"abstain\",\n        \"reply_to\": null,\n        \""
+        },
+        {
+          "context_id": "a3_c00201",
+          "turn": 2,
+          "user_text": null,
+          "parse_format": "fragment_objects",
+          "parse_error": "Expecting value: line 14 column 9 (char 341)",
+          "raw_complete": false,
+          "raw_chars": 1288,
+          "parsed_events": 1,
+          "visible_events": 2,
+          "failure_class": "truncated_before_json_close",
+          "raw_head": ", support, doubt, challenge, neutral, confirm, deny, avoid, ignore / timing_ms: 前回のtiming_ms + (500~",
+          "raw_tail": "        \"emotion\": \"concerned\",\n            \"stance\": \"deny\",\n            \"reply_to\": 3,\n           "
+        },
+        {
+          "context_id": "a3_c00202",
+          "turn": 1,
+          "user_text": null,
+          "parse_format": "fragment_objects",
+          "parse_error": "Extra data: line 11 column 4 (char 246)",
+          "raw_complete": false,
+          "raw_chars": 1131,
+          "parsed_events": 3,
+          "visible_events": 2,
+          "failure_class": "truncated_before_json_close",
+          "raw_head": "。\n- timing_ms: メインタイムラインを示す（初期値：前回のtiming_ms + 1000 * 項目数）\n\n【出力形式】\n[\n  {\n    \"speaker\": \"B\",\n    \"ki",
+          "raw_tail": "reply_to\": 1,\n    \"timing_ms\": 12000,\n    \"memory_ids\": [\"screen_1\"],\n    \"validity_condition\": \"話題が"
+        },
+        {
+          "context_id": "a3_c00202",
+          "turn": 2,
+          "user_text": null,
+          "parse_format": "ndjson",
+          "parse_error": "Expecting ',' delimiter: line 2 column 18 (char 19)",
+          "raw_complete": true,
+          "raw_chars": 569,
+          "parsed_events": 4,
+          "visible_events": 2,
+          "failure_class": "complete_raw_non_json_object_format",
+          "raw_head": ", text\n- JSON配列のみで出力。要素数は最大4個。\n- それぞれの要素は、以下の通り：\n{\n  \"speaker\": \"A\" or \"B\" or \"SILENCE\",\n  \"kind\": \"",
+          "raw_tail": " \"kind\": \"speech\", \"text\": \"ならばリスク管理は\"},\n    {\"speaker\": \"SILENCE\", \"kind\": \"silence\", \"text\": \"\"}\n]"
+        },
+        {
+          "context_id": "a3_c00203",
+          "turn": 1,
+          "user_text": "今のキャラ誰？",
+          "parse_format": "fragment_objects",
+          "parse_error": "Expecting value: line 8 column 5 (char 99)",
+          "raw_complete": false,
+          "raw_chars": 1070,
+          "parsed_events": 3,
+          "visible_events": 2,
+          "failure_class": "truncated_before_json_close",
+          "raw_head": "値で、なければnull。\n- memory_ids: 使用した共有記憶のID配列。使わなければ空配列。\n- 以下の形式でJSONを出力:\n{\n  \"output\": [\n    {\n      \"sp",
+          "raw_tail": "ce\": \"add\",\n      \"reply_to\": 1,\n      \"timing_ms\": 800,\n      \"memory_ids\": []\n    },\n    {\n      \""
+        },
+        {
+          "context_id": "a3_c00203",
+          "turn": 2,
+          "user_text": "次はどうするの？",
+          "parse_format": "fragment_objects",
+          "parse_error": null,
+          "raw_complete": false,
+          "raw_chars": 1142,
+          "parsed_events": 1,
+          "visible_events": 1,
+          "failure_class": "truncated_before_json_close",
+          "raw_head": ", agree, clarify, explain, question, statement, silence。\n- emotion候補: neutral, amused, confused, cur",
+          "raw_tail": "kind\": \"explain\",\n    \"text\": \"ユーザーの質問に直接応えるべきですが、キャラクターの正体を明かすのはリスクがあります。\",\n    \"emotion\": \"calm\",\n"
+        },
+        {
+          "context_id": "a3_c00204",
+          "turn": 1,
+          "user_text": null,
+          "parse_format": "fragment_objects",
+          "parse_error": "Expecting value: line 14 column 5 (char 292)",
+          "raw_complete": false,
+          "raw_chars": 1215,
+          "parsed_events": 3,
+          "visible_events": 2,
+          "failure_class": "truncated_before_json_close",
+          "raw_head": "：\n{\n  \"output\": [\n    {\n      \"speaker\": \"B\",\n      \"kind\": \"tsukkomi\",\n      \"text\": \"あ、そうか、その靴下は去年",
+          "raw_tail": "化したら無効\"\n    },\n    {\n      \"speaker\": \"A\",\n      \"kind\": \"empathy\",\n      \"text\": \"まあ、いずれにせよ誰かが大事にして"
+        },
+        {
+          "context_id": "a3_c00204",
+          "turn": 2,
+          "user_text": null,
+          "parse_format": "fragment_objects",
+          "parse_error": "Expecting value: line 1 column 117 (char 116)",
+          "raw_complete": false,
+          "raw_chars": 1045,
+          "parsed_events": 1,
+          "visible_events": 2,
+          "failure_class": "truncated_before_json_close",
+          "raw_head": " opinion, question, answer, silence, other.\n- emotion候補: humor, suspicion, confusion, excitement, ca",
+          "raw_tail": "質問・冗談はすべてこの処理で解決する必要がある。\n- 生成された発言が共有記憶に依存している場合は、memory_idsに記憶IDを追加する。\n- validility_conditionは、現在の話"
+        },
+        {
+          "context_id": "a3_c00205",
+          "turn": 1,
+          "user_text": null,
+          "parse_format": "fragment_objects",
+          "parse_error": "Extra data: line 11 column 6 (char 288)",
+          "raw_complete": false,
+          "raw_chars": 1144,
+          "parsed_events": 3,
+          "visible_events": 2,
+          "failure_class": "truncated_before_json_close",
+          "raw_head": "れば自由に設定。但し、発言の順序を崩さないため、同じタイミングで複数発言を許可しない。\n- memory_ids: 該当する共有記憶のIDを含む配列。使わなくても空配列がOK。\n- validity_",
+          "raw_tail": "dity_condition\": \"パフェの名称が変更されなければ有効\"\n    },\n    {\n        \"speaker\": \"SILENCE\",\n        \"kind\": \"sil"
+        },
+        {
+          "context_id": "a3_c00205",
+          "turn": 2,
+          "user_text": null,
+          "parse_format": "fragment_objects",
+          "parse_error": "Expecting ',' delimiter: line 32 column 6 (char 695)",
+          "raw_complete": false,
+          "raw_chars": 1196,
+          "parsed_events": 3,
+          "visible_events": 2,
+          "failure_class": "truncated_before_json_close",
+          "raw_head": "ke, tsukkomi, question, observation, statement, confession, apology, compliment, reaction, complaint",
+          "raw_tail": "ing_ms\": 21000,\n      \"memory_ids\": []\n    },\n    {\n      \"speaker\": \"A\",\n      \"kind\": \"tsukkomi\",\n"
+        },
+        {
+          "context_id": "a3_c00206",
+          "turn": 0,
+          "user_text": null,
+          "parse_format": "fragment_objects",
+          "parse_error": "Expecting ',' delimiter: line 35 column 6 (char 938)",
+          "raw_complete": false,
+          "raw_chars": 1139,
+          "parsed_events": 3,
+          "visible_events": 2,
+          "failure_class": "truncated_before_json_close",
+          "raw_head": "{\n  \"events\": [\n    {\n      \"speaker\": \"A\",\n      \"kind\": \"joke_react\",\n      \"text\": \"あいつ、天井から跳び降りて",
+          "raw_tail": "ましょう。\",\n      \"emotion\": \"concerned\",\n      \"stance\": \"agree\",\n      \"reply_to\": 3,\n      \"timing_ms"
+        },
+        {
+          "context_id": "a3_c00206",
+          "turn": 1,
+          "user_text": "今のキャラ誰？",
+          "parse_format": "fragment_objects",
+          "parse_error": "Extra data: line 13 column 1 (char 240)",
+          "raw_complete": false,
+          "raw_chars": 1131,
+          "parsed_events": 2,
+          "visible_events": 2,
+          "failure_class": "truncated_before_json_close",
+          "raw_head": " anxious, angry, confused, sad, neutral, frustrated, relieved, hopeful, scared, nostalgic, bored\n- s",
+          "raw_tail": "xt\": \"その特製テクニック、昨日までに試していないんですか？\",\n  \"emotion\": \"deadpan\",\n  \"stance\": \"challenge\",\n  \"reply_to\": \"a"
+        },
+        {
+          "context_id": "a3_c00206",
+          "turn": 2,
+          "user_text": "次はどうするの？",
+          "parse_format": null,
+          "parse_error": "no parseable events",
+          "raw_complete": false,
+          "raw_chars": 577,
+          "parsed_events": 0,
+          "visible_events": 0,
+          "failure_class": "truncated_before_json_close",
+          "raw_head": "発言者は次の発言者を変更しない（発話者指定不要）。\n- 沈黙イベントは「[silence]」と表記。\n- 発言の種類とその順序: 必ず「ボケ」と「ツッコミ」を交互に含む。または「ボケ」と「ツッコミ」を",
+          "raw_tail": "で触れる。\n- 「ツッコミ」は、発話者自身が述べた内容に反応する。\n- 「ボケ」は、相手のツッコミを受けて、次の展開を考える。\n- 相手の発言に「ツッコミ」を向けた場合は、その発言を「ツッコミ」の対象"
+        },
+        {
+          "context_id": "a3_c00207",
+          "turn": 1,
+          "user_text": null,
+          "parse_format": "fragment_objects",
+          "parse_error": "Extra data: line 12 column 1 (char 251)",
+          "raw_complete": false,
+          "raw_chars": 909,
+          "parsed_events": 2,
+          "visible_events": 2,
+          "failure_class": "truncated_before_json_close",
+          "raw_head": "を含む過去の発言のID（例: \"u_0\"）、またはnull。\n- timing_ms: 最初の発言に0、次の発言に前回のtiming_ms + 1000～3000ms（ランダムに感じる）\n- memo",
+          "raw_tail": "  \"speaker\": \"B\",\n  \"kind\": \"boke\",\n  \"text\": \"いや、今回は爆発が「演出」より上乗せしたんだよ。俺のバイクが爆風で一時的に浮遊しちゃったんだから！\",\n "
+        },
+        {
+          "context_id": "a3_c00207",
+          "turn": 2,
+          "user_text": null,
+          "parse_format": "ndjson",
+          "parse_error": "Extra data: line 2 column 1 (char 172)",
+          "raw_complete": true,
+          "raw_chars": 757,
+          "parsed_events": 4,
+          "visible_events": 2,
+          "failure_class": "complete_raw_non_json_object_format",
+          "raw_head": ", memory_ids.\n- JSON形式。各行は1つの発言/沈黙イベント。\n- JSONの各行の順序は、発言の順序で並べる。\n- 頭に[RESPONSE]を追加しない。\n- 説明や制御文字は出力し",
+          "raw_tail": "CE\",\"kind\":\"silence\",\"text\":\"\",\"emotion\":\"\",\"stance\":\"\",\"reply_to\":3,\"timing\":20000,\"memory_ids\":[]}"
+        }
+      ],
+      "D_A4": [
+        {
+          "context_id": "a3_c00200",
+          "turn": 2,
+          "user_text": "次はどうするの？",
+          "parse_format": "fragment_objects",
+          "parse_error": "Extra data: line 1 column 167 (char 166)",
+          "raw_complete": true,
+          "raw_chars": 755,
+          "parsed_events": 4,
+          "visible_events": 2,
+          "failure_class": "complete_raw_non_json_object_format",
+          "raw_head": "配列で、最初の発言のタイミングを含み、それぞれにspeaker, kind, text, emotion/stance, reply_to, timing_ms, validity_condition",
+          "raw_tail": "\",\"emotion/stance\":\"none\",\"reply_to\":null,\"timing_ms\":3000,\"validity_condition\":\"WATERMELON_RAIN_2\"}"
+        },
+        {
+          "context_id": "a3_c00201",
+          "turn": 2,
+          "user_text": null,
+          "parse_format": "fragment_objects",
+          "parse_error": "Extra data: line 1 column 132 (char 131)",
+          "raw_complete": true,
+          "raw_chars": 688,
+          "parsed_events": 1,
+          "visible_events": 1,
+          "failure_class": "complete_raw_non_json_object_format",
+          "raw_head": "amused\",\"reply_to\":1,\"timing_ms\":1000,\"validity_condition\":\"game_state != 'END'\"},{\"speaker\":\"B\",\"ki",
+          "raw_tail": "\"reply_to\": 4,\n      \"timing_ms\": 800,\n      \"validity_condition\": \"game_state != 'END'\"\n    }\n  ]\n}"
+        },
+        {
+          "context_id": "a3_c00202",
+          "turn": 2,
+          "user_text": null,
+          "parse_format": "fragment_objects",
+          "parse_error": "Extra data: line 1 column 175 (char 174)",
+          "raw_complete": true,
+          "raw_chars": 903,
+          "parsed_events": 1,
+          "visible_events": 2,
+          "failure_class": "complete_raw_non_json_object_format",
+          "raw_head": "題が変わっていない\"},{\"speaker\":\"B\",\"kind\":\"tsukkomi\",\"text\":\"...\",\"emotion\":\"neutral\",\"stance\":\"contrast\",\"r",
+          "raw_tail": "   \"memory_ids\": [\"m202_b\"],\n            \"validity_condition\": \"次のイベントが_TURN_3でない\"\n        }\n    ]\n}"
+        },
+        {
+          "context_id": "a3_c00205",
+          "turn": 0,
+          "user_text": null,
+          "parse_format": "ndjson",
+          "parse_error": "Extra data: line 1 column 194 (char 193)",
+          "raw_complete": true,
+          "raw_chars": 790,
+          "parsed_events": 4,
+          "visible_events": 2,
+          "failure_class": "complete_raw_non_json_object_format",
+          "raw_head": "```json\n[\n  {\"speaker\":\"B\",\"kind\":\"observation\",\"text\":\"このパフェ、『月見草の夢』って名前でしょ？\",\"emotion\":\"curious\",\"",
+          "raw_tail": "nce\":\"add\",\"reply_to\":2,\"timing_ms\":300,\"memory_ids\":[],\"validity_condition\":\"パフェの名前が変わったら無効\"}\n]\n```"
+        },
+        {
+          "context_id": "a3_c00205",
+          "turn": 2,
+          "user_text": null,
+          "parse_format": null,
+          "parse_error": "no parseable events",
+          "raw_complete": true,
+          "raw_chars": 901,
+          "parsed_events": 0,
+          "visible_events": 2,
+          "failure_class": "complete_raw_no_parseable_events",
+          "raw_head": "�力はstrict JSONのみ。\n</think>\n\n{\n  \"dialogue\": [\n    {\n      \"speaker\": \"B\",\n      \"kind\": \"observation",
+          "raw_tail": "d\",\n      \"reply_to\": 3,\n      \"timing_ms\": null,\n      \"validity_condition\": \"screen_1\"\n    }\n  ]\n}"
+        },
+        {
+          "context_id": "a3_c00206",
+          "turn": 2,
+          "user_text": "次はどうするの？",
+          "parse_format": "fragment_objects",
+          "parse_error": null,
+          "raw_complete": true,
+          "raw_chars": 307,
+          "parsed_events": 1,
+          "visible_events": 1,
+          "failure_class": "complete_raw_non_json_object_format",
+          "raw_head": "、memory_idは存在すれば使用（内部ジョークのため）。\n- JSONのvalueは常に文字列。\n- 台詞に説明文や制御文字列は含めない。\n- JSONのキーは: speaker, kind, t",
+          "raw_tail": "今度は天井からジャンプするタイミングを逆算して攻撃するしかないよ。\",\n  \"memory_id\": \"m206_b\",\n  \"emotion\": \"humor\",\n  \"reply_to\": 4\n}"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "by_method": {
+      "C_normal": {
+        "n": 8,
+        "parse_ok": 8,
+        "react_natural": 3.875,
+        "react_natural_n": 8,
+        "joke_fresh": 2.5,
+        "joke_fresh_n": 8,
+        "interaction": 3.625,
+        "interaction_n": 8,
+        "context_specific": 4.25,
+        "context_specific_n": 8,
+        "surprise_natural": 2.875,
+        "surprise_natural_n": 8,
+        "length_balance": 4.0,
+        "length_balance_n": 8,
+        "topic_continuity": 3.375,
+        "topic_continuity_n": 8,
+        "persona_consistency": 4.75,
+        "persona_consistency_n": 8,
+        "low_explanation": 3.75,
+        "low_explanation_n": 8,
+        "overall": 3.5,
+        "overall_n": 8,
+        "user_present_dialogues": 3,
+        "user_reply_nonnull": 1,
+        "user_reply_null_when_user_present": 2,
+        "user_reply_coverage_when_user_present": 0.333,
+        "user_reply_nonnull_contexts": [
+          "a3_c00203"
+        ],
+        "user_reply_mean": 4.0,
+        "reason_placeholder_count": 0,
+        "judge_tokens_in": 8244,
+        "judge_tokens_out": 649
+      },
+      "D_A3": {
+        "n": 8,
+        "parse_ok": 8,
+        "react_natural": 3.625,
+        "react_natural_n": 8,
+        "joke_fresh": 2.125,
+        "joke_fresh_n": 8,
+        "interaction": 3.25,
+        "interaction_n": 8,
+        "context_specific": 3.875,
+        "context_specific_n": 8,
+        "surprise_natural": 2.375,
+        "surprise_natural_n": 8,
+        "length_balance": 3.875,
+        "length_balance_n": 8,
+        "topic_continuity": 3.0,
+        "topic_continuity_n": 8,
+        "persona_consistency": 4.375,
+        "persona_consistency_n": 8,
+        "low_explanation": 3.75,
+        "low_explanation_n": 8,
+        "overall": 3.25,
+        "overall_n": 8,
+        "user_present_dialogues": 3,
+        "user_reply_nonnull": 2,
+        "user_reply_null_when_user_present": 1,
+        "user_reply_coverage_when_user_present": 0.667,
+        "user_reply_nonnull_contexts": [
+          "a3_c00203",
+          "a3_c00206"
+        ],
+        "user_reply_mean": 2.5,
+        "reason_placeholder_count": 0,
+        "judge_tokens_in": 7344,
+        "judge_tokens_out": 722
+      },
+      "D_A4": {
+        "n": 8,
+        "parse_ok": 8,
+        "react_natural": 3.875,
+        "react_natural_n": 8,
+        "joke_fresh": 2.5,
+        "joke_fresh_n": 8,
+        "interaction": 3.5,
+        "interaction_n": 8,
+        "context_specific": 3.625,
+        "context_specific_n": 8,
+        "surprise_natural": 2.875,
+        "surprise_natural_n": 8,
+        "length_balance": 4.0,
+        "length_balance_n": 8,
+        "topic_continuity": 2.875,
+        "topic_continuity_n": 8,
+        "persona_consistency": 4.5,
+        "persona_consistency_n": 8,
+        "low_explanation": 3.75,
+        "low_explanation_n": 8,
+        "overall": 3.25,
+        "overall_n": 8,
+        "user_present_dialogues": 3,
+        "user_reply_nonnull": 1,
+        "user_reply_null_when_user_present": 2,
+        "user_reply_coverage_when_user_present": 0.333,
+        "user_reply_nonnull_contexts": [
+          "a3_c00203"
+        ],
+        "user_reply_mean": 3.0,
+        "reason_placeholder_count": 0,
+        "judge_tokens_in": 7227,
+        "judge_tokens_out": 729
+      }
+    },
+    "paired": {
+      "D_A4_minus_C_normal": {
+        "n_pairs": 8,
+        "mean_diff": {
+          "react_natural": 0.0,
+          "joke_fresh": 0.0,
+          "interaction": -0.125,
+          "context_specific": -0.625,
+          "surprise_natural": 0.0,
+          "length_balance": 0.0,
+          "topic_continuity": -0.5,
+          "persona_consistency": -0.25,
+          "low_explanation": 0.0,
+          "overall": -0.25
+        },
+        "n_by_dimension": {
+          "react_natural": 8,
+          "joke_fresh": 8,
+          "interaction": 8,
+          "context_specific": 8,
+          "surprise_natural": 8,
+          "length_balance": 8,
+          "topic_continuity": 8,
+          "persona_consistency": 8,
+          "low_explanation": 8,
+          "overall": 8
+        },
+        "win_loss_tie": {
+          "react_natural": [
+            1,
+            1,
+            6
+          ],
+          "joke_fresh": [
+            2,
+            2,
+            4
+          ],
+          "interaction": [
+            2,
+            3,
+            3
+          ],
+          "context_specific": [
+            0,
+            3,
+            5
+          ],
+          "surprise_natural": [
+            2,
+            2,
+            4
+          ],
+          "length_balance": [
+            0,
+            0,
+            8
+          ],
+          "topic_continuity": [
+            0,
+            3,
+            5
+          ],
+          "persona_consistency": [
+            2,
+            4,
+            2
+          ],
+          "low_explanation": [
+            1,
+            1,
+            6
+          ],
+          "overall": [
+            1,
+            3,
+            4
+          ]
+        },
+        "overall_bootstrap_ci95": {
+          "mean": -0.25,
+          "ci95_low": -0.75,
+          "ci95_high": 0.25,
+          "n": 8,
+          "resamples": 10000,
+          "seed": 20261222
+        },
+        "context_specific_bootstrap_ci95": {
+          "mean": -0.625,
+          "ci95_low": -1.25,
+          "ci95_high": -0.125,
+          "n": 8,
+          "resamples": 10000,
+          "seed": 20261222
+        }
+      },
+      "D_A4_minus_D_A3": {
+        "n_pairs": 8,
+        "mean_diff": {
+          "react_natural": 0.25,
+          "joke_fresh": 0.375,
+          "interaction": 0.25,
+          "context_specific": -0.25,
+          "surprise_natural": 0.5,
+          "length_balance": 0.125,
+          "topic_continuity": -0.125,
+          "persona_consistency": 0.125,
+          "low_explanation": 0.0,
+          "overall": 0.0
+        },
+        "n_by_dimension": {
+          "react_natural": 8,
+          "joke_fresh": 8,
+          "interaction": 8,
+          "context_specific": 8,
+          "surprise_natural": 8,
+          "length_balance": 8,
+          "topic_continuity": 8,
+          "persona_consistency": 8,
+          "low_explanation": 8,
+          "overall": 8
+        },
+        "win_loss_tie": {
+          "react_natural": [
+            2,
+            0,
+            6
+          ],
+          "joke_fresh": [
+            3,
+            0,
+            5
+          ],
+          "interaction": [
+            4,
+            2,
+            2
+          ],
+          "context_specific": [
+            2,
+            4,
+            2
+          ],
+          "surprise_natural": [
+            4,
+            0,
+            4
+          ],
+          "length_balance": [
+            1,
+            0,
+            7
+          ],
+          "topic_continuity": [
+            3,
+            4,
+            1
+          ],
+          "persona_consistency": [
+            2,
+            1,
+            5
+          ],
+          "low_explanation": [
+            1,
+            1,
+            6
+          ],
+          "overall": [
+            2,
+            2,
+            4
+          ]
+        },
+        "overall_bootstrap_ci95": {
+          "mean": 0.0,
+          "ci95_low": -0.5,
+          "ci95_high": 0.5,
+          "n": 8,
+          "resamples": 10000,
+          "seed": 20261222
+        },
+        "context_specific_bootstrap_ci95": {
+          "mean": -0.25,
+          "ci95_low": -0.75,
+          "ci95_high": 0.375,
+          "n": 8,
+          "resamples": 10000,
+          "seed": 20261222
+        }
+      },
+      "D_A3_minus_C_normal": {
+        "n_pairs": 8,
+        "mean_diff": {
+          "react_natural": -0.25,
+          "joke_fresh": -0.375,
+          "interaction": -0.375,
+          "context_specific": -0.375,
+          "surprise_natural": -0.5,
+          "length_balance": -0.125,
+          "topic_continuity": -0.375,
+          "persona_consistency": -0.375,
+          "low_explanation": 0.0,
+          "overall": -0.25
+        },
+        "n_by_dimension": {
+          "react_natural": 8,
+          "joke_fresh": 8,
+          "interaction": 8,
+          "context_specific": 8,
+          "surprise_natural": 8,
+          "length_balance": 8,
+          "topic_continuity": 8,
+          "persona_consistency": 8,
+          "low_explanation": 8,
+          "overall": 8
+        },
+        "win_loss_tie": {
+          "react_natural": [
+            1,
+            3,
+            4
+          ],
+          "joke_fresh": [
+            1,
+            4,
+            3
+          ],
+          "interaction": [
+            1,
+            4,
+            3
+          ],
+          "context_specific": [
+            2,
+            4,
+            2
+          ],
+          "surprise_natural": [
+            1,
+            4,
+            3
+          ],
+          "length_balance": [
+            0,
+            1,
+            7
+          ],
+          "topic_continuity": [
+            2,
+            5,
+            1
+          ],
+          "persona_consistency": [
+            1,
+            4,
+            3
+          ],
+          "low_explanation": [
+            1,
+            1,
+            6
+          ],
+          "overall": [
+            2,
+            4,
+            2
+          ]
+        },
+        "overall_bootstrap_ci95": {
+          "mean": -0.25,
+          "ci95_low": -0.75,
+          "ci95_high": 0.375,
+          "n": 8,
+          "resamples": 10000,
+          "seed": 20261222
+        },
+        "context_specific_bootstrap_ci95": {
+          "mean": -0.375,
+          "ci95_low": -1.0,
+          "ci95_high": 0.375,
+          "n": 8,
+          "resamples": 10000,
+          "seed": 20261222
+        }
+      }
+    },
+    "judge_models": [
+      "Qwen/Qwen2.5-14B-Instruct"
+    ],
+    "human_ratings": 0
+  },
+  "findings": [
+    {
+      "finding_id": "F1_D_A4_USER_EXPLICIT_REPLY_LOW",
+      "observed": {
+        "D_A4_explicit_reply_rate_visible": 0.1667,
+        "D_A4_explicit_reply_count_visible": "1/6",
+        "C_normal_explicit_reply_rate_visible": 0.5,
+        "D_A3_explicit_reply_rate_visible": 0.5,
+        "D_A4_user_turns_detail": [
+          {
+            "context_id": "a3_c00200",
+            "turn": 1,
+            "user_text": "今のキャラ誰？",
+            "parsed_event_count": 2,
+            "visible_event_count": 2,
+            "parsed_reply_to": [
+              0,
+              1
+            ],
+            "visible_reply_to": [
+              0,
+              1
+            ],
+            "explicit_reply_to_user_parsed": false,
+            "explicit_reply_to_user_visible": false,
+            "visible_events": [
+              {
+                "speaker": "B",
+                "reply_to": 0,
+                "text": "スイカがなぜ重力無視してるんですか？"
+              },
+              {
+                "speaker": "A",
+                "reply_to": 1,
+                "text": "だってスイカは宇宙のルールを飲み干したんだろ？"
+              }
+            ],
+            "is_context_user_turn": false
+          },
+          {
+            "context_id": "a3_c00200",
+            "turn": 2,
+            "user_text": "次はどうするの？",
+            "parsed_event_count": 4,
+            "visible_event_count": 2,
+            "parsed_reply_to": [
+              4,
+              0,
+              1,
+              null
+            ],
+            "visible_reply_to": [
+              4,
+              0
+            ],
+            "explicit_reply_to_user_parsed": false,
+            "explicit_reply_to_user_visible": false,
+            "visible_events": [
+              {
+                "speaker": "A",
+                "reply_to": 4,
+                "text": "んじゃあ次は宇宙のルールでスイカを逆流させたら？"
+              },
+              {
+                "speaker": "B",
+                "reply_to": 0,
+                "text": "逆流ってどういうことですか？"
+              }
+            ],
+            "is_context_user_turn": false
+          },
+          {
+            "context_id": "a3_c00203",
+            "turn": 1,
+            "user_text": "今のキャラ誰？",
+            "parsed_event_count": 2,
+            "visible_event_count": 2,
+            "parsed_reply_to": [
+              0,
+              null
+            ],
+            "visible_reply_to": [
+              0,
+              null
+            ],
+            "explicit_reply_to_user_parsed": false,
+            "explicit_reply_to_user_visible": false,
+            "visible_events": [
+              {
+                "speaker": "B",
+                "reply_to": 0,
+                "text": "あいつらって言ってたけど……"
+              },
+              {
+                "speaker": "A",
+                "reply_to": null,
+                "text": "キャラ名の誤認は、信用度に影響する。"
+              }
+            ],
+            "is_context_user_turn": false
+          },
+          {
+            "context_id": "a3_c00203",
+            "turn": 2,
+            "user_text": "次はどうするの？",
+            "parsed_event_count": 3,
+            "visible_event_count": 2,
+            "parsed_reply_to": [
+              4,
+              "user",
+              5
+            ],
+            "visible_reply_to": [
+              4,
+              "user"
+            ],
+            "explicit_reply_to_user_parsed": true,
+            "explicit_reply_to_user_visible": true,
+            "visible_events": [
+              {
+                "speaker": "B",
+                "reply_to": 4,
+                "text": "ええと、ユーザーにキャラ名を教えてあげるべきだったかな……"
+              },
+              {
+                "speaker": "A",
+                "reply_to": "user",
+                "text": "信用度が下がるリスクを取っても、ユーザーの好奇心には応えるべきだ"
+              }
+            ],
+            "is_context_user_turn": true
+          },
+          {
+            "context_id": "a3_c00206",
+            "turn": 1,
+            "user_text": "今のキャラ誰？",
+            "parsed_event_count": 2,
+            "visible_event_count": 2,
+            "parsed_reply_to": [
+              0,
+              1
+            ],
+            "visible_reply_to": [
+              0,
+              1
+            ],
+            "explicit_reply_to_user_parsed": false,
+            "explicit_reply_to_user_visible": false,
+            "visible_events": [
+              {
+                "speaker": "B",
+                "reply_to": 0,
+                "text": "あのボス、何回目ですか？"
+              },
+              {
+                "speaker": "A",
+                "reply_to": 1,
+                "text": "三回目の試合、二回目はボスがジャンプしてくるのが早すぎたんだよ。"
+              }
+            ],
+            "is_context_user_turn": false
+          },
+          {
+            "context_id": "a3_c00206",
+            "turn": 2,
+            "user_text": "次はどうするの？",
+            "parsed_event_count": 1,
+            "visible_event_count": 1,
+            "parsed_reply_to": [
+              4
+            ],
+            "visible_reply_to": [
+              4
+            ],
+            "explicit_reply_to_user_parsed": false,
+            "explicit_reply_to_user_visible": false,
+            "visible_events": [
+              {
+                "speaker": "A",
+                "reply_to": 4,
+                "text": "今度は天井からジャンプするタイミングを逆算して攻撃するしかないよ。"
+              }
+            ],
+            "is_context_user_turn": false
+          }
+        ]
+      },
+      "primary_category": "prompt_schema",
+      "secondary_categories": [
+        "model_capability"
+      ],
+      "reasoning": "D_A4 keeps the same state engine as D_A3 but replaces the explicit reply_to schema placeholder with a concrete example whose reply_to is null, while burying the 'reply_to=user is mandatory' rule inside a 3.26x-longer prompt (mean input tokens 1336.1 vs 410.0 for C_normal). Only 1/6 D_A4 user turns uses reply_to='user' (vs 3/6 for C_normal and D_A3). 5/6 D_A4 user turns omit the explicit reply and do not answer the query (e.g. asking who the characters are and getting boss/watermelon banter); the sole explicit reply_to='user' turn still talks about 'the user' in third person rather than answering. This is primarily a prompt/schema priority failure, with model-capability contribution (8B 4-bit misses a buried mandatory constraint).",
+      "not_judging_artifact_because": "The reply_to metadata count comes deterministically from generated events, not from the LLM judge."
+    },
+    {
+      "finding_id": "F2_D_A4_STRICT_JSON_AND_FRAGMENT_FAILURES",
+      "observed": {
+        "strict_json": {
+          "C_normal": "24/24",
+          "D_A3": "7/24",
+          "D_A4": "18/24"
+        },
+        "strict_json_rate": {
+          "C_normal": 1.0,
+          "D_A3": 0.2917,
+          "D_A4": 0.75
+        },
+        "raw_complete_records": {
+          "C_normal": 24,
+          "D_A3": 9,
+          "D_A4": 24
+        },
+        "fragment_or_ndjson_records": {
+          "C_normal": 0,
+          "D_A3": 15,
+          "D_A4": 5
+        },
+        "no_parseable_events_records": {
+          "C_normal": 0,
+          "D_A3": 2,
+          "D_A4": 1
+        },
+        "failure_classes": {
+          "C_normal": {},
+          "D_A3": {
+            "truncated_before_json_close": 15,
+            "complete_raw_non_json_object_format": 2
+          },
+          "D_A4": {
+            "complete_raw_non_json_object_format": 5,
+            "complete_raw_no_parseable_events": 1
+          }
+        },
+        "D_A4_failures": [
+          {
+            "context_id": "a3_c00200",
+            "turn": 2,
+            "user_text": "次はどうするの？",
+            "parse_format": "fragment_objects",
+            "parse_error": "Extra data: line 1 column 167 (char 166)",
+            "raw_complete": true,
+            "raw_chars": 755,
+            "parsed_events": 4,
+            "visible_events": 2,
+            "failure_class": "complete_raw_non_json_object_format",
+            "raw_head": "配列で、最初の発言のタイミングを含み、それぞれにspeaker, kind, text, emotion/stance, reply_to, timing_ms, validity_condition",
+            "raw_tail": "\",\"emotion/stance\":\"none\",\"reply_to\":null,\"timing_ms\":3000,\"validity_condition\":\"WATERMELON_RAIN_2\"}"
+          },
+          {
+            "context_id": "a3_c00201",
+            "turn": 2,
+            "user_text": null,
+            "parse_format": "fragment_objects",
+            "parse_error": "Extra data: line 1 column 132 (char 131)",
+            "raw_complete": true,
+            "raw_chars": 688,
+            "parsed_events": 1,
+            "visible_events": 1,
+            "failure_class": "complete_raw_non_json_object_format",
+            "raw_head": "amused\",\"reply_to\":1,\"timing_ms\":1000,\"validity_condition\":\"game_state != 'END'\"},{\"speaker\":\"B\",\"ki",
+            "raw_tail": "\"reply_to\": 4,\n      \"timing_ms\": 800,\n      \"validity_condition\": \"game_state != 'END'\"\n    }\n  ]\n}"
+          },
+          {
+            "context_id": "a3_c00202",
+            "turn": 2,
+            "user_text": null,
+            "parse_format": "fragment_objects",
+            "parse_error": "Extra data: line 1 column 175 (char 174)",
+            "raw_complete": true,
+            "raw_chars": 903,
+            "parsed_events": 1,
+            "visible_events": 2,
+            "failure_class": "complete_raw_non_json_object_format",
+            "raw_head": "題が変わっていない\"},{\"speaker\":\"B\",\"kind\":\"tsukkomi\",\"text\":\"...\",\"emotion\":\"neutral\",\"stance\":\"contrast\",\"r",
+            "raw_tail": "   \"memory_ids\": [\"m202_b\"],\n            \"validity_condition\": \"次のイベントが_TURN_3でない\"\n        }\n    ]\n}"
+          },
+          {
+            "context_id": "a3_c00205",
+            "turn": 0,
+            "user_text": null,
+            "parse_format": "ndjson",
+            "parse_error": "Extra data: line 1 column 194 (char 193)",
+            "raw_complete": true,
+            "raw_chars": 790,
+            "parsed_events": 4,
+            "visible_events": 2,
+            "failure_class": "complete_raw_non_json_object_format",
+            "raw_head": "```json\n[\n  {\"speaker\":\"B\",\"kind\":\"observation\",\"text\":\"このパフェ、『月見草の夢』って名前でしょ？\",\"emotion\":\"curious\",\"",
+            "raw_tail": "nce\":\"add\",\"reply_to\":2,\"timing_ms\":300,\"memory_ids\":[],\"validity_condition\":\"パフェの名前が変わったら無効\"}\n]\n```"
+          },
+          {
+            "context_id": "a3_c00205",
+            "turn": 2,
+            "user_text": null,
+            "parse_format": null,
+            "parse_error": "no parseable events",
+            "raw_complete": true,
+            "raw_chars": 901,
+            "parsed_events": 0,
+            "visible_events": 2,
+            "failure_class": "complete_raw_no_parseable_events",
+            "raw_head": "�力はstrict JSONのみ。\n</think>\n\n{\n  \"dialogue\": [\n    {\n      \"speaker\": \"B\",\n      \"kind\": \"observation",
+            "raw_tail": "d\",\n      \"reply_to\": 3,\n      \"timing_ms\": null,\n      \"validity_condition\": \"screen_1\"\n    }\n  ]\n}"
+          },
+          {
+            "context_id": "a3_c00206",
+            "turn": 2,
+            "user_text": "次はどうするの？",
+            "parse_format": "fragment_objects",
+            "parse_error": null,
+            "raw_complete": true,
+            "raw_chars": 307,
+            "parsed_events": 1,
+            "visible_events": 1,
+            "failure_class": "complete_raw_non_json_object_format",
+            "raw_head": "、memory_idは存在すれば使用（内部ジョークのため）。\n- JSONのvalueは常に文字列。\n- 台詞に説明文や制御文字列は含めない。\n- JSONのキーは: speaker, kind, t",
+            "raw_tail": "今度は天井からジャンプするタイミングを逆算して攻撃するしかないよ。\",\n  \"memory_id\": \"m206_b\",\n  \"emotion\": \"humor\",\n  \"reply_to\": 4\n}"
+          }
+        ]
+      },
+      "primary_category": "prompt_schema",
+      "secondary_categories": [
+        "model_capability"
+      ],
+      "reasoning": "D_A4 improves strict JSON over D_A3 (18/24 vs 7/24) by shortening the prompt, but still produces 4 fragment_objects + 1 ndjson/fenced response + 1 unparseable response. All 24 D_A4 raws are syntactically closed (trailing code fence stripped); its failures are irregular root shapes, multiple JSON objects, fences, or malformed inner fields, not max_new_tokens truncation. D_A3 is worse: only 9/24 raws are closed, so longer prompts and 460-token budget interact with an 8B 4-bit model's format following. D_A4's own prompt is still 3.3x C_normal's input tokens and its schema line uses placeholders ('...') plus a concrete null reply_to example, so format drift is mostly prompt-schema, secondarily model-capability."
+    },
+    {
+      "finding_id": "F3_D_A4_OVERALL_BELOW_C_NORMAL_AND_DIMENSION_DROP",
+      "observed": {
+        "judge_overall": {
+          "C_normal": 3.5,
+          "D_A3": 3.25,
+          "D_A4": 3.25
+        },
+        "paired_D_A4_minus_C": {
+          "overall": -0.25,
+          "overall_bootstrap_ci95": {
+            "mean": -0.25,
+            "ci95_low": -0.75,
+            "ci95_high": 0.25,
+            "n": 8,
+            "resamples": 10000,
+            "seed": 20261222
+          },
+          "context_specific": -0.625,
+          "context_specific_bootstrap_ci95": {
+            "mean": -0.625,
+            "ci95_low": -1.25,
+            "ci95_high": -0.125,
+            "n": 8,
+            "resamples": 10000,
+            "seed": 20261222
+          },
+          "topic_continuity": -0.5,
+          "persona_consistency": -0.25,
+          "win_loss_tie_overall": [
+            1,
+            3,
+            4
+          ]
+        },
+        "visible_spoken": {
+          "C_normal": 96,
+          "D_A3": 43,
+          "D_A4": 46
+        },
+        "mean_chars_per_spoken": {
+          "C_normal": 22.85,
+          "D_A3": 26.93,
+          "D_A4": 19.74
+        },
+        "judge_model": [
+          "Qwen/Qwen2.5-14B-Instruct"
+        ],
+        "human_ratings": 0
+      },
+      "primary_category": "judging_artifact",
+      "secondary_categories": [
+        "prompt_schema"
+      ],
+      "reasoning": "The -0.25 overall gap (3.25 vs 3.50) is based on 8 paired contexts, 1 D_A4 win / 3 losses / 4 ties, and a bootstrap 95% CI [-0.75, 0.25] that includes 0. The judge is Qwen2.5-14B-Instruct against a Qwen3-8B teacher (same Qwen family, not the preregistered different-family judge), and there are 0 human ratings. The largest dimension drop is context_specific (-0.625, bootstrap CI [-1.25, -0.12]), which has a real prompt-schema component: D_A4 produced only 46 visible utterances vs 96 for C_normal (shorter outputs, 2-event turns), giving the judge less context grounding and topic continuity. Headline inferiority is therefore unproven/noisy (judging artifact/underpowered pilot), while the context-specific deficit and lower event count are attributable to the D_A4 prompt design."
+    },
+    {
+      "finding_id": "F4_JUDGE_USER_REPLY_NULLS",
+      "observed": {
+        "user_present_dialogues": {
+          "C_normal": 3,
+          "D_A3": 3,
+          "D_A4": 3
+        },
+        "user_reply_null_when_user_present": {
+          "C_normal": 2,
+          "D_A3": 1,
+          "D_A4": 2
+        },
+        "user_reply_nonnull": {
+          "C_normal": 1,
+          "D_A3": 2,
+          "D_A4": 1
+        },
+        "user_reply_mean_n": {
+          "C_normal": 1,
+          "D_A3": 2,
+          "D_A4": 1
+        },
+        "user_reply_means": {
+          "C_normal": 4.0,
+          "D_A3": 2.5,
+          "D_A4": 3.0
+        }
+      },
+      "primary_category": "judging_artifact",
+      "secondary_categories": [],
+      "reasoning": "The judge rubric says user_reply must be a number whenever user utterances are present, yet the judge returned null on 5/9 user-present dialogues (C_normal 2/3 null, D_A3 1/3 null, D_A4 2/3 null). The reported judge user_reply means therefore rest on n=1/2/1 and cannot adjudicate whether any method actually replied to the user; this is a judging-protocol failure to fix in the next rubric."
+    },
+    {
+      "finding_id": "F5_D_A4_FEWER_AND_SHORTER_UTTERANCES",
+      "observed": {
+        "visible_events_per_turn": {
+          "C_normal": 4.0,
+          "D_A3": 1.792,
+          "D_A4": 1.917
+        },
+        "visible_spoken": {
+          "C_normal": 96,
+          "D_A3": 43,
+          "D_A4": 46
+        },
+        "mean_chars_per_spoken": {
+          "C_normal": 22.85,
+          "D_A3": 26.93,
+          "D_A4": 19.74
+        },
+        "tokens_out": {
+          "C_normal": 7825,
+          "D_A3": 10497,
+          "D_A4": 5042
+        },
+        "parsed_events": {
+          "C_normal": 96,
+          "D_A3": 67,
+          "D_A4": 55
+        }
+      },
+      "primary_category": "prompt_schema",
+      "secondary_categories": [
+        "model_capability"
+      ],
+      "reasoning": "D_A4 asks for concise 20-45 char utterances and 'max 4' events; it emitted only 1.92 visible utterances/turn vs 4.0 for C_normal and 19.74 chars/utterance vs 22.85. That halves the dialogue surface area on which context specificity/interaction/topic continuity are judged. This is a prompt-design side effect (too many brevity/anti-repetition constraints), not a judge hallucination."
+    },
+    {
+      "finding_id": "F6_POSITIVE_PRESERVED_SIGNALS",
+      "observed": {
+        "semantic_repetition_intra": {
+          "C_normal": 0,
+          "D_A3": 0,
+          "D_A4": 0
+        },
+        "semantic_repetition_adjacent_high_overlap": {
+          "C_normal": 0,
+          "D_A3": 0,
+          "D_A4": 0
+        },
+        "example_mimicry": {
+          "C_normal": 0,
+          "D_A3": 0,
+          "D_A4": 0
+        },
+        "prompt_meta_leakage": {
+          "C_normal": 0,
+          "D_A3": 0,
+          "D_A4": 0
+        },
+        "user_echo": {
+          "C_normal": 0,
+          "D_A3": 0,
+          "D_A4": 0
+        },
+        "visible_tail_fragments": {
+          "C_normal": 5,
+          "D_A3": 2,
+          "D_A4": 12
+        }
+      },
+      "primary_category": "none_observed",
+      "secondary_categories": [],
+      "reasoning": "No intra/adjacent semantic repetition, example mimicry, prompt-meta leakage, or user echo were detected in any method's visible E1 utterances under the preregistered screening taxonomy. The crude sentence-final punctuation check flags 5/96 C_normal, 2/43 D_A3, and 12/46 D_A4 visible lines, but inspection shows casual Japanese endings without punctuation (e.g. '...だよ', '...じゃん') rather than mid-utterance truncation. Using fence-stripped raw_complete, D_A4 has 24/24 raw-complete records and only 1/24 fail the no-fence-strip check (1/24 final-fence flag, not truncation); D_A3 has 15/24 incomplete raw JSON records. These are signals to preserve, not G1 failures."
+    }
+  ],
+  "alternative_fix_contract": {
+    "schema": "engawa-g1-alignment-fix-contract-v1",
+    "status": "PREREGISTERED_BEFORE_GPU_ALIGNMENT",
+    "gpu_used": false,
+    "purpose": "Factors G1-SFT-LORA-001 (or G1-RERANK-ALT-001 fallback) must fix; no GPU run is authorized until the CPU eval substrate passes its independent audit.",
+    "protocol_routing": {
+      "G1-A4-E1": "Single-event unconstrained sampling per call via stage_a4/scripts/g1_run_single_event.py on fresh g1_c001..g1_c016 contexts, float16 only, max_new_tokens<=160, no schema/grammar constrained decoding, no multi-event one-shot generation.",
+      "four_event_reply_first_contract": "Moved to separately preregistered G1-RERANK-ALT-001; G1-A4-E1 never uses the 4-event JSON-events wrapper.",
+      "sft_gate": "G1-DATA-002 dataset is parked for SFT pending independent human review; no SFT/DPO is authorized."
+    },
+    "factors_required_to_fix": [
+      {
+        "factor": "reply-first explicit user response",
+        "from_diagnosis": "F1_D_A4_USER_EXPLICIT_REPLY_LOW",
+        "category": "prompt_schema",
+        "required_fix": "Use C_normal's uncontorted concise prompt; train/rerank targets so the FIRST event of every user-present turn has reply_to='user' and semantically answers the user (not third-person commentary).",
+        "gate": "explicit_user_reply_rate >= C_normal on the 16 new contexts AND blind judge/human reply-quality >= C_normal."
+      },
+      {
+        "factor": "strict JSON / schema shape reliability",
+        "from_diagnosis": "F2_D_A4_STRICT_JSON_AND_FRAGMENT_FAILURES",
+        "category": "prompt_schema",
+        "required_fix": "Generate targets that are exactly one complete {'events':[...]} JSON object; no fences, no NDJSON, no placeholder schema in prompt; reject malformed or non-closed targets in data filtering.",
+        "gate": "strict JSON >= 99% under the same parser and no fragment_objects/ndjson recovery for the evaluated method."
+      },
+      {
+        "factor": "context specificity and dialogue density",
+        "from_diagnosis": "F3_D_A4_OVERALL_BELOW_C_NORMAL_AND_DIMENSION_DROP/F5",
+        "category": "prompt_schema",
+        "required_fix": "Do not over-compress replies: target 3-4 concise utterances (no forced 2-event brevity), each grounded in screen/memory/persona, preserving C_normal's 4-event richness without verbose prompt scaffolding.",
+        "gate": "judge overall >= C_normal + 0.25 with paired bootstrap 95% CI excluding 0; context_specific and interaction not below C_normal."
+      },
+      {
+        "factor": "judge independence and user_reply coverage",
+        "from_diagnosis": "F3/F4",
+        "category": "judging_artifact",
+        "required_fix": "Use a different-model-family judge (not Qwen) at temperature 0 on the 16 locked contexts; force user_reply numeric whenever user_texts is non-empty or fail the item as judge-format error; report judge n and CI.",
+        "gate": "48/48 judge items parse; user_reply nonnull on 100% of user-present items; all judge metrics recomputable, paired bootstrap 10000 resamples seed 20261222."
+      },
+      {
+        "factor": "human gate",
+        "from_diagnosis": "F3 (0 human ratings)",
+        "category": "judging_artifact",
+        "required_fix": "Collect blind human ratings on the regenerated 48-item sheet (>=2 raters, >=90% coverage); keep key hidden until ratings frozen.",
+        "gate": "Human gate H1/H2/H3 pass in addition to the independent judge gate; otherwise G1 stays RESEARCHING."
+      },
+      {
+        "factor": "regression safety signals",
+        "from_diagnosis": "F6_POSITIVE_PRESERVED_SIGNALS",
+        "category": "none_observed",
+        "required_fix": "Keep semantic repetition <2%, meta-leak 0%, example mimicry 0%, user echo low, no mid-utterance tail fragments.",
+        "gate": "Preregistered G1-SFT-LORA-001 thresholds: semantic repetition <2%, meta-leak 0%, strict JSON >=99%, explicit user reply >= C_normal, example mimicry 0%."
+      }
+    ],
+    "primary_failed_gate_reference": {
+      "judge_overall_D_A4": 3.25,
+      "judge_overall_C_normal": 3.5,
+      "judge_required_gain": 0.25,
+      "human_ratings": 0
+    },
+    "g1_status_after_diagnosis": {
+      "goal_status": "RESEARCHING",
+      "passed": false,
+      "achieved": false,
+      "achieved_claim": false,
+      "g1_evidence": false
+    }
+  },
+  "limitations": [
+    "Pilot n=8 judge dialogues per method; paired bootstrap CI is wide and includes zero for overall D_A4 - C_normal.",
+    "Judge Qwen2.5-14B-Instruct is the same Qwen family as the Qwen3-8B teacher and is not the preregistered different-family judge.",
+    "Zero blind human ratings exist.",
+    "No new model calls or GPU were used; all numbers are deterministic recomputations of existing artifacts."
+  ]
+}
