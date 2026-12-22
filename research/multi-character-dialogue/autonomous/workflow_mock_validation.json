@@ -1,0 +1,664 @@
+{
+  "workflow": "engawa-autonomous-research",
+  "mockOnly": true,
+  "paidApiCalls": 0,
+  "gpuCuUsed": 0,
+  "scenarios": {
+    "validate": {
+      "history": [
+        {
+          "t": 0.73,
+          "status": "completed",
+          "detail": null
+        }
+      ],
+      "runId": "248dbcf4e4689ef0e44b334107c385e5",
+      "status": "completed",
+      "detail": null,
+      "result": {
+        "workflow": "engawa-autonomous-research",
+        "version": 1,
+        "mode": "validate",
+        "registered": true,
+        "modelPolicy": {
+          "providerInstanceId": "opencode",
+          "instanceId": "opencode",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "fallbackToOtherModels": false,
+          "extraBillingAllowed": false,
+          "paidEngawaApiAllowed": false,
+          "colabGpuAllowedWithoutApproval": true,
+          "note": "A3/A4 autonomous research uses opencode-go/deepseek-v4.1-flash only. No paid Engawa/external API. Colab GPU only via approved budget; stop if CU cannot be verified."
+        },
+        "budgetPolicy": {
+          "gpuCapTotalCu": 80,
+          "reserveMinCu": 30,
+          "tokenCapTotal": 1000000000,
+          "stageA2Cu": 7.89,
+          "stageA2Tokens": 3414744,
+          "stageA3Cu": 4.21,
+          "stageA3MeasuredTokens": 560405,
+          "intermediateReviewAtCu": [
+            20,
+            40,
+            60,
+            70
+          ],
+          "note": "Stage A2 + A3 carried into the 80 CU budget. Paid API budget is separate; 1B token cap is not a paid API allowance."
+        },
+        "goalCount": 0,
+        "note": "validate mode: no agent or GPU launched"
+      },
+      "steps": [
+        {
+          "name": "@pool:engawa-autonomous-research",
+          "kind": "queue",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "policy",
+          "kind": "step",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "onEnd",
+          "kind": "step",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        }
+      ],
+      "passed": true
+    },
+    "normal": {
+      "history": [
+        {
+          "t": 0.75,
+          "status": "completed",
+          "detail": null
+        }
+      ],
+      "runId": "bf03cef348e7742ddee0be7b3b100fbf",
+      "status": "completed",
+      "detail": null,
+      "result": {
+        "workflow": "engawa-autonomous-research",
+        "mode": "mock-test",
+        "scenario": "normal",
+        "runKey": "mock-normal-script",
+        "outcome": "completed",
+        "score": {
+          "score": 4,
+          "passed": true,
+          "reason": "mock evaluation passed"
+        },
+        "retried": false,
+        "attempts": 1,
+        "stored": {
+          "key": "engawa-autonomous-research/mock/mock-normal-script",
+          "previous": 0,
+          "value": 1
+        },
+        "parallel": [
+          "dialogue_researcher",
+          "runtime_engineer"
+        ],
+        "cleanupLog": "C:\\Users\\junca\\.t3\\workflows\\engawa-autonomous-research.cleanup.jsonl"
+      },
+      "steps": [
+        {
+          "name": "@pool:engawa-autonomous-research",
+          "kind": "queue",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "policy",
+          "kind": "step",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "@pool:engawa-research-mock-pool",
+          "kind": "queue",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "mock-role-dialogue",
+          "kind": "step",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "mock-role-runtime",
+          "kind": "step",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "mock-store-write",
+          "kind": "step",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "mock-child/start",
+          "kind": "step",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "mock-child",
+          "kind": "wait",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "onEnd",
+          "kind": "step",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        }
+      ],
+      "passed": true
+    },
+    "eval_fail_retry": {
+      "history": [
+        {
+          "t": 0.79,
+          "status": "completed",
+          "detail": null
+        }
+      ],
+      "runId": "ab0643be35b0a5370ab13d9f880fc760",
+      "status": "completed",
+      "detail": null,
+      "result": {
+        "workflow": "engawa-autonomous-research",
+        "mode": "mock-test",
+        "scenario": "eval-fail",
+        "runKey": "mock-eval-fail-script",
+        "outcome": "completed",
+        "score": {
+          "score": 4,
+          "passed": true,
+          "reason": "mock retry evaluation passed"
+        },
+        "retried": true,
+        "attempts": 2,
+        "stored": {
+          "key": "engawa-autonomous-research/mock/mock-eval-fail-script",
+          "previous": 0,
+          "value": 1
+        },
+        "parallel": [
+          "dialogue_researcher",
+          "runtime_engineer"
+        ],
+        "cleanupLog": "C:\\Users\\junca\\.t3\\workflows\\engawa-autonomous-research.cleanup.jsonl"
+      },
+      "steps": [
+        {
+          "name": "@pool:engawa-autonomous-research",
+          "kind": "queue",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "policy",
+          "kind": "step",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "@pool:engawa-research-mock-pool",
+          "kind": "queue",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "mock-role-dialogue",
+          "kind": "step",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "mock-role-runtime",
+          "kind": "step",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "mock-store-write",
+          "kind": "step",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "mock-child/start",
+          "kind": "step",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "mock-child",
+          "kind": "wait",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "mock-retry-eval-2",
+          "kind": "step",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "onEnd",
+          "kind": "step",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        }
+      ],
+      "passed": true
+    },
+    "eval_fail_hard": {
+      "history": [
+        {
+          "t": 0.72,
+          "status": "stopped",
+          "detail": "evaluation_failed_after_retries: mock hard failure"
+        }
+      ],
+      "runId": "97fb3890f20d3596f5680e320389fe2a",
+      "status": "stopped",
+      "detail": "evaluation_failed_after_retries: mock hard failure",
+      "result": null,
+      "steps": [
+        {
+          "name": "@pool:engawa-autonomous-research",
+          "kind": "queue",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "policy",
+          "kind": "step",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "@pool:engawa-research-mock-pool",
+          "kind": "queue",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "mock-role-dialogue",
+          "kind": "step",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "mock-role-runtime",
+          "kind": "step",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "mock-store-write",
+          "kind": "step",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "mock-child/start",
+          "kind": "step",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "mock-child",
+          "kind": "wait",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "mock-failure-record",
+          "kind": "step",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "onEnd",
+          "kind": "step",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        }
+      ],
+      "passed": true
+    },
+    "budget_stop": {
+      "history": [
+        {
+          "t": 0.79,
+          "status": "stopped",
+          "detail": "budget_exhausted: mock GPU CU cap reached (80 CU)"
+        }
+      ],
+      "runId": "e8db3c89d4b85c212f9fa1d406029e1b",
+      "status": "stopped",
+      "detail": "budget_exhausted: mock GPU CU cap reached (80 CU)",
+      "result": null,
+      "steps": [
+        {
+          "name": "@pool:engawa-autonomous-research",
+          "kind": "queue",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "policy",
+          "kind": "step",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "@pool:engawa-research-mock-pool",
+          "kind": "queue",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "mock-role-dialogue",
+          "kind": "step",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "mock-role-runtime",
+          "kind": "step",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "mock-store-write",
+          "kind": "step",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "mock-budget-check",
+          "kind": "step",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "onEnd",
+          "kind": "step",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        }
+      ],
+      "passed": true
+    },
+    "resume": {
+      "runId": "50bf2d5b95b504b122d86aa063537b06",
+      "pausedStatus": "paused",
+      "resumeRc": 0,
+      "history": [
+        {
+          "t": 0.73,
+          "status": "paused",
+          "detail": "mock-resume-step: mock transient failure: run should pause and resume"
+        },
+        {
+          "after_resume": {
+            "t": 0.68,
+            "status": "completed",
+            "detail": null
+          }
+        }
+      ],
+      "status": "completed",
+      "detail": null,
+      "result": {
+        "workflow": "engawa-autonomous-research",
+        "mode": "mock-test",
+        "scenario": "resume",
+        "runKey": "mock-resume-script",
+        "outcome": "completed",
+        "resumed": "resumed-ok",
+        "stored": {
+          "key": "engawa-autonomous-research/mock/mock-resume-script",
+          "previous": 0,
+          "value": 1
+        },
+        "parallel": [
+          "dialogue_researcher",
+          "runtime_engineer"
+        ],
+        "cleanupLog": "C:\\Users\\junca\\.t3\\workflows\\engawa-autonomous-research.cleanup.jsonl"
+      },
+      "steps": [
+        {
+          "name": "@pool:engawa-autonomous-research",
+          "kind": "queue",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "policy",
+          "kind": "step",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "@pool:engawa-research-mock-pool",
+          "kind": "queue",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "mock-role-dialogue",
+          "kind": "step",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "mock-role-runtime",
+          "kind": "step",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "mock-store-write",
+          "kind": "step",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "mock-resume-step",
+          "kind": "step",
+          "status": "completed",
+          "attempts": 2,
+          "detail": null
+        },
+        {
+          "name": "onEnd",
+          "kind": "step",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        }
+      ],
+      "passed": true
+    },
+    "ask_timeout": {
+      "history": [
+        {
+          "t": 0.71,
+          "status": "waiting",
+          "detail": "owner-approval"
+        },
+        {
+          "t": 16.74,
+          "status": "stopped",
+          "detail": "owner approval not granted (or timed out)"
+        }
+      ],
+      "runId": "0c086a6e5b822715b05829943f1deb17",
+      "status": "stopped",
+      "detail": "owner approval not granted (or timed out)",
+      "result": null,
+      "steps": [
+        {
+          "name": "@pool:engawa-autonomous-research",
+          "kind": "queue",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "policy",
+          "kind": "step",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        },
+        {
+          "name": "owner-approval",
+          "kind": "ask",
+          "status": "completed",
+          "attempts": 1,
+          "detail": "timed out"
+        },
+        {
+          "name": "onEnd",
+          "kind": "step",
+          "status": "completed",
+          "attempts": 1,
+          "detail": null
+        }
+      ],
+      "passed": true
+    }
+  },
+  "onEndCleanup": {
+    "cleanupLog": "C:\\Users\\junca\\.t3\\workflows\\engawa-autonomous-research.cleanup.jsonl",
+    "newEntries": [
+      {
+        "ts": "2026-12-22T02:09:50.639Z",
+        "workflow": "engawa-autonomous-research",
+        "id": "248dbcf4e4689ef0e44b334107c385e5",
+        "outcome": "completed",
+        "reason": "",
+        "scenario": "validate",
+        "runKey": ""
+      },
+      {
+        "ts": "2026-12-22T02:09:52.382Z",
+        "workflow": "engawa-autonomous-research",
+        "id": "bf03cef348e7742ddee0be7b3b100fbf",
+        "outcome": "completed",
+        "reason": "",
+        "scenario": "normal",
+        "runKey": "mock-normal-script"
+      },
+      {
+        "ts": "2026-12-22T02:09:54.029Z",
+        "workflow": "engawa-autonomous-research",
+        "id": "ab0643be35b0a5370ab13d9f880fc760",
+        "outcome": "completed",
+        "reason": "",
+        "scenario": "eval-fail",
+        "runKey": "mock-eval-fail-script"
+      },
+      {
+        "ts": "2026-12-22T02:09:55.502Z",
+        "workflow": "engawa-autonomous-research",
+        "id": "97fb3890f20d3596f5680e320389fe2a",
+        "outcome": "stopped",
+        "reason": "evaluation_failed_after_retries: mock hard failure",
+        "scenario": "eval-fail-hard",
+        "runKey": "mock-eval-fail-hard"
+      },
+      {
+        "ts": "2026-12-22T02:09:56.954Z",
+        "workflow": "engawa-autonomous-research",
+        "id": "e8db3c89d4b85c212f9fa1d406029e1b",
+        "outcome": "stopped",
+        "reason": "budget_exhausted: mock GPU CU cap reached (80 CU)",
+        "scenario": "budget-stop",
+        "runKey": "mock-budget-stop"
+      },
+      {
+        "ts": "2026-12-22T02:09:59.919Z",
+        "workflow": "engawa-autonomous-research",
+        "id": "50bf2d5b95b504b122d86aa063537b06",
+        "outcome": "completed",
+        "reason": "",
+        "scenario": "resume",
+        "runKey": "mock-resume-script"
+      },
+      {
+        "ts": "2026-12-22T02:10:16.924Z",
+        "workflow": "engawa-autonomous-research",
+        "id": "0c086a6e5b822715b05829943f1deb17",
+        "outcome": "stopped",
+        "reason": "owner approval not granted (or timed out)",
+        "scenario": "approval-check",
+        "runKey": ""
+      }
+    ],
+    "passed": true
+  },
+  "allPassed": true
+}

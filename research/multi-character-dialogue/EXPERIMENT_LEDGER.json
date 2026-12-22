@@ -1,0 +1,111 @@
+{
+  "schema": "engawa-experiment-ledger-v1",
+  "updated": "2026-12-22T11:12:00+09:00",
+  "branch": "research/multi-character-dialogue",
+  "base_commit_stage_a2": "a99c234540043fbd2ea1735bfc6a40ebbf3228a8",
+  "stage_a3_commit": "aa8073f73dda28f78c8db049116c9b6f2c671ed0",
+  "experiments": [
+    {
+      "id": "A3-AUDIT-001",
+      "goal_ids": ["G1", "G3", "G4", "G9"],
+      "date": "2026-12-22",
+      "hypothesis": "Stage A2 failures are caused by prompt example lines, parser defaults, missing history/memory/state, weak ack condition and future-event guessing rather than purely model capability.",
+      "setup": "Independent recount of stage_a2/results/commentary_realtime.jsonl (642 lines/222 events) + code audit.",
+      "result": "VERIFIED_FAILURE: example share 23.99%, A-first 222/222, neutral/250/None defaults 642/642, user interrupt reply_to=user 0/37, 29.65min partial.",
+      "verdict": "PASSED_AUDIT",
+      "gpu_cu": 0.0,
+      "tokens": 0,
+      "evidence": ["stage_a3/A3_INDEPENDENT_AUDIT.md", "stage_a3/A3_BASELINE_FAILURES.json"]
+    },
+    {
+      "id": "A3-CONT-001",
+      "goal_ids": ["G1", "G2", "G4", "G6", "G8"],
+      "date": "2026-12-22",
+      "hypothesis": "State-aware prompt/engine improves example-mimicry, turn-taking, model field explicitness and memory citation.",
+      "setup": "16 contexts x 3 turns, C_normal vs D_continuous, Qwen3-8B 4bit teacher; blind independent Qwen2.5-14B judge 32 dialogues.",
+      "result": "D improved structure (example 0%, B-first 56.25%, same-speaker 4.17%, emotion 100%, memory 83/84 valid) but independent judge overall D 3.25 vs C 3.50 (n=16); user explicit reply_to 3/12; silence 0.",
+      "verdict": "MIXED_NEGATIVE_QUALITY",
+      "gpu_cu": 1.2,
+      "tokens": 139662,
+      "evidence": ["stage_a3/CONTINUOUS_DIALOGUE_REPORT.md", "stage_a3/results/continuous_metrics.json", "stage_a3/results/continuous_judge.jsonl"]
+    },
+    {
+      "id": "A3-LOOK-001",
+      "goal_ids": ["G10", "G11"],
+      "date": "2026-12-22",
+      "hypothesis": "Variable-length multi-utterance lookahead reduces API calls >=30% without future-screen hallucination.",
+      "setup": "8 contexts x schemes A-G (1/2/4/6/8/variable/variable+replan), Qwen3-8B 4bit teacher; 90s offline schedule simulation with actual events.",
+      "result": "F_variable 29 calls vs A_1 128 (-77.3%); G 35 calls (-72.7%) with A2 replan student over-discarding 19 vs F 2; E_8 1/8 parse fail.",
+      "verdict": "PASSED_EFFICIENCY_MIXED_QUALITY",
+      "gpu_cu": 0.3,
+      "tokens": 97344,
+      "evidence": ["stage_a3/STREAMING_LOOKAHEAD_REPORT.md", "stage_a3/results/lookahead_metrics.json"]
+    },
+    {
+      "id": "A3-PREF-001",
+      "goal_ids": ["G1", "G2"],
+      "date": "2026-12-22",
+      "hypothesis": "Good-vs-good preference ranking can be learned from independent LLM judge labels.",
+      "setup": "20 contexts x 6 candidates = 120, judged 120/120; context-group split train 12/dev 1/test 7 ctx; heuristic/TF-IDF/e5-small Ridge & pairwise logistic.",
+      "result": "e5_pairwise_logistic sealed test pairwise acc 0.706/Spearman 0.323 (34 pairs, 7 ctx); tfidf pairwise 0.588; heuristic 0.529; dev 1 ctx unstable; Judge reasons placeholder '短い理由' issue; no human GT.",
+      "verdict": "PILOT_PROMISING_SMALL_SAMPLE",
+      "gpu_cu": 0.4,
+      "tokens": 59950,
+      "evidence": ["stage_a3/PREFERENCE_LEARNING_REPORT.md", "stage_a3/results/preference_metrics.json"]
+    },
+    {
+      "id": "A3-LONG-001",
+      "goal_ids": ["G7", "G8"],
+      "date": "2026-12-22",
+      "hypothesis": "Bounded 3-edge relationship and shared memory state persist over long simulated days and respect deletion.",
+      "setup": "3 pairs x days 1/7/30/90/180, Qwen3-8B 4bit; authored shared event schedule updates relationships; deletion checks.",
+      "result": "Bounded 0-1, day30 -0.021 non-monotonic (authored schedule, not emergent), deletion false recall 0, inside-joke mention 1/3, day180 one pair 0 lines, duplicate rejection 2 at day7.",
+      "verdict": "IMPLEMENTED_NOT_EMERGENT",
+      "gpu_cu": 0.15,
+      "tokens": 30392,
+      "evidence": ["stage_a3/LONG_TERM_RELATIONSHIP_REPORT.md", "stage_a3/results/longterm_metrics.json"]
+    },
+    {
+      "id": "A3-RT-001",
+      "goal_ids": ["G3", "G4", "G5", "G9", "G10", "G11", "G13"],
+      "date": "2026-12-22",
+      "hypothesis": "A3 state engine can sustain >=30min real wall-clock chat+game commentary using pixel-only perception.",
+      "setup": "0-10min casual, 10-30min self-rendered action game, pixel perception only, Qwen3-8B 4bit blocking calls, 14 user interrupts; a3d completed; a3c failed at 0.41min due dict attribute bug.",
+      "result": "Complete 30.35min, 43 calls, 90 displayed, perception 59/59 synthetic, replan discarded 14, errors 0; strict JSON 16/43, 0-parse 8 (game n=5), mean generation 38.28s, repetition loops, user response latency/quality issues, logger reply_to key bug.",
+      "verdict": "COMPLETED_BUT_QUALITY_INSUFFICIENT",
+      "gpu_cu": 2.32,
+      "tokens": 113351,
+      "evidence": ["stage_a3/GAME_COMMENTARY_REPORT.md", "stage_a3/results/realtime_metrics.json", "stage_a3/videos/video_report.json"]
+    },
+    {
+      "id": "A3-AND-001",
+      "goal_ids": ["G12", "G13"],
+      "date": "2026-12-22",
+      "hypothesis": "A3 pure-Java streaming/state path integrates debug-only default-off without JVM regression.",
+      "setup": "Add A3 event/parser/session + controller/memory/autonomy hooks; Gradle offline JVM full regression.",
+      "result": "A3 tests 5/5; full JVM 156 suites/867 tests/0 failures/0 errors/0 skipped; real device/emulator/power not run.",
+      "verdict": "IMPLEMENTED_JVM_VERIFIED",
+      "gpu_cu": 0.0,
+      "tokens": 0,
+      "evidence": ["stage_a3/ANDROID_INTEGRATION_REPORT.md"]
+    },
+    {
+      "id": "A4-WF-001",
+      "goal_ids": ["G13"],
+      "date": "2026-12-22",
+      "hypothesis": "Durable T3 workflow for autonomous research can be built and mock-validated without paid API/GPU.",
+      "setup": "~/.t3/workflows/engawa-autonomous-research.ts; real T3 workflow engine CLI runs validate + mock-test scenarios; no agents/GPU/paid API.",
+      "result": "ALL_PASSED: validate, normal completion, eval-fail + retry, eval-fail-hard stop, budget-stop, real pause+resume, ask timeout, onEnd cleanup (7 entries).",
+      "verdict": "VERIFIED_MOCK",
+      "gpu_cu": 0.0,
+      "tokens": 0,
+      "evidence": ["research/multi-character-dialogue/autonomous/workflow_mock_validation.json", "research/multi-character-dialogue/WORKFLOW_VALIDATION_REPORT.md", "research/multi-character-dialogue/autonomous/engawa-autonomous-research.ts"]
+    }
+  ],
+  "next_experiments": [
+    {"id": "A4-E1", "goal_ids": ["G1", "G2", "G4", "G6"], "status": "NOT_STARTED", "description": "Fresh-context banter/repetition prompt experiment with fixed independent Judge and user-reply evaluation."},
+    {"id": "A4-E2", "goal_ids": ["G3", "G10", "G11"], "status": "NOT_STARTED", "description": "Async/low-queue prefetch + strict 3-event JSON schema + replan adaptation in a short realtime run."},
+    {"id": "A4-E3", "goal_ids": ["G5", "G9"], "status": "NOT_STARTED", "description": "Immediate user-interrupt replan and screen-anchored game commentary evaluation."},
+    {"id": "A4-E4", "goal_ids": ["G7", "G8"], "status": "NOT_STARTED", "description": "Bounded dialogue-derived relationship updates and inside-joke recall experiment."}
+  ]
+}

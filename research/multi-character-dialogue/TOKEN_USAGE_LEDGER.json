@@ -1,0 +1,35 @@
+{
+  "schema": "engawa-token-usage-ledger-v1",
+  "updated": "2026-12-22T11:10:00+09:00",
+  "branch": "research/multi-character-dialogue",
+  "budget": {
+    "research_token_cap": 1000000000,
+    "note": "1B research processing tokens; NOT a paid API allowance. Paid external API remains 0 calls/$0 without separate approval."
+  },
+  "usage": {
+    "stage_a2_research_tokens_reported": 3414744,
+    "stage_a3_measured_tokens": {
+      "input": 434038,
+      "output": 126367,
+      "total": 560405,
+      "breakdown": {
+        "teacher_generation": {"input": 342350, "output": 104704, "records": 287},
+        "realtime_demo_generation": {"input": 91688, "output": 21663, "calls": 43}
+      },
+      "excluded_unmeasured": ["independent judge tokens (run_a3_judge.py not instrumented)"]
+    },
+    "total_measured_tokens": 3975149,
+    "remaining_measured_tokens": 996024851,
+    "training_epoch_tokens": 0,
+    "note": "Stage A2 carry-over from instruction; A3 measured from JSONL logs. Judge tokens and overwritten initial lookahead run not counted; no epoch repetition/double count."
+  },
+  "separation": {
+    "training_generation": {"input": 342350, "output": 104704},
+    "runtime_generation_demo": {"input": 91688, "output": 21663},
+    "model_training_epochs": 0,
+    "evaluation_generation_judge": "not instrumented",
+    "stage_a2_carry_over": "reported total only; see stage_a2/TOKEN_USAGE_LEDGER.json for original breakdown"
+  },
+  "paid_api": {"calls": 0, "usd_spent": 0},
+  "artifacts": ["stage_a2/TOKEN_USAGE_LEDGER.json", "stage_a3/TOKEN_USAGE_LEDGER.json"]
+}
