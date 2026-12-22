@@ -1,0 +1,63 @@
+{
+  "schema": "engawa-research-heartbeat-v1",
+  "updated_jst": "2026-12-22T16:32:00+09:00",
+  "runId": "45f1ac9e5be23fdff60b12888d0d2f30",
+  "workflow": "engawa-autonomous-research",
+  "workflow_version": 3,
+  "run_status": "waiting_agent",
+  "current_cycle": 2,
+  "current_agent": "research-2",
+  "current_experiment": "A4-RT-REPLAY-001 CPU replay of prefetch/invalidation controller; A4-E2 prototype",
+  "model_roles": {
+    "researcher": "opencode-go/deepseek-v4.1-flash",
+    "evaluator": "antigravity/gemini-4-neon (failed to open provider session in cycle1)",
+    "evaluator_fallback": "opencode-go/deepseek-v4.1-flash"
+  },
+  "gpu": {
+    "provider": "Colab",
+    "session": null,
+    "session_state": "none_active",
+    "active_assignments": 0,
+    "rate_cu_per_hr": 0.0,
+    "balance_cu": 258.17,
+    "budget_cap_cu": 80,
+    "used_cu": 12.9,
+    "remaining_cu": 67.1,
+    "reserve_min_cu": 30
+  },
+  "tokens": {
+    "measured_total": 3975149,
+    "cap": 1000000000,
+    "remaining": 996024851,
+    "reserved_unmeasured_store_tokens": 750000,
+    "note": "token reservation retained conservatively; agents not instrumented"
+  },
+  "worktree_status": [
+    {
+      "path": "C:/Users/junca/.t3/worktrees/engawa-dev/t3-26974ca9-d128e08fdca5b0b0",
+      "branch": "based on d1b5605 research branch",
+      "changes": [
+        "M stage_a4/scripts/a4_prefetch_controller.py",
+        "?? stage_a4/scripts/a4_rt_replay.py",
+        "?? stage_a4/results/a4_rt_replay_results.json",
+        "?? stage_a4/results/a4_rt_gate_preregistration.json"
+      ],
+      "note": "child research-2 actively working; do not reset"
+    }
+  ],
+  "completed_experiments": [
+    "A3 complete",
+    "A4-DIAG-001 realtime diagnostics",
+    "A4-E2 prefetch unit tests 6/6",
+    "Workflow v2/v3 mock + real agent smoke; cycle1 ledger update (evaluation FAIL due timeouts)"
+  ],
+  "failed_experiments": [
+    "A4-E1 GPU T4 OOM/bf16 too slow; L4 allocation hung",
+    "CPU trial run 5182502 evaluator failed/timeout",
+    "prod run cycle1: research-1 timeout 1h30m, research-fallback-1 worktree provisioning git failure, antigravity evaluator failed, fallback evaluator verified FAIL"
+  ],
+  "next_experiment": "Complete cycle2 CPU replay, then A4-E1 on available L4 (T4 only with float16), A4-E2 runtime integration, screen-loop fix, preference learning, long-term/OSS audits",
+  "stop_reason": null,
+  "retry_plan": "GPU-free CPU work continues; workflow auto continues; retry GPU when Colab availability/quotas allow",
+  "heartbeat_note": "local heartbeat; update target ~60s when workflow/agent active"
+}

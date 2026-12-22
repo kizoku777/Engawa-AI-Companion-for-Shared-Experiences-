@@ -1,6 +1,6 @@
 {
   "schema": "engawa-experiment-ledger-v1",
-  "updated": "2026-12-22T11:52:00+09:00",
+  "updated": "2026-12-22T07:23:47.637Z",
   "branch": "research/multi-character-dialogue",
   "base_commit_stage_a2": "a99c234540043fbd2ea1735bfc6a40ebbf3228a8",
   "stage_a3_commit": "aa8073f73dda28f78c8db049116c9b6f2c671ed0",
@@ -18,7 +18,7 @@
       "setup": "Independent recount of stage_a2/results/commentary_realtime.jsonl (642 lines/222 events) + code audit.",
       "result": "VERIFIED_FAILURE: example share 23.99%, A-first 222/222, neutral/250/None defaults 642/642, user interrupt reply_to=user 0/37, 29.65min partial.",
       "verdict": "PASSED_AUDIT",
-      "gpu_cu": 0.0,
+      "gpu_cu": 0,
       "tokens": 0,
       "evidence": [
         "stage_a3/A3_INDEPENDENT_AUDIT.md",
@@ -136,7 +136,7 @@
       "setup": "Add A3 event/parser/session + controller/memory/autonomy hooks; Gradle offline JVM full regression.",
       "result": "A3 tests 5/5; full JVM 156 suites/867 tests/0 failures/0 errors/0 skipped; real device/emulator/power not run.",
       "verdict": "IMPLEMENTED_JVM_VERIFIED",
-      "gpu_cu": 0.0,
+      "gpu_cu": 0,
       "tokens": 0,
       "evidence": [
         "stage_a3/ANDROID_INTEGRATION_REPORT.md"
@@ -152,7 +152,7 @@
       "setup": "~/.t3/workflows/engawa-autonomous-research.ts; real T3 workflow engine CLI runs validate + mock-test scenarios; no agents/GPU/paid API.",
       "result": "ALL_PASSED: validate, normal completion, eval-fail + retry, eval-fail-hard stop, budget-stop, real pause+resume, ask timeout, onEnd cleanup (7 entries).",
       "verdict": "VERIFIED_MOCK",
-      "gpu_cu": 0.0,
+      "gpu_cu": 0,
       "tokens": 0,
       "evidence": [
         "research/multi-character-dialogue/autonomous/workflow_mock_validation.json",
@@ -223,6 +223,23 @@
       ],
       "gpu_cu": 0,
       "tokens": 0
+    },
+    {
+      "id": "cycle-45f1ac9e5be23fdff60b12888d0d2f30-1",
+      "date": "2026-12-22T07:23:47.637Z",
+      "goal_ids": [
+        "G3"
+      ],
+      "title": "Workflow v2 autonomous cycle 1",
+      "setup": "workflow v2 research cycle",
+      "result": "No new result was produced by this research cycle (result=null; worktree provisioning failed and the turn was stopped after 1h30m). Prior A3 evidence verified on branch t3/cpu-streaming-latency-prototype: 43 blocking generation calls, mean 38.28s/call (min 28.4s, max 42.81s), 1645.83s of 1820.99s wall time in generation (~90.4%), 90 displayed events, display gaps clamped to 0.7-4.5s, and no token-streaming TTFT measurement. CPU diagnostics on that log report 9 explicit user replies with mean 36.89s, median 38.13s, max 99.17s, and up to 4 stale pre-interrupt lines displayed before the reply. A4-E2 prefetch/interrupt logic was only verified by 6/6 mock unit tests; no realtime model measurement was produced.",
+      "verdict": "FAILED_INDEPENDENT_EVAL",
+      "evidence": [],
+      "gpu_cu": 0.44,
+      "tokens": 0,
+      "model": "",
+      "evaluator_model": "DeepSeek V4.1 Flash 1214",
+      "cycle": 1
     }
   ],
   "next_experiments": [

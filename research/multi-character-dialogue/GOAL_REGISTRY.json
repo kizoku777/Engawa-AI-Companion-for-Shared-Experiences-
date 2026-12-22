@@ -1,6 +1,6 @@
 {
   "schema": "engawa-goal-registry-v1",
-  "updated": "2026-12-22T11:52:00+09:00",
+  "updated": "2026-12-22T16:32:00+09:00",
   "branch": "research/multi-character-dialogue",
   "base_commit": "aa8073f73dda28f78c8db049116c9b6f2c671ed0",
   "status_values": [
@@ -80,21 +80,25 @@
       "title": "軽快な発話テンポ",
       "status": "RESEARCHING",
       "achievement_criteria": "Substantially lower response latency and appropriate display pacing without stale lines; measured separately from model generation time.",
-      "current_measurement": "Realtime a3d: 43 blocking calls, mean generation 38.28s/call (min 28.4 max 42.81), 90.4% wall time in generation; display gaps clamped 0.7-4.5s. No token-streaming.",
+      "current_measurement": "No new result was produced by this research cycle (result=null; worktree provisioning failed and the turn was stopped after 1h30m). Prior A3 evidence verified on branch t3/cpu-streaming-latency-prototype: 43 blocking generation calls, mean 38.28s/call (min 28.4s, max 42.81s), 1645.83s of 1820.99s wall time in generation (~90.4%), 90 displayed events, display gaps clamped to 0.7-4.5s, and no token-streaming TTFT measurement. CPU diagnostics on that log report 9 explicit user replies with mean 36.89s, median 38.13s, max 99.17s, and up to 4 stale pre-interrupt lines displayed before the reply. A4-E2 prefetch/interrupt logic was only verified by 6/6 mock unit tests; no realtime model measurement was produced.",
       "comparison_baseline": "A2 realtime 642 lines with per-event generation; A3 fewer lines (90) due blocking queue.",
       "evidence_files": [
         "stage_a3/GAME_COMMENTARY_REPORT.md",
         "stage_a3/results/realtime_metrics.json"
       ],
       "unresolved_problems": [
-        "Generation blocking prevents natural tempo",
-        "No streaming TTFT measurement",
-        "User waits 32-99s for responses in some cases"
+        "Explicit fallback evaluator: the Antigravity reviewer was unavailable; this evaluation uses the fallback evaluator DeepSeek V4.1 Flash 1214.",
+        "The research cycle returned null and failed before doing research: the turn was stopped after 1h30m and workspace provisioning failed because git could not reach the remote in C:\\Users\\junca\\engawa-dev. Therefore no new experiment, measurement, or evidence exists to assess for this cycle.",
+        "The goal's evidence files exist on local branch t3/cpu-streaming-latency-prototype under research/multi-character-dialogue/stage_a3/ (GAME_COMMENTARY_REPORT.md and results/realtime_metrics.json), not in the current checkout. They were verified read-only via git show. The goal record paths omit the research/multi-character-dialogue/ prefix.",
+        "Verified from realtime_metrics.json: 43 generation calls, mean 38.28s (min 28.4s, max 42.81s), 1645.83s generation over 1820.99s wall-clock (~90.4%), 90 displayed events from 106 generated, and blocking generation with no token-streaming. These facts corroborate the problem statement, not achievement of G3.",
+        "The A3 report itself states the run is batch-like commentary, not low-latency commentary, and lists blocking generation, lack of wired immediate user-interrupt replan, stale queued lines, and missing streaming as limits. The CPU diagnostic in stage_a4 confirms mean 36.89s explicit user-reply latency (median 38.13s, max 99.17s) and up to 4 stale lines before a reply on 14 interrupts.",
+        "A4-E1 produced no numerical result (GPU allocation blocked/aborted) and A4-E2 was tested only with a mock engine (6/6 unit tests passed). No realtime prefetch, token-streaming, TTFT, pacing, or stale-rate measurement was made. Thus 'substantially lower response latency', 'appropriate display pacing without stale lines', and latency measured separately from model generation time are not verified; the observed A3/A4 diagnostics contradict them.",
+        "Goal status RESEARCHING is consistent with the evidence: G3 is not achieved, and the failed cycle also cannot pass as a completed research result."
       ],
-      "next_experiment": "A4-RT: prefetch/background generation while displaying + immediate user-interrupt replan + 3-event batch / token streaming prototype; measure latency and stale rate.",
+      "next_experiment": "Restore git remote access and worktree provisioning, then rerun the research cycle with a realistic time budget. Execute A4-RT on an available L4 (not T4 without fp16 compute) using the non-blocking prefetch controller, immediate user-interrupt cancel/replan, and a streaming prototype. Instrument and report TTFT and end-to-end response latency separately from generation time, display-gap distribution, count/rate of stale lines, and user-interrupt latency on a realtime run; do not mark G3 achieved until those measurements demonstrate lower latency and appropriate pacing without stale lines.",
       "owner": "Runtime Engineer",
       "budget": {
-        "gpu_cu_planned": 1.0,
+        "gpu_cu_planned": 1,
         "tokens_planned": 150000,
         "status": "planned"
       }
@@ -145,7 +149,7 @@
       "next_experiment": "A4 user-interrupt focused experiment + fixed judge user_reply rubric + immediate replan in runtime prototype; run 14-20 controlled user turns.",
       "owner": "Dialogue Researcher + Runtime Engineer",
       "budget": {
-        "gpu_cu_planned": 1.0,
+        "gpu_cu_planned": 1,
         "tokens_planned": 100000,
         "status": "planned"
       }
@@ -193,7 +197,7 @@
       "next_experiment": "A4 text-to-relationship update classifier or rubric-based inference experiment with held-out days; compare authored schedule vs inferred updates.",
       "owner": "Social Intelligence Researcher",
       "budget": {
-        "gpu_cu_planned": 1.0,
+        "gpu_cu_planned": 1,
         "tokens_planned": 100000,
         "status": "planned"
       }
@@ -244,7 +248,7 @@
       "next_experiment": "A4-RT prefetch/streaming + concise screen-grounded prompt on a fresh 10-min wall-clock test; measure parse, latency, screen references and repetition; no real device available (BLOCKED).",
       "owner": "Runtime Engineer + OSS Researcher",
       "budget": {
-        "gpu_cu_planned": 1.0,
+        "gpu_cu_planned": 1,
         "tokens_planned": 150000,
         "status": "planned"
       }
@@ -294,7 +298,7 @@
       "next_experiment": "A4 prefetch/lookahead runtime test with world_revision invalidation and optional A3/A4 replan labels (small); keep future-screen facts out of prompt.",
       "owner": "Runtime Engineer",
       "budget": {
-        "gpu_cu_planned": 1.0,
+        "gpu_cu_planned": 1,
         "tokens_planned": 80000,
         "status": "planned"
       }
@@ -366,5 +370,99 @@
       "retry A4-E1 when L4 available / T4 float16",
       "A4-E2 prefetch/user-interrupt prototype after GPU capacity returns"
     ]
-  }
+  },
+  "subgoals": [
+    {
+      "id": "SG-OSS-1",
+      "parent_goals": [
+        "G9",
+        "G3",
+        "G4"
+      ],
+      "title": "OSS-first upstream audit and reproduction (Proact-VL/LiveCC/VideoLLM-online/MaAI/VAP/smart-turn/DuplexCascade/LoopSpeech/SoulX-Duplug/kaburi-tts/full-duplex-bench-ja etc.)",
+      "status": "RESEARCHING",
+      "stage": "L0/L1 license+repo audit completed for GitHub candidates; upstream L2+ not run; forbidden/unknown licenses excluded"
+    },
+    {
+      "id": "SG-A4-E1",
+      "parent_goals": [
+        "G1",
+        "G2",
+        "G4",
+        "G5",
+        "G6"
+      ],
+      "title": "A4-E1 fresh-context 3-method dialogue comparison",
+      "status": "BLOCKED",
+      "blocker": "GPU allocation(T4 OOM/bf16 slow; L4 new hung); 0 outputs"
+    },
+    {
+      "id": "SG-A4-E2",
+      "parent_goals": [
+        "G3",
+        "G5",
+        "G9",
+        "G10",
+        "G11"
+      ],
+      "title": "A4-E2 async prefetch, streaming, immediate user-interrupt invalidation, short schema",
+      "status": "RESEARCHING",
+      "note": "prefetch controller unit tests 6/6 pass; child research-2 doing CPU replay A4-RT-REPLAY-001"
+    },
+    {
+      "id": "SG-A4-TRAIN",
+      "parent_goals": [
+        "G1",
+        "G2",
+        "G3",
+        "G6",
+        "G7",
+        "G12"
+      ],
+      "title": "Large-scale generation (10k/50k/100k/300k), SFT/LoRA/DPO/preference/distillation",
+      "status": "NOT_STARTED",
+      "blocker": "basic quality/runtime gates not yet passed; GPU availability"
+    },
+    {
+      "id": "SG-A4-GAME",
+      "parent_goals": [
+        "G9",
+        "G11"
+      ],
+      "title": "Dynamic 8-genre simulated commentary, virtual/real-time trials, 30s/5min/10min videos",
+      "status": "RESEARCHING",
+      "note": "A3 30min mock action exists; new genres and async/streaming pending"
+    },
+    {
+      "id": "SG-A4-METRICS",
+      "parent_goals": [
+        "G1",
+        "G3",
+        "G5",
+        "G9",
+        "G13"
+      ],
+      "title": "Latency breakdown (screen/perception/memory/prompt/TTFT/first utterance/generation/queue P50/P95/P99) and strict JSON 99.5%+/response 95%+ gates",
+      "status": "RESEARCHING"
+    },
+    {
+      "id": "SG-A4-LTM",
+      "parent_goals": [
+        "G7",
+        "G8"
+      ],
+      "title": "365-day relationship/memory adversarial simulation, inside-joke saturation, deletion/consent",
+      "status": "NOT_STARTED"
+    },
+    {
+      "id": "SG-A4-ANDROID",
+      "parent_goals": [
+        "G12",
+        "G13"
+      ],
+      "title": "On-device lightweight predictors (timing/backchannel/quality/screen gate), ONNX quantization and Android device validation",
+      "status": "IMPLEMENTED",
+      "note": "JVM debug path 867 tests pass; device BLOCKED"
+    }
+  ]
 }

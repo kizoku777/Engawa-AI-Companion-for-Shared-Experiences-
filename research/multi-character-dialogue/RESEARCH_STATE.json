@@ -1,6 +1,6 @@
 {
   "schema": "engawa-multi-character-dialogue-research-state-v2",
-  "updated": "2026-12-22T11:52:00+09:00",
+  "updated": "2026-12-22T07:23:47.637Z",
   "branch": "research/multi-character-dialogue",
   "base_commit_stage_a2": "a99c234540043fbd2ea1735bfc6a40ebbf3228a8",
   "stage_a2_commit": "a99c234540043fbd2ea1735bfc6a40ebbf3228a8",
@@ -8,7 +8,7 @@
   "main_merge": false,
   "default_on": false,
   "public_release": false,
-  "status": "stage_a3_committed_workflow_validated_A4_E1_gpu_blocked_diagnostics_complete",
+  "status": "workflow_v2_research_cycle_active",
   "workflow": {
     "path": "~/.t3/workflows/engawa-autonomous-research.ts",
     "repo_copy": "research/multi-character-dialogue/autonomous/engawa-autonomous-research.ts",
@@ -32,7 +32,11 @@
       "invoke",
       "store",
       "onEnd"
-    ]
+    ],
+    "v2": true,
+    "file": "~/.t3/workflows/engawa-autonomous-research.ts",
+    "lastRun": "45f1ac9e5be23fdff60b12888d0d2f30",
+    "lastCycle": 1
   },
   "budget": {
     "gpu_cap_total_cu": 80,
@@ -48,7 +52,7 @@
     "tokens_total_accounted": 3975149,
     "tokens_remaining": 996024851,
     "paid_api_calls": 0,
-    "paid_api_usd": 0.0,
+    "paid_api_usd": 0,
     "note": "Stage A3 judge tokens not instrumented and excluded from measured total; no SFT/LoRA in A3.",
     "gpu_used_cu_stage_a4": 0.36,
     "gpu_used_cu_total": 12.46,
@@ -101,7 +105,7 @@
       "measured_tokens": 560405,
       "key_metrics": {
         "example_mimicry_stage_a2_pct": 23.99,
-        "example_mimicry_a3_pct": 0.0,
+        "example_mimicry_a3_pct": 0,
         "D_continuous_judge_overall": 3.25,
         "C_normal_judge_overall": 3.5,
         "D_first_speaker_B_pct": 56.25,
@@ -111,7 +115,7 @@
         "realtime_wall_minutes": 30.35,
         "realtime_calls": 43,
         "realtime_displayed": 90,
-        "realtime_perception_accuracy_synthetic": 1.0,
+        "realtime_perception_accuracy_synthetic": 1,
         "realtime_strict_json_calls": "16/43",
         "realtime_zero_parse_calls": 8,
         "realtime_generation_mean_s": 38.28,
@@ -143,9 +147,7 @@
     "A4-E1 GPU execution blocked: T4 14.56GiB OOM at batch12 and bf16 compute emulation extremely slow; L4 allocation hung twice >150s; 0 outputs, 0.36 CU spent; retry with L4 or T4 fp16 when available."
   ],
   "next_priority": [
-    "Retry A4-E1 on L4 when GPU allocation available (or T4 with compute dtype float16, batch<=2, reduced tokens); no quality claim until completed",
-    "Implement A4-E2 prefetch/non-blocking + immediate user interrupt + 3-event compact schema test",
-    "Keep human evaluation/device/real API/Neon independent audit BLOCKED"
+    "Restore git remote access and worktree provisioning, then rerun the research cycle with a realistic time budget. Execute A4-RT on an available L4 (not T4 without fp16 compute) using the non-blocking prefetch controller, immediate user-interrupt cancel/replan, and a streaming prototype. Instrument and report TTFT and end-to-end response latency separately from generation time, display-gap distribution, count/rate of stale lines, and user-interrupt latency on a realtime run; do not mark G3 achieved until those measurements demonstrate lower latency and appropriate pacing without stale lines."
   ],
   "artifact_index": {
     "stage_a3": "research/multi-character-dialogue/stage_a3/README_STAGE_A3.md",
