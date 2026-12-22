@@ -25,6 +25,11 @@ import tempfile
 import time
 from pathlib import Path
 
+HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+import g18_launch_gate
+
 ROOT = Path(__file__).resolve().parents[1]          # research/multi-character-dialogue/stage_a4
 RESEARCH_ROOT = ROOT.parent
 SCRIPTS = ROOT / "scripts"
@@ -52,6 +57,82 @@ def sha256_file(path: Path):
 def verify_prereg_pin(path: Path | None = None, expected: str = EXPECTED_PREREG_V2_SHA256):
     actual = sha256_file(Path(path) if path else PREREG_V2_PATH)
     return bool(actual and actual == expected), actual
+
+
+GATE_REQUIRED_CHECKS = (
+    "pin_ok",
+    "plan_counts_ok",
+    "spend_recompute_ok",
+    "budget_cap_ok",
+    "budget_reserve_ok",
+    "acquisition_fresh",
+    "owned_slot_present",
+)
+
+
+def run_launch_gate_check(acq: dict | None = None) -> dict:
+    """Fail-closed precondition check before any upload or remote launch.
+
+    Wraps the hardened offline ``g18_launch_gate.evaluate_launch_gate`` and
+    independently re-verifies the frozen v2 SHA-256.  Upload/launch is allowed
+    only when status is READY_FOR_OWNED_GPU_LAUNCH, launch_allowed is true, the
+    owned slot is fresh, and the pinned v2 preregistration hash matches.
+    """
+    gate = g18_launch_gate.evaluate_launch_gate(
+        prereg_path=PREREG_V2_PATH,
+        acquisition_path=ACQ_PATH,
+        ledger_path=LEDGER_PATH,
+    )
+    pin_ok, pin_sha = verify_prereg_pin(PREREG_V2_PATH)
+    checks = gate.get("checks") if isinstance(gate.get("checks"), dict) else {}
+    prereg = gate.get("preregistration") if isinstance(gate.get("preregistration"), dict) else {}
+    acq_info = gate.get("acquisition") if isinstance(gate.get("acquisition"), dict) else {}
+    budget = gate.get("budget") if isinstance(gate.get("budget"), dict) else {}
+
+    checks_ok = all(checks.get(k) is True for k in GATE_REQUIRED_CHECKS if k in checks)
+    if not checks:
+        checks_ok = False
+    pin_fields_ok = True
+    if prereg.get("expected_sha256") is not None and prereg.get("expected_sha256") != EXPECTED_PREREG_V2_SHA256:
+        pin_fields_ok = False
+    if prereg.get("actual_sha256") is not None and prereg.get("actual_sha256") != EXPECTED_PREREG_V2_SHA256:
+        pin_fields_ok = False
+    pin_verified = bool(pin_ok and pin_sha == EXPECTED_PREREG_V2_SHA256 and pin_fields_ok
+                        and checks.get("pin_ok") is True)
+    session_ok = True
+    requested_session = (acq or {}).get("session")
+    gate_session = acq_info.get("session")
+    if requested_session and gate_session and requested_session != gate_session:
+        session_ok = False
+    status_ok = bool(gate.get("status") == "READY_FOR_OWNED_GPU_LAUNCH"
+                     and gate.get("launch_allowed") is True)
+    ok = bool(status_ok and checks_ok and pin_verified and session_ok)
+    return {
+        "ok": ok,
+        "gate_status": gate.get("status"),
+        "launch_allowed": bool(gate.get("launch_allowed")),
+        "pin_ok": bool(pin_ok),
+        "pin_sha256": pin_sha,
+        "pin_verified": pin_verified,
+        "checks_ok": bool(checks_ok),
+        "session_ok": bool(session_ok),
+        "checks": checks,
+        "blocking_reasons": gate.get("blocking_reasons") or [],
+        "acquisition": {
+            k: acq_info.get(k) for k in (
+                "status", "session", "gpu", "owned_slot_present", "fresh",
+                "acquired_age_seconds", "freshness_timestamp_source",
+            )
+        },
+        "budget": {
+            k: budget.get(k) for k in (
+                "gpu_cap_cu", "reserve_min_cu", "recomputed_owned_cu",
+                "owned_room_cu", "min_account_balance_cu", "cap_ok", "reserve_ok",
+            )
+        },
+        "plans": gate.get("plans") or {},
+        "generated_jst": gate.get("generated_jst"),
+    }
 
 
 def now_iso():
@@ -367,23 +448,37 @@ def stop_and_finish(status: dict, acq: dict, final_state: str, note: str = "", p
 def start_job(acq: dict):
     session = acq.get("session")
     gpu = acq.get("gpu") or ""
+    gate = run_launch_gate_check(acq)
     pin_ok, pin_sha = verify_prereg_pin()
-    if not pin_ok:
+    if not gate.get("ok"):
+        gate_status = gate.get("gate_status") or "UNKNOWN"
+        is_pin_mismatch = (not pin_ok) or gate_status == "BLOCKED_PREREG_HASH_MISMATCH"
+        state = "FAILED_PREREG_HASH_MISMATCH" if is_pin_mismatch else "BLOCKED_LAUNCH_GATE"
         stop_res = colab_stop_owned(session) if session else None
         status = {
             "schema": "engawa-a4-latency-run-status-v1",
-            "state": "FAILED_PREREG_HASH_MISMATCH",
+            "state": state,
+            "gate_status": gate_status,
+            "launch_gate": gate,
             "expected_prereg_sha256": EXPECTED_PREREG_V2_SHA256,
             "actual_prereg_sha256": pin_sha,
             "stop_result": stop_res,
             "updated_jst": now_iso(), "finished_jst": now_iso(),
         }
         write_json(STATUS_PATH, status)
-        acq.update({"status": "FAILED_PREREG_HASH_MISMATCH", "session": None, "gpu": None,
-                    "note": "frozen v2 preregistration sha256 mismatch; no upload/launch performed",
-                    "stop_result": stop_res})
+        acq.update({
+            "status": state, "session": None, "gpu": None,
+            "gate_status": gate_status, "launch_gate": gate,
+            "note": ("frozen v2 preregistration sha256 mismatch; no upload/launch performed"
+                     if is_pin_mismatch else
+                     f"hardened G18 launch gate blocked launch ({gate_status}); no upload/launch performed"),
+            "stop_result": stop_res,
+        })
         write_json(ACQ_PATH, acq)
-        print("WORKER_PREREG_HASH_MISMATCH", pin_sha)
+        if is_pin_mismatch:
+            print("WORKER_PREREG_HASH_MISMATCH", pin_sha)
+        else:
+            print("WORKER_LAUNCH_GATE_BLOCKED", state, gate_status, pin_sha)
         return
     usage = colab_usage()
     used_cu, remaining_cu = ledger_budget()
@@ -452,6 +547,23 @@ def start_job(acq: dict):
         write_json(ACQ_PATH, acq)
         print("WORKER_FAILED_UPLOAD", failed_uploads[:2])
         return
+    # Verify frozen v2 pin again immediately before launch, after uploads.
+    pre_launch_ok, pre_launch_sha = verify_prereg_pin()
+    if not pre_launch_ok:
+        stop_res = colab_stop_owned(session)
+        status.update({"state": "FAILED_PREREG_HASH_MISMATCH", "uploads": uploads,
+                       "expected_prereg_sha256": EXPECTED_PREREG_V2_SHA256,
+                       "actual_prereg_sha256": pre_launch_sha,
+                       "stop_result": stop_res, "updated_jst": now_iso(), "finished_jst": now_iso()})
+        write_json(STATUS_PATH, status)
+        acq.update({"status": "FAILED_PREREG_HASH_MISMATCH", "session": None, "gpu": None,
+                    "note": "frozen v2 preregistration sha256 mismatch at launch; upload performed but no remote launch",
+                    "stop_result": stop_res})
+        write_json(ACQ_PATH, acq)
+        print("WORKER_PREREG_HASH_MISMATCH_AT_LAUNCH", pre_launch_sha)
+        return
+    status["launch_gate"] = gate
+    status["preregistration_sha256_verified_at_launch"] = True
     # Launch asynchronously so the automation invocation returns promptly.
     launch_file = TEMP_DIR / f"launch_{run_id}.py"
     launch_src = f'''import pathlib, subprocess, sys, json

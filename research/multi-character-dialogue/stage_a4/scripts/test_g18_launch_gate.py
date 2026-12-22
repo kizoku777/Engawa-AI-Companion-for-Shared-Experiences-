@@ -265,5 +265,195 @@ class TestLaunchGate(unittest.TestCase):
             self.assertFalse(saved["launch_allowed"])
 
 
+class TestWorkerLaunchGateWiring(unittest.TestCase):
+    EXPECTED = "7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c"
+
+    def ready_gate(self):
+        return {
+            "status": "READY_FOR_OWNED_GPU_LAUNCH",
+            "launch_allowed": True,
+            "checks": {
+                "pin_ok": True, "plan_counts_ok": True, "spend_recompute_ok": True,
+                "budget_cap_ok": True, "budget_reserve_ok": True,
+                "acquisition_fresh": True, "owned_slot_present": True,
+            },
+            "blocking_reasons": [],
+            "preregistration": {
+                "expected_sha256": self.EXPECTED,
+                "actual_sha256": self.EXPECTED,
+                "pin_ok": True,
+            },
+            "acquisition": {
+                "status": "AVAILABLE", "session": "engawa-test-owned", "gpu": "T4",
+                "owned_slot_present": True, "fresh": True, "acquired_age_seconds": 12.0,
+                "freshness_timestamp_source": "acquired_at_jst",
+            },
+            "budget": {
+                "gpu_cap_cu": 80.0, "reserve_min_cu": 30.0, "recomputed_owned_cu": 14.19,
+                "owned_room_cu": 65.81, "min_account_balance_cu": 250.0,
+                "cap_ok": True, "reserve_ok": True,
+            },
+            "plans": {"screen_primary": 34, "screen_smoke": 2, "screen_gate": 32,
+                      "expand": 150, "e2": 56},
+            "generated_jst": NOW,
+        }
+
+    def test_worker_gate_check_current_workspace_is_not_ready(self):
+        import a4_gpu_worker as W
+        res = W.run_launch_gate_check({"session": "engawa-not-on-disk"})
+        self.assertFalse(res["ok"])
+        self.assertEqual(res["gate_status"], "BLOCKED_NO_OWNED_GPU_SLOT")
+        self.assertTrue(res["pin_verified"])
+        self.assertEqual(res["pin_sha256"], self.EXPECTED)
+        self.assertFalse(res["acquisition"]["owned_slot_present"])
+        self.assertFalse(res["acquisition"]["fresh"])
+
+    def test_worker_start_job_blocks_before_any_upload_when_gate_not_ready(self):
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            status_p, acq_p = td / "status.json", td / "acq.json"
+            stopped = []
+            import a4_gpu_worker as W
+            acq = {"status": "AVAILABLE", "session": "engawa-test-owned", "gpu": "T4"}
+            with mock.patch.object(W, "STATUS_PATH", status_p), \
+                 mock.patch.object(W, "ACQ_PATH", acq_p), \
+                 mock.patch.object(W, "colab_stop_owned", side_effect=lambda s: stopped.append(s) or {"still_active": False}), \
+                 mock.patch.object(W, "colab_upload", side_effect=AssertionError("upload must not run")), \
+                 mock.patch.object(W, "colab_exec_file", side_effect=AssertionError("exec must not run")), \
+                 mock.patch.object(W, "colab_usage", side_effect=AssertionError("usage must not run")):
+                W.start_job(acq)
+            status = json.loads(status_p.read_text(encoding="utf-8"))
+            saved_acq = json.loads(acq_p.read_text(encoding="utf-8"))
+            self.assertEqual(status["state"], "BLOCKED_LAUNCH_GATE")
+            self.assertEqual(status["gate_status"], "BLOCKED_NO_OWNED_GPU_SLOT")
+            self.assertFalse(status["launch_gate"]["ok"])
+            self.assertNotIn("uploads", status)
+            self.assertEqual(stopped, ["engawa-test-owned"])
+            self.assertEqual(saved_acq["status"], "BLOCKED_LAUNCH_GATE")
+            self.assertIsNone(saved_acq["session"])
+
+    def test_worker_start_job_blocks_when_acquisition_stale_gate(self):
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            status_p, acq_p = td / "status.json", td / "acq.json"
+            stale_gate = self.ready_gate()
+            stale_gate.update({"status": "BLOCKED_STALE_ACQUISITION", "launch_allowed": False,
+                               "checks": {**stale_gate["checks"], "acquisition_fresh": False}})
+            import a4_gpu_worker as W
+            acq = {"status": "AVAILABLE", "session": "engawa-test-owned", "gpu": "T4"}
+            with mock.patch.object(W, "STATUS_PATH", status_p), \
+                 mock.patch.object(W, "ACQ_PATH", acq_p), \
+                 mock.patch.object(W.g18_launch_gate, "evaluate_launch_gate", return_value=stale_gate), \
+                 mock.patch.object(W, "verify_prereg_pin", return_value=(True, self.EXPECTED)), \
+                 mock.patch.object(W, "colab_stop_owned", return_value={"still_active": False}), \
+                 mock.patch.object(W, "colab_upload", side_effect=AssertionError("upload must not run")), \
+                 mock.patch.object(W, "colab_exec_file", side_effect=AssertionError("exec must not run")), \
+                 mock.patch.object(W, "colab_usage", side_effect=AssertionError("usage must not run")):
+                W.start_job(acq)
+            status = json.loads(status_p.read_text(encoding="utf-8"))
+            self.assertEqual(status["state"], "BLOCKED_LAUNCH_GATE")
+            self.assertEqual(status["gate_status"], "BLOCKED_STALE_ACQUISITION")
+            self.assertNotIn("uploads", status)
+
+    def test_worker_start_job_tampered_prereg_fails_before_colab(self):
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            status_p, acq_p = td / "status.json", td / "acq.json"
+            tampered = td / "g18_staged_preregistration_v2.json"
+            tampered.write_bytes(G.DEFAULT_PREREG.read_bytes() + b"\n")
+            import a4_gpu_worker as W
+            acq = {"status": "AVAILABLE", "session": "engawa-test-owned", "gpu": "T4"}
+            with mock.patch.object(W, "STATUS_PATH", status_p), \
+                 mock.patch.object(W, "ACQ_PATH", acq_p), \
+                 mock.patch.object(W, "PREREG_V2_PATH", tampered), \
+                 mock.patch.object(W.g18_launch_gate, "evaluate_launch_gate", return_value=self.ready_gate()), \
+                 mock.patch.object(W, "colab_stop_owned", return_value={"still_active": False}), \
+                 mock.patch.object(W, "colab_upload", side_effect=AssertionError("upload must not run")), \
+                 mock.patch.object(W, "colab_exec_file", side_effect=AssertionError("exec must not run")), \
+                 mock.patch.object(W, "colab_usage", side_effect=AssertionError("usage must not run")):
+                W.start_job(acq)
+            status = json.loads(status_p.read_text(encoding="utf-8"))
+            self.assertEqual(status["state"], "FAILED_PREREG_HASH_MISMATCH")
+            self.assertNotEqual(status["actual_prereg_sha256"], self.EXPECTED)
+            self.assertNotIn("uploads", status)
+
+    def test_worker_start_job_verifies_pin_at_launch_after_uploads(self):
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            status_p, acq_p = td / "status.json", td / "acq.json"
+            uploads, execs, stops = [], [], []
+            import a4_gpu_worker as W
+            acq = {"status": "AVAILABLE", "session": "engawa-test-owned", "gpu": "T4"}
+            def fake_exec(session, local_script, timeout_s=45):
+                text = Path(local_script).read_text(encoding="utf-8")
+                execs.append(Path(local_script).name)
+                if "makedirs" in text:
+                    return "REMOTE_DIRS_READY", 0, False
+                if "LAUNCHED_PID" in text:
+                    return "LAUNCHED_PID 12345", 0, False
+                return "", 0, False
+            with mock.patch.object(W, "STATUS_PATH", status_p), \
+                 mock.patch.object(W, "ACQ_PATH", acq_p), \
+                 mock.patch.object(W.g18_launch_gate, "evaluate_launch_gate", return_value=self.ready_gate()), \
+                 mock.patch.object(W, "verify_prereg_pin", side_effect=[
+                     (True, self.EXPECTED), (True, self.EXPECTED), (False, "tampered-at-launch")]), \
+                 mock.patch.object(W, "colab_stop_owned", side_effect=lambda s: stops.append(s) or {"still_active": False}), \
+                 mock.patch.object(W, "colab_usage", return_value={"ok": True, "balance_cu": 200.0}), \
+                 mock.patch.object(W, "ledger_budget", return_value=(14.19, 65.81)), \
+                 mock.patch.object(W, "colab_sessions", return_value=["engawa-test-owned"]), \
+                 mock.patch.object(W, "colab_upload", side_effect=lambda s, p, r: uploads.append((str(p), r)) or {"rc": 0}), \
+                 mock.patch.object(W, "colab_exec_file", side_effect=fake_exec):
+                W.start_job(acq)
+            status = json.loads(status_p.read_text(encoding="utf-8"))
+            saved_acq = json.loads(acq_p.read_text(encoding="utf-8"))
+            self.assertEqual(status["state"], "FAILED_PREREG_HASH_MISMATCH")
+            self.assertEqual(status["actual_prereg_sha256"], "tampered-at-launch")
+            self.assertGreater(len(uploads), 0)
+            self.assertEqual(len(execs), 1)  # setup only; no LAUNCHED_PID exec
+            self.assertEqual(stops, ["engawa-test-owned"])
+            self.assertEqual(saved_acq["status"], "FAILED_PREREG_HASH_MISMATCH")
+
+    def test_worker_start_job_ready_gate_uploads_and_launches(self):
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            status_p, acq_p = td / "status.json", td / "acq.json"
+            uploads, execs = [], []
+            import a4_gpu_worker as W
+            acq = {"status": "AVAILABLE", "session": "engawa-test-owned", "gpu": "T4"}
+            def fake_exec(session, local_script, timeout_s=45):
+                text = Path(local_script).read_text(encoding="utf-8")
+                execs.append(Path(local_script).name)
+                if "makedirs" in text:
+                    return "REMOTE_DIRS_READY", 0, False
+                if "LAUNCHED_PID" in text:
+                    return "LAUNCHED_PID 12345", 0, False
+                return "", 0, False
+            with mock.patch.object(W, "STATUS_PATH", status_p), \
+                 mock.patch.object(W, "ACQ_PATH", acq_p), \
+                 mock.patch.object(W.g18_launch_gate, "evaluate_launch_gate", return_value=self.ready_gate()), \
+                 mock.patch.object(W, "verify_prereg_pin", return_value=(True, self.EXPECTED)), \
+                 mock.patch.object(W, "colab_usage", return_value={"ok": True, "balance_cu": 200.0}), \
+                 mock.patch.object(W, "ledger_budget", return_value=(14.19, 65.81)), \
+                 mock.patch.object(W, "colab_sessions", return_value=["engawa-test-owned"]), \
+                 mock.patch.object(W, "colab_upload", side_effect=lambda s, p, r: uploads.append((str(p), r)) or {"rc": 0}), \
+                 mock.patch.object(W, "colab_exec_file", side_effect=fake_exec):
+                W.start_job(acq)
+            status = json.loads(status_p.read_text(encoding="utf-8"))
+            saved_acq = json.loads(acq_p.read_text(encoding="utf-8"))
+            self.assertEqual(status["state"], "RUNNING")
+            self.assertEqual(status["remote_pid"], 12345)
+            self.assertTrue(status["launch_gate"]["ok"])
+            self.assertTrue(status["preregistration_sha256_verified_at_launch"])
+            self.assertEqual(saved_acq["status"], "CLAIMED")
+            self.assertEqual(saved_acq["session"], "engawa-test-owned")
+            self.assertGreater(len(uploads), 0)
+            self.assertTrue(any(r.endswith("/g18_staged_preregistration_v2.json") for _, r in uploads))
+            self.assertEqual(len(execs), 2)
+            # Plan remains the frozen staged screen only.
+            self.assertEqual([c["name"] for c in status["plan"]["commands"]], ["g18_screen"])
+            launch_args = status["plan"]["commands"][0]["args"]
+            self.assertEqual(launch_args[launch_args.index("--expected-prereg-sha256") + 1], self.EXPECTED)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
