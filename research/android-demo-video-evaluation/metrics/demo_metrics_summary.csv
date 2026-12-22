@@ -1,0 +1,10 @@
+scenario,evidence_level,target_duration_sec,ai_turns,user_turns,lookahead_discarded,gpu_replay_turns,gpu_gen_sec_p50,gpu_gen_sec_p95,adapter_lag_ms_p50,adapter_lag_ms_p95,speech_interval_sec_p50,speech_interval_sec_p95,repetition_rate,contradiction_count,avg_fps,dropped_frames_last,java_heap_mb_max,native_heap_mb_max
+A,scripted_android_real_psd,180,26,0,0,0,,,90.0,180.0,7.0,7.0,0.5385,0,22.79,1995,5.44,34.17
+B,gpu_replay_qwen3_8b_t4_plus_scripted_android,300,47,0,0,24,13.89,14.2,180.0,180.0,7.0,7.0,0.3404,0,21.92,1867,5.93,37.58
+C,scripted_android_real_lookahead_discard,180,24,8,16,0,,,180.0,180.0,7.0,9.0,0.75,0,20.9,2146,5.4,36.27
+D,scripted_android_real_psd,120,18,0,0,0,,,120.0,180.0,6.0,8.0,0.5,0,20.76,1528,5.87,40.17
+E,scripted_android_real_psd,180,20,2,0,0,,,180.0,180.0,8.0,16.0,0.55,0,25.39,1968,5.5,37.28
+F,live_comparison_same_input_android,120,17,0,0,0,,,180.0,180.0,7.0,7.0,0.5294,0,19.89,1540,5.69,34.02
+G,android_real_render_anim_audit,60,5,0,0,0,,,180.0,180.0,8.0,8.0,0.0,0,23.87,792,5.25,30.46
+H,android_real_render_anim_audit,60,6,0,0,0,,,180.0,180.0,8.0,9.6,0.0,0,20.54,752,5.4,34.42
+I,android_real_render_anim_audit,120,20,3,6,0,,,180.0,180.0,5.0,10.0,0.65,0,20.25,1469,5.9,38.75
