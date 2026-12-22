@@ -75,12 +75,13 @@ def analyze_e2_dir(d: Path) -> str:
     lines = [f"### {d.name}\n"]
     lines.append(f"- model: `{meta.get('model')}` / GPU: `{meta.get('gpu')}` / dtype: `{meta.get('dtype')}` / wall={meta.get('wall_seconds')}s / completed={meta.get('completed')}")
     lines.append("")
-    lines.append("| method | n | calls | tokens | method success | timeout | first meaningful P50 | first visible P50 | full gen P95 | interrupt P50/max | user resp P50/P95 | stale discard | wasted tok | gap target | screen | repeat |")
-    lines.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|---:|---:|")
+    lines.append("| method | n | calls | tokens | method success | timeout | first meaningful P50 | first visible P50 | full gen P95 | silence mean | stale selection | interrupt P50/max | user resp P50/P95 | stale discard | wasted tok | gap target | screen | repeat |")
+    lines.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|---:|---:|")
     for m, c in sorted(s.get("by_method", {}).items()):
         lines.append(
             f"| {m} | {c.get('n')} | {c.get('calls_mean')} | {c.get('tokens_total_mean')} | {fmt_pct(c.get('method_success_rate'))} | {fmt_pct(c.get('timeout_rate'))} | "
             f"{fmt_ms(c.get('first_meaningful_p50_ms'))} | {fmt_ms(c.get('first_visible_p50_ms'))} | {fmt_ms(c.get('full_generation_p95_ms'))} | "
+            f"{fmt_ms(c.get('mean_inter_utterance_silence_ms'))} | {fmt_pct(c.get('stale_selection_rate'))} | "
             f"{fmt_ms(c.get('interrupt_processing_p50_ms'))}/{fmt_ms(c.get('interrupt_processing_max_ms'))} | "
             f"{fmt_ms(c.get('user_response_from_interrupt_p50_ms'))}/{fmt_ms(c.get('user_response_from_interrupt_p95_ms'))} | "
             f"{fmt_pct(c.get('stale_discard_rate_mean'))} | {c.get('wasted_tokens_after_event_mean')} | {fmt_pct(c.get('gap_within_150_600_rate'))} | {fmt_pct(c.get('screen_grounded_rate'))} | {fmt_pct(c.get('repetition_flag_rate'))} |"
@@ -115,6 +116,29 @@ def analyze_judge_dir(d: Path) -> str:
     return "\n".join(lines)
 
 
+def analyze_constrained_dir(d: Path) -> str:
+    s = load_json(d / "summary.json")
+    if not s:
+        return f"### {d.name}\n\nsummary.json が見つかりません。\n"
+    meta = s.get("meta", {})
+    probe = meta.get("probe", {})
+    lines = [f"### {d.name}\n"]
+    lines.append(f"- model: `{meta.get('model')}` / GPU: `{meta.get('gpu')}` / dtype: `{meta.get('dtype')}` / wall={meta.get('wall_seconds')}s / completed={meta.get('completed')}")
+    lines.append(f"- package probe: `{json.dumps(probe, ensure_ascii=False)[:600]}` / skipped={meta.get('backends_skipped')} / prepare_errors={meta.get('prepare_errors')}")
+    lines.append("")
+    lines.append("| backend | cap | mode | n | parse failure | strict success | timeout | hit cap | tokens mean | first P50 | full P50 | full P95 | mask P50 | parse P50 |")
+    lines.append("|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
+    for key, c in sorted(s.get("by_config", {}).items()):
+        parts = key.split("|")
+        lines.append(f"| {parts[0] if len(parts)>0 else ''} | {(parts[1] if len(parts)>1 else '').replace('cap','')} | {parts[2] if len(parts)>2 else ''} | {c.get('n')} | {fmt_pct(c.get('parse_failure_rate'))} | {fmt_pct(c.get('strict_success_rate'))} | {fmt_pct(c.get('timeout_rate'))} | {fmt_pct(c.get('hit_cap_rate'))} | {c.get('tokens_out_mean')} | {fmt_ms(c.get('first_meaningful_p50_ms'))} | {fmt_ms(c.get('full_generation_p50_ms'))} | {fmt_ms(c.get('full_generation_p95_ms'))} | {fmt_ms(c.get('mask_p50_ms'))} | {fmt_ms(c.get('parse_p50_ms'))} |")
+    ref = s.get("reference_schema_fsm_prior")
+    if ref:
+        lines.append("")
+        lines.append(f"- reference prior SchemaFsm: `{json.dumps(ref, ensure_ascii=False)}`")
+    lines.append("")
+    return "\n".join(lines)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run-dir", required=True)
@@ -133,6 +157,12 @@ def main():
             parts.append(analyze_e2_dir(d))
         elif d.name.startswith("quality_judge"):
             parts.append(analyze_judge_dir(d))
+        elif d.name.startswith("constrained_"):
+            parts.append(analyze_constrained_dir(d))
+        elif d.name.startswith("speculative_"):
+            sp = load_json(d / "speculative_probe.json")
+            if sp:
+                parts.append(f"### {d.name}\n\n- status: `{sp.get('status')}` / GPU: `{sp.get('gpu')}` / policy_ok: `{sp.get('policy_ok')}`\n- frameworks: `{json.dumps(sp.get('frameworks', {}), ensure_ascii=False)}`\n- candidates: `{json.dumps([{'repo': c.get('repo'), 'license': c.get('license_now', c.get('known_license')), 'eligible': c.get('eligible')} for c in sp.get('candidates', [])], ensure_ascii=False)}`\n- suffix: `{json.dumps(sp.get('suffix_candidate', {}), ensure_ascii=False)[:500]}`\n")
     out.write_text("\n".join(parts), encoding="utf-8")
     print("ANALYZED", out)
 

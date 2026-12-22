@@ -133,10 +133,10 @@ def build_plan(run_id: str, gpu: str, acq: dict) -> dict:
     # Lightweight real-time model first; high-end GPUs additionally test 4B.
     if "T4" in gpu_u:
         models = ["Qwen/Qwen3-1.7B"]
-        limits = {"main": 720, "prefix": 300, "e2": 600}
+        limits = {"main": 720, "prefix": 300, "e2": 780, "constrained": 300, "judge": 420}
     else:
         models = ["Qwen/Qwen3-4B", "Qwen/Qwen3-1.7B"]
-        limits = {"main": 540, "prefix": 240, "e2": 420}
+        limits = {"main": 540, "prefix": 240, "e2": 540, "constrained": 300, "judge": 420}
     commands = []
     for mi, model in enumerate(models):
         tag = model.split("/")[-1].replace(".", "").replace("-", "_")
@@ -167,12 +167,30 @@ def build_plan(run_id: str, gpu: str, acq: dict) -> dict:
             "script": "run_a4_e2_bench.py",
             "out_dir": f"e2_methods_{tag}",
             "args": ["--out-dir", "{OUT_DIR}"] + common + [
-                "--methods", "A,B,C,D,E,F,G", "--modes", "duo,single",
+                "--methods", "A,B,C,D,E,F,G,H,I,J", "--modes", "duo,single",
                 "--scenario-ids", "lat_001,lat_002,lat_003,lat_009", "--cap", "64", "--event-ms", "600",
-                "--max-total-seconds", str(limits["e2"]),
+                "--parallel-playback-ms", "1500", "--max-total-seconds", str(limits["e2"]),
             ],
             "hard_timeout_s": limits["e2"] + 240,
         })
+    commands.append({
+        "name": "speculative_probe",
+        "script": "run_a4_speculative_probe.py",
+        "out_dir": "speculative_probe",
+        "args": ["--out-dir", "{OUT_DIR}", "--probe-hf"],
+        "hard_timeout_s": 120,
+    })
+    commands.append({
+        "name": "constrained_packages",
+        "script": "run_a4_constrained_packages.py",
+        "out_dir": "constrained_packages",
+        "args": ["--out-dir", "{OUT_DIR}", "--model", models[0], "--load-4bit",
+                 "--backends", "unconstrained,xgrammar,llguidance", "--caps", "48,64",
+                 "--modes", "single,duo", "--scenario-ids", "lat_001,lat_002",
+                 "--timeout-s", "8", "--temperature", "0.75", "--top-p", "0.9",
+                 "--try-install", "--max-total-seconds", str(limits["constrained"])],
+        "hard_timeout_s": limits["constrained"] + 900,
+    })
     result_paths = []
     for model in models:
         tag = model.split("/")[-1].replace(".", "").replace("-", "_")
@@ -195,7 +213,7 @@ def build_plan(run_id: str, gpu: str, acq: dict) -> dict:
         "models": models,
         "scripts_dir": REMOTE_SCRIPTS,
         "commands": commands,
-        "note": "Real OSS model GPU latency/E2 comparison + auxiliary OSS LLM judge; local GPU comms=0; no paid API; timeouts/truncations/fillers count as failures.",
+        "note": "Real OSS model GPU latency/E2 comparison + A4-E2 additional candidates (xgrammar/llguidance constrained decoding, parallel Latest/Oldest/Random policies) + auxiliary OSS LLM judge; local GPU comms=0; no paid API; timeouts/truncations/fillers count as failures. EAGLE-3/Suffix Speculation are L4/A100-only candidates and are not run on T4.",
     }
 
 
@@ -219,7 +237,7 @@ if isinstance(pid, str) and pid.strip().isdigit():
         os.kill(pidn, 0); out["pid_alive"]=True
     except Exception:
         out["pid_alive"]=False
-for sub in ["latency_main_Qwen3_17B","latency_prefix_Qwen3_17B","e2_methods_Qwen3_17B","latency_main_Qwen3_4B","latency_prefix_Qwen3_4B","e2_methods_Qwen3_4B"]:
+for sub in ["latency_main_Qwen3_17B","latency_prefix_Qwen3_17B","e2_methods_Qwen3_17B","latency_main_Qwen3_4B","latency_prefix_Qwen3_4B","e2_methods_Qwen3_4B","constrained_packages","speculative_probe","quality_judge"]:
     sp=rd/sub/"progress.log"
     if sp.exists():
         out[sub]="\\n".join(sp.read_text(encoding="utf-8", errors="replace").splitlines()[-2:])
@@ -399,7 +417,7 @@ def start_job(acq: dict):
         print("WORKER_FAILED_SETUP_DIRS", out[-300:])
         return
     uploads = []
-    for fname in ["a4_latency_core.py", "run_a4_latency_bench.py", "run_a4_e2_bench.py", "run_a4_latency_judge.py", "a4_remote_driver.py"]:
+    for fname in ["a4_latency_core.py", "run_a4_latency_bench.py", "run_a4_e2_bench.py", "run_a4_latency_judge.py", "run_a4_constrained_packages.py", "run_a4_speculative_probe.py", "a4_remote_driver.py"]:
         uploads.append(colab_upload(session, SCRIPTS / fname, f"{REMOTE_SCRIPTS}/{fname}"))
     plan_local = TEMP_DIR / f"plan_{run_id}.json"
     plan_local.write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")

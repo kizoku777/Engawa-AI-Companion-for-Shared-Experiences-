@@ -15,6 +15,9 @@ Methods:
   E_stream_cancel     streaming + immediate cancel on screen change/user interrupt
   F_stream_selective  streaming + selective cancel (keep committed, drop lookahead)
   G_variable_prefetch streaming + variable length selected by local rule controller
+  H_parallel_latest parallel candidate buffering + Latest selection (arXiv:2606.13322 style)
+  I_parallel_oldest parallel candidate buffering + Oldest selection
+  J_parallel_random parallel candidate buffering + Random reference selection
 """
 from __future__ import annotations
 import argparse
@@ -305,6 +308,104 @@ def run_g(engine, scenario, mode, args, seed, idx):
     return rec
 
 
+def updated_screen_scenario(scenario: dict) -> dict:
+    """Newer gameplay segment: screen has advanced relative to the original scenario."""
+    sc = copy.deepcopy(scenario)
+    screen = dict(sc.get("screen", {}))
+    screen["event"] = str(screen.get("event", "EVENT")) + "_NEXT"
+    screen["description"] = "画面が更新された: " + str(screen.get("description", ""))
+    try:
+        screen["tension"] = min(10, (screen.get("tension") or 5) + 1)
+    except Exception:
+        pass
+    sc["screen"] = screen
+    sc["user_question"] = None
+    return sc
+
+
+def run_parallel_policy(engine, scenario, mode, args, seed, idx, policy: str):
+    """Parallel candidate generation + Latest/Oldest/Random selection (paper-inspired).
+
+    Candidate A is generated from the current screen; candidate B from an updated
+    screen segment. Both are generated with the real model and buffered relative to
+    a synthetic playback boundary (args.parallel_playback_ms). On a single serialized
+    GPU the two candidate calls do not execute concurrently; this is recorded honestly.
+    At the boundary: Latest waits for the newest candidate (B), Oldest uses earliest
+    candidate (A), Random picks deterministically with the seed. Screen alignment and
+    inter-utterance silence are measured; stale selection counts as method failure.
+    """
+    c1 = engine.generate_request(
+        scenario, "custom", args.cap, mode, seed, timeout_s=args.timeout_s,
+        temperature=args.temperature, top_p=args.top_p, stop_after_utterances=4,
+        request_key=f"{policy}_C1|{scenario['id']}|{mode}|{seed}", n_utterances=3,
+    )
+    sc2 = updated_screen_scenario(scenario)
+    c2 = engine.generate_request(
+        sc2, "custom", args.cap, mode, seed + 11, timeout_s=args.timeout_s,
+        temperature=args.temperature, top_p=args.top_p, stop_after_utterances=4,
+        request_key=f"{policy}_C2|{scenario['id']}|{mode}|{seed}", n_utterances=3,
+    )
+    c1_full = float(c1.get("full_generation_ms") or 0.0)
+    c2_full = float(c2.get("full_generation_ms") or 0.0)
+    c1_ready = round(c1_full, 2)
+    c2_ready = round(c1_full + c2_full, 2)  # serialized single-GPU candidate completion times
+    boundary = float(getattr(args, "parallel_playback_ms", 1500.0))
+    if policy == "latest":
+        selected, other, ready = c2, c1, c2_ready
+        pick = "candidate_B_newer_screen"
+    elif policy == "oldest":
+        selected, other, ready = c1, c2, c1_ready
+        pick = "candidate_A_older_screen"
+    elif policy == "random":
+        pick_b = ((int(seed) + int(idx)) % 2) == 1
+        selected, other, ready = (c2, c1, c2_ready) if pick_b else (c1, c2, c1_ready)
+        pick = "candidate_B_newer_screen" if pick_b else "candidate_A_older_screen"
+    else:
+        raise ValueError(policy)
+    silence_ms = round(max(0.0, ready - boundary), 2)
+    first_visible_ms = round(boundary + silence_ms, 2)
+    stale_selection = bool(selected is c1)  # actual screen at boundary is the updated segment
+    screen_match = not stale_selection
+    evs = selected.get("events") or []
+    sched = C.schedule_display(evs, [first_visible_ms] * len(evs), selected.get("screen", {}), selected.get("history", [])) if evs else {"display_times_ms": [], "last_display_start_ms": None, "display_gaps_actual_ms": [], "gap_within_target_rate": None, "first_display_ms": None}
+    quality = selected.get("quality") or C.quality_heuristics(selected, C.scenario_for_mode(scenario, mode))
+    selected_strict = bool(selected.get("strict_success"))
+    method_success = bool(selected_strict and screen_match and not selected.get("timeout") and not selected.get("error"))
+    fm_vals = [v for v in [c1.get("first_meaningful_ms"), (c1_full + c2.get("first_meaningful_ms")) if c2.get("first_meaningful_ms") is not None else None] if v is not None]
+    first_meaningful = min(fm_vals) if fm_vals else None
+    policy_name = {"latest": "H_parallel_latest", "oldest": "I_parallel_oldest", "random": "J_parallel_random"}[policy]
+    rec = {
+        "schema": "engawa-a4-e2-v1", "e2_method": policy_name, "timestamp_jst": now_iso(),
+        "model": engine.model_name, "gpu": engine.gpu_name, "scenario_id": scenario["id"], "mode": mode,
+        "seed": seed, "calls": 2,
+        "tokens_total": int(c1.get("tokens_out") or 0) + int(c2.get("tokens_out") or 0),
+        "first_meaningful_ms": first_meaningful, "first_visible_ms": first_visible_ms,
+        "full_generation_ms": c2_ready,
+        "display_times_ms": sched.get("display_times_ms"), "display_gaps_actual_ms": sched.get("display_gaps_actual_ms"),
+        "gap_within_target_rate": sched.get("gap_within_target_rate"),
+        "full_display_start_ms": sched.get("last_display_start_ms"),
+        "events": evs, "raw": selected.get("raw"), "quality": quality,
+        "screen_grounded_heuristic": quality.get("screen_grounded_heuristic"),
+        "repetition_flag": quality.get("repetition_flag"), "user_reply_heuristic": quality.get("user_reply_heuristic"),
+        "mean_chars": quality.get("mean_chars"),
+        "policy": policy, "selected_candidate": pick, "selected_stale": stale_selection,
+        "screen_match_at_boundary": screen_match, "stale_selection": stale_selection,
+        "playback_boundary_ms": boundary, "selected_ready_ms": ready,
+        "inter_utterance_silence_ms": silence_ms,
+        "oldest_silence_ms": round(max(0.0, c1_ready - boundary), 2),
+        "latest_silence_ms": round(max(0.0, c2_ready - boundary), 2),
+        "candidate1_ready_ms": c1_ready, "candidate2_ready_ms": c2_ready,
+        "parallel_execution": "serialized_single_gpu_candidates_not_true_concurrent",
+        "selected_strict_success": selected_strict,
+        "event_fired": False, "event_not_triggered": False, "event_applicable": False,
+        "strict_success": selected_strict, "failure": not selected_strict,
+        "failure_reasons": [] if method_success else (["stale_selection"] if not screen_match else ["selected_candidate_invalid_or_incomplete"]),
+        "method_success": method_success, "method_failure": not method_success,
+        "calls_detail": [c1, c2],
+    }
+    return rec
+
+
 def summarize_e2(rows: list[dict]) -> dict:
     def agg(rs: list[dict]) -> dict:
         ok = [r for r in rs]
@@ -338,6 +439,8 @@ def summarize_e2(rows: list[dict]) -> dict:
             "screen_grounded_rate": round(sum(1 for r in rs if r.get("screen_grounded_heuristic")) / max(1, len(rs)), 4),
             "repetition_flag_rate": round(sum(1 for r in rs if r.get("repetition_flag")) / max(1, len(rs)), 4),
             "user_reply_heuristic_rate": round(sum(1 for r in rs if r.get("user_reply_heuristic")) / max(1, len([r for r in rs if r.get("user_question_present") or r.get("priority_reply_ok")])), 4) if any(r.get("user_question_present") or r.get("priority_reply_ok") for r in rs) else None,
+            "mean_inter_utterance_silence_ms": round(sum((r.get("inter_utterance_silence_ms") or 0) for r in rs) / max(1, len(rs)), 2),
+            "stale_selection_rate": round(sum(1 for r in rs if r.get("stale_selection")) / max(1, len(rs)), 4) if any(r.get("e2_method", "").startswith(("H_", "I_", "J_")) for r in rs) else None,
         }
     groups: dict[str, list[dict]] = {}
     for r in rows:
@@ -362,6 +465,7 @@ def main():
     ap.add_argument("--n-scenarios", type=int, default=4)
     ap.add_argument("--cap", type=int, default=64)
     ap.add_argument("--event-ms", type=float, default=600.0)
+    ap.add_argument("--parallel-playback-ms", type=float, default=1500.0)
     ap.add_argument("--timeout-s", type=float, default=8.0)
     ap.add_argument("--temperature", type=float, default=0.75)
     ap.add_argument("--top-p", type=float, default=0.9)
@@ -410,8 +514,9 @@ def main():
         "schema": "engawa-a4-e2-meta-v1", "started_jst": now_iso(), "model": args.model, "gpu": engine.gpu_name,
         "dtype": str(engine.compute_dtype), "torch": engine.torch.__version__, "transformers": engine.transformers_version,
         "load_seconds": engine.load_seconds, "methods": methods, "modes": modes, "scenario_ids": [s["id"] for s in scenarios],
-        "cap": args.cap, "event_ms": args.event_ms, "timeout_s": args.timeout_s, "temperature": args.temperature, "top_p": args.top_p,
-        "note": "Real OSS model calls; synthetic event timing is explicit. C prefetch trace: turn1 done -> prefetch turn2 during turn1 display; stable vs screen_change at turn1 display end.",
+        "cap": args.cap, "event_ms": args.event_ms, "parallel_playback_ms": args.parallel_playback_ms,
+        "timeout_s": args.timeout_s, "temperature": args.temperature, "top_p": args.top_p,
+        "note": "Real OSS model calls; synthetic event/playback timing is explicit. C prefetch trace: turn1 done -> prefetch turn2 during turn1 display; stable vs screen_change at turn1 display end. H/I/J: paper arXiv:2606.13322-style buffered parallel candidates with Latest/Oldest/Random selection; single-GPU candidate calls are serialized (not true concurrent inference).",
     }
     meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     log(f"A4_E2_MODEL_READY load_s={engine.load_seconds} gpu={engine.gpu_name} dtype={engine.compute_dtype}")
@@ -442,6 +547,9 @@ def main():
                         rec = run_event_method(engine, scenario, mode, args, seed, idx, method="F_stream_selective", cancel_mode="selective")
                     elif method == "G":
                         rec = run_g(engine, scenario, mode, args, seed, idx)
+                    elif method in ("H", "I", "J"):
+                        policy = {"H": "latest", "I": "oldest", "J": "random"}[method]
+                        rec = run_parallel_policy(engine, scenario, mode, args, seed, idx, policy)
                     else:
                         raise ValueError(f"unknown method {method}")
                     rec["request_key"] = key
