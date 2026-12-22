@@ -1,7 +1,7 @@
 # 未統合・不採用・残存リスク一覧（Engawa）
 
-更新: 2026-12-21 JST  
-モデル: `opencode-go/deepseek-v4.1-flash` 固定  
+更新: 2026-12-21 JST
+モデル: `opencode-go/deepseek-v4.1-flash` 固定
 関連: [MAIN_MERGE_READINESS.md](MAIN_MERGE_READINESS.md) · [FIRST_MILESTONE_CHECKLIST.md](FIRST_MILESTONE_CHECKLIST.md) · [MASTER_INTEGRATION_MATRIX.csv](MASTER_INTEGRATION_MATRIX.csv) · [ACTIVE_EXECUTION_PATHS.md](ACTIVE_EXECUTION_PATHS.md)
 
 ## 1. 未統合ブランチ・成果（削除しない）

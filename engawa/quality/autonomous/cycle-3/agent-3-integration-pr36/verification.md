@@ -57,3 +57,8 @@ Verified on repair head `5f73dba`:
 - Physical device (Motorola edge 40), real screen/OCR, human evaluation, paid/live DeepSeek API, Issue #26 acceptance: not executed.
 - `Phase17Coordinator.chatPromptContext` workKey runtime behavior passed CI instrumentation on run `50756399997`; real prompt token/billing reduction unmeasured.
 - Main merge, release, tags, signing, default enablement, and new voice output were not performed; owner approval pending.
+
+## Subsequent docs/readiness CI runs and whitespace finalization
+
+- `cd367f2` CI run `50759799424` success; `e05cf68` CI run `50783874133` success (`debug-apk`/`upgrade-from-051`/`android-tests` pass; android-tests 130 tests = 109 passed / 0 failed / 21 skipped; `release-signed-apk`/eval skipped).
+- `e05cf68` added three readiness docs with trailing whitespace; the final follow-up strips whitespace only and records the runs so `git diff --check origin/main..HEAD` exits 0. No product code/test/dependency/schema changes.

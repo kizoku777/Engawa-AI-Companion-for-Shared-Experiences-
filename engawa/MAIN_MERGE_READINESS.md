@@ -1,7 +1,7 @@
 # Engawa Main 統合準備レポート（PR #36 / Main統合準備）
 
-更新: 2026-12-21 JST  
-モデル: `opencode-go/deepseek-v4.1-flash` 固定（切替・フォールバックなし）  
+更新: 2026-12-21 JST
+モデル: `opencode-go/deepseek-v4.1-flash` 固定（切替・フォールバックなし）
 関連: [FIRST_MILESTONE_CHECKLIST.md](FIRST_MILESTONE_CHECKLIST.md) · [UNINTEGRATED_AND_RISK_REGISTER.md](UNINTEGRATED_AND_RISK_REGISTER.md) · [MASTER_INTEGRATION_MATRIX.csv](MASTER_INTEGRATION_MATRIX.csv) · [ACTIVE_EXECUTION_PATHS.md](ACTIVE_EXECUTION_PATHS.md) · [API_BUDGET_REPORT.md](API_BUDGET_REPORT.md) · [REAL_DEVICE_CHECKLIST.md](REAL_DEVICE_CHECKLIST.md) · [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) · [../QUALITY_FREEZE.md](../QUALITY_FREEZE.md)
 
 ## 結論（Executive Summary）

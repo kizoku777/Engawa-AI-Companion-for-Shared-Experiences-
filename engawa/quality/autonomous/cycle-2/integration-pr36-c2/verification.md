@@ -44,3 +44,9 @@ Other checks: JSON parse OK for `RESEARCH_STATE.json` and `FAILURE_CASES.json`; 
 - Android instrumentation (including new `Phase17DeviceTest` workKey scoping/fallback/deletion tests and `Phase19SocialWebDeviceTest`) executed in CI emulator on run `50756399997` but not locally; physical device / human evaluation not performed.
 - `Phase17Coordinator.chatPromptContext` workKey is wired and pure-JVM verified; real Store end-to-end prompt and real token/billing reduction unmeasured.
 - main merge / release / tags / default enablement require owner approval.
+
+## Subsequent docs/readiness commits (Cycle 3 finalization)
+
+- `cd367f245f96d7c592cf13b54e33cf7eb94314ea` (docs correction + cycle-3 logs) passed CI run `50759799424` (Engawa APK, head `cd367f2`): success; `debug-apk` pass, `upgrade-from-051` pass, `android-tests` pass (130 tests = 109 passed / 0 failed / 21 skipped), `release-signed-apk`/eval skipped.
+- `e05cf683ea60c0d90aecb97c5ee7035f3c767723` (main readiness docs) passed CI run `50783874133` (Engawa APK, head `e05cf68`): success; same job results and android-tests 130 tests = 109 passed / 0 failed / 21 skipped.
+- That commit added three readiness docs with trailing whitespace (`MAIN_MERGE_READINESS.md:3-4`, `FIRST_MILESTONE_CHECKLIST.md:3-4`, `UNINTEGRATED_AND_RISK_REGISTER.md:3-4`); the final follow-up strips whitespace only and records these runs so `git diff --check origin/main..HEAD` exits 0. Product code/tests/schema/dependencies unchanged.
