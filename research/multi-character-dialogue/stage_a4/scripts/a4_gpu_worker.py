@@ -129,63 +129,47 @@ def ledger_budget():
 
 
 def build_plan(run_id: str, gpu: str, acq: dict) -> dict:
+    """Focused A4-LAT-002 plan after L4 baseline (A4-LAT-001) negative result.
+
+    Tests prompt sentence-end fix + custom-only caps 48/64/96/128, focused E2 methods
+    (including event cancel and parallel policies), warmed constrained packages, and a
+    stronger auxiliary judge. Prefix cache/full JSON sweep already answered negative.
+    """
     gpu_u = str(gpu or "").upper()
-    # Lightweight real-time model first; high-end GPUs additionally test 4B.
-    if "T4" in gpu_u:
-        models = ["Qwen/Qwen3-1.7B"]
-        limits = {"main": 720, "prefix": 300, "e2": 780, "constrained": 300, "judge": 420}
-    else:
-        models = ["Qwen/Qwen3-4B", "Qwen/Qwen3-1.7B"]
-        limits = {"main": 540, "prefix": 240, "e2": 540, "constrained": 300, "judge": 420}
+    models = ["Qwen/Qwen3-1.7B"] if "T4" in gpu_u else ["Qwen/Qwen3-1.7B", "Qwen/Qwen3-4B"]
+    limits = {"main": 300, "e2": 420, "constrained": 240, "judge": 360}
     commands = []
-    for mi, model in enumerate(models):
+    for model in models:
         tag = model.split("/")[-1].replace(".", "").replace("-", "_")
         common = ["--model", model, "--load-4bit", "--timeout-s", "8", "--temperature", "0.75", "--top-p", "0.9"]
         commands.append({
-            "name": f"latency_main_{tag}",
+            "name": f"latency_custom_{tag}",
             "script": "run_a4_latency_bench.py",
-            "out_dir": f"latency_main_{tag}",
+            "out_dir": f"latency_custom_{tag}",
             "args": ["--out-dir", "{OUT_DIR}"] + common + [
-                "--caps", "24,48,64,96,128", "--formats", "json_min,ndjson,custom", "--modes", "single,duo",
+                "--caps", "48,64,96,128", "--formats", "custom", "--modes", "single,duo",
                 "--scenario-ids", "lat_001,lat_002,lat_009,lat_010,lat_011",
                 "--max-total-seconds", str(limits["main"]),
             ],
             "hard_timeout_s": limits["main"] + 240,
         })
         commands.append({
-            "name": f"latency_prefix_{tag}",
-            "script": "run_a4_latency_bench.py",
-            "out_dir": f"latency_prefix_{tag}",
-            "args": ["--out-dir", "{OUT_DIR}"] + common + [
-                "--use-prefix-cache", "--caps", "48,96", "--formats", "json_min,ndjson,custom", "--modes", "single,duo",
-                "--scenario-ids", "lat_001,lat_002,lat_009", "--max-total-seconds", str(limits["prefix"]),
-            ],
-            "hard_timeout_s": limits["prefix"] + 240,
-        })
-        commands.append({
             "name": f"e2_methods_{tag}",
             "script": "run_a4_e2_bench.py",
             "out_dir": f"e2_methods_{tag}",
             "args": ["--out-dir", "{OUT_DIR}"] + common + [
-                "--methods", "A,B,C,D,E,F,G,H,I,J", "--modes", "duo,single",
+                "--methods", "A,B,D,E,F,G,H,I", "--modes", "duo,single",
                 "--scenario-ids", "lat_001,lat_002,lat_003,lat_009", "--cap", "64", "--event-ms", "600",
                 "--parallel-playback-ms", "1500", "--max-total-seconds", str(limits["e2"]),
             ],
             "hard_timeout_s": limits["e2"] + 240,
         })
     commands.append({
-        "name": "speculative_probe",
-        "script": "run_a4_speculative_probe.py",
-        "out_dir": "speculative_probe",
-        "args": ["--out-dir", "{OUT_DIR}", "--probe-hf"],
-        "hard_timeout_s": 120,
-    })
-    commands.append({
         "name": "constrained_packages",
         "script": "run_a4_constrained_packages.py",
         "out_dir": "constrained_packages",
         "args": ["--out-dir", "{OUT_DIR}", "--model", models[0], "--load-4bit",
-                 "--backends", "unconstrained,xgrammar,llguidance", "--caps", "48,64",
+                 "--backends", "unconstrained,xgrammar,llguidance", "--caps", "64,96",
                  "--modes", "single,duo", "--scenario-ids", "lat_001,lat_002",
                  "--timeout-s", "8", "--temperature", "0.75", "--top-p", "0.9",
                  "--try-install", "--max-total-seconds", str(limits["constrained"])],
@@ -194,28 +178,28 @@ def build_plan(run_id: str, gpu: str, acq: dict) -> dict:
     result_paths = []
     for model in models:
         tag = model.split("/")[-1].replace(".", "").replace("-", "_")
-        result_paths.append("{RUN_DIR}/latency_main_" + tag + "/results.jsonl")
-        result_paths.append("{RUN_DIR}/e2_methods_" + tag + "/results.jsonl")
+        result_paths.append("{RUN_DIR}/latency_custom_" + tag + "/results.jsonl")
+    result_paths.append("{RUN_DIR}/e2_methods_Qwen3_17B/results.jsonl")
     commands.append({
         "name": "quality_judge",
         "script": "run_a4_latency_judge.py",
         "out_dir": "quality_judge",
-        "args": ["--out-dir", "{OUT_DIR}", "--model", "Qwen/Qwen2.5-3B-Instruct", "--load-4bit",
-                 "--max-samples", "64", "--batch-size", "2", "--max-new-tokens", "100",
-                 "--max-total-seconds", "420", "--results"] + result_paths,
-        "hard_timeout_s": 900,
+        "args": ["--out-dir", "{OUT_DIR}", "--model", "Qwen/Qwen2.5-7B-Instruct", "--load-4bit",
+                 "--max-samples", "40", "--batch-size", "2", "--max-new-tokens", "120",
+                 "--max-total-seconds", "360", "--results"] + result_paths,
+        "hard_timeout_s": 720,
     })
     return {
         "schema": "engawa-a4-latency-plan-v1",
+        "plan_version": "A4-LAT-002",
         "run_id": run_id,
         "gpu": gpu,
         "session": acq.get("session"),
         "models": models,
         "scripts_dir": REMOTE_SCRIPTS,
         "commands": commands,
-        "note": "Real OSS model GPU latency/E2 comparison + A4-E2 additional candidates (xgrammar/llguidance constrained decoding, parallel Latest/Oldest/Random policies) + auxiliary OSS LLM judge; local GPU comms=0; no paid API; timeouts/truncations/fillers count as failures. EAGLE-3/Suffix Speculation are L4/A100-only candidates and are not run on T4.",
+        "note": "Focused follow-up after A4-LAT-001: sentence-final punctuation prompt + custom-only caps 48/64/96/128, E2 A/B/D/E/F/G/H/I, warmed constrained packages, stronger Qwen2.5-7B judge. Real OSS GPU only; no paid API; no T4 heavy framework migration; timeouts/truncation/fillers are failures.",
     }
-
 
 def probe_remote(session: str, run_id: str) -> dict:
     remote_dir = f"/content/a4_latency/{run_id}"

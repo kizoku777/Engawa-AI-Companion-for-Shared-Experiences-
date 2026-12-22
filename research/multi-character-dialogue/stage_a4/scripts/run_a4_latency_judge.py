@@ -31,8 +31,9 @@ RUBRIC = (
     "5 repetition_low: 同じ内容・言い換え・定型句の繰り返しがないか（繰り返しが少ないほど高得点）\n"
     "6 completeness: 2〜4個の実質的で文として完結した発言があるか（無意味な相槌・途中切れは低評価）\n"
     "7 overall: 総合的な会話体験（自然さ・面白さ・画面整合）\n"
-    "出力は次のJSONオブジェクトのみ。説明・コードフェンス禁止: "
-    '{"natural":1,"interest":1,"screen_fit":1,"user_reply":1,"repetition_low":1,"completeness":1,"overall":1,"reason":"30字以内の理由"}'
+    "各項目は1〜5の整数で必ず採点する（user_replyのみ質問なしはnull）。全項目を1に固定せず、発言の実際の出来に応じて差をつける。理由は30字以内。\n"
+    "出力は次のJSONオブジェクトのみ（<1-5>を実際の1〜5の整数に置換、スキーマの値をそのままコピーしない）。説明・コードフェンス禁止: "
+    '{"natural":<1-5>,"interest":<1-5>,"screen_fit":<1-5>,"user_reply":<1-5 or null>,"repetition_low":<1-5>,"completeness":<1-5>,"overall":<1-5>,"reason":"30字以内の理由"}'
 )
 
 

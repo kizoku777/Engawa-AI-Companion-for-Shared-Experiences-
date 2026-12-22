@@ -551,6 +551,8 @@ def main():
     ap.add_argument("--stop-after-utterances", type=int, default=4)
     ap.add_argument("--try-install", action="store_true")
     ap.add_argument("--probe-only", action="store_true")
+    ap.add_argument("--no-warmup", dest="warmup", action="store_false")
+    ap.set_defaults(warmup=True)
     ap.add_argument("--allow-cpu", action="store_true")
     args = ap.parse_args()
     out_dir = Path(args.out_dir); out_dir.mkdir(parents=True, exist_ok=True)
@@ -591,12 +593,30 @@ def main():
                 log(f"A4_CONSTRAINED_PREPARE_ERROR backend={b} mode={mode} error={prepare_errors[f'{b}|{mode}']}")
     if results_path.exists():
         results_path.unlink()
+    warmup_records = []
+    if getattr(args, "warmup", True):
+        for b in backends:
+            if b == "unconstrained":
+                continue
+            for mode in modes:
+                if (b, mode) not in prepared:
+                    continue
+                try:
+                    wrec = generate_constrained_request(
+                        engine, prepared[(b, mode)], b, scenarios[0], mode, 8, args.seed_base,
+                        timeout_s=args.timeout_s, temperature=0.0, top_p=1.0,
+                        request_key=f"warmup|{b}|{mode}", stop_after_utterances=4,
+                    )
+                    warmup_records.append({k: wrec.get(k) for k in ["backend", "mode", "mask_ms", "full_generation_ms", "constraint_prepare_ms", "tokens_out", "error", "constraint_error"]})
+                    log(f"A4_CONSTRAINED_WARMUP backend={b} mode={mode} mask_ms={wrec.get('mask_ms')} full_ms={wrec.get('full_generation_ms')}")
+                except Exception as e:
+                    warmup_records.append({"backend": b, "mode": mode, "error": f"{type(e).__name__}:{e}"})
     meta = {"schema": "engawa-a4-constrained-meta-v1", "started_jst": now_iso(), "model": args.model, "gpu": engine.gpu_name,
             "dtype": str(engine.compute_dtype), "torch": engine.torch.__version__, "transformers": engine.transformers_version,
             "load_seconds": engine.load_seconds, "probe": probe, "backends_requested": parse_str_list(args.backends),
             "backends_run": backends, "backends_skipped": skipped, "prepare_errors": prepare_errors,
             "vocab_size": vocab_size, "stop_ids": stop_ids, "caps": caps, "modes": modes, "scenario_ids": [s["id"] for s in scenarios],
-            "minimal_schema": minimal_schema("duo"), "note": "Real constrained-decoding package comparison; existing self-made SchemaFsm prior evidence A4-G10-REPAIR-001 referenced separately. No forced JSON repair; cap truncation/timeout failures counted."}
+            "minimal_schema": minimal_schema("duo"), "warmup": warmup_records, "note": "Real constrained-decoding package comparison; existing self-made SchemaFsm prior evidence A4-G10-REPAIR-001 referenced separately. No forced JSON repair; cap truncation/timeout failures counted."}
     meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     done = 0; guard_stopped = False
     for b in backends:
