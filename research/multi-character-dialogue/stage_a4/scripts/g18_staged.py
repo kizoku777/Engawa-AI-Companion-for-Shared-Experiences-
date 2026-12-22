@@ -242,6 +242,28 @@ def compute_metrics(rows: list[dict[str, Any]]) -> dict[str, Any]:
     timeouts = sum(1 for r in rows if r.get("timeout"))
     truncated = sum(1 for r in rows if r.get("truncated"))
     thinking_leak = sum(1 for r in rows if row_has_thinking_leak(r))
+
+    def _reason_present(r: dict[str, Any], *needles: str) -> bool:
+        reasons = r.get("failure_reasons") or []
+        return any(any(n in str(x) for n in needles) for x in reasons)
+
+    filler_or_meaningless = sum(
+        1 for r in rows
+        if _reason_present(r, "meaningless_filler", "lt2_meaningful") or r.get("all_events_meaningful") is False
+    )
+    strict_parse_invalid = sum(
+        1 for r in rows
+        if _reason_present(r, "strict_parse_invalid", "strict_parse") or r.get("strict_parse_valid") is False
+    )
+    incomplete_last = sum(1 for r in rows if _reason_present(r, "last_utterance_incomplete"))
+    # Forced JSON closure is never performed. A json_min row that would have
+    # required forced closure (invalid/unclosed JSON or cap truncation) is
+    # reported here and counted as failure/truncation by the parser.
+    forced_closure_required = sum(
+        1 for r in rows
+        if str(r.get("format") or "") == "json_min"
+        and (r.get("strict_parse_valid") is False or bool(r.get("truncated")) or _reason_present(r, "strict_parse_invalid"))
+    )
     user_q_rows = [r for r in rows if r.get("user_question_present") or r.get("user_question")]
     user_reply_vals = [_val(r, "user_reply_heuristic") for r in user_q_rows]
     user_reply_vals = [v for v in user_reply_vals if v is not None]
@@ -261,6 +283,14 @@ def compute_metrics(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "timeout_rate": rate(timeouts, n) if n else None,
         "truncated": truncated,
         "truncated_rate": rate(truncated, n) if n else None,
+        "filler_or_meaningless_count": filler_or_meaningless,
+        "filler_or_meaningless_rate": rate(filler_or_meaningless, n) if n else None,
+        "strict_parse_invalid_count": strict_parse_invalid,
+        "strict_parse_invalid_rate": rate(strict_parse_invalid, n) if n else None,
+        "incomplete_last_utterance_count": incomplete_last,
+        "incomplete_last_utterance_rate": rate(incomplete_last, n) if n else None,
+        "forced_json_closure_required_count": forced_closure_required,
+        "forced_json_closure_required_rate": rate(forced_closure_required, n) if n else None,
         "thinking_leak_count": thinking_leak,
         "thinking_leak_rate": rate(thinking_leak, n) if n else None,
         "strict_success_count": strict_success,
@@ -526,7 +556,13 @@ def evaluate_expand(rows: list[dict[str, Any]], prereg: dict[str, Any],
             c["cap"], fmt_i, mode_i,
         )
     passing = [c for c in candidates if c["pass_all_gates"]]
-    best = min(passing, key=pref_key) if passing else (min(candidates, key=pref_key) if candidates else None)
+    # Frozen prereg: when no config passes, pick the lowest full-P95 diagnostic
+    # config only among configs satisfying failure_rate <= 0.10 (verdict FAIL).
+    diagnostic_pool = [
+        c for c in candidates
+        if c.get("failure_rate") is not None and float(c["failure_rate"]) <= 0.10
+    ]
+    best = min(passing, key=pref_key) if passing else (min(diagnostic_pool, key=pref_key) if diagnostic_pool else None)
     complete = len(rows) >= int(cfg["expected_requests"]) or bool(early_stop_info and early_stop_info.get("stop_higher_caps"))
     verdict = "PASS" if (passing and complete) else ("FAIL" if complete else ("FAIL_BUDGET_STOP" if stopped_by_budget else "INCOMPLETE"))
     return {
@@ -569,7 +605,12 @@ def summarize_e2_methods(rows: list[dict[str, Any]]) -> dict[str, Any]:
         uq = [r for r in rs if r.get("user_question_present") or r.get("priority_reply_ok") or r.get("user_reply_heuristic") is not None]
         urep = [_val(r, "user_reply_heuristic") for r in uq]
         urep = [v for v in urep if v is not None]
-        success = sum(1 for r in rs if r.get("method_success", r.get("strict_success")) and not row_single_mode_speaker_violation(r))
+        success = sum(
+            1 for r in rs
+            if r.get("method_success", r.get("strict_success"))
+            and not row_single_mode_speaker_violation(r)
+            and not row_has_thinking_leak(r)
+        )
         timeouts = sum(1 for r in rs if r.get("timeout"))
         out[method] = {
             "n": n,
@@ -624,13 +665,22 @@ def evaluate_e2(rows: list[dict[str, Any]], prereg: dict[str, Any],
                           "actual": actual, "passed": _compare(actual, g["op"], g["threshold"]),
                           "group": g.get("group")})
         ok = all(g["passed"] for g in gates)
-        # A method without any interrupt samples cannot pass event-interrupt criteria; non-event
-        # methods can still be eligible only if they are event methods? G18 requires interrupt
-        # <=100ms, so only methods with interrupt samples qualify as E2 winner.
+        # Frozen prereg e2.winner_selection: non-event methods may be eligible
+        # (ranked with non-event interrupt=inf); event methods must pass the
+        # interrupt gates, which also requires actual interrupt samples.
         has_interrupt = stats.get("interrupt_samples", 0) > 0
-        eligible_winner = bool(ok and has_interrupt)
-        method_evals[method] = {"eligible": eligible_winner, "pass_gates_excluding_has_interrupt": ok,
-                                "has_interrupt_samples": has_interrupt, "gates": gates, "stats": stats}
+        eligible_winner = bool(ok and (method not in event_methods or has_interrupt))
+        if method in event_methods and not has_interrupt:
+            reason = "event_method_missing_interrupt_samples"
+        elif not ok:
+            reason = "gates_failed"
+        else:
+            reason = "eligible"
+        method_evals[method] = {
+            "eligible": eligible_winner, "reason": reason,
+            "pass_gates_excluding_has_interrupt": ok,
+            "has_interrupt_samples": has_interrupt, "gates": gates, "stats": stats,
+        }
         if eligible_winner:
             eligible.append((method, stats))
     def rank_key(item):

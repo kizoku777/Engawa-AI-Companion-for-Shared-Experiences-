@@ -276,6 +276,42 @@ class TestExpandGates(unittest.TestCase):
         self.assertEqual(ev["verdict"], "PASS")  # cap24 config passes; early stop at 48 expected
         self.assertEqual(ev["best_config"]["cap"], 24)
 
+    def test_expand_fail_diagnostic_requires_failure_rate_le_010(self):
+        rows = self.make_expand_rows([24], {24: 3600.0})
+        for r in rows:
+            r["failure"] = True
+            r["strict_success"] = False
+        ev = G.evaluate_expand(rows, self.prereg, early_stop_info={"stop_higher_caps": True, "cap": 24})
+        self.assertEqual(ev["verdict"], "FAIL")
+        self.assertIsNone(ev["best_config"])
+        # With low failure rate, lowest full-P95 config is kept for diagnostics only.
+        rows_ok = self.make_expand_rows([24], {24: 3600.0})
+        ev2 = G.evaluate_expand(rows_ok, self.prereg, early_stop_info={"stop_higher_caps": True, "cap": 24})
+        self.assertEqual(ev2["verdict"], "FAIL")
+        self.assertIsNotNone(ev2["best_config"])
+        self.assertEqual(ev2["best_config"]["cap"], 24)
+
+    def test_screen_metrics_report_filler_and_forced_json_closure_rates(self):
+        rows = [
+            make_row(fmt="custom", raw="A|うん。", events=[
+                {"speaker": "A", "text": "うん", "meaningful": False, "complete": True},
+                {"speaker": "A", "text": "うん。", "meaningful": False, "complete": True},
+            ], failure_reasons=["meaningless_filler_or_empty", "lt2_meaningful_utterances"],
+                quality={"repetition_flag": False, "screen_grounded_heuristic": False,
+                         "user_reply_heuristic": False, "mean_chars": 3.0}),
+            make_row(fmt="json_min", raw='{"e":[{"s":"A","t":"途中', failure_reasons=["truncated", "strict_parse_invalid"],
+                     truncated=True, strict_parse_valid=False),
+            make_row(fmt="ndjson", raw='{"s":"A","t":"ok"}\n{"s":"A"', failure_reasons=["strict_parse_invalid"],
+                     strict_parse_valid=False),
+        ]
+        m = G.compute_metrics(rows)
+        self.assertEqual(m["filler_or_meaningless_count"], 1)
+        self.assertAlmostEqual(m["filler_or_meaningless_rate"], 0.3333, places=4)
+        self.assertEqual(m["strict_parse_invalid_count"], 2)
+        self.assertEqual(m["forced_json_closure_required_count"], 1)
+        self.assertAlmostEqual(m["forced_json_closure_required_rate"], 0.3333, places=4)
+        self.assertEqual(m["incomplete_last_utterance_count"], 0)
+
 
 class TestE2AndReview(unittest.TestCase):
     @classmethod
@@ -317,13 +353,33 @@ class TestE2AndReview(unittest.TestCase):
         self.assertEqual(ev_prov["verdict"], "PASS_PROVISIONAL")
 
     def test_e2_interrupt_fail_and_incomplete(self):
+        # Frozen prereg e2.winner_selection: event methods fail interrupt gates
+        # here, but non-event A-D pass all method gates and remain eligible
+        # (ranked with non-event interrupt=inf); D wins the A-D tie-break.
         rows = self.make_e2_rows(interrupt=180.0)
         ev = G.evaluate_e2(rows, self.prereg)
-        self.assertEqual(ev["verdict"], "FAIL")
-        self.assertIsNone(ev["winner_method"])
+        self.assertEqual(ev["verdict"], "PASS")
+        self.assertEqual(ev["eligible_methods"], ["A", "B", "C", "D"])
+        self.assertEqual(ev["winner_method"], "D")
+        self.assertFalse(ev["method_evals"]["E"]["eligible"])
+        self.assertEqual(ev["method_evals"]["E"]["reason"], "gates_failed")
         rows_inc = self.make_e2_rows(interrupt=60.0, incomplete_method="G")
         ev_inc = G.evaluate_e2(rows_inc, self.prereg)
         self.assertEqual(ev_inc["verdict"], "INCOMPLETE")
+
+    def test_e2_fail_when_all_methods_fail_and_thinking_leak_excluded(self):
+        rows = self.make_e2_rows(interrupt=60.0, success=False)
+        ev = G.evaluate_e2(rows, self.prereg)
+        self.assertEqual(ev["verdict"], "FAIL")
+        self.assertIsNone(ev["winner_method"])
+        rows_leak = self.make_e2_rows(interrupt=60.0)
+        for r in rows_leak:
+            if r["e2_method"] == "G" and r["scenario_id"] == "lat_001" and r["mode"] == "duo":
+                r["raw"] = "\n".join(["A|", "hidden"]) + "\nA|ok"
+                r["thinking_leak"] = True
+        s = G.summarize_e2_methods(rows_leak)
+        self.assertEqual(s["G"]["method_success_count"], 7)
+        self.assertGreater(s["G"]["thinking_leak_rate"], 0.0)
 
     def test_e2_summary_normalizes_runner_method_labels(self):
         rows = [
