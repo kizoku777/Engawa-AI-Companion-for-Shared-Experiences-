@@ -238,6 +238,83 @@ public class PrivacySanitizerTest {
         assertTrue("card finding present", hasKind(f, "CARD"));
     }
 
+    @Test public void nonJpLocalAndDotSeparatedPhonesAreRedactedAsPhone() {
+        String[] phones = {
+                "415-555-2671",
+                "(415) 555-2671",
+                "415 555 2671",
+                "415.555.2671",
+                "415.555.2671.",
+                "090.1234.5678",
+                "090.1234.5678.",
+                "Call me at 415.555.2671.",
+                "連絡先 090.1234.5678.",
+                "03.1234.5678",
+                "tel 4155552671",
+                "phone: 4155552671",
+                "call 4155552671",
+                "電話 4155552671",
+                "4155552671 に電話する",
+                "４１５．５５５．２６７１",
+                "０９０．１２３４．５６７８"
+        };
+        for (String phone : phones) {
+            List<PrivacySanitizer.Finding> f = PrivacySanitizer.findings(phone);
+            assertEquals("phone should be the only finding: " + phone, 1, f.size());
+            assertEquals("kind must be PHONE: " + phone, "PHONE", f.get(0).kind().name());
+            String redacted = PrivacySanitizer.redact(phone);
+            assertTrue("phone must be redacted: " + phone, redacted.contains("[REDACTED_PHONE]"));
+            assertEquals("redaction must be idempotent: " + phone, redacted, PrivacySanitizer.redact(redacted));
+            assertFalse("markers alone must not be re-flagged: " + phone,
+                    PrivacySanitizer.containsSensitive(redacted));
+        }
+        String mixed = "連絡先 415-555-2671 / (415) 555-2671 / 090.1234.5678 / 090-1234-5678 / +1 (415) 555-2671";
+        String redacted = PrivacySanitizer.redact(mixed);
+        assertFalse(redacted.contains("415-555"));
+        assertFalse(redacted.contains("555-2671"));
+        assertFalse(redacted.contains("090.1234"));
+        assertFalse(redacted.contains("090-1234"));
+        assertTrue(redacted.contains("[REDACTED_PHONE]"));
+        assertEquals("mixed phone redaction is idempotent", redacted, PrivacySanitizer.redact(redacted));
+        assertFalse("markers alone must not be re-flagged", PrivacySanitizer.containsSensitive(redacted));
+    }
+
+    @Test public void decimalsDatesIpVersionsAndUnlabeledCompactNumbersStayUnchanged() {
+        String[] safe = {
+                "0.1234567890",
+                "3.14159265",
+                "3.141592653589793",
+                "2026.12.20",
+                "20261220",
+                "2026-12-20",
+                "192.168.0.1",
+                "127.0.0.1",
+                "version 1.2.3",
+                "version 10.12.3456",
+                "turn:1734567890123456789",
+                "2026-12-20T12:34:56",
+                "score: 12 - 7",
+                "10 20 30 40 50",
+                "4155552671",
+                "order 4155552671",
+                "phone: 482913",
+                "0.1234.5678",
+                "415.555.2671.2",
+                "090.1234.5678.9"
+        };
+        for (String text : safe) {
+            assertFalse("must not be sensitive: " + text, PrivacySanitizer.containsSensitive(text));
+            assertEquals("must stay unchanged: " + text, text, PrivacySanitizer.redact(text));
+        }
+        // Existing JP domestic, + international and MyNumber contracts remain intact.
+        assertTrue(PrivacySanitizer.findings("090-1234-5678").stream()
+                .anyMatch(f -> f.kind().name().equals("PHONE")));
+        assertTrue(PrivacySanitizer.findings("+1 (415) 555-2671").stream()
+                .anyMatch(f -> f.kind().name().equals("PHONE")));
+        assertTrue(PrivacySanitizer.findings("1234 5678 9012").stream()
+                .anyMatch(f -> f.kind().name().equals("MY_NUMBER")));
+    }
+
     @Test public void nullBlankAndTinyInputsAreSafe() {
         assertEquals("", PrivacySanitizer.redact(null));
         assertEquals("", PrivacySanitizer.redact("   "));

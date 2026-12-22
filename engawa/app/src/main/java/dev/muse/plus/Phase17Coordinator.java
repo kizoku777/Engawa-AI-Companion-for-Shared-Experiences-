@@ -906,9 +906,47 @@ final class Phase17Coordinator {
     }
 
     private static List<RecallView> recallCanonical(Store store, String query, int limit, long now) {
+        return recallCanonical(store, query, "", limit, now);
+    }
+
+    /**
+     * Normalizes a caller-supplied title/work key the same way stored {@code entries.work_key} values are
+     * normalized, so chat recall and canonical shared-experience entries share one stable scope key.
+     */
+    static String recallWorkKey(String workKey) {
+        return MemoryKeys.workKey(workKey == null ? "" : workKey);
+    }
+
+    /**
+     * Keeps current-work hits first and uses cross-work hits only as bounded fallback slots. Duplicate
+     * entry ids or normalized texts are collapsed so fallback cannot repeat a scoped memory or push it out.
+     */
+    static List<RecallView> mergeScopedRecall(List<RecallView> scoped, List<RecallView> fallback, int limit) {
+        if (limit <= 0) return List.of();
         List<RecallView> out = new ArrayList<>();
-        if (store == null || query == null || query.strip().length() < 2 || limit <= 0) return out;
-        for (SharedExperienceMemory.Recalled r : SharedExperienceMemory.recall(store, query, "", now, limit)) {
+        Set<Long> seenIds = new LinkedHashSet<>();
+        Set<String> seenTexts = new LinkedHashSet<>();
+        appendRecallViews(out, scoped, seenIds, seenTexts, limit);
+        appendRecallViews(out, fallback, seenIds, seenTexts, limit);
+        return out;
+    }
+
+    private static void appendRecallViews(List<RecallView> out, List<RecallView> input, Set<Long> seenIds,
+                                         Set<String> seenTexts, int limit) {
+        if (input == null) return;
+        for (RecallView r : input) {
+            if (out.size() >= limit) return;
+            if (r == null) continue;
+            if (!seenIds.add(r.id())) continue;
+            if (!seenTexts.add(normalizeRecallText(r.text()))) continue;
+            out.add(r);
+        }
+    }
+
+    private static List<RecallView> toRecallViews(List<SharedExperienceMemory.Recalled> recalled) {
+        List<RecallView> out = new ArrayList<>();
+        if (recalled == null) return out;
+        for (SharedExperienceMemory.Recalled r : recalled) {
             SharedExperienceMemory.Stored m = r.memory();
             String body = m.body() == null ? "" : m.body();
             String prefix = "[" + m.kind().label + "] ";
@@ -916,6 +954,21 @@ final class Phase17Coordinator {
             out.add(new RecallView(m.id(), clean, m.workKey() == null ? "" : m.workKey(), m.kind().label));
         }
         return out;
+    }
+
+    /**
+     * Recalls shared experiences, using the current work scope first when {@code workKey} normalizes to a
+     * non-empty key and filling any remaining slots from the unscoped lexical recall as cross-work fallback.
+     * Deletion/tombstone fail-closed checks and the relevance floor remain inside SharedExperienceMemory.recall.
+     */
+    private static List<RecallView> recallCanonical(Store store, String query, String workKey, int limit, long now) {
+        if (store == null || query == null || query.strip().length() < 2 || limit <= 0) return List.of();
+        String scope = recallWorkKey(workKey);
+        List<RecallView> scoped = scope.isEmpty() ? List.of()
+                : toRecallViews(SharedExperienceMemory.recall(store, query, scope, now, limit));
+        if (scoped.size() >= limit) return mergeScopedRecall(scoped, List.of(), limit);
+        List<RecallView> fallback = toRecallViews(SharedExperienceMemory.recall(store, query, "", now, limit));
+        return mergeScopedRecall(scoped, fallback, limit);
     }
 
     // ------------------------------------------------------------------ prompt context (no extra API calls)
@@ -1027,7 +1080,7 @@ final class Phase17Coordinator {
     static String chatPromptContext(Store store, String query, String workKey, long nowMs) {
         if (store == null || !Phase17Flags.optIn(store)) return "";
         try {
-            List<RecallView> recalls = recallCanonical(store, query, 4, nowMs);
+            List<RecallView> recalls = recallCanonical(store, query, workKey, 4, nowMs);
             String recall = recallSection(recalls, "[共有体験の記憶（参考・未確認、閲覧は同意ではない）]", 90, 560);
             PersonalityEvolution p = new PersonalityEvolution();
             List<PersonalityEvolution.Event> events = new ArrayList<>();

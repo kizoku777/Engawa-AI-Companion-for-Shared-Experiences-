@@ -175,6 +175,73 @@ public class Phase18MemoryPersonalityJvmTest {
         assertTrue(Phase17Coordinator.joinSections(List.of("", "  "), 900).isEmpty());
     }
 
+    @Test public void workScopedRecallNormalizesKeyLikeStoredMemoryKeys() {
+        String title = "星降るアニメ 第3話";
+        String scoped = Phase17Coordinator.recallWorkKey(title);
+        assertEquals(MemoryKeys.workKey(title), scoped);
+        assertEquals(MemoryKeys.workKey("星降るアニメ"), scoped);
+        assertEquals("nearest stable key survives whitespace/case", Phase17Coordinator.recallWorkKey("  星降るアニメ  "), scoped);
+        assertEquals("", Phase17Coordinator.recallWorkKey(null));
+        assertEquals("", Phase17Coordinator.recallWorkKey("   "));
+    }
+
+    @Test public void scopedRecallPrioritizesCurrentWorkAndBoundsCrossWorkFallback() {
+        List<Phase17Coordinator.RecallView> scoped = List.of(
+                new Phase17Coordinator.RecallView(10, "灯台の約束の話を現在作品で確認した", "星降るアニメ", "会話"),
+                new Phase17Coordinator.RecallView(11, "現在作品の二つ目の場面", "星降るアニメ", "会話"));
+        List<Phase17Coordinator.RecallView> fallback = List.of(
+                new Phase17Coordinator.RecallView(11, "現在作品の二つ目の場面", "星降るアニメ", "会話"),
+                new Phase17Coordinator.RecallView(20, "灯台の約束の話を別作品でも確認した", "港の物語", "Web"),
+                new Phase17Coordinator.RecallView(21, "灯台の約束の話を別作品でも確認した！", "港の物語", "Web"),
+                new Phase17Coordinator.RecallView(22, "三つ目の関連する作品跨ぎ記憶", "海辺の物語", "Web"),
+                new Phase17Coordinator.RecallView(23, "四つ目の関連する作品跨ぎ記憶", "山の物語", "Web"));
+
+        List<Phase17Coordinator.RecallView> capped = Phase17Coordinator.mergeScopedRecall(scoped, fallback, 4);
+        assertEquals(4, capped.size());
+        assertEquals(10, capped.get(0).id());
+        assertEquals(11, capped.get(1).id());
+        assertEquals(20, capped.get(2).id());
+        assertEquals(22, capped.get(3).id());
+        assertEquals("current-work hits stay first", "星降るアニメ", capped.get(0).workKey());
+        assertEquals("星降るアニメ", capped.get(1).workKey());
+        assertTrue("duplicate ids and normalized duplicate texts are dropped",
+                capped.stream().noneMatch(r -> r.id() == 21 || r.id() == 23));
+
+        List<Phase17Coordinator.RecallView> scopedOnly = Phase17Coordinator.mergeScopedRecall(scoped, fallback, 2);
+        assertEquals("scoped hits fill the cap before fallback", 2, scopedOnly.size());
+        assertEquals(10, scopedOnly.get(0).id());
+        assertEquals(11, scopedOnly.get(1).id());
+        assertTrue(Phase17Coordinator.mergeScopedRecall(scoped, fallback, 0).isEmpty());
+    }
+
+    @Test public void scopedRecallWithNoCurrentWorkFallsBackToBoundedRelevantHits() {
+        List<Phase17Coordinator.RecallView> fallback = List.of(
+                new Phase17Coordinator.RecallView(30, "灯台の話", "港の物語", "Web"),
+                new Phase17Coordinator.RecallView(31, "二つ目の話", "海辺の物語", "Web"),
+                new Phase17Coordinator.RecallView(32, "三つ目の話", "山の物語", "Web"));
+        List<Phase17Coordinator.RecallView> out = Phase17Coordinator.mergeScopedRecall(List.of(), fallback, 2);
+        assertEquals(2, out.size());
+        assertEquals(30, out.get(0).id());
+        assertEquals(31, out.get(1).id());
+    }
+
+    @Test public void scopedFallbackPromptSectionsStayWithinExistingCaps() {
+        List<Phase17Coordinator.RecallView> scoped = new ArrayList<>();
+        for (int i = 0; i < 3; i++) {
+            scoped.add(new Phase17Coordinator.RecallView(i + 1,
+                    "現在作品の長い共有体験の要約その" + i + " " + "説明".repeat(90), "星降るアニメ", "会話"));
+        }
+        List<Phase17Coordinator.RecallView> fallback = List.of(new Phase17Coordinator.RecallView(9,
+                "別作品の関連する共有体験 " + "詳細".repeat(90), "港の物語", "Web"));
+        List<Phase17Coordinator.RecallView> merged = Phase17Coordinator.mergeScopedRecall(scoped, fallback, 4);
+        String recall = Phase17Coordinator.recallSection(merged,
+                "[共有体験の記憶（参考・未確認、閲覧は同意ではない）]", 90, 560);
+        String context = Phase17Coordinator.joinSections(List.of(recall, "[性格: 落ち着いた相棒]"), 800);
+        assertTrue("recall section stays within the 560-char cap", recall.length() <= 560);
+        assertTrue("chat prompt context stays within the 800-char cap", context.length() <= 800);
+        assertTrue(recall.contains("現在作品の長い共有体験"));
+    }
+
     // ------------------------------------------------------------------ inside joke deletion / rejection
 
     @Test public void explicitJokeRejectionIsPermanentAcrossTime() {

@@ -2,12 +2,15 @@
   "current_product_status": {
     "as_of": "2026-12-21 JST",
     "canonical_branch": "main",
-    "product_baseline": "38c044baf6055791f667dd92d2d71b284ea43e3b",
+    "product_baseline": "0c027390cbf95728ce527a886decdae35a83a698",
     "merged_prs": [
       22,
       24,
       29,
-      33
+      33,
+      34,
+      35,
+      37
     ],
     "implementation": "integrated_through_phase19",
     "proxy_answerable_accuracy": {
@@ -18,8 +21,52 @@
     "proxy_all_domains_90pct": true,
     "milestone_1_real_device_human_acceptance": "pending_not_achieved",
     "milestone_issue": 26,
-    "main_ci_run": 50729300988,
-    "main_ci_status": "success",
+    "main_ci_run": 50734115746,
+    "main_ci_status": "failure_external_maven_central_429_not_code",
+    "main_ci_head": "cf5f455aeecb0b90a491b578082916a37890054f",
+    "main_ci_note": "Latest main code-merge CI observed: run 50734115746 at cf5f455 failed on Maven Central HTTP 429 external dependency fetch; PR #37/0c02739 is docs-only. PR #36 (Draft) CI run 50783874133 at e05cf68 is green for debug-apk/android-tests/upgrade-from-051 (earlier runs 50756399997 at 5f73dba and 50759799424 at cd367f2 also green); confirm main CI green after the next code-bearing main merge/re-run.",
+    "main_ci_last_success_runs": [
+      {
+        "run": 50732462153,
+        "head": "c361391dc7a5fe362fe5549c2dcb80ac5da42f39",
+        "conclusion": "success"
+      },
+      {
+        "run": 50729300988,
+        "head": "38c044baf6055791f667dd92d2d71b284ea43e3b",
+        "conclusion": "success"
+      }
+    ],
+    "pr_state_observed": {
+      "as_of": "2026-12-21 JST",
+      "merged": [
+        33,
+        34,
+        35,
+        37
+      ],
+      "open": [
+        {
+          "number": 36,
+          "draft": true,
+          "mergeable": "MERGEABLE",
+          "merge_state_status": "CLEAN",
+          "ci_run": 50783874133,
+          "ci_conclusion": "success",
+          "head": "e05cf683ea60c0d90aecb97c5ee7035f3c767723"
+        },
+        {
+          "number": 3,
+          "draft": false
+        }
+      ],
+      "closed": [
+        30,
+        25,
+        23,
+        32
+      ]
+    },
     "release_freeze": true,
     "experimental_defaults": "LEGACY/debug-only default OFF; DISTILLED disabled",
     "monthly_budget_guard_jpy": 500,
@@ -30,10 +77,107 @@
       "approved live billing reconciliation; release signing and owner decision"
     ],
     "autonomous_ledger_issue": 31,
-    "notice": "This current status supersedes historical unmerged/draft statuses in older snapshots; those records are retained as evidence."
+    "integration_candidate": {
+      "branch": "integration/engawa-auto-a9bf6034-c1",
+      "base_main": "c361391dc7a5fe362fe5549c2dcb80ac5da42f39",
+      "synced_main": "0c027390cbf95728ce527a886decdae35a83a698",
+      "synced_main_contains": [
+        "cf5f455aeecb0b90a491b578082916a37890054f (PR #35)",
+        "06de837c63c0cedd9c0feff8bc2cfcb5db0359bf / 0c02739 (PR #37)"
+      ],
+      "sync_branch": "t3/sync-pr36-latest-main",
+      "pr_number": 36,
+      "head_commit": "e05cf683ea60c0d90aecb97c5ee7035f3c767723",
+      "status": "open_draft_pr_not_merged_owner_approval_pending",
+      "pr_state": "OPEN Draft / MERGEABLE / CLEAN",
+      "ci_run": 50783874133,
+      "ci_conclusion": "success",
+      "ci_jobs": {
+        "debug-apk": "pass",
+        "upgrade-from-051": "pass",
+        "android-tests": "pass: 130 tests = 109 passed / 0 failed / 21 skipped on runs 50759799424 (cd367f2) and 50783874133 (e05cf68); earlier run 50756399997 (5f73dba) also 109/0/21; historical pre-repair run 50753853721 on 16dc342 was 108 passed / 1 failed / 21 skipped (mockOverlay timeout) and run 50734277569 on 63c6e04 was 106 passed / 1 failed / 21 skipped; fix branch run 50751146502 was 110 passed / 0 failed / 18 skipped (128 tests)",
+        "release-signed-apk": "skipped",
+        "eval_run_50783867416": "skipped"
+      },
+      "approved_branches": [
+        "t3/sanitize-phone-detection@6cf96a01dafc05c114c3fd16c7145614d05a57ca",
+        "t3/stage15-temporal-grounding@28a10867a7f2116b058eda1d56fdf7b7fba4511b",
+        "t3/fix-android-tests-timeout-1@525562c0e748c0276fd13c4d380cf61fe0e0a051",
+        "t3/sync-pr36-latest-main@fc810972eaa22537a8c883e8ffc800c4d78930b1",
+        "t3/workkey-scoped-memory-recall@503230661b0ebc439c721dbba3feb3d1ce6e7566"
+      ],
+      "local_verification": "Cycle 1: JDK17/JDK21 full JVM 154 suites / 864 tests; Cycle 2 integrated: JDK17 full JVM 154 suites / 868 tests / 0 failures / 0 errors / 0 skipped + compileDebugAndroidTestJavaWithJavac success; JDK21 targeted 5 suites / 71 tests / 0 failures + AndroidTest compile success; lintDebug 0 errors / 51 warnings; Cycle 3 repair re-verification on 5f73dba: JDK17 full JVM 154 suites / 868 tests / 0 failures / 0 errors / 0 skipped + AndroidTest compile success, JDK21 targeted 5 suites / 71 tests / 0 failures + AndroidTest compile success, screen-fixture assembleDebug success, git diff --check exit 0; AndroidTest compile only locally (not executed); proxy unchanged X 0.9429 / YouTube 0.9424 / Web 0.9571 (synthetic JVM DOM-proxy only)",
+      "doc_updates": "2026-12-21 Cycle 3 repair: audit found PR #36 head 16dc342 did not have approved t3/fix-android-tests-timeout-1 0996d41/525562c as ancestors and post-push run 50753853721 failed android-tests, contradicting Cycle 2 docs. Merged 525562c with --no-ff merge commit 3d19e4f on top of preserved 16dc342 (no rewrite/force/rebase), stripped trailing whitespace from four cycle-2 logs in 5f73dba, verified ancestry 525562c/0996d41 exit 0 and git diff --check exit 0; mockOverlay v3 fixture now uses Reader separateLines with visible source URL/Web category and grounded-body assertion, existing assertions and Stage15 uncertain suppression/product code unchanged; post-repair PR #36 CI run 50756399997 success (android-tests 130 tests = 109 passed / 0 failed / 21 skipped); docs/PR body corrected to measured facts; subsequent readiness docs commit e05cf68 passed CI run 50783874133; final whitespace/docs follow-up strips trailing whitespace from three new readiness docs and records runs 50759799424/50783874133 so git diff --check origin/main..HEAD exits 0",
+      "cycle2_integration": {
+        "pr_branch": "integration/engawa-auto-a9bf6034-c1",
+        "pre_cycle2_head": "63c6e0454d20418ca77ca062dd5c8edca9686b8a",
+        "merged_branches": [
+          "t3/fix-android-tests-timeout-1@525562c0e748c0276fd13c4d380cf61fe0e0a051",
+          "t3/sync-pr36-latest-main@fc810972eaa22537a8c883e8ffc800c4d78930b1",
+          "t3/workkey-scoped-memory-recall@503230661b0ebc439c721dbba3feb3d1ce6e7566"
+        ],
+        "branch_ci_evidence": "workflow_dispatch run 50751146502 on t3/fix-android-tests-timeout-1 @ 525562c: all jobs success; android-tests 110 passed / 0 failed / 18 skipped (128 total)",
+        "local_tests": "JDK17 full JVM 154 suites / 868 tests / 0 failures / 0 errors / 0 skipped; JDK21 targeted 5 suites / 71 tests / 0 failures; compileDebugAndroidTestJavaWithJavac success on both; lintDebug 0 errors / 51 warnings",
+        "android_instrumentation": "not executed locally (no emulator/physical device); Phase17DeviceTest new scoping/fallback/deletion tests compiled only",
+        "ci_status": "success_run_50756399997_after_cycle3_repair"
+      },
+      "cycle3_repair": {
+        "merge_commit": "3d19e4f9faac9dcbf4cce43bbd0dcdfa29339b78",
+        "merge_parents": [
+          "16dc34202f6a871a5ba1969a9dcd7d0693365a28",
+          "525562c0e748c0276fd13c4d380cf61fe0e0a051"
+        ],
+        "whitespace_commit": "5f73dbabade37f8f9b1b19ba8f52735d6039b26f",
+        "ancestry_525562c": "exit 0",
+        "ancestry_0996d41": "exit 0",
+        "diff_check": "git diff --check origin/main..5f73dba exit 0",
+        "ci_run": 50756399997,
+        "ci_conclusion": "success",
+        "android_tests": "130 tests = 109 passed / 0 failed / 21 skipped; screen fixture passed; periodic captions passed",
+        "baseline_ci_run": 50753853721,
+        "baseline_failure": "android-tests 108 passed / 1 failed / 21 skipped (mockOverlay timeout) on 16dc342",
+        "note": "Existing 16dc342 head was not rewritten; no force push/rebase; whitespace-only log cleanup.",
+        "subsequent_ci_runs": [
+          {"run": 50759799424, "head": "cd367f245f96d7c592cf13b54e33cf7eb94314ea", "conclusion": "success"},
+          {"run": 50783874133, "head": "e05cf683ea60c0d90aecb97c5ee7035f3c767723", "conclusion": "success"}
+        ]
+      },
+      "unresolved": [
+        "main merge / owner approval pending; Draft PR only",
+        "PR #36 docs/readiness heads cd367f2 (run 50759799424) and e05cf68 (run 50783874133) succeeded (android-tests 130 tests = 109 passed / 0 failed / 21 skipped); final whitespace/docs follow-up commit after e05cf68; final head CI recorded in PR #36 checks/body",
+        "main run 50734115746 failure is Maven Central HTTP 429 external transient (upgrade-from-051/android-tests), not code/test cause",
+        "Android instrumentation tests compile-only locally (emulator not used / no physical device); Phase17DeviceTest including new workKey scoping/fallback/deletion tests and Phase19SocialWebDeviceTest ran in PR #36 CI emulator runs 50756399997/50759799424/50783874133, not locally",
+        "workKey scoped recall verified by pure-JVM tests and source review plus device-test compilation; real Store end-to-end prompt and real API token reduction unmeasured",
+        "Stage15 duration range quarantine is API-limited and unconnected in product paths (no media duration source -> durationMs=0)",
+        "PrivacySanitizer representative non-JP shapes only; unlabeled compact non-JP 10-digit and other group shapes intentionally not detected",
+        "t3/pr33-ci-integration-readiness excluded (unapproved; stale PR status records)"
+      ],
+      "docs_readiness_files": [
+        "engawa/MAIN_MERGE_READINESS.md",
+        "engawa/FIRST_MILESTONE_CHECKLIST.md",
+        "engawa/UNINTEGRATED_AND_RISK_REGISTER.md"
+      ]
+    },
+    "notice": "This current status supersedes historical unmerged/draft statuses in older snapshots; those records are retained as evidence.",
+    "unintegrated_branch_candidates": [
+      {
+        "branch": "t3/b9812ac9",
+        "head": "f1ad30e238477aeda51c1a57efe38163ee0d3f9c",
+        "scope": "Phase16Reflection standalone ON wiring",
+        "status": "implemented/tested, not reviewed/integrated",
+        "classification": "D"
+      },
+      {
+        "branch": "t3/cde70336",
+        "head": "7b28932924d2cad4553d4ff8f61957e70a2c4e8d",
+        "scope": "Stage15 duration UI parsing product connection",
+        "status": "implemented/tested, not reviewed/integrated",
+        "classification": "D"
+      }
+    ]
   },
   "schema": "engawa-phase15-research-state-v1",
-  "updated": "2026-12-20",
+  "updated": "2026-12-21",
   "phase": "Phase 15 Privacy & Persistence Hardening",
   "branch": "fix/phase14-privacy-persistence",
   "worktree": "C:/Users/junca/AppData/Local/Temp/opencode/phase14-privacy-fix",
@@ -477,7 +621,7 @@
       "id": "PS-01",
       "severity": "High",
       "status": "fixed",
-      "summary": "Central PrivacySanitizer covers structured PII/secrets across storage/import/prompts/diary/logs/API boundary; current chat user_input preserved by design (UI warning UI/spec change); non-JP local phones without + and dot-separated phones not detected; bare generic code word not OTP; images governed by consent"
+      "summary": "Central PrivacySanitizer covers structured PII/secrets across storage/import/prompts/diary/logs/API boundary; current chat user_input preserved by design (UI warning UI/spec change); non-JP local phone representative forms (hyphen/paren/space 3-3-4) and dotted phone forms (JP 0-leading and non-JP 3.3.4) plus label-gated compact non-JP 10-digit are detected as of cycle-1 integration candidate branch (Draft, not merged); decimals/dates/IPv4/versions/timestamps remain excluded; unlabeled compact non-JP 10-digit and other group shapes remain intentionally undetected; bare generic code word not OTP; images governed by consent"
     },
     {
       "id": "PS-02",
@@ -545,7 +689,7 @@
     "Physical Motorola edge 40 validation (thermal/battery/RAM/real OCR/ASR/AudioPlaybackCapture/DRM/human evaluation)",
     "Schema v6 stable work_key/source_ids backfill and future derived-data implementation per PHASE15_MEMORY_DELETION_CONTRACT.md",
     "RR-03 bridge prefix unification and Ai.run routing before any DISTILLED network enablement (keep SHADOW debug-only/network-free)",
-    "Optional UX/spec items: warning for current user_input secrets, per-locale phone formats, decision on export redaction"
+    "Optional UX/spec items: warning for current user_input secrets, remaining per-locale phone shapes beyond representative non-JP forms, decision on export redaction"
   ],
   "phase14_snapshot": {
     "schema": "engawa-phase14-research-state-v1",

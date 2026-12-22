@@ -1,0 +1,74 @@
+{
+  "cycle": 2,
+  "agent": 3,
+  "task": "Phase17Coordinator.chatPromptContext workKey scoped recall wiring and cross-work regression",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "baseCommit": "0c027390cbf95728ce527a886decdae35a83a698",
+  "branch": "t3/workkey-scoped-memory-recall",
+  "changes": [
+    "chatPromptContext passes workKey to recallCanonical(store, query, workKey, 4, nowMs).",
+    "recallCanonical normalizes workKey with MemoryKeys.workKey (recallWorkKey), recalls current-work memories first through SharedExperienceMemory.recall with the work filter, and fills only remaining slots from unscoped lexical recall as cross-work fallback.",
+    "mergeScopedRecall preserves scoped-first order and deduplicates by entry id and normalized recall text under the existing limit.",
+    "JVM tests added for work-key normalization, scoped-first ordering, bounded fallback, dedupe and 560/800-char caps.",
+    "Real-Store Phase17DeviceTest tests added (compile-verified) for scoped priority with cross-work fallback, unrelated exclusion, normalized episode suffix key, LEGACY/SHADOW empty contract, deletion/tombstone and consent withdrawal."
+  ],
+  "before": {
+    "behavior": "chatPromptContext ignored workKey; recallCanonical always called SharedExperienceMemory.recall(store, query, \"\", now, limit).",
+    "jvmTests": {
+      "Phase18MemoryPersonalityJvmTest": 12,
+      "fullSuites": 153,
+      "fullTests": 852
+    },
+    "deviceTests": 6
+  },
+  "after": {
+    "jvmTests": {
+      "Phase18MemoryPersonalityJvmTest": {
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "fullSuites": 153,
+      "fullTests": 856,
+      "fullFailures": 0,
+      "fullErrors": 0,
+      "fullSkipped": 0
+    },
+    "deviceTests": 8,
+    "commands": [
+      {
+        "jdk": "17.0.20.1",
+        "command": ".\\gradlew.bat --offline --no-daemon :app:testDebugUnitTest --tests dev.muse.plus.Phase18MemoryPersonalityJvmTest :app:compileDebugAndroidTestJavaWithJavac",
+        "result": "BUILD SUCCESSFUL; Phase18MemoryPersonalityJvmTest 16 tests, 0 failures",
+        "log": "targeted-jvm-jdk17.log"
+      },
+      {
+        "jdk": "21.0.7",
+        "command": ".\\gradlew.bat --offline --no-daemon :app:testDebugUnitTest --tests dev.muse.plus.Phase18MemoryPersonalityJvmTest :app:compileDebugAndroidTestJavaWithJavac",
+        "result": "BUILD SUCCESSFUL; Phase18MemoryPersonalityJvmTest 16 tests, 0 failures",
+        "log": "targeted-jvm-jdk21.log"
+      },
+      {
+        "jdk": "21.0.7",
+        "command": ".\\gradlew.bat --offline --no-daemon :app:testDebugUnitTest :app:compileDebugAndroidTestJavaWithJavac",
+        "result": "BUILD SUCCESSFUL; 153 suites / 856 tests / 0 failures / 0 errors / 0 skipped",
+        "log": "full-jvm-jdk21.log"
+      },
+      {
+        "jdk": "17.0.20.1",
+        "command": ".\\gradlew.bat --offline --no-daemon :app:testDebugUnitTest",
+        "result": "BUILD SUCCESSFUL; 153 suites / 856 tests / 0 failures / 0 errors / 0 skipped",
+        "log": "full-jvm-jdk17.log"
+      }
+    ]
+  },
+  "androidInstrumentation": {
+    "executed": false,
+    "reason": "Emulator use is prohibited for this task and no physical Android device is attached; Phase17DeviceTest additions compiled successfully with compileDebugAndroidTestJavaWithJavac."
+  },
+  "apiCalls": 0,
+  "gpuUsed": false,
+  "newDependencies": [],
+  "schemaChanges": false
+}

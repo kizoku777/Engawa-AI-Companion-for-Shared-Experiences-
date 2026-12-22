@@ -1,0 +1,40 @@
+{
+  "cycle": 1,
+  "role": "integration",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "branch": "integration/engawa-auto-a9bf6034-c1",
+  "baseMain": "c361391dc7a5fe362fe5549c2dcb80ac5da42f39",
+  "approvedBranches": [
+    {
+      "branch": "t3/sanitize-phone-detection",
+      "head": "6cf96a01dafc05c114c3fd16c7145614d05a57ca"
+    },
+    {
+      "branch": "t3/stage15-temporal-grounding",
+      "head": "28a10867a7f2116b058eda1d56fdf7b7fba4511b"
+    }
+  ],
+  "excludedBranches": [
+    "t3/pr33-ci-integration-readiness (unapproved; stale PR-state docs blocker)"
+  ],
+  "mergeConflicts": 0,
+  "tests": {
+    "jdk17Targeted": "PrivacySanitizerTest 12/12; Phase15PrivacyIntegrationTest 6/6; RulesTest 18/18; Phase19SocialWebTest 21/21; Phase19Stage15CognitionTest 4/4; AndroidTest compile SUCCESS",
+    "jdk17FullJvm": "154 suites / 864 tests / 0 failures / 0 errors / 0 skipped; BUILD SUCCESSFUL",
+    "jdk21FullJvmAndAndroidTestCompileAndLint": "154 suites / 864 tests / 0 failures / 0 errors / 0 skipped; AndroidTest compile SUCCESS (compile only); lintDebug BUILD SUCCESSFUL 0 errors / 51 warnings",
+    "proxy": "X 0.9429 / YouTube 0.9424 / Web 0.9571 unchanged (synthetic JVM DOM-proxy only)",
+    "androidInstrumentation": "not executed (emulator not used / no physical device)"
+  },
+  "paidApiCalls": 0,
+  "gpuUsed": false,
+  "newDependencies": 0,
+  "dbSchemaChanged": false,
+  "emulatorUsed": false,
+  "unresolved": [
+    "main merge / owner approval pending (Draft PR only)",
+    "Android instrumentation compile-only; CI/device confirmation pending",
+    "Stage15 duration range quarantine API-limited/unconnected in product paths (durationMs=0)",
+    "PrivacySanitizer representative shapes only; unlabeled compact non-JP 10-digit and other group shapes intentionally not detected",
+    "physical device / human evaluation / live paid API not executed"
+  ]
+}

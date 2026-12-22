@@ -89,6 +89,21 @@ public class Reader extends Activity {
             setContentView(column);
             return;
         }
+        if (getIntent().getBooleanExtra("separateLines", false)) {
+            String raw = getIntent().getStringExtra("text");
+            android.widget.LinearLayout lines = new android.widget.LinearLayout(this);
+            lines.setOrientation(android.widget.LinearLayout.VERTICAL);
+            lines.setPadding(36, 140, 36, 30);
+            if (raw != null) for (String line : raw.split("\\r?\\n")) {
+                if (line.isBlank()) continue;
+                TextView row = new TextView(this);
+                row.setText(line);
+                row.setTextSize(25);
+                lines.addView(row);
+            }
+            setContentView(lines);
+            return;
+        }
         TextView text = new TextView(this);
         text.setText(getIntent().getStringExtra("text"));
         text.setPadding(36, 140, 36, 30);
