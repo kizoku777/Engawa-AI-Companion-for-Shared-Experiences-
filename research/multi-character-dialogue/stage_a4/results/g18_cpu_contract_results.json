@@ -1,0 +1,5302 @@
+{
+  "schema": "engawa-g18-cpu-contract-results-v1",
+  "experiment_id": "A4-G18-CPU-CONTRACT-002",
+  "goal_id": "G18",
+  "model": {
+    "agent_model": "opencode-go/deepseek-v4.1-flash",
+    "experiment_model": null,
+    "model_weights_loaded": false
+  },
+  "claim_boundary": {
+    "achievedClaim": false,
+    "research_evidence": false,
+    "gpuUsed": false,
+    "gpuSession": "none",
+    "paid_api_usd": 0,
+    "cpu_only": true
+  },
+  "primary_failure": {
+    "reason": "Primary research agent turn was stopped: not done after 15m (orchestration timeout).",
+    "prior_cpu_smoke_note": "Prior primary CPU smoke with local Qwen2.5-0.5B-Instruct hit 8s timeout during 11.8-13.2s CPU prefill (0 output tokens)."
+  },
+  "alternative_method": "Bounded deterministic CPU-only contract/stress audit of canonical a4_latency_core strict parsers, quality/failure heuristics, local metadata, and display scheduler across 12 scenarios x 2 modes x 3 formats.",
+  "counts": {
+    "scenarios": 12,
+    "modes": 2,
+    "formats": 3,
+    "valid_configs": 72,
+    "scheduler_rows": 288,
+    "elapsed_ms": 70.533
+  },
+  "records": {
+    "valid_strict_success": "72/72",
+    "rejected": {
+      "truncated": "72/72",
+      "forced_closure": "72/72",
+      "filler_only": "72/72"
+    },
+    "single_mode_speaker_violation_rejected": "36/36",
+    "echo_flagged_not_reply": "30/30",
+    "duplicate_repetition_flagged": "72/72",
+    "scheduler_invariants_ok": "288/288"
+  },
+  "scheduler_by_profile": {
+    "fast": {
+      "n": 72,
+      "gap_rate_min": 1.0,
+      "gap_rate_max": 1.0,
+      "gap_rate_mean": 1.0,
+      "first_display_max_ms": 100.0,
+      "last_display_max_ms": 1110.0,
+      "invariants_ok": 72
+    },
+    "moderate": {
+      "n": 72,
+      "gap_rate_min": 1.0,
+      "gap_rate_max": 1.0,
+      "gap_rate_mean": 1.0,
+      "first_display_max_ms": 500.0,
+      "last_display_max_ms": 1700.0,
+      "invariants_ok": 72
+    },
+    "slow_cpu": {
+      "n": 72,
+      "gap_rate_min": 0.0,
+      "gap_rate_max": 0.0,
+      "gap_rate_mean": 0.0,
+      "first_display_max_ms": 13560.0,
+      "last_display_max_ms": 17000.0,
+      "invariants_ok": 72
+    },
+    "irregular": {
+      "n": 72,
+      "gap_rate_min": 0.5,
+      "gap_rate_max": 0.5,
+      "gap_rate_mean": 0.5,
+      "first_display_max_ms": 0.0,
+      "last_display_max_ms": 2000.0,
+      "invariants_ok": 72
+    }
+  },
+  "predictions": {
+    "P1_valid_payloads_strict_parse": {
+      "passed": true,
+      "detail": "72/72"
+    },
+    "P2_malformed_truncated_forced_filler_rejected": {
+      "passed": true,
+      "detail": {
+        "truncated": "72/72",
+        "forced_closure": "72/72",
+        "filler_only": "72/72"
+      }
+    },
+    "P3_single_mode_speaker_violation_rejected": {
+      "passed": true,
+      "detail": "36/36"
+    },
+    "P4_echo_and_duplicate_flagged": {
+      "passed": true,
+      "detail": {
+        "echo": "30/30",
+        "duplicate": "72/72"
+      }
+    },
+    "P5_display_scheduler_invariants": {
+      "passed": true,
+      "detail": {
+        "invariants": "288/288",
+        "fast_gap_rate_min": 1.0,
+        "slow_cpu_gap_rate_max": 0.0
+      }
+    }
+  },
+  "all_predictions_passed": true,
+  "scheduler_rows": [
+    {
+      "scenario_id": "lat_001",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 985.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        287.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_001",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_001",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_001",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        1402.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_001",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 985.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        287.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_001",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_001",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_001",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        1402.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_001",
+      "mode": "single",
+      "format": "custom",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 985.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        287.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_001",
+      "mode": "single",
+      "format": "custom",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_001",
+      "mode": "single",
+      "format": "custom",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_001",
+      "mode": "single",
+      "format": "custom",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        1402.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_001",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 1110.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        598.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_001",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_001",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_001",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        1588.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_001",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 1110.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        598.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_001",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_001",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_001",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        1588.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_001",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 1110.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        598.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_001",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_001",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_001",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        1588.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_002",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 985.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        287.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_002",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_002",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_002",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        1402.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_002",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 985.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        287.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_002",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_002",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_002",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        1402.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_002",
+      "mode": "single",
+      "format": "custom",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 985.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        287.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_002",
+      "mode": "single",
+      "format": "custom",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_002",
+      "mode": "single",
+      "format": "custom",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_002",
+      "mode": "single",
+      "format": "custom",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        1402.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_002",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 1110.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        598.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_002",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_002",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_002",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        1588.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_002",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 1110.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        598.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_002",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_002",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_002",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        1588.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_002",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 1110.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        598.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_002",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_002",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_002",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        1588.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_003",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 985.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        287.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_003",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_003",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_003",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        1402.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_003",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 985.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        287.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_003",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_003",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_003",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        1402.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_003",
+      "mode": "single",
+      "format": "custom",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 985.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        287.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_003",
+      "mode": "single",
+      "format": "custom",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_003",
+      "mode": "single",
+      "format": "custom",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_003",
+      "mode": "single",
+      "format": "custom",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        1402.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_003",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 1110.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        598.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_003",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_003",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_003",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        1588.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_003",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 1110.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        598.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_003",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_003",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_003",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        1588.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_003",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 1110.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        598.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_003",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_003",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_003",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        1588.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_004",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 985.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        287.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_004",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_004",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_004",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        1402.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_004",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 985.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        287.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_004",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_004",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_004",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        1402.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_004",
+      "mode": "single",
+      "format": "custom",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 985.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        287.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_004",
+      "mode": "single",
+      "format": "custom",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_004",
+      "mode": "single",
+      "format": "custom",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_004",
+      "mode": "single",
+      "format": "custom",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        1402.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_004",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 1110.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        598.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_004",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_004",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_004",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        1588.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_004",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 1110.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        598.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_004",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_004",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_004",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        1588.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_004",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 1110.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        598.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_004",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_004",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_004",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        1588.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_005",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 985.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        287.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_005",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_005",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_005",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        1402.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_005",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 985.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        287.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_005",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_005",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_005",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        1402.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_005",
+      "mode": "single",
+      "format": "custom",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 985.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        287.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_005",
+      "mode": "single",
+      "format": "custom",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_005",
+      "mode": "single",
+      "format": "custom",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_005",
+      "mode": "single",
+      "format": "custom",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        1402.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_005",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 1110.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        598.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_005",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_005",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_005",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        1588.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_005",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 1110.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        598.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_005",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_005",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_005",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        1588.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_005",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 1110.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        598.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_005",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_005",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_005",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        1588.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_006",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 985.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        287.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_006",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_006",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_006",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        1402.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_006",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 985.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        287.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_006",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_006",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_006",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        1402.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_006",
+      "mode": "single",
+      "format": "custom",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 985.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        287.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_006",
+      "mode": "single",
+      "format": "custom",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_006",
+      "mode": "single",
+      "format": "custom",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_006",
+      "mode": "single",
+      "format": "custom",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        1402.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_006",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 1110.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        598.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_006",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_006",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_006",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        1588.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_006",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 1110.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        598.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_006",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_006",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_006",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        1588.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_006",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 1110.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        598.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_006",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_006",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_006",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        1588.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_007",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 985.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        287.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_007",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_007",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_007",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        1402.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_007",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 985.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        287.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_007",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_007",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_007",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        1402.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_007",
+      "mode": "single",
+      "format": "custom",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 985.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        287.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_007",
+      "mode": "single",
+      "format": "custom",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_007",
+      "mode": "single",
+      "format": "custom",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_007",
+      "mode": "single",
+      "format": "custom",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        1402.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_007",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 1110.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        598.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_007",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_007",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_007",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        1588.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_007",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 1110.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        598.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_007",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_007",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_007",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        1588.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_007",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 1110.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        598.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_007",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_007",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_007",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        1588.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_008",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 985.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        287.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_008",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_008",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_008",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        1402.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_008",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 985.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        287.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_008",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_008",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_008",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        1402.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_008",
+      "mode": "single",
+      "format": "custom",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 985.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        287.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_008",
+      "mode": "single",
+      "format": "custom",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_008",
+      "mode": "single",
+      "format": "custom",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_008",
+      "mode": "single",
+      "format": "custom",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        1402.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_008",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 1110.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        598.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_008",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_008",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_008",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        1588.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_008",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 1110.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        598.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_008",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_008",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_008",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        1588.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_008",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 1110.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        598.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_008",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_008",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_008",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        1588.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_009",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 985.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        287.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_009",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_009",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_009",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        1402.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_009",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 985.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        287.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_009",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_009",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_009",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        1402.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_009",
+      "mode": "single",
+      "format": "custom",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 985.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        287.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_009",
+      "mode": "single",
+      "format": "custom",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_009",
+      "mode": "single",
+      "format": "custom",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_009",
+      "mode": "single",
+      "format": "custom",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        1402.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_009",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 1110.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        598.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_009",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_009",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_009",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        1588.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_009",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 1110.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        598.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_009",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_009",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_009",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        1588.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_009",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 1110.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        598.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_009",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_009",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_009",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        1588.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_010",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 985.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        287.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_010",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_010",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_010",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        1402.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_010",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 985.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        287.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_010",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_010",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_010",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        1402.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_010",
+      "mode": "single",
+      "format": "custom",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 985.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        287.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_010",
+      "mode": "single",
+      "format": "custom",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_010",
+      "mode": "single",
+      "format": "custom",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_010",
+      "mode": "single",
+      "format": "custom",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        1402.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_010",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 1110.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        598.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_010",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_010",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_010",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        1588.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_010",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 1110.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        598.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_010",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_010",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_010",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        1588.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_010",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 1110.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        598.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_010",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_010",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_010",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        1588.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_011",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 985.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        287.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_011",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_011",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_011",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        1402.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_011",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 985.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        287.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_011",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_011",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_011",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        1402.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_011",
+      "mode": "single",
+      "format": "custom",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 985.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        287.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_011",
+      "mode": "single",
+      "format": "custom",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_011",
+      "mode": "single",
+      "format": "custom",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_011",
+      "mode": "single",
+      "format": "custom",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        1402.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_011",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 1110.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        598.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_011",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_011",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_011",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        1588.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_011",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 1110.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        598.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_011",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_011",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_011",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        1588.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_011",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 1110.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        598.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_011",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_011",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_011",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        1588.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_012",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 985.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        287.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_012",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_012",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_012",
+      "mode": "single",
+      "format": "json_min",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        1402.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_012",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 985.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        287.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_012",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_012",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_012",
+      "mode": "single",
+      "format": "ndjson",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        1402.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_012",
+      "mode": "single",
+      "format": "custom",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 985.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        287.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_012",
+      "mode": "single",
+      "format": "custom",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_012",
+      "mode": "single",
+      "format": "custom",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_012",
+      "mode": "single",
+      "format": "custom",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        598.0,
+        1402.0
+      ],
+      "display_gaps_target_ms": [
+        598,
+        287
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_012",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 1110.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        598.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_012",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_012",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_012",
+      "mode": "duo",
+      "format": "json_min",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        1588.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_012",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 1110.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        598.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_012",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_012",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_012",
+      "mode": "duo",
+      "format": "ndjson",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        1588.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_012",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "fast",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 100.0,
+      "last_display_start_ms": 1110.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        598.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_012",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "moderate",
+      "gap_within_target_rate": 1.0,
+      "first_display_ms": 500.0,
+      "last_display_start_ms": 1700.0,
+      "display_gaps_actual_ms": [
+        600.0,
+        600.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_012",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "slow_cpu",
+      "gap_within_target_rate": 0.0,
+      "first_display_ms": 13560.0,
+      "last_display_start_ms": 17000.0,
+      "display_gaps_actual_ms": [
+        1440.0,
+        2000.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    },
+    {
+      "scenario_id": "lat_012",
+      "mode": "duo",
+      "format": "custom",
+      "profile": "irregular",
+      "gap_within_target_rate": 0.5,
+      "first_display_ms": 0.0,
+      "last_display_start_ms": 2000.0,
+      "display_gaps_actual_ms": [
+        412.0,
+        1588.0
+      ],
+      "display_gaps_target_ms": [
+        412,
+        598
+      ],
+      "invariants_ok": true
+    }
+  ],
+  "prereg_sha256": "d1e397f6ffc7a11a95f1b342cd30e76f2bcec77eeb857a3caed8ea09434ae088"
+}

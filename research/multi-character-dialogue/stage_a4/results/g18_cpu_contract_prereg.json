@@ -1,0 +1,31 @@
+{
+  "schema": "engawa-g18-cpu-contract-prereg-v1",
+  "experiment_id": "A4-G18-CPU-CONTRACT-002",
+  "created_utc_date": "2026-12-23",
+  "goal_id": "G18",
+  "claim_boundary": {
+    "achievedClaim": false,
+    "research_evidence": false,
+    "gpuUsed": false,
+    "paid_api_usd": 0,
+    "model_weights_loaded": false,
+    "note": "Deterministic CPU contract audit only; not owned-GPU OSS latency/quality evidence."
+  },
+  "model": {
+    "agent_model": "opencode-go/deepseek-v4.1-flash",
+    "experiment_model": null,
+    "note": "No LLM weights loaded or inference performed; synthetic payloads only."
+  },
+  "primary_failure": {
+    "reason": "Primary research agent turn was stopped: not done after 15m (orchestration timeout).",
+    "prior_cpu_smoke_note": "Prior primary CPU smoke with local Qwen2.5-0.5B-Instruct hit 8s timeout during 11.8-13.2s CPU prefill (0 output tokens)."
+  },
+  "alternative_method": "Bounded deterministic CPU-only contract/stress audit of canonical a4_latency_core strict parsers, quality/failure heuristics, local metadata, and display scheduler across 12 scenarios x 2 modes x 3 formats.",
+  "predictions": {
+    "P1_valid_payloads_strict_parse": "72/72 valid synthetic payloads parse strict_success=true.",
+    "P2_malformed_truncated_forced_filler_rejected": "All 72 each of truncated, forced-closure, and filler-only payloads have strict_success=false.",
+    "P3_single_mode_speaker_violation_rejected": "All 36 single-mode payloads containing speaker B fail strict/speaker guard.",
+    "P4_echo_and_duplicate_flagged": "All 30 user-question echo cases are flagged user_question_echo=true and user_reply=false; all 72 duplicate pairs flag repetition_flag=true.",
+    "P5_display_scheduler_invariants": "All 288 scheduler rows satisfy gap>=target_gap>=150 and display>=arrival; fast profile gap rate=1.0; slow CPU profile gap rate=0.0."
+  }
+}
