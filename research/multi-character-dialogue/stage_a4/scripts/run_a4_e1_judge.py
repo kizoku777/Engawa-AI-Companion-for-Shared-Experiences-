@@ -98,7 +98,7 @@ def main():
     kw = {"device_map": "auto", "trust_remote_code": True}
     if args.load_4bit:
         from transformers import BitsAndBytesConfig
-        kw["quantization_config"] = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_compute_dtype=torch.bfloat16, bnb_4bit_quant_type="nf4")
+        kw["quantization_config"] = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_compute_dtype=(torch.bfloat16 if torch.cuda.get_device_capability()[0] >= 8 else torch.float16), bnb_4bit_quant_type="nf4")
     model = AutoModelForCausalLM.from_pretrained(args.model, **kw); model.eval()
     load_s = round(time.time() - t0, 1)
     print("A4_E1_JUDGE_READY", load_s, flush=True)

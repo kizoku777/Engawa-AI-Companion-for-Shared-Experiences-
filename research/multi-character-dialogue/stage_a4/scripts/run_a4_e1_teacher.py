@@ -28,7 +28,7 @@ class Teacher:
         kw = {"device_map": "auto", "trust_remote_code": True}
         if load_4bit:
             from transformers import BitsAndBytesConfig
-            kw["quantization_config"] = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_compute_dtype=torch.bfloat16, bnb_4bit_quant_type="nf4")
+            kw["quantization_config"] = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_compute_dtype=(torch.bfloat16 if torch.cuda.get_device_capability()[0] >= 8 else torch.float16), bnb_4bit_quant_type="nf4")
         self.model = AutoModelForCausalLM.from_pretrained(model, **kw); self.model.eval()
 
     def generate(self, prompts, max_new_tokens=460, temperature=0.85, top_p=0.95, batch_size=4):

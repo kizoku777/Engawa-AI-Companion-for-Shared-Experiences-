@@ -1,0 +1,31 @@
+{
+  "schema": "engawa-gpu-live-status-v1",
+  "updated_jst": "2026-12-22T20:32:00+09:00",
+  "gpu_type": "T4 14.56GiB",
+  "gpu_session": "engawa-gpu-t4",
+  "gpu_state": "ACTIVE",
+  "gpu_allocated_jst": "2026-12-22T20:30:16+09:00",
+  "gpu_utilization_pct": null,
+  "vram_total_gb": 14.56,
+  "vram_used_gb": null,
+  "model": "Qwen/Qwen3-8B",
+  "model_load_status": "loading/downloading; process PID 7053",
+  "experiment": "A4-E1 fresh-context 3-method dialogue (C_normal/D_A3/D_A4), batch4/n_ctx8/max_new_tokens460, float16 compute on T4",
+  "generated_count": 0,
+  "valid_count": 0,
+  "tokens_per_sec": null,
+  "gpu_cu_rate_per_hr": 1.32,
+  "gpu_active_assignments": 1,
+  "gpu_balance_cu": 258.17,
+  "gpu_used_cu": 12.9,
+  "gpu_remaining_cu": 67.1,
+  "gpu_balance_reserve_min": 30,
+  "current_experiment": "A4-E1 model comparison",
+  "next_experiment": "A4-E2 streaming/async runtime GPU validation after A4-E1",
+  "errors": [
+    "A100/L4 allocation attempts did not become READY within 80s; T4 chosen",
+    "T4 must not use bf16; scripts patched to float16 for capability<8"
+  ],
+  "last_measured_jst": "2026-12-22T20:32:00+09:00",
+  "note": "T4 fp16, batch4/nctx8; model download/load in progress at report time; first generation result pending. GPU session owned by this research; stop after job or via onEnd."
+}
