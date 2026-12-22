@@ -249,6 +249,16 @@ class TestE2AndReview(unittest.TestCase):
         ev_inc = G.evaluate_e2(rows_inc, self.prereg)
         self.assertEqual(ev_inc["verdict"], "INCOMPLETE")
 
+    def test_e2_summary_normalizes_runner_method_labels(self):
+        rows = [
+            {"e2_method": "A_serial", "method_success": True, "full_generation_ms": 3600.0},
+            {"e2_method": "E_stream_cancel", "method_success": True, "interrupt_processing_ms": 40.0},
+            {"e2_method": "G_variable_prefetch", "method_success": True, "interrupt_processing_ms": 35.0},
+        ]
+        s = G.summarize_e2_methods(rows)
+        self.assertEqual(set(s), {"A", "E", "G"})
+        self.assertEqual(s["E"]["interrupt_samples"], 1)
+
     def test_blind_review_hides_config_and_scores(self):
         rows = pass_screen_rows()
         packet, keymap = G.build_blind_review(rows, self.prereg)
@@ -346,14 +356,24 @@ class FakeEngine:
                     "failure": True, "strict_success": False, "events": [], "raw": "",
                     "full_generation_ms": 8001.0, "user_question_present": bool(scenario.get("user_question")),
                     "quality": {}}
+        if self.mode == "smoke_soft_fail" and key.startswith("smoke|"):
+            return {"request_key": key, "scenario_id": scenario["id"], "format": fmt, "cap": cap,
+                    "mode": mode, "seed": seed, "error": None, "timeout": False,
+                    "failure": True, "strict_success": False, "strict_parse_valid": False,
+                    "events": [], "raw": "", "full_generation_ms": 12.0,
+                    "user_question_present": bool(scenario.get("user_question")), "quality": {}}
+        if self.mode == "raise_gate" and not key.startswith("smoke|"):
+            raise RuntimeError("boom")
         full = 3500.0 if self.mode == "slow" else 1800.0
-        return {
+        rec = {
             "request_key": key, "scenario_id": scenario["id"], "format": fmt, "cap": cap,
             "mode": mode, "seed": seed, "first_meaningful_ms": 500.0, "full_generation_ms": full,
-            "strict_success": True, "failure": False, "timeout": False, "truncated": False,
+            "strict_success": True, "strict_parse_valid": True, "failure": False, "timeout": False,
+            "truncated": False,
             "raw": "A|足場が崩れた、まずい！\nB|下が危ない、戻ろう。",
             "events": [{"speaker": "A", "text": "足場が崩れた、まずい！", "meaningful": True, "complete": True},
                        {"speaker": "B", "text": "下が危ない、戻ろう。", "meaningful": True, "complete": True}],
+            "meaningful_count": 2, "complete_count": 2, "all_events_meaningful": True,
             "user_question_present": bool(scenario.get("user_question")),
             "user_question": scenario.get("user_question"),
             "gap_within_target_rate": 1.0, "display_gaps_actual_ms": [300.0],
@@ -363,6 +383,17 @@ class FakeEngine:
             "quality": {"repetition_flag": False, "screen_grounded_heuristic": True,
                         "user_reply_heuristic": True, "mean_chars": 12.0},
         }
+        ev = kw.get("event")
+        if isinstance(ev, dict):
+            t_ms = float(ev.get("time_ms") or 600.0)
+            rec.update({
+                "event": ev, "event_type": ev.get("type"), "event_time_ms": t_ms,
+                "event_fired": True, "event_ack_ms": round(t_ms + 40.0, 2),
+                "event_not_triggered": False, "interrupt_processing_ms": 40.0,
+                "cancelled": True, "cancel_mode": ev.get("cancel_mode") or "immediate",
+                "stale_discard_rate": 0.0, "wasted_tokens_after_event": 0,
+            })
+        return rec
 
 
 def make_runner_args(out_dir, **kw):
@@ -428,6 +459,95 @@ class TestStagedRunnerWithFakeEngine(unittest.TestCase):
                 R.run_screen_attempt(fb, out, args, self.prereg, self.prereg_path)
             summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
             self.assertEqual(summary["meta"]["wall_cap_seconds"], float(self.prereg["fallback"]["hard_caps"]["max_wall_seconds"]))
+
+    def test_runner_resume_respects_previous_screen_early_stop(self):
+        import run_a4_g18_staged as R
+        model = self.prereg["models"]["primary"]["id"]
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "slow"
+            args = make_runner_args(out, model=model, overwrite=True)
+            with mock.patch("run_a4_latency_bench.HFStreamEngine", lambda *a, **kw: FakeEngine(*a, mode="slow", **kw)):
+                res1 = R.run_screen_attempt(model, out, args, self.prereg, self.prereg_path)
+            self.assertEqual(res1["verdict"], "FAIL_EARLY_STOP")
+            rows1 = R.read_jsonl(out / "results.jsonl")
+            self.assertEqual(len([r for r in rows1 if r["phase"] == "gate"]), 16)
+            args2 = make_runner_args(out, model=model, overwrite=False, resume=True)
+            with mock.patch("run_a4_latency_bench.HFStreamEngine", FakeEngine):
+                res2 = R.run_screen_attempt(model, out, args2, self.prereg, self.prereg_path)
+            rows2 = R.read_jsonl(out / "results.jsonl")
+            self.assertEqual(len([r for r in rows2 if r["phase"] == "gate"]), 16)
+            self.assertEqual(res2["verdict"], "FAIL_EARLY_STOP")
+            summary2 = json.loads((out / "summary.json").read_text(encoding="utf-8"))
+            self.assertEqual(summary2["meta"]["new_requests"], 0)
+            self.assertEqual(summary2["meta"]["early_stop"]["reason"], "full_generation_p95_gt_3000ms")
+
+    def test_runner_smoke_failure_without_error_signal_aborts_gates(self):
+        import run_a4_g18_staged as R
+        model = self.prereg["models"]["primary"]["id"]
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "soft_fail"
+            args = make_runner_args(out, model=model, overwrite=True)
+            with mock.patch("run_a4_latency_bench.HFStreamEngine", lambda *a, **kw: FakeEngine(*a, mode="smoke_soft_fail", **kw)):
+                res = R.run_screen_attempt(model, out, args, self.prereg, self.prereg_path)
+            self.assertEqual(res["verdict"], "SMOKE_FAILED")
+            rows = R.read_jsonl(out / "results.jsonl")
+            self.assertEqual(len([r for r in rows if r["phase"] == "gate"]), 0)
+            summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
+            self.assertTrue(R.G.fallback_triggered(summary["evaluation"], self.prereg))
+
+    def test_runner_unhandled_error_keeps_elapsed_latency(self):
+        import run_a4_g18_staged as R
+        model = self.prereg["models"]["primary"]["id"]
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "raise"
+            args = make_runner_args(out, model=model, overwrite=True)
+            with mock.patch("run_a4_latency_bench.HFStreamEngine", lambda *a, **kw: FakeEngine(*a, mode="raise_gate", **kw)):
+                res = R.run_screen_attempt(model, out, args, self.prereg, self.prereg_path)
+            self.assertEqual(res["verdict"], "FAIL_EARLY_STOP")
+            gate_rows = [r for r in R.read_jsonl(out / "results.jsonl") if r["phase"] == "gate"]
+            self.assertEqual(len(gate_rows), 16)
+            for r in gate_rows:
+                self.assertIsInstance(r.get("full_generation_ms"), (int, float))
+                self.assertTrue(r["failure"])
+                self.assertIn("unhandled:RuntimeError:boom", r["error"])
+
+    def test_runner_resume_respects_previous_expand_cap_early_stop(self):
+        import run_a4_g18_staged as R
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "expand"
+            args = make_runner_args(out, overwrite=True)
+            with mock.patch("run_a4_latency_bench.HFStreamEngine", lambda *a, **kw: FakeEngine(*a, mode="slow", **kw)):
+                res1 = R.run_expand("m", out, args, self.prereg, self.prereg_path)
+            self.assertEqual(res1["verdict"], "FAIL")
+            self.assertEqual(len(R.read_jsonl(out / "results.jsonl")), 30)
+            args2 = make_runner_args(out, overwrite=False, resume=True)
+            with mock.patch("run_a4_latency_bench.HFStreamEngine", FakeEngine):
+                res2 = R.run_expand("m", out, args2, self.prereg, self.prereg_path)
+            self.assertEqual(len(R.read_jsonl(out / "results.jsonl")), 30)
+            summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
+            self.assertTrue(summary["evaluation"]["early_stop"]["stop_higher_caps"])
+            self.assertEqual(summary["evaluation"]["early_stop"]["cap"], 24)
+            self.assertEqual(summary["meta"]["new_requests"], 0)
+            self.assertEqual(res2["verdict"], "FAIL")
+
+    def test_runner_e2_normalizes_methods_and_passes_with_fake_engine(self):
+        import run_a4_g18_staged as R
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "e2"
+            args = make_runner_args(out, overwrite=True)
+            with mock.patch("run_a4_latency_bench.HFStreamEngine", FakeEngine):
+                res = R.run_e2("m", "ndjson", out, args, self.prereg, self.prereg_path)
+            self.assertEqual(res["verdict"], "PASS")
+            self.assertEqual(res["winner_method"], "G")
+            rows = R.read_jsonl(out / "results.jsonl")
+            self.assertEqual(len(rows), 56)
+            self.assertEqual({r["e2_method"] for r in rows}, set("ABCDEFG"))
+            self.assertTrue(any(r.get("e2_method_label") == "G_variable_prefetch" for r in rows))
+            summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
+            self.assertEqual(set(summary["evaluation"]["by_method"]), set("ABCDEFG"))
+            packet = json.loads((out / "blind_review.json").read_text(encoding="utf-8"))
+            self.assertEqual(len(packet["items"]), 8)
+            self.assertFalse(res["research_evidence"])
 
 
 if __name__ == "__main__":

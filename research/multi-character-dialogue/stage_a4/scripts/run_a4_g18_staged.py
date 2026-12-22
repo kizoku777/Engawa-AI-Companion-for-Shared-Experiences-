@@ -144,6 +144,24 @@ def annotate_row(rec: dict, plan_row: dict, phase: str) -> dict:
     return rec
 
 
+def unhandled_error_record(plan_row: dict, model: str, gpu, scenario: dict, error: str,
+                           elapsed_ms: float, schema: str = "engawa-a4-latency-v1") -> dict:
+    """Failure row for an uncaught request exception; keeps elapsed latency in the distribution."""
+    rec = {
+        "schema": schema, "request_key": plan_row["request_key"], "timestamp_jst": now_iso(),
+        "model": model, "gpu": gpu, "scenario_id": plan_row["scenario_id"], "mode": plan_row["mode"],
+        "format": plan_row["format"], "cap": plan_row["cap"], "seed": plan_row["seed"],
+        "failure": True, "timeout": False, "error": error, "failure_reasons": [error],
+        "strict_success": False, "strict_parse_valid": False, "events": [], "raw": "", "quality": {},
+        "user_question_present": bool(scenario.get("user_question")),
+        "full_generation_ms": round(float(elapsed_ms), 2), "first_meaningful_ms": None,
+        "ttft_ms": None, "tokens_out": 0, "traceback": traceback.format_exc()[-1200:],
+    }
+    if schema == "engawa-a4-e2-v1":
+        rec.update({"e2_method": plan_row.get("e2_method"), "method_success": False, "method_failure": True})
+    return rec
+
+
 # ---------------------------------------------------------------------------
 # Screen / fallback
 # ---------------------------------------------------------------------------
@@ -204,6 +222,7 @@ def run_screen_attempt(model: str, out_dir: Path, args, prereg: dict, prereg_pat
             stopped_by_budget = True
             break
         scenario = scenarios[pr["scenario_id"]]
+        t_req = time.perf_counter()
         try:
             rec = engine.generate_request(
                 scenario, pr["format"], int(pr["cap"]), pr["mode"], int(pr["seed"]),
@@ -212,15 +231,10 @@ def run_screen_attempt(model: str, out_dir: Path, args, prereg: dict, prereg_pat
                 n_utterances=gen_cfg["n_utterances"],
             )
         except Exception as e:
-            rec = {
-                "schema": "engawa-a4-latency-v1", "request_key": pr["request_key"], "timestamp_jst": now_iso(),
-                "model": model, "gpu": engine.gpu_name, "scenario_id": pr["scenario_id"], "mode": pr["mode"],
-                "format": pr["format"], "cap": pr["cap"], "seed": pr["seed"], "failure": True, "timeout": False,
-                "error": f"unhandled:{type(e).__name__}:{e}", "failure_reasons": [f"unhandled:{type(e).__name__}:{e}"],
-                "strict_success": False, "events": [], "raw": "", "quality": {},
-                "user_question_present": bool(scenario.get("user_question")),
-                "traceback": traceback.format_exc()[-1200:],
-            }
+            rec = unhandled_error_record(
+                pr, model, engine.gpu_name, scenario, f"unhandled:{type(e).__name__}:{e}",
+                (time.perf_counter() - t_req) * 1000,
+            )
         rec = annotate_row(rec, pr, "smoke")
         append_jsonl(results_path, rec)
         existing_keys.add(pr["request_key"])
@@ -228,11 +242,19 @@ def run_screen_attempt(model: str, out_dir: Path, args, prereg: dict, prereg_pat
         log(f"G18_SCREEN_SMOKE sc={pr['scenario_id']} fmt={pr['format']} mode={pr['mode']} err={rec.get('error')} fail={rec.get('failure')} full={rec.get('full_generation_ms')}")
     rows_after_smoke = read_jsonl(results_path)
     smoke_rows = [r for r in rows_after_smoke if r.get("phase") == "smoke"]
-    smoke_bad = [r for r in smoke_rows if r.get("error") or r.get("timeout")]
+    smoke_bad = [
+        r for r in smoke_rows
+        if r.get("error") or r.get("failure") or r.get("timeout") or r.get("strict_success") is False
+    ]
     if smoke_bad:
         smoke_aborted = True
         log(f"G18_SCREEN_SMOKE_ABORT count={len(smoke_bad)}")
-    if not smoke_aborted and not (stopped_by_budget and len(smoke_rows) < len(smoke_plan)):
+    existing_gate_rows = [r for r in rows_after_smoke if r.get("phase") != "smoke"]
+    if existing_gate_rows and not smoke_aborted:
+        early_stop_info = G.should_early_stop(rows_after_smoke, prereg, force_check=True)
+        if early_stop_info:
+            log(f"G18_SCREEN_EARLY_STOP_RESUME {json.dumps(early_stop_info, ensure_ascii=False)}")
+    if not smoke_aborted and not early_stop_info and not (stopped_by_budget and len(smoke_rows) < len(smoke_plan)):
         for pr in gate_plan:
             if pr["request_key"] in existing_keys:
                 continue
@@ -243,6 +265,7 @@ def run_screen_attempt(model: str, out_dir: Path, args, prereg: dict, prereg_pat
                 stopped_by_budget = True
                 break
             scenario = scenarios[pr["scenario_id"]]
+            t_req = time.perf_counter()
             try:
                 rec = engine.generate_request(
                     scenario, pr["format"], int(pr["cap"]), pr["mode"], int(pr["seed"]),
@@ -251,15 +274,10 @@ def run_screen_attempt(model: str, out_dir: Path, args, prereg: dict, prereg_pat
                     n_utterances=gen_cfg["n_utterances"],
                 )
             except Exception as e:
-                rec = {
-                    "schema": "engawa-a4-latency-v1", "request_key": pr["request_key"], "timestamp_jst": now_iso(),
-                    "model": model, "gpu": engine.gpu_name, "scenario_id": pr["scenario_id"], "mode": pr["mode"],
-                    "format": pr["format"], "cap": pr["cap"], "seed": pr["seed"], "failure": True, "timeout": False,
-                    "error": f"unhandled:{type(e).__name__}:{e}", "failure_reasons": [f"unhandled:{type(e).__name__}:{e}"],
-                    "strict_success": False, "events": [], "raw": "", "quality": {},
-                    "user_question_present": bool(scenario.get("user_question")),
-                    "traceback": traceback.format_exc()[-1200:],
-                }
+                rec = unhandled_error_record(
+                    pr, model, engine.gpu_name, scenario, f"unhandled:{type(e).__name__}:{e}",
+                    (time.perf_counter() - t_req) * 1000,
+                )
             rec = annotate_row(rec, pr, "gate")
             append_jsonl(results_path, rec)
             existing_keys.add(pr["request_key"])
@@ -437,7 +455,14 @@ def run_expand(model: str, out_dir: Path, args, prereg: dict, prereg_path: Path)
     stopped_by_budget = False
     done_new = 0
     max_requests = args.max_requests or 0
+    rows_pre = read_jsonl(results_path)
+    if rows_pre:
+        early_stop_info = G.should_stop_higher_caps(rows_pre, prereg)
+        if early_stop_info:
+            log(f"G18_EXPAND_EARLY_STOP_RESUME {json.dumps(early_stop_info, ensure_ascii=False)}")
     for pr in plan:
+        if early_stop_info:
+            break
         if pr["request_key"] in existing:
             continue
         if max_requests and done_new >= max_requests:
@@ -447,6 +472,7 @@ def run_expand(model: str, out_dir: Path, args, prereg: dict, prereg_path: Path)
             stopped_by_budget = True
             break
         scenario = scenarios[pr["scenario_id"]]
+        t_req = time.perf_counter()
         try:
             rec = engine.generate_request(
                 scenario, pr["format"], int(pr["cap"]), pr["mode"], int(pr["seed"]),
@@ -455,15 +481,10 @@ def run_expand(model: str, out_dir: Path, args, prereg: dict, prereg_path: Path)
                 n_utterances=gen_cfg["n_utterances"],
             )
         except Exception as e:
-            rec = {
-                "schema": "engawa-a4-latency-v1", "request_key": pr["request_key"], "timestamp_jst": now_iso(),
-                "model": model, "gpu": engine.gpu_name, "scenario_id": pr["scenario_id"], "mode": pr["mode"],
-                "format": pr["format"], "cap": pr["cap"], "seed": pr["seed"], "failure": True, "timeout": False,
-                "error": f"unhandled:{type(e).__name__}:{e}", "failure_reasons": [f"unhandled:{type(e).__name__}:{e}"],
-                "strict_success": False, "events": [], "raw": "", "quality": {},
-                "user_question_present": bool(scenario.get("user_question")),
-                "traceback": traceback.format_exc()[-1200:],
-            }
+            rec = unhandled_error_record(
+                pr, model, engine.gpu_name, scenario, f"unhandled:{type(e).__name__}:{e}",
+                (time.perf_counter() - t_req) * 1000,
+            )
         rec = annotate_row(rec, pr, "gate")
         append_jsonl(results_path, rec)
         existing.add(pr["request_key"])
@@ -588,6 +609,7 @@ def run_e2(model: str, fmt: str, out_dir: Path, args, prereg: dict, prereg_path:
         idx = e2_cfg["scenario_ids"].index(pr["scenario_id"])
         method = pr["e2_method"]
         seed = int(pr["seed"])
+        t_req = time.perf_counter()
         try:
             if method == "A":
                 rec = E2.run_serial(engine, scenario, pr["mode"], e2args, seed, idx)
@@ -606,11 +628,15 @@ def run_e2(model: str, fmt: str, out_dir: Path, args, prereg: dict, prereg_path:
             else:
                 raise ValueError(f"unknown method {method}")
         except Exception as e:
-            rec = {"schema": "engawa-a4-e2-v1", "e2_method": method, "scenario_id": pr["scenario_id"],
-                   "mode": pr["mode"], "seed": seed, "failure": True, "method_failure": True,
-                   "method_success": False, "error": f"unhandled:{type(e).__name__}:{e}",
-                   "traceback": traceback.format_exc()[-1200:], "timestamp_jst": now_iso()}
+            rec = unhandled_error_record(
+                pr, model, engine.gpu_name, scenario, f"unhandled:{type(e).__name__}:{e}",
+                (time.perf_counter() - t_req) * 1000, schema="engawa-a4-e2-v1",
+            )
         rec = dict(rec)
+        raw_method_label = rec.get("e2_method")
+        if raw_method_label and raw_method_label != method:
+            rec["e2_method_label"] = raw_method_label
+        rec["e2_method"] = method
         rec["request_key"] = pr["request_key"]
         rec["phase"] = "gate"
         rec["non_thinking"] = True
@@ -640,9 +666,6 @@ def run_e2(model: str, fmt: str, out_dir: Path, args, prereg: dict, prereg_path:
     write_json(out_dir / "summary.json", {"schema": "g18_e2_summary_v1", "evaluation": eval_res, "meta": meta})
     winner = eval_res.get("winner_method")
     selected_rows = [r for r in rows if r.get("e2_method") == winner] if winner else []
-    packet, keymap = G.build_blind_review(selected_rows, prereg)
-    for it, r in zip(packet.get("items", []), selected_rows):
-        pass
     # Blind review items must include user_question correctly per row: rebuild with enriched rows.
     enriched = []
     for r in selected_rows:

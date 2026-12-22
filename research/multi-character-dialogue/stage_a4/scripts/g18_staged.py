@@ -40,6 +40,16 @@ def model_tag(model: str) -> str:
     return model.split("/")[-1].replace(".", "").replace("-", "_")
 
 
+def normalize_e2_method(value: Any) -> str:
+    """Map runner row labels (e.g. 'E_stream_cancel') to prereg method ids A-G."""
+    s = str(value or "?").strip()
+    if s in tuple("ABCDEFG"):
+        return s
+    if len(s) >= 2 and s[0] in "ABCDEFG" and s[1] == "_":
+        return s[0]
+    return s or "?"
+
+
 def make_request_key(model: str, scenario_id: str, mode: str, fmt: str, cap: int, seed: int) -> str:
     return f"{model}|{scenario_id}|{mode}|{fmt}|cap{cap}|seed{seed}"
 
@@ -295,13 +305,14 @@ def _gate_pass_map(results: list[dict[str, Any]]) -> dict[str, bool]:
 # ---------------------------------------------------------------------------
 # Screen / fallback
 # ---------------------------------------------------------------------------
-def should_early_stop(rows: list[dict[str, Any]], prereg: dict[str, Any]) -> dict[str, Any] | None:
+def should_early_stop(rows: list[dict[str, Any]], prereg: dict[str, Any],
+                      force_check: bool = False) -> dict[str, Any] | None:
     gate_rows = [r for r in rows if r.get("phase", "gate") != "smoke"]
     cfg = prereg["screen"]["early_stop"]
     n = len(gate_rows)
     if n < int(cfg["min_gate_requests"]):
         return None
-    if (n - int(cfg["min_gate_requests"])) % int(cfg["check_after_every_n"]) != 0 and n != int(cfg["min_gate_requests"]):
+    if not force_check and (n - int(cfg["min_gate_requests"])) % int(cfg["check_after_every_n"]) != 0 and n != int(cfg["min_gate_requests"]):
         return None
     m = compute_metrics(gate_rows)
     for rule in cfg["rules"]:
@@ -503,7 +514,7 @@ def evaluate_expand(rows: list[dict[str, Any]], prereg: dict[str, Any],
 def summarize_e2_methods(rows: list[dict[str, Any]]) -> dict[str, Any]:
     groups: dict[str, list[dict[str, Any]]] = {}
     for r in rows:
-        groups.setdefault(str(r.get("e2_method") or r.get("method") or "?"), []).append(r)
+        groups.setdefault(normalize_e2_method(r.get("e2_method") or r.get("method")), []).append(r)
     out = {}
     for method, rs in sorted(groups.items()):
         n = len(rs)
