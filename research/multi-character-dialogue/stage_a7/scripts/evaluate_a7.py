@@ -185,7 +185,7 @@ def agg(rows):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--raw", nargs="+", default=[str(ROOT / "data" / "deepseek_raw.jsonl")])
+    ap.add_argument("--raw", nargs="+", default=[str(ROOT / "data" / "deepseek_raw.jsonl"), str(ROOT / "data" / "deepseek_extension.jsonl")])
     ap.add_argument("--scenarios", default=str(ROOT / "data" / "scenarios_a7.jsonl"))
     ap.add_argument("--out-dir", default=str(ROOT / "results"))
     args = ap.parse_args()
@@ -259,7 +259,7 @@ def main():
             lines.append(f"- 目の前の変化: {sc.get('screen',{}).get('recent_change')}")
             if sc.get("user_utterance"): lines.append(f"- ユーザー発言: {sc.get('user_utterance')}")
             if sc.get("persona_b"): lines.append(f"- 人格: A={sc.get('persona_a')} / B={sc.get('persona_b')}")
-            for m in "ABCDEFGH":
+            for m in sorted({e["method"] for e in evaluated}, key=lambda x: (len(x), x)):
                 rs = [e for e in evaluated if e["scenario_id"] == sid and e["method"] == m]
                 if not rs: continue
                 e = rs[0]

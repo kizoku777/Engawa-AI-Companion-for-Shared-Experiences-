@@ -5,7 +5,7 @@ import json
 import re
 from typing import Any
 
-METHODS = ["A", "B", "C", "D", "E", "F", "G", "H"]
+METHODS = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"]
 METHOD_NAMES = {
     "A": "A_existing_style",
     "B": "B_short",
@@ -15,6 +15,10 @@ METHOD_NAMES = {
     "F": "F_shared_memory",
     "G": "G_dynamic_multiple",
     "H": "H_best_combination",
+    "I": "I_priority_dynamic_count",
+    "J": "J_immediate_lookahead_safe",
+    "K": "K_relationship_humor",
+    "L": "L_integrated_optimized",
 }
 
 OUTPUT_SCHEMA = (
@@ -113,6 +117,33 @@ def _method_instruction(method: str, sc: dict[str, Any]) -> str:
             "発言数は状況に応じて1〜4個（急展開やユーザー発言時は1〜2個、落ち着いた雑談は2〜4個、"
             "本当に静かで話題がない時は0個も可。ユーザー発言時は必ず1個以上）。"
             "説明口調・復唱・未来の捏造・定型相槌の連発を避ける。speakerは" + speakers + "。" + OUTPUT_SCHEMA
+        )
+    if method == "I":
+        return (
+            "【生成指示】発言数を優先度で動的に決める。ユーザー発言時は1〜2個で必ず即答、"
+            "画面の大変化や失敗・成功時は1〜2個、落ち着いた雑談は2〜3個、"
+            "静かな場面で話題がない時は0個（\"lines\":[]）も可。speakerは" + speakers + "。"
+            "水増し・情報のない相槌だけの連発は禁止。" + OUTPUT_SCHEMA
+        )
+    if method == "J":
+        return (
+            "【生成指示】先読みと再計画を前提に、現在の画面観測と直前の変化だけで成立する即時発言を1〜2個生成する。"
+            "未来の展開や次の画面を予測した発言は禁止。強い画面変化・ユーザー割込みが来たら破棄・再生成されてもよいよう、"
+            "1発言目は特に短く状況に密着させる。speakerは" + speakers + "。ユーザー発言時は必ず1個以上。" + OUTPUT_SCHEMA
+        )
+    if method == "K":
+        return (
+            "【生成指示】2人の関係性と軽いユーモアを前面に出す。ボケとツッコミ、軽いからかい、"
+            "相手の発言を受けた具体的な返しを入れ、説明口調を避ける。人格の差と関係性の距離感を保ち、"
+            "ユーザー発言時は最初に直接反応する。speakerは" + speakers + "。2〜4個の短い発言。" + OUTPUT_SCHEMA
+        )
+    if method == "L":
+        return (
+            "【生成指示】統合最適化: 短く自然な文（各25文字以内目安）、人格と関係性を保ち、"
+            "現在の画面観測・HUD・直前の変化に具体的に結びつけ、掛け合いと軽いユーモアを入れ、"
+            "共有記憶は本当に関係がある時だけ最大1つ自然に使う。発言数は状況に応じて1〜4個"
+            "（ユーザー発言・急展開は1〜2個、静かで話題がない時は0個も可、ユーザー発言時は必ず1個以上）。"
+            "未来の捏造・復唱・説明口調・定型相槌の連発を避ける。speakerは" + speakers + "。" + OUTPUT_SCHEMA
         )
     raise ValueError(f"unknown method {method}")
 

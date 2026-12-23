@@ -1,0 +1,132 @@
+{
+  "schema": "engawa-stage-a7-research-state-v1",
+  "updated": "2026-12-23T12:01:23",
+  "branch": "research/multi-character-dialogue",
+  "stage": "stage_a7",
+  "status": "researching_unvalidated",
+  "policy": "DEEPSEEK_FIRST_RESEARCH_POLICY.md",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "generation_path": "T3/OpenCode Go isolated conversation-only sessions; clean temp workspace; tools denied; fresh session per call",
+  "data": {
+    "scenarios": 100,
+    "evaluated_rows": 920,
+    "methods_full": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H"
+    ],
+    "methods_extension": [
+      "I",
+      "J",
+      "K",
+      "L"
+    ],
+    "expected_full_rows": 800,
+    "tokens_total_measured": 1653888,
+    "raw_files": [
+      "data/deepseek_raw.jsonl",
+      "data/deepseek_extension.jsonl"
+    ],
+    "training_use": "HELD until OpenCode Go/DeepSeek terms confirmed; A6 data held pending rights"
+  },
+  "metrics": {
+    "best_full_method": "D",
+    "best_full_rule_score_100": 70.25,
+    "best_strict_method": "G",
+    "best_strict_parse_rate": 0.75,
+    "failure_cases": 450,
+    "evaluation_type": "rule heuristics only; NOT human/independent judge"
+  },
+  "budgets": {
+    "gpu_cap_total_cu": 80,
+    "gpu_used_cu": 30.32,
+    "gpu_remaining_cu": 49.68,
+    "colab_balance_cu": 240.75,
+    "colab_reserve_min_cu": 30,
+    "token_cap": 1000000000,
+    "token_measured_total_from_ledger": 7386612,
+    "paid_api_calls": 0,
+    "paid_api_usd": 0,
+    "additional_cu_purchase": false
+  },
+  "gpu_training": {
+    "gpu": "Tesla T4",
+    "wall_seconds": 21.02,
+    "peak_gpu_mb": 33.11,
+    "cu_used": 0.07,
+    "models": [
+      "linear_multihead",
+      "mlp_h32",
+      "mlp_h64",
+      "mlp_h128",
+      "mlp_h256"
+    ],
+    "labels": "synthetic weak-label rules with noise; not DeepSeek/A6 data",
+    "recommended_compact": "mlp_h64 (7633 params, 29.82KB float32, est INT8 ~7.6KB)"
+  },
+  "android_candidate": {
+    "parser": "android/src/dev/muse/research/dialogue/A7DialogueParser.java",
+    "scheduler": "android/src/dev/muse/research/dialogue/A7DisplayScheduler.java",
+    "host_jvm_parity": {
+      "schema": "engawa-a7-android-parity-v1",
+      "runtime": "host-JVM (OpenJDK 17.0.20.1); NOT Android device",
+      "vectors": 920,
+      "strict_vectors": 644,
+      "parser_agree": 920,
+      "parser_agreement_rate": 1.0,
+      "strict_agree": 644,
+      "parser_host_p50_ms": 0.0065,
+      "parser_host_p95_ms": 0.0183,
+      "scheduler_gap_bounds_ok": true,
+      "scheduler_plan_ok": true,
+      "scheduler_cancel_ok": true,
+      "mismatches": 0,
+      "mismatch_examples": []
+    }
+  },
+  "evaluation_limits": {
+    "human_blind_eval": "NOT_RUN_UNVERIFIED",
+    "independent_judge_antigravity": "NOT_RUN_UNVALIDATED",
+    "direct_deepseek_api_ttft_full_usage_cost": "BLOCKED_0_CALLS_UNVERIFIED",
+    "android_device_e2e": "NOT_RUN_UNVERIFIED",
+    "t3_opencode_wall_time_is_not_direct_api_latency": true
+  },
+  "long_session": {
+    "type": "accelerated_virtual_replay",
+    "virtual_hours": 102.67,
+    "sessions": 88,
+    "note": "not real-time, not Android E2E, not direct API"
+  },
+  "reports": [
+    "A7_RESEARCH_PLAN.md",
+    "DEEPSEEK_GENERATION_REPORT.md",
+    "PROMPT_OPTIMIZATION_REPORT.md",
+    "NATURAL_DIALOGUE_REPORT.md",
+    "BANTER_EVALUATION_REPORT.md",
+    "SINGLE_DUO_ENGINE_REPORT.md",
+    "API_OPTIMIZATION_REPORT.md",
+    "LATENCY_REPORT.md",
+    "GPU_TRAINING_REPORT.md",
+    "DISTILLATION_REPORT.md",
+    "MODEL_COMPARISON.csv",
+    "LONG_SESSION_REPORT.md",
+    "FAILURE_CASES.json",
+    "ANDROID_INTEGRATION_HANDOFF.md",
+    "ANTIGRAVITY_HANDOFF.md",
+    "FINAL_REPORT.md",
+    "PROGRESS.md",
+    "RESEARCH_STATE.json"
+  ],
+  "next_priorities": [
+    "Direct DeepSeek API verification after separate cost approval (TTFT/full/usage/cache/cost)",
+    "Human blind evaluation + Antigravity Neon independent judge",
+    "OpenCode Go/DeepSeek training-use terms confirmation before any distillation/SFT",
+    "Android device E2E for candidate parser/scheduler + T3ExpressionBridge/PSD regression",
+    "Improve strict parse rate of multi-line prompts and rerun 100-scene A-H/L"
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "schema": "engawa-gpu-live-status-v1",
-  "updated_jst": "2026-12-23T05:20:00+09:00",
+  "updated_jst": "2026-12-23T12:02:17.342+09:00",
   "gpu_type": "NVIDIA L4 (last used)",
   "gpu_session": null,
   "gpu_state": "STOPPED",
@@ -14,19 +14,19 @@
   "generated_count": 72,
   "valid_count": 72,
   "tokens_per_sec": 13.81,
-  "gpu_cu_rate_per_hr": 0.0,
+  "gpu_cu_rate_per_hr": 0,
   "gpu_active_assignments": 0,
-  "gpu_balance_cu": 247.31,
+  "gpu_balance_cu": 240.82,
   "gpu_used_cu": 23.76,
   "gpu_remaining_cu": 56.24,
   "gpu_balance_reserve_min": 30,
-  "current_experiment": "A4-LAT-001 L4 GPU latency/E2/constrained run completed; targets NOT met (negative result)",
-  "next_experiment": "vLLM/SGLang on L4/A100 for Qwen3-1.7B/4B/0.6B + non-thinking/quantization/speculative (licensed EAGLE-3 8B or SuffixDecoding); prompt/format fix (custom punctuation 2-4 lines, caps64/96); constrained warmup; E/F/G post-interrupt >=2 utterances; fix judge + human eval; do not scale training yet",
+  "current_experiment": "A4 latency/E2 GPU benchmark lat_20261223_093929 state=DONE",
+  "next_experiment": "Analyze A4 latency/E2 metrics (P50/P95, caps/formats/single/duo, A-G methods), integrate ledgers, independent judge/quality eval; continue scout",
   "errors": [
     "worker probe truncated DONE.json and delayed completion detection ~30min (fixed); judge_results.jsonl/speculative_probe.json not downloaded (download list fixed for future)",
     "A4-LAT-001 targets NOT met: first P50>1s/full P95>3s overall; strict success 39.3% (4B)/12.7% (1.7B); auxiliary judge invalid; human eval 0"
   ],
-  "last_measured_jst": "2026-12-23T05:20:00+09:00",
+  "last_measured_jst": "2026-12-23T09:56:07+09:00",
   "note": "WSL Colab usage at 22:30 JST: balance 256.11 CU, rate 1.32/hr, active 1. GPU_ACQUISITION scout reports G4/A100/L4 unavailable because an active session already exists; scout does not stop unowned sessions and does not allocate duplicates. T4 A4-E1 stopped earlier; A4-E2/A5 GPU run queued for next verifiable owned GPU.",
   "teacher_seconds_total": 1692.1,
   "teacher_tokens_in": 76119,
@@ -48,18 +48,32 @@
     "policy": "no idle GPU held; if acquired, save generated IDs/seeds/checkpoints/budget and verify new GPU before stopping old T4"
   },
   "last_latency_run": {
-    "run_id": "lat_20261223_040930",
-    "state": "TIMEOUT_OPERATIONAL_BUT_ALL_9_COMMANDS_DONE",
-    "gpu": "NVIDIA L4",
-    "session": "engawa-scout-l4-040306",
-    "started_jst": "2026-12-23T04:09:30+09:00",
-    "remote_done_jst": "2026-12-23T04:42:09+09:00",
-    "stopped_jst": "2026-12-23T05:12:15+09:00",
-    "cu_delta": 2.83,
-    "idle_waste_s": 1800,
-    "targets_met": false,
-    "artifacts": "stage_a4/data/a4_latency_lat_20261223_040930",
-    "report": "A4_LATENCY_GPU_REPORT.md"
+    "run_id": "lat_20261223_093929",
+    "state": "DONE",
+    "session": "engawa-scout-l4-093304",
+    "gpu": "L4",
+    "models": [
+      "Qwen/Qwen3-1.7B",
+      "Qwen/Qwen3-4B"
+    ],
+    "cu_delta_actual_balance": 0.69,
+    "local_dir": "C:\\Users\\junca\\.t3\\worktrees\\engawa-dev\\engawa-multi-character-dialogue\\research\\multi-character-dialogue\\stage_a4\\data\\a4_latency_lat_20261223_093929"
   },
-  "gpu_owned_used_cu": 17.02
+  "gpu_owned_used_cu": 17.02,
+  "source": "engawa-auto-report workflow",
+  "probe": {
+    "balance": 240.75,
+    "rate": 0,
+    "active": 0,
+    "ok": true
+  },
+  "active_assignments": 0,
+  "rate_cu_per_hr": 0,
+  "balance_cu": 240.75,
+  "used_cu": 30.32,
+  "remaining_cu": 49.68,
+  "budget_cap_cu": 80,
+  "reserve_min_cu": 30,
+  "session_state": "STOPPED",
+  "ledger_source": "GPU_RESOURCE_LEDGER.json"
 }

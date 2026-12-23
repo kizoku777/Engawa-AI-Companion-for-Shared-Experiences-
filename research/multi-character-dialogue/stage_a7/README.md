@@ -1,13 +1,21 @@
 # Stage A7 — DeepSeek-First Real-Time Companion Research
 
-- 方針: `../DEEPSEEK_FIRST_RESEARCH_POLICY.md`（本番会話モデルはDeepSeek。T3/OpenCode Go `opencode-go/deepseek-v4.1-flash` を会話生成研究に使用。GPUは軽量判断・制御モデルへ。直接有料APIは別途承認まで0回。）
-- 生成経路: `scripts/generate_deepseek.py` が **clean temp workspace + tools deny + dedicated agent + fresh session** でOpenCode Go DeepSeekを呼び出す。入力は `scenarios_a7.jsonl` の観測情報のみ（未来イベントなし）。
-- シーン: `scripts/scenarios_a7.py` が100シーン（single/duo、9+ジャンル、ユーザー割込み、静かな場面）を決定的に生成。
-- 方式: `scripts/prompts_a7.py` の A〜H（A既存スタイル / B短文 / C人格関係 / D画面イベント / E掛け合い・ユーモア / F共有記憶 / G動的複数発話 / H最適組合せ）。出力は `{"lines":[{"speaker":"A|B","text":"..."}]}` の厳格JSON。
-- 評価: `scripts/evaluate_a7.py`（strict parse、意味的完結、画面接地、ユーザー応答、反復、ルールスコア、line数、投入トークン、T3/OpenCode wall time）。**ルール評価は人間評価ではなく、T3 wall timeは直接DeepSeek API速度ではない。**
-- 成果物: `data/`（生成本文・メタ）、`results/`（`a7_metrics.json`, `MODEL_COMPARISON.csv`, `FAILURE_CASES.json`, `SAMPLE_DIALOGUES.md`）、必須レポート群（本ディレクトリ直下）。
+- 方針: `../DEEPSEEK_FIRST_RESEARCH_POLICY.md`（本番会話モデル=DeepSeek。T3/OpenCode Go `opencode-go/deepseek-v4.1-flash` を会話生成研究に使用。GPUは軽量判断・制御モデルM1〜M9/R1〜R14へ。直接有料DeepSeek APIは別途承認まで0回/$0。）
+- 生成経路: `scripts/generate_deepseek.py` が **clean temp workspace + tools deny + dedicated agent + fresh session** でOpenCode Go DeepSeekを呼び出す。入力は `data/scenarios_a7.jsonl` / `scenarios_a7_extension.jsonl` の観測情報のみ（未来イベントなし）。固定テンプレートをDeepSeek生成として扱わない。
+- シーン: `scripts/scenarios_a7.py` が100シーン（single/duo各50、9ゲームジャンル+日常+静かな場面、ユーザー割込み・HUD・記憶・関係性）を決定的に生成。
+- 方式: `scripts/prompts_a7.py` の A〜L（A既存 / B短文 / C人格関係 / D画面イベント / E掛け合い・ユーモア / F共有記憶 / G動的複数発話 / H最適組合せ / I優先度つき動的発言数 / J即時・先読み安全 / K関係性・ユーモア / L統合最適化）。出力は `{"lines":[{"speaker":"A|B","text":"..."}]}` の厳格JSON。
+- 評価・分析: `scripts/evaluate_a7.py`（strict parse、画面接地、ユーザー応答、反復、ルールスコア、実測トークン、T3/OpenCode wall time）、`scripts/analyze_a7_extra.py`（自然さ・掛け合い代理・1人/2人共通エンジン・API節約シミュレーション・レイテンシ分離・長時間加速リプレイ）。
+- 品質区分: **ルール検証のみ**。人間ブラインド評価・独立Judge（Antigravity Neon）は未実施（UNVERIFIED）。T3/OpenCode wall timeは直接DeepSeek API速度ではない。直接API TTFT/full/usage/cache/請求とAndroid実機E2EはUNVERIFIED。
+- GPU: `scripts/gpu_train_m1_m9.py` がColab T4で共有MLP 14ヘッド（R1〜R14）5モデルを学習。ラベルは合成弱ラベルで、DeepSeek出力の学習利用は契約条件確認まで保留、A6人手データは権利確認まで未使用。成果物 `results/gpu/`。
+- Android統合候補: `android/src/dev/muse/research/dialogue/`（純Java厳格パーサ・表示スケジューラ・host-JVMテスト）。検証結果 `results/android_runtime_parity.json`。製品コード/PSD/モーション/既定ON/mainは未変更。
+- 必須成果物: `A7_RESEARCH_PLAN.md`, `DEEPSEEK_GENERATION_REPORT.md`, `PROMPT_OPTIMIZATION_REPORT.md`, `NATURAL_DIALOGUE_REPORT.md`, `BANTER_EVALUATION_REPORT.md`, `SINGLE_DUO_ENGINE_REPORT.md`, `API_OPTIMIZATION_REPORT.md`, `LATENCY_REPORT.md`, `GPU_TRAINING_REPORT.md`, `DISTILLATION_REPORT.md`, `MODEL_COMPARISON.csv`, `LONG_SESSION_REPORT.md`, `FAILURE_CASES.json`, `ANDROID_INTEGRATION_HANDOFF.md`, `ANTIGRAVITY_HANDOFF.md`, `FINAL_REPORT.md`, `PROGRESS.md`, `RESEARCH_STATE.json`。
 - 実行例:
   - `python -X utf8 scripts/scenarios_a7.py`
-  - `python -X utf8 scripts/generate_deepseek.py --limit 12 --methods A,B,C,D,E,F,G,H --workers 6 --timeout 75 --out data/deepseek_pilot12.jsonl --meta data/deepseek_pilot12_meta.json`
-  - `python -X utf8 scripts/evaluate_a7.py --raw data/deepseek_pilot12.jsonl`
-- 制約: OpenCode Go出力は研究成果のみ。学習データ利用は規約確認まで保留。直接API課金・追加CU購入なし。A6データは権利確認まで保留。
+  - `python -X utf8 scripts/generate_deepseek.py --limit 100 --methods A,B,C,D,E,F,G,H --workers 6 --timeout 120 --out data/deepseek_raw.jsonl --meta data/deepseek_run_meta.json --resume`
+  - `python -X utf8 scripts/generate_deepseek.py --scenarios data/scenarios_a7_extension.jsonl --limit 30 --methods I,J,K,L --workers 6 --timeout 120 --out data/deepseek_extension.jsonl --meta data/deepseek_extension_meta.json --resume`
+  - `python -X utf8 scripts/evaluate_a7.py --raw data/deepseek_raw.jsonl data/deepseek_extension.jsonl`
+  - `python -X utf8 scripts/analyze_a7_extra.py`
+  - `python -X utf8 scripts/reconcile_ledgers_a7.py`
+  - `python -X utf8 scripts/build_reports_a7.py`
+  - `python -X utf8 scripts/export_android_vectors.py` → `javac ... android/src/.../*.java` → `java -cp android/classes dev.muse.research.dialogue.A7CandidateRuntimeTest data/android_parser_vectors.tsv results/android_runtime_parity.json`
+- 制約: 有料API・追加課金・追加CU購入なし、main統合・公開・既定ON・PSD改修・Irodori TTSなし。A6データは保留。学習利用条件を確認するまでDeepSeek出力を学習データへ使用しない。

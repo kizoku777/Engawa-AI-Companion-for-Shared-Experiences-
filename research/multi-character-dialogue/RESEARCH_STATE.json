@@ -1,6 +1,6 @@
 {
   "schema": "engawa-multi-character-dialogue-research-state-v2",
-  "updated": "2026-12-23T11:24:00+09:00",
+  "updated": "2026-12-23T12:01:21+09:00",
   "branch": "research/multi-character-dialogue",
   "base_commit_stage_a2": "a99c234540043fbd2ea1735bfc6a40ebbf3228a8",
   "stage_a2_commit": "a99c234540043fbd2ea1735bfc6a40ebbf3228a8",
@@ -8,7 +8,7 @@
   "main_merge": false,
   "default_on": false,
   "public_release": false,
-  "status": "stage_a7_deepseek_first_active",
+  "status": "stage_a7_deepseek_first_cycle_complete_unverified",
   "workflow": {
     "v2": true,
     "file": "~/.t3/workflows/engawa-autonomous-research.ts",
@@ -20,21 +20,23 @@
     "gpu_cap_total_cu": 80,
     "gpu_carried_stage_a2_cu": 7.89,
     "gpu_stage_a3_cu": 4.21,
-    "gpu_total_used_cu": 12.1,
-    "gpu_remaining_cu": 67.54,
-    "gpu_balance_cu": 258.97,
+    "gpu_total_used_cu": 30.32,
+    "gpu_remaining_cu": 49.68,
+    "gpu_balance_cu": 240.75,
     "gpu_reserve_min_cu": 30,
     "token_cap_total": 1000000000,
     "tokens_stage_a2_reported": 3414744,
     "tokens_stage_a3_measured": 560405,
-    "tokens_total_accounted": 3975149,
-    "tokens_remaining": 996024851,
+    "tokens_total_accounted": 7386612,
+    "tokens_remaining": 992613388,
     "paid_api_calls": 0,
     "paid_api_usd": 0,
-    "note": "Stage A3 judge tokens not instrumented and excluded from measured total; no SFT/LoRA in A3.",
+    "note": "GPU usage from GPU_RESOURCE_LEDGER (cumulative conservative 30.32/80, balance 240.75); token total from TOKEN_USAGE_LEDGER measured 5,732,724 pre-A7 + A7 unique rows; paid API $0; no additional CU purchase.",
     "gpu_used_cu_stage_a4": 0.36,
     "gpu_used_cu_total": 12.46,
-    "gpu_current_balance_cu": 258.61
+    "gpu_current_balance_cu": 258.61,
+    "gpu_used_cu_stage_a7": 0.07,
+    "reconciled_from_ledgers_at": "2026-12-23T12:01:21+09:00"
   },
   "goals": {
     "registry": "research/multi-character-dialogue/GOAL_REGISTRY.json",
@@ -125,9 +127,7 @@
     "A4-E1 GPU execution blocked: T4 14.56GiB OOM at batch12 and bf16 compute emulation extremely slow; L4 allocation hung twice >150s; 0 outputs, 0.36 CU spent; retry with L4 or T4 fp16 when available."
   ],
   "next_priority": [
-    "Stage A7 G19: DeepSeek actual single/duo generation (isolated OpenCode Go sessions), early samples -> pilot 100 scenes A-H -> prompt/format/API efficiency eval",
-    "GPU M1-M9 lightweight on-device judgment models baseline comparison (existing gate/PSD models); no local Qwen speed replacement",
-    "Direct DeepSeek API latency/cost/cache/Android E2E: BLOCKED pending separate approval; A6 data rights hold"
+    "Treat this as a useful intermediary audit, not completion of G19. Recover or regenerate the raw 96-row pilot JSONL, rebuild a7_metrics and reports from that single source under the proposed attempt_outcome/intended_silence/parsed-conditional contract, then run the 100-scene A-H expansion in bounded <=50-call shards with raw JSONL committed before evaluation. Only after that pursue human and independent blind judging and separately approved direct DeepSeek API latency/cost/cache measurements; keep 2-3s product speed and all unverified claims explicitly blocked until measured."
   ],
   "artifact_index": {
     "stage_a3": "research/multi-character-dialogue/stage_a3/README_STAGE_A3.md",
@@ -167,5 +167,16 @@
     "file": "DEEPSEEK_FIRST_RESEARCH_POLICY.md",
     "started_jst": "2026-12-23T11:15:08+09:00",
     "status": "ACTIVE"
+  },
+  "stage_a7": {
+    "status": "researching_unvalidated",
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "unique_rows_generated": 920,
+    "tokens_total": 1653888,
+    "gpu_training": "Tesla T4, 0.07 CU, 5 compact multi-task models (mlp_h64 recommended 29.82KB)",
+    "android_candidate": "pure-Java parser/scheduler; host JVM parity verified; device E2E not run",
+    "evaluation": "rule heuristics only; human blind + independent Antigravity judge + direct API + Android device E2E UNVERIFIED",
+    "reports_dir": "research/multi-character-dialogue/stage_a7/",
+    "updated": "2026-12-23T12:01:21+09:00"
   }
 }

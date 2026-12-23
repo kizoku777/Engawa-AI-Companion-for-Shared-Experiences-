@@ -1,37 +1,24 @@
-# CURRENT_EXPERIMENT — Stage A7 DeepSeek-First（2026-12-23 11:24 JST）
+# CURRENT_EXPERIMENT — Stage A7 DeepSeek-first（2026-12-23T12:01:21+09:00）
 
-## 方針転換
-- 本番会話モデルは **DeepSeek**。会話生成研究は T3/OpenCode Go `opencode-go/deepseek-v4.1-flash` を中心に実施（`DEEPSEEK_FIRST_RESEARCH_POLICY.md`）。
-- Qwenは対照・オフライン評価・軽量モデル研究に限定。GPUはM1〜M9の端末内軽量判断・制御モデルへ集中。直接DeepSeek APIは別途実費承認まで **0回/$0**。
-- A6人手実況データは対象不一致（78moco→さくよう）の権利確認まで追加収集・学習・製品採用を保留。PSD感情GPU研究は凍結（Antigravity引継ぎのみ）。
+## 完了した研究
+- 実DeepSeek会話生成: `stage_a7/scripts/generate_deepseek.py` が隔離OpenCode Goセッション（clean temp workspace, tools deny, fresh session, agent `engawa-dialogue`）で100シーン×A〜H + 30シーン×I〜Lを生成。ユニーク 920 行、計測トークン 1653888。失敗・再試行も保存。
+- 評価・分析: ルール評価（strict JSON/文末/画面接地/ユーザー応答/反復/メタ漏れ/ルールスコア）、自然さ・掛け合い代理、1人/2人共通エンジン、API節約シミュレーション、レイテンシ分離、長時間加速リプレイ（102.67仮想時間）。**人間ブラインド評価・独立Judgeは未実施（UNVERIFIED）**。
+- GPU: Tesla T4所有セッション `engawa-a7-gpu-m1m9` で共有MLP 14ヘッド5モデル（linear / h32 / h64 / h128 / h256）を実学習。21.02s、peak 33.11MB、消費0.07 CU、停止確認。mlp_h64=7,633 params / 29.82KB float32。ラベルは合成弱ラベルで、DeepSeek出力・A6データは学習未使用（保留）。
+- Android統合候補: `stage_a7/android/` に純Java厳格パーサ・表示スケジューラ・host-JVMテスト。実DeepSeek生成ベクトルと100%一致（host JVMのみ、実機E2EはUNVERIFIED）。
+- 自動報告ワークフロー: `~/.t3/workflows/engawa-auto-report.ts` と `engawa-autonomous-research.ts` を修正し、LIVE_STATUS/HEARTBEAT/AUTO_PROGRESS/Issue #31が台帳（GPU_RESOURCE_LEDGER / TOKEN_USAGE_LEDGER）から最新値を再計算。古いcycle/runId/14.19CU/3.97M tokensコピーを廃止。
 
-## 実行中・完了
-- 新workflow run **`d73bb3bd6ec7b61975017443c3a1a7b7`**（v4, Stage A7優先プロンプト更新済み, allowGpu=false, goalIds G19/G18/G1/G2/G14-G17）を開始。
-- Stage A7生成基盤: `stage_a7/scripts/scenarios_a7.py`（100シーン、single/duo、観測のみ・未来なし）、`prompts_a7.py`（A〜H + 厳格JSONパーサ）、`generate_deepseek.py`（clean temp workspace、tools拒否、毎回新規セッション、入出力・tokens・wall記録）、`evaluate_a7.py`（ルール評価）、`make_human_sheet.py`、`build_reports_a7.py`。
-- **パイロット実測: 12シーン×A〜H=96生成完了**（OpenCode Go実測232,427 tokens、clean isolated sessions）。
-  - strict parse 58/96（60.4%）、timeout 8/96、空出力・JSON外メタ出力あり。
-  - ルールスコア: D=63.42 > G=61.92 > E=57.67 > A=57.17 > B=54.75 > H=54.42 > F=50.42 > C=39.50。
-  - 2人モード: D/G/Hがstrict 83.3%・both speakers 83.3%・スコア約77〜80。1人モード: A=82.0 / B=77.17。
-  - 実生成サンプル: `stage_a7/results/SAMPLE_DIALOGUES.md`（固定台本なし）。
-  - 失敗: 空出力、コードフェンス、メタ要約（「やったこと/残っていること」）、DSML断片、単独モードB混入。
-- パイロット失敗の再試行（timeout 120s）→ **100シーン全A〜Hの拡張生成をバックグラウンド実行中**。完了後に評価・全レポートを更新する。
-- 必須レポート16種は `stage_a7/` に生成済み（現時点はパイロット数値。`DEEPSEEK_EXPERIMENT_REPORT.md`, `FINAL_REPORT.md` 等）。
+## 予算（台帳実測）
+- GPU累積: **30.32 / 80 CU**（残 49.68、予備30以上、balance 240.75 CU）。有料API 0 calls/$0、追加CU購入なし。
+- 研究トークン: **7386612 / 1,000,000,000**（残 992613388）。A7内訳: 1653888（pilot含む、二重計上なし）。
+- Colab: active 0、sessionsなし（所有T4停止済み）。
 
-## 予算・GPU（実測・統合済み）
-- Colab残高 **240.82 CU**（予備30以上）、rate 0.00/hr、active 0、sessionsなし。
-- 累積GPU **30.25 / 80 CU**（同時利用込み保守値）、残 **49.75 CU**（所有分23.51 CU）。
-- 夜間のA4-LAT-002重複実行（7回、06:09〜09:56）で6.49 CU・1,244,586 tokを浪費したため、scout/workerを停止し台帳へ計上。再発防止（完了時自動pause/plan変更）が必要。
-- 計測トークン累積（A7 pilotまで）**5,965,151 / 1,000,000,000**（A4重複分含む）。有料API 0/$0、追加CU購入なし、Irodori TTSなし、mainマージなし。
+## 未検証・遮断
+- 直接有料DeepSeek API（TTFT/full/usage/cache/請求/実E2E）: **0 calls / $0 / BLOCKED**（別途実費承認待ち）。
+- 人間ブラインド評価・Antigravity Neon独立評価: 未実施（UNVALIDATED）。ルール評価を人間評価として扱わない。
+- Android実機/エミュレータE2E・PSD18表情/T3ExpressionBridge回帰: 未実施。
+- OpenCode Go/DeepSeek出力の学習利用（蒸留/SFT/DPO）: 契約条件確認まで保留。
+- A6人手実況データ: 権利・由来確認まで保留。
+- T3/OpenCode wall timeは直接API速度ではない。仮想時間シミュレーション・host JVMは実機/API実測ではない。
 
-## 未検証・BLOCKED
-- 直接DeepSeek API latency/usage/cache/料金/Android E2E: 別途承認までBLOCKED（T3/OpenCode wall timeは直接API速度ではない）。
-- 人間ブレンド評価（シート `stage_a7/data/human_blind_sheet.csv` 22項目、キー別管理）、独立Judge（Antigravity Neon）: 未実施（UNVERIFIED）。
-- 実画面OCR/エミュレータ/物理Motorola edge 40、実時間10/30/60/180分試験、GPU M1〜M9新規学習: 未実施。
-- OpenCode Go/DeepSeek出力の学習利用条件: `stage_a7/DEEPSEEK_TERMS_CHECK.md` の通り研究利用のみ、学習利用は契約確認まで保留。
-
-## 次
-1. 100シーン全A〜H生成の完了・再評価・レポート更新（パイロットから拡張）。
-2. 失敗対策（空出力/メタ出力/コードフェンス/話者混入、agent promptのツール言及除去、`#low` variant比較）と再生成。
-3. Phase5 API節約シミュレーション（実測logsから呼び出し/トークン/料金仮説）、直接API承認申請準備。
-4. GPU M1〜M9軽量判断モデルの既存ベースライン比較・採用判断（所有GPU時のみ、完了即停止）。
-5. Android/Antigravity引継ぎ（PSD・T3ExpressionBridge・LookaheadQueue・MultiSpeakerStreamParser維持）。
+## 主要成果物
+`research/multi-character-dialogue/stage_a7/`: `A7_RESEARCH_PLAN.md`, `DEEPSEEK_GENERATION_REPORT.md`, `PROMPT_OPTIMIZATION_REPORT.md`, `NATURAL_DIALOGUE_REPORT.md`, `BANTER_EVALUATION_REPORT.md`, `SINGLE_DUO_ENGINE_REPORT.md`, `API_OPTIMIZATION_REPORT.md`, `LATENCY_REPORT.md`, `GPU_TRAINING_REPORT.md`, `DISTILLATION_REPORT.md`, `MODEL_COMPARISON.csv`, `LONG_SESSION_REPORT.md`, `FAILURE_CASES.json`, `ANDROID_INTEGRATION_HANDOFF.md`, `ANTIGRAVITY_HANDOFF.md`, `FINAL_REPORT.md`, `PROGRESS.md`, `RESEARCH_STATE.json`。
