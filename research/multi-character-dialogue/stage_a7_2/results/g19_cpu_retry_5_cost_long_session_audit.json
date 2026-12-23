@@ -1,0 +1,545 @@
+{
+  "schema": "engawa-g19-a72-cost-long-session-audit-v1",
+  "audit_id": "G19-CPU-RETRY-5",
+  "date_jst": "2026-12-23",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "mode": "bounded_cpu_only_post_hoc_audit",
+  "retry_context": {
+    "goal_id": "G19",
+    "primary_failure_reason": "Primary research agent failed because its turn was stopped after 15 minutes, before it was done (15m timeout); the primary worktree was left uncommitted.",
+    "alternative_method": "Bounded deterministic CPU-only post-hoc audit of committed Stage A7.2 cost and long-session simulation artifacts (no generation/GPU/paid API): pin input hashes, independently recompute A7 line-fit inputs and price arithmetic, reproduce the deterministic long-session replay in a temp directory, verify report tables, and quantify model/reproducibility defects.",
+    "new_model_generations": 0,
+    "gpu_cu": 0.0,
+    "gpu_session": null,
+    "paid_api_calls": 0,
+    "paid_api_usd": 0.0,
+    "network_calls": 0,
+    "canonical_ledger_edits": 0
+  },
+  "inputs": {
+    "scripts/simulate_cost_long_session_a72.py": {
+      "sha256": "2aa5e6b51fac086e82ee93f127d33d343ee36fdea2ee9bb70ded0a5528860517",
+      "bytes": 24861
+    },
+    "data/official_pricing_20261223.json": {
+      "sha256": "22528887f040d429cdbd9318388710d414a827e82fa33227cbc982ccbfa09694",
+      "bytes": 651
+    },
+    "results/api_cost_simulation.json": {
+      "sha256": "88935e8a4db5449d79f2de860844e484d8645a460ccf5f6de7855593aaa5c4fd",
+      "bytes": 30214
+    },
+    "results/api_cost_horizons.csv": {
+      "sha256": "034830cc57f958ad87c9069d66568aa6453d1e64751da58c354755c7cc52b0a9",
+      "bytes": 18193
+    },
+    "results/long_session_a72.json": {
+      "sha256": "71a26a5afae1818c52cb5793762ebd6e14ab799c1507e9011c481ba1bf78bad3",
+      "bytes": 94379
+    },
+    "results/long_session_summary.csv": {
+      "sha256": "b1835701327dabc243e815b8159a2c1aa2b6e60d6a03a797d9a2913ecbb2c892",
+      "bytes": 18523
+    },
+    "results/LONG_SESSION_TRACES.jsonl": {
+      "sha256": "eecab626703fbb851d50039b34d9d7d83860542dc387b390bbdbb18bf8f4a3f2",
+      "bytes": 16053
+    },
+    "API_COST_REALISTIC_REPORT.md": {
+      "sha256": "ac8f9cba4a6494580b47a62959c50e190f826c5b42e14c26f6c442eea2975c46",
+      "bytes": 10914
+    },
+    "LONG_SESSION_REPORT.md": {
+      "sha256": "f90dc6e7ba608d44ab0189fae6ff902cdccf5c32ec06b630cc594091337a06c4",
+      "bytes": 2807
+    }
+  },
+  "checks": {
+    "a7_measured_stats_recomputed": {
+      "checked": 22,
+      "mismatches": [],
+      "recomputed": {
+        "single": {
+          "n": 460,
+          "strict_rate": 0.7065217391304348,
+          "n_fit": 325,
+          "params": {
+            "input": {
+              "a": 1599.442293007527,
+              "b": -60.70159266935748
+            },
+            "output": {
+              "a": 8.055102541725766,
+              "b": 20.0726928111705
+            },
+            "reasoning": {
+              "a": 341.25545434711466,
+              "b": 3.627277189920369
+            },
+            "total_accounted": {
+              "a": 1948.7528498963675,
+              "b": -37.00162266826661
+            }
+          }
+        },
+        "duo": {
+          "n": 460,
+          "strict_rate": 0.6934782608695652,
+          "n_fit": 319,
+          "params": {
+            "input": {
+              "a": 1515.0871276092682,
+              "b": -53.918783354725385
+            },
+            "output": {
+              "a": 4.132692697426208,
+              "b": 21.024640275619806
+            },
+            "reasoning": {
+              "a": 307.23368573937717,
+              "b": 17.80806255488752
+            },
+            "total_accounted": {
+              "a": 1826.4535060460719,
+              "b": -15.086080524218064
+            }
+          }
+        }
+      }
+    },
+    "cost_arithmetic": {
+      "savings_formula": {
+        "checked": 30,
+        "mismatches": []
+      },
+      "horizon_reconstruction": {
+        "checked_rows": 180,
+        "calls_mismatch": 0,
+        "valid_lines_mismatch": 0,
+        "tokens_input_mismatch": 0,
+        "tokens_output_mismatch": 0,
+        "cost_off_mismatch": 0,
+        "cost_peak_mismatch": 0,
+        "jpy_mismatch": 0,
+        "param_mismatch_count": 0
+      }
+    },
+    "cost_report_tables": {
+      "monthly_rows": 60,
+      "checked_monthly_values": 420,
+      "savings_rows": 10,
+      "checked_savings_values": 30,
+      "mismatches": []
+    },
+    "long_session_metrics": {
+      "summary_recomputation": {
+        "checked": 68,
+        "mismatch_count": 0,
+        "mismatches": []
+      },
+      "csv_vs_json": {
+        "rows": 88,
+        "checked_values": 2112,
+        "mismatch_count": 0
+      },
+      "traces_match_json": true,
+      "traces_count": 22,
+      "gate_suppressed_also_empty": {
+        "rows_checked": 8,
+        "rows_empty_equals_gate": 8,
+        "rows_with_nonzero_empty_or_gate": 8,
+        "all_rows": 88
+      },
+      "spoken_plus_empty_equals_virtual": {
+        "mismatch_count": 0,
+        "checked_rows": 88
+      },
+      "user_reply": {
+        "pooled_replies": 9674,
+        "pooled_user_turns": 9946,
+        "pooled_rate": 0.97265,
+        "sessions_with_user_turns": 80,
+        "sessions_at_1_0": 76,
+        "low_reply_rows": [
+          {
+            "genre": "strategy",
+            "mode": "single",
+            "duration_min": 10,
+            "user_turns": 19,
+            "user_reply_rate": 0.4737,
+            "estimated_replies": 9
+          },
+          {
+            "genre": "strategy",
+            "mode": "single",
+            "duration_min": 30,
+            "user_turns": 55,
+            "user_reply_rate": 0.4909,
+            "estimated_replies": 27
+          },
+          {
+            "genre": "strategy",
+            "mode": "single",
+            "duration_min": 60,
+            "user_turns": 121,
+            "user_reply_rate": 0.5537,
+            "estimated_replies": 67
+          },
+          {
+            "genre": "strategy",
+            "mode": "single",
+            "duration_min": 180,
+            "user_turns": 362,
+            "user_reply_rate": 0.5028,
+            "estimated_replies": 182
+          }
+        ],
+        "low_reply_total_turns": 557,
+        "low_reply_total_estimated_replies": 285
+      },
+      "event_totals": {
+        "turns": 18480,
+        "p0": 0,
+        "p1": 6585,
+        "p2": 3361,
+        "filtered": 0,
+        "p1_share_of_turns": 0.35633,
+        "p2_share_of_turns": 0.18187
+      },
+      "prefetch": {
+        "by_duration": {
+          "10": {
+            "delivered_tokens": 1214781,
+            "unused_prefetch_tokens": 75926,
+            "stored_share_of_delivered": 0.0625,
+            "recomputed_share_of_delivered": 0.0625,
+            "share_if_total_includes_unused": 0.05883
+          },
+          "30": {
+            "delivered_tokens": 3663229,
+            "unused_prefetch_tokens": 280481,
+            "stored_share_of_delivered": 0.0766,
+            "recomputed_share_of_delivered": 0.0766,
+            "share_if_total_includes_unused": 0.07112
+          },
+          "60": {
+            "delivered_tokens": 7242475,
+            "unused_prefetch_tokens": 565003,
+            "stored_share_of_delivered": 0.078,
+            "recomputed_share_of_delivered": 0.078,
+            "share_if_total_includes_unused": 0.07237
+          },
+          "180": {
+            "delivered_tokens": 21806719,
+            "unused_prefetch_tokens": 1683546,
+            "stored_share_of_delivered": 0.0772,
+            "recomputed_share_of_delivered": 0.0772,
+            "share_if_total_includes_unused": 0.07167
+          }
+        },
+        "overall_unused": 2604956,
+        "overall_delivered_tokens": 33927204,
+        "overall_share_of_delivered": 0.0768,
+        "overall_share_including_unused": 0.07131
+      },
+      "mismatch_count_total": 0,
+      "mismatches_first": []
+    },
+    "long_session_exact_reproduction": {
+      "rows_exact": true,
+      "duration_summary_exact": true,
+      "traces_exact": true,
+      "sessions": 88,
+      "virtual_turns_total": 18480,
+      "simulated_virtual_hours": 102.67
+    },
+    "source_line_numbers": {
+      "hash_seed": 183,
+      "D_definition": 169,
+      "G_definition": 172,
+      "H_definition": 173,
+      "I_definition": 174,
+      "gate_bernoulli": 90,
+      "lookahead_additive": 115,
+      "long_gate_empty": 294,
+      "long_event_count": 284
+    }
+  },
+  "strategy_metrics": {
+    "single": {
+      "A_batch1": {
+        "calls": 12322,
+        "cost_usd_off_peak": 4.9175,
+        "gate_suppressed_turns": 0,
+        "prefetch_calls": 0,
+        "cancelled_prefetch_calls": 0
+      },
+      "D_batch4": {
+        "calls": 3873,
+        "cost_usd_off_peak": 1.6072,
+        "gate_suppressed_turns": 0,
+        "prefetch_calls": 0,
+        "cancelled_prefetch_calls": 0
+      },
+      "G_dynamic_observed": {
+        "calls": 3871,
+        "cost_usd_off_peak": 1.6061,
+        "gate_suppressed_turns": 0,
+        "prefetch_calls": 0,
+        "cancelled_prefetch_calls": 0
+      },
+      "H_dynamic_lookahead": {
+        "calls": 5107,
+        "cost_usd_off_peak": 2.1193,
+        "gate_suppressed_turns": 0,
+        "prefetch_calls": 1203,
+        "cancelled_prefetch_calls": 715
+      },
+      "I_dynamic_gate": {
+        "calls": 3858,
+        "cost_usd_off_peak": 1.6017,
+        "gate_suppressed_turns": 34,
+        "prefetch_calls": 0,
+        "cancelled_prefetch_calls": 0
+      },
+      "J_quality_first": {
+        "calls": 7290,
+        "cost_usd_off_peak": 2.9526,
+        "gate_suppressed_turns": 0,
+        "prefetch_calls": 0,
+        "cancelled_prefetch_calls": 0
+      }
+    },
+    "duo": {
+      "A_batch1": {
+        "calls": 13766,
+        "cost_usd_off_peak": 5.1838,
+        "gate_suppressed_turns": 0,
+        "prefetch_calls": 0,
+        "cancelled_prefetch_calls": 0
+      },
+      "D_batch4": {
+        "calls": 3897,
+        "cost_usd_off_peak": 1.6368,
+        "gate_suppressed_turns": 0,
+        "prefetch_calls": 0,
+        "cancelled_prefetch_calls": 0
+      },
+      "G_dynamic_observed": {
+        "calls": 3905,
+        "cost_usd_off_peak": 1.6388,
+        "gate_suppressed_turns": 0,
+        "prefetch_calls": 0,
+        "cancelled_prefetch_calls": 0
+      },
+      "H_dynamic_lookahead": {
+        "calls": 5587,
+        "cost_usd_off_peak": 2.345,
+        "gate_suppressed_turns": 0,
+        "prefetch_calls": 1643,
+        "cancelled_prefetch_calls": 716
+      },
+      "I_dynamic_gate": {
+        "calls": 3827,
+        "cost_usd_off_peak": 1.6061,
+        "gate_suppressed_turns": 79,
+        "prefetch_calls": 0,
+        "cancelled_prefetch_calls": 0
+      },
+      "J_quality_first": {
+        "calls": 7777,
+        "cost_usd_off_peak": 3.0514,
+        "gate_suppressed_turns": 0,
+        "prefetch_calls": 0,
+        "cancelled_prefetch_calls": 0
+      }
+    },
+    "savings_30h_cache50_offpeak_vs_A": {
+      "single|D_batch4": {
+        "call_reduction_vs_A": 0.6857,
+        "token_reduction_vs_A": 0.6994,
+        "cost_reduction_vs_A_off_peak": 0.6744
+      },
+      "single|G_dynamic_observed": {
+        "call_reduction_vs_A": 0.6858,
+        "token_reduction_vs_A": 0.6995,
+        "cost_reduction_vs_A_off_peak": 0.6744
+      },
+      "single|H_dynamic_lookahead": {
+        "call_reduction_vs_A": 0.5855,
+        "token_reduction_vs_A": 0.6036,
+        "cost_reduction_vs_A_off_peak": 0.5703
+      },
+      "single|I_dynamic_gate": {
+        "call_reduction_vs_A": 0.6869,
+        "token_reduction_vs_A": 0.7007,
+        "cost_reduction_vs_A_off_peak": 0.6755
+      },
+      "single|J_quality_first": {
+        "call_reduction_vs_A": 0.4084,
+        "token_reduction_vs_A": 0.418,
+        "cost_reduction_vs_A_off_peak": 0.4009
+      },
+      "duo|D_batch4": {
+        "call_reduction_vs_A": 0.7169,
+        "token_reduction_vs_A": 0.7236,
+        "cost_reduction_vs_A_off_peak": 0.6859
+      },
+      "duo|G_dynamic_observed": {
+        "call_reduction_vs_A": 0.7163,
+        "token_reduction_vs_A": 0.723,
+        "cost_reduction_vs_A_off_peak": 0.6849
+      },
+      "duo|H_dynamic_lookahead": {
+        "call_reduction_vs_A": 0.5941,
+        "token_reduction_vs_A": 0.6037,
+        "cost_reduction_vs_A_off_peak": 0.5494
+      },
+      "duo|I_dynamic_gate": {
+        "call_reduction_vs_A": 0.722,
+        "token_reduction_vs_A": 0.7285,
+        "cost_reduction_vs_A_off_peak": 0.6912
+      },
+      "duo|J_quality_first": {
+        "call_reduction_vs_A": 0.435,
+        "token_reduction_vs_A": 0.4399,
+        "cost_reduction_vs_A_off_peak": 0.4128
+      }
+    }
+  },
+  "findings": [
+    {
+      "id": "R5-F1",
+      "severity": "high",
+      "title": "Cost simulation is not reproducible across Python processes because strategy RNG seeds use salted hash(name).",
+      "evidence": "scripts/simulate_cost_long_session_a72.py:183 uses random.Random(1000 + hash(name) % 9999). With PYTHONHASHSEED=1/2/3 the committed script produced single_D_cost=[1.5938, 1.6239, 1.6109] and single_D_calls=[3841, 3911, 3883], while stored api_cost_simulation.json has single_D_cost=1.6072 and calls=3873.",
+      "impact": "Exact stored cost/call/token values and second-decimal savings are Monte Carlo draws from an unknown hash salt and cannot be regenerated by rerunning the script. Rounded headline percentages are stable to ~0.6 pp in the 3-seed probe, but exact JSON values are not.",
+      "recommendation": "Replace hash(name) with explicit fixed integer seeds per strategy/mode, rerun with a recorded seed, and regenerate api_cost_simulation.json/csv/report from that deterministic run.",
+      "stored": {
+        "single_D_calls": 3873,
+        "single_D_cost": 1.6072
+      },
+      "probe": {
+        "seeds": [
+          1,
+          2,
+          3
+        ],
+        "results": {
+          "1": {
+            "duo_D_calls": 3878,
+            "duo_D_cost": 1.6296,
+            "duo_D_cost_reduction": 0.686,
+            "single_D_calls": 3841,
+            "single_D_cost": 1.5938,
+            "single_D_cost_reduction": 0.6752,
+            "single_H_calls": 5040,
+            "single_H_cost": 2.0917
+          },
+          "2": {
+            "duo_D_calls": 3946,
+            "duo_D_cost": 1.6574,
+            "duo_D_cost_reduction": 0.6804,
+            "single_D_calls": 3911,
+            "single_D_cost": 1.6239,
+            "single_D_cost_reduction": 0.6696,
+            "single_H_calls": 5098,
+            "single_H_cost": 2.1159
+          },
+          "3": {
+            "duo_D_calls": 3915,
+            "duo_D_cost": 1.6427,
+            "duo_D_cost_reduction": 0.6822,
+            "single_D_calls": 3883,
+            "single_D_cost": 1.6109,
+            "single_D_cost_reduction": 0.6722,
+            "single_H_calls": 5036,
+            "single_H_cost": 2.0901
+          }
+        },
+        "errors": {}
+      }
+    },
+    {
+      "id": "R5-F2",
+      "severity": "high",
+      "title": "Lookahead H is modeled as additive prefetch overhead only; successful prefetches never replace generation calls.",
+      "evidence": "simulate_cost_long_session_a72.py:115 adds a prefetch call after a normal generation loop that already delivered the turn's target lines; neither cancelled nor retained prefetches reduce later base calls/tokens. Stored single H_vs_D calls=5107 vs 3873 (+31.9%), cost_usd=2.1193 vs 1.6072 (+31.9%); duo H_vs_G calls=5587 vs 3905 (+43.1%), cost=2.345 vs 1.6388 (+43.1%). Single H prefetch_calls=1203, cancelled=715.",
+      "impact": "H's reported 57.0%/54.9% cost reduction versus A is a batch4 strategy plus uncredited additive prefetch overhead, not a realistic lookahead saving. It is a conservative worst-case sensitivity, not an estimate of a production lookahead policy that uses retained prefetches.",
+      "recommendation": "Model prefetched output as replacing the next stable turn's generation call when not invalidated, or relabel H explicitly as 'G/D + additive prefetch overhead (no reuse credit)' and report H vs G/D overhead instead of presenting it as a lookahead cost estimate."
+    },
+    {
+      "id": "R5-F3",
+      "severity": "medium",
+      "title": "G_dynamic_observed is code-identical to D_batch4; their difference is only the salted RNG seed.",
+      "evidence": "simulate_cost_long_session_a72.py:169 and :172 both use B=4, max_retries=1, and the same simulate_strategy loop/target distribution; only the strategy name changes the seed. Stored single D/G cost=1.6072/1.6061, calls=3873/3871; duo D/G cost=1.6368/1.6388, calls=3897/3905.",
+      "impact": "The report presents D_batch4 and G_dynamic_observed as different policies, but the implementation contains no distinct dynamic policy; observed differences are Monte Carlo noise. This overstates strategy coverage and makes G rows redundant.",
+      "recommendation": "Either implement a genuinely distinct G policy (e.g., different batch caps or dynamic target rules) or merge/remove G and state that D is the observed-distribution batch4 policy."
+    },
+    {
+      "id": "R5-F4",
+      "severity": "medium",
+      "title": "Cost-simulation gate I and lookahead H apply average Bernoulli probabilities without per-scene protection/invalidation semantics.",
+      "evidence": "simulate_cost_long_session_a72.py:90 suppresses turns with rng.random() < p_gate_supp before target/scene selection; it has no current-scene identity and cannot enforce P0/P1/high-change protection. Stored I gate_suppressed_turns single/duo=34/79. H prefetch trigger/cancel is likewise an independent Bernoulli draw (p_cancel=1-p_stable), not tied to the actual next turn.",
+      "impact": "The report's claim that I protects P0/P1 user speech and important screen changes is not implemented in the cost simulation. I is only a low-rate random suppression scenario (~2% assumed single), so its small incremental effect is an artifact of that average, not a real gate evaluation.",
+      "recommendation": "Simulate actual per-turn scene/user/high-change sequences, assert zero suppression/invalidation on P0/P1 and high-importance events, and label I/H as approximate until then."
+    },
+    {
+      "id": "R5-F5",
+      "severity": "medium",
+      "title": "Long-session empty_turns double-counts every gate-suppressed turn as an empty output turn.",
+      "evidence": "simulate_cost_long_session_a72.py:294 increments empty when suppressing a turn and also increments gate_suppressed_turns. Stored rows with empty_turns>0 or gate_suppressed_turns>0: 8/8 have empty_turns == gate_suppressed_turns; spoken+empty==virtual for 88/88 rows.",
+      "impact": "The report table shows 'spoken 649 / empty 11 / gate suppressed 11' for 660 turns at 10 min; 11 is not an additional model empty-output count, it is exactly the gate-suppressed set. Empty output reliability and policy suppression are conflated.",
+      "recommendation": "Keep separate counters: gate_suppressed_turns for policy suppression and model_empty_turns for actual empty outputs. Do not increment empty when suppressing; regenerate long_session JSON/CSV/report."
+    },
+    {
+      "id": "R5-F6",
+      "severity": "medium",
+      "title": "Long-session report says P0/P1 events are nearly absent, but P1 occurs on ~35.6% of replayed turns.",
+      "evidence": "Stored long_session_a72.json totals over 18480 turns: P0=0, P1=6585 (35.6%), P2=3361 (18.2%), FILTERED=0. LONG_SESSION_REPORT.md line 5 states user-priority P0/P1 events are 'almost none' in the A7 synthetic pool.",
+      "impact": "Only P0 is absent; P1 (direct questions, calls, corrections, topic changes) is one of the most frequent replay events. The report misstates coverage and may lead readers to assume user-priority replay is untested apart from the 9-case/45-Arbiter checks.",
+      "recommendation": "Correct the report: P0=0, P1=6,585 (35.6%), P2=3,361 (18.2%), filtered=0; break down P1 subtypes and separate critical-case verification from pool coverage."
+    },
+    {
+      "id": "R5-F7",
+      "severity": "medium",
+      "title": "Long-session '97-98% stable' user-reply claim is an unweighted session mean that hides one genre at ~50%.",
+      "evidence": "Pooled stored rows: 9674/9946=97.27%; 76/80 user-turn session groups are 1.0. Low rows: strategy/single/10m=9/19 (0.4737), strategy/single/30m=27/55 (0.4909), strategy/single/60m=67/121 (0.5537), strategy/single/180m=182/362 (0.5028). These four rows total 285/557.",
+      "impact": "The 97.4-97.8% table values are means over 20 session-genre groups per duration, masking that strategy/single is near 50% at every duration while 19 other groups are near 100%. 'Stable 97-98%' overstates consistency and hides a genre-specific reply failure.",
+      "recommendation": "Report pooled replies plus minimum/quantiles and per-genre breakdown; investigate why strategy/single G-method rows fail the refined user-response criterion; do not describe the rate as stable."
+    },
+    {
+      "id": "R5-F8",
+      "severity": "low",
+      "title": "Long-session prefetch share divides by delivered tokens only and ignores cost of used prefetches.",
+      "evidence": "Stored unused_prefetch_token_share uses unused/delivered: 10m=6.25%, 30m=7.66%, 60m=7.80%, 180m=7.72%; including unused in the denominator gives 10m=5.88%, 30m=7.11%, 60m=7.24%, 180m=7.17%. Overall unused=2604956, delivered=33927204.",
+      "impact": "The report says unused tokens are ~6-8% of the whole, but of delivered+unused total they are 5.9-7.2%. Also, the replay counts prefetch calls separately but never credits successful prefetch hits as replacing an API call; api_calls equals spoken_turns in every row.",
+      "recommendation": "Report both denominators; model reused prefetches as call savings or explicitly label long-session prefetch figures as additive unused-token overhead only."
+    }
+  ],
+  "finding_ids": [
+    "R5-F1",
+    "R5-F2",
+    "R5-F3",
+    "R5-F4",
+    "R5-F5",
+    "R5-F6",
+    "R5-F7",
+    "R5-F8"
+  ],
+  "long_session_report_claims": {
+    "stated_p0_p1_absent": "P0/P1イベントはA7合成プールにほとんど無い",
+    "actual_p0": 0,
+    "actual_p1": 6585,
+    "stated_user_reply_stable_97_98": true,
+    "actual_pooled_user_reply_rate": 0.97265,
+    "actual_low_user_reply_rows": 4,
+    "report_mentions_simulation_and_not_realtime": true
+  },
+  "decision": {
+    "goal_id": "G19",
+    "status": "RESEARCHING",
+    "achieved_claim": false,
+    "reason": "Audit is deterministic CPU-only post-hoc analysis of simulation artifacts. It does not add human/independent quality validation, direct DeepSeek API TTFT/usage/cache/billing, Android real-device E2E, or verified 2-3 s product speed. G19 remains RESEARCHING/unachieved."
+  }
+}
