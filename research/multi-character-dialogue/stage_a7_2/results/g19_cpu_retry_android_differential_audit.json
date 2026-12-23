@@ -1,0 +1,2465 @@
+{
+  "schema": "engawa-g19-cpu-retry-android-differential-v1",
+  "goal_id": "G19",
+  "date": "2026-12-23",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "model_display": "DeepSeek V4.1 Flash 1214",
+  "mode": "bounded CPU-only deterministic post-hoc differential audit; host-JVM OpenJDK, NOT Android device",
+  "achieved_claim": false,
+  "g19_status": "RESEARCHING_NOT_ACHIEVED",
+  "gpu_used": false,
+  "retry_context": {
+    "primary_failure_reason": "Primary research agent failed: its turn was stopped because it was not done after 15 minutes (15m), before producing a completed result.",
+    "alternative_method": "Do not launch another broad generation/GPU run. Run a bounded deterministic CPU-only post-hoc differential replay of the already committed Stage A7.2 Android candidate: compile pure-Java parser/arbiter in a temp dir with host JDK 17, compare with committed Python reference on committed vectors, all A7/A7.2 raw rows cross-applied to six formats, synthetic edge cases and mutations, incremental chunking, and user-priority cases; record discrepancies and G19 non-achievement without modifying source/artifacts/ledgers.",
+    "scope": [
+      "hash read-only inputs",
+      "reproduce existing 145-vector/45-user-case host-JVM parity artifact",
+      "parser differential on committed raw rows cross-applied to all formats + synthetic edge/mutation corpus",
+      "incremental parser chunking/fail-closed behavior audit",
+      "user arbiter differential on committed/scenario/synthetic phrase corpus",
+      "static claim-scope check against G19 non-achievement and budget boundaries"
+    ],
+    "deferred": [
+      "new bounded DeepSeek generation shards",
+      "human blind evaluation by >=2 raters",
+      "independent Antigravity Neon judge",
+      "separately approved direct DeepSeek API TTFT/usage/cache/cost measurement",
+      "Android device/emulator E2E and PSD regression",
+      "2-3s product-speed verification"
+    ]
+  },
+  "environment": {
+    "python": "3.15.2",
+    "java": "host-JVM OpenJDK 17.0.20.1 (NOT Android device)",
+    "device": "host-JVM only (NOT Android device/emulator)",
+    "network_used": false,
+    "torch_or_gpu_used": false
+  },
+  "input_manifest": [
+    {
+      "path": "research/multi-character-dialogue/stage_a7_2/android/src/dev/muse/research/dialogue/A7DialogueParser.java",
+      "sha256": "1fc6a5f589003011f3dd6badc1bd8b0cb1626b410bceb63a6ac3ebd80d36c319",
+      "bytes": 9868
+    },
+    {
+      "path": "research/multi-character-dialogue/stage_a7_2/android/src/dev/muse/research/dialogue/A7DisplayScheduler.java",
+      "sha256": "0e373b90792a22f6efab5a78183b3febbb7db0ceb6c302279bb679b54f92f931",
+      "bytes": 2472
+    },
+    {
+      "path": "research/multi-character-dialogue/stage_a7_2/android/src/dev/muse/research/dialogue/A72FormatParser.java",
+      "sha256": "c777daa70fd92a26f5008cb3a123efe7c0d4249476a28dddba12628e12b453ff",
+      "bytes": 5864
+    },
+    {
+      "path": "research/multi-character-dialogue/stage_a7_2/android/src/dev/muse/research/dialogue/A72IncrementalParser.java",
+      "sha256": "1dca5a01a4d925829be018811a9b8e1d411c8b3d2838ba711a5084f77751a481",
+      "bytes": 3067
+    },
+    {
+      "path": "research/multi-character-dialogue/stage_a7_2/android/src/dev/muse/research/dialogue/A72UserArbiter.java",
+      "sha256": "53e40f9f78e66157a55bde287eaccc3494ee8affc1a51f80d4bec7153ba8dd8c",
+      "bytes": 5785
+    },
+    {
+      "path": "research/multi-character-dialogue/stage_a7_2/android/src/dev/muse/research/dialogue/A72CandidateRuntimeTest.java",
+      "sha256": "153bcf656bbc1278f50ba5b9827de2f78e903abc6d3d8ef37c94cd3505abb7a8",
+      "bytes": 11164
+    },
+    {
+      "path": "research/multi-character-dialogue/stage_a7_2/android/src/dev/muse/research/dialogue/MiniJson.java",
+      "sha256": "47ee9915857ab6f47df442395b53a08a6e47c0e5587fecf1ff40f2c0bf570bc9",
+      "bytes": 4779
+    },
+    {
+      "path": "research/multi-character-dialogue/stage_a7_2/scripts/a72_core.py",
+      "sha256": "6bccf825aea30a39aec732096bccbcc2b147ba9df7177968e7e8871fa540b0ef",
+      "bytes": 26350
+    },
+    {
+      "path": "research/multi-character-dialogue/stage_a7_2/scripts/prompts_a72.py",
+      "sha256": "fccd0a05fea98c6fb3b512c849986c37b94083c8d8dbe65ef3e007159ff3d908",
+      "bytes": 14121
+    },
+    {
+      "path": "research/multi-character-dialogue/stage_a7_2/scripts/a72_user_arbiter.py",
+      "sha256": "541da4fd4b4aa66d13de53fb701c8693eda8b0803268905f90c5af254545c60b",
+      "bytes": 7215
+    },
+    {
+      "path": "research/multi-character-dialogue/stage_a7_2/scripts/a7_prompts_snapshot.py",
+      "sha256": "a699d5a64a8b9e614411b0ae20e7fbe5d172fdbf0c2cc3d8e44f7c745e2a7c5b",
+      "bytes": 11434
+    },
+    {
+      "path": "research/multi-character-dialogue/stage_a7_2/data/android_a72_parser_vectors.tsv",
+      "sha256": "da6da97a88143dfe19b4d380e869091b821d5d273473d3676c40f4732efc7e62",
+      "bytes": 164753
+    },
+    {
+      "path": "research/multi-character-dialogue/stage_a7_2/data/android_a72_user_cases.tsv",
+      "sha256": "10da973117d7d42a5ecb9e523678487b8817249b1a93c047f07d37ddff0e6e4e",
+      "bytes": 3868
+    },
+    {
+      "path": "research/multi-character-dialogue/stage_a7_2/results/android_a72_runtime_parity.json",
+      "sha256": "9c370d4afa2d6dfa98efae1a37cd41db663a9e84f807a39d19612ecb150da186",
+      "bytes": 875
+    },
+    {
+      "path": "research/multi-character-dialogue/stage_a7/data/deepseek_raw.jsonl",
+      "sha256": "ff5d7e4282868568a83cbd6cc17dad3c408f9bc9ddeee10e5bb39753b08e1d3f",
+      "bytes": 1432239
+    },
+    {
+      "path": "research/multi-character-dialogue/stage_a7/data/deepseek_extension.jsonl",
+      "sha256": "4303a3b1e16108c9eca9a7dc4738b1072179694ec0290cb0756caba4d9b12e1a",
+      "bytes": 218621
+    },
+    {
+      "path": "research/multi-character-dialogue/stage_a7_2/data/deepseek_user_priority.jsonl",
+      "sha256": "5678402180ebc7e5388aca2aa404e99e1cd2bc079bb2a9cd856dedea5c16792c",
+      "bytes": 118695
+    },
+    {
+      "path": "research/multi-character-dialogue/stage_a7_2/data/deepseek_formats.jsonl",
+      "sha256": "0a85793326495e14362332519f90a514d56cf747dc9913474090864fd85da511",
+      "bytes": 73241
+    },
+    {
+      "path": "research/multi-character-dialogue/stage_a7_2/data/deepseek_single.jsonl",
+      "sha256": "469bf5886ba4268de84404c6c0aff6abb406c7ebc1a6b8be35006b9543ff8572",
+      "bytes": 47384
+    },
+    {
+      "path": "research/multi-character-dialogue/stage_a7_2/data/deepseek_banter.jsonl",
+      "sha256": "ed0c8df33563da57790c3f8a33b0af95aac5f71f88d97d53f1561b11900ce85d",
+      "bytes": 54522
+    },
+    {
+      "path": "research/multi-character-dialogue/stage_a7_2/data/deepseek_retry_h.jsonl",
+      "sha256": "05dcd094954deb1766a691208881d66435fefc9dac21834006d495a1562e5803",
+      "bytes": 23225
+    },
+    {
+      "path": "research/multi-character-dialogue/stage_a7/data/scenarios_a7.jsonl",
+      "sha256": "c0dfce8dc30f6cca15bcccba561b8fb2006b8d92b88571044fd50af900940d95",
+      "bytes": 120716
+    },
+    {
+      "path": "research/multi-character-dialogue/stage_a7/data/scenarios_a7_extension.jsonl",
+      "sha256": "8afb1a6a699aa616236fa3648dabe5bf14c6107ae3f19854db7c6ba9ff336456",
+      "bytes": 35582
+    },
+    {
+      "path": "research/multi-character-dialogue/stage_a7_2/data/scenarios_a7.jsonl",
+      "sha256": "c0dfce8dc30f6cca15bcccba561b8fb2006b8d92b88571044fd50af900940d95",
+      "bytes": 120716
+    },
+    {
+      "path": "research/multi-character-dialogue/stage_a7_2/data/scenarios_a7_extension.jsonl",
+      "sha256": "8afb1a6a699aa616236fa3648dabe5bf14c6107ae3f19854db7c6ba9ff336456",
+      "bytes": 35582
+    },
+    {
+      "path": "research/multi-character-dialogue/stage_a7_2/data/scenarios_a72_banter.jsonl",
+      "sha256": "b25787a72c3d998dda17bd16db172c12d8882e41f989c61de19338700c157c9a",
+      "bytes": 14834
+    },
+    {
+      "path": "research/multi-character-dialogue/stage_a7_2/data/scenarios_a72_format.jsonl",
+      "sha256": "8d5d1f99d9bcf69346f6932e7fe8a61909b9df57ecf6208a1f3fd824c9fb196a",
+      "bytes": 9710
+    },
+    {
+      "path": "research/multi-character-dialogue/stage_a7_2/data/scenarios_a72_retry.jsonl",
+      "sha256": "26ad8148cb0bc794bcf722c15498f527ffc6c750ae66d7b2784575d19eab6e61",
+      "bytes": 19095
+    },
+    {
+      "path": "research/multi-character-dialogue/stage_a7_2/data/scenarios_a72_single.jsonl",
+      "sha256": "ca7d1f25f02ecf5e4e75cfeeeeec6b905ea2599139127b2e6962f9ca86f9e25a",
+      "bytes": 13881
+    },
+    {
+      "path": "research/multi-character-dialogue/stage_a7_2/data/scenarios_a72_user.jsonl",
+      "sha256": "d7073c6eed0f884ef497597e6fa8fd9ca46fa435dc22d7960cc81aed3cf085ac",
+      "bytes": 74582
+    },
+    {
+      "path": "research/multi-character-dialogue/stage_a7_2/ANDROID_INTEGRATION_HANDOFF.md",
+      "sha256": "72d9085b91d0af006aca1ccde89ca21fa0c2bf7e6f521580f0bc77528a96ae41",
+      "bytes": 5573
+    },
+    {
+      "path": "research/multi-character-dialogue/stage_a7_2/FINAL_REPORT.md",
+      "sha256": "bb03cd92d2b6540c8519eaa14c2ace6d17f60a5a07a67a26ddc8f263eb4076ef",
+      "bytes": 5988
+    }
+  ],
+  "input_manifest_sha256": "4f729898cc4c17e64ecb9cfffa8603ef9cc86d1435eb5576125b77304954c812",
+  "corpus": {
+    "committed_parser_vectors": 145,
+    "committed_user_cases": 45,
+    "raw_rows": 1081,
+    "raw_rows_with_missing_mode_defaulted_duo": 0,
+    "raw_rows_by_source": {
+      "A72/deepseek_banter.jsonl": 24,
+      "A72/deepseek_formats.jsonl": 48,
+      "A72/deepseek_retry_h.jsonl": 16,
+      "A72/deepseek_single.jsonl": 12,
+      "A72/deepseek_user_priority.jsonl": 61,
+      "A7_latest_wins": 920
+    },
+    "raw_text_feature_scan": {
+      "rows_with_astral_codepoint": 0,
+      "rows_with_bom": 0,
+      "rows_with_lone_cr": 0,
+      "rows_with_u2028_u2029": 0,
+      "rows_with_ideographic_space": 1,
+      "rows_with_nbsp": 0
+    },
+    "parser_cases": 7068,
+    "incremental_cases": 180,
+    "user_cases": 1433
+  },
+  "existing_runtime_test_reproduction": {
+    "stored_artifact": "stage_a7_2/results/android_a72_runtime_parity.json",
+    "compared_keys": [
+      "vectors",
+      "strict_vectors",
+      "parser_agree",
+      "parser_agreement_rate",
+      "strict_agree",
+      "mismatches",
+      "by_format",
+      "incremental_streaming_ok",
+      "incremental_partial_buffered",
+      "incremental_first_complete_ok",
+      "incremental_single_rejects_B",
+      "incremental_end_marker_ok",
+      "user_cases",
+      "user_classify_agree",
+      "user_decision_agree",
+      "scheduler_gap_bounds_ok",
+      "scheduler_plan_ok",
+      "scheduler_cancel_ok"
+    ],
+    "all_compared_keys_equal": true,
+    "key_equal": {
+      "vectors": true,
+      "strict_vectors": true,
+      "parser_agree": true,
+      "parser_agreement_rate": true,
+      "strict_agree": true,
+      "mismatches": true,
+      "by_format": true,
+      "incremental_streaming_ok": true,
+      "incremental_partial_buffered": true,
+      "incremental_first_complete_ok": true,
+      "incremental_single_rejects_B": true,
+      "incremental_end_marker_ok": true,
+      "user_cases": true,
+      "user_classify_agree": true,
+      "user_decision_agree": true,
+      "scheduler_gap_bounds_ok": true,
+      "scheduler_plan_ok": true,
+      "scheduler_cancel_ok": true
+    },
+    "fresh_runtime": "host-JVM OpenJDK 17.0.20.1 (NOT Android device)",
+    "note": "Timing values (parser_host_p50_ms/parser_host_p95_ms) are machine/load dependent and excluded from the stored-vs-fresh equality check and this deterministic JSON."
+  },
+  "parser_differential": {
+    "baseline": {
+      "cases": 145,
+      "oracle_strict": 145,
+      "oracle_lines": 145,
+      "harness_agree": 145
+    },
+    "overall": {
+      "cases": 7068,
+      "agree": 7005,
+      "agreement_rate": 0.9911,
+      "strict_mismatches": 60,
+      "line_mismatches_both_strict": 3,
+      "categories": {
+        "agree": 7005,
+        "both_strict_lines_differ": 3,
+        "python_reject_java_strict": 40,
+        "python_strict_java_reject": 20
+      },
+      "by_format": {
+        "json_full": {
+          "cases": 1262,
+          "agree": 1253,
+          "strict_mismatch": 9,
+          "line_mismatch_both_strict": 0
+        },
+        "json_compact": {
+          "cases": 1158,
+          "agree": 1150,
+          "strict_mismatch": 8,
+          "line_mismatch_both_strict": 0
+        },
+        "ndjson": {
+          "cases": 1161,
+          "agree": 1150,
+          "strict_mismatch": 11,
+          "line_mismatch_both_strict": 0
+        },
+        "pipe": {
+          "cases": 1165,
+          "agree": 1152,
+          "strict_mismatch": 11,
+          "line_mismatch_both_strict": 2
+        },
+        "quote": {
+          "cases": 1160,
+          "agree": 1149,
+          "strict_mismatch": 10,
+          "line_mismatch_both_strict": 1
+        },
+        "stream_end": {
+          "cases": 1162,
+          "agree": 1151,
+          "strict_mismatch": 11,
+          "line_mismatch_both_strict": 0
+        }
+      }
+    },
+    "by_corpus": {
+      "committed_vectors": {
+        "cases": 145,
+        "agree": 145,
+        "agreement_rate": 1.0,
+        "strict_mismatches": 0,
+        "line_mismatches_both_strict": 0,
+        "categories": {
+          "agree": 145
+        },
+        "by_format": {
+          "json_full": {
+            "cases": 105,
+            "agree": 105,
+            "strict_mismatch": 0,
+            "line_mismatch_both_strict": 0
+          },
+          "json_compact": {
+            "cases": 8,
+            "agree": 8,
+            "strict_mismatch": 0,
+            "line_mismatch_both_strict": 0
+          },
+          "ndjson": {
+            "cases": 8,
+            "agree": 8,
+            "strict_mismatch": 0,
+            "line_mismatch_both_strict": 0
+          },
+          "pipe": {
+            "cases": 8,
+            "agree": 8,
+            "strict_mismatch": 0,
+            "line_mismatch_both_strict": 0
+          },
+          "quote": {
+            "cases": 8,
+            "agree": 8,
+            "strict_mismatch": 0,
+            "line_mismatch_both_strict": 0
+          },
+          "stream_end": {
+            "cases": 8,
+            "agree": 8,
+            "strict_mismatch": 0,
+            "line_mismatch_both_strict": 0
+          }
+        }
+      },
+      "mutation": {
+        "cases": 336,
+        "agree": 302,
+        "agreement_rate": 0.8988,
+        "strict_mismatches": 34,
+        "line_mismatches_both_strict": 0,
+        "categories": {
+          "agree": 302,
+          "python_reject_java_strict": 34
+        },
+        "by_format": {
+          "json_full": {
+            "cases": 56,
+            "agree": 50,
+            "strict_mismatch": 6,
+            "line_mismatch_both_strict": 0
+          },
+          "json_compact": {
+            "cases": 56,
+            "agree": 51,
+            "strict_mismatch": 5,
+            "line_mismatch_both_strict": 0
+          },
+          "ndjson": {
+            "cases": 56,
+            "agree": 51,
+            "strict_mismatch": 5,
+            "line_mismatch_both_strict": 0
+          },
+          "pipe": {
+            "cases": 56,
+            "agree": 50,
+            "strict_mismatch": 6,
+            "line_mismatch_both_strict": 0
+          },
+          "quote": {
+            "cases": 56,
+            "agree": 50,
+            "strict_mismatch": 6,
+            "line_mismatch_both_strict": 0
+          },
+          "stream_end": {
+            "cases": 56,
+            "agree": 50,
+            "strict_mismatch": 6,
+            "line_mismatch_both_strict": 0
+          }
+        }
+      },
+      "raw_cross_format": {
+        "cases": 6486,
+        "agree": 6486,
+        "agreement_rate": 1.0,
+        "strict_mismatches": 0,
+        "line_mismatches_both_strict": 0,
+        "categories": {
+          "agree": 6486
+        },
+        "by_format": {
+          "json_full": {
+            "cases": 1081,
+            "agree": 1081,
+            "strict_mismatch": 0,
+            "line_mismatch_both_strict": 0
+          },
+          "json_compact": {
+            "cases": 1081,
+            "agree": 1081,
+            "strict_mismatch": 0,
+            "line_mismatch_both_strict": 0
+          },
+          "ndjson": {
+            "cases": 1081,
+            "agree": 1081,
+            "strict_mismatch": 0,
+            "line_mismatch_both_strict": 0
+          },
+          "pipe": {
+            "cases": 1081,
+            "agree": 1081,
+            "strict_mismatch": 0,
+            "line_mismatch_both_strict": 0
+          },
+          "quote": {
+            "cases": 1081,
+            "agree": 1081,
+            "strict_mismatch": 0,
+            "line_mismatch_both_strict": 0
+          },
+          "stream_end": {
+            "cases": 1081,
+            "agree": 1081,
+            "strict_mismatch": 0,
+            "line_mismatch_both_strict": 0
+          }
+        }
+      },
+      "synthetic": {
+        "cases": 101,
+        "agree": 72,
+        "agreement_rate": 0.7129,
+        "strict_mismatches": 26,
+        "line_mismatches_both_strict": 3,
+        "categories": {
+          "agree": 72,
+          "both_strict_lines_differ": 3,
+          "python_reject_java_strict": 6,
+          "python_strict_java_reject": 20
+        },
+        "by_format": {
+          "json_full": {
+            "cases": 20,
+            "agree": 17,
+            "strict_mismatch": 3,
+            "line_mismatch_both_strict": 0
+          },
+          "json_compact": {
+            "cases": 13,
+            "agree": 10,
+            "strict_mismatch": 3,
+            "line_mismatch_both_strict": 0
+          },
+          "ndjson": {
+            "cases": 16,
+            "agree": 10,
+            "strict_mismatch": 6,
+            "line_mismatch_both_strict": 0
+          },
+          "pipe": {
+            "cases": 20,
+            "agree": 13,
+            "strict_mismatch": 5,
+            "line_mismatch_both_strict": 2
+          },
+          "quote": {
+            "cases": 15,
+            "agree": 10,
+            "strict_mismatch": 4,
+            "line_mismatch_both_strict": 1
+          },
+          "stream_end": {
+            "cases": 17,
+            "agree": 12,
+            "strict_mismatch": 5,
+            "line_mismatch_both_strict": 0
+          }
+        }
+      }
+    },
+    "error_string_differences_when_both_reject": 654,
+    "mismatch_examples": [
+      {
+        "id": "syn|bom_doc_json_full",
+        "corpus": "synthetic",
+        "format": "json_full",
+        "category": "python_reject_java_strict",
+        "py_strict": false,
+        "java_strict": true,
+        "py_error": "json_error:JSONDecodeError",
+        "java_error": null,
+        "py_n_lines": 0,
+        "java_n_lines": 1,
+        "raw_preview": "﻿{\"lines\":[{\"speaker\":\"A\",\"text\":\"こんにちは\"}]}",
+        "raw_sha256": "886432bdbd7cd8a44a7b2b6f8405a2a08968d9e4b0a26fea6b958090d2be1cba"
+      },
+      {
+        "id": "syn|bom_doc_json_compact",
+        "corpus": "synthetic",
+        "format": "json_compact",
+        "category": "python_reject_java_strict",
+        "py_strict": false,
+        "java_strict": true,
+        "py_error": "parse_error:JSONDecodeError",
+        "java_error": null,
+        "py_n_lines": 0,
+        "java_n_lines": 1,
+        "raw_preview": "﻿{\"l\":[{\"s\":\"A\",\"t\":\"こんにちは\"}]}",
+        "raw_sha256": "25dac63d7cc7a8dd39731a6105e53c190af1be69a6ecae1fd8e3d830a2f60363"
+      },
+      {
+        "id": "syn|bom_doc_ndjson",
+        "corpus": "synthetic",
+        "format": "ndjson",
+        "category": "python_reject_java_strict",
+        "py_strict": false,
+        "java_strict": true,
+        "py_error": "parse_error:JSONDecodeError",
+        "java_error": null,
+        "py_n_lines": 0,
+        "java_n_lines": 1,
+        "raw_preview": "﻿{\"s\":\"A\",\"t\":\"こんにちは\"}",
+        "raw_sha256": "81287f2331a1c85e21e439075e79339879e6d76abd64d6027e49771c055295e3"
+      },
+      {
+        "id": "syn|bom_doc_pipe",
+        "corpus": "synthetic",
+        "format": "pipe",
+        "category": "python_reject_java_strict",
+        "py_strict": false,
+        "java_strict": true,
+        "py_error": "pipe_line_format",
+        "java_error": null,
+        "py_n_lines": 0,
+        "java_n_lines": 1,
+        "raw_preview": "﻿A|こんにちは",
+        "raw_sha256": "e51b6f1c5544313d6a8f20a0dde948768712a109eb15ecfdaf8b19bd973635ae"
+      },
+      {
+        "id": "syn|bom_doc_quote",
+        "corpus": "synthetic",
+        "format": "quote",
+        "category": "python_reject_java_strict",
+        "py_strict": false,
+        "java_strict": true,
+        "py_error": "quote_line_format",
+        "java_error": null,
+        "py_n_lines": 0,
+        "java_n_lines": 1,
+        "raw_preview": "﻿A「こんにちは」",
+        "raw_sha256": "88b0131006e217515adf666fffc7fe05aacfa151c07a1131e862a721069c81b8"
+      },
+      {
+        "id": "syn|bom_doc_stream_end",
+        "corpus": "synthetic",
+        "format": "stream_end",
+        "category": "python_reject_java_strict",
+        "py_strict": false,
+        "java_strict": true,
+        "py_error": "stream_line_format",
+        "java_error": null,
+        "py_n_lines": 0,
+        "java_n_lines": 1,
+        "raw_preview": "﻿A|こんにちは\nEND",
+        "raw_sha256": "a6bf7f41ed62bb58c56fcd03c950246f044c0025fe719ea8daf39903ef42ba34"
+      },
+      {
+        "id": "syn|bom_text_json_full",
+        "corpus": "synthetic",
+        "format": "json_full",
+        "category": "python_strict_java_reject",
+        "py_strict": true,
+        "java_strict": false,
+        "py_error": null,
+        "java_error": "line_0_empty_text",
+        "py_n_lines": 1,
+        "java_n_lines": 0,
+        "raw_preview": "{\"lines\":[{\"speaker\":\"A\",\"text\":\"\\ufeff\"}]}",
+        "raw_sha256": "8be9092d854c35b566c35979ef7d0eaad6e3c8db026e6c357b8021956ec68c9a"
+      },
+      {
+        "id": "syn|bom_text_json_compact",
+        "corpus": "synthetic",
+        "format": "json_compact",
+        "category": "python_strict_java_reject",
+        "py_strict": true,
+        "java_strict": false,
+        "py_error": null,
+        "java_error": "line_0_empty_text",
+        "py_n_lines": 1,
+        "java_n_lines": 0,
+        "raw_preview": "{\"l\":[{\"s\":\"A\",\"t\":\"\\ufeff\"}]}",
+        "raw_sha256": "f32837cb28a94fc658114ca56e826642ef0cc44831c8cff08a35357a0df495de"
+      },
+      {
+        "id": "syn|bom_text_ndjson",
+        "corpus": "synthetic",
+        "format": "ndjson",
+        "category": "python_strict_java_reject",
+        "py_strict": true,
+        "java_strict": false,
+        "py_error": null,
+        "java_error": "line_0_empty_text",
+        "py_n_lines": 1,
+        "java_n_lines": 0,
+        "raw_preview": "{\"s\":\"A\",\"t\":\"\\ufeff\"}",
+        "raw_sha256": "9fba1d45ccf5ccaa32898ca97bbcf6cabd029afd7c38404c686f55957bf873b7"
+      },
+      {
+        "id": "syn|bom_text_pipe",
+        "corpus": "synthetic",
+        "format": "pipe",
+        "category": "python_strict_java_reject",
+        "py_strict": true,
+        "java_strict": false,
+        "py_error": null,
+        "java_error": "line_0_empty_text",
+        "py_n_lines": 1,
+        "java_n_lines": 0,
+        "raw_preview": "A|﻿",
+        "raw_sha256": "3b6368741b1f0f41ec282e2fcaf308e282dce809f0a4a6481a3625f8d6b43781"
+      },
+      {
+        "id": "syn|bom_text_quote",
+        "corpus": "synthetic",
+        "format": "quote",
+        "category": "python_strict_java_reject",
+        "py_strict": true,
+        "java_strict": false,
+        "py_error": null,
+        "java_error": "line_0_empty_text",
+        "py_n_lines": 1,
+        "java_n_lines": 0,
+        "raw_preview": "A「﻿」",
+        "raw_sha256": "033df782d13d27cdd68d3d0e6e4cd3275b91ebf6383b1b274eafdd8caccafbef"
+      },
+      {
+        "id": "syn|bom_text_stream_end",
+        "corpus": "synthetic",
+        "format": "stream_end",
+        "category": "python_strict_java_reject",
+        "py_strict": true,
+        "java_strict": false,
+        "py_error": null,
+        "java_error": "line_0_empty_text",
+        "py_n_lines": 1,
+        "java_n_lines": 0,
+        "raw_preview": "A|﻿\nEND",
+        "raw_sha256": "a90508f36f780790a8e4ed217632cf5d814523ae9a6554fc856ffdaa519edd25"
+      },
+      {
+        "id": "syn|emoji60_json_full",
+        "corpus": "synthetic",
+        "format": "json_full",
+        "category": "python_strict_java_reject",
+        "py_strict": true,
+        "java_strict": false,
+        "py_error": null,
+        "java_error": "line_0_text_too_long:120",
+        "py_n_lines": 2,
+        "java_n_lines": 0,
+        "raw_preview": "{\"lines\": [{\"speaker\": \"A\", \"text\": \"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\"}, {\"speaker\": \"B\", \"text\": \"次\"}]}",
+        "raw_sha256": "a55d01ecf368e63121580e0fb4896390e0dbdd5229426e555ab7c0fbbc33d4e7"
+      },
+      {
+        "id": "syn|emoji60_json_compact",
+        "corpus": "synthetic",
+        "format": "json_compact",
+        "category": "python_strict_java_reject",
+        "py_strict": true,
+        "java_strict": false,
+        "py_error": null,
+        "java_error": "line_0_text_too_long:120",
+        "py_n_lines": 2,
+        "java_n_lines": 0,
+        "raw_preview": "{\"l\": [{\"s\": \"A\", \"t\": \"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\"}, {\"s\": \"B\", \"t\": \"次\"}]}",
+        "raw_sha256": "0d50750e75dbc77210665d328f949e5794f0b7a2aa0544d22fc32a5d43499051"
+      },
+      {
+        "id": "syn|emoji60_ndjson",
+        "corpus": "synthetic",
+        "format": "ndjson",
+        "category": "python_strict_java_reject",
+        "py_strict": true,
+        "java_strict": false,
+        "py_error": null,
+        "java_error": "line_0_text_too_long:120",
+        "py_n_lines": 2,
+        "java_n_lines": 0,
+        "raw_preview": "{\"s\":\"A\",\"t\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\"}\n{\"s\":\"B\",\"t\":\"次\"}",
+        "raw_sha256": "ac9275c24c22dbb5e4d5f2cd095a1c827da078f1b52ac5cd17a9a9b7ef84f436"
+      },
+      {
+        "id": "syn|emoji60_pipe",
+        "corpus": "synthetic",
+        "format": "pipe",
+        "category": "python_strict_java_reject",
+        "py_strict": true,
+        "java_strict": false,
+        "py_error": null,
+        "java_error": "line_0_text_too_long:120",
+        "py_n_lines": 2,
+        "java_n_lines": 0,
+        "raw_preview": "A|😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nB|次",
+        "raw_sha256": "fdc4c525f79a1c0d43ff9e9361e63e0d91661f7d60cdc81f24c5ba9e24f84f2a"
+      },
+      {
+        "id": "syn|emoji60_quote",
+        "corpus": "synthetic",
+        "format": "quote",
+        "category": "python_strict_java_reject",
+        "py_strict": true,
+        "java_strict": false,
+        "py_error": null,
+        "java_error": "line_0_text_too_long:120",
+        "py_n_lines": 2,
+        "java_n_lines": 0,
+        "raw_preview": "A「😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀」\nB「次」",
+        "raw_sha256": "4f51261d7ddd39d93dc7a27b357bad2cd998e708d3ecf625923d77ba196a2b9a"
+      },
+      {
+        "id": "syn|emoji60_stream_end",
+        "corpus": "synthetic",
+        "format": "stream_end",
+        "category": "python_strict_java_reject",
+        "py_strict": true,
+        "java_strict": false,
+        "py_error": null,
+        "java_error": "line_0_text_too_long:120",
+        "py_n_lines": 2,
+        "java_n_lines": 0,
+        "raw_preview": "A|😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\nB|次\nEND",
+        "raw_sha256": "c30dd7c3e13d8f5ab65183f81b1ecb4989da15d1db408ee56942aff547f58ee5"
+      },
+      {
+        "id": "syn|pipe_lone_cr",
+        "corpus": "synthetic",
+        "format": "pipe",
+        "category": "both_strict_lines_differ",
+        "py_strict": true,
+        "java_strict": true,
+        "py_error": null,
+        "java_error": null,
+        "py_n_lines": 2,
+        "java_n_lines": 1,
+        "raw_preview": "A|a\rB|b",
+        "raw_sha256": "5c874d624f251ff4de62ab81826d5d9c24c2c47acd1f37a7287def5ab2dcb731"
+      },
+      {
+        "id": "syn|quote_lone_cr",
+        "corpus": "synthetic",
+        "format": "quote",
+        "category": "both_strict_lines_differ",
+        "py_strict": true,
+        "java_strict": true,
+        "py_error": null,
+        "java_error": null,
+        "py_n_lines": 2,
+        "java_n_lines": 1,
+        "raw_preview": "A「a」\rB「b」",
+        "raw_sha256": "cdfe25ebfbf3a89d77c364be936a75d755e7c243b573607f479dea9b7870a3a9"
+      },
+      {
+        "id": "syn|pipe_u2028_separator",
+        "corpus": "synthetic",
+        "format": "pipe",
+        "category": "both_strict_lines_differ",
+        "py_strict": true,
+        "java_strict": true,
+        "py_error": null,
+        "java_error": null,
+        "py_n_lines": 2,
+        "java_n_lines": 1,
+        "raw_preview": "A|a B|b",
+        "raw_sha256": "d3a26524fb80983b4f6193d5bb2955aed229042fb63262728335bd2291f631f8"
+      },
+      {
+        "id": "mut|a7_c0001|FMT_ndjson|bom",
+        "corpus": "mutation",
+        "format": "ndjson",
+        "category": "python_reject_java_strict",
+        "py_strict": false,
+        "java_strict": true,
+        "py_error": "parse_error:JSONDecodeError",
+        "java_error": null,
+        "py_n_lines": 0,
+        "java_n_lines": 3,
+        "raw_preview": "﻿{\"s\":\"A\",\"t\":\"うん、静かで落ち着かないね。\"}\n{\"s\":\"B\",\"t\":\"雨音、少し強くなったね。\"}\n{\"s\":\"A\",\"t\":\"窓際の常連さん、おかわり待ちだよ。\"}",
+        "raw_sha256": "01a6e0339e9f2cd40b5c74fc0ea1666f695f48dad4dcc52185b7bb01c8d1fe3f"
+      },
+      {
+        "id": "mut|a7_c0001|FMT_json_compact|bom",
+        "corpus": "mutation",
+        "format": "json_compact",
+        "category": "python_reject_java_strict",
+        "py_strict": false,
+        "java_strict": true,
+        "py_error": "parse_error:JSONDecodeError",
+        "java_error": null,
+        "py_n_lines": 0,
+        "java_n_lines": 3,
+        "raw_preview": "﻿{\"l\":[{\"s\":\"A\",\"t\":\"うん、雨で暇だね。\"},{\"s\":\"B\",\"t\":\"看板、風で揺れてるねぇ。\"},{\"s\":\"A\",\"t\":\"雨脚、さっきより強いかも。\"}]}",
+        "raw_sha256": "753163f5440d7492111dd9f634280c8a431bc35acb8cb3b659c7473254769aa9"
+      },
+      {
+        "id": "mut|a7_c0001|FMT_pipe|bom",
+        "corpus": "mutation",
+        "format": "pipe",
+        "category": "python_reject_java_strict",
+        "py_strict": false,
+        "java_strict": true,
+        "py_error": "pipe_line_format",
+        "java_error": null,
+        "py_n_lines": 0,
+        "java_n_lines": 2,
+        "raw_preview": "﻿A|客足だけじゃないね、暇なのは。\nB|おかわり、まだ待ってるみたいだよ。",
+        "raw_sha256": "f8df65c193d3d8c5a008023c49f0587d2767b77a0103b7c9c113f30c19c5ec63"
+      },
+      {
+        "id": "mut|a7_c0001|FMT_stream_end|bom",
+        "corpus": "mutation",
+        "format": "stream_end",
+        "category": "python_reject_java_strict",
+        "py_strict": false,
+        "java_strict": true,
+        "py_error": "stream_line_format",
+        "java_error": null,
+        "py_n_lines": 0,
+        "java_n_lines": 4,
+        "raw_preview": "﻿A|そうだね、静かだよね。\nB|雨、強くなってきたねぇ。\nA|看板が揺れてる、気になる。\nB|窓際の人、まだ待ってるよ。\nEND",
+        "raw_sha256": "cb754589811fa457fd4ec6d7034edc5de89a903a479f3ed94e8ee03e3ba62c39"
+      },
+      {
+        "id": "mut|a7_c0026|FMT_json_full|bom",
+        "corpus": "mutation",
+        "format": "json_full",
+        "category": "python_reject_java_strict",
+        "py_strict": false,
+        "java_strict": true,
+        "py_error": "json_error:JSONDecodeError",
+        "java_error": null,
+        "py_n_lines": 0,
+        "java_n_lines": 2,
+        "raw_preview": "﻿{\"lines\":[{\"speaker\":\"A\",\"text\":\"扉が半開きだ、青い光が…！\"},{\"speaker\":\"A\",\"text\":\"松明ももう短い、急ごう。\"}]}",
+        "raw_sha256": "4dda1fb95726a40dc16a357e6f7f1e5988999ea538a8cb3d634909b82de98e1d"
+      },
+      {
+        "id": "mut|a7_c0026|FMT_json_compact|bom",
+        "corpus": "mutation",
+        "format": "json_compact",
+        "category": "python_reject_java_strict",
+        "py_strict": false,
+        "java_strict": true,
+        "py_error": "parse_error:JSONDecodeError",
+        "java_error": null,
+        "py_n_lines": 0,
+        "java_n_lines": 3,
+        "raw_preview": "﻿{\"l\":[{\"s\":\"A\",\"t\":\"あれは扉だ。\"},{\"s\":\"A\",\"t\":\"奥から青い光が漏れてるぞ。\"},{\"s\":\"A\",\"t\":\"松明も短い、急ごう。\"}]}",
+        "raw_sha256": "89bf05094bfcc4ac43374ea024f4649a67d8aeb0ac8077691c9b0e292f56bfda"
+      },
+      {
+        "id": "mut|a7_c0026|FMT_pipe|bom",
+        "corpus": "mutation",
+        "format": "pipe",
+        "category": "python_reject_java_strict",
+        "py_strict": false,
+        "java_strict": true,
+        "py_error": "pipe_line_format",
+        "java_error": null,
+        "py_n_lines": 0,
+        "java_n_lines": 3,
+        "raw_preview": "﻿A|扉が開いたぞ、光ってる！\nA|松明、もう短いな。\nA|急いで中を覗こう。",
+        "raw_sha256": "a6a30c82e2d148b73a03f0684229ccefbf0bf6626f54a816ca4df9fe40b34625"
+      },
+      {
+        "id": "mut|a7_c0026|FMT_quote|bom",
+        "corpus": "mutation",
+        "format": "quote",
+        "category": "python_reject_java_strict",
+        "py_strict": false,
+        "java_strict": true,
+        "py_error": "quote_line_format",
+        "java_error": null,
+        "py_n_lines": 0,
+        "java_n_lines": 2,
+        "raw_preview": "﻿A「扉の奥、光ってる！」\nA「松明も残りわずか、急ごう！」",
+        "raw_sha256": "4d5492ad134acdb7352d26c869d7685b2133aabbeb8013b914422b26a7c74f93"
+      },
+      {
+        "id": "mut|a7_c0026|FMT_stream_end|bom",
+        "corpus": "mutation",
+        "format": "stream_end",
+        "category": "python_reject_java_strict",
+        "py_strict": false,
+        "java_strict": true,
+        "py_error": "stream_line_format",
+        "java_error": null,
+        "py_n_lines": 0,
+        "java_n_lines": 3,
+        "raw_preview": "﻿A|扉が開いてる…！\nA|青い光、奥からもれてるぞ。\nA|松明も短いし、急がないとまずい。\nEND",
+        "raw_sha256": "d93eb1387534e66b47405858abef0387ac5176ca14f1d6a79d2b6361b6df9c26"
+      },
+      {
+        "id": "mut|a7_c0031|FMT_json_full|bom",
+        "corpus": "mutation",
+        "format": "json_full",
+        "category": "python_reject_java_strict",
+        "py_strict": false,
+        "java_strict": true,
+        "py_error": "json_error:JSONDecodeError",
+        "java_error": null,
+        "py_n_lines": 0,
+        "java_n_lines": 3,
+        "raw_preview": "﻿{\"lines\":[{\"speaker\":\"A\",\"text\":\"眠いなら、少し休む？\"},{\"speaker\":\"B\",\"text\":\"2問目、途中で止まってるよ！\"},{\"speaker\":\"A\",\"text\":\"5分休んでから、続きをやろう。\"}]}",
+        "raw_sha256": "78221531a6d3f07f6194c81c34239b41217f1662138aee844de1b00cfd71fcb3"
+      },
+      {
+        "id": "mut|a7_c0031|FMT_ndjson|bom",
+        "corpus": "mutation",
+        "format": "ndjson",
+        "category": "python_reject_java_strict",
+        "py_strict": false,
+        "java_strict": true,
+        "py_error": "parse_error:JSONDecodeError",
+        "java_error": null,
+        "py_n_lines": 0,
+        "java_n_lines": 3,
+        "raw_preview": "﻿{\"s\":\"A\",\"t\":\"眠いなら少し休もう。\"}\n{\"s\":\"B\",\"t\":\"集中、切れてる顔してるよ。\"}\n{\"s\":\"A\",\"t\":\"2問目は置いておこう。\"}",
+        "raw_sha256": "271c841c0e9900530c3b3673622544ecf2dd00f71a90d735751187cf32db8839"
+      },
+      {
+        "id": "mut|a7_c0031|FMT_quote|bom",
+        "corpus": "mutation",
+        "format": "quote",
+        "category": "python_reject_java_strict",
+        "py_strict": false,
+        "java_strict": true,
+        "py_error": "quote_line_format",
+        "java_error": null,
+        "py_n_lines": 0,
+        "java_n_lines": 3,
+        "raw_preview": "﻿A「眠いなら、2問目は一旦置こう。」\nB「待って。止まったとこ、見たい。」\nA「眠気で式の向き、変わるよ。」",
+        "raw_sha256": "c7cf4763537a912f44b94b4d2542f0b0ab242f4ec52c34c4ccf895a41656601c"
+      }
+    ]
+  },
+  "incremental_audit": {
+    "overall": {
+      "cases": 180,
+      "chunk_groups": 60,
+      "chunk_groups_consistent_summary": 59,
+      "chunk_groups_consistent_full_lines": 59
+    },
+    "chunk_inconsistent_groups": [
+      {
+        "group": "synthetic_incremental|inc|stream_extra_after_END",
+        "by_chunk": {
+          "1": {
+            "n_lines": 2,
+            "lines": [
+              [
+                "A",
+                "hello"
+              ],
+              [
+                "B",
+                "world"
+              ]
+            ],
+            "error": null,
+            "done": true
+          },
+          "3": {
+            "n_lines": 2,
+            "lines": [
+              [
+                "A",
+                "hello"
+              ],
+              [
+                "B",
+                "world"
+              ]
+            ],
+            "error": null,
+            "done": true
+          },
+          "0": {
+            "n_lines": 1,
+            "lines": [
+              [
+                "A",
+                "hello"
+              ]
+            ],
+            "error": null,
+            "done": true
+          }
+        }
+      }
+    ],
+    "by_corpus": {
+      "format_raw_rows": {
+        "cases": 144,
+        "batch_strict_cases": 102,
+        "batch_strict_lines_equal": 18,
+        "batch_strict_missed_final_line": 51,
+        "batch_strict_error_absent": 102,
+        "batch_strict_done_true": 0,
+        "batch_rejected_cases": 42,
+        "emitted_lines_on_batch_rejected": 6,
+        "missing_error_when_batch_rejected": 24,
+        "done_false_without_error": 126
+      },
+      "synthetic_incremental": {
+        "cases": 36,
+        "batch_strict_cases": 15,
+        "batch_strict_lines_equal": 12,
+        "batch_strict_missed_final_line": 3,
+        "batch_strict_error_absent": 12,
+        "batch_strict_done_true": 0,
+        "batch_rejected_cases": 21,
+        "emitted_lines_on_batch_rejected": 21,
+        "missing_error_when_batch_rejected": 9,
+        "done_false_without_error": 18
+      }
+    },
+    "by_format_raw_rows": {
+      "json_full": {
+        "cases": 24,
+        "batch_strict_cases": 18,
+        "batch_strict_lines_equal": 0,
+        "batch_strict_done_true": 0
+      },
+      "json_compact": {
+        "cases": 24,
+        "batch_strict_cases": 15,
+        "batch_strict_lines_equal": 0,
+        "batch_strict_done_true": 0
+      },
+      "ndjson": {
+        "cases": 24,
+        "batch_strict_cases": 15,
+        "batch_strict_lines_equal": 0,
+        "batch_strict_done_true": 0
+      },
+      "pipe": {
+        "cases": 24,
+        "batch_strict_cases": 18,
+        "batch_strict_lines_equal": 0,
+        "batch_strict_done_true": 0
+      },
+      "quote": {
+        "cases": 24,
+        "batch_strict_cases": 18,
+        "batch_strict_lines_equal": 0,
+        "batch_strict_done_true": 0
+      },
+      "stream_end": {
+        "cases": 24,
+        "batch_strict_cases": 18,
+        "batch_strict_lines_equal": 18,
+        "batch_strict_done_true": 0
+      }
+    },
+    "findings": [
+      {
+        "id": "R7-I1",
+        "severity": "medium",
+        "title": "Incremental stream_end emits all valid lines with error=null when END is missing",
+        "detail": "The class exposes done=false and no close()/finalize() validation; callers that display emitted lines without requiring done will show output that the batch parser rejects as missing_END_marker.",
+        "evidence": {
+          "id": "inc|missing_END_with_valid_lines|chunkwhole",
+          "corpus": "synthetic_incremental",
+          "fmt": "stream_end",
+          "mode": "duo",
+          "chunk": 0,
+          "batch_strict": false,
+          "batch_error": "missing_END_marker",
+          "batch_n_lines": 0,
+          "incremental_error": null,
+          "incremental_done": false,
+          "incremental_n_lines": 2,
+          "lines_equal_batch": false,
+          "emitted_lines_on_batch_rejected": true,
+          "missing_error_when_batch_rejected": true,
+          "done_false_without_error": true
+        }
+      },
+      {
+        "id": "R7-I2",
+        "severity": "medium",
+        "title": "Partial END marker leaves buffered text undetected after valid lines emitted",
+        "detail": "Feeding 'A|hello\\nEN' emits A|hello, error stays null, done stays false; the trailing partial marker is only in the internal buffer.",
+        "evidence": {
+          "id": "inc|missing_END_partial_marker|chunkwhole",
+          "corpus": "synthetic_incremental",
+          "fmt": "stream_end",
+          "mode": "duo",
+          "chunk": 0,
+          "batch_strict": false,
+          "batch_error": "missing_END_marker",
+          "batch_n_lines": 0,
+          "incremental_error": null,
+          "incremental_done": false,
+          "incremental_n_lines": 1,
+          "lines_equal_batch": false,
+          "emitted_lines_on_batch_rejected": true,
+          "missing_error_when_batch_rejected": true,
+          "done_false_without_error": true
+        }
+      },
+      {
+        "id": "R7-I3",
+        "severity": "medium",
+        "title": "Fifth line error occurs only after four lines were already emitted; no fatal latch/retraction",
+        "detail": "Incremental output for a batch-rejected >4-line response still contains the first four valid-looking lines; error is set non-null but no fatal flag or final fail-closed status is provided.",
+        "evidence": {
+          "id": "inc|too_many_lines|chunkchar",
+          "corpus": "synthetic_incremental",
+          "fmt": "pipe",
+          "mode": "duo",
+          "chunk": 1,
+          "batch_strict": false,
+          "batch_error": "too_many_lines:5",
+          "batch_n_lines": 0,
+          "incremental_error": "too_many_lines",
+          "incremental_done": false,
+          "incremental_n_lines": 4,
+          "lines_equal_batch": false,
+          "emitted_lines_on_batch_rejected": true,
+          "missing_error_when_batch_rejected": false,
+          "done_false_without_error": false
+        }
+      },
+      {
+        "id": "R7-I4",
+        "severity": "medium",
+        "title": "Invalid middle line does not stop later lines from being emitted",
+        "detail": "A|1, C|bad, B|2 emits A|1 and B|2 while setting error for the bad line; batch parser rejects the whole output.",
+        "evidence": {
+          "id": "inc|invalid_speaker_middle_then_valid|chunkchar",
+          "corpus": "synthetic_incremental",
+          "fmt": "pipe",
+          "mode": "duo",
+          "chunk": 1,
+          "batch_strict": false,
+          "batch_error": "line_1_invalid_speaker:'C'",
+          "batch_n_lines": 0,
+          "incremental_error": "invalid_speaker:C",
+          "incremental_done": false,
+          "incremental_n_lines": 2,
+          "lines_equal_batch": false,
+          "emitted_lines_on_batch_rejected": true,
+          "missing_error_when_batch_rejected": false,
+          "done_false_without_error": false
+        }
+      },
+      {
+        "id": "R7-I7",
+        "severity": "high",
+        "title": "Chunk boundary changes post-END incremental behavior: done=true does not prevent later chunks from emitting",
+        "detail": "1/60 chunk groups differ across char/size3/whole feeding. Example synthetic_incremental|inc|stream_extra_after_END: chunk=0: done=True, error=None, lines=[['A', 'hello']], chunk=1: done=True, error=None, lines=[['A', 'hello'], ['B', 'world']], chunk=3: done=True, error=None, lines=[['A', 'hello'], ['B', 'world']]. A72IncrementalParser.feed() does not short-circuit on done=true; when END is consumed in a whole-string feed, later buffered text is ignored, but subsequent char/size-3 feed calls continue parsing and emitting lines after END.",
+        "evidence": {
+          "group": "synthetic_incremental|inc|stream_extra_after_END",
+          "by_chunk": {
+            "1": {
+              "n_lines": 2,
+              "lines": [
+                [
+                  "A",
+                  "hello"
+                ],
+                [
+                  "B",
+                  "world"
+                ]
+              ],
+              "error": null,
+              "done": true
+            },
+            "3": {
+              "n_lines": 2,
+              "lines": [
+                [
+                  "A",
+                  "hello"
+                ],
+                [
+                  "B",
+                  "world"
+                ]
+              ],
+              "error": null,
+              "done": true
+            },
+            "0": {
+              "n_lines": 1,
+              "lines": [
+                [
+                  "A",
+                  "hello"
+                ]
+              ],
+              "error": null,
+              "done": true
+            }
+          }
+        }
+      }
+    ],
+    "examples_batch_rejected_emits": [
+      {
+        "id": "fmtrow|a7_c0063|FMT_stream_end|chunkchar",
+        "corpus": "format_raw_rows",
+        "fmt": "stream_end",
+        "mode": "duo",
+        "chunk": 1,
+        "batch_strict": false,
+        "batch_error": "stream_line_format",
+        "batch_n_lines": 0,
+        "incremental_error": "pipe_line_format",
+        "incremental_done": false,
+        "incremental_n_lines": 4,
+        "lines_equal_batch": false,
+        "emitted_lines_on_batch_rejected": true,
+        "missing_error_when_batch_rejected": false,
+        "done_false_without_error": false
+      },
+      {
+        "id": "fmtrow|a7_c0063|FMT_stream_end|chunksize3",
+        "corpus": "format_raw_rows",
+        "fmt": "stream_end",
+        "mode": "duo",
+        "chunk": 3,
+        "batch_strict": false,
+        "batch_error": "stream_line_format",
+        "batch_n_lines": 0,
+        "incremental_error": "pipe_line_format",
+        "incremental_done": false,
+        "incremental_n_lines": 4,
+        "lines_equal_batch": false,
+        "emitted_lines_on_batch_rejected": true,
+        "missing_error_when_batch_rejected": false,
+        "done_false_without_error": false
+      },
+      {
+        "id": "fmtrow|a7_c0063|FMT_stream_end|chunkwhole",
+        "corpus": "format_raw_rows",
+        "fmt": "stream_end",
+        "mode": "duo",
+        "chunk": 0,
+        "batch_strict": false,
+        "batch_error": "stream_line_format",
+        "batch_n_lines": 0,
+        "incremental_error": "pipe_line_format",
+        "incremental_done": false,
+        "incremental_n_lines": 4,
+        "lines_equal_batch": false,
+        "emitted_lines_on_batch_rejected": true,
+        "missing_error_when_batch_rejected": false,
+        "done_false_without_error": false
+      },
+      {
+        "id": "fmtrow|a7_c0080|FMT_stream_end|chunkchar",
+        "corpus": "format_raw_rows",
+        "fmt": "stream_end",
+        "mode": "single",
+        "chunk": 1,
+        "batch_strict": false,
+        "batch_error": "stream_line_format",
+        "batch_n_lines": 0,
+        "incremental_error": "pipe_line_format",
+        "incremental_done": false,
+        "incremental_n_lines": 2,
+        "lines_equal_batch": false,
+        "emitted_lines_on_batch_rejected": true,
+        "missing_error_when_batch_rejected": false,
+        "done_false_without_error": false
+      },
+      {
+        "id": "fmtrow|a7_c0080|FMT_stream_end|chunksize3",
+        "corpus": "format_raw_rows",
+        "fmt": "stream_end",
+        "mode": "single",
+        "chunk": 3,
+        "batch_strict": false,
+        "batch_error": "stream_line_format",
+        "batch_n_lines": 0,
+        "incremental_error": "pipe_line_format",
+        "incremental_done": false,
+        "incremental_n_lines": 2,
+        "lines_equal_batch": false,
+        "emitted_lines_on_batch_rejected": true,
+        "missing_error_when_batch_rejected": false,
+        "done_false_without_error": false
+      },
+      {
+        "id": "fmtrow|a7_c0080|FMT_stream_end|chunkwhole",
+        "corpus": "format_raw_rows",
+        "fmt": "stream_end",
+        "mode": "single",
+        "chunk": 0,
+        "batch_strict": false,
+        "batch_error": "stream_line_format",
+        "batch_n_lines": 0,
+        "incremental_error": "pipe_line_format",
+        "incremental_done": false,
+        "incremental_n_lines": 2,
+        "lines_equal_batch": false,
+        "emitted_lines_on_batch_rejected": true,
+        "missing_error_when_batch_rejected": false,
+        "done_false_without_error": false
+      },
+      {
+        "id": "inc|missing_END_with_valid_lines|chunkchar",
+        "corpus": "synthetic_incremental",
+        "fmt": "stream_end",
+        "mode": "duo",
+        "chunk": 1,
+        "batch_strict": false,
+        "batch_error": "missing_END_marker",
+        "batch_n_lines": 0,
+        "incremental_error": null,
+        "incremental_done": false,
+        "incremental_n_lines": 2,
+        "lines_equal_batch": false,
+        "emitted_lines_on_batch_rejected": true,
+        "missing_error_when_batch_rejected": true,
+        "done_false_without_error": true
+      },
+      {
+        "id": "inc|missing_END_with_valid_lines|chunksize3",
+        "corpus": "synthetic_incremental",
+        "fmt": "stream_end",
+        "mode": "duo",
+        "chunk": 3,
+        "batch_strict": false,
+        "batch_error": "missing_END_marker",
+        "batch_n_lines": 0,
+        "incremental_error": null,
+        "incremental_done": false,
+        "incremental_n_lines": 2,
+        "lines_equal_batch": false,
+        "emitted_lines_on_batch_rejected": true,
+        "missing_error_when_batch_rejected": true,
+        "done_false_without_error": true
+      },
+      {
+        "id": "inc|missing_END_with_valid_lines|chunkwhole",
+        "corpus": "synthetic_incremental",
+        "fmt": "stream_end",
+        "mode": "duo",
+        "chunk": 0,
+        "batch_strict": false,
+        "batch_error": "missing_END_marker",
+        "batch_n_lines": 0,
+        "incremental_error": null,
+        "incremental_done": false,
+        "incremental_n_lines": 2,
+        "lines_equal_batch": false,
+        "emitted_lines_on_batch_rejected": true,
+        "missing_error_when_batch_rejected": true,
+        "done_false_without_error": true
+      },
+      {
+        "id": "inc|missing_END_partial_marker|chunkchar",
+        "corpus": "synthetic_incremental",
+        "fmt": "stream_end",
+        "mode": "duo",
+        "chunk": 1,
+        "batch_strict": false,
+        "batch_error": "missing_END_marker",
+        "batch_n_lines": 0,
+        "incremental_error": null,
+        "incremental_done": false,
+        "incremental_n_lines": 1,
+        "lines_equal_batch": false,
+        "emitted_lines_on_batch_rejected": true,
+        "missing_error_when_batch_rejected": true,
+        "done_false_without_error": true
+      },
+      {
+        "id": "inc|missing_END_partial_marker|chunksize3",
+        "corpus": "synthetic_incremental",
+        "fmt": "stream_end",
+        "mode": "duo",
+        "chunk": 3,
+        "batch_strict": false,
+        "batch_error": "missing_END_marker",
+        "batch_n_lines": 0,
+        "incremental_error": null,
+        "incremental_done": false,
+        "incremental_n_lines": 1,
+        "lines_equal_batch": false,
+        "emitted_lines_on_batch_rejected": true,
+        "missing_error_when_batch_rejected": true,
+        "done_false_without_error": true
+      },
+      {
+        "id": "inc|missing_END_partial_marker|chunkwhole",
+        "corpus": "synthetic_incremental",
+        "fmt": "stream_end",
+        "mode": "duo",
+        "chunk": 0,
+        "batch_strict": false,
+        "batch_error": "missing_END_marker",
+        "batch_n_lines": 0,
+        "incremental_error": null,
+        "incremental_done": false,
+        "incremental_n_lines": 1,
+        "lines_equal_batch": false,
+        "emitted_lines_on_batch_rejected": true,
+        "missing_error_when_batch_rejected": true,
+        "done_false_without_error": true
+      }
+    ]
+  },
+  "user_arbiter_differential": {
+    "baseline": {
+      "cases": 45,
+      "expected_type_matches_vector": 45,
+      "java_agree_with_python": 45
+    },
+    "overall": {
+      "cases": 1433,
+      "agree": 1170,
+      "agreement_rate": 0.8165,
+      "mismatches": 263
+    },
+    "mismatch_field_counts": {
+      "allow_banter": 263
+    },
+    "mismatch_type_pair_counts": {
+      "misrecognition->misrecognition": 263
+    },
+    "by_corpus": {
+      "committed45": {
+        "cases": 45,
+        "agree": 42,
+        "mismatches": 3
+      },
+      "scenario_user_utterances": {
+        "cases": 47,
+        "agree": 46,
+        "mismatches": 1
+      },
+      "synthetic_user": {
+        "cases": 1341,
+        "agree": 1082,
+        "mismatches": 259
+      }
+    },
+    "mismatch_examples": [
+      {
+        "id": "committed|u_042",
+        "corpus": "committed45",
+        "agree": false,
+        "diff_fields": [
+          "allow_banter"
+        ],
+        "py_type": "misrecognition",
+        "java_type": "misrecognition",
+        "py_decision": {
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": false,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        },
+        "java_decision": {
+          "classify": "misrecognition",
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": true,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        }
+      },
+      {
+        "id": "committed|u_043",
+        "corpus": "committed45",
+        "agree": false,
+        "diff_fields": [
+          "allow_banter"
+        ],
+        "py_type": "misrecognition",
+        "java_type": "misrecognition",
+        "py_decision": {
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": false,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        },
+        "java_decision": {
+          "classify": "misrecognition",
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": true,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        }
+      },
+      {
+        "id": "committed|u_044",
+        "corpus": "committed45",
+        "agree": false,
+        "diff_fields": [
+          "allow_banter"
+        ],
+        "py_type": "misrecognition",
+        "java_type": "misrecognition",
+        "py_decision": {
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": false,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        },
+        "java_decision": {
+          "classify": "misrecognition",
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": true,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        }
+      },
+      {
+        "id": "scenario|a72_u007",
+        "corpus": "scenario_user_utterances",
+        "agree": false,
+        "diff_fields": [
+          "allow_banter"
+        ],
+        "py_type": "misrecognition",
+        "java_type": "misrecognition",
+        "py_decision": {
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": false,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        },
+        "java_decision": {
+          "classify": "misrecognition",
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": true,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        }
+      },
+      {
+        "id": "syn|base|8",
+        "corpus": "synthetic_user",
+        "agree": false,
+        "diff_fields": [
+          "allow_banter"
+        ],
+        "py_type": "misrecognition",
+        "java_type": "misrecognition",
+        "py_decision": {
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": false,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        },
+        "java_decision": {
+          "classify": "misrecognition",
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": true,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        }
+      },
+      {
+        "id": "syn|base|9",
+        "corpus": "synthetic_user",
+        "agree": false,
+        "diff_fields": [
+          "allow_banter"
+        ],
+        "py_type": "misrecognition",
+        "java_type": "misrecognition",
+        "py_decision": {
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": false,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        },
+        "java_decision": {
+          "classify": "misrecognition",
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": true,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        }
+      },
+      {
+        "id": "syn|base|10",
+        "corpus": "synthetic_user",
+        "agree": false,
+        "diff_fields": [
+          "allow_banter"
+        ],
+        "py_type": "misrecognition",
+        "java_type": "misrecognition",
+        "py_decision": {
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": false,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        },
+        "java_decision": {
+          "classify": "misrecognition",
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": true,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        }
+      },
+      {
+        "id": "syn|base|11",
+        "corpus": "synthetic_user",
+        "agree": false,
+        "diff_fields": [
+          "allow_banter"
+        ],
+        "py_type": "misrecognition",
+        "java_type": "misrecognition",
+        "py_decision": {
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": false,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        },
+        "java_decision": {
+          "classify": "misrecognition",
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": true,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        }
+      },
+      {
+        "id": "syn|base|12",
+        "corpus": "synthetic_user",
+        "agree": false,
+        "diff_fields": [
+          "allow_banter"
+        ],
+        "py_type": "misrecognition",
+        "java_type": "misrecognition",
+        "py_decision": {
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": false,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        },
+        "java_decision": {
+          "classify": "misrecognition",
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": true,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        }
+      },
+      {
+        "id": "syn|combo|96",
+        "corpus": "synthetic_user",
+        "agree": false,
+        "diff_fields": [
+          "allow_banter"
+        ],
+        "py_type": "misrecognition",
+        "java_type": "misrecognition",
+        "py_decision": {
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": false,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        },
+        "java_decision": {
+          "classify": "misrecognition",
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": true,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        }
+      },
+      {
+        "id": "syn|combo|97",
+        "corpus": "synthetic_user",
+        "agree": false,
+        "diff_fields": [
+          "allow_banter"
+        ],
+        "py_type": "misrecognition",
+        "java_type": "misrecognition",
+        "py_decision": {
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": false,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        },
+        "java_decision": {
+          "classify": "misrecognition",
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": true,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        }
+      },
+      {
+        "id": "syn|combo|98",
+        "corpus": "synthetic_user",
+        "agree": false,
+        "diff_fields": [
+          "allow_banter"
+        ],
+        "py_type": "misrecognition",
+        "java_type": "misrecognition",
+        "py_decision": {
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": false,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        },
+        "java_decision": {
+          "classify": "misrecognition",
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": true,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        }
+      },
+      {
+        "id": "syn|combo|107",
+        "corpus": "synthetic_user",
+        "agree": false,
+        "diff_fields": [
+          "allow_banter"
+        ],
+        "py_type": "misrecognition",
+        "java_type": "misrecognition",
+        "py_decision": {
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": false,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        },
+        "java_decision": {
+          "classify": "misrecognition",
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": true,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        }
+      },
+      {
+        "id": "syn|combo|108",
+        "corpus": "synthetic_user",
+        "agree": false,
+        "diff_fields": [
+          "allow_banter"
+        ],
+        "py_type": "misrecognition",
+        "java_type": "misrecognition",
+        "py_decision": {
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": false,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        },
+        "java_decision": {
+          "classify": "misrecognition",
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": true,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        }
+      },
+      {
+        "id": "syn|combo|109",
+        "corpus": "synthetic_user",
+        "agree": false,
+        "diff_fields": [
+          "allow_banter"
+        ],
+        "py_type": "misrecognition",
+        "java_type": "misrecognition",
+        "py_decision": {
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": false,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        },
+        "java_decision": {
+          "classify": "misrecognition",
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": true,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        }
+      },
+      {
+        "id": "syn|combo|118",
+        "corpus": "synthetic_user",
+        "agree": false,
+        "diff_fields": [
+          "allow_banter"
+        ],
+        "py_type": "misrecognition",
+        "java_type": "misrecognition",
+        "py_decision": {
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": false,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        },
+        "java_decision": {
+          "classify": "misrecognition",
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": true,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        }
+      },
+      {
+        "id": "syn|combo|119",
+        "corpus": "synthetic_user",
+        "agree": false,
+        "diff_fields": [
+          "allow_banter"
+        ],
+        "py_type": "misrecognition",
+        "java_type": "misrecognition",
+        "py_decision": {
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": false,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        },
+        "java_decision": {
+          "classify": "misrecognition",
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": true,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        }
+      },
+      {
+        "id": "syn|combo|120",
+        "corpus": "synthetic_user",
+        "agree": false,
+        "diff_fields": [
+          "allow_banter"
+        ],
+        "py_type": "misrecognition",
+        "java_type": "misrecognition",
+        "py_decision": {
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": false,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        },
+        "java_decision": {
+          "classify": "misrecognition",
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": true,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        }
+      },
+      {
+        "id": "syn|combo|129",
+        "corpus": "synthetic_user",
+        "agree": false,
+        "diff_fields": [
+          "allow_banter"
+        ],
+        "py_type": "misrecognition",
+        "java_type": "misrecognition",
+        "py_decision": {
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": false,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        },
+        "java_decision": {
+          "classify": "misrecognition",
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": true,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        }
+      },
+      {
+        "id": "syn|combo|130",
+        "corpus": "synthetic_user",
+        "agree": false,
+        "diff_fields": [
+          "allow_banter"
+        ],
+        "py_type": "misrecognition",
+        "java_type": "misrecognition",
+        "py_decision": {
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": false,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        },
+        "java_decision": {
+          "classify": "misrecognition",
+          "priority": "P5",
+          "action": "clarify",
+          "respond_required": false,
+          "cancel_prefetch": false,
+          "max_lines": 1,
+          "first_line_direct_answer": false,
+          "stop_conversation": false,
+          "allow_banter": true,
+          "suppress_api_call": true,
+          "deadline_ms": 500
+        }
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "R7-P0",
+      "severity": "info",
+      "title": "Committed host-JVM parity reproduces and raw-output cross-format agreement is 6486/6486",
+      "detail": "Existing 145-vector parity artifact reproduces; all 6486/6486 cases from 1081 committed A7/A7.2 raw rows cross-applied to 6 formats agree exactly between Python and Java. Raw-row feature scan={'rows_with_astral_codepoint': 0, 'rows_with_bom': 0, 'rows_with_lone_cr': 0, 'rows_with_u2028_u2029': 0, 'rows_with_ideographic_space': 1, 'rows_with_nbsp': 0}; failures below require synthetic/mutated edge inputs."
+    },
+    {
+      "id": "R7-P2",
+      "severity": "high",
+      "title": "Committed 145-row parity claim does not cover synthetic/adversarial parser semantics",
+      "detail": "synthetic: 26 strict mismatches and 3 line mismatches across 101 cases; see mismatch_examples (BOM, UTF-16 vs code-point length, Unicode whitespace/line separators, quote trailing space)."
+    },
+    {
+      "id": "R7-P3",
+      "severity": "medium",
+      "title": "Java parser strips U+FEFF/BOM while Python reference keeps it, causing strict and content mismatches",
+      "detail": "46 BOM mismatches (12 synthetic + 34 mutated committed strict raw rows). Java A7DialogueParser.pyStrip explicitly includes U+FEFF; Python str.strip()/json.loads does not strip BOM.",
+      "example_ids": [
+        "syn|bom_doc_json_full",
+        "syn|bom_doc_json_compact",
+        "syn|bom_doc_ndjson",
+        "syn|bom_doc_pipe",
+        "syn|bom_doc_quote",
+        "syn|bom_doc_stream_end",
+        "syn|bom_text_json_full",
+        "syn|bom_text_json_compact"
+      ]
+    },
+    {
+      "id": "R7-P4",
+      "severity": "high",
+      "title": "Text length cap counts UTF-16 code units in Java vs Unicode code points in Python",
+      "detail": "6 emoji-60 synthetic mismatches: Java String.length()=120 rejects while Python len()=60 accepts (all 6 formats).",
+      "example_ids": [
+        "syn|emoji60_json_full",
+        "syn|emoji60_json_compact",
+        "syn|emoji60_ndjson",
+        "syn|emoji60_pipe",
+        "syn|emoji60_quote",
+        "syn|emoji60_stream_end"
+      ]
+    },
+    {
+      "id": "R7-P5",
+      "severity": "medium",
+      "title": "Line splitting/whitespace handling differs for lone CR, U+2028, NBSP/U+3000, and trailing quote space",
+      "detail": "11 whitespace/line-separator/quote-suffix synthetic mismatches. Java uses String.trim()/split('\\\\r?\\\\n')/endsWith('」') while Python uses Unicode strip()/splitlines()/regex with trailing whitespace.",
+      "example_ids": [
+        "syn|ndjson_lone_cr",
+        "syn|pipe_lone_cr",
+        "syn|quote_lone_cr",
+        "syn|stream_end_lone_cr",
+        "syn|ndjson_inner_ideographic_space",
+        "syn|pipe_blank_ideographic_space",
+        "syn|quote_blank_ideographic_space",
+        "syn|stream_end_blank_ideographic_space",
+        "syn|ndjson_inner_nbsp",
+        "syn|pipe_blank_nbsp"
+      ]
+    },
+    {
+      "id": "R7-P6",
+      "severity": "medium",
+      "title": "Existing A72CandidateRuntimeTest only checks 145 committed success/raw vectors and derives firstLineDirectAnswer expectation from action",
+      "detail": "The existing host-JVM test passes 145/145 on committed vectors, but does not cover cross-format use, BOM, astral text length, Unicode line/space handling, quote trailing spaces, or independent expected firstLineDirectAnswer/allowBanter/deadline columns; its expFDDummy derives expectation from action."
+    },
+    {
+      "id": "R7-I1",
+      "severity": "medium",
+      "title": "Incremental stream_end emits all valid lines with error=null when END is missing",
+      "detail": "The class exposes done=false and no close()/finalize() validation; callers that display emitted lines without requiring done will show output that the batch parser rejects as missing_END_marker.",
+      "evidence": {
+        "id": "inc|missing_END_with_valid_lines|chunkwhole",
+        "corpus": "synthetic_incremental",
+        "fmt": "stream_end",
+        "mode": "duo",
+        "chunk": 0,
+        "batch_strict": false,
+        "batch_error": "missing_END_marker",
+        "batch_n_lines": 0,
+        "incremental_error": null,
+        "incremental_done": false,
+        "incremental_n_lines": 2,
+        "lines_equal_batch": false,
+        "emitted_lines_on_batch_rejected": true,
+        "missing_error_when_batch_rejected": true,
+        "done_false_without_error": true
+      }
+    },
+    {
+      "id": "R7-I2",
+      "severity": "medium",
+      "title": "Partial END marker leaves buffered text undetected after valid lines emitted",
+      "detail": "Feeding 'A|hello\\nEN' emits A|hello, error stays null, done stays false; the trailing partial marker is only in the internal buffer.",
+      "evidence": {
+        "id": "inc|missing_END_partial_marker|chunkwhole",
+        "corpus": "synthetic_incremental",
+        "fmt": "stream_end",
+        "mode": "duo",
+        "chunk": 0,
+        "batch_strict": false,
+        "batch_error": "missing_END_marker",
+        "batch_n_lines": 0,
+        "incremental_error": null,
+        "incremental_done": false,
+        "incremental_n_lines": 1,
+        "lines_equal_batch": false,
+        "emitted_lines_on_batch_rejected": true,
+        "missing_error_when_batch_rejected": true,
+        "done_false_without_error": true
+      }
+    },
+    {
+      "id": "R7-I3",
+      "severity": "medium",
+      "title": "Fifth line error occurs only after four lines were already emitted; no fatal latch/retraction",
+      "detail": "Incremental output for a batch-rejected >4-line response still contains the first four valid-looking lines; error is set non-null but no fatal flag or final fail-closed status is provided.",
+      "evidence": {
+        "id": "inc|too_many_lines|chunkchar",
+        "corpus": "synthetic_incremental",
+        "fmt": "pipe",
+        "mode": "duo",
+        "chunk": 1,
+        "batch_strict": false,
+        "batch_error": "too_many_lines:5",
+        "batch_n_lines": 0,
+        "incremental_error": "too_many_lines",
+        "incremental_done": false,
+        "incremental_n_lines": 4,
+        "lines_equal_batch": false,
+        "emitted_lines_on_batch_rejected": true,
+        "missing_error_when_batch_rejected": false,
+        "done_false_without_error": false
+      }
+    },
+    {
+      "id": "R7-I4",
+      "severity": "medium",
+      "title": "Invalid middle line does not stop later lines from being emitted",
+      "detail": "A|1, C|bad, B|2 emits A|1 and B|2 while setting error for the bad line; batch parser rejects the whole output.",
+      "evidence": {
+        "id": "inc|invalid_speaker_middle_then_valid|chunkchar",
+        "corpus": "synthetic_incremental",
+        "fmt": "pipe",
+        "mode": "duo",
+        "chunk": 1,
+        "batch_strict": false,
+        "batch_error": "line_1_invalid_speaker:'C'",
+        "batch_n_lines": 0,
+        "incremental_error": "invalid_speaker:C",
+        "incremental_done": false,
+        "incremental_n_lines": 2,
+        "lines_equal_batch": false,
+        "emitted_lines_on_batch_rejected": true,
+        "missing_error_when_batch_rejected": false,
+        "done_false_without_error": false
+      }
+    },
+    {
+      "id": "R7-I7",
+      "severity": "high",
+      "title": "Chunk boundary changes post-END incremental behavior: done=true does not prevent later chunks from emitting",
+      "detail": "1/60 chunk groups differ across char/size3/whole feeding. Example synthetic_incremental|inc|stream_extra_after_END: chunk=0: done=True, error=None, lines=[['A', 'hello']], chunk=1: done=True, error=None, lines=[['A', 'hello'], ['B', 'world']], chunk=3: done=True, error=None, lines=[['A', 'hello'], ['B', 'world']]. A72IncrementalParser.feed() does not short-circuit on done=true; when END is consumed in a whole-string feed, later buffered text is ignored, but subsequent char/size-3 feed calls continue parsing and emitting lines after END.",
+      "evidence": {
+        "group": "synthetic_incremental|inc|stream_extra_after_END",
+        "by_chunk": {
+          "1": {
+            "n_lines": 2,
+            "lines": [
+              [
+                "A",
+                "hello"
+              ],
+              [
+                "B",
+                "world"
+              ]
+            ],
+            "error": null,
+            "done": true
+          },
+          "3": {
+            "n_lines": 2,
+            "lines": [
+              [
+                "A",
+                "hello"
+              ],
+              [
+                "B",
+                "world"
+              ]
+            ],
+            "error": null,
+            "done": true
+          },
+          "0": {
+            "n_lines": 1,
+            "lines": [
+              [
+                "A",
+                "hello"
+              ]
+            ],
+            "error": null,
+            "done": true
+          }
+        }
+      }
+    },
+    {
+      "id": "R7-I5",
+      "severity": "high",
+      "title": "Incremental parser drops the final utterance when the stream ends without a trailing newline and has no finish/flush API",
+      "detail": "format_raw_rows: only 18/102 strict-success chunk cases emitted lines equal to the batch parser; 51 strict chunk cases emitted exactly the batch lines minus the final utterance. Across the 34 strict format rows, only stream_end rows (where END is a separate newline-terminated marker before the unterminated final END line) matched; pipe/quote/ndjson final lines without a trailing newline remain buffered. No method finalizes the buffered tail."
+    },
+    {
+      "id": "R7-I6",
+      "severity": "high",
+      "title": "Incremental stream_end never sets done=true on committed strict rows whose END marker lacks a trailing newline",
+      "detail": "batch_strict_done_true=0/102 chunk cases. A72IncrementalParser only recognizes END after a newline is received, so the natural committed output ending in 'END' (no final newline) leaves done=false even though utterances were emitted."
+    },
+    {
+      "id": "R7-U1",
+      "severity": "high",
+      "title": "Java A72UserArbiter misrecognition decision sets allowBanterBeforeAnswer=true while Python reference sets false",
+      "detail": "263/1433 differential mismatches; field counts={'allow_banter': 263}, type pairs={'misrecognition->misrecognition': 263}. All mismatches are the misrecognition P5 clarify decision: Java constructs Decision(...,false,false,1,false,false,true,true,500) where the 9th boolean (allowBanterBeforeAnswer) is true, while Python uses false. The committed 45-case TSV/parity test does not carry or compare allowBanter, so it still reports 45/45 user_decision_agree."
+    },
+    {
+      "id": "R7-S1",
+      "severity": "medium",
+      "title": "Java A72UserArbiter does not mirror the full Python UserTurnArbiter API (first-speaker, event ordering inputs, model-line guard)",
+      "detail": "Committed Java class implements classify/priorityOf/decide/orderPriorities; Python also has user_priority_events, pick_first_speaker, should_answer, validate_model_lines. The 45-case parity package tests classify/decision flags only, not those integration behaviors."
+    },
+    {
+      "id": "R7-B1",
+      "severity": "info",
+      "title": "G19 remains RESEARCHING/not achieved; this cycle produced CPU-only post-hoc evidence only",
+      "detail": "No human blind ratings (0 raters), no independent Antigravity judge, no direct DeepSeek API TTFT/usage/cache/cost calls (0/$0), no Android real-device E2E, no new DeepSeek generations (0), no GPU CU (0), and no 2-3s product-speed verification exist."
+    }
+  ],
+  "budget": {
+    "gpu_cu_this_cycle": 0.0,
+    "gpu_cu_total_reported": 30.4,
+    "gpu_cap_cu": 80,
+    "gpu_remaining_reported": 49.6,
+    "paid_api_calls": 0,
+    "paid_api_usd": 0.0,
+    "new_model_generations": 0,
+    "new_research_tokens": 0,
+    "canonical_ledgers_modified": 0,
+    "note": "Cumulative figures are copied read-only from committed Stage A7.2 state/report for context; this retry itself used no GPU, paid API, or model calls."
+  },
+  "limitations": [
+    "This is a deterministic post-hoc differential audit on host-JVM OpenJDK, not Android device/ART/memory/battery testing.",
+    "Cross-applying all six format parsers to raw outputs is an adversarial parser test, not a new generation experiment and not an estimate of field format accuracy.",
+    "Synthetic parser phrases/examples are constructed diagnostics; they do not represent user ASR or production traffic distributions.",
+    "Matching/mismatching against the committed Python reference verifies implementation parity only; both implementations may encode imperfect product policy.",
+    "No human/independent semantic quality, direct API latency/cost, or 2-3s product speed was measured."
+  ]
+}
