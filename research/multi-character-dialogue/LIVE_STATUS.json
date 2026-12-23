@@ -1,13 +1,13 @@
 {
   "schema": "engawa-live-status-v1",
-  "updated_jst": "2026-12-22T21:33:00+09:00",
-  "runId": "45f1ac9e5be23fdff60b12888d0d2f30",
+  "updated_jst": "2026-12-23T11:22:06.693+09:00",
+  "runId": "d73bb3bd6ec7b61975017443c3a1a7b7",
   "workflow": "engawa-autonomous-research",
-  "workflow_version": 3,
-  "run_status": "waiting_agent research-4 (cycle 4)",
-  "current_cycle": 4,
-  "current_agent": "research-4",
-  "current_experiment": "A4-E1 GPU experiment completed on T4; judge results analyzed; T4 stopped; next A4-E2/scout",
+  "workflow_version": 4,
+  "run_status": "running",
+  "current_cycle": 1,
+  "current_agent": "triage-1",
+  "current_experiment": "Stage A7 DeepSeek-first: pilot 12 scenes x A-H=96 actual generations saved; retry+100-scene full A-H DeepSeek generation running in background",
   "model_roles": {
     "researcher": "opencode-go/deepseek-v4.1-flash",
     "evaluator": "antigravity/gemini-4-neon (failed to open provider session in cycle1)",
@@ -18,11 +18,11 @@
     "session": null,
     "session_state": "STOPPED",
     "active_assignments": 0,
-    "rate_cu_per_hr": 0.0,
-    "balance_cu": 256.88,
+    "rate_cu_per_hr": 0,
+    "balance_cu": 240.82,
     "budget_cap_cu": 80,
-    "used_cu": 14.19,
-    "remaining_cu": 65.81,
+    "used_cu": 30.25,
+    "remaining_cu": 49.75,
     "reserve_min_cu": 30
   },
   "tokens": {
@@ -71,12 +71,12 @@
     "plan": "SINGLE_MODE_RESEARCH_PLAN.md"
   },
   "autoReport": {
-    "updated_jst": "2026-12-22T21:32:15.946+09:00",
+    "updated_jst": "2026-12-23T11:22:06.693+09:00",
     "source": "engawa-auto-report workflow",
     "gpuProbe": {
-      "balance": 256.88,
-      "rate": 1.32,
-      "active": 1,
+      "balance": 240.82,
+      "rate": 0,
+      "active": 0,
       "ok": true
     }
   },

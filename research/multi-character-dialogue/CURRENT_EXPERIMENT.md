@@ -1,40 +1,37 @@
-# CURRENT_EXPERIMENT — 2026-12-23 05:20 JST
+# CURRENT_EXPERIMENT — Stage A7 DeepSeek-First（2026-12-23 11:24 JST）
 
-## 直近の実測結果: A4-LAT-001（所有L4 GPU, run `lat_20261223_040930`）
-- **結果: 目標未達（negative result, achieved=false, G18はRESEARCHING維持）**
-- 環境: NVIDIA L4, torch 2.14.1+cu130, transformers 5.24.1, bitsandbytes 0.51.0, 4bit NF4 bfloat16, Qwen3-4B / Qwen3-1.7B 手動トークンストリーミング。
-- 全9コマンド完了（remote DONE 04:42:09 JST、driver合計1907.4s）、workerのprobe切り詰めバグで完了検知が遅れ05:12にハードタイムアウト停止（active 0、sessionsなし）。待機浪費約30分・約1.37 CUを計上、バグ修正済み。
-- 予算: L4消費 **2.83 CU**、所有分累積 **17.02/80 CU**、同時利用込み保守的累積 **23.76/80 CU**（残56.24）、Colab残高 **247.31 CU**、rate 0.00/hr、active 0。本runトークン **388,591**、累積measured **4,488,138/1B**。有料API 0/$0、追加CU購入なし、Irodori TTSなし、mainマージなし。
-- 詳細: `A4_LATENCY_GPU_REPORT.md`、成果物 `stage_a4/data/a4_latency_lat_20261223_040930/`、`A4_LATENCY_REPORT.md`。
+## 方針転換
+- 本番会話モデルは **DeepSeek**。会話生成研究は T3/OpenCode Go `opencode-go/deepseek-v4.1-flash` を中心に実施（`DEEPSEEK_FIRST_RESEARCH_POLICY.md`）。
+- Qwenは対照・オフライン評価・軽量モデル研究に限定。GPUはM1〜M9の端末内軽量判断・制御モデルへ集中。直接DeepSeek APIは別途実費承認まで **0回/$0**。
+- A6人手実況データは対象不一致（78moco→さくよう）の権利確認まで追加収集・学習・製品採用を保留。PSD感情GPU研究は凍結（Antigravity引継ぎのみ）。
 
-### 速度・品質サマリ
-| 項目 | Qwen3-4B | Qwen3-1.7B |
-|---|---|---|
-| strict success | 59/150 (39.3%) | 19/150 (12.7%; customのみ19/50) |
-| parse valid | 94/150 (62.7%) | 33/150 (22.0%) |
-| first meaningful P50 / P95 | 1185 / 2471 ms | 1094 / 2245 ms |
-| full generation P50 / P95 | 3178 / 3916 ms | 2142 / 3494 ms |
-| ≤3s率 | 35.3% | 82.0% |
-| decode tok/s P50 | 14.5 | 18.8 |
-| 主な失敗 | strict_parse_invalid 56, hit_cap45, incomplete31, <2発言29, single非A9 | strict_parse_invalid117（JSON/NDJSON破損・code fence）, hit_cap46, incomplete49 |
-- customが最良形式。1.7Bのjson_min/ndjsonは0/50成功（parse 1/50ずつ）で実用外。cap24/48はhit_cap多発（強制閉鎖せず失敗扱い）。
-- Prefix KV cache: prefill -17.4ms(4B)/+8.0ms(1.7B)、full中央値差 +32/+81msでend-to-end効果なし（decode支配、prompt短い）。
-- E2 A–J:
-  - E/F/G割込みack: **P50 1.7–34.9ms、最大63.7ms（全件≤100ms達成）**。割込み後優先応答: 1.7B P50 600–650ms/P95 601–885ms、4B P50 1078–1233ms/P95 1123–1396ms。ただしstrict_success 0/8（キャンセルで0–1発言）、screen fit 25–50%で会話品質は未達。
-  - 1.7B **A_serial** strict 8/8, first P50 687ms, full P95 **1762ms**（ただしcalls=2、repeat 50%、screen 50%）。1.7B **D_stream** strict 5/8, first 634ms, full P95 **2299ms**, repeat 0%, screen 62.5%。4Bはfull P95 3.4–3.7sで未達。
-  - H/I/J（arXiv:2606.13322型 Latest/Oldest/Random）: 単一GPU直列ではLatest silence 2.36s(1.7B)/4.69s(4B)、Oldest stale 100%でmethod_ok 0。真の並列はvLLM/SGLangで再検証。
-- 制約付きデコーディング実パッケージ: **xgrammar / llguidance 1.11.0 がColab L4で導入・動作成功**。parse failure **0/8 vs unconstrained 3/8**、tokens 46.1 vs 45.25。strict success 2/8（本文末尾句点なし等）。warm mask P50 **18.0ms/req (xgrammar) / 34.6ms (llguidance)**、初回cold spike 4068ms/2892ms。次回はウォームアップ後計測と句点強制prompt。
-- 補助Judge（Qwen2.5-3B-Instruct, 50 samples）: parse 68%、スコア退化（4B全項目1.0）で**無効**。人間評価0。参考ヒューリスティックは4B screen65.3%/user_reply65.6%/repetition0%、1.7B screen60.7%/user_reply27.8%/repetition11.3%。
-- speculative probe（L4）: status=PROBE_ONLY、vllm/sglang未導入。EAGLE-3候補は `thoughtworks/Qwen3-8B-Eagle3`・`RedHatAI/Qwen3-8B-speculator.eagle3`（apache-2.0）、`AngelSlim`はlicense None除外。SuffixDecodingはarXiv:2411.04975/ArcticInference/vLLM Apache-2.0。実測はL4/A100でvLLM/SGLang導入後。
+## 実行中・完了
+- 新workflow run **`d73bb3bd6ec7b61975017443c3a1a7b7`**（v4, Stage A7優先プロンプト更新済み, allowGpu=false, goalIds G19/G18/G1/G2/G14-G17）を開始。
+- Stage A7生成基盤: `stage_a7/scripts/scenarios_a7.py`（100シーン、single/duo、観測のみ・未来なし）、`prompts_a7.py`（A〜H + 厳格JSONパーサ）、`generate_deepseek.py`（clean temp workspace、tools拒否、毎回新規セッション、入出力・tokens・wall記録）、`evaluate_a7.py`（ルール評価）、`make_human_sheet.py`、`build_reports_a7.py`。
+- **パイロット実測: 12シーン×A〜H=96生成完了**（OpenCode Go実測232,427 tokens、clean isolated sessions）。
+  - strict parse 58/96（60.4%）、timeout 8/96、空出力・JSON外メタ出力あり。
+  - ルールスコア: D=63.42 > G=61.92 > E=57.67 > A=57.17 > B=54.75 > H=54.42 > F=50.42 > C=39.50。
+  - 2人モード: D/G/Hがstrict 83.3%・both speakers 83.3%・スコア約77〜80。1人モード: A=82.0 / B=77.17。
+  - 実生成サンプル: `stage_a7/results/SAMPLE_DIALOGUES.md`（固定台本なし）。
+  - 失敗: 空出力、コードフェンス、メタ要約（「やったこと/残っていること」）、DSML断片、単独モードB混入。
+- パイロット失敗の再試行（timeout 120s）→ **100シーン全A〜Hの拡張生成をバックグラウンド実行中**。完了後に評価・全レポートを更新する。
+- 必須レポート16種は `stage_a7/` に生成済み（現時点はパイロット数値。`DEEPSEEK_EXPERIMENT_REPORT.md`, `FINAL_REPORT.md` 等）。
 
-## 次の実験（優先）
-1. vLLM/SGLang導入（L4/A100）で Qwen3-1.7B/4B/0.6B non-thinking、AWQ/GPTQ/FP8、prefix、EAGLE-3（許諾headのみ）/SuffixDecodingを比較。decodeボトルネック解消を最優先。
-2. custom形式のprompt修正（句点終了・2〜4短句・cap64/96）でstrict success改善。1.7BはJSON/NDJSONを使わない。
-3. xgrammar/llguidanceをwarmup後に計測、句点/短文化grammar。E/F/Gは割込み後に2発言以上返す優先応答へ再設計。H/I/Jは真の並列で検証。
-4. Judge修正（有効JSON/別モデル）と人間盲検評価。高速＋品質確認まで大規模生成・選好学習・蒸留には進まない。
+## 予算・GPU（実測・統合済み）
+- Colab残高 **240.82 CU**（予備30以上）、rate 0.00/hr、active 0、sessionsなし。
+- 累積GPU **30.25 / 80 CU**（同時利用込み保守値）、残 **49.75 CU**（所有分23.51 CU）。
+- 夜間のA4-LAT-002重複実行（7回、06:09〜09:56）で6.49 CU・1,244,586 tokを浪費したため、scout/workerを停止し台帳へ計上。再発防止（完了時自動pause/plan変更）が必要。
+- 計測トークン累積（A7 pilotまで）**5,965,151 / 1,000,000,000**（A4重複分含む）。有料API 0/$0、追加CU購入なし、Irodori TTSなし、mainマージなし。
 
-## 既存・候補
-- 旧run `45f1ac9e5be23fdff60b12888d0d2f30` はcancel済み、v5 run `79ddad7923f7ceda76e87f89b30306d2` はGPU結果統合のためcancelし、結果を本台帳へ反映済み。
-- 追加候補: `A4_E2_ADDITIONAL_CANDIDATES.md`（xgrammar/llguidance、E2 H/I/J、L4/A100限定EAGLE-3/Suffix）。除外: Proact-VL(404)、LiveCC(license None)、AngelSlim draft heads(license None)。
-- 実装/統合: commit `f2f79b1b` までpush、C1–C5 correctness修正統合済み（テスト60件PASS）。worker修正（DONE.json切り詰め・judge_results/speculative_probeダウンロード）を本コミットに含める。
-- 統合候補IC-001: `research/psd-emotional-expression-integration` `ac9f888`、main未マージ・承認待ち。
+## 未検証・BLOCKED
+- 直接DeepSeek API latency/usage/cache/料金/Android E2E: 別途承認までBLOCKED（T3/OpenCode wall timeは直接API速度ではない）。
+- 人間ブレンド評価（シート `stage_a7/data/human_blind_sheet.csv` 22項目、キー別管理）、独立Judge（Antigravity Neon）: 未実施（UNVERIFIED）。
+- 実画面OCR/エミュレータ/物理Motorola edge 40、実時間10/30/60/180分試験、GPU M1〜M9新規学習: 未実施。
+- OpenCode Go/DeepSeek出力の学習利用条件: `stage_a7/DEEPSEEK_TERMS_CHECK.md` の通り研究利用のみ、学習利用は契約確認まで保留。
+
+## 次
+1. 100シーン全A〜H生成の完了・再評価・レポート更新（パイロットから拡張）。
+2. 失敗対策（空出力/メタ出力/コードフェンス/話者混入、agent promptのツール言及除去、`#low` variant比較）と再生成。
+3. Phase5 API節約シミュレーション（実測logsから呼び出し/トークン/料金仮説）、直接API承認申請準備。
+4. GPU M1〜M9軽量判断モデルの既存ベースライン比較・採用判断（所有GPU時のみ、完了即停止）。
+5. Android/Antigravity引継ぎ（PSD・T3ExpressionBridge・LookaheadQueue・MultiSpeakerStreamParser維持）。
