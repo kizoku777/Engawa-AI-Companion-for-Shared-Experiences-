@@ -10,7 +10,7 @@
 - GPU: Tesla T4所有セッション、**0.08 CU**（balance 240.75→240.67）、65.43s、peak85.45MB、停止確認。合成潜在弱ラベル50kでモデル比較・学習曲線・GRU時系列・on-device特徴・校正/フォールバック・CPU GBDT。DeepSeek/A6データは学習未使用。
 - 主な成果物:
   - 失敗分析: `FAILURE_ROOT_CAUSE_REPORT.md`, `FAILURE_TAXONOMY.csv`, `RECOVERABLE_FAILURES.csv`, `EVALUATOR_FALSE_POSITIVE_REPORT.md`
-  - 会話改善: `USER_RESPONSE_REPORT.md`, `OUTPUT_STABILITY_REPORT.md`, `BANTER_QUALITY_REPORT.md`, `SINGLE_CHARACTER_REPORT.md`, `MULTI_CHARACTER_REPORT.md`
+  - 会話改善: `USER_RESPONSE_REPORT.md`, `OUTPUT_STABILITY_REPORT.md`, `BANTER_QUALITY_REPORT.md`, `SINGLE_CHARACTER_REPORT.md`, `MULTI_CHARACTER_REPORT.md`（G19 scope-3監査F1-F5の修正反映: A-H n=96、mode別分母、語彙手がかり分解、真の話者交代794/804、strict-conditional proxy明記）
   - GPU: `GPU_MODEL_IMPROVEMENT_REPORT.md`, `results/gpu/`（モデル保存）
   - API/速度/長時間: `API_COST_REALISTIC_REPORT.md`, `LATENCY_OPTIMIZATION_REPORT.md`, `LONG_SESSION_REPORT.md`
   - 人間評価: `HUMAN_BLIND_EVALUATION/`（index.html + 60匿名ペア + blind_key）
@@ -24,9 +24,10 @@
   - GPU: shared MLP h64 OOD83.1%、adapter83.5%、per-task83.4%、on-device 83.0%、GRU 84.2% vs MLP-last82.3%、GBDT(10k)83.3%。mlp_h64（約31KB）が最良容量候補。
   - API費用シミュレーション: 30h/cache50% off-peakでbatch4系 cost削減約67-69%、lookahead H 約55-60%、J約40%。端末ゲート単独は小さい。実請求・実キャッシュは未検証。
   - 長時間: 102.67仮想時間・18,480ターン（加速リプレイ、実時間ではない）。
+  - 掛け合い/1人proxy修正（G19 scope-3 F1-F5、CPU再計算のみ）: A-Hベースライン single n=96 proxy 96.76、banter n=96 proxy 69.60。S1 delta -1.76、T1/T2 delta +0.57/+2.90。反応は語彙手がかり/重複の表層分解（cue-only 334 / overlap-only 4 / both 5 / neither 461）、真の話者交代 794/804、single all_A 325/325（パーサ保証）・strict proxy median 100 / mean 96.09。既存データの再計算のみで新規生成0。
 - 検証区分:
   - **実測**: DeepSeek生成（OpenCode Go隔離）、ルール/refined評価、GPU T4学習、host-JVMパーサ/Arbiter検証、形式/再試行。
   - **シミュレーション**: API費用/時間別、長時間リプレイ、一部レイテンシ。
   - **UNVERIFIED/UNVALIDATED**: 直接DeepSeek API（0 calls/$0）、人間評価（0名）、Antigravity Neon独立Judge、Android実機E2E、DeepSeek/A6学習利用、事前学習小型日本語Encoder比較。
 - 予算: GPU累積 **30.4/80 CU**（残49.6）、Colab残高 **240.67 CU**（予備30以上）、研究トークン累計 **9103688/1,000,000,000**、有料API 0/$0、追加CU購入なし。
-- 再現: `scripts/` の各スクリプト（`analyze_failures_a72.py`, `analyze_user_response_a72.py`, `analyze_formats_a72.py`, `analyze_banter_single_a72.py`, `analyze_retry_a72.py`, `simulate_cost_long_session_a72.py`, `gpu_improve_models_a72.py`, `gpu_gbdt_a72.py`, `export_android_a72_vectors.py`, `build_human_eval_a72.py`, `reconcile_ledgers_a72.py`, `build_reports_a72.py`）。テストは `tests/` と `android/`。
+- 再現: `scripts/` の各スクリプト（`analyze_failures_a72.py`, `analyze_user_response_a72.py`, `analyze_formats_a72.py`, `analyze_banter_single_a72.py`, `analyze_retry_a72.py`, `simulate_cost_long_session_a72.py`, `gpu_improve_models_a72.py`, `gpu_gbdt_a72.py`, `export_android_a72_vectors.py`, `build_human_eval_a72.py`, `reconcile_ledgers_a72.py`, `build_reports_a72.py`）。テストは `tests/` と `android/`。banter/single修正の回帰テストは `tests/test_a72_banter_single_correction.py`、入力来歴は `results/banter_single_provenance_manifest.json`。

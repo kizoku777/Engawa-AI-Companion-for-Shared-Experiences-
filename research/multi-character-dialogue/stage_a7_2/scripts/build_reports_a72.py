@@ -31,7 +31,12 @@ def fmt(v, digits=2):
     return "-" if v is None else f"{float(v):.{digits}f}"
 
 
-fmt_ = fmt
+def fmt_(v, digits=2):
+    return "-" if v is None else f"{float(v):.{digits}f}"
+
+
+def sgn(v, digits=2):
+    return "-" if v is None else f"{float(v):+.{digits}f}"
 
 
 def row_table(headers, rows):
@@ -246,55 +251,62 @@ def main():
 """, encoding="utf-8")
 
     # ---------- BANTER_QUALITY_REPORT.md ----------
-    a7b = BS.get("a7_overall_by_method", {})
-    b_rows = [[m, s.get("n"), pct(s.get("strict_rate")), fmt_(s.get("banter_chemistry_proxy_100"), 1), pct(s.get("both_speaker_rate_duo")), fmt_(s.get("reaction_to_prev_rate"), 3), fmt_(s.get("agreement_or_paraphrase_rate"), 3), pct(s.get("humor_marker_rate")), pct(s.get("tease_marker_rate")), pct(s.get("disagree_marker_rate")), pct(s.get("assistant_or_explain_rate"))] for m, s in a7b.items()]
+    a7b = BS.get("a7_duo_by_method", {})
+    b_rows = [[m, s.get("n"), f"{pct(s.get('strict_rate'))} ({s.get('strict_n')}/{s.get('n')})", f"{fmt_(s.get('banter_chemistry_proxy_100'), 1)} [{s.get('banter_proxy_n')}/{s.get('duo_strict_n')}]", pct(s.get("both_speaker_rate_duo")), fmt_(s.get("lexical_cue_or_overlap_rate"), 3), fmt_(s.get("cue_only_rate"), 3), fmt_(s.get("overlap_only_rate"), 3), fmt_(s.get("agreement_or_paraphrase_rate"), 3), pct(s.get("humor_marker_rate")), pct(s.get("tease_marker_rate")), pct(s.get("disagree_marker_rate")), pct(s.get("assistant_or_explain_rate"))] for m, s in a7b.items()]
     nb = BS.get("new_banter_T1_T2", {})
-    nbb_rows = [[m, s.get("n"), pct(s.get("strict_rate")), fmt_(s.get("banter_chemistry_proxy_100"), 1), fmt_(s.get("reaction_to_prev_rate"), 3), fmt_(s.get("agreement_or_paraphrase_rate"), 3), pct(s.get("humor_marker_rate")), pct(s.get("tease_marker_rate"))] for m, s in nb.items()]
-    base_b = BS.get("a7_banter_subset_all_methods", {})
+    nbb_rows = [[m, s.get("n"), f"{pct(s.get('strict_rate'))} ({s.get('strict_n')}/{s.get('n')})", f"{fmt_(s.get('banter_chemistry_proxy_100'), 1)} [{s.get('banter_proxy_n')}/{s.get('duo_strict_n')}]", fmt_(s.get("lexical_cue_or_overlap_rate"), 3), fmt_(s.get("cue_only_rate"), 3), fmt_(s.get("overlap_only_rate"), 3), fmt_(s.get("agreement_or_paraphrase_rate"), 3), pct(s.get("humor_marker_rate")), pct(s.get("tease_marker_rate"))] for m, s in nb.items()]
+    base_b = BS.get("a7_banter_subset_A_H_methods", {})
+    base_b12 = BS.get("a7_banter_subset_all12_methods_explicit", {})
+    bd = BS.get("new_vs_A_H_baseline", {})
+    decomp = BS.get("lexical_cue_and_speaker_decomposition_all_a7_duo_strict", {})
     ex_b = []
     for e in BS.get("new_banter_examples", [])[:6]:
         ex_b.append(f"- {e['scenario_id']} {e['method']} [{e['genre']}] user={e.get('user_utterance') or 'なし'}: {' / '.join(e['lines'])}")
     (OUT / "BANTER_QUALITY_REPORT.md").write_text(f"""# BANTER_QUALITY_REPORT — Stage A7.2 Phase 4
 
-- 評価対象: A7実920行の全2人モード出力（参考）＋A7.2新プロンプトT1/T2（12 duoシーン×2方式=24実DeepSeek生成）。
-- **評価は決定論的ヒューリスティック代理**（前発言への反応重複・同意/言い換え率・ユーモア/からかい/不同意語彙・話者交代・簡潔さ・AI説明口調）。人間の面白さ・掛け合いの質の評価ではない（未実施）。
-- 回避したいパターン（毎回同意、言い換え、画面説明、毎回質問、過剰なボケ/ツッコミ、AI解説）を指標化し、A7方式間・新プロンプトで比較。
+- 評価対象: A7実920行のduo部分（参考、全列duo-only分母）＋A7.2新プロンプトT1/T2（12 duoシーン×2方式=24実DeepSeek生成）。
+- **評価は決定論的ヒューリスティック代理**（語彙手がかり/文字bigram重複・同意/言い換え率・ユーモア/からかい/不同意語彙・話者交代・簡潔さ・AI説明口調）。人間の面白さ・掛け合いの質の評価ではなく（未実施）、**意味的反応の判定でもない**。
+- 修正注記（G19 scope-3監査F1-F5反映）: (1) ベースライン`A7_A-H`は厳密に方式A-Hのみ（n=96）。全12方式は`A7_all12_I-L_included`として別掲（n={base_b12.get('n')}）。(2) 本表の全列はduo strict行のみの分母。strictは全試行分母（strict_n/n）を併記。(3) 旧「前発言への反応率」は語彙手がかり+重複の表層指標へ改名・分解（意味的反応ではない）。(4) `adjacent_change_rate`は真の話者交代のみを数える。(5) `banter_chemistry_proxy_100`はstrict-conditionalで、両話者存在による25点固定フロアを含む（可変域0-75）。
 
-## A7方式別（duo strictベース、proxy/100）
-{row_table(["method", "n", "strict", "banter proxy", "both speakers", "reaction to prev", "agree/paraphrase", "humor", "tease", "disagree", "assistant/explain"], b_rows)}
+## A7方式別（duo-only strictベース、proxy/100）
+{row_table(["method", "n", "strict all (n/N)", "banter proxy [proxy n/strict]", "both speakers", "lex cue/overlap", "cue-only", "overlap-only", "agree/paraphrase", "humor", "tease", "disagree", "assistant/explain"], b_rows)}
 - A7最良proxy: **K = {fmt_(a7b.get('K', {}).get('banter_chemistry_proxy_100'), 1)}**（続いて {', '.join(f"{m}={fmt_(a7b[m].get('banter_chemistry_proxy_100'),1)}" for m in sorted(a7b, key=lambda m: -(a7b[m].get('banter_chemistry_proxy_100') or 0))[:4])}）。D/G/E等はstricterだが、同意・言い換え・説明口調の率はリサーチ課題として残る。
-- 指標の解釈注意: 高proxyでも「面白い」保証はない。反応語彙・重複は表層代理で、文脈のユーモア・伏線回収・関係性は捉えきれない。
+- 指標の解釈注意: 高proxyでも「面白い」保証はない。語彙手がかり・重複は表層代理で、文脈のユーモア・伏線回収・関係性は捉えきれない。全A7 duo-strict {decomp.get('duo_strict_rows')}行・{decomp.get('total_transitions')}隣接遷移の内訳は cue-only {decomp.get('cue_only')} / overlap-only {decomp.get('overlap_only')} / both {decomp.get('both')} / neither {decomp.get('neither')}。lexical cue-involved {decomp.get('lexical_cue_involved')}、overlap-involved {decomp.get('overlap_involved')}であり、旧「反応率」はほぼ語彙部分一致である。真の話者交代は {decomp.get('speaker_changes')}/{decomp.get('total_transitions')}（{pct(decomp.get('speaker_change_rate'))}、同一話者隣接{decomp.get('same_speaker_adjacent')}件）。
 
 ## A7.2 新プロンプト（12 duoシーン、同一シーン比較）
-{row_table(["method", "n", "strict", "banter proxy", "reaction to prev", "agree/paraphrase", "humor", "tease"], nbb_rows)}
-- 同一12シーンのA7既存ベースライン（A-H全方式合算）: proxy {fmt_(base_b.get('banter_chemistry_proxy_100'), 1)}、reaction {fmt_(base_b.get('reaction_to_prev_rate'), 3)}、agree/paraphrase {fmt_(base_b.get('agreement_or_paraphrase_rate'), 3)}。
-- T2（長時間バラエティ）proxy {fmt_(nb.get('T2_long_session_variety', {}).get('banter_chemistry_proxy_100'), 1)} はベースライン比 +{fmt_((nb.get('T2_long_session_variety', {}).get('banter_chemistry_proxy_100') or 0) - (base_b.get('banter_chemistry_proxy_100') or 0), 1)}、T1 {fmt_(nb.get('T1_banter_chemistry', {}).get('banter_chemistry_proxy_100'), 1)} は +{fmt_((nb.get('T1_banter_chemistry', {}).get('banter_chemistry_proxy_100') or 0) - (base_b.get('banter_chemistry_proxy_100') or 0), 1)}。**小規模n=12・ヒューリスティックのため改善確定ではない**。strict率は両方{pct(nb.get('T1_banter_chemistry', {}).get('strict_rate'))}で、A7平均と同程度。
+{row_table(["method", "n", "strict all (n/N)", "banter proxy [proxy n/strict]", "lex cue/overlap", "cue-only", "overlap-only", "agree/paraphrase", "humor", "tease"], nbb_rows)}
+- 同一12シーンのA7既存ベースライン（**A-Hのみ、n={base_b.get('n')}**、strict {pct(base_b.get('strict_rate'))} ({base_b.get('strict_n')}/{base_b.get('n')})）: proxy {fmt_(base_b.get('banter_chemistry_proxy_100'), 2)}、lexical cue/overlap {fmt_(base_b.get('lexical_cue_or_overlap_rate'), 3)}、agree/paraphrase {fmt_(base_b.get('agreement_or_paraphrase_rate'), 3)}。参考・全12方式明示（n={base_b12.get('n')}）proxy {fmt_(base_b12.get('banter_chemistry_proxy_100'), 2)}。
+- T2（長時間バラエティ）proxy {fmt_(nb.get('T2_long_session_variety', {}).get('banter_chemistry_proxy_100'), 1)} はA-Hベースライン比 **{sgn(bd.get('T2_long_session_variety', {}).get('proxy_delta_vs_A_H'))}**、T1 {fmt_(nb.get('T1_banter_chemistry', {}).get('banter_chemistry_proxy_100'), 1)} は **{sgn(bd.get('T1_banter_chemistry', {}).get('proxy_delta_vs_A_H'))}**。**小規模n=12（proxy分母はstrict {nb.get('T1_banter_chemistry', {}).get('banter_proxy_n', '-')}/{nb.get('T1_banter_chemistry', {}).get('n')}・{nb.get('T2_long_session_variety', {}).get('banter_proxy_n', '-')}/{nb.get('T2_long_session_variety', {}).get('n')}）・ヒューリスティックのため改善確定ではない**。全試行strict率は両方{pct(nb.get('T1_banter_chemistry', {}).get('strict_rate'))}（10/12、空出力/形式失敗4件）で、A7平均と同程度。
 - 実例（T1/T2 actual outputs）:
 {chr(10).join(ex_b) if ex_b else '- （新生成なし）'}
-- 観察: 新プロンプトは同意/言い換えを減らし、前発言への反応（reaction）を増やす方向に働いたが、proxy差は小さく、strict失敗（4/12）と空出力が残る。**面白さ・自然さの向上を主張しない**。人間評価UI（60ペア中30 duo）で選好・自由記述を収集してから採否を判断する。
+- 観察: 新プロンプトは同意/言い換えを減らし、表層の語彙手がかり/重複（意味的反応ではない）を増やす方向に働いたが、proxy差は小さく、strict失敗（4/12）と空出力が残る。**面白さ・自然さの向上を主張しない**。人間評価UI（60ペア中30 duo）で選好・自由記述を収集してから採否を判断する。
 - 次の候補: (a) T2の反復回避+ユーザー優先を統合した行形式プロンプト、(b) ペア発話の典型（ボケ→ツッコミ→短い余韻）を明示しつつ毎回パターン化しない制約、(c) 画面変化と関係性記憶の参照を1回に最大1つ、(d) 失敗時再試行と空出力対策。既存A-L・T1/T2との重複を避け、新規仮説のみ追加検証する。
 """, encoding="utf-8")
 
     # ---------- SINGLE_CHARACTER_REPORT.md ----------
-    a7s = BS.get("a7_overall_by_method", {})
-    single_rows = [[m, s.get("n"), pct(s.get("strict_rate")), fmt_(s.get("single_companion_proxy_100"), 1), pct(s.get("multi_line_rate")), fmt_(s.get("question_end_rate"), 3), pct(s.get("assistant_or_explain_rate")), pct(s.get("all_A_rate_single")), fmt_(s.get("mean_chars"), 1)] for m, s in a7s.items()]
+    a7s = BS.get("a7_single_by_method", {})
+    single_rows = [[m, s.get("n"), f"{pct(s.get('strict_rate'))} ({s.get('strict_n')}/{s.get('n')})", f"{fmt_(s.get('single_companion_proxy_100'), 1)} [{s.get('single_proxy_n')}/{s.get('strict_n')}]", fmt_(s.get("single_companion_proxy_core_75"), 1), pct(s.get("all_A_rate_single")), pct(s.get("multi_line_rate")), fmt_(s.get("question_end_rate"), 3), pct(s.get("assistant_or_explain_rate")), fmt_(s.get("mean_chars"), 1)] for m, s in a7s.items()]
     ns = BS.get("new_single_S1", {})
-    base_s = BS.get("a7_single_subset_all_methods", {})
+    base_s = BS.get("a7_single_subset_A_H_methods", {})
+    base_s12 = BS.get("a7_single_subset_all12_methods_explicit", {})
+    sd = BS.get("new_vs_A_H_baseline", {})
+    so = BS.get("a7_single_overall_all_methods", {})
     s_ex = []
     for e in BS.get("new_single_examples", [])[:6]:
         s_ex.append(f"- {e['scenario_id']} {e['method']} [{e['genre']}] user={e.get('user_utterance') or 'なし'}: {' / '.join(e['lines'])}")
     (OUT / "SINGLE_CHARACTER_REPORT.md").write_text(f"""# SINGLE_CHARACTER_REPORT — Stage A7.2 Phase 5
 
 - 対象: 1人モード（話者Aのみ、架空B禁止）。A7実920行のsingle部分 + A7.2新プロンプトS1（12 singleシーン×1方式=12実生成）。
-- 指標は決定論的代理（Aのみ、複数行、ユーザーへの呼びかけ/反応、AI説明口調なし、短文、質問偏り回避、単独発話らしさ）。**人間評価・独立Judgeではない**。
+- 指標は決定論的代理（Aのみ、複数行、ユーザーへの呼びかけ/反応、AI説明口調なし、短文、質問偏り回避、単独発話らしさ）。**人間評価・独立Judgeではなく、自然さの尺度ではない**。
+- 修正注記（G19 scope-3監査F2/F5反映）: 本表の全列は **single-only strict行の分母**（n=全試行数、strict=strict_n/n）。`single_companion_proxy_100`は**strict-conditionalな形式/パース/呼びかけproxy**であり、全試行strict率を必ず併記する。単一モードではパーサが話者Aのみを許すため`all_A`は25点固定（パーサ保証、全A7 single strict {so.get('all_A_count')}/{so.get('strict_n')}）で、これを除いた`core_75`（0-75）も併記する。A7全体のsingle strict proxyはmedian {fmt_(so.get('single_proxy_median_100'), 1)} / mean {fmt_(so.get('single_proxy_mean_100'), 2)}（n={so.get('single_proxy_n')}）。
 
-## A7方式別（single strictベース）
-{row_table(["method", "n", "strict", "single proxy", "multi-line", "question-end", "assistant/explain", "all_A", "mean chars"], single_rows)}
-- A7最良single proxy: **B = {fmt_(a7s.get('B', {}).get('single_companion_proxy_100'), 1)}**（参考: 既存Bは短文指示）。ただしproxyは単純な短文・A固定で高く出やすく、面白さ・自然さの尺度ではない。
+## A7方式別（single-only strictベース、proxy/100）
+{row_table(["method", "n", "strict all (n/N)", "single proxy [proxy n/strict]", "core 75", "all_A (parser-guaranteed)", "multi-line", "question-end", "assistant/explain", "mean chars"], single_rows)}
+- A7最良single proxy: **B = {fmt_(a7s.get('B', {}).get('single_companion_proxy_100'), 1)}**（参考: 既存Bは短文指示）。ただしproxyは単純な短文・A固定（all_A 25点パーサ保証）で高く出やすく、面白さ・自然さの尺度ではない。
 - S1新プロンプト（12シーン）:
-{row_table(["method", "n", "strict", "single proxy", "multi-line", "assistant/explain"], [[m, s.get("n"), pct(s.get("strict_rate")), fmt_(s.get("single_companion_proxy_100"), 1), pct(s.get("multi_line_rate")), pct(s.get("assistant_or_explain_rate"))] for m, s in ns.items()])}
-- 同一12シーンのA7既存ベースライン（A-H合算）: proxy {fmt_(base_s.get('single_companion_proxy_100'), 1)}、strict {pct(base_s.get('strict_rate'))}。
-- 結果: S1はstrict **{pct(ns.get('S1_single_natural', {}).get('strict_rate'))}**（6/12のみ成功）、proxy {fmt_(ns.get('S1_single_natural', {}).get('single_companion_proxy_100'), 1)}（ベースライン比 {fmt_((ns.get('S1_single_natural', {}).get('single_companion_proxy_100') or 0) - (base_s.get('single_companion_proxy_100') or 0), 1)}）、AI/説明口調検出 {pct(ns.get('S1_single_natural', {}).get('assistant_or_explain_rate'))}。**明確な改善は確認できなかった**。S1プロンプトは複数行・呼びかけを促すが、空出力/形式失敗とメタ文体の抑制が課題。
+{row_table(["method", "n", "strict all (n/N)", "single proxy [proxy n/strict]", "core 75", "all_A", "multi-line", "question-end", "assistant/explain"], [[m, s.get("n"), f"{pct(s.get('strict_rate'))} ({s.get('strict_n')}/{s.get('n')})", f"{fmt_(s.get('single_companion_proxy_100'), 1)} [{s.get('single_proxy_n')}/{s.get('strict_n')}]", fmt_(s.get("single_companion_proxy_core_75"), 1), pct(s.get("all_A_rate_single")), pct(s.get("multi_line_rate")), fmt_(s.get("question_end_rate"), 3), pct(s.get("assistant_or_explain_rate"))] for m, s in ns.items()])}
+- 同一12シーンのA7既存ベースライン（**`A7_A-H`、A-Hのみ、n={base_s.get('n')}**、strict {pct(base_s.get('strict_rate'))} ({base_s.get('strict_n')}/{base_s.get('n')})）: strict-conditional proxy {fmt_(base_s.get('single_companion_proxy_100'), 2)}（proxy分母 strict {base_s.get('single_proxy_n')}）、core75 {fmt_(base_s.get('single_companion_proxy_core_75'), 2)}。参考・全12方式明示（n={base_s12.get('n')}）proxy {fmt_(base_s12.get('single_companion_proxy_100'), 2)}。
+- 結果: S1は**全試行strict {pct(ns.get('S1_single_natural', {}).get('strict_rate'))}（{ns.get('S1_single_natural', {}).get('strict_n')}/{ns.get('S1_single_natural', {}).get('n')}のみ成功）**、strict-conditional proxy {fmt_(ns.get('S1_single_natural', {}).get('single_companion_proxy_100'), 1)}（strict {ns.get('S1_single_natural', {}).get('single_proxy_n')}行のみ、core75 {fmt_(ns.get('S1_single_natural', {}).get('single_companion_proxy_core_75'), 1)}、A-Hベースライン比 **{sgn(sd.get('S1_single_natural', {}).get('proxy_delta_vs_A_H'))}**）、AI/説明口調検出 {pct(ns.get('S1_single_natural', {}).get('assistant_or_explain_rate'))}。**明確な改善は確認できなかった**（全試行strictもA-H 69.8%に対し50%）。S1プロンプトは複数行・呼びかけを促すが、空出力/形式失敗とメタ文体の抑制が課題。
 - 実例（S1 actual outputs）:
 {chr(10).join(s_ex) if s_ex else '- （新生成なし）'}
 - 1人モードの要件（独り言、ユーザーへの話しかけ、画面反応、共有記憶、励まし、自然な質問、返答待ち、余韻、静かな共同鑑賞、会話復帰）のうち、ルールでは「複数行/呼びかけ/短文/A固定」は計測できるが、**間・余韻・返答待ちの自然さ、面白さ、関係性**は人間評価/実機が必要。
@@ -302,13 +314,16 @@ def main():
 """, encoding="utf-8")
 
     # ---------- MULTI_CHARACTER_REPORT.md ----------
-    duo_rows = [[m, s.get("n"), pct(s.get("strict_rate")), pct(s.get("both_speaker_rate_duo")), fmt_(s.get("banter_chemistry_proxy_100"), 1), pct(s.get("reaction_to_prev_rate") and s.get("reaction_to_prev_rate")), pct(s.get("agreement_or_paraphrase_rate")), pct(s.get("assistant_or_explain_rate"))] for m, s in a7b.items()]
+    duo_rows = [[m, s.get("n"), f"{pct(s.get('strict_rate'))} ({s.get('strict_n')}/{s.get('n')})", pct(s.get("both_speaker_rate_duo")), f"{fmt_(s.get('banter_chemistry_proxy_100'), 1)} [{s.get('banter_proxy_n')}/{s.get('duo_strict_n')}]", fmt_(s.get("lexical_cue_or_overlap_rate"), 3), fmt_(s.get("cue_only_rate"), 3), fmt_(s.get("overlap_only_rate"), 3), fmt_(s.get("agreement_or_paraphrase_rate"), 3), pct(s.get("assistant_or_explain_rate"))] for m, s in a7b.items()]
+    nbb_rows_m = [[m, s.get("n"), f"{pct(s.get('strict_rate'))} ({s.get('strict_n')}/{s.get('n')})", f"{fmt_(s.get('banter_chemistry_proxy_100'), 1)} [{s.get('banter_proxy_n')}/{s.get('duo_strict_n')}]", fmt_(s.get("lexical_cue_or_overlap_rate"), 3), fmt_(s.get("overlap_only_rate"), 3), fmt_(s.get("agreement_or_paraphrase_rate"), 3)] for m, s in nb.items()]
     (OUT / "MULTI_CHARACTER_REPORT.md").write_text(f"""# MULTI_CHARACTER_REPORT — Stage A7.2 2人モード
 
 - 対象: A7 2人モード実920行のduo部分（A〜L）＋A7.2 T1/T2（12 duoシーン×2=24実生成）。1人・2人共通スキーマ/パーサ/評価を用い、会話品質基準はduo用掛け合い指標で評価。
-- 実測: A7のduo strictは方式により変動、both speaker率・reaction・同意/言い換え率は方式差あり（詳細 `BANTER_QUALITY_REPORT.md`、`results/banter_single_analysis.json`）。
-{row_table(["method", "n", "strict", "both speakers", "banter proxy", "reaction prev", "agree/paraphrase", "assistant/explain"], duo_rows)}
-- A7.2 T1/T2はproxy +0.5〜+2.8（小規模n=12、ベースライン69.7）で、同意・言い換え率0、反応率0.43〜0.5を記録。但しstrict 83.3%でもあり形式失敗・空出力が残る。
+- 分母注記（G19 scope-3監査F2-F4反映）: 下表はすべて **duo-only strict行**の分母で、strictは全試行分母（strict_n/n）を併記。proxyはstrict-conditional（proxy分母 strict nを併記）で、両話者存在による25点固定フロアを含む（可変域0-75）。旧「前発言への反応率」は意味的反応ではなく**語彙手がかり/重複**の表層指標へ改名し、cue-only/overlap-onlyへ分解した。`adjacent_change_rate`は真の話者交代のみ（A7全体で{decomp.get('speaker_changes')}/{decomp.get('total_transitions')}、同一話者隣接{decomp.get('same_speaker_adjacent')}件）。詳細 `BANTER_QUALITY_REPORT.md`、`results/banter_single_analysis.json`。
+{row_table(["method", "n", "strict all (n/N)", "both speakers", "banter proxy [proxy n/strict]", "lex cue/overlap", "cue-only", "overlap-only", "agree/paraphrase", "assistant/explain"], duo_rows)}
+- A7.2 新プロンプト（同一12 duoシーン）:
+{row_table(["method", "n", "strict all (n/N)", "banter proxy [proxy n/strict]", "lex cue/overlap", "overlap-only", "agree/paraphrase"], nbb_rows_m)}
+- 同一12シーンA7ベースライン（**`A7_A-H`、A-Hのみ、n={base_b.get('n')}**、strict {pct(base_b.get('strict_rate'))} ({base_b.get('strict_n')}/{base_b.get('n')})）: proxy {fmt_(base_b.get('banter_chemistry_proxy_100'), 2)}。T1/T2はproxy {sgn(bd.get('T1_banter_chemistry', {}).get('proxy_delta_vs_A_H'))}/{sgn(bd.get('T2_long_session_variety', {}).get('proxy_delta_vs_A_H'))}（A-Hベースライン比、小規模n=12・proxy分母10）で、同意・言い換え率0、表層のlexical cue/overlap {fmt_(nb.get('T1_banter_chemistry', {}).get('lexical_cue_or_overlap_rate'), 2)}/{fmt_(nb.get('T2_long_session_variety', {}).get('lexical_cue_or_overlap_rate'), 2)}（意味的反応ではない）を記録。但し全試行strictは83.3%（10/12）で形式失敗・空出力が残る。
 - **共通エンジン**: 同一スキーマ・厳格パーサ・ユーザー優先Arbiterを1人/2人で共有し、モード別に話者制約（single=Aのみ）と評価指標だけを切り替える。Android候補 `A72FormatParser`/`A72IncrementalParser`/`A72UserArbiter`/`A7DisplayScheduler` で両モード対応を検証。
 - 人格・関係性・記憶: 2人の独立感情・人格・関係性を保持する設計は既存 `T3ExpressionBridge`/IC-001 と整合。生成出力から感情・表情・モーションを毎回出さず、端末側判断へ移管する方針を維持。
 - 未検証: 長時間での関係性変化、話題偏り、ジョーク反復、ユーザーを含む3者会話の自然さ、実機E2Eは人間/実機/直接APIの検証待ち（UNVALIDATED）。UI 60ペアのうちduo30ペアで盲比較を実施可能。
@@ -626,9 +641,9 @@ def main():
     # single/banter
     bs = BS
     for m, s in bs.get("new_single_S1", {}).items():
-        comp_rows.append({"kind": "deepseek_prompt_method_A7.2", "name": m, "mode": "single12", "n": s.get("n"), "strict_parse_rate": s.get("strict_rate"), "quality_proxy": s.get("single_companion_proxy_100"), "notes": "single companion heuristic proxy (not human)"})
+        comp_rows.append({"kind": "deepseek_prompt_method_A7.2", "name": m, "mode": "single12", "n": s.get("n"), "strict_parse_rate": s.get("strict_rate"), "quality_proxy": s.get("single_companion_proxy_100"), "notes": f"strict-conditional single format/parse/address proxy (not human); all_A parser-guaranteed={s.get('all_A_count')}/{s.get('single_strict_n')}; core75={s.get('single_companion_proxy_core_75')}; all-attempt strict={s.get('strict_n')}/{s.get('n')}"})
     for m, s in bs.get("new_banter_T1_T2", {}).items():
-        comp_rows.append({"kind": "deepseek_prompt_method_A7.2", "name": m, "mode": "duo12", "n": s.get("n"), "strict_parse_rate": s.get("strict_rate"), "quality_proxy": s.get("banter_chemistry_proxy_100"), "notes": "banter heuristic proxy (not human)"})
+        comp_rows.append({"kind": "deepseek_prompt_method_A7.2", "name": m, "mode": "duo12", "n": s.get("n"), "strict_parse_rate": s.get("strict_rate"), "quality_proxy": s.get("banter_chemistry_proxy_100"), "notes": f"strict-conditional lexical/structural banter heuristic (not human/semantic); 25 fixed floor; all-attempt strict={s.get('strict_n')}/{s.get('n')}"})
     # GPU models
     for r in G.get("models_summary_rows", []):
         comp_rows.append({"kind": "gpu_control_model_A7.2", "name": r["model"], "mode": "14tasks", "n": 5000, "strict_parse_rate": None, "quality_proxy": r.get("ood_mean_accuracy"),
@@ -658,7 +673,7 @@ def main():
 - GPU: Tesla T4所有セッション、**0.08 CU**（balance 240.75→240.67）、65.43s、peak85.45MB、停止確認。合成潜在弱ラベル50kでモデル比較・学習曲線・GRU時系列・on-device特徴・校正/フォールバック・CPU GBDT。DeepSeek/A6データは学習未使用。
 - 主な成果物:
   - 失敗分析: `FAILURE_ROOT_CAUSE_REPORT.md`, `FAILURE_TAXONOMY.csv`, `RECOVERABLE_FAILURES.csv`, `EVALUATOR_FALSE_POSITIVE_REPORT.md`
-  - 会話改善: `USER_RESPONSE_REPORT.md`, `OUTPUT_STABILITY_REPORT.md`, `BANTER_QUALITY_REPORT.md`, `SINGLE_CHARACTER_REPORT.md`, `MULTI_CHARACTER_REPORT.md`
+  - 会話改善: `USER_RESPONSE_REPORT.md`, `OUTPUT_STABILITY_REPORT.md`, `BANTER_QUALITY_REPORT.md`, `SINGLE_CHARACTER_REPORT.md`, `MULTI_CHARACTER_REPORT.md`（G19 scope-3監査F1-F5の修正反映: A-H n=96、mode別分母、語彙手がかり分解、真の話者交代794/804、strict-conditional proxy明記）
   - GPU: `GPU_MODEL_IMPROVEMENT_REPORT.md`, `results/gpu/`（モデル保存）
   - API/速度/長時間: `API_COST_REALISTIC_REPORT.md`, `LATENCY_OPTIMIZATION_REPORT.md`, `LONG_SESSION_REPORT.md`
   - 人間評価: `HUMAN_BLIND_EVALUATION/`（index.html + 60匿名ペア + blind_key）
@@ -672,12 +687,13 @@ def main():
   - GPU: shared MLP h64 OOD83.1%、adapter83.5%、per-task83.4%、on-device 83.0%、GRU 84.2% vs MLP-last82.3%、GBDT(10k)83.3%。mlp_h64（約31KB）が最良容量候補。
   - API費用シミュレーション: 30h/cache50% off-peakでbatch4系 cost削減約67-69%、lookahead H 約55-60%、J約40%。端末ゲート単独は小さい。実請求・実キャッシュは未検証。
   - 長時間: 102.67仮想時間・18,480ターン（加速リプレイ、実時間ではない）。
+  - 掛け合い/1人proxy修正（G19 scope-3 F1-F5、CPU再計算のみ）: A-Hベースライン single n=96 proxy 96.76、banter n=96 proxy 69.60。S1 delta -1.76、T1/T2 delta +0.57/+2.90。反応は語彙手がかり/重複の表層分解（cue-only 334 / overlap-only 4 / both 5 / neither 461）、真の話者交代 794/804、single all_A 325/325（パーサ保証）・strict proxy median 100 / mean 96.09。既存データの再計算のみで新規生成0。
 - 検証区分:
   - **実測**: DeepSeek生成（OpenCode Go隔離）、ルール/refined評価、GPU T4学習、host-JVMパーサ/Arbiter検証、形式/再試行。
   - **シミュレーション**: API費用/時間別、長時間リプレイ、一部レイテンシ。
   - **UNVERIFIED/UNVALIDATED**: 直接DeepSeek API（0 calls/$0）、人間評価（0名）、Antigravity Neon独立Judge、Android実機E2E、DeepSeek/A6学習利用、事前学習小型日本語Encoder比較。
 - 予算: GPU累積 **{gpu_used}/80 CU**（残{gpu_rem}）、Colab残高 **{gpu_bal} CU**（予備30以上）、研究トークン累計 **{total_tokens}/1,000,000,000**、有料API 0/$0、追加CU購入なし。
-- 再現: `scripts/` の各スクリプト（`analyze_failures_a72.py`, `analyze_user_response_a72.py`, `analyze_formats_a72.py`, `analyze_banter_single_a72.py`, `analyze_retry_a72.py`, `simulate_cost_long_session_a72.py`, `gpu_improve_models_a72.py`, `gpu_gbdt_a72.py`, `export_android_a72_vectors.py`, `build_human_eval_a72.py`, `reconcile_ledgers_a72.py`, `build_reports_a72.py`）。テストは `tests/` と `android/`。
+- 再現: `scripts/` の各スクリプト（`analyze_failures_a72.py`, `analyze_user_response_a72.py`, `analyze_formats_a72.py`, `analyze_banter_single_a72.py`, `analyze_retry_a72.py`, `simulate_cost_long_session_a72.py`, `gpu_improve_models_a72.py`, `gpu_gbdt_a72.py`, `export_android_a72_vectors.py`, `build_human_eval_a72.py`, `reconcile_ledgers_a72.py`, `build_reports_a72.py`）。テストは `tests/` と `android/`。banter/single修正の回帰テストは `tests/test_a72_banter_single_correction.py`、入力来歴は `results/banter_single_provenance_manifest.json`。
 """, encoding="utf-8")
 
     # Stage RESEARCH_STATE
@@ -704,6 +720,18 @@ def main():
             "api_savings_30h_cache50_offpeak": sav,
             "long_session": {"virtual_hours": LS.get("simulated_virtual_hours"), "turns": LS.get("virtual_turns_total")},
             "android_host_jvm": {"parser_agree": AND.get("parser_agree"), "vectors": AND.get("vectors"), "user_cases_agree": AND.get("user_decision_agree")},
+            "banter_single_corrected": {
+                "source": "post-audit F1-F5 correction of analyze_banter_single_a72.py (v2-corrected)",
+                "baseline_A_H_single": {"n": base_s.get("n"), "strict_n": base_s.get("strict_n"), "strict_rate": base_s.get("strict_rate"), "single_companion_proxy_100": base_s.get("single_companion_proxy_100")},
+                "baseline_A_H_banter": {"n": base_b.get("n"), "strict_n": base_b.get("strict_n"), "strict_rate": base_b.get("strict_rate"), "banter_chemistry_proxy_100": base_b.get("banter_chemistry_proxy_100")},
+                "baseline_all12_explicit": {"single_n": BS.get("a7_single_subset_all12_methods_explicit", {}).get("n"), "banter_n": BS.get("a7_banter_subset_all12_methods_explicit", {}).get("n")},
+                "deltas_vs_A_H": {k: v.get("proxy_delta_vs_A_H") for k, v in BS.get("new_vs_A_H_baseline", {}).items() if isinstance(v, dict)},
+                "all_attempt_strict": {"S1": f"{ns.get('S1_single_natural', {}).get('strict_n')}/{ns.get('S1_single_natural', {}).get('n')}", "T1": f"{nb.get('T1_banter_chemistry', {}).get('strict_n')}/{nb.get('T1_banter_chemistry', {}).get('n')}", "T2": f"{nb.get('T2_long_session_variety', {}).get('strict_n')}/{nb.get('T2_long_session_variety', {}).get('n')}"},
+                "lexical_cue_speaker_decomposition_all_a7_duo_strict": {k: decomp.get(k) for k in ["total_transitions", "cue_only", "overlap_only", "both", "neither", "speaker_changes", "speaker_change_rate"]},
+                "single_all_A": f"{so.get('all_A_count')}/{so.get('strict_n')} (parser-guaranteed)",
+                "single_strict_proxy_median_mean": [so.get("single_proxy_median_100"), so.get("single_proxy_mean_100")],
+                "note": "Deterministic surface proxies only; strict-conditional proxies shown beside all-attempt strict rates; not human/semantic validation.",
+            },
             "human_eval": {"pairs": HM.get("pairs_total"), "rated": 0, "status": "UNVALIDATED"},
         },
         "budgets": {"gpu_cap": 80, "gpu_used_cu": gpu_used, "gpu_remaining_cu": gpu_rem, "colab_balance_cu": gpu_bal, "colab_reserve_min_cu": 30,
@@ -714,7 +742,8 @@ def main():
                       "MULTI_CHARACTER_REPORT.md", "GPU_MODEL_IMPROVEMENT_REPORT.md", "API_COST_REALISTIC_REPORT.md", "LATENCY_OPTIMIZATION_REPORT.md",
                       "HUMAN_BLIND_EVALUATION/", "MODEL_COMPARISON.csv", "LONG_SESSION_REPORT.md", "DIRECT_API_APPROVAL_PLAN.md",
                       "ANDROID_INTEGRATION_HANDOFF.md", "ANTIGRAVITY_HANDOFF.md", "GPU_RESOURCE_LEDGER.json", "RESEARCH_STATE.json",
-                      "PROGRESS.md", "FINAL_REPORT.md", "results/", "scripts/", "android/", "tests/"],
+                      "PROGRESS.md", "FINAL_REPORT.md", "results/", "scripts/", "android/", "tests/",
+                      "results/banter_single_provenance_manifest.json"],
         "unverified": ["direct DeepSeek API TTFT/full/usage/cache/billing (0 paid calls; adapter dry-run tested)",
                        "human blind evaluation (UI+60 pairs ready; 0 raters)", "Antigravity Neon independent judge (unavailable)",
                        "Android device/emulator E2E", "pretrained small Japanese encoder comparison (license/download unconfirmed)",
@@ -740,6 +769,7 @@ def main():
   6. 直接API準備: `direct_api_adapter.py`（dry-run既定、budget guard/kill switch、SSE streaming/TTFT/first-utterance/full/usage/cache/cost）テスト10/10 PASS、`DIRECT_API_APPROVAL_PLAN.md`（Pilot1≤10円/2≤30円/3≤100円の理論callsと推奨上限）。有料APIは0/$0。
   7. Android統合候補: 純Java形式/増分パーサ・ユーザーArbiter・表示スケジューラ。host JVMでパーサ{AND.get('parser_agree')}/{AND.get('vectors')}一致、Arbiter分類/決定{AND.get('user_decision_agree')}/45、増分・スケジューラPASS。実機未実施。
   8. 自律workflow更新: `engawa-autonomous-research.ts` にStage A7.2優先事項・`stage_a7_2`状態読み込み・A7.1非干渉を追記、構文チェックPASS。既存auto-reportの台帳再計算は継続。
+  9. G19 scope-3監査F1-F5修正（CPU再計算のみ、新規生成/GPU/有料API 0）: `analyze_banter_single_a72.py`をv2-corrected化。A7_A-Hは方式A-Hのみ（single/banter n=96/96、proxy 96.76/69.60、S1/T1/T2 delta -1.76/+0.57/+2.90）、single/duo表はmode別strict分母、旧reactionは語彙手がかり/重複分解（cue-only 334/overlap-only 4/both 5/neither 461）で意味的反応としない、adjacent_change_rateは真の話者交代（794/804）、single proxyはstrict-conditional形式/パース/呼びかけ代理としてall_A 325/325とcore75を分離。回帰テストとprovenance manifestを追加。
 - 実測と推定の区別: 実DeepSeek生成/ルール・refined評価/GPU/host JVM/再試行は実測。API費用・時間別・長時間・一部レイテンシはシミュレーション。直接API/人間/独立Judge/Android実機/学習利用はUNVERIFIED/保留。
 - 予算: GPU {gpu_used}/80 CU（残{gpu_rem}）、Colab残高{gpu_bal} CU（予備30以上）、研究トークン{total_tokens}/1B、有料API 0/$0、追加CU購入なし。所有Colabセッション停止確認。
 - 次: 形式+再試行+プロンプトの反復（99.5%/98%目標）、直接API承認後Pilot、人間評価60ペア、Android実機、利用条件確認後の蒸留/実ラベル学習。
@@ -757,7 +787,7 @@ def main():
 | 失敗原因分析 | A7 920行: strict 644/920(70.0%)、parse失敗276（空156/埋込JSON80/JSON構文37/メタ26等）、非破壊抽出80、F16誤判定候補162 strict行、旧55.9%はduo strict限定 | 完了（ルール/ヒューリスティック） |
 | ユーザー応答 | 旧55.9%の分母混同を特定。A7全行legacy43.8%/strict内legacy60.9%/strict内refined96.8%。U実生成61行: strict60.7%、strict内refined97.3%、停止2/2了解、P1 strict内95-97%。全行はparse失敗で59%。目標98%は未達 | 実測（形式失敗が律速） |
 | 出力形式安定化 | 6形式×8シーン=48実生成: raw strict 62.5〜75.0%（99.5%未達）、非破壊正規化json_full 75→87.5%、行形式はoutput/有効行を約1/2.5〜1/3.5に削減。再試行16→7成功(43.8%) | 実測・改善余地大 |
-| 掛け合い/1人 | A7 proxy: banter最良K74.2、single最良B99.1（proxyは表層）。T1/T2はproxy70.2/72.5 vs 同一シーンbase69.7（小規模・有意でない）、S1はstrict50%・proxy95 vs base97.2で改善未確認 | 実測・人間評価待ち |
+| 掛け合い/1人 | A7 duo-only proxy: banter最良K74.2、single-only最良B99.1（表層ヒューリスティック）。A-Hベースライン（n=96/96）: banter 69.60、single 96.76。T1/T2 proxy70.2/72.5 = **+0.57/+2.90**（小規模・proxy分母10）、S1 全試行strict50%（6/12）・strict-conditional proxy95 = **-1.76**（core75 70.0）。語彙手がかり/重複は意味的反応ではなくcue-only334/overlap-only4/both5/neither461、真の話者交代794/804、single all_A325/325パーサ保証・proxy median100/mean96.09 | 実測・ヒューリスティック修正済み・人間評価待ち |
 | GPU | T4 0.08 CU/65.43s/peak85.45MB/停止確認。shared h64 OOD83.1%、adapter83.5%、per-task83.4%、on-device83.0%、GRU時系列84.2% vs MLP-last82.3%、GBDT(10k)83.3%。model保存。合成弱ラベルのみ | 実測（合成弱ラベル） |
 | API費用 | 公式価格(2026-12-23)＋A7実測分布で30h/cache50/off-peak: batch4系cost削減約67-69%、先読みH約55-60%、J約40%。10/30/60/90/150h×単/2人。実請求は未検証 | シミュレーション |
 | 長時間 | 11ジャンル×2モード×10/30/60/180分、102.67仮想時間・18,480ターン加速リプレイ。ユーザー応答97-98%・先読み未使用6-8% | 加速シミュレーション |

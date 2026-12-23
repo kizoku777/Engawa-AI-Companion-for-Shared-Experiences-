@@ -9,7 +9,7 @@
 | 失敗原因分析 | A7 920行: strict 644/920(70.0%)、parse失敗276（空156/埋込JSON80/JSON構文37/メタ26等）、非破壊抽出80、F16誤判定候補162 strict行、旧55.9%はduo strict限定 | 完了（ルール/ヒューリスティック） |
 | ユーザー応答 | 旧55.9%の分母混同を特定。A7全行legacy43.8%/strict内legacy60.9%/strict内refined96.8%。U実生成61行: strict60.7%、strict内refined97.3%、停止2/2了解、P1 strict内95-97%。全行はparse失敗で59%。目標98%は未達 | 実測（形式失敗が律速） |
 | 出力形式安定化 | 6形式×8シーン=48実生成: raw strict 62.5〜75.0%（99.5%未達）、非破壊正規化json_full 75→87.5%、行形式はoutput/有効行を約1/2.5〜1/3.5に削減。再試行16→7成功(43.8%) | 実測・改善余地大 |
-| 掛け合い/1人 | A7 proxy: banter最良K74.2、single最良B99.1（proxyは表層）。T1/T2はproxy70.2/72.5 vs 同一シーンbase69.7（小規模・有意でない）、S1はstrict50%・proxy95 vs base97.2で改善未確認 | 実測・人間評価待ち |
+| 掛け合い/1人 | A7 duo-only proxy: banter最良K74.2、single-only最良B99.1（表層ヒューリスティック）。A-Hベースライン（n=96/96）: banter 69.60、single 96.76。T1/T2 proxy70.2/72.5 = **+0.57/+2.90**（小規模・proxy分母10）、S1 全試行strict50%（6/12）・strict-conditional proxy95 = **-1.76**（core75 70.0）。語彙手がかり/重複は意味的反応ではなくcue-only334/overlap-only4/both5/neither461、真の話者交代794/804、single all_A325/325パーサ保証・proxy median100/mean96.09 | 実測・ヒューリスティック修正済み・人間評価待ち |
 | GPU | T4 0.08 CU/65.43s/peak85.45MB/停止確認。shared h64 OOD83.1%、adapter83.5%、per-task83.4%、on-device83.0%、GRU時系列84.2% vs MLP-last82.3%、GBDT(10k)83.3%。model保存。合成弱ラベルのみ | 実測（合成弱ラベル） |
 | API費用 | 公式価格(2026-12-23)＋A7実測分布で30h/cache50/off-peak: batch4系cost削減約67-69%、先読みH約55-60%、J約40%。10/30/60/90/150h×単/2人。実請求は未検証 | シミュレーション |
 | 長時間 | 11ジャンル×2モード×10/30/60/180分、102.67仮想時間・18,480ターン加速リプレイ。ユーザー応答97-98%・先読み未使用6-8% | 加速シミュレーション |

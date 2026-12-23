@@ -18,9 +18,9 @@ deepseek_format_A7.2,ndjson,8scenes,8,0.625,,format-only actual DeepSeek; output
 deepseek_format_A7.2,pipe,8scenes,8,0.75,,format-only actual DeepSeek; output tokens/line see OUTPUT_STABILITY_REPORT
 deepseek_format_A7.2,quote,8scenes,8,0.75,,format-only actual DeepSeek; output tokens/line see OUTPUT_STABILITY_REPORT
 deepseek_format_A7.2,stream_end,8scenes,8,0.75,,format-only actual DeepSeek; output tokens/line see OUTPUT_STABILITY_REPORT
-deepseek_prompt_method_A7.2,S1_single_natural,single12,12,0.5,95.0,single companion heuristic proxy (not human)
-deepseek_prompt_method_A7.2,T1_banter_chemistry,duo12,12,0.8333,70.17,banter heuristic proxy (not human)
-deepseek_prompt_method_A7.2,T2_long_session_variety,duo12,12,0.8333,72.5,banter heuristic proxy (not human)
+deepseek_prompt_method_A7.2,S1_single_natural,single12,12,0.5,95,strict-conditional single format/parse/address proxy (not human); all_A parser-guaranteed=6/6; core75=70; all-attempt strict=6/12
+deepseek_prompt_method_A7.2,T1_banter_chemistry,duo12,12,0.8333,70.17,strict-conditional lexical/structural banter heuristic (not human/semantic); 25 fixed floor; all-attempt strict=10/12
+deepseek_prompt_method_A7.2,T2_long_session_variety,duo12,12,0.8333,72.5,strict-conditional lexical/structural banter heuristic (not human/semantic); 25 fixed floor; all-attempt strict=10/12
 gpu_control_model_A7.2,shared_mlp_h64_50k,14tasks,5000,,0.8309,params=7889 size_f32_kb=30.82 synthetic_o iid=0.8321 ood=0.8309 fallback=None
 gpu_control_model_A7.2,per_task_mlp_h32,14tasks,5000,,0.8341,params=26049 size_f32_kb=101.75 synthetic_o iid=0.833 ood=0.8341 fallback=None
 gpu_control_model_A7.2,shared_trunk_adapter,14tasks,5000,,0.8348,params=59473 size_f32_kb=232.32 synthetic_o iid=0.8331 ood=0.8348 fallback=None

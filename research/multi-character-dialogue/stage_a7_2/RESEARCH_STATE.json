@@ -1,6 +1,6 @@
 {
   "schema": "engawa-stage-a7_2-research-state-v1",
-  "updated": "2026-12-23T12:48:35",
+  "updated": "2026-12-23T22:35:16",
   "stage": "stage_a7_2",
   "branch": "research/multi-character-dialogue",
   "status": "researching_unvalidated",
@@ -19,7 +19,7 @@
       "cache_read": 610304,
       "cache_write": 0
     },
-    "base_pre_a72_tokens": 7386612,
+    "base_pre_a72_tokens": 8604377,
     "experiments": {
       "deepseek_user_priority.jsonl": {
         "file": "deepseek_user_priority.jsonl",
@@ -201,6 +201,50 @@
       "vectors": 145,
       "user_cases_agree": 45
     },
+    "banter_single_corrected": {
+      "source": "post-audit F1-F5 correction of analyze_banter_single_a72.py (v2-corrected)",
+      "baseline_A_H_single": {
+        "n": 96,
+        "strict_n": 67,
+        "strict_rate": 0.6979,
+        "single_companion_proxy_100": 96.76
+      },
+      "baseline_A_H_banter": {
+        "n": 96,
+        "strict_n": 66,
+        "strict_rate": 0.6875,
+        "banter_chemistry_proxy_100": 69.6
+      },
+      "baseline_all12_explicit": {
+        "single_n": 112,
+        "banter_n": 120
+      },
+      "deltas_vs_A_H": {
+        "S1_single_natural": -1.76,
+        "T1_banter_chemistry": 0.57,
+        "T2_long_session_variety": 2.9
+      },
+      "all_attempt_strict": {
+        "S1": "6/12",
+        "T1": "10/12",
+        "T2": "10/12"
+      },
+      "lexical_cue_speaker_decomposition_all_a7_duo_strict": {
+        "total_transitions": 804,
+        "cue_only": 334,
+        "overlap_only": 4,
+        "both": 5,
+        "neither": 461,
+        "speaker_changes": 794,
+        "speaker_change_rate": 0.9876
+      },
+      "single_all_A": "325/325 (parser-guaranteed)",
+      "single_strict_proxy_median_mean": [
+        100,
+        96.09
+      ],
+      "note": "Deterministic surface proxies only; strict-conditional proxies shown beside all-attempt strict rates; not human/semantic validation."
+    },
     "human_eval": {
       "pairs": 60,
       "rated": 0,
@@ -248,7 +292,8 @@
     "results/",
     "scripts/",
     "android/",
-    "tests/"
+    "tests/",
+    "results/banter_single_provenance_manifest.json"
   ],
   "unverified": [
     "direct DeepSeek API TTFT/full/usage/cache/billing (0 paid calls; adapter dry-run tested)",
