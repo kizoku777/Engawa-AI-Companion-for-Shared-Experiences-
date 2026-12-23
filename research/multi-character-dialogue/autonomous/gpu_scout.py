@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RESEARCH_ROOT = ROOT.parent
 OUT = ROOT / "GPU_ACQUISITION.json"
 LEDGER = RESEARCH_ROOT / "GPU_RESOURCE_LEDGER.json"
+EXP_REGISTRY = RESEARCH_ROOT / "stage_a7_1" / "EXPERIMENT_REGISTRY.json"
 COLAB = "/home/sou/.local/bin/colab"
 CANDIDATES = ["G4", "A100", "L4"]
 HOLD_LIMIT_MIN = 20
@@ -59,6 +60,20 @@ def usage():
 def active_sessions():
     text, _ = wsl(f"timeout 20 {COLAB} --auth adc sessions 2>&1", 30)
     return [ln.strip() for ln in text.splitlines() if ln.strip() and not ln.startswith("Error")]
+
+
+def has_runnable_experiment() -> bool:
+    try:
+        d = json.loads(EXP_REGISTRY.read_text(encoding="utf-8"))
+        for r in d.get("experiments", {}).values():
+            st = r.get("state")
+            if st == "PENDING":
+                return True
+            if st == "FAILED" and int(r.get("attempts", 0)) < int(r.get("max_attempts", 3)):
+                return True
+    except Exception:
+        return False
+    return False
 
 
 def ledger_used_cu():
@@ -126,6 +141,13 @@ def main():
         res["note"] = f"GPU ledger used {used_cu}/80 CU; no allocation attempted."
         OUT.write_text(json.dumps(res, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print("SCOUT_BLOCKED_CUMULATIVE_CAP", used_cu)
+        return
+    # Stage A7.1 Priority 0: do not acquire a GPU when no unique runnable experiment exists.
+    if not has_runnable_experiment():
+        res["status"] = "NO_PENDING_EXPERIMENTS"
+        res["note"] = "No PENDING or retryable FAILED experiment in stage_a7_1/EXPERIMENT_REGISTRY.json; no GPU allocated. Register a unique pending experiment first."
+        OUT.write_text(json.dumps(res, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print("SCOUT_NO_PENDING_EXPERIMENTS", EXP_REGISTRY)
         return
     # Never stop or compete with an unowned active session; wait for the slot.
     if (u.get("active") or 0) >= 1:

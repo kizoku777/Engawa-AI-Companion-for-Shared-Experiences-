@@ -1,0 +1,683 @@
+{
+  "schema": "engawa-a7-1-on-device-micro-model-v1",
+  "generated_at": "2026-12-23T12:14:41",
+  "host": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+    "python": "3.15.2",
+    "torch": "2.16.0+cpu",
+    "torch_threads": 1,
+    "device": "CPU host (NOT Motorola edge 40 / NOT Android)"
+  },
+  "note": "Host CPU benchmark only. All MLP accuracy numbers are against synthetic weak-label rules, not real DeepSeek quality or human preference. No micro-LLM weights were downloaded or executed; device latency/RAM/power are UNVERIFIED.",
+  "test_set_regeneration": {
+    "iid_rows": 4000,
+    "ood_rows": 4000,
+    "seeds": [
+      20261226,
+      20261227
+    ],
+    "rule_iid_mean_accuracy": 0.6034,
+    "rule_ood_mean_accuracy": 0.6315,
+    "reported_rule_iid": 0.6034,
+    "reported_rule_ood": 0.6315
+  },
+  "rule_host_cpu_b1": {
+    "p50_ms": 0.1561,
+    "p95_ms": 0.4502
+  },
+  "models": {
+    "linear_multihead": {
+      "params": 629,
+      "file_bytes": 13313,
+      "size_float32_kb": 2.46,
+      "iid_mean_accuracy": 0.8344,
+      "ood_mean_accuracy": 0.8467,
+      "reported_iid": 0.8344,
+      "reported_ood": 0.8467,
+      "reproduces_reported_metrics": true,
+      "iid_fallback_accuracy": 0.8406,
+      "ood_fallback_accuracy": 0.8544,
+      "r14_ood_accuracy": 0.647,
+      "r14_rule_ood_accuracy": 0.684,
+      "r14_ood_fallback_accuracy": 0.6853,
+      "pytorch_cpu_b1_p50_ms": 0.1834,
+      "pytorch_cpu_b1_p95_ms": 0.7201,
+      "pytorch_cpu_b32_per_call_ms": 0.3721,
+      "numpy_cpu_b1_p50_ms": 0.1883,
+      "numpy_cpu_b1_p95_ms": 0.6711,
+      "numpy_vs_torch_max_abs_diff": 0.0,
+      "per_task_ood": {
+        "R1_dialogue_quality": {
+          "accuracy": 0.783,
+          "rule_accuracy": 0.6727,
+          "fallback_accuracy": 0.777,
+          "fallback_coverage": 0.6843
+        },
+        "R2_banter_quality": {
+          "accuracy": 0.9305,
+          "rule_accuracy": 0.4705,
+          "fallback_accuracy": 0.9465,
+          "fallback_coverage": 0.963
+        },
+        "R3_turn_taking": {
+          "accuracy": 0.8383,
+          "rule_accuracy": 0.3202,
+          "fallback_accuracy": 0.8205,
+          "fallback_coverage": 0.925
+        },
+        "R4_speech_timing": {
+          "accuracy": 0.722,
+          "rule_accuracy": 0.714,
+          "fallback_accuracy": 0.7725,
+          "fallback_coverage": 0.7123
+        },
+        "R5_lookahead_validity": {
+          "accuracy": 0.9453,
+          "rule_accuracy": 0.8267,
+          "fallback_accuracy": 0.9483,
+          "fallback_coverage": 0.9922
+        },
+        "R6_semantic_replan": {
+          "accuracy": 0.9115,
+          "rule_accuracy": 0.842,
+          "fallback_accuracy": 0.9273,
+          "fallback_coverage": 0.9792
+        },
+        "R7_memory_relevance": {
+          "accuracy": 0.8167,
+          "rule_accuracy": 0.501,
+          "fallback_accuracy": 0.8495,
+          "fallback_coverage": 0.9345
+        },
+        "R8_persona_consistency": {
+          "accuracy": 0.8063,
+          "rule_accuracy": 0.749,
+          "fallback_accuracy": 0.8293,
+          "fallback_coverage": 0.775
+        },
+        "R9_relationship_context": {
+          "accuracy": 0.8542,
+          "rule_accuracy": 0.543,
+          "fallback_accuracy": 0.8682,
+          "fallback_coverage": 0.9587
+        },
+        "R10_grounding": {
+          "accuracy": 0.9577,
+          "rule_accuracy": 0.5045,
+          "fallback_accuracy": 0.9577,
+          "fallback_coverage": 1.0
+        },
+        "R11_repetition": {
+          "accuracy": 0.7855,
+          "rule_accuracy": 0.5707,
+          "fallback_accuracy": 0.7145,
+          "fallback_coverage": 0.7205
+        },
+        "R12_api_invocation": {
+          "accuracy": 0.8948,
+          "rule_accuracy": 0.8638,
+          "fallback_accuracy": 0.9022,
+          "fallback_coverage": 0.8383
+        },
+        "R13_nonverbal_reaction": {
+          "accuracy": 0.9613,
+          "rule_accuracy": 0.5793,
+          "fallback_accuracy": 0.9633,
+          "fallback_coverage": 0.996
+        },
+        "R14_dynamic_batch": {
+          "accuracy": 0.647,
+          "rule_accuracy": 0.684,
+          "fallback_accuracy": 0.6853,
+          "fallback_coverage": 0.3977
+        }
+      }
+    },
+    "mlp_h32": {
+      "params": 2801,
+      "file_bytes": 22787,
+      "size_float32_kb": 10.94,
+      "iid_mean_accuracy": 0.8677,
+      "ood_mean_accuracy": 0.8813,
+      "reported_iid": 0.8677,
+      "reported_ood": 0.8813,
+      "reproduces_reported_metrics": true,
+      "iid_fallback_accuracy": 0.8638,
+      "ood_fallback_accuracy": 0.8812,
+      "r14_ood_accuracy": 0.6575,
+      "r14_rule_ood_accuracy": 0.684,
+      "r14_ood_fallback_accuracy": 0.688,
+      "pytorch_cpu_b1_p50_ms": 0.2401,
+      "pytorch_cpu_b1_p95_ms": 0.8959,
+      "pytorch_cpu_b32_per_call_ms": 0.4455,
+      "numpy_cpu_b1_p50_ms": 0.2433,
+      "numpy_cpu_b1_p95_ms": 0.7189,
+      "numpy_vs_torch_max_abs_diff": 4e-06,
+      "per_task_ood": {
+        "R1_dialogue_quality": {
+          "accuracy": 0.8103,
+          "rule_accuracy": 0.6727,
+          "fallback_accuracy": 0.8095,
+          "fallback_coverage": 0.8698
+        },
+        "R2_banter_quality": {
+          "accuracy": 0.9467,
+          "rule_accuracy": 0.4705,
+          "fallback_accuracy": 0.9417,
+          "fallback_coverage": 0.9742
+        },
+        "R3_turn_taking": {
+          "accuracy": 0.8407,
+          "rule_accuracy": 0.3202,
+          "fallback_accuracy": 0.83,
+          "fallback_coverage": 0.93
+        },
+        "R4_speech_timing": {
+          "accuracy": 0.8742,
+          "rule_accuracy": 0.714,
+          "fallback_accuracy": 0.8645,
+          "fallback_coverage": 0.9115
+        },
+        "R5_lookahead_validity": {
+          "accuracy": 0.955,
+          "rule_accuracy": 0.8267,
+          "fallback_accuracy": 0.9565,
+          "fallback_coverage": 0.9765
+        },
+        "R6_semantic_replan": {
+          "accuracy": 0.9425,
+          "rule_accuracy": 0.842,
+          "fallback_accuracy": 0.9385,
+          "fallback_coverage": 0.953
+        },
+        "R7_memory_relevance": {
+          "accuracy": 0.8755,
+          "rule_accuracy": 0.501,
+          "fallback_accuracy": 0.8738,
+          "fallback_coverage": 0.9263
+        },
+        "R8_persona_consistency": {
+          "accuracy": 0.857,
+          "rule_accuracy": 0.749,
+          "fallback_accuracy": 0.8568,
+          "fallback_coverage": 0.9205
+        },
+        "R9_relationship_context": {
+          "accuracy": 0.8915,
+          "rule_accuracy": 0.543,
+          "fallback_accuracy": 0.8902,
+          "fallback_coverage": 0.9385
+        },
+        "R10_grounding": {
+          "accuracy": 0.958,
+          "rule_accuracy": 0.5045,
+          "fallback_accuracy": 0.9587,
+          "fallback_coverage": 0.9968
+        },
+        "R11_repetition": {
+          "accuracy": 0.84,
+          "rule_accuracy": 0.5707,
+          "fallback_accuracy": 0.845,
+          "fallback_coverage": 0.9035
+        },
+        "R12_api_invocation": {
+          "accuracy": 0.9173,
+          "rule_accuracy": 0.8638,
+          "fallback_accuracy": 0.9103,
+          "fallback_coverage": 0.9317
+        },
+        "R13_nonverbal_reaction": {
+          "accuracy": 0.9718,
+          "rule_accuracy": 0.5793,
+          "fallback_accuracy": 0.973,
+          "fallback_coverage": 0.986
+        },
+        "R14_dynamic_batch": {
+          "accuracy": 0.6575,
+          "rule_accuracy": 0.684,
+          "fallback_accuracy": 0.688,
+          "fallback_coverage": 0.481
+        }
+      }
+    },
+    "mlp_h64": {
+      "params": 7633,
+      "file_bytes": 42115,
+      "size_float32_kb": 29.82,
+      "iid_mean_accuracy": 0.8694,
+      "ood_mean_accuracy": 0.883,
+      "reported_iid": 0.8694,
+      "reported_ood": 0.883,
+      "reproduces_reported_metrics": true,
+      "iid_fallback_accuracy": 0.8669,
+      "ood_fallback_accuracy": 0.8832,
+      "r14_ood_accuracy": 0.6552,
+      "r14_rule_ood_accuracy": 0.684,
+      "r14_ood_fallback_accuracy": 0.6893,
+      "pytorch_cpu_b1_p50_ms": 0.2917,
+      "pytorch_cpu_b1_p95_ms": 1.5484,
+      "pytorch_cpu_b32_per_call_ms": 0.5325,
+      "numpy_cpu_b1_p50_ms": 0.2449,
+      "numpy_cpu_b1_p95_ms": 0.7571,
+      "numpy_vs_torch_max_abs_diff": 2e-06,
+      "per_task_ood": {
+        "R1_dialogue_quality": {
+          "accuracy": 0.817,
+          "rule_accuracy": 0.6727,
+          "fallback_accuracy": 0.8107,
+          "fallback_coverage": 0.874
+        },
+        "R2_banter_quality": {
+          "accuracy": 0.946,
+          "rule_accuracy": 0.4705,
+          "fallback_accuracy": 0.9383,
+          "fallback_coverage": 0.963
+        },
+        "R3_turn_taking": {
+          "accuracy": 0.8385,
+          "rule_accuracy": 0.3202,
+          "fallback_accuracy": 0.843,
+          "fallback_coverage": 0.8465
+        },
+        "R4_speech_timing": {
+          "accuracy": 0.871,
+          "rule_accuracy": 0.714,
+          "fallback_accuracy": 0.8655,
+          "fallback_coverage": 0.91
+        },
+        "R5_lookahead_validity": {
+          "accuracy": 0.9567,
+          "rule_accuracy": 0.8267,
+          "fallback_accuracy": 0.9543,
+          "fallback_coverage": 0.9825
+        },
+        "R6_semantic_replan": {
+          "accuracy": 0.9463,
+          "rule_accuracy": 0.842,
+          "fallback_accuracy": 0.945,
+          "fallback_coverage": 0.958
+        },
+        "R7_memory_relevance": {
+          "accuracy": 0.8855,
+          "rule_accuracy": 0.501,
+          "fallback_accuracy": 0.8802,
+          "fallback_coverage": 0.9203
+        },
+        "R8_persona_consistency": {
+          "accuracy": 0.8612,
+          "rule_accuracy": 0.749,
+          "fallback_accuracy": 0.8598,
+          "fallback_coverage": 0.9185
+        },
+        "R9_relationship_context": {
+          "accuracy": 0.8862,
+          "rule_accuracy": 0.543,
+          "fallback_accuracy": 0.88,
+          "fallback_coverage": 0.9297
+        },
+        "R10_grounding": {
+          "accuracy": 0.9637,
+          "rule_accuracy": 0.5045,
+          "fallback_accuracy": 0.9663,
+          "fallback_coverage": 0.9878
+        },
+        "R11_repetition": {
+          "accuracy": 0.8455,
+          "rule_accuracy": 0.5707,
+          "fallback_accuracy": 0.8413,
+          "fallback_coverage": 0.9018
+        },
+        "R12_api_invocation": {
+          "accuracy": 0.9173,
+          "rule_accuracy": 0.8638,
+          "fallback_accuracy": 0.9177,
+          "fallback_coverage": 0.94
+        },
+        "R13_nonverbal_reaction": {
+          "accuracy": 0.9722,
+          "rule_accuracy": 0.5793,
+          "fallback_accuracy": 0.9735,
+          "fallback_coverage": 0.9885
+        },
+        "R14_dynamic_batch": {
+          "accuracy": 0.6552,
+          "rule_accuracy": 0.684,
+          "fallback_accuracy": 0.6893,
+          "fallback_coverage": 0.4555
+        }
+      }
+    },
+    "mlp_h128": {
+      "params": 23441,
+      "file_bytes": 105833,
+      "size_float32_kb": 91.57,
+      "iid_mean_accuracy": 0.8721,
+      "ood_mean_accuracy": 0.8841,
+      "reported_iid": 0.8721,
+      "reported_ood": 0.8841,
+      "reproduces_reported_metrics": true,
+      "iid_fallback_accuracy": 0.8693,
+      "ood_fallback_accuracy": 0.8855,
+      "r14_ood_accuracy": 0.6508,
+      "r14_rule_ood_accuracy": 0.684,
+      "r14_ood_fallback_accuracy": 0.6847,
+      "pytorch_cpu_b1_p50_ms": 0.246,
+      "pytorch_cpu_b1_p95_ms": 0.8891,
+      "pytorch_cpu_b32_per_call_ms": 0.3488,
+      "numpy_cpu_b1_p50_ms": 0.2471,
+      "numpy_cpu_b1_p95_ms": 1.1074,
+      "numpy_vs_torch_max_abs_diff": 2e-06,
+      "per_task_ood": {
+        "R1_dialogue_quality": {
+          "accuracy": 0.81,
+          "rule_accuracy": 0.6727,
+          "fallback_accuracy": 0.8143,
+          "fallback_coverage": 0.8738
+        },
+        "R2_banter_quality": {
+          "accuracy": 0.947,
+          "rule_accuracy": 0.4705,
+          "fallback_accuracy": 0.9453,
+          "fallback_coverage": 0.9778
+        },
+        "R3_turn_taking": {
+          "accuracy": 0.8355,
+          "rule_accuracy": 0.3202,
+          "fallback_accuracy": 0.8407,
+          "fallback_coverage": 0.8448
+        },
+        "R4_speech_timing": {
+          "accuracy": 0.887,
+          "rule_accuracy": 0.714,
+          "fallback_accuracy": 0.8715,
+          "fallback_coverage": 0.9315
+        },
+        "R5_lookahead_validity": {
+          "accuracy": 0.9553,
+          "rule_accuracy": 0.8267,
+          "fallback_accuracy": 0.9545,
+          "fallback_coverage": 0.9775
+        },
+        "R6_semantic_replan": {
+          "accuracy": 0.9467,
+          "rule_accuracy": 0.842,
+          "fallback_accuracy": 0.9463,
+          "fallback_coverage": 0.967
+        },
+        "R7_memory_relevance": {
+          "accuracy": 0.882,
+          "rule_accuracy": 0.501,
+          "fallback_accuracy": 0.8842,
+          "fallback_coverage": 0.9265
+        },
+        "R8_persona_consistency": {
+          "accuracy": 0.8592,
+          "rule_accuracy": 0.749,
+          "fallback_accuracy": 0.859,
+          "fallback_coverage": 0.92
+        },
+        "R9_relationship_context": {
+          "accuracy": 0.892,
+          "rule_accuracy": 0.543,
+          "fallback_accuracy": 0.8922,
+          "fallback_coverage": 0.9505
+        },
+        "R10_grounding": {
+          "accuracy": 0.967,
+          "rule_accuracy": 0.5045,
+          "fallback_accuracy": 0.9683,
+          "fallback_coverage": 0.9762
+        },
+        "R11_repetition": {
+          "accuracy": 0.8442,
+          "rule_accuracy": 0.5707,
+          "fallback_accuracy": 0.8397,
+          "fallback_coverage": 0.9055
+        },
+        "R12_api_invocation": {
+          "accuracy": 0.9243,
+          "rule_accuracy": 0.8638,
+          "fallback_accuracy": 0.9177,
+          "fallback_coverage": 0.9485
+        },
+        "R13_nonverbal_reaction": {
+          "accuracy": 0.9758,
+          "rule_accuracy": 0.5793,
+          "fallback_accuracy": 0.9785,
+          "fallback_coverage": 0.9865
+        },
+        "R14_dynamic_batch": {
+          "accuracy": 0.6508,
+          "rule_accuracy": 0.684,
+          "fallback_accuracy": 0.6847,
+          "fallback_coverage": 0.5373
+        }
+      }
+    },
+    "mlp_h256": {
+      "params": 79633,
+      "file_bytes": 330665,
+      "size_float32_kb": 311.07,
+      "iid_mean_accuracy": 0.8729,
+      "ood_mean_accuracy": 0.8859,
+      "reported_iid": 0.8729,
+      "reported_ood": 0.8859,
+      "reproduces_reported_metrics": true,
+      "iid_fallback_accuracy": 0.8694,
+      "ood_fallback_accuracy": 0.8841,
+      "r14_ood_accuracy": 0.6675,
+      "r14_rule_ood_accuracy": 0.684,
+      "r14_ood_fallback_accuracy": 0.6887,
+      "pytorch_cpu_b1_p50_ms": 0.286,
+      "pytorch_cpu_b1_p95_ms": 1.28,
+      "pytorch_cpu_b32_per_call_ms": 1.0541,
+      "numpy_cpu_b1_p50_ms": 0.2642,
+      "numpy_cpu_b1_p95_ms": 1.0821,
+      "numpy_vs_torch_max_abs_diff": 2e-06,
+      "per_task_ood": {
+        "R1_dialogue_quality": {
+          "accuracy": 0.8173,
+          "rule_accuracy": 0.6727,
+          "fallback_accuracy": 0.8125,
+          "fallback_coverage": 0.8765
+        },
+        "R2_banter_quality": {
+          "accuracy": 0.9447,
+          "rule_accuracy": 0.4705,
+          "fallback_accuracy": 0.9475,
+          "fallback_coverage": 0.9828
+        },
+        "R3_turn_taking": {
+          "accuracy": 0.8415,
+          "rule_accuracy": 0.3202,
+          "fallback_accuracy": 0.837,
+          "fallback_coverage": 0.9015
+        },
+        "R4_speech_timing": {
+          "accuracy": 0.8915,
+          "rule_accuracy": 0.714,
+          "fallback_accuracy": 0.875,
+          "fallback_coverage": 0.9257
+        },
+        "R5_lookahead_validity": {
+          "accuracy": 0.9545,
+          "rule_accuracy": 0.8267,
+          "fallback_accuracy": 0.9493,
+          "fallback_coverage": 0.9722
+        },
+        "R6_semantic_replan": {
+          "accuracy": 0.9483,
+          "rule_accuracy": 0.842,
+          "fallback_accuracy": 0.9417,
+          "fallback_coverage": 0.9605
+        },
+        "R7_memory_relevance": {
+          "accuracy": 0.8825,
+          "rule_accuracy": 0.501,
+          "fallback_accuracy": 0.8795,
+          "fallback_coverage": 0.9273
+        },
+        "R8_persona_consistency": {
+          "accuracy": 0.8572,
+          "rule_accuracy": 0.749,
+          "fallback_accuracy": 0.8575,
+          "fallback_coverage": 0.9145
+        },
+        "R9_relationship_context": {
+          "accuracy": 0.8922,
+          "rule_accuracy": 0.543,
+          "fallback_accuracy": 0.8908,
+          "fallback_coverage": 0.943
+        },
+        "R10_grounding": {
+          "accuracy": 0.9643,
+          "rule_accuracy": 0.5045,
+          "fallback_accuracy": 0.9645,
+          "fallback_coverage": 0.9902
+        },
+        "R11_repetition": {
+          "accuracy": 0.8445,
+          "rule_accuracy": 0.5707,
+          "fallback_accuracy": 0.8363,
+          "fallback_coverage": 0.9103
+        },
+        "R12_api_invocation": {
+          "accuracy": 0.9193,
+          "rule_accuracy": 0.8638,
+          "fallback_accuracy": 0.9195,
+          "fallback_coverage": 0.949
+        },
+        "R13_nonverbal_reaction": {
+          "accuracy": 0.977,
+          "rule_accuracy": 0.5793,
+          "fallback_accuracy": 0.9775,
+          "fallback_coverage": 0.9892
+        },
+        "R14_dynamic_batch": {
+          "accuracy": 0.6675,
+          "rule_accuracy": 0.684,
+          "fallback_accuracy": 0.6887,
+          "fallback_coverage": 0.516
+        }
+      }
+    }
+  },
+  "tiers": [
+    {
+      "name": "deterministic_rule_policy",
+      "params": 0,
+      "weights_kb": 0,
+      "runtime": "NumPy/Python or Java",
+      "availability_here": "implemented and benchmarked on host",
+      "license": "project code",
+      "phone_latency": "UNVERIFIED"
+    },
+    {
+      "name": "linear_multihead",
+      "params": 629,
+      "weights_kb": 2.46,
+      "runtime": "PyTorch/NumPy/ONNX",
+      "availability_here": "trained T4 weak-label; host benchmarked",
+      "license": "project code",
+      "phone_latency": "UNVERIFIED"
+    },
+    {
+      "name": "mlp_h64",
+      "params": 7633,
+      "weights_kb": 29.82,
+      "runtime": "PyTorch/NumPy/ONNX",
+      "availability_here": "trained T4 weak-label; host benchmarked",
+      "license": "project code",
+      "phone_latency": "UNVERIFIED"
+    },
+    {
+      "name": "mlp_h128",
+      "params": 23441,
+      "weights_kb": 91.57,
+      "runtime": "PyTorch/NumPy/ONNX",
+      "availability_here": "trained T4 weak-label; host benchmarked",
+      "license": "project code",
+      "phone_latency": "UNVERIFIED"
+    },
+    {
+      "name": "mlp_h256",
+      "params": 79633,
+      "weights_kb": 311.07,
+      "runtime": "PyTorch/NumPy/ONNX",
+      "availability_here": "trained T4 weak-label; host benchmarked",
+      "license": "project code",
+      "phone_latency": "UNVERIFIED"
+    },
+    {
+      "name": "existing_psd_method_F",
+      "params": null,
+      "weights_kb": 122.51,
+      "runtime": "existing Android candidate (frozen)",
+      "availability_here": "prior Stage PSD artifact; not retrained/re-run here",
+      "license": "project artifact",
+      "phone_latency": "prior design P50 0.359ms; not re-measured here"
+    },
+    {
+      "name": "30M_encoder_tier_estimate",
+      "params": 30000000,
+      "weights_kb_bf16": 58593.8,
+      "weights_kb_fp32": 117187.5,
+      "weights_kb_int8_est": 29296.9,
+      "runtime": "ONNX/TFLite/NNAPI (not implemented)",
+      "availability_here": "NOT trained, NOT downloaded, NOT run",
+      "license": "depends on chosen model",
+      "phone_latency": "UNVERIFIED",
+      "note": "parameter-count sizing tier only (estimate)"
+    },
+    {
+      "name": "100M_encoder_tier_estimate",
+      "params": 100000000,
+      "weights_kb_bf16": 195312.5,
+      "weights_kb_fp32": 390625.0,
+      "weights_kb_int8_est": 97656.2,
+      "runtime": "ONNX/TFLite/NNAPI (not implemented)",
+      "availability_here": "NOT trained, NOT downloaded, NOT run",
+      "license": "depends on chosen model",
+      "phone_latency": "UNVERIFIED",
+      "note": "parameter-count sizing tier only (estimate)"
+    },
+    {
+      "name": "Gemma-3-270M",
+      "params": 268098176,
+      "weights_kb_bf16": 523629.2,
+      "weights_kb_int8_est": 261814.6,
+      "weights_kb_int4_est": 130907.3,
+      "runtime": "llama.cpp/ONNX/MediaPipe (not implemented)",
+      "availability_here": "NOT downloaded, NOT run",
+      "license": "Gemma Terms of Use (custom, gated manual)",
+      "phone_latency": "UNVERIFIED",
+      "note": "HF API verified params; quantized sizes are estimates; requires license acceptance"
+    },
+    {
+      "name": "Qwen3.5-0.8B",
+      "params": 873438784,
+      "weights_kb_bf16": 1705935.1,
+      "weights_kb_int8_est": 852967.6,
+      "weights_kb_int4_est": 426483.8,
+      "runtime": "llama.cpp/ONNX (not implemented)",
+      "availability_here": "NOT downloaded, NOT run",
+      "license": "Apache-2.0 (non-gated)",
+      "phone_latency": "UNVERIFIED",
+      "note": "HF API verified params; multimodal text/image/video; quantized sizes are estimates"
+    }
+  ],
+  "recommendation": {
+    "default": "deterministic rule policy (zero weights; host overhead measured) with optional mlp_h64 (29.82KB) as candidate shadow model",
+    "not_recommended_now": [
+      "Gemma-3-270M",
+      "Qwen3.5-0.8B",
+      "30M/100M encoders: no trained task model, no device benchmark, licenses/terms need review"
+    ],
+    "conditions_before_device_claim": [
+      "Android ONNX/TFLite conversion and instrumentation test",
+      "Motoria edge 40 RAM/latency/thermal/battery measurements",
+      "real-label training and independent evaluation"
+    ]
+  }
+}

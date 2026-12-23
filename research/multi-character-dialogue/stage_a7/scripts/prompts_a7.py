@@ -5,7 +5,7 @@ import json
 import re
 from typing import Any
 
-METHODS = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"]
+METHODS = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R"]
 METHOD_NAMES = {
     "A": "A_existing_style",
     "B": "B_short",
@@ -19,6 +19,12 @@ METHOD_NAMES = {
     "J": "J_immediate_lookahead_safe",
     "K": "K_relationship_humor",
     "L": "L_integrated_optimized",
+    "M": "M_DG_lookahead_safe",
+    "N": "N_DG_humor_banter",
+    "O": "O_quality_first_no_cost_constraint",
+    "P": "P_optimal_integration",
+    "Q": "Q_minimal_prompt",
+    "R": "R_dynamic_prompt_selection",
 }
 
 OUTPUT_SCHEMA = (
@@ -145,10 +151,88 @@ def _method_instruction(method: str, sc: dict[str, Any]) -> str:
             "（ユーザー発言・急展開は1〜2個、静かで話題がない時は0個も可、ユーザー発言時は必ず1個以上）。"
             "未来の捏造・復唱・説明口調・定型相槌の連発を避ける。speakerは" + speakers + "。" + OUTPUT_SCHEMA
         )
+    if method == "M":
+        return (
+            "【生成指示】画面イベント重視＋動的発言数。未表示の発言は画面変化やユーザー割込みで破棄され得る前提で、"
+            "現在の画面観測と直前の変化だけで成立する即時発言を1〜3個（状況により1〜2個を優先）生成する。"
+            "未来の画面変化を予測した発言・古い画面に依存する断定は禁止。1発言目は短く状況に密着させる。"
+            "speakerは" + speakers + "。ユーザー発言時は必ず1個以上返す。" + OUTPUT_SCHEMA
+        )
+    if method == "N":
+        return (
+            "【生成指示】画面イベント重視＋動的発言数＋自然なユーモア。ボケ・ツッコミ・軽い皮肉・予想外しを、"
+            "直前の発言と現在の観測に具体的に結びつけて1〜4個生成する。説明口調・定型相槌・同じ冗談の繰り返しは禁止。"
+            "speakerは" + speakers + "。ユーザー発言時は最初に直接反応する。" + OUTPUT_SCHEMA
+        )
+    if method == "O":
+        return (
+            "【生成指示】品質最優先（API費用・トークン数は評価目的から除外）。現在の画面観測・HUD・変化・履歴・記憶・"
+            "人格・関係性を最大限活用し、自然で面白く画面に即した掛け合いを2〜4個生成する。"
+            "無理な未来予測や説明の復唱はせず、各発言が前の発言や観測に具体的に反応するようにする。"
+            "speakerは" + speakers + "。ユーザー発言時は最初に必ず直接答える。" + OUTPUT_SCHEMA
+        )
+    if method == "P":
+        return (
+            "【生成指示】最適統合。短く自然な文（各25文字以内目安、句点終了）で、現在の画面観測・HUD・直前の変化に具体的に結びつけ、"
+            "人格と関係性を保ち、必要な時だけ軽い掛け合い／ユーモアを入れ、共有記憶は本当に関係がある時だけ最大1つ引用する。"
+            "発言数は状況に応じて1〜4個（ユーザー発言時は1〜2個で即答、静かで話題がない時は0個も可）。"
+            "過剰な指示詰め込みを避け、説明口調・復唱・未来の捏造・定型相槌の連発を禁止。speakerは" + speakers + "。" + OUTPUT_SCHEMA
+        )
+    if method == "Q":
+        return (
+            "【生成指示】最小構成。短い入力だけを使い、状況に合う短い自然な発言を2〜4個生成する。"
+            "ユーザー発言があれば最初に直接反応する。説明・メタ発言・未来の捏造・復唱は禁止。"
+            "speakerは" + speakers + "。各発言は句点で終える。" + OUTPUT_SCHEMA
+        )
+    if method == "R":
+        return (
+            "【生成指示】状況に応じて必要な指示だけを適用する。基本は画面観測と直前の変化への短い反応（1〜3個）とし、"
+            "ユーザー発言がある時だけ最優先即答、記憶入力がある時だけ関連する記憶を最大1つ自然に使い、"
+            "落ち着いた雑談では2〜4個、急展開では1〜2個、静かな場面では0個も可。"
+            "説明口調・復唱・未来の捏造・無関係な記憶の押し付けは禁止。speakerは" + speakers + "。" + OUTPUT_SCHEMA
+        )
     raise ValueError(f"unknown method {method}")
 
 
+def _compact_input(sc: dict[str, Any], method: str) -> str:
+    mode = sc["mode"]
+    persona = sc.get("persona_a", "")
+    if method == "Q":
+        persona = persona.split("。")[0][:40]
+    lines = [f"【モード】{'1人(A)' if mode == 'single' else '2人(A/B)'}", f"【A】{persona}"]
+    if mode != "single":
+        pb = sc.get("persona_b", "")
+        if method == "Q":
+            pb = pb.split("。")[0][:40]
+        lines.append(f"【B】{pb}")
+    obs = str(sc.get("screen", {}).get("observation", ""))
+    if method == "Q":
+        obs = obs[:120]
+    lines.append(f"【画面】{obs}")
+    hud = sc.get("screen", {}).get("hud", {})
+    if hud and method != "Q":
+        lines.append(f"【HUD】{json.dumps(hud, ensure_ascii=False)}")
+    rc = sc.get("screen", {}).get("recent_change", "")
+    if rc and rc != "画面の変化なし":
+        lines.append(f"【変化】{rc}")
+    hist = sc.get("history") or []
+    if hist:
+        lines.append("【履歴】" + " / ".join(hist[-1:] if method == "Q" else hist[-2:]))
+    mems = sc.get("memories") or []
+    if mems and method == "R":
+        lines.append("【記憶】" + mems[0].get("text", ""))
+    elif mems and method == "Q":
+        pass
+    u = sc.get("user_utterance")
+    if u:
+        lines.append(f"【ユーザー】{u}")
+    return "\n".join(lines)
+
+
 def build_prompt(sc: dict[str, Any], method: str) -> str:
+    if method in ("Q", "R"):
+        rules = "日本語の自然な短い会話を生成する。入力の観測だけを使い、未来を捏造せず、句点で終える。"
+        return "\n\n".join([rules, _compact_input(sc, method), _method_instruction(method, sc)])
     return "\n\n".join([COMMON_RULES, _input_block(sc), _method_instruction(method, sc)])
 
 

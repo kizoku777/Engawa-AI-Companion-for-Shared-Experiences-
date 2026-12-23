@@ -1,6 +1,6 @@
 {
   "schema": "engawa-token-usage-ledger-v1",
-  "updated": "2026-12-23T12:01:21+09:00",
+  "updated": "2026-12-23T12:48:49+09:00",
   "branch": "research/multi-character-dialogue",
   "budget": {
     "research_token_cap": 1000000000,
@@ -28,10 +28,10 @@
         "independent judge tokens (run_a3_judge.py not instrumented)"
       ]
     },
-    "total_measured_tokens": 7386612,
-    "remaining_measured_tokens": 992613388,
+    "total_measured_tokens": 9103688,
+    "remaining_measured_tokens": 990896312,
     "training_epoch_tokens": 0,
-    "note": "Stage A2 carry-over from instruction; A3 measured from JSONL logs. Judge tokens and overwritten initial lookahead run not counted; no epoch repetition/double count.",
+    "note": "Stage A2 carry-over from instruction; A3 measured from JSONL logs. Judge tokens and overwritten initial lookahead run not counted; no epoch repetition/double count. Stage A7.1 reconciliation: total includes A7 retry-waste tokens (109985), corrupted-encoding A7.1 pilot (99183), corrected A7.1 pilot v2 (87188), and A7.1 M-R full (1031394). All measured attempts counted conservatively; no budget reset; paid API remains 0 calls/$0.",
     "stage_a4_measured_tokens": 0,
     "stage_a4_note": "A4-E1 GPU attempts produced no saved outputs; tokens unmeasured/excluded. No SFT/LoRA epochs."
   },
@@ -54,15 +54,19 @@
   },
   "artifacts": [
     "stage_a2/TOKEN_USAGE_LEDGER.json",
-    "stage_a3/TOKEN_USAGE_LEDGER.json"
+    "stage_a3/TOKEN_USAGE_LEDGER.json",
+    "stage_a7_1/data/deepseek_mr_full.jsonl",
+    "stage_a7_1/data/deepseek_mr_full_meta.json",
+    "stage_a7_1/data/deepseek_mr_pilot_v2.jsonl",
+    "stage_a7_1/results/prompt_metrics.json"
   ],
   "stage_a4": {
     "measured_tokens": 0,
     "note": "Agent-reported token counts not instrumented; reservations used for cap safety; do not fabricate exact tokens.",
     "gpu_attempts_cu": 0.36,
-    "lastCycle": 1
+    "lastCycle": 2
   },
-  "updated_jst": "2026-12-23T12:01:21+09:00",
+  "updated_jst": "2026-12-23T12:48:49+09:00",
   "stage_a4_a4e1_teacher": {
     "records": 72,
     "tokens_in": 76119,
@@ -222,7 +226,175 @@
         "timed_out": 0
       }
     },
-    "note": "OpenCode Go step_finish accounted input+output+reasoning over unique scenario/method rows from deepseek_raw.jsonl + deepseek_extension.jsonl; pilot 96 rows are included inside raw and NOT double counted. Base pre-A7 5,732,724 + A7 unique total. Direct paid API 0 calls/$0. Provider cache_read is reported separately, not treated as input.",
-    "base_pre_a7_tokens": 5732724
+    "note": "OpenCode Go step_finish accounted input+output+reasoning. tokens_total = unique scenario/method rows (920); retry_waste_tokens = duplicate attempt rows in raw file (41) counted conservatively in total_measured_tokens; pilot96 included in raw and not double counted. Direct paid API 0 calls/$0. Provider cache_read reported separately.",
+    "base_pre_a7_tokens": 5732724,
+    "retry_waste_tokens": 109985,
+    "retry_waste_counted_in_total": true,
+    "attempt_rows_in_files": 961,
+    "tokens_total_all_attempts": 1763873
+  },
+  "stage_a7_2_deepseek": {
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "generation_rows_including_retries": 161,
+    "unique_keys": 161,
+    "tokens_total": 389326,
+    "tokens_breakdown": {
+      "input": 325927,
+      "output": 20176,
+      "reasoning": 43223,
+      "cache_read": 610304,
+      "cache_write": 0
+    },
+    "base_pre_a72_tokens": 8604377,
+    "experiments": {
+      "deepseek_user_priority.jsonl": {
+        "file": "deepseek_user_priority.jsonl",
+        "rows_in_file": 61,
+        "unique_keys": 61,
+        "tokens_total": 176438,
+        "breakdown": {
+          "input": 150697,
+          "output": 10208,
+          "reasoning": 15533,
+          "cache_read": 239232,
+          "cache_write": 0
+        },
+        "missing": false
+      },
+      "deepseek_formats.jsonl": {
+        "file": "deepseek_formats.jsonl",
+        "rows_in_file": 48,
+        "unique_keys": 48,
+        "tokens_total": 104609,
+        "breakdown": {
+          "input": 87564,
+          "output": 3052,
+          "reasoning": 13993,
+          "cache_read": 185216,
+          "cache_write": 0
+        },
+        "missing": false
+      },
+      "deepseek_single.jsonl": {
+        "file": "deepseek_single.jsonl",
+        "rows_in_file": 12,
+        "unique_keys": 12,
+        "tokens_total": 22475,
+        "breakdown": {
+          "input": 19099,
+          "output": 666,
+          "reasoning": 2710,
+          "cache_read": 51712,
+          "cache_write": 0
+        },
+        "missing": false
+      },
+      "deepseek_banter.jsonl": {
+        "file": "deepseek_banter.jsonl",
+        "rows_in_file": 24,
+        "unique_keys": 24,
+        "tokens_total": 53955,
+        "breakdown": {
+          "input": 40237,
+          "output": 5283,
+          "reasoning": 8435,
+          "cache_read": 61440,
+          "cache_write": 0
+        },
+        "missing": false
+      },
+      "deepseek_retry_h.jsonl": {
+        "file": "deepseek_retry_h.jsonl",
+        "rows_in_file": 16,
+        "unique_keys": 16,
+        "tokens_total": 31849,
+        "breakdown": {
+          "input": 28330,
+          "output": 967,
+          "reasoning": 2552,
+          "cache_read": 72704,
+          "cache_write": 0
+        },
+        "missing": false
+      }
+    },
+    "stream_probe_tokens_unmeasured": true,
+    "note": "A7.2 actual OpenCode Go generations (user priority 61, formats 48, single 12, banter 24, retry_H 16) all counted including retry attempts. Stream probe 4 calls token usage not instrumented -> excluded, not fabricated. Direct paid API 0 calls/$0. Does not include concurrent A7.1 agent generation."
+  },
+  "stage_a7_1_deepseek": {
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "rows_total_measured_attempts": 692,
+    "tokens_total": 1217765,
+    "tokens_breakdown": {
+      "input": 899856,
+      "output": 104103,
+      "reasoning": 213806,
+      "cache_read": 2735171,
+      "cache_write": 0
+    },
+    "corrupted_encoding_pilot": {
+      "file": "stage_a7_1/data/deepseek_mr_pilot_CORRUPTED_PROMPT_ENCODING.jsonl",
+      "rows": 44,
+      "tokens_total": 99183,
+      "note": "First M-R pilot attempt used mojibake prompt text due to a PowerShell encoding error; aborted, preserved as negative result, counted conservatively."
+    },
+    "pilot_v2": {
+      "file": "stage_a7_1/data/deepseek_mr_pilot_v2.jsonl",
+      "rows": 48,
+      "tokens_total": 87188,
+      "note": "8-scene corrected pilot; superseded by full 600-row M-R run but tokens still counted."
+    },
+    "full_mr": {
+      "file": "stage_a7_1/data/deepseek_mr_full.jsonl",
+      "rows": 600,
+      "tokens_total": 1031394,
+      "tokens_breakdown": {
+        "input": 769004,
+        "output": 75531,
+        "reasoning": 186859,
+        "cache_read": 2406208,
+        "cache_write": 0
+      },
+      "by_method": {
+        "R": {
+          "rows": 100,
+          "tokens": 146416,
+          "strict_parse": 71,
+          "timed_out": 3
+        },
+        "M": {
+          "rows": 100,
+          "tokens": 178744,
+          "strict_parse": 70,
+          "timed_out": 3
+        },
+        "P": {
+          "rows": 100,
+          "tokens": 162082,
+          "strict_parse": 68,
+          "timed_out": 3
+        },
+        "O": {
+          "rows": 100,
+          "tokens": 209091,
+          "strict_parse": 72,
+          "timed_out": 1
+        },
+        "N": {
+          "rows": 100,
+          "tokens": 187325,
+          "strict_parse": 70,
+          "timed_out": 2
+        },
+        "Q": {
+          "rows": 100,
+          "tokens": 147736,
+          "strict_parse": 65,
+          "timed_out": 2
+        }
+      },
+      "note": "100 scenes x methods M-R single full run; all attempts counted (including parse failures and timeouts)."
+    },
+    "note": "All measured OpenCode Go tokens counted conservatively including failed attempts, retries and corrupted-encoding pilot. Not direct DeepSeek API billing; paid API 0 calls/$0."
   }
 }

@@ -37,6 +37,69 @@ MAX_RUNTIME_SEC = 3300.0  # 55 minutes hard cap for a worker-run experiment
 REMOTE_SCRIPTS = "/content/a4_latency_scripts"
 TEMP_DIR = Path(tempfile.gettempdir()) / "engawa_a4_worker"
 TEMP_DIR.mkdir(parents=True, exist_ok=True)
+# Stage A7.1 Priority 0: durable experiment registry / duplicate-execution guard.
+A71_SCRIPTS = RESEARCH_ROOT / "stage_a7_1" / "scripts"
+if str(A71_SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(A71_SCRIPTS))
+try:
+    import experiment_registry as ER
+    import gpu_execution_guard as GEG
+    _GUARD_IMPORT_ERROR = None
+except Exception as _e:
+    ER = None; GEG = None; _GUARD_IMPORT_ERROR = f"{type(_e).__name__}:{_e}"
+REGISTRY_PATH = RESEARCH_ROOT / "stage_a7_1" / "EXPERIMENT_REGISTRY.json"
+
+
+def guard_claim_plan(plan: dict, gpu: str):
+    if ER is None or GEG is None:
+        return None, ("REGISTRY_UNAVAILABLE", str(_GUARD_IMPORT_ERROR))
+    try:
+        reg = ER.ExperimentRegistry(REGISTRY_PATH)
+        spec = GEG.spec_from_plan(plan, gpu=gpu, repo_dir=RESEARCH_ROOT)
+        rec = reg.claim(spec, owner=f"gpu_worker:{os.getpid()}", lease_seconds=MAX_RUNTIME_SEC + 900)
+        return rec, None
+    except ER.ExperimentAlreadyCompleted as e:
+        return None, ("COMPLETED_DUPLICATE_BLOCKED", str(e))
+    except ER.ExperimentClaimConflict as e:
+        return None, ("CLAIM_CONFLICT_BLOCKED", str(e))
+    except ER.RetryLimitExceeded as e:
+        return None, ("RETRY_LIMIT_BLOCKED", str(e))
+    except Exception as e:
+        return None, ("REGISTRY_ERROR_BLOCKED", f"{type(e).__name__}:{e}")
+
+
+def guard_mark_running(status: dict):
+    if ER is None or not status.get("experiment_id"):
+        return
+    try:
+        ER.ExperimentRegistry(REGISTRY_PATH).mark_running(status["experiment_id"], status.get("claim_token"), lease_seconds=MAX_RUNTIME_SEC + 900)
+    except Exception as e:
+        print("WORKER_GUARD_MARK_RUNNING_ERR", repr(e))
+
+
+def guard_fail(status: dict, error: str, retryable: bool = True):
+    if ER is None or not status.get("experiment_id") or not status.get("claim_token"):
+        return
+    try:
+        ER.ExperimentRegistry(REGISTRY_PATH).fail(status["experiment_id"], status["claim_token"], error, retryable=retryable)
+    except Exception as e:
+        print("WORKER_GUARD_FAIL_ERR", repr(e))
+
+
+def guard_finish(status: dict, final_state: str, note: str = ""):
+    if ER is None or not status.get("experiment_id") or not status.get("claim_token"):
+        return
+    try:
+        reg = ER.ExperimentRegistry(REGISTRY_PATH)
+        eid = status["experiment_id"]; tok = status["claim_token"]
+        local_dir = Path((status.get("artifact_summary") or {}).get("local_dir") or "")
+        done = local_dir / "DONE.json"
+        if final_state in ("DONE", "PARTIAL") and done.exists():
+            reg.complete(eid, tok, str(done), {"final_state": final_state, "run_id": status.get("run_id"), "note": note})
+        else:
+            reg.fail(eid, tok, f"{final_state}: {note}"[:500], retryable=True)
+    except Exception as e:
+        print("WORKER_GUARD_FINISH_ERR", repr(e))
 
 
 def now_iso():
@@ -310,6 +373,7 @@ def stop_and_finish(status: dict, acq: dict, final_state: str, note: str = "", p
     if probe:
         status["last_probe_tail"] = {k: probe.get(k) for k in ("log_tail", "pid_alive") if k in probe}
     status["artifact_summary"] = summarize_local_artifacts(status["run_id"], status.get("plan") or {})
+    guard_finish(status, final_state, note)
     # Best-effort markdown report for unattended handoff/reporting.
     try:
         local_dir = Path(status["artifact_summary"].get("local_dir") or "")
@@ -382,19 +446,31 @@ def start_job(acq: dict):
     run_id = "lat_" + now.strftime("%Y%m%d_%H%M%S")
     remote_dir = f"/content/a4_latency/{run_id}"
     plan = build_plan(run_id, gpu, acq)
+    exp_rec, guard_err = guard_claim_plan(plan, gpu)
     status = {
         "schema": "engawa-a4-latency-run-status-v1",
         "state": "STARTING", "run_id": run_id, "session": session, "gpu": gpu, "models": plan["models"],
         "started_jst": now_iso(), "updated_jst": now_iso(), "balance_before": usage.get("balance_cu"),
         "ledger_used_before": used_cu, "ledger_remaining_before": remaining_cu,
         "plan": plan, "remote_dir": remote_dir, "local_dir": str(DATA / f"a4_latency_{run_id}"),
+        "experiment_id": (exp_rec or {}).get("experiment_id"), "claim_token": (exp_rec or {}).get("claim_token"),
+        "experiment_attempt": (exp_rec or {}).get("attempts"),
     }
+    if exp_rec is None:
+        stop_res = colab_stop_owned(session)
+        status.update({"state": "BLOCKED_GUARD_" + (guard_err or ("UNKNOWN", ""))[0], "guard": guard_err, "stop_result": stop_res, "updated_jst": now_iso(), "finished_jst": now_iso()})
+        write_json(STATUS_PATH, status)
+        acq.update({"status": "BLOCKED_GUARD_SESSION_STOPPED", "session": None, "gpu": None, "guard": guard_err, "stop_result": stop_res, "note": "Newly acquired GPU stopped immediately: no runnable/unique experiment or guard blocked launch (A7.1 duplicate prevention)."})
+        write_json(ACQ_PATH, acq)
+        print("WORKER_BLOCKED_GUARD_STOPPED", guard_err, stop_res)
+        return
     write_json(STATUS_PATH, status)
     # Create remote dirs via a tiny setup script first.
     setup_file = TEMP_DIR / f"setup_{run_id}.py"
     setup_file.write_text(f"import os, json\nos.makedirs({REMOTE_SCRIPTS!r}, exist_ok=True)\nos.makedirs({remote_dir!r}, exist_ok=True)\nprint('REMOTE_DIRS_READY')\n", encoding="utf-8")
     out, rc, to = colab_exec_file(session, setup_file, timeout_s=45)
     if "REMOTE_DIRS_READY" not in out:
+        guard_fail(status, "remote setup dirs failed", retryable=True)
         stop_res = colab_stop_owned(session)
         status.update({"state": "FAILED_REMOTE_SETUP_DIRS", "error": out[-500:], "stop_result": stop_res, "updated_jst": now_iso(), "finished_jst": now_iso()})
         write_json(STATUS_PATH, status)
@@ -411,6 +487,7 @@ def start_job(acq: dict):
     status["uploads"] = uploads
     failed_uploads = [u for u in uploads if u.get("rc") != 0]
     if failed_uploads:
+        guard_fail(status, "upload failed", retryable=True)
         stop_res = colab_stop_owned(session)
         status.update({"state": "FAILED_UPLOAD", "uploads": uploads, "stop_result": stop_res, "updated_jst": now_iso(), "finished_jst": now_iso()})
         write_json(STATUS_PATH, status)
@@ -431,6 +508,7 @@ print("LAUNCHED_PID", p.pid)
     out, rc, to = colab_exec_file(session, launch_file, timeout_s=45)
     m = re.search(r"LAUNCHED_PID\s+(\d+)", out)
     if not m:
+        guard_fail(status, "remote launch failed", retryable=True)
         stop_res = colab_stop_owned(session)
         status.update({"state": "FAILED_LAUNCH", "launch_output": out[-600:], "stop_result": stop_res, "updated_jst": now_iso(), "finished_jst": now_iso()})
         write_json(STATUS_PATH, status)
@@ -439,6 +517,7 @@ print("LAUNCHED_PID", p.pid)
         print("WORKER_FAILED_LAUNCH", out[-300:])
         return
     status.update({"state": "RUNNING", "remote_pid": int(m.group(1)), "updated_jst": now_iso(), "launch_output": out.strip()[-300:]})
+    guard_mark_running(status)
     write_json(STATUS_PATH, status)
     acq.update({"status": "CLAIMED", "run_id": run_id, "claimed_at_jst": now_iso(), "worker_plan_models": plan["models"]})
     write_json(ACQ_PATH, acq)

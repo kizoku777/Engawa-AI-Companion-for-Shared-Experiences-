@@ -1,0 +1,264 @@
+{
+  "schema": "engawa-a7-1-research-state-v1",
+  "updated": "2026-12-23T12:48:11+09:00",
+  "branch": "research/multi-character-dialogue",
+  "main_merge": false,
+  "default_on": false,
+  "public_release": false,
+  "status": "stage_a7_1_complete_unvalidated",
+  "stage": "A7.1",
+  "model_policy": {
+    "production_conversation": "DeepSeek (opencode-go/deepseek-v4.1-flash via isolated OpenCode Go for research)",
+    "direct_paid_api_calls": 0,
+    "direct_paid_api_usd": 0,
+    "outputs_training_use": "held pending terms confirmation"
+  },
+  "budget": {
+    "research_token_cap": 1000000000,
+    "total_measured_tokens": 9103688,
+    "remaining_measured_tokens": 990896312,
+    "gpu_cap_total_cu": 80,
+    "gpu_total_used_cu": 30.4,
+    "gpu_remaining_cu": 49.6,
+    "colab_balance_cu": 240.67,
+    "gpu_reserve_min_cu": 30,
+    "gpu_active_assignments": 0,
+    "stage_a7_1_owned_gpu_cu": 0.0,
+    "additional_cu_purchase": false,
+    "paid_api_calls": 0,
+    "paid_api_usd": 0,
+    "stage_a7_1_measured_tokens": 1217765,
+    "other_concurrent_stage_tokens_preserved": 389326,
+    "note": "Ledger total is additive across stages and preserves concurrent Stage A7.2 tokens; no budget reset."
+  },
+  "guard": {
+    "registry_path": "research/multi-character-dialogue/stage_a7_1/EXPERIMENT_REGISTRY.json",
+    "runnable_experiments": 0,
+    "registry_records": 9,
+    "tests": "18 PASS (test_experiment_registry 8 + test_gpu_execution_guard 2 + test_dialogue_state_machine 8)",
+    "scout_status": "SCOUT_NO_PENDING_EXPERIMENTS verified; automations paused"
+  },
+  "prompt_results": {
+    "methods": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "I",
+      "J",
+      "K",
+      "L",
+      "M",
+      "N",
+      "O",
+      "P",
+      "Q",
+      "R"
+    ],
+    "evaluated_rows": 1520,
+    "unique_evaluated_tokens": 2685282,
+    "new_methods": [
+      "M",
+      "N",
+      "O",
+      "P",
+      "Q",
+      "R"
+    ],
+    "best_rule_score_full100": {
+      "method": "D",
+      "score": 70.25
+    },
+    "best_strict_full100": {
+      "method": "G",
+      "rate": 0.75
+    },
+    "best_strict_excl_empty_output_full100": {
+      "method": "G",
+      "rate": 0.9036
+    },
+    "best_new_rule_score": {
+      "method": "O",
+      "score": 67.28
+    },
+    "best_new_strict": {
+      "method": "O",
+      "rate": 0.71
+    },
+    "best_new_strict_excl_empty_output": {
+      "method": "P",
+      "rate": 0.859
+    },
+    "new_method_summary": {
+      "M": {
+        "n": 100,
+        "strict_parse_rate": 0.69,
+        "strict_parse_rate_excluding_empty_output": 0.8023,
+        "empty_output_error_rate": 0.14,
+        "mean_rule_score_100": 65,
+        "mean_rule_score_strict": 93.52,
+        "tokens_input_mean": 1418.5,
+        "tokens_input_median": 1496.0,
+        "tokens_output_mean": 85.0,
+        "tokens_reasoning_mean": 283.9,
+        "est_cost_conservative_offpeak_total_usd": 0.043412
+      },
+      "N": {
+        "n": 100,
+        "strict_parse_rate": 0.69,
+        "strict_parse_rate_excluding_empty_output": 0.8023,
+        "empty_output_error_rate": 0.14,
+        "mean_rule_score_100": 65.15,
+        "mean_rule_score_strict": 93.62,
+        "tokens_input_mean": 1362.7,
+        "tokens_input_median": 1483.5,
+        "tokens_output_mean": 157.3,
+        "tokens_reasoning_mean": 353.2,
+        "est_cost_conservative_offpeak_total_usd": 0.051073
+      },
+      "O": {
+        "n": 100,
+        "strict_parse_rate": 0.71,
+        "strict_parse_rate_excluding_empty_output": 0.8068,
+        "empty_output_error_rate": 0.12,
+        "mean_rule_score_100": 67.28,
+        "mean_rule_score_strict": 94.15,
+        "tokens_input_mean": 1409.3,
+        "tokens_input_median": 1472.5,
+        "tokens_output_mean": 196.3,
+        "tokens_reasoning_mean": 485.4,
+        "est_cost_conservative_offpeak_total_usd": 0.062038
+      },
+      "P": {
+        "n": 100,
+        "strict_parse_rate": 0.67,
+        "strict_parse_rate_excluding_empty_output": 0.859,
+        "empty_output_error_rate": 0.22,
+        "mean_rule_score_100": 62.73,
+        "mean_rule_score_strict": 92.87,
+        "tokens_input_mean": 1288.1,
+        "tokens_input_median": 1064.5,
+        "tokens_output_mean": 109.5,
+        "tokens_reasoning_mean": 223.2,
+        "est_cost_conservative_offpeak_total_usd": 0.039286
+      },
+      "Q": {
+        "n": 100,
+        "strict_parse_rate": 0.63,
+        "strict_parse_rate_excluding_empty_output": 0.8182,
+        "empty_output_error_rate": 0.23,
+        "mean_rule_score_100": 60.4,
+        "mean_rule_score_strict": 94.35,
+        "tokens_input_mean": 1099.1,
+        "tokens_input_median": 1118.5,
+        "tokens_output_mean": 96.1,
+        "tokens_reasoning_mean": 282.2,
+        "est_cost_conservative_offpeak_total_usd": 0.039183
+      },
+      "R": {
+        "n": 100,
+        "strict_parse_rate": 0.69,
+        "strict_parse_rate_excluding_empty_output": 0.8519,
+        "empty_output_error_rate": 0.19,
+        "mean_rule_score_100": 63.32,
+        "mean_rule_score_strict": 90.55,
+        "tokens_input_mean": 1112.4,
+        "tokens_input_median": 1193.5,
+        "tokens_output_mean": 111.1,
+        "tokens_reasoning_mean": 240.7,
+        "est_cost_conservative_offpeak_total_usd": 0.037792
+      }
+    },
+    "pilot_v2": 48,
+    "corrupted_pilot": {
+      "present": true,
+      "rows": 44,
+      "tokens_total": 99183,
+      "note": "First M-R pilot attempt generated with mojibake prompt text due to a PowerShell encoding error on 2026-12-23; invalid as prompt comparison; preserved as negative result and counted honestly in token ledger."
+    }
+  },
+  "cpu_audits": {
+    "conversation_recovery": {
+      "tested": 7946,
+      "passed": 7946,
+      "failed": 0,
+      "pass_rate": 1.0
+    },
+    "screen_grounding": {
+      "n": 1520,
+      "orig_grounded_rate": 0.6362,
+      "swap_false_positive_rate_among_orig_grounded": 0.3609,
+      "specificity_1_minus_swap_fp": 0.6391
+    },
+    "judge_meta_determinism": {
+      "same_output_rate": 1.0,
+      "order_invariance_rate": 1.0,
+      "component_sum_matches_rule_score_rate": 1.0,
+      "n": 1520
+    },
+    "dynamic_policy_note": "simulated; see results/dynamic_batch_policy.json",
+    "on_device_micro": {
+      "host": {
+        "platform": "Windows-11-10.0.26300-SP0",
+        "processor": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+        "python": "3.15.2",
+        "torch": "2.16.0+cpu",
+        "torch_threads": 1,
+        "device": "CPU host (NOT Motorola edge 40 / NOT Android)"
+      },
+      "rule_host_cpu_b1": {
+        "p50_ms": 0.1561,
+        "p95_ms": 0.4502
+      },
+      "mlp_h64": {
+        "size_float32_kb": 29.82,
+        "iid_mean_accuracy": 0.8694,
+        "ood_mean_accuracy": 0.883,
+        "pytorch_cpu_b1_p50_ms": 0.2917,
+        "numpy_cpu_b1_p50_ms": 0.2449
+      },
+      "micro_llm_status": "NOT downloaded / NOT run / phone latency UNVERIFIED"
+    }
+  },
+  "evidence_status": {
+    "実DeepSeek生成(OpenCode Go隔離; 直接有料APIは0/$0)": "performed",
+    "ルール評価(A–R)": "performed (heuristic proxy only)",
+    "GPU重複防止registry/guard/障害注入テスト": "performed (18 tests PASS)",
+    "会話復帰状態機械+実DeepSeek行リプレイ": "performed (host CPU; 7946/7946 pass)",
+    "画面接地デコイ差分監査": "performed (heuristic only)",
+    "Judgeメタ評価": "performed (self-consistency/perturbation only)",
+    "動的バッチ・APIコスト削減": "simulated (not actual billing)",
+    "T4 weak-label MLP学習": "inherited from A7 (0.07 CU; synthetic weak labels)",
+    "ホストCPU軽量モデル再現": "performed (Windows host CPU, NOT phone)",
+    "OSSライセンス監査": "performed (primary sources; some checkpoint/data terms unverified)",
+    "人間ブラインド評価": "UNVALIDATED (0 raters/0 scores)",
+    "Antigravity独立評価/Judge": "UNVALIDATED (not performed)",
+    "直接DeepSeek API TTFT/full/usage/cache/請求": "UNVERIFIED / BLOCKED (0 calls/$0; separate approval required)",
+    "Android実機/エミュレータE2E・PSD回帰": "UNVERIFIED (not run)",
+    "端末内latency/RAM/発熱/電池": "UNVERIFIED (not measured)",
+    "OpenCode Go/DeepSeek学習利用条件": "UNRESOLVED (outputs research-only)",
+    "A6人手コメントデータ権利": "UNRESOLVED (held)"
+  },
+  "preserved_negative_results": [
+    "stage_a7_1/data/deepseek_mr_pilot_CORRUPTED_PROMPT_ENCODING.jsonl",
+    "stage_a4/data/a4_latency_lat_20261223_0*/ (7x duplicate runs)",
+    "stage_a7/FAILURE_CASES.json"
+  ],
+  "handoffs": {
+    "android": "stage_a7_1/ANDROID_INTEGRATION_HANDOFF.md",
+    "antigravity": "stage_a7_1/ANTIGRAVITY_HANDOFF.md",
+    "human_review": "stage_a7_1/HUMAN_REVIEW/"
+  },
+  "reports_dir": "research/multi-character-dialogue/stage_a7_1/",
+  "next_priority": [
+    "Separate approval for direct DeepSeek API latency/usage/cache/billing/E2E measurements (still 0 calls/$0).",
+    "Human blind evaluation of Stage A7.1 packet (60 samples; scores blank) and independent Antigravity Neon judge.",
+    "Android integration of A71DialogueStateMachine + instrumented/host-JVM parity + Motorola edge 40 E2E/PSD/T3ExpressionBridge regression.",
+    "Confirm OpenCode Go/DeepSeek training-use terms and A6 human-data rights before any SFT/DPO/distillation.",
+    "If a new GPU experiment is justified, register a unique PENDING experiment first, then resume guarded scout/worker (scout stops when runnable=0)."
+  ]
+}

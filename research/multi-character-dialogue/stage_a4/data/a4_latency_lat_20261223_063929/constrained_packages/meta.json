@@ -1,0 +1,136 @@
+{
+  "schema": "engawa-a4-constrained-meta-v1",
+  "started_jst": "2026-12-23T06:51:12+09:00",
+  "model": "Qwen/Qwen3-1.7B",
+  "gpu": "NVIDIA L4",
+  "dtype": "torch.bfloat16",
+  "torch": "2.14.1+cu130",
+  "transformers": "5.24.1",
+  "load_seconds": 6.04,
+  "probe": {
+    "xgrammar": {
+      "installed": true,
+      "version": "unknown",
+      "install_attempted": true,
+      "error": null,
+      "install_rc": 0,
+      "install_tail": "\n"
+    },
+    "llguidance": {
+      "installed": true,
+      "version": "1.11.0",
+      "install_attempted": true,
+      "error": null,
+      "install_rc": 0,
+      "install_tail": "\n"
+    }
+  },
+  "backends_requested": [
+    "unconstrained",
+    "xgrammar",
+    "llguidance"
+  ],
+  "backends_run": [
+    "unconstrained",
+    "xgrammar",
+    "llguidance"
+  ],
+  "backends_skipped": [],
+  "prepare_errors": {},
+  "vocab_size": 151936,
+  "stop_ids": [
+    151643,
+    151645
+  ],
+  "caps": [
+    64,
+    96
+  ],
+  "modes": [
+    "single",
+    "duo"
+  ],
+  "scenario_ids": [
+    "lat_001",
+    "lat_002"
+  ],
+  "minimal_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "e"
+    ],
+    "properties": {
+      "e": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 4,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "s",
+            "t"
+          ],
+          "properties": {
+            "s": {
+              "type": "string",
+              "enum": [
+                "A",
+                "B"
+              ]
+            },
+            "t": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 30
+            }
+          }
+        }
+      }
+    }
+  },
+  "warmup": [
+    {
+      "backend": "xgrammar",
+      "mode": "single",
+      "mask_ms": 4404.53,
+      "full_generation_ms": 5275.03,
+      "constraint_prepare_ms": 796.13,
+      "tokens_out": 8,
+      "error": null,
+      "constraint_error": null
+    },
+    {
+      "backend": "xgrammar",
+      "mode": "duo",
+      "mask_ms": 3.01,
+      "full_generation_ms": 477.64,
+      "constraint_prepare_ms": 906.5,
+      "tokens_out": 8,
+      "error": null,
+      "constraint_error": null
+    },
+    {
+      "backend": "llguidance",
+      "mode": "single",
+      "mask_ms": 3168.17,
+      "full_generation_ms": 3651.11,
+      "constraint_prepare_ms": 1826.15,
+      "tokens_out": 8,
+      "error": null,
+      "constraint_error": null
+    },
+    {
+      "backend": "llguidance",
+      "mode": "duo",
+      "mask_ms": 4.94,
+      "full_generation_ms": 488.5,
+      "constraint_prepare_ms": 2003.84,
+      "tokens_out": 8,
+      "error": null,
+      "constraint_error": null
+    }
+  ],
+  "note": "Real constrained-decoding package comparison; existing self-made SchemaFsm prior evidence A4-G10-REPAIR-001 referenced separately. No forced JSON repair; cap truncation/timeout failures counted."
+}

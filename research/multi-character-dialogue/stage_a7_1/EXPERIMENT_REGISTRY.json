@@ -1,0 +1,610 @@
+{
+  "schema": "engawa-experiment-registry-v1",
+  "updated": "2026-12-23T12:46:19+09:00",
+  "experiments": {
+    "exp_905b3c6163eec608": {
+      "experiment_id": "exp_905b3c6163eec608",
+      "experiment_name": "A4-LAT-001",
+      "model": "Qwen/Qwen3-4B+Qwen/Qwen3-1.7B",
+      "model_revision": "recorded",
+      "dataset_sha256": "c7b335444caa7c7cc5757976626833570274d43c3a5f6854a06e864d37350862",
+      "code_revision": "0c4030e08093f305d4408e6ed6e406b2a81bf938",
+      "hyperparameters": {
+        "caps": [
+          24,
+          48,
+          64,
+          96,
+          128
+        ],
+        "formats": [
+          "json_min",
+          "ndjson",
+          "custom"
+        ],
+        "modes": [
+          "single",
+          "duo"
+        ],
+        "n_scenarios": 5
+      },
+      "seed": "20261223",
+      "evaluation_conditions": {
+        "gpu": "NVIDIA L4",
+        "quant": "4bit nf4 bf16"
+      },
+      "purpose": "A4-LAT-001 owned L4 latency/E2/constrained baseline",
+      "state": "COMPLETED",
+      "owner": "historical_import_a7_1",
+      "claim_token": "1d5f7a29bc3444b187a2576caab9a98f",
+      "lease_expires_at": null,
+      "attempts": 1,
+      "max_attempts": 2,
+      "checkpoint": null,
+      "result_path": "C:\\Users\\junca\\.t3\\worktrees\\engawa-dev\\engawa-multi-character-dialogue\\research\\multi-character-dialogue\\stage_a4\\data\\a4_latency_lat_20261223_040930\\A4_LATENCY_REPORT.md",
+      "result_sha256": "edd7094e0fb5b00f7c338f7518749aef40b75f6708fb659c6e51df2f7e5203f9",
+      "error": null,
+      "history": [
+        {
+          "at": "2026-12-23T12:00:48+09:00",
+          "state": "PENDING",
+          "note": "registered"
+        },
+        {
+          "at": "2026-12-23T12:00:48+09:00",
+          "state": "CLAIMED",
+          "owner": "historical_import_a7_1",
+          "note": "owner=historical_import_a7_1 attempt=1"
+        },
+        {
+          "at": "2026-12-23T12:00:48+09:00",
+          "state": "RUNNING",
+          "owner": "historical_import_a7_1",
+          "note": "started"
+        },
+        {
+          "at": "2026-12-23T12:00:48+09:00",
+          "state": "COMPLETED",
+          "owner": "historical_import_a7_1",
+          "note": "result=C:\\Users\\junca\\.t3\\worktrees\\engawa-dev\\engawa-multi-character-dialogue\\research\\multi-character-dialogue\\stage_a4\\data\\a4_latency_lat_20261223_040930\\A4_LATENCY_REPORT.md"
+        }
+      ],
+      "created_at": "2026-12-23T12:00:48+09:00",
+      "updated_at": "2026-12-23T12:00:48+09:00",
+      "claimed_at": "2026-12-23T12:00:48+09:00",
+      "completed_at": "2026-12-23T12:00:48+09:00",
+      "result_meta": {
+        "gpu_cu": 2.83,
+        "tokens": 388591,
+        "targets_met": false
+      }
+    },
+    "exp_125f4383b3588252": {
+      "experiment_id": "exp_125f4383b3588252",
+      "experiment_name": "A4-LAT-002",
+      "model": "Qwen/Qwen3-1.7B+Qwen/Qwen3-4B",
+      "model_revision": "recorded",
+      "dataset_sha256": "c7b335444caa7c7cc5757976626833570274d43c3a5f6854a06e864d37350862",
+      "code_revision": "0c4030e08093f305d4408e6ed6e406b2a81bf938",
+      "hyperparameters": {
+        "plan": "A4-LAT-002",
+        "formats": [
+          "custom"
+        ],
+        "caps": [
+          48,
+          64,
+          96,
+          128
+        ],
+        "duplicated_7x": true
+      },
+      "seed": "20261223",
+      "evaluation_conditions": {
+        "gpu": "NVIDIA L4",
+        "duplicate_runs": 7
+      },
+      "purpose": "A4-LAT-002 focused follow-up (historical duplicate incident; future automatic rerun blocked)",
+      "state": "COMPLETED",
+      "owner": "historical_import_a7_1",
+      "claim_token": "272b479b93e646eea54e273b11447614",
+      "lease_expires_at": null,
+      "attempts": 1,
+      "max_attempts": 2,
+      "checkpoint": null,
+      "result_path": "C:\\Users\\junca\\.t3\\worktrees\\engawa-dev\\engawa-multi-character-dialogue\\research\\multi-character-dialogue\\stage_a4\\data\\a4_latency_lat_20261223_093929\\A4_LATENCY_REPORT.md",
+      "result_sha256": "e999fa1074fab2151d6aa51a0ec42116113e0ad3306919a782930d269b701ee0",
+      "error": null,
+      "history": [
+        {
+          "at": "2026-12-23T12:00:48+09:00",
+          "state": "PENDING",
+          "note": "registered"
+        },
+        {
+          "at": "2026-12-23T12:00:48+09:00",
+          "state": "CLAIMED",
+          "owner": "historical_import_a7_1",
+          "note": "owner=historical_import_a7_1 attempt=1"
+        },
+        {
+          "at": "2026-12-23T12:00:48+09:00",
+          "state": "RUNNING",
+          "owner": "historical_import_a7_1",
+          "note": "started"
+        },
+        {
+          "at": "2026-12-23T12:00:48+09:00",
+          "state": "COMPLETED",
+          "owner": "historical_import_a7_1",
+          "note": "result=C:\\Users\\junca\\.t3\\worktrees\\engawa-dev\\engawa-multi-character-dialogue\\research\\multi-character-dialogue\\stage_a4\\data\\a4_latency_lat_20261223_093929\\A4_LATENCY_REPORT.md"
+        }
+      ],
+      "created_at": "2026-12-23T12:00:48+09:00",
+      "updated_at": "2026-12-23T12:00:48+09:00",
+      "claimed_at": "2026-12-23T12:00:48+09:00",
+      "completed_at": "2026-12-23T12:00:48+09:00",
+      "result_meta": {
+        "gpu_cu": 6.49,
+        "tokens": 1244586,
+        "duplicate_runs": 7,
+        "root_cause": "no experiment registry/COMPLETED guard; scout auto-reacquired after worker stopped"
+      }
+    },
+    "exp_ef1950f2be635c35": {
+      "experiment_id": "exp_ef1950f2be635c35",
+      "experiment_name": "A7-DeepSeek-pilot96",
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "model_revision": "recorded",
+      "dataset_sha256": "c7b335444caa7c7cc5757976626833570274d43c3a5f6854a06e864d37350862",
+      "code_revision": "0c4030e08093f305d4408e6ed6e406b2a81bf938",
+      "hyperparameters": {
+        "limit_scenes": 12,
+        "methods": "A-H",
+        "workers": 6,
+        "timeout_s": 75
+      },
+      "seed": "202601",
+      "evaluation_conditions": {
+        "harness": "OpenCode Go isolated session",
+        "wall_is_direct_api": false
+      },
+      "purpose": "Stage A7 initial pilot actual DeepSeek conversation generation (96 rows)",
+      "state": "COMPLETED",
+      "owner": "historical_import_a7_1",
+      "claim_token": "8001ac302cc34f6889ad3623381e3358",
+      "lease_expires_at": null,
+      "attempts": 1,
+      "max_attempts": 2,
+      "checkpoint": null,
+      "result_path": "C:\\Users\\junca\\.t3\\worktrees\\engawa-dev\\engawa-multi-character-dialogue\\research\\multi-character-dialogue\\stage_a7\\data\\deepseek_pilot12.jsonl",
+      "result_sha256": "06e8fabf834dd5ae1faf9df02a994e94d7b1cd01f335eb69badabd62b91c372e",
+      "error": null,
+      "history": [
+        {
+          "at": "2026-12-23T12:00:49+09:00",
+          "state": "PENDING",
+          "note": "registered"
+        },
+        {
+          "at": "2026-12-23T12:00:49+09:00",
+          "state": "CLAIMED",
+          "owner": "historical_import_a7_1",
+          "note": "owner=historical_import_a7_1 attempt=1"
+        },
+        {
+          "at": "2026-12-23T12:00:49+09:00",
+          "state": "RUNNING",
+          "owner": "historical_import_a7_1",
+          "note": "started"
+        },
+        {
+          "at": "2026-12-23T12:00:49+09:00",
+          "state": "COMPLETED",
+          "owner": "historical_import_a7_1",
+          "note": "result=C:\\Users\\junca\\.t3\\worktrees\\engawa-dev\\engawa-multi-character-dialogue\\research\\multi-character-dialogue\\stage_a7\\data\\deepseek_pilot12.jsonl"
+        }
+      ],
+      "created_at": "2026-12-23T12:00:49+09:00",
+      "updated_at": "2026-12-23T12:00:49+09:00",
+      "claimed_at": "2026-12-23T12:00:49+09:00",
+      "completed_at": "2026-12-23T12:00:49+09:00",
+      "result_meta": {
+        "rows": 96,
+        "tokens": 232427,
+        "tokens_in_ledger": "included in unique total; retries counted separately"
+      }
+    },
+    "exp_a3de3c24b018d685": {
+      "experiment_id": "exp_a3de3c24b018d685",
+      "experiment_name": "A7-DeepSeek-full100-AH",
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "model_revision": "recorded",
+      "dataset_sha256": "c7b335444caa7c7cc5757976626833570274d43c3a5f6854a06e864d37350862",
+      "code_revision": "0c4030e08093f305d4408e6ed6e406b2a81bf938",
+      "hyperparameters": {
+        "limit_scenes": 100,
+        "methods": "A-H",
+        "workers": 6,
+        "timeout_s": 120,
+        "resume": true
+      },
+      "seed": "202601",
+      "evaluation_conditions": {
+        "harness": "OpenCode Go isolated session",
+        "wall_is_direct_api": false
+      },
+      "purpose": "Stage A7 100-scene A-H actual DeepSeek expansion (704 new + pilot retries)",
+      "state": "COMPLETED",
+      "owner": "historical_import_a7_1",
+      "claim_token": "379aa814ae524529b4b06fe3a15af44a",
+      "lease_expires_at": null,
+      "attempts": 1,
+      "max_attempts": 2,
+      "checkpoint": null,
+      "result_path": "C:\\Users\\junca\\.t3\\worktrees\\engawa-dev\\engawa-multi-character-dialogue\\research\\multi-character-dialogue\\stage_a7\\data\\deepseek_raw.jsonl",
+      "result_sha256": "70198bf79c81897d1cdee7f6a34fceedf4b183bcca24cab76b2cd04ae12b0217",
+      "error": null,
+      "history": [
+        {
+          "at": "2026-12-23T12:00:49+09:00",
+          "state": "PENDING",
+          "note": "registered"
+        },
+        {
+          "at": "2026-12-23T12:00:49+09:00",
+          "state": "CLAIMED",
+          "owner": "historical_import_a7_1",
+          "note": "owner=historical_import_a7_1 attempt=1"
+        },
+        {
+          "at": "2026-12-23T12:00:49+09:00",
+          "state": "RUNNING",
+          "owner": "historical_import_a7_1",
+          "note": "started"
+        },
+        {
+          "at": "2026-12-23T12:00:49+09:00",
+          "state": "COMPLETED",
+          "owner": "historical_import_a7_1",
+          "note": "result=C:\\Users\\junca\\.t3\\worktrees\\engawa-dev\\engawa-multi-character-dialogue\\research\\multi-character-dialogue\\stage_a7\\data\\deepseek_raw.jsonl"
+        }
+      ],
+      "created_at": "2026-12-23T12:00:49+09:00",
+      "updated_at": "2026-12-23T12:00:49+09:00",
+      "claimed_at": "2026-12-23T12:00:49+09:00",
+      "completed_at": "2026-12-23T12:00:49+09:00",
+      "result_meta": {
+        "rows_file": 841,
+        "tokens_file": 1510617,
+        "unique_total_with_extension": 920,
+        "tokens_unique_with_extension": 1653888
+      }
+    },
+    "exp_bfa08cd808e9d4f0": {
+      "experiment_id": "exp_bfa08cd808e9d4f0",
+      "experiment_name": "A7-DeepSeek-extension-IL",
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "model_revision": "recorded",
+      "dataset_sha256": "c7b335444caa7c7cc5757976626833570274d43c3a5f6854a06e864d37350862",
+      "code_revision": "0c4030e08093f305d4408e6ed6e406b2a81bf938",
+      "hyperparameters": {
+        "limit_scenes": 30,
+        "methods": "I-L",
+        "workers": 6,
+        "timeout_s": 120
+      },
+      "seed": "202601",
+      "evaluation_conditions": {
+        "harness": "OpenCode Go isolated session",
+        "wall_is_direct_api": false
+      },
+      "purpose": "Stage A7.1 pre-existing extension methods I-L on 30 scenes",
+      "state": "COMPLETED",
+      "owner": "historical_import_a7_1",
+      "claim_token": "0ae8ae53177a41babc263927b914736f",
+      "lease_expires_at": null,
+      "attempts": 1,
+      "max_attempts": 2,
+      "checkpoint": null,
+      "result_path": "C:\\Users\\junca\\.t3\\worktrees\\engawa-dev\\engawa-multi-character-dialogue\\research\\multi-character-dialogue\\stage_a7\\data\\deepseek_extension.jsonl",
+      "result_sha256": "4225d6ee3ed0f9204c3cc8e120439fe7d8e5236caa5a23db2d793a33f76a9b71",
+      "error": null,
+      "history": [
+        {
+          "at": "2026-12-23T12:00:49+09:00",
+          "state": "PENDING",
+          "note": "registered"
+        },
+        {
+          "at": "2026-12-23T12:00:49+09:00",
+          "state": "CLAIMED",
+          "owner": "historical_import_a7_1",
+          "note": "owner=historical_import_a7_1 attempt=1"
+        },
+        {
+          "at": "2026-12-23T12:00:49+09:00",
+          "state": "RUNNING",
+          "owner": "historical_import_a7_1",
+          "note": "started"
+        },
+        {
+          "at": "2026-12-23T12:00:49+09:00",
+          "state": "COMPLETED",
+          "owner": "historical_import_a7_1",
+          "note": "result=C:\\Users\\junca\\.t3\\worktrees\\engawa-dev\\engawa-multi-character-dialogue\\research\\multi-character-dialogue\\stage_a7\\data\\deepseek_extension.jsonl"
+        }
+      ],
+      "created_at": "2026-12-23T12:00:49+09:00",
+      "updated_at": "2026-12-23T12:00:49+09:00",
+      "claimed_at": "2026-12-23T12:00:49+09:00",
+      "completed_at": "2026-12-23T12:00:49+09:00",
+      "result_meta": {
+        "rows": 120,
+        "tokens": 253256
+      }
+    },
+    "exp_d896408bdbacb545": {
+      "experiment_id": "exp_d896408bdbacb545",
+      "experiment_name": "A7-T4-weak-label-mlp14",
+      "model": "weak_label_generator",
+      "model_revision": "recorded",
+      "dataset_sha256": "c7b335444caa7c7cc5757976626833570274d43c3a5f6854a06e864d37350862",
+      "code_revision": "0c4030e08093f305d4408e6ed6e406b2a81bf938",
+      "hyperparameters": {
+        "models": [
+          "linear_multihead",
+          "mlp_h32",
+          "mlp_h64",
+          "mlp_h128",
+          "mlp_h256"
+        ],
+        "heads": 14,
+        "epochs": 14,
+        "batch": 512,
+        "synthetic_features": 36
+      },
+      "seed": "seed_synthetic",
+      "evaluation_conditions": {
+        "gpu": "Tesla T4",
+        "cu": 0.07,
+        "weak_label_only": true,
+        "deepseek_outputs_not_used": true
+      },
+      "purpose": "Stage A7 T4 weak-label multi-head MLP training (pre-registered synthetic labels; not DeepSeek distillation)",
+      "state": "COMPLETED",
+      "owner": "historical_import_a7_1",
+      "claim_token": "7bb23bcc13af4964877db55f0dc69832",
+      "lease_expires_at": null,
+      "attempts": 1,
+      "max_attempts": 2,
+      "checkpoint": null,
+      "result_path": "C:\\Users\\junca\\.t3\\worktrees\\engawa-dev\\engawa-multi-character-dialogue\\research\\multi-character-dialogue\\stage_a7\\results\\gpu\\gpu_metrics.json",
+      "result_sha256": "240d0f5c33980abf026154090ad67ef8b4f63ff0b2caf406be743934de8c3bb8",
+      "error": null,
+      "history": [
+        {
+          "at": "2026-12-23T12:00:49+09:00",
+          "state": "PENDING",
+          "note": "registered"
+        },
+        {
+          "at": "2026-12-23T12:00:49+09:00",
+          "state": "CLAIMED",
+          "owner": "historical_import_a7_1",
+          "note": "owner=historical_import_a7_1 attempt=1"
+        },
+        {
+          "at": "2026-12-23T12:00:49+09:00",
+          "state": "RUNNING",
+          "owner": "historical_import_a7_1",
+          "note": "started"
+        },
+        {
+          "at": "2026-12-23T12:00:49+09:00",
+          "state": "COMPLETED",
+          "owner": "historical_import_a7_1",
+          "note": "result=C:\\Users\\junca\\.t3\\worktrees\\engawa-dev\\engawa-multi-character-dialogue\\research\\multi-character-dialogue\\stage_a7\\results\\gpu\\gpu_metrics.json"
+        }
+      ],
+      "created_at": "2026-12-23T12:00:49+09:00",
+      "updated_at": "2026-12-23T12:00:49+09:00",
+      "claimed_at": "2026-12-23T12:00:49+09:00",
+      "completed_at": "2026-12-23T12:00:49+09:00",
+      "result_meta": {
+        "gpu": "Tesla T4",
+        "cu": 0.07,
+        "params_h64": 7633,
+        "recommended": "mlp_h64"
+      }
+    },
+    "exp_cd892a8b8fed5e4e": {
+      "experiment_id": "exp_cd892a8b8fed5e4e",
+      "experiment_name": "A7.1-DeepSeek-MR-full100",
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "model_revision": "recorded",
+      "dataset_sha256": "c7b335444caa7c7cc5757976626833570274d43c3a5f6854a06e864d37350862",
+      "code_revision": "4516dfe95777e0dc24be0ba95356d9e31ec3511e",
+      "hyperparameters": {
+        "methods": "M-R",
+        "limit_scenes": 100,
+        "workers": 8,
+        "timeout_s": 120
+      },
+      "seed": "20261223",
+      "evaluation_conditions": {
+        "harness": "OpenCode Go isolated session",
+        "wall_is_direct_api": false,
+        "gpu": "none"
+      },
+      "purpose": "Stage A7.1 additional prompt methods M-R full 100-scene actual DeepSeek generation (prompt/token/API-cost comparison)",
+      "state": "COMPLETED",
+      "owner": "stage_a7_1_research",
+      "claim_token": "091b36fe27abdd2628f8539a379e3881",
+      "lease_expires_at": null,
+      "attempts": 1,
+      "max_attempts": 2,
+      "checkpoint": null,
+      "result_path": "C:\\Users\\junca\\.t3\\worktrees\\engawa-dev\\engawa-multi-character-dialogue\\research\\multi-character-dialogue\\stage_a7_1\\data\\deepseek_mr_full.jsonl",
+      "result_sha256": "01ed15ce769900869534e98e86b9be6eced2e1b872d10c0e582d0da7ce2228cb",
+      "error": null,
+      "history": [
+        {
+          "at": "2026-12-23T12:46:19+09:00",
+          "state": "PENDING",
+          "note": "registered"
+        },
+        {
+          "at": "2026-12-23T12:46:19+09:00",
+          "state": "CLAIMED",
+          "owner": "stage_a7_1_research"
+        },
+        {
+          "at": "2026-12-23T12:46:19+09:00",
+          "state": "RUNNING",
+          "owner": "stage_a7_1_research"
+        },
+        {
+          "at": "2026-12-23T12:46:19+09:00",
+          "state": "COMPLETED",
+          "note": "recorded by reconcile_a7_1_ledgers"
+        }
+      ],
+      "created_at": "2026-12-23T12:46:19+09:00",
+      "updated_at": "2026-12-23T12:46:19+09:00",
+      "claimed_at": "2026-12-23T12:46:19+09:00",
+      "completed_at": "2026-12-23T12:46:19+09:00",
+      "result_meta": {
+        "rows_file": 600,
+        "tokens_file": 1031394,
+        "methods": "M-R",
+        "unique_expected": 600
+      }
+    },
+    "exp_9526aa102bafaea6": {
+      "experiment_id": "exp_9526aa102bafaea6",
+      "experiment_name": "A7.1-DeepSeek-MR-pilot-v2",
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "model_revision": "recorded",
+      "dataset_sha256": "c7b335444caa7c7cc5757976626833570274d43c3a5f6854a06e864d37350862",
+      "code_revision": "4516dfe95777e0dc24be0ba95356d9e31ec3511e",
+      "hyperparameters": {
+        "methods": "M-R",
+        "limit_scenes": 8,
+        "workers": 6,
+        "timeout_s": 120
+      },
+      "seed": "20261223",
+      "evaluation_conditions": {
+        "harness": "OpenCode Go isolated session",
+        "wall_is_direct_api": false,
+        "gpu": "none"
+      },
+      "purpose": "Stage A7.1 corrected 8-scene M-R pilot (superseded by full run; tokens counted)",
+      "state": "COMPLETED",
+      "owner": "stage_a7_1_research",
+      "claim_token": "3d783be51d271eb5d7676b01c298780f",
+      "lease_expires_at": null,
+      "attempts": 1,
+      "max_attempts": 2,
+      "checkpoint": null,
+      "result_path": "C:\\Users\\junca\\.t3\\worktrees\\engawa-dev\\engawa-multi-character-dialogue\\research\\multi-character-dialogue\\stage_a7_1\\data\\deepseek_mr_pilot_v2.jsonl",
+      "result_sha256": "d07b94e5f11fb80f753bf65ef8fcd4ddc26134de2d0c8cfe39aa3cb69c01da7e",
+      "error": null,
+      "history": [
+        {
+          "at": "2026-12-23T12:46:19+09:00",
+          "state": "PENDING",
+          "note": "registered"
+        },
+        {
+          "at": "2026-12-23T12:46:19+09:00",
+          "state": "CLAIMED",
+          "owner": "stage_a7_1_research"
+        },
+        {
+          "at": "2026-12-23T12:46:19+09:00",
+          "state": "RUNNING",
+          "owner": "stage_a7_1_research"
+        },
+        {
+          "at": "2026-12-23T12:46:19+09:00",
+          "state": "COMPLETED",
+          "note": "recorded by reconcile_a7_1_ledgers"
+        }
+      ],
+      "created_at": "2026-12-23T12:46:19+09:00",
+      "updated_at": "2026-12-23T12:46:19+09:00",
+      "claimed_at": "2026-12-23T12:46:19+09:00",
+      "completed_at": "2026-12-23T12:46:19+09:00",
+      "result_meta": {
+        "rows_file": 48,
+        "tokens_file": 87188,
+        "methods": "M-R"
+      }
+    },
+    "exp_cc36e820fd341ba4": {
+      "experiment_id": "exp_cc36e820fd341ba4",
+      "experiment_name": "A7.1-DeepSeek-MR-pilot-corrupted-encoding",
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "model_revision": "recorded",
+      "dataset_sha256": "c7b335444caa7c7cc5757976626833570274d43c3a5f6854a06e864d37350862",
+      "code_revision": "4516dfe95777e0dc24be0ba95356d9e31ec3511e",
+      "hyperparameters": {
+        "methods": "M-R",
+        "limit_scenes": 8,
+        "workers": 6,
+        "timeout_s": 120,
+        "aborted": true
+      },
+      "seed": "20261223",
+      "evaluation_conditions": {
+        "harness": "OpenCode Go isolated session",
+        "wall_is_direct_api": false,
+        "gpu": "none"
+      },
+      "purpose": "Stage A7.1 negative-result record: first M-R pilot generated with mojibake prompt text (PowerShell encoding error); aborted after 40/48 rows, preserved and tokens counted",
+      "state": "CANCELLED",
+      "owner": "stage_a7_1_research",
+      "claim_token": "cdaa2635d5cab9e011f6e48e3bb421f5",
+      "lease_expires_at": null,
+      "attempts": 1,
+      "max_attempts": 2,
+      "checkpoint": null,
+      "result_path": "C:\\Users\\junca\\.t3\\worktrees\\engawa-dev\\engawa-multi-character-dialogue\\research\\multi-character-dialogue\\stage_a7_1\\data\\deepseek_mr_pilot_CORRUPTED_PROMPT_ENCODING.jsonl",
+      "result_sha256": "85715b4134ed14a81907bedb83142f3d5c5aa3ffc913f9ec4d8c991955353388",
+      "error": "aborted: prompt text mojibake from PowerShell here-string encoding; fixed and rerun as pilot v2/full",
+      "history": [
+        {
+          "at": "2026-12-23T12:46:19+09:00",
+          "state": "PENDING",
+          "note": "registered"
+        },
+        {
+          "at": "2026-12-23T12:46:19+09:00",
+          "state": "CLAIMED",
+          "owner": "stage_a7_1_research"
+        },
+        {
+          "at": "2026-12-23T12:46:19+09:00",
+          "state": "RUNNING",
+          "owner": "stage_a7_1_research"
+        },
+        {
+          "at": "2026-12-23T12:46:19+09:00",
+          "state": "CANCELLED",
+          "note": "aborted: prompt text mojibake from PowerShell here-string encoding; fixed and rerun as pilot v2/full"
+        }
+      ],
+      "created_at": "2026-12-23T12:46:19+09:00",
+      "updated_at": "2026-12-23T12:46:19+09:00",
+      "claimed_at": "2026-12-23T12:46:19+09:00",
+      "completed_at": null,
+      "result_meta": {
+        "rows_file": 44,
+        "tokens_file": 99183,
+        "note": "corrupted prompt encoding; not valid for prompt comparison"
+      }
+    }
+  }
+}

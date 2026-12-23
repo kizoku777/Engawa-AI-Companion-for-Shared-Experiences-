@@ -1,6 +1,6 @@
 {
   "schema": "engawa-experiment-ledger-v1",
-  "updated": "2026-12-23T05:20:00+09:00",
+  "updated": "2026-12-23T12:46:19+09:00",
   "branch": "research/multi-character-dialogue",
   "base_commit_stage_a2": "a99c234540043fbd2ea1735bfc6a40ebbf3228a8",
   "stage_a3_commit": "aa8073f73dda28f78c8db049116c9b6f2c671ed0",
@@ -1040,7 +1040,7 @@
       "evidence": [
         "stage_a4/data/a4_latency_lat_20261223_040930/constrained_packages/summary.json"
       ],
-      "gpu_cu": 0.0,
+      "gpu_cu": 0,
       "tokens": 0,
       "note": "CU/tokens counted under A4-LAT-001 to avoid double counting",
       "targets_met": false
@@ -1063,10 +1063,121 @@
         "stage_a4/data/a4_latency_lat_20261223_040930/e2_methods_Qwen3_17B/summary.json",
         "stage_a4/data/a4_latency_lat_20261223_040930/e2_methods_Qwen3_4B/summary.json"
       ],
-      "gpu_cu": 0.0,
+      "gpu_cu": 0,
       "tokens": 0,
       "note": "CU/tokens counted under A4-LAT-001",
       "targets_met": false
+    },
+    {
+      "id": "cycle-d73bb3bd6ec7b61975017443c3a1a7b7-1",
+      "date": "2026-12-23T02:56:12.399Z",
+      "goal_ids": [
+        "G19"
+      ],
+      "title": "Workflow v2 autonomous cycle 1",
+      "setup": "Failure reason: primary turn stopped after 15m before the full 100-scene x A-H OpenCode Go batch (up to 800 isolated calls, 6 workers, 120s timeout plus retries) completed. Alternative method: deterministic stdlib-only CPU audit of a7_metrics.json, FAILURE_CASES.json, MODEL_COMPARISON.csv and scenarios_a7.jsonl; mutually exclusive failure taxonomy; parsed-line conditional quality recomputation; split attempt_outcome/intended_silence/parsed-conditional metric contract. Canonical ledgers untouched; workflow owns ledger updates.",
+      "result": "Verified post-hoc CPU audit only: 96 existing pilot rows (12 scenes x A-H), 232,427 accounted tokens, 55/96 strict successes (57.29%), 41 strict failures, 48 failure cases, 0 new generations/GPU CU/$0 paid API. Re-running the stdlib audit reproduced the committed JSON exactly (14/14 tests pass, all four input SHA-256 values match). Derived conditional diagnostics (screen 56/58=96.55%, user reply 26/31=83.87%, 7 raw meta/system leak cases) are based on stored aggregates plus 48 failure records, not full raw recomputation. Full 100-scene A-H run, human/independent evaluation, direct DeepSeek API measurement, and 2-3s product-speed verification remain absent.",
+      "verdict": "FAILED_INDEPENDENT_EVAL",
+      "evidence": [
+        "research/multi-character-dialogue/stage_a7/A7_CPU_RETRY_REPORT.md",
+        "research/multi-character-dialogue/stage_a7/results/A7_CPU_PILOT_AUDIT.json",
+        "research/multi-character-dialogue/stage_a7/scripts/audit_a7_pilot_cpu.py",
+        "research/multi-character-dialogue/stage_a7/scripts/test_audit_a7_pilot_cpu.py",
+        "commit 8b855020 (branch t3/g19-cpu-research-retry)",
+        "A7_CPU_PILOT_AUDIT.json retry_context records primary 15m failure reason and alternative method"
+      ],
+      "gpu_cu": 0,
+      "tokens": 0,
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "evaluator_model": "opencode-go/deepseek-v4.1-flash (fallback evaluator; Antigravity unavailable due quota)",
+      "cycle": 1
+    },
+    {
+      "id": "cycle-d73bb3bd6ec7b61975017443c3a1a7b7-2",
+      "date": "2026-12-23T03:36:53.911Z",
+      "goal_ids": [
+        "G19"
+      ],
+      "title": "Workflow v2 autonomous cycle 2",
+      "setup": "CPU-only stdlib deterministic post-hoc audit of committed Stage A7 artifacts. Re-ran scripts/evaluate_a7.py over data/deepseek_raw.jsonl + deepseek_extension.jsonl (920 unique rows) against 100 scenarios, compared aggregates to results/a7_metrics.json, classified all 920 rows into mutually exclusive attempt outcomes, computed strict-conditional metrics, and pinned input SHA-256 hashes. No new model generations, network, paid API, or GPU calls.",
+      "result": "Verified from commit e9b90f76: 961 raw JSONL lines reduce latest-wins to 920 unique rows (800 A-H, 120 I-L; 41 duplicates ignored), 1,653,888 accounted tokens. The existing evaluator reproduces stored a7_metrics.json totals and by-method/by-method-mode aggregates exactly (920 rows, 100 scenarios, 450 failure cases), and 17/17 audit tests pass. Audit results: strict_success=644/920 (70.00%), non-strict=276; all 276 non-strict rows have zero parsed lines while strict zero-line rows=0; stored empty_silence_rate equals 1-strict_parse_rate for every method (overall 0.30); stored meta_leak_rate=0.0 for every method while the deterministic raw heuristic classifies 82 leak/meta rows (17 system-prompt-like, 3 tool/DSML, 62 meta/dev prose); all-attempt vs strict-conditional quality is screen 63.04% vs 90.06%, user reply 43.75% vs 60.87%, duo both speakers 69.35% vs 100.00%, mean rule score 65.26 vs 93.08. Commit scope adds no generations or raw data, and the audit code is stdlib/CPU-only. G19 achievement criteria remain unmet: no human blind evaluation, no independent judge, no direct DeepSeek API latency/cost/cache measurement, no Android real-device E2E, and no verified 2-3s product speed.",
+      "verdict": "PASSED_INDEPENDENT_EVAL",
+      "evidence": [
+        "research/multi-character-dialogue/stage_a7/A7_CPU_FULL_RAW_AUDIT_REPORT.md",
+        "research/multi-character-dialogue/stage_a7/results/A7_CPU_FULL_RAW_AUDIT.json",
+        "research/multi-character-dialogue/stage_a7/scripts/audit_a7_full_raw_cpu.py",
+        "research/multi-character-dialogue/stage_a7/scripts/test_audit_a7_full_raw_cpu.py",
+        "commit e9b90f76 on t3/g19-cpu-research-retry-1",
+        "input SHA-256 pinned in audit JSON: deepseek_raw.jsonl ff5d7e4282868568a83cbd6cc17dad3c408f9bc9ddeee10e5bb39753b08e1d3f; deepseek_extension.jsonl 4303a3b1e16108c9eca9a7dc4738b1072179694ec0290cb0756caba4d9b12e1a"
+      ],
+      "gpu_cu": 0,
+      "tokens": 0,
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "evaluator_model": "opencode-go/deepseek-v4.1-flash",
+      "cycle": 2
+    },
+    {
+      "id": "a7_1-prompt-mr-full",
+      "date": "2026-12-23T12:46:19+09:00",
+      "goal_ids": [
+        "G19"
+      ],
+      "title": "Stage A7.1 DeepSeek prompt methods M-R full 100 scenes",
+      "setup": "opencode-go/deepseek-v4.1-flash isolated OpenCode Go sessions; 100 scenes x M,N,O,P,Q,R; workers 8; timeout 120s; no tools/temp workspace; no direct paid API.",
+      "result": "Actual DeepSeek generations: 600 rows, 1031394 accounted tokens (all attempts). Rule-eval metrics in stage_a7_1/results/prompt_metrics.json; not human/independent; T3 wall not direct API.",
+      "verdict": "COMPLETED_RESEARCH_ONLY",
+      "evidence": [
+        "stage_a7_1/data/deepseek_mr_full.jsonl",
+        "stage_a7_1/results/prompt_metrics.json",
+        "stage_a7_1/DEEPSEEK_PROMPT_COMPARISON.md"
+      ],
+      "gpu_cu": 0,
+      "tokens": 1031394,
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "evaluator_model": "deterministic rule evaluator (no human/independent judge)",
+      "cycle": "a7_1"
+    },
+    {
+      "id": "a7_1-cpu-recovery-screen-judge-policy-micro",
+      "date": "2026-12-23T12:46:19+09:00",
+      "goal_ids": [
+        "G19"
+      ],
+      "title": "Stage A7.1 CPU audits: conversation recovery, screen grounding, judge meta-eval, dynamic policy, host micro-model",
+      "setup": "Host CPU only; replay of actual DeepSeek rows through dialogue_state_machine; decoy-screen grounding audit; rule-evaluator perturbation/weight meta-eval; policy simulation; T4 checkpoint host-CPU reproducibility; no GPU/API/device.",
+      "result": "Rule/CPU results in stage_a7_1/results/*.json and reports; 18 unit tests pass (registry/guard 10 + state machine 8); no paid API; no device/phone claim.",
+      "verdict": "COMPLETED_RESEARCH_ONLY_UNVALIDATED",
+      "evidence": [
+        "stage_a7_1/results/conversation_recovery.json",
+        "stage_a7_1/results/screen_grounding.json",
+        "stage_a7_1/results/judge_meta_eval.json",
+        "stage_a7_1/results/dynamic_batch_policy.json",
+        "stage_a7_1/results/on_device_micro.json"
+      ],
+      "gpu_cu": 0,
+      "tokens": 0,
+      "model": "CPU/python",
+      "evaluator_model": "deterministic",
+      "cycle": "a7_1"
+    },
+    {
+      "id": "a7_1-negative-corrupted-pilot",
+      "date": "2026-12-23T12:46:19+09:00",
+      "goal_ids": [
+        "G19"
+      ],
+      "title": "Stage A7.1 negative result: M-R pilot with mojibake prompt encoding",
+      "setup": "First M-R pilot was launched after a PowerShell here-string edit corrupted Japanese prompt text to '?'; detected on inspection and aborted at 40/48 rows.",
+      "result": "44 rows / 99183 accounted tokens measured in corrupted pilot; preserved as negative result and counted conservatively in token ledger; corrected pilot v2 and full run followed.",
+      "verdict": "NEGATIVE_OPERATIONAL_RESULT_PRESERVED",
+      "evidence": [
+        "stage_a7_1/data/deepseek_mr_pilot_CORRUPTED_PROMPT_ENCODING.jsonl"
+      ],
+      "gpu_cu": 0,
+      "tokens": 99183,
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "evaluator_model": "none",
+      "cycle": "a7_1"
     }
   ],
   "next_experiments": [

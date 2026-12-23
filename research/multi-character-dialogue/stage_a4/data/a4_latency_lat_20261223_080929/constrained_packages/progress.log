@@ -1,0 +1,37 @@
+2026-12-23T08:20:39+09:00 A4_CONSTRAINED_PROBE {"xgrammar": {"installed": true, "version": "unknown", "install_attempted": true, "error": null, "install_rc": 0, "install_tail": "\n"}, "llguidance": {"installed": true, "version": "1.11.0", "install_attempted": true, "error": null, "install_rc": 0, "install_tail": "\n"}}
+2026-12-23T08:20:46+09:00 A4_CONSTRAINED_MODEL_READY load_s=5.44 gpu=NVIDIA L4 dtype=torch.bfloat16 backends=['unconstrained', 'xgrammar', 'llguidance'] skipped=[]
+2026-12-23T08:20:46+09:00 A4_CONSTRAINED_PREPARED backend=unconstrained mode=single prepare_ms=0.0
+2026-12-23T08:20:47+09:00 A4_CONSTRAINED_PREPARED backend=xgrammar mode=single prepare_ms=711.61
+2026-12-23T08:20:48+09:00 A4_CONSTRAINED_PREPARED backend=llguidance mode=single prepare_ms=1630.47
+2026-12-23T08:20:48+09:00 A4_CONSTRAINED_PREPARED backend=unconstrained mode=duo prepare_ms=0.0
+2026-12-23T08:20:49+09:00 A4_CONSTRAINED_PREPARED backend=xgrammar mode=duo prepare_ms=817.65
+2026-12-23T08:20:51+09:00 A4_CONSTRAINED_PREPARED backend=llguidance mode=duo prepare_ms=1729.28
+2026-12-23T08:20:56+09:00 A4_CONSTRAINED_WARMUP backend=xgrammar mode=single mask_ms=4045.81 full_ms=4903.65
+2026-12-23T08:20:56+09:00 A4_CONSTRAINED_WARMUP backend=xgrammar mode=duo mask_ms=2.88 full_ms=476.77
+2026-12-23T08:21:00+09:00 A4_CONSTRAINED_WARMUP backend=llguidance mode=single mask_ms=2955.38 full_ms=3429.47
+2026-12-23T08:21:00+09:00 A4_CONSTRAINED_WARMUP backend=llguidance mode=duo mask_ms=4.61 full_ms=480.09
+2026-12-23T08:21:04+09:00 A4_CONSTRAINED_PROGRESS n=1 backend=unconstrained mode=single cap=64 sc=lat_001 parse_ok=False strict_ok=False full=3860.78 first=3609.27 tok=64 mask=0.0 fail=True reason=parse_failure,truncated
+2026-12-23T08:21:06+09:00 A4_CONSTRAINED_PROGRESS n=2 backend=unconstrained mode=single cap=64 sc=lat_002 parse_ok=False strict_ok=False full=1617.68 first=1437.29 tok=26 mask=0.0 fail=True reason=parse_failure,lt2_meaningful
+2026-12-23T08:21:10+09:00 A4_CONSTRAINED_PROGRESS n=3 backend=unconstrained mode=single cap=96 sc=lat_001 parse_ok=False strict_ok=False full=3938.85 first=3658.12 tok=67 mask=0.0 fail=True reason=parse_failure
+2026-12-23T08:21:13+09:00 A4_CONSTRAINED_PROGRESS n=4 backend=unconstrained mode=single cap=96 sc=lat_002 parse_ok=False strict_ok=False full=3811.62 first=1520.27 tok=65 mask=0.0 fail=True reason=parse_failure,lt2_meaningful
+2026-12-23T08:21:17+09:00 A4_CONSTRAINED_PROGRESS n=5 backend=unconstrained mode=duo cap=64 sc=lat_001 parse_ok=False strict_ok=False full=3661.26 first=1425.18 tok=64 mask=0.0 fail=True reason=parse_failure,truncated
+2026-12-23T08:21:21+09:00 A4_CONSTRAINED_PROGRESS n=6 backend=unconstrained mode=duo cap=64 sc=lat_002 parse_ok=False strict_ok=False full=3682.46 first=1636.16 tok=64 mask=0.0 fail=True reason=parse_failure,truncated,lt2_meaningful
+2026-12-23T08:21:26+09:00 A4_CONSTRAINED_PROGRESS n=7 backend=unconstrained mode=duo cap=96 sc=lat_001 parse_ok=False strict_ok=False full=4952.1 first=2650.91 tok=87 mask=0.0 fail=True reason=parse_failure
+2026-12-23T08:21:30+09:00 A4_CONSTRAINED_PROGRESS n=8 backend=unconstrained mode=duo cap=96 sc=lat_002 parse_ok=False strict_ok=False full=4362.59 first=1589.05 tok=76 mask=0.0 fail=True reason=parse_failure
+2026-12-23T08:21:33+09:00 A4_CONSTRAINED_PROGRESS n=9 backend=xgrammar mode=single cap=64 sc=lat_001 parse_ok=True strict_ok=False full=2735.07 first=1157.33 tok=47 mask=20.09 fail=True reason=last_incomplete
+2026-12-23T08:21:36+09:00 A4_CONSTRAINED_PROGRESS n=10 backend=xgrammar mode=single cap=64 sc=lat_002 parse_ok=True strict_ok=False full=2656.22 first=962.51 tok=45 mask=18.15 fail=True reason=last_incomplete
+2026-12-23T08:21:38+09:00 A4_CONSTRAINED_PROGRESS n=11 backend=xgrammar mode=single cap=96 sc=lat_001 parse_ok=True strict_ok=True full=2710.71 first=1066.18 tok=45 mask=18.63 fail=False reason=
+2026-12-23T08:21:41+09:00 A4_CONSTRAINED_PROGRESS n=12 backend=xgrammar mode=single cap=96 sc=lat_002 parse_ok=True strict_ok=False full=2917.38 first=860.28 tok=51 mask=20.35 fail=True reason=last_incomplete
+2026-12-23T08:21:45+09:00 A4_CONSTRAINED_PROGRESS n=13 backend=xgrammar mode=duo cap=64 sc=lat_001 parse_ok=False strict_ok=False full=3600.89 first=1983.49 tok=64 mask=25.76 fail=True reason=parse_failure,truncated
+2026-12-23T08:21:48+09:00 A4_CONSTRAINED_PROGRESS n=14 backend=xgrammar mode=duo cap=64 sc=lat_002 parse_ok=False strict_ok=False full=3623.29 first=1077.94 tok=64 mask=26.16 fail=True reason=parse_failure,truncated
+2026-12-23T08:21:51+09:00 A4_CONSTRAINED_PROGRESS n=15 backend=xgrammar mode=duo cap=96 sc=lat_001 parse_ok=True strict_ok=False full=2746.84 first=2070.45 tok=47 mask=18.06 fail=True reason=last_incomplete
+2026-12-23T08:21:55+09:00 A4_CONSTRAINED_PROGRESS n=16 backend=xgrammar mode=duo cap=96 sc=lat_002 parse_ok=True strict_ok=True full=3370.55 first=968.17 tok=60 mask=23.77 fail=False reason=
+2026-12-23T08:21:57+09:00 A4_CONSTRAINED_PROGRESS n=17 backend=llguidance mode=single cap=64 sc=lat_001 parse_ok=True strict_ok=False full=2822.26 first=1176.57 tok=47 mask=38.47 fail=True reason=last_incomplete
+2026-12-23T08:22:00+09:00 A4_CONSTRAINED_PROGRESS n=18 backend=llguidance mode=single cap=64 sc=lat_002 parse_ok=True strict_ok=False full=2656.02 first=929.32 tok=45 mask=32.69 fail=True reason=last_incomplete
+2026-12-23T08:22:03+09:00 A4_CONSTRAINED_PROGRESS n=19 backend=llguidance mode=single cap=96 sc=lat_001 parse_ok=True strict_ok=True full=2661.64 first=1054.7 tok=45 mask=35.37 fail=False reason=
+2026-12-23T08:22:06+09:00 A4_CONSTRAINED_PROGRESS n=20 backend=llguidance mode=single cap=96 sc=lat_002 parse_ok=True strict_ok=False full=3004.52 first=915.28 tok=51 mask=39.29 fail=True reason=last_incomplete
+2026-12-23T08:22:09+09:00 A4_CONSTRAINED_PROGRESS n=21 backend=llguidance mode=duo cap=64 sc=lat_001 parse_ok=False strict_ok=False full=3647.62 first=2013.3 tok=64 mask=49.6 fail=True reason=parse_failure,truncated
+2026-12-23T08:22:13+09:00 A4_CONSTRAINED_PROGRESS n=22 backend=llguidance mode=duo cap=64 sc=lat_002 parse_ok=False strict_ok=False full=3634.76 first=1092.77 tok=64 mask=50.62 fail=True reason=parse_failure,truncated
+2026-12-23T08:22:16+09:00 A4_CONSTRAINED_PROGRESS n=23 backend=llguidance mode=duo cap=96 sc=lat_001 parse_ok=True strict_ok=False full=2731.89 first=2059.77 tok=47 mask=31.16 fail=True reason=last_incomplete
+2026-12-23T08:22:19+09:00 A4_CONSTRAINED_PROGRESS n=24 backend=llguidance mode=duo cap=96 sc=lat_002 parse_ok=True strict_ok=True full=3417.5 first=980.87 tok=60 mask=45.73 fail=False reason=
+2026-12-23T08:22:19+09:00 A4_CONSTRAINED_DONE rows=24 completed=True by_backend={"llguidance": {"n": 8, "parse_failure_rate": 0.25, "strict_success_rate": 0.25, "full_p95": 3643.119, "tokens_out_mean": 52.88}, "unconstrained": {"n": 8, "parse_failure_rate": 1.0, "strict_success_rate": 0.0, "full_p95": 4745.7715, "tokens_out_mean": 64.12}, "xgrammar": {"n": 8, "parse_failure_rate": 0.25, "strict_success_rate": 0.25, "full_p95": 3615.45, "tokens_out_mean": 52.88}}

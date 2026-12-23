@@ -1,0 +1,136 @@
+{
+  "schema": "engawa-a7-deepseek-run-meta-v1",
+  "updated_jst": "2026-12-23T12:09:38+09:00",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "agent": "engawa-dialogue",
+  "policy": "OpenCode Go existing subscription; no direct paid DeepSeek API; outputs research-only until training-use terms confirmed",
+  "scenarios_file": "..\\data\\scenarios_a7.jsonl",
+  "scenarios_total": 8,
+  "methods": [
+    "M",
+    "N",
+    "O",
+    "P",
+    "Q",
+    "R"
+  ],
+  "rows_total_in_file": 48,
+  "new_rows_this_run": 48,
+  "started_epoch": 1797995199.5655816,
+  "elapsed_seconds_this_run": 178.74,
+  "tokens_total_this_file": 87188,
+  "tokens_breakdown": {
+    "input": 70620,
+    "output": 4811,
+    "reasoning": 11757,
+    "cache_read": 184128,
+    "cache_write": 0
+  },
+  "by_method": {
+    "O": {
+      "n": 8,
+      "strict_parse": 5,
+      "timed_out": 0,
+      "lines_total": 20,
+      "tokens": 16779,
+      "wall_ms": [
+        40109.4,
+        18091.29,
+        21477.59,
+        17729.89,
+        13583.89,
+        21179.28,
+        18782.92,
+        13386.4
+      ]
+    },
+    "N": {
+      "n": 8,
+      "strict_parse": 6,
+      "timed_out": 0,
+      "lines_total": 23,
+      "tokens": 13307,
+      "wall_ms": [
+        42857.87,
+        14828.56,
+        21383.34,
+        16573.95,
+        12707.63,
+        19201.18,
+        17579.33,
+        18728.54
+      ]
+    },
+    "Q": {
+      "n": 8,
+      "strict_parse": 7,
+      "timed_out": 0,
+      "lines_total": 26,
+      "tokens": 12049,
+      "wall_ms": [
+        43906.16,
+        17645.0,
+        13639.09,
+        13598.96,
+        10849.52,
+        11011.17,
+        14779.48,
+        12207.6
+      ]
+    },
+    "R": {
+      "n": 8,
+      "strict_parse": 6,
+      "timed_out": 0,
+      "lines_total": 13,
+      "tokens": 10873,
+      "wall_ms": [
+        45327.04,
+        20069.13,
+        18613.81,
+        11260.49,
+        21772.91,
+        14804.55,
+        11581.25,
+        12595.43
+      ]
+    },
+    "P": {
+      "n": 8,
+      "strict_parse": 3,
+      "timed_out": 0,
+      "lines_total": 8,
+      "tokens": 20026,
+      "wall_ms": [
+        60001.28,
+        17971.53,
+        17407.49,
+        16762.71,
+        13330.18,
+        17381.35,
+        17651.88,
+        15478.32
+      ]
+    },
+    "M": {
+      "n": 8,
+      "strict_parse": 3,
+      "timed_out": 1,
+      "lines_total": 7,
+      "tokens": 14154,
+      "wall_ms": [
+        20635.58,
+        21195.44,
+        17162.15,
+        120610.05,
+        19688.36,
+        14017.58,
+        18281.91,
+        15725.22
+      ]
+    }
+  },
+  "workers": 6,
+  "timeout_s": 120.0,
+  "note": "Each call uses an isolated fresh OpenCode session in a clean temp workspace with tools denied; input is only the A7 scenario prompt. Token counts are from OpenCode step_finish events (available usage)."
+}

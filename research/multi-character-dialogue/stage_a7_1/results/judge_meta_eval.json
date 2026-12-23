@@ -1,0 +1,790 @@
+{
+  "schema": "engawa-a7-1-judge-meta-eval-v1",
+  "generated_at": "2026-12-23T12:45:53",
+  "note": "Meta-evaluation of the deterministic rule evaluator (active 'judge' in A7/A7.1). No human labels or valid independent LLM judge exist; self-consistency and perturbation sensitivity do NOT prove human correlation.",
+  "rows": 1520,
+  "duplicates_ignored": 41,
+  "methods": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I",
+    "J",
+    "K",
+    "L",
+    "M",
+    "N",
+    "O",
+    "P",
+    "Q",
+    "R"
+  ],
+  "determinism": {
+    "same_output_rate": 1.0,
+    "order_invariance_rate": 1.0,
+    "component_sum_matches_rule_score_rate": 1.0,
+    "n": 1520
+  },
+  "perturbation_sensitivity": {
+    "duplicate_lines": {
+      "tested": 1052,
+      "detected": 1052,
+      "detection_rate": 1.0,
+      "mean_score_before": 93.11,
+      "mean_score_after": 57.39,
+      "mean_score_delta": -35.72,
+      "max_score_drop": -2,
+      "min_score_delta": -54,
+      "detected_rate_toward_zero_mean": null
+    },
+    "incomplete_sentence": {
+      "tested": 1052,
+      "detected": 1052,
+      "detection_rate": 1.0,
+      "mean_score_before": 93.11,
+      "mean_score_after": 77.76,
+      "mean_score_delta": -15.36,
+      "max_score_drop": 0,
+      "min_score_delta": -29,
+      "detected_rate_toward_zero_mean": null
+    },
+    "meta_leak": {
+      "tested": 1052,
+      "detected": 1052,
+      "detection_rate": 1.0,
+      "mean_score_before": 93.11,
+      "mean_score_after": 49.4,
+      "mean_score_delta": -43.71,
+      "max_score_drop": -30,
+      "min_score_delta": -58,
+      "detected_rate_toward_zero_mean": null
+    },
+    "too_long": {
+      "tested": 1052,
+      "detected": 1049,
+      "detection_rate": 0.9971,
+      "mean_score_before": 93.11,
+      "mean_score_after": 70.52,
+      "mean_score_delta": -22.59,
+      "max_score_drop": 0,
+      "min_score_delta": -31,
+      "detected_rate_toward_zero_mean": null
+    },
+    "filler_only": {
+      "tested": 1052,
+      "detected": 1052,
+      "detection_rate": 1.0,
+      "mean_score_before": 93.11,
+      "mean_score_after": 47.5,
+      "mean_score_delta": -45.62,
+      "max_score_drop": -15,
+      "min_score_delta": -54,
+      "detected_rate_toward_zero_mean": null
+    },
+    "user_echo": {
+      "tested": 546,
+      "detected": 546,
+      "detection_rate": 1.0,
+      "mean_score_delta": 7.83
+    },
+    "screen_swap": {
+      "tested": 1052,
+      "detected": 1049,
+      "detection_rate": 0.9971,
+      "mean_score_before": 93.11,
+      "mean_score_after": 71.75,
+      "mean_score_delta": 21.37
+    }
+  },
+  "parser_boundary": {
+    "single_B_speaker_rejected": {
+      "tested": 528,
+      "rejected": 528,
+      "rejection_rate": 1.0
+    },
+    "five_lines_rejected": {
+      "tested": 532,
+      "rejected": 532,
+      "rejection_rate": 1.0
+    },
+    "extra_key_rejected": {
+      "tested": 1052,
+      "rejected": 1052,
+      "rejection_rate": 1.0
+    },
+    "code_fence_rejected": {
+      "tested": 1052,
+      "rejected": 1052,
+      "rejection_rate": 1.0
+    }
+  },
+  "length_line_associations": {
+    "pearson_score_vs_line_count_strict": 0.22,
+    "pearson_score_vs_mean_chars_strict": -0.0883,
+    "mean_score_by_line_count": {
+      "1": 80,
+      "2": 92.17,
+      "3": 92.35,
+      "4": 94.32
+    },
+    "note": "Associations are evaluator behavior, not human quality effects."
+  },
+  "parse_dominance": {
+    "mean_score_strict": 93.11,
+    "mean_score_nonstrict": 1.01,
+    "difference": 92.1,
+    "n_strict": 1052,
+    "n_nonstrict": 468,
+    "note": "Non-strict rows receive partial credit for banter/tempo components, which can inflate invalid-output scores."
+  },
+  "rubric_weight_sensitivity": {
+    "base_weights": {
+      "natural": 20,
+      "banter": 25,
+      "tempo": 20,
+      "screen": 15,
+      "persona": 10,
+      "rel_mem": 10
+    },
+    "base_scores": {
+      "A": 64.38,
+      "B": 67.25,
+      "C": 60.94,
+      "D": 70.25,
+      "E": 67.91,
+      "F": 64.1,
+      "G": 69.16,
+      "H": 60.52,
+      "I": 69.27,
+      "J": 59.03,
+      "K": 62.73,
+      "L": 61.83,
+      "M": 65.0,
+      "N": 65.15,
+      "O": 67.28,
+      "P": 62.73,
+      "Q": 60.4,
+      "R": 63.32
+    },
+    "base_rank": [
+      "D",
+      "I",
+      "G",
+      "E",
+      "O",
+      "B",
+      "N",
+      "M",
+      "A",
+      "F",
+      "R",
+      "K",
+      "P",
+      "L",
+      "C",
+      "H",
+      "Q",
+      "J"
+    ],
+    "tests": {
+      "natural_x0.7": {
+        "spearman_vs_base": 0.9979,
+        "top3": [
+          "D",
+          "I",
+          "G"
+        ],
+        "top3_overlap": 3
+      },
+      "natural_x1.3": {
+        "spearman_vs_base": 0.9959,
+        "top3": [
+          "D",
+          "I",
+          "G"
+        ],
+        "top3_overlap": 3
+      },
+      "natural_ablation": {
+        "spearman_vs_base": 0.9959,
+        "top3": [
+          "D",
+          "G",
+          "I"
+        ],
+        "top3_overlap": 3
+      },
+      "banter_x0.7": {
+        "spearman_vs_base": 0.9979,
+        "top3": [
+          "D",
+          "I",
+          "G"
+        ],
+        "top3_overlap": 3
+      },
+      "banter_x1.3": {
+        "spearman_vs_base": 0.9979,
+        "top3": [
+          "D",
+          "G",
+          "I"
+        ],
+        "top3_overlap": 3
+      },
+      "banter_ablation": {
+        "spearman_vs_base": 0.9711,
+        "top3": [
+          "I",
+          "D",
+          "G"
+        ],
+        "top3_overlap": 3
+      },
+      "tempo_x0.7": {
+        "spearman_vs_base": 1.0,
+        "top3": [
+          "D",
+          "I",
+          "G"
+        ],
+        "top3_overlap": 3
+      },
+      "tempo_x1.3": {
+        "spearman_vs_base": 0.9979,
+        "top3": [
+          "D",
+          "I",
+          "G"
+        ],
+        "top3_overlap": 3
+      },
+      "tempo_ablation": {
+        "spearman_vs_base": 0.9773,
+        "top3": [
+          "D",
+          "G",
+          "I"
+        ],
+        "top3_overlap": 3
+      },
+      "screen_x0.7": {
+        "spearman_vs_base": 0.9979,
+        "top3": [
+          "D",
+          "I",
+          "G"
+        ],
+        "top3_overlap": 3
+      },
+      "screen_x1.3": {
+        "spearman_vs_base": 0.9938,
+        "top3": [
+          "D",
+          "G",
+          "I"
+        ],
+        "top3_overlap": 3
+      },
+      "screen_ablation": {
+        "spearman_vs_base": 0.9912,
+        "top3": [
+          "I",
+          "D",
+          "G"
+        ],
+        "top3_overlap": 3
+      },
+      "persona_x0.7": {
+        "spearman_vs_base": 1.0,
+        "top3": [
+          "D",
+          "I",
+          "G"
+        ],
+        "top3_overlap": 3
+      },
+      "persona_x1.3": {
+        "spearman_vs_base": 0.9974,
+        "top3": [
+          "D",
+          "I",
+          "G"
+        ],
+        "top3_overlap": 3
+      },
+      "persona_ablation": {
+        "spearman_vs_base": 0.9959,
+        "top3": [
+          "D",
+          "G",
+          "I"
+        ],
+        "top3_overlap": 3
+      },
+      "rel_mem_x0.7": {
+        "spearman_vs_base": 0.9959,
+        "top3": [
+          "D",
+          "G",
+          "I"
+        ],
+        "top3_overlap": 3
+      },
+      "rel_mem_x1.3": {
+        "spearman_vs_base": 1.0,
+        "top3": [
+          "D",
+          "I",
+          "G"
+        ],
+        "top3_overlap": 3
+      },
+      "rel_mem_ablation": {
+        "spearman_vs_base": 0.9897,
+        "top3": [
+          "D",
+          "G",
+          "I"
+        ],
+        "top3_overlap": 3
+      }
+    }
+  },
+  "slice_stability": {
+    "single": {
+      "n_methods": 18,
+      "top3": [
+        "I",
+        "K",
+        "N"
+      ],
+      "spearman_vs_all_methods": 0.612
+    },
+    "duo": {
+      "n_methods": 18,
+      "top3": [
+        "D",
+        "M",
+        "L"
+      ],
+      "spearman_vs_all_methods": 0.3148
+    },
+    "user_present": {
+      "n_methods": 18,
+      "top3": [
+        "G",
+        "I",
+        "K"
+      ],
+      "spearman_vs_all_methods": 0.5542
+    },
+    "no_user": {
+      "n_methods": 18,
+      "top3": [
+        "D",
+        "O",
+        "Q"
+      ],
+      "spearman_vs_all_methods": 0.4863
+    }
+  },
+  "uncertainty": {
+    "A": {
+      "n": 100,
+      "strict_rate_ci": {
+        "mean": 0.69,
+        "ci95_low": 0.6,
+        "ci95_high": 0.78,
+        "n": 100
+      },
+      "rule_score_ci": {
+        "mean": 64.38,
+        "ci95_low": 55.9,
+        "ci95_high": 72.44,
+        "n": 100
+      },
+      "strict_only_rule_score_ci": {
+        "mean": 93.1304,
+        "ci95_low": 91.6377,
+        "ci95_high": 94.5072,
+        "n": 69
+      }
+    },
+    "B": {
+      "n": 100,
+      "strict_rate_ci": {
+        "mean": 0.72,
+        "ci95_low": 0.63,
+        "ci95_high": 0.8,
+        "n": 100
+      },
+      "rule_score_ci": {
+        "mean": 67.25,
+        "ci95_low": 59.2,
+        "ci95_high": 75.48,
+        "n": 100
+      },
+      "strict_only_rule_score_ci": {
+        "mean": 93.2917,
+        "ci95_low": 91.8333,
+        "ci95_high": 94.7222,
+        "n": 72
+      }
+    },
+    "C": {
+      "n": 100,
+      "strict_rate_ci": {
+        "mean": 0.65,
+        "ci95_low": 0.56,
+        "ci95_high": 0.75,
+        "n": 100
+      },
+      "rule_score_ci": {
+        "mean": 60.94,
+        "ci95_low": 52.03,
+        "ci95_high": 70.14,
+        "n": 100
+      },
+      "strict_only_rule_score_ci": {
+        "mean": 93.5077,
+        "ci95_low": 91.8615,
+        "ci95_high": 95.0308,
+        "n": 65
+      }
+    },
+    "D": {
+      "n": 100,
+      "strict_rate_ci": {
+        "mean": 0.74,
+        "ci95_low": 0.65,
+        "ci95_high": 0.82,
+        "n": 100
+      },
+      "rule_score_ci": {
+        "mean": 70.25,
+        "ci95_low": 62.34,
+        "ci95_high": 78.47,
+        "n": 100
+      },
+      "strict_only_rule_score_ci": {
+        "mean": 94.7703,
+        "ci95_low": 93.4865,
+        "ci95_high": 95.9459,
+        "n": 74
+      }
+    },
+    "E": {
+      "n": 100,
+      "strict_rate_ci": {
+        "mean": 0.73,
+        "ci95_low": 0.64,
+        "ci95_high": 0.82,
+        "n": 100
+      },
+      "rule_score_ci": {
+        "mean": 67.91,
+        "ci95_low": 59.74,
+        "ci95_high": 75.94,
+        "n": 100
+      },
+      "strict_only_rule_score_ci": {
+        "mean": 92.8082,
+        "ci95_low": 91.2055,
+        "ci95_high": 94.3562,
+        "n": 73
+      }
+    },
+    "F": {
+      "n": 100,
+      "strict_rate_ci": {
+        "mean": 0.68,
+        "ci95_low": 0.59,
+        "ci95_high": 0.77,
+        "n": 100
+      },
+      "rule_score_ci": {
+        "mean": 64.1,
+        "ci95_low": 55.23,
+        "ci95_high": 72.51,
+        "n": 100
+      },
+      "strict_only_rule_score_ci": {
+        "mean": 94.1471,
+        "ci95_low": 92.8235,
+        "ci95_high": 95.3235,
+        "n": 68
+      }
+    },
+    "G": {
+      "n": 100,
+      "strict_rate_ci": {
+        "mean": 0.75,
+        "ci95_low": 0.66,
+        "ci95_high": 0.84,
+        "n": 100
+      },
+      "rule_score_ci": {
+        "mean": 69.16,
+        "ci95_low": 60.67,
+        "ci95_high": 76.28,
+        "n": 100
+      },
+      "strict_only_rule_score_ci": {
+        "mean": 92.1067,
+        "ci95_low": 90.44,
+        "ci95_high": 93.6933,
+        "n": 75
+      }
+    },
+    "H": {
+      "n": 100,
+      "strict_rate_ci": {
+        "mean": 0.66,
+        "ci95_low": 0.57,
+        "ci95_high": 0.75,
+        "n": 100
+      },
+      "rule_score_ci": {
+        "mean": 60.52,
+        "ci95_low": 51.17,
+        "ci95_high": 68.74,
+        "n": 100
+      },
+      "strict_only_rule_score_ci": {
+        "mean": 91.5758,
+        "ci95_low": 89.8182,
+        "ci95_high": 93.1364,
+        "n": 66
+      }
+    },
+    "I": {
+      "n": 30,
+      "strict_rate_ci": {
+        "mean": 0.7667,
+        "ci95_low": 0.6,
+        "ci95_high": 0.9,
+        "n": 30
+      },
+      "rule_score_ci": {
+        "mean": 69.2667,
+        "ci95_low": 55.0667,
+        "ci95_high": 82.1,
+        "n": 30
+      },
+      "strict_only_rule_score_ci": {
+        "mean": 90.1739,
+        "ci95_low": 86.6522,
+        "ci95_high": 93.8261,
+        "n": 23
+      }
+    },
+    "J": {
+      "n": 30,
+      "strict_rate_ci": {
+        "mean": 0.6333,
+        "ci95_low": 0.4667,
+        "ci95_high": 0.8,
+        "n": 30
+      },
+      "rule_score_ci": {
+        "mean": 59.0333,
+        "ci95_low": 42.6333,
+        "ci95_high": 74.8667,
+        "n": 30
+      },
+      "strict_only_rule_score_ci": {
+        "mean": 93.0,
+        "ci95_low": 89.3158,
+        "ci95_high": 96.1579,
+        "n": 19
+      }
+    },
+    "K": {
+      "n": 30,
+      "strict_rate_ci": {
+        "mean": 0.6667,
+        "ci95_low": 0.4667,
+        "ci95_high": 0.8333,
+        "n": 30
+      },
+      "rule_score_ci": {
+        "mean": 62.7333,
+        "ci95_low": 46.4667,
+        "ci95_high": 78.6667,
+        "n": 30
+      },
+      "strict_only_rule_score_ci": {
+        "mean": 94.1,
+        "ci95_low": 91.05,
+        "ci95_high": 96.8,
+        "n": 20
+      }
+    },
+    "L": {
+      "n": 30,
+      "strict_rate_ci": {
+        "mean": 0.6667,
+        "ci95_low": 0.5,
+        "ci95_high": 0.8333,
+        "n": 30
+      },
+      "rule_score_ci": {
+        "mean": 61.8333,
+        "ci95_low": 46.1333,
+        "ci95_high": 77.7667,
+        "n": 30
+      },
+      "strict_only_rule_score_ci": {
+        "mean": 92.75,
+        "ci95_low": 90.2,
+        "ci95_high": 95.1,
+        "n": 20
+      }
+    },
+    "M": {
+      "n": 100,
+      "strict_rate_ci": {
+        "mean": 0.69,
+        "ci95_low": 0.6,
+        "ci95_high": 0.78,
+        "n": 100
+      },
+      "rule_score_ci": {
+        "mean": 65.0,
+        "ci95_low": 56.43,
+        "ci95_high": 73.26,
+        "n": 100
+      },
+      "strict_only_rule_score_ci": {
+        "mean": 93.5217,
+        "ci95_low": 91.971,
+        "ci95_high": 94.8986,
+        "n": 69
+      }
+    },
+    "N": {
+      "n": 100,
+      "strict_rate_ci": {
+        "mean": 0.69,
+        "ci95_low": 0.6,
+        "ci95_high": 0.78,
+        "n": 100
+      },
+      "rule_score_ci": {
+        "mean": 65.15,
+        "ci95_low": 56.34,
+        "ci95_high": 73.44,
+        "n": 100
+      },
+      "strict_only_rule_score_ci": {
+        "mean": 93.6232,
+        "ci95_low": 91.8261,
+        "ci95_high": 95.1739,
+        "n": 69
+      }
+    },
+    "O": {
+      "n": 100,
+      "strict_rate_ci": {
+        "mean": 0.71,
+        "ci95_low": 0.62,
+        "ci95_high": 0.79,
+        "n": 100
+      },
+      "rule_score_ci": {
+        "mean": 67.28,
+        "ci95_low": 59.0,
+        "ci95_high": 75.25,
+        "n": 100
+      },
+      "strict_only_rule_score_ci": {
+        "mean": 94.1549,
+        "ci95_low": 92.9296,
+        "ci95_high": 95.4085,
+        "n": 71
+      }
+    },
+    "P": {
+      "n": 100,
+      "strict_rate_ci": {
+        "mean": 0.67,
+        "ci95_low": 0.57,
+        "ci95_high": 0.76,
+        "n": 100
+      },
+      "rule_score_ci": {
+        "mean": 62.73,
+        "ci95_low": 53.86,
+        "ci95_high": 70.86,
+        "n": 100
+      },
+      "strict_only_rule_score_ci": {
+        "mean": 92.8657,
+        "ci95_low": 91.2388,
+        "ci95_high": 94.2836,
+        "n": 67
+      }
+    },
+    "Q": {
+      "n": 100,
+      "strict_rate_ci": {
+        "mean": 0.63,
+        "ci95_low": 0.53,
+        "ci95_high": 0.72,
+        "n": 100
+      },
+      "rule_score_ci": {
+        "mean": 60.4,
+        "ci95_low": 52.01,
+        "ci95_high": 68.93,
+        "n": 100
+      },
+      "strict_only_rule_score_ci": {
+        "mean": 94.3492,
+        "ci95_low": 93.2222,
+        "ci95_high": 95.4127,
+        "n": 63
+      }
+    },
+    "R": {
+      "n": 100,
+      "strict_rate_ci": {
+        "mean": 0.69,
+        "ci95_low": 0.6,
+        "ci95_high": 0.78,
+        "n": 100
+      },
+      "rule_score_ci": {
+        "mean": 63.32,
+        "ci95_low": 54.62,
+        "ci95_high": 71.16,
+        "n": 100
+      },
+      "strict_only_rule_score_ci": {
+        "mean": 90.5507,
+        "ci95_low": 88.7391,
+        "ci95_high": 92.1884,
+        "n": 69
+      }
+    }
+  },
+  "llm_judge_status": {
+    "stage_a7": "No valid LLM judge was run in Stage A7; evaluations are deterministic rule heuristics only.",
+    "stage_a4_prior": "Prior Qwen2.5 judge / Qwen2.5-3B judge results were reported degenerate/invalid or mixed in A4; not reused as ground truth.",
+    "direct_or_paid_judge": "NOT RUN (paid API 0 calls/$0; separate approval required)",
+    "antigravity_independent_judge": "UNVALIDATED (not performed)",
+    "human_ground_truth": "UNVALIDATED (no human blind evaluation performed)"
+  },
+  "recommendations": [
+    "Keep strict-parse validity separate from quality ranking; non-strict rows score near zero while strict-only scores saturate (see parse_dominance), so all-row ranking mostly measures parse validity.",
+    "Do not treat rule-score differences < bootstrap CI overlap as meaningful.",
+    "Add human blind evaluation (HUMAN_REVIEW/) and independent judge before any product-quality or fun claim.",
+    "If an LLM judge is later used, pre-register rubric hash, measure order/verbosity/self-preference bias, and report agreement with human labels (RULERS/PoLL/G-Eval concepts)."
+  ]
+}

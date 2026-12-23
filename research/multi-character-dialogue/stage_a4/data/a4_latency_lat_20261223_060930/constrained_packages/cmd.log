@@ -1,0 +1,55 @@
+2026-12-23T06:20:50+09:00 A4_CONSTRAINED_PROBE {"xgrammar": {"installed": true, "version": "unknown", "install_attempted": true, "error": null, "install_rc": 0, "install_tail": "\n"}, "llguidance": {"installed": true, "version": "1.11.0", "install_attempted": true, "error": null, "install_rc": 0, "install_tail": "\n"}}
+2026-12-23T06:20:57+09:00 A4_CONSTRAINED_MODEL_READY load_s=5.72 gpu=NVIDIA L4 dtype=torch.bfloat16 backends=['unconstrained', 'xgrammar', 'llguidance'] skipped=[]
+2026-12-23T06:20:57+09:00 A4_CONSTRAINED_PREPARED backend=unconstrained mode=single prepare_ms=0.0
+2026-12-23T06:20:58+09:00 A4_CONSTRAINED_PREPARED backend=xgrammar mode=single prepare_ms=744.75
+2026-12-23T06:21:00+09:00 A4_CONSTRAINED_PREPARED backend=llguidance mode=single prepare_ms=1653.15
+2026-12-23T06:21:00+09:00 A4_CONSTRAINED_PREPARED backend=unconstrained mode=duo prepare_ms=0.0
+2026-12-23T06:21:01+09:00 A4_CONSTRAINED_PREPARED backend=xgrammar mode=duo prepare_ms=810.55
+2026-12-23T06:21:02+09:00 A4_CONSTRAINED_PREPARED backend=llguidance mode=duo prepare_ms=1788.56
+2026-12-23T06:21:08+09:00 A4_CONSTRAINED_WARMUP backend=xgrammar mode=single mask_ms=4395.42 full_ms=5243.59
+2026-12-23T06:21:08+09:00 A4_CONSTRAINED_WARMUP backend=xgrammar mode=duo mask_ms=2.89 full_ms=469.39
+2026-12-23T06:21:12+09:00 A4_CONSTRAINED_WARMUP backend=llguidance mode=single mask_ms=3100.2 full_ms=3553.89
+2026-12-23T06:21:12+09:00 A4_CONSTRAINED_WARMUP backend=llguidance mode=duo mask_ms=4.56 full_ms=463.62
+2026-12-23T06:21:16+09:00 A4_CONSTRAINED_PROGRESS n=1 backend=unconstrained mode=single cap=64 sc=lat_001 parse_ok=False strict_ok=False full=3618.57 first=3409.79 tok=64 mask=0.0 fail=True reason=parse_failure,truncated
+2026-12-23T06:21:17+09:00 A4_CONSTRAINED_PROGRESS n=2 backend=unconstrained mode=single cap=64 sc=lat_002 parse_ok=False strict_ok=False full=1473.65 first=1306.12 tok=26 mask=0.0 fail=True reason=parse_failure,lt2_meaningful
+2026-12-23T06:21:21+09:00 A4_CONSTRAINED_PROGRESS n=3 backend=unconstrained mode=single cap=96 sc=lat_001 parse_ok=False strict_ok=False full=3663.07 first=3401.04 tok=67 mask=0.0 fail=True reason=parse_failure
+2026-12-23T06:21:24+09:00 A4_CONSTRAINED_PROGRESS n=4 backend=unconstrained mode=single cap=96 sc=lat_002 parse_ok=False strict_ok=False full=3535.87 first=1389.92 tok=65 mask=0.0 fail=True reason=parse_failure,lt2_meaningful
+2026-12-23T06:21:28+09:00 A4_CONSTRAINED_PROGRESS n=5 backend=unconstrained mode=duo cap=64 sc=lat_001 parse_ok=False strict_ok=False full=3505.53 first=1354.21 tok=64 mask=0.0 fail=True reason=parse_failure,truncated
+2026-12-23T06:21:31+09:00 A4_CONSTRAINED_PROGRESS n=6 backend=unconstrained mode=duo cap=64 sc=lat_002 parse_ok=False strict_ok=False full=3455.96 first=1558.64 tok=64 mask=0.0 fail=True reason=parse_failure,truncated,lt2_meaningful
+2026-12-23T06:21:36+09:00 A4_CONSTRAINED_PROGRESS n=7 backend=unconstrained mode=duo cap=96 sc=lat_001 parse_ok=False strict_ok=False full=4680.9 first=2483.9 tok=87 mask=0.0 fail=True reason=parse_failure
+2026-12-23T06:21:40+09:00 A4_CONSTRAINED_PROGRESS n=8 backend=unconstrained mode=duo cap=96 sc=lat_002 parse_ok=False strict_ok=False full=4083.37 first=1516.13 tok=76 mask=0.0 fail=True reason=parse_failure
+2026-12-23T06:21:43+09:00 A4_CONSTRAINED_PROGRESS n=9 backend=xgrammar mode=single cap=64 sc=lat_001 parse_ok=True strict_ok=False full=2679.86 first=1104.71 tok=47 mask=19.19 fail=True reason=last_incomplete
+2026-12-23T06:21:45+09:00 A4_CONSTRAINED_PROGRESS n=10 backend=xgrammar mode=single cap=64 sc=lat_002 parse_ok=True strict_ok=False full=2563.94 first=899.55 tok=45 mask=17.11 fail=True reason=last_incomplete
+2026-12-23T06:21:48+09:00 A4_CONSTRAINED_PROGRESS n=11 backend=xgrammar mode=single cap=96 sc=lat_001 parse_ok=True strict_ok=True full=2489.35 first=1006.51 tok=45 mask=16.02 fail=False reason=
+2026-12-23T06:21:51+09:00 A4_CONSTRAINED_PROGRESS n=12 backend=xgrammar mode=single cap=96 sc=lat_002 parse_ok=True strict_ok=False full=2758.98 first=810.13 tok=51 mask=17.91 fail=True reason=last_incomplete
+2026-12-23T06:21:54+09:00 A4_CONSTRAINED_PROGRESS n=13 backend=xgrammar mode=duo cap=64 sc=lat_001 parse_ok=False strict_ok=False full=3460.58 first=1879.35 tok=64 mask=23.53 fail=True reason=parse_failure,truncated
+2026-12-23T06:21:58+09:00 A4_CONSTRAINED_PROGRESS n=14 backend=xgrammar mode=duo cap=64 sc=lat_002 parse_ok=False strict_ok=False full=3464.18 first=1040.4 tok=64 mask=24.88 fail=True reason=parse_failure,truncated
+2026-12-23T06:22:00+09:00 A4_CONSTRAINED_PROGRESS n=15 backend=xgrammar mode=duo cap=96 sc=lat_001 parse_ok=True strict_ok=False full=2691.37 first=1989.29 tok=47 mask=17.21 fail=True reason=last_incomplete
+2026-12-23T06:22:04+09:00 A4_CONSTRAINED_PROGRESS n=16 backend=xgrammar mode=duo cap=96 sc=lat_002 parse_ok=True strict_ok=True full=3285.38 first=926.72 tok=60 mask=22.66 fail=False reason=
+2026-12-23T06:22:06+09:00 A4_CONSTRAINED_PROGRESS n=17 backend=llguidance mode=single cap=64 sc=lat_001 parse_ok=True strict_ok=False full=2667.89 first=1132.47 tok=47 mask=35.49 fail=True reason=last_incomplete
+2026-12-23T06:22:09+09:00 A4_CONSTRAINED_PROGRESS n=18 backend=llguidance mode=single cap=64 sc=lat_002 parse_ok=True strict_ok=False full=2558.67 first=920.11 tok=45 mask=31.97 fail=True reason=last_incomplete
+2026-12-23T06:22:11+09:00 A4_CONSTRAINED_PROGRESS n=19 backend=llguidance mode=single cap=96 sc=lat_001 parse_ok=True strict_ok=True full=2542.07 first=992.78 tok=45 mask=31.8 fail=False reason=
+2026-12-23T06:22:14+09:00 A4_CONSTRAINED_PROGRESS n=20 backend=llguidance mode=single cap=96 sc=lat_002 parse_ok=True strict_ok=False full=2852.4 first=822.99 tok=51 mask=36.78 fail=True reason=last_incomplete
+2026-12-23T06:22:18+09:00 A4_CONSTRAINED_PROGRESS n=21 backend=llguidance mode=duo cap=64 sc=lat_001 parse_ok=False strict_ok=False full=3524.69 first=1954.83 tok=64 mask=48.49 fail=True reason=parse_failure,truncated
+2026-12-23T06:22:21+09:00 A4_CONSTRAINED_PROGRESS n=22 backend=llguidance mode=duo cap=64 sc=lat_002 parse_ok=False strict_ok=False full=3511.24 first=1045.55 tok=64 mask=49.41 fail=True reason=parse_failure,truncated
+2026-12-23T06:22:24+09:00 A4_CONSTRAINED_PROGRESS n=23 backend=llguidance mode=duo cap=96 sc=lat_001 parse_ok=True strict_ok=False full=2606.54 first=1967.4 tok=47 mask=29.57 fail=True reason=last_incomplete
+2026-12-23T06:22:27+09:00 A4_CONSTRAINED_PROGRESS n=24 backend=llguidance mode=duo cap=96 sc=lat_002 parse_ok=True strict_ok=True full=3285.98 first=942.74 tok=60 mask=42.86 fail=False reason=
+2026-12-23T06:22:27+09:00 A4_CONSTRAINED_DONE rows=24 completed=True by_backend={"llguidance": {"n": 8, "parse_failure_rate": 0.25, "strict_success_rate": 0.25, "full_p95": 3519.9825, "tokens_out_mean": 52.88}, "unconstrained": {"n": 8, "parse_failure_rate": 1.0, "strict_success_rate": 0.0, "full_p95": 4471.764499999999, "tokens_out_mean": 64.12}, "xgrammar": {"n": 8, "parse_failure_rate": 0.25, "strict_success_rate": 0.25, "full_p95": 3462.92, "tokens_out_mean": 52.88}}
+
+---STDERR---
+
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/311 [00:00<00:49,  6.30it/s]
+Loading weights:   1%|          | 2/311 [00:00<00:49,  6.26it/s]
+Loading weights:   7%|▋         | 21/311 [00:00<00:04, 69.46it/s]
+Loading weights:  18%|█▊        | 56/311 [00:00<00:01, 161.37it/s]
+Loading weights:  30%|██▉       | 92/311 [00:00<00:00, 220.28it/s]
+Loading weights:  41%|████      | 126/311 [00:00<00:00, 251.44it/s]
+Loading weights:  51%|█████▏    | 160/311 [00:00<00:00, 274.33it/s]
+Loading weights:  63%|██████▎   | 197/311 [00:00<00:00, 301.62it/s]
+Loading weights:  75%|███████▍  | 232/311 [00:01<00:00, 315.05it/s]
+Loading weights:  86%|████████▌ | 266/311 [00:01<00:00, 321.62it/s]
+Loading weights:  97%|█████████▋| 301/311 [00:01<00:00, 325.30it/s]
+Loading weights: 100%|██████████| 311/311 [00:01<00:00, 244.39it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] `past_key_values`/`cache_params` are deprecated. Use `cache` instead.

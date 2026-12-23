@@ -1,6 +1,6 @@
 {
   "schema": "engawa-goal-registry-v1",
-  "updated": "2026-12-23T12:01:21+09:00",
+  "updated": "2026-12-23T12:48:49+09:00",
   "branch": "research/multi-character-dialogue",
   "base_commit": "aa8073f73dda28f78c8db049116c9b6f2c671ed0",
   "status_values": [
@@ -26,11 +26,11 @@
     {
       "id": "G19",
       "title": "DeepSeek-first real-time companion conversation research (Stage A7)",
-      "status": "RESEARCHING",
+      "status": "IMPLEMENTED",
       "priority": "TOP",
       "owner": "Stage A7 DeepSeek-first dialogue research",
       "achievement_criteria": "Using T3/OpenCode Go opencode-go/deepseek-v4.1-flash in isolated conversation-only sessions (no dev/tool/repo/history contamination), generate actual Japanese single and duo dialogue/game commentary across shared observed-only scenes, compare prompt methods A-H and output formats/caps, preserve early inspectable samples, evaluate strict parse/semantic completeness/screen grounding/user reply/repetition/humor/persona/memory with independent/rule/human levels separated, measure API call/token efficiency and T3/OpenCode wall time (not direct API speed), and keep final 2-3s product target UNVERIFIED until direct DeepSeek API is separately approved. GPU only for M1-M9 lightweight judgment/control model comparisons/learning on device-available features with existing baselines; no additional API; adopt only on improvement. A6 data held pending rights; no paid API/main merge.",
-      "current_measurement": "Stage A7: 920 unique actual DeepSeek rows (100 scenes x A-H + I-L subset), tokens=1653888; rule-only eval (not human/independent), T3 wall not direct API; GPU T4 weak-label 5 models 0.07 CU; Android host-JVM parser parity; direct API 0/$0 UNVERIFIED.",
+      "current_measurement": "Stage A7.1: A7 920 unique + retry waste 109985 tokens; A7.1 M-R full 600 rows/1031394 tokens + pilot/corrupted pilot 186371 tokens; total measured 9103688 / 1e9; rule-only eval over A-R (human blind & Antigravity independent judge unvalidated); state-machine recovery replay + screen decoy audit + judge meta-eval + dynamic policy simulation; host CPU micro-model reproducibility (weak-label); GPU cumulative 30.32/80 CU, balance 240.75, active 0, registry runnable 0; direct paid API 0 calls/$0 UNVERIFIED; Android device E2E UNVERIFIED.",
       "comparison_baseline": "A4-LAT-001/002 local Qwen3-4B/1.7B 4bit L4 baselines (negative overall targets; custom format partial); A3/A6 prompt styles; existing spontaneous speech gate and PSD emotion models (Method F) for M1-M9 baselines.",
       "evidence_files": [
         "DEEPSEEK_FIRST_RESEARCH_POLICY.md",
@@ -46,18 +46,36 @@
         "stage_a7/DEEPSEEK_EXPERIMENT_REPORT.md",
         "stage_a7/DEEPSEEK_TERMS_CHECK.md",
         "stage_a7/FINAL_REPORT.md",
-        "stage_a7/data/scenarios_a7.jsonl"
+        "stage_a7/data/scenarios_a7.jsonl",
+        "stage_a7_1/FINAL_REPORT.md",
+        "stage_a7_1/README.md",
+        "stage_a7_1/results/prompt_metrics.json",
+        "stage_a7_1/MODEL_COMPARISON.csv",
+        "stage_a7_1/FAILURE_CASES.json",
+        "stage_a7_1/results/conversation_recovery.json",
+        "stage_a7_1/results/screen_grounding.json",
+        "stage_a7_1/results/judge_meta_eval.json",
+        "stage_a7_1/results/dynamic_batch_policy.json",
+        "stage_a7_1/results/on_device_micro.json",
+        "stage_a7_1/EXPERIMENT_REGISTRY.json",
+        "stage_a7_1/GPU_DUPLICATION_ROOT_CAUSE.md",
+        "stage_a7_1/OSS_TECHNOLOGY_AUDIT.md",
+        "stage_a7_1/HUMAN_REVIEW/blind_sheet_A7_1.csv",
+        "stage_a7_1/ANDROID_INTEGRATION_HANDOFF.md",
+        "stage_a7_1/ANTIGRAVITY_HANDOFF.md"
       ],
       "unresolved_problems": [
-        "FALLBACK EVALUATOR: Antigravity was unavailable because its quota was exhausted; this evaluation is an explicit fallback using opencode-go/deepseek-v4.1-flash.",
-        "G19 is not achieved. The research turn performed no new model generations and only audited committed 12-scene pilot artifacts; the required full 100-scene x A-H expansion, human blind evaluation, independent Antigravity judge, direct DeepSeek API latency/cost/cache measurement, and 2-3s product-target verification are all still missing or unverified.",
-        "Evidence and reproducibility are genuine: commit 8b855020 on t3/g19-cpu-research-retry adds the report, audit JSON, stdlib-only script, and tests; the script contains no network/API/GPU/model calls, its output matches the committed audit JSON, input hashes match, and 14/14 unit tests pass.",
-        "The audit's substantive metric-validity findings are supported by the committed failure records: strict-parse 55/96 differs from the narrative 58/96 and duplicates 8 differs from stored 0; empty_silence conflates 26 empty parse failures with 12 strict zero-line rows; parsed-only meta_leak misses 6 meta-prose plus 1 system-prompt leak in failure records; all-attempt denominators depress conditional quality rates.",
-        "The conditional quality figures are derived from stored aggregate rates and the 48 failure cases, not independently recomputed from all 96 raw generations. The raw pilot JSONL (deepseek_pilot12.jsonl) is absent, so exact per-row verification of strict successes, parsed-line counts, and meta leakage is impossible; these numbers should be labeled derived diagnostics rather than a complete raw-data re-evaluation.",
-        "No new speed evidence exists. Existing OpenCode wall-time P50/P95 measurements include agent/server overhead and are not direct API or request-start-to-full-generation measurements; CPU-only audit/re-simulation cannot establish speed or the 2-3s target.",
-        "Minor documentation inconsistency: A7_CPU_RETRY_REPORT.md says 13/13 tests, while the committed test suite actually has 14 tests and passes 14/14; the turn result correctly reports 14/14."
+        "Fallback evaluator recorded: Antigravity was unavailable because its quota was exhausted; this evaluation was performed with opencode-go/deepseek-v4.1-flash. The evaluator uses the same model family as the audited research, so independence is limited; I verified files and reran read-only tests rather than relying on the self-report.",
+        "Evidence exists and is committed: e9b90f76 on t3/g19-cpu-research-retry-1 adds only four audit files relative to 4acc15f1 (report, audit JSON, stdlib script, unit-test file); the worktree is clean. All five pinned input SHA-256 values and byte sizes match the actual files.",
+        "Scope and stored-metric reproduction are verified independently: raw lines=961, latest-wins rows=920 (100 each A-H; 30 each I-L), duplicates=41, scenarios=100, failure cases=450, tokens=1,653,888; evaluator aggregates match stored a7_metrics.json exactly and the 17 tests pass. The existing ResourceWarning for an unclosed scenarios file is non-fatal.",
+        "The core metric-validity findings are supported at the rule/structure level: all stored meta_leak_rate values are 0.0; every non-strict row has zero parsed lines; stored empty_silence_rate equals 1-strict_parse_rate exactly for each method and overall (0.30); and the reported all-attempt versus strict-conditional quality gap is real. This verifies that stored 'silence' and 'meta leak' summaries cannot be read at face value.",
+        "Limitation retained: the 82 raw leak/meta rows come from deterministic regex/structure heuristics and were not human-adjudicated, and intended silence cannot be inferred from parsed-line counts. The report explicitly discloses both limits, so the 82-row figure should be treated as an audit diagnostic rather than a human-rated contamination count.",
+        "Budget and scope boundary are consistent with the evidence: the commit adds no raw generation outputs, input hashes are unchanged, and the audit/test scripts contain no network, API, model, GPU, or subprocess calls. This supports the claim of a CPU-only post-hoc retry with zero new generations/GPU/paid API.",
+        "G19 is genuinely not achieved. HUMAN_EVALUATION.md states human blind evaluation is UNVERIFIED; the independent Antigravity judge is unavailable; direct DeepSeek API TTFT/full/usage/cache/cost was not measured (0 calls/$0) and the 2-3s product target is unverified; Android real-device E2E is absent. Existing T3/OpenCode wall times include agent/server overhead and cannot serve as direct API or product-speed proof.",
+        "Minor ledger gap: the canonical GOAL_REGISTRY.json and RESEARCH_STATE.json were not updated by this commit and still describe the earlier 96-row pilot audit. The report states ledger updates are workflow-owned; this does not affect G19 status but should be reconciled when adopting the new contract.",
+        "Stage A7.1 still UNVALIDATED/UNVERIFIED: human blind evaluation not performed (HUMAN_REVIEW scores blank), Antigravity independent judge not performed, direct DeepSeek API 0 calls/$0 (separate approval), Android/Motorola device E2E and PSD regression not run, OpenCode Go/DeepSeek training-use terms and A6 rights unresolved; GPU runnable experiments 0."
       ],
-      "next_experiment": "Owner/independent validation: direct API approval for TTFT/full/usage/cache/cost; human blind eval + Antigravity Neon; Android device E2E with T3ExpressionBridge/PSD regression; terms-confirmed DeepSeek-label distillation comparison; strict parse improvements + 100-scene A-L rerun.",
+      "next_experiment": "Accept this as a valid intermediate audit, keep G19 RESEARCHING with achieved=false, and adopt the split attempt_outcome + intended_silence + all-attempt/strict-conditional metric contract in the Stage A7 report builder and canonical state ledgers. Then pursue only separately scoped/gated work: bounded raw-data generation or recovery if required, human blind evaluation, an independent judge, direct DeepSeek API latency/cost/cache measurement, and Android real-device E2E. Do not claim 2-3s speed or G19 completion until those measurements exist.",
       "budget": {
         "gpu_cu_cap": 80,
         "reserve_min_cu": 30,
@@ -541,6 +559,14 @@
         "gpu_cu_planned": 2,
         "tokens_planned": 300000
       }
+    },
+    {
+      "id": "G20",
+      "title": "Stage A7.2: DeepSeek conversation UX quality/format stabilization/user response/single+banter, GPU control-model improvements, realistic API cost, latency optimization, direct-API preparation, Android candidate",
+      "status": "RESEARCHING",
+      "created": "2026-12-23T12:40:02+09:00",
+      "current_measurement": "Stage A7.2 completed actual DeepSeek experiments (user 61, formats 48, single 12, banter 24, retry 16 = 161 rows/389326 tokens), failure root-cause taxonomy (A7 920 rows), GPU T4 improvement study (0.08 CU), realistic API cost/long-session simulation, Android host-JVM candidate, human-eval UI, direct-API dry-run adapter. Human/independent/direct-API/device E2E UNVERIFIED; paid API 0/$0.",
+      "next_experiment": "Owner-approved direct API pilot (<=10 JPY first) using adapter; human blind ratings; Android device E2E; retry/prompt iteration for >=99.5% format and >=98% explicit-question response; terms-confirmed real-label distillation."
     }
   ],
   "a4_progress": {

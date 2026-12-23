@@ -1,0 +1,37 @@
+{
+  "schema": "engawa-a4-e2-meta-v1",
+  "started_jst": "2026-12-23T06:17:18+09:00",
+  "model": "Qwen/Qwen3-4B",
+  "gpu": "NVIDIA L4",
+  "dtype": "torch.bfloat16",
+  "torch": "2.14.1+cu130",
+  "transformers": "5.24.1",
+  "load_seconds": 7.15,
+  "methods": [
+    "A",
+    "B",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I"
+  ],
+  "modes": [
+    "duo",
+    "single"
+  ],
+  "scenario_ids": [
+    "lat_001",
+    "lat_002",
+    "lat_003",
+    "lat_009"
+  ],
+  "cap": 64,
+  "event_ms": 600.0,
+  "parallel_playback_ms": 1500.0,
+  "timeout_s": 8.0,
+  "temperature": 0.75,
+  "top_p": 0.9,
+  "note": "Real OSS model calls; synthetic event/playback timing is explicit. C prefetch trace: turn1 done -> prefetch turn2 during turn1 display; stable vs screen_change at turn1 display end. H/I/J: paper arXiv:2606.13322-style buffered parallel candidates with Latest/Oldest/Random selection; single-GPU candidate calls are serialized (not true concurrent inference)."
+}
