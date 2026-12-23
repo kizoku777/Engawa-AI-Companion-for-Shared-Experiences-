@@ -1,0 +1,93 @@
+{
+  "alternative_method": "CPU-only deterministic post-hoc metric-contract audit and combined-configuration ceiling analysis over committed Stage A7.2 DeepSeek generations; no new generations, GPU, or paid API.",
+  "analysis_version": "a73-1",
+  "conclusion": "Combining the best measured user-priority prompt, line format, and one same-prompt retry does not reach the G19 targets: best raw format 75.0% becomes 85.9% with one retry and 92.1% with two retries at the measured 43.75% retry recovery; best normalized format 87.5% becomes 93.0% with one retry. User-priority all-attempt refined reply (59.0%) is projected to about 75.8% with one retry; its unlimited-retry ceiling is the measured strict-conditional quality 97.3% < 98%, so 98% also requires conditional-quality improvement beyond parse recovery. Reaching 99.5% format success needs base strict >=99.11% before one measured-rate retry (or >=98.42% before two; 7 / 6 extra retries at measured rate even from best raw/normalized base), far above 75-87.5%; more retries alone are not a practical fix.",
+  "measured_inputs": {
+    "format_best_normalized": {
+      "format": "json_full",
+      "rate": 0.875
+    },
+    "format_best_raw": {
+      "formats": [
+        "json_full",
+        "pipe",
+        "quote",
+        "stream_end"
+      ],
+      "rate": 0.75
+    },
+    "formats_overall_strict_parse_rate": 0.708333,
+    "retry_n": 16,
+    "retry_success_n": 7,
+    "retry_success_rate": 0.4375,
+    "u_all_attempt_refined_rate": 0.590164,
+    "u_nondestructive_extraction_parse_rate": 0.754098,
+    "u_nondestructive_extraction_refined_rate": 0.721311,
+    "u_strict_conditional_refined_rate": 0.972973,
+    "u_strict_parse_rate": 0.606557
+  },
+  "measurement_boundary": {
+    "measured_inputs": "Actual Stage A7.2 DeepSeek OpenCode Go generations (161 rows) and deterministic recomputation of their strict/refined/retry rates; no new generations.",
+    "projection": "Deterministic arithmetic projections assuming a retry independently recovers a failed attempt at the measured 7/16 rate. Hypotheses, not measured future performance.",
+    "unverified": [
+      "human blind evaluation (0 raters)",
+      "independent non-family judge (Antigravity Neon unavailable)",
+      "direct paid DeepSeek API latency/usage/cache/billing (0 calls/$0)",
+      "Android real-device E2E"
+    ]
+  },
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "model_display": "DeepSeek V4.1 Flash 1214",
+  "primary_failure_reason": "Primary research agent failed: the agent's turn was stopped because it was not done after 15 minutes.",
+  "projections": {
+    "format_best_normalized": {
+      "after_1_retry_at_measured_rate": 0.929688,
+      "after_2_independent_attempts_at_base_rate": 0.984375,
+      "after_2_retries_at_measured_rate": 0.960449,
+      "base_rate": 0.875,
+      "best_format": "json_full",
+      "min_retries_after_base_for_99_5": 6,
+      "target_99_5_met_with_1_retry": false,
+      "target_99_5_met_with_2_independent_attempts": false
+    },
+    "format_best_raw": {
+      "after_1_retry_at_measured_rate": 0.859375,
+      "after_2_independent_attempts_at_base_rate": 0.9375,
+      "after_2_retries_at_measured_rate": 0.920898,
+      "base_rate": 0.75,
+      "best_formats": [
+        "json_full",
+        "pipe",
+        "quote",
+        "stream_end"
+      ],
+      "min_retries_after_base_for_99_5": 7,
+      "target_99_5_met_with_1_retry": false,
+      "target_99_5_met_with_2_retries": false
+    },
+    "required_base_rates": {
+      "format_99_5_with_1_retry_at_measured_rate": 0.991111,
+      "format_99_5_with_2_independent_base_attempts": 0.929289,
+      "format_99_5_with_2_retries_at_measured_rate": 0.984198,
+      "u_required_conditional_quality_for_98_if_parse_reaches_1": 0.98
+    },
+    "u_after_nondestructive_extraction": {
+      "after_1_more_retry_projected_refined_rate": 0.838391,
+      "all_attempt_refined_rate_after_extraction": 0.721311,
+      "base_parse_rate_after_extraction": 0.754098,
+      "conditional_refined_rate_after_extraction": 0.956522,
+      "target_98_met_with_1_retry": false
+    },
+    "u_user_priority_all_attempt_refined": {
+      "after_1_retry_projected_rate": 0.757643,
+      "after_2_retries_projected_rate": 0.85185,
+      "base_all_attempt_refined_rate": 0.590164,
+      "base_strict_rate": 0.606557,
+      "strict_conditional_refined_rate": 0.972973,
+      "target_98_met_at_unlimited_retry_ceiling": false,
+      "target_98_met_with_1_retry": false,
+      "unlimited_retries_ceiling_if_conditional_quality_unchanged": 0.972973
+    }
+  },
+  "schema": "engawa-a73-combined-feasibility-v1"
+}

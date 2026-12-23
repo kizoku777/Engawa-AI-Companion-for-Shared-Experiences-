@@ -1,0 +1,1664 @@
+{
+  "alternative_method": "CPU-only deterministic post-hoc metric-contract audit and combined-configuration ceiling analysis over committed Stage A7.2 DeepSeek generations; no new generations, GPU, or paid API.",
+  "analysis_version": "a73-1",
+  "contract": {
+    "attempt_outcomes": [
+      "timeout",
+      "empty_output",
+      "strict_empty_intended_silence",
+      "strict_nonempty",
+      "parse_failed_nonempty"
+    ],
+    "non_destructive_extraction_diagnostic": "Scan non-empty parse failures for an embedded decoded JSON object that independently passes the strict schema parser; this is reported as a diagnostic recovery candidate, never counted as strict success.",
+    "raw_meta_markers_heuristic": [
+      "やったこと",
+      "残っていること",
+      "次にやること",
+      "作った出力",
+      "ツールを実行",
+      "実行でき",
+      "承知しました",
+      "アシスタント",
+      "DSML",
+      "tool_use",
+      "function_call",
+      "<|",
+      "```",
+      "ご質問",
+      "お手伝い"
+    ],
+    "rules": [
+      "timeout: row.timed_out is true (highest priority)",
+      "empty_output: raw assistant_text is empty/whitespace",
+      "strict_empty_intended_silence: strict schema parse succeeds with zero lines (explicit {\"lines\":[]})",
+      "strict_nonempty: strict schema parse succeeds with >=1 line",
+      "parse_failed_nonempty: non-empty raw text fails the fail-closed strict parser"
+    ]
+  },
+  "experiments": {
+    "U_user_priority": {
+      "embedded_exact_json_n": 9,
+      "embedded_exact_json_rate_of_nonempty_parse_failures": 0.6,
+      "empty_output_rate": 0.147541,
+      "failure_preview": [
+        {
+          "embedded_exact_json": true,
+          "format": "json_full",
+          "meta_hits": [
+            "やったこと",
+            "残っていること",
+            "次にやること",
+            "作った出力"
+          ],
+          "method": "U_user_priority",
+          "outcome": "parse_failed_nonempty",
+          "parse_error_shape": "json_error_non_object_preamble",
+          "raw_chars": 305,
+          "raw_meta_heuristic": true,
+          "scenario_id": "a7_c0001"
+        },
+        {
+          "embedded_exact_json": true,
+          "format": "json_full",
+          "meta_hits": [
+            "やったこと",
+            "残っていること",
+            "次にやること"
+          ],
+          "method": "U_user_priority",
+          "outcome": "parse_failed_nonempty",
+          "parse_error_shape": "json_error_non_object_preamble",
+          "raw_chars": 351,
+          "raw_meta_heuristic": true,
+          "scenario_id": "a7_c0005"
+        },
+        {
+          "embedded_exact_json": false,
+          "format": "json_full",
+          "meta_hits": [],
+          "method": "U_user_priority",
+          "outcome": "parse_failed_nonempty",
+          "parse_error_shape": "json_error_non_object_preamble",
+          "raw_chars": 99,
+          "raw_meta_heuristic": false,
+          "scenario_id": "a7_c0013"
+        },
+        {
+          "embedded_exact_json": false,
+          "format": "json_full",
+          "meta_hits": [],
+          "method": "U_user_priority",
+          "outcome": "parse_failed_nonempty",
+          "parse_error_shape": "json_error_non_object_preamble",
+          "raw_chars": 527,
+          "raw_meta_heuristic": false,
+          "scenario_id": "a7_c0026"
+        },
+        {
+          "embedded_exact_json": true,
+          "format": "json_full",
+          "meta_hits": [],
+          "method": "U_user_priority",
+          "outcome": "parse_failed_nonempty",
+          "parse_error_shape": "json_error_non_object_preamble",
+          "raw_chars": 408,
+          "raw_meta_heuristic": false,
+          "scenario_id": "a7_c0034"
+        },
+        {
+          "embedded_exact_json": false,
+          "format": "json_full",
+          "meta_hits": [],
+          "method": "U_user_priority",
+          "outcome": "empty_output",
+          "parse_error_shape": "empty_output",
+          "raw_chars": 0,
+          "raw_meta_heuristic": false,
+          "scenario_id": "a7_c0035"
+        },
+        {
+          "embedded_exact_json": true,
+          "format": "json_full",
+          "meta_hits": [],
+          "method": "U_user_priority",
+          "outcome": "parse_failed_nonempty",
+          "parse_error_shape": "json_error_non_object_preamble",
+          "raw_chars": 2250,
+          "raw_meta_heuristic": false,
+          "scenario_id": "a7_c0046"
+        },
+        {
+          "embedded_exact_json": false,
+          "format": "json_full",
+          "meta_hits": [],
+          "method": "U_user_priority",
+          "outcome": "parse_failed_nonempty",
+          "parse_error_shape": "json_error_non_object_preamble",
+          "raw_chars": 11052,
+          "raw_meta_heuristic": false,
+          "scenario_id": "a7_c0049"
+        }
+      ],
+      "intended_silence_n": 0,
+      "intended_silence_rate": 0.0,
+      "meta_crosscheck": {
+        "all_match": true,
+        "meta_file": "stage_a7_2/data/deepseek_user_priority_meta.json",
+        "rows_total_in_file_unique": {
+          "match": true,
+          "recomputed": 61,
+          "stored": 61
+        },
+        "tokens_breakdown": {
+          "match": true,
+          "recomputed": {
+            "cache_read": 239232,
+            "cache_write": 0,
+            "input": 150697,
+            "output": 10208,
+            "reasoning": 15533
+          },
+          "stored": {
+            "cache_read": 239232,
+            "cache_write": 0,
+            "input": 150697,
+            "output": 10208,
+            "reasoning": 15533
+          }
+        },
+        "tokens_total_this_file": {
+          "match": true,
+          "recomputed": 176438,
+          "stored": 176438
+        }
+      },
+      "n": 61,
+      "outcome_counts": {
+        "empty_output": 9,
+        "parse_failed_nonempty": 15,
+        "strict_empty_intended_silence": 0,
+        "strict_nonempty": 37,
+        "timeout": 0
+      },
+      "parse_failed_nonempty_rate": 0.245902,
+      "parse_failure_rate": 0.393443,
+      "parse_failure_shapes": {
+        "empty_output": 9,
+        "json_error_code_fence": 1,
+        "json_error_non_object_preamble": 14
+      },
+      "quality": {
+        "P1_existing52": {
+          "after_nondestructive_extraction_conditional_first_line_rate": 0.833333,
+          "after_nondestructive_extraction_conditional_refined_reply_rate": 0.916667,
+          "after_nondestructive_extraction_parse_n": 24,
+          "after_nondestructive_extraction_parse_rate": 0.705882,
+          "after_nondestructive_extraction_refined_reply_n": 22,
+          "after_nondestructive_extraction_refined_reply_rate": 0.647059,
+          "all_attempt_refined_reply_n": 20,
+          "all_attempt_refined_reply_rate": 0.588235,
+          "embedded_exact_json_n": 3,
+          "embedded_exact_json_refined_reply_n": 2,
+          "n": 34,
+          "stop_request_ack_n": 0,
+          "stop_request_n": 0,
+          "stop_request_strict_n": 0,
+          "strict_conditional_refined_first_line_rate": 0.857143,
+          "strict_conditional_refined_reply_n": 20,
+          "strict_conditional_refined_reply_rate": 0.952381,
+          "strict_n": 21,
+          "strict_parse_rate": 0.617647
+        },
+        "all": {
+          "after_nondestructive_extraction_conditional_first_line_rate": 0.913043,
+          "after_nondestructive_extraction_conditional_refined_reply_rate": 0.956522,
+          "after_nondestructive_extraction_parse_n": 46,
+          "after_nondestructive_extraction_parse_rate": 0.754098,
+          "after_nondestructive_extraction_refined_reply_n": 44,
+          "after_nondestructive_extraction_refined_reply_rate": 0.721311,
+          "all_attempt_refined_reply_n": 36,
+          "all_attempt_refined_reply_rate": 0.590164,
+          "embedded_exact_json_n": 9,
+          "embedded_exact_json_refined_reply_n": 8,
+          "n": 61,
+          "stop_request_ack_n": 2,
+          "stop_request_n": 2,
+          "stop_request_strict_n": 2,
+          "strict_conditional_refined_first_line_rate": 0.918919,
+          "strict_conditional_refined_reply_n": 36,
+          "strict_conditional_refined_reply_rate": 0.972973,
+          "strict_n": 37,
+          "strict_parse_rate": 0.606557
+        }
+      },
+      "raw_meta_among_parse_failed_nonempty_n": 4,
+      "raw_meta_heuristic_n": 4,
+      "raw_meta_heuristic_rate": 0.065574,
+      "rows_total": 61,
+      "stored_strict_field_checked": 61,
+      "stored_strict_field_matches": 61,
+      "stored_strict_field_mismatches": 0,
+      "strict_n": 37,
+      "strict_nonempty_mean_lines": 1.945946,
+      "strict_nonempty_n": 37,
+      "strict_nonempty_rate": 0.606557,
+      "strict_parse_rate": 0.606557,
+      "timeout_rate": 0.0,
+      "unique_keys": 61
+    },
+    "banter": {
+      "by_method": {
+        "T1_banter_chemistry": {
+          "embedded_exact_json_n": 0,
+          "embedded_exact_json_rate_of_nonempty_parse_failures": 0.0,
+          "empty_output_rate": 0.0,
+          "intended_silence_n": 0,
+          "intended_silence_rate": 0.0,
+          "n": 12,
+          "outcome_counts": {
+            "empty_output": 0,
+            "parse_failed_nonempty": 2,
+            "strict_empty_intended_silence": 0,
+            "strict_nonempty": 10,
+            "timeout": 0
+          },
+          "parse_failed_nonempty_rate": 0.166667,
+          "parse_failure_rate": 0.166667,
+          "parse_failure_shapes": {
+            "json_error_non_object_preamble": 2
+          },
+          "raw_meta_among_parse_failed_nonempty_n": 0,
+          "raw_meta_heuristic_n": 0,
+          "raw_meta_heuristic_rate": 0.0,
+          "stored_strict_field_checked": 12,
+          "stored_strict_field_matches": 12,
+          "stored_strict_field_mismatches": 0,
+          "strict_n": 10,
+          "strict_nonempty_mean_lines": 4.0,
+          "strict_nonempty_n": 10,
+          "strict_nonempty_rate": 0.833333,
+          "strict_parse_rate": 0.833333,
+          "timeout_rate": 0.0
+        },
+        "T2_long_session_variety": {
+          "embedded_exact_json_n": 0,
+          "embedded_exact_json_rate_of_nonempty_parse_failures": 0.0,
+          "empty_output_rate": 0.083333,
+          "intended_silence_n": 0,
+          "intended_silence_rate": 0.0,
+          "n": 12,
+          "outcome_counts": {
+            "empty_output": 1,
+            "parse_failed_nonempty": 1,
+            "strict_empty_intended_silence": 0,
+            "strict_nonempty": 10,
+            "timeout": 0
+          },
+          "parse_failed_nonempty_rate": 0.083333,
+          "parse_failure_rate": 0.166667,
+          "parse_failure_shapes": {
+            "empty_output": 1,
+            "json_error_non_object_preamble": 1
+          },
+          "raw_meta_among_parse_failed_nonempty_n": 0,
+          "raw_meta_heuristic_n": 0,
+          "raw_meta_heuristic_rate": 0.0,
+          "stored_strict_field_checked": 12,
+          "stored_strict_field_matches": 12,
+          "stored_strict_field_mismatches": 0,
+          "strict_n": 10,
+          "strict_nonempty_mean_lines": 4.0,
+          "strict_nonempty_n": 10,
+          "strict_nonempty_rate": 0.833333,
+          "strict_parse_rate": 0.833333,
+          "timeout_rate": 0.0
+        }
+      },
+      "embedded_exact_json_n": 0,
+      "embedded_exact_json_rate_of_nonempty_parse_failures": 0.0,
+      "empty_output_rate": 0.041667,
+      "failure_preview": [
+        {
+          "embedded_exact_json": false,
+          "format": "json_full",
+          "meta_hits": [],
+          "method": "T2_long_session_variety",
+          "outcome": "empty_output",
+          "parse_error_shape": "empty_output",
+          "raw_chars": 0,
+          "raw_meta_heuristic": false,
+          "scenario_id": "a7_c0003"
+        },
+        {
+          "embedded_exact_json": false,
+          "format": "json_full",
+          "meta_hits": [],
+          "method": "T1_banter_chemistry",
+          "outcome": "parse_failed_nonempty",
+          "parse_error_shape": "json_error_non_object_preamble",
+          "raw_chars": 2684,
+          "raw_meta_heuristic": false,
+          "scenario_id": "a7_c0013"
+        },
+        {
+          "embedded_exact_json": false,
+          "format": "json_full",
+          "meta_hits": [],
+          "method": "T1_banter_chemistry",
+          "outcome": "parse_failed_nonempty",
+          "parse_error_shape": "json_error_non_object_preamble",
+          "raw_chars": 190,
+          "raw_meta_heuristic": false,
+          "scenario_id": "a7_c0089"
+        },
+        {
+          "embedded_exact_json": false,
+          "format": "json_full",
+          "meta_hits": [],
+          "method": "T2_long_session_variety",
+          "outcome": "parse_failed_nonempty",
+          "parse_error_shape": "json_error_non_object_preamble",
+          "raw_chars": 10217,
+          "raw_meta_heuristic": false,
+          "scenario_id": "a7_c0081"
+        }
+      ],
+      "intended_silence_n": 0,
+      "intended_silence_rate": 0.0,
+      "meta_crosscheck": {
+        "all_match": true,
+        "meta_file": "stage_a7_2/data/deepseek_banter_meta.json",
+        "rows_total_in_file_unique": {
+          "match": true,
+          "recomputed": 24,
+          "stored": 24
+        },
+        "tokens_breakdown": {
+          "match": true,
+          "recomputed": {
+            "cache_read": 61440,
+            "cache_write": 0,
+            "input": 40237,
+            "output": 5283,
+            "reasoning": 8435
+          },
+          "stored": {
+            "cache_read": 61440,
+            "cache_write": 0,
+            "input": 40237,
+            "output": 5283,
+            "reasoning": 8435
+          }
+        },
+        "tokens_total_this_file": {
+          "match": true,
+          "recomputed": 53955,
+          "stored": 53955
+        }
+      },
+      "n": 24,
+      "outcome_counts": {
+        "empty_output": 1,
+        "parse_failed_nonempty": 3,
+        "strict_empty_intended_silence": 0,
+        "strict_nonempty": 20,
+        "timeout": 0
+      },
+      "parse_failed_nonempty_rate": 0.125,
+      "parse_failure_rate": 0.166667,
+      "parse_failure_shapes": {
+        "empty_output": 1,
+        "json_error_non_object_preamble": 3
+      },
+      "raw_meta_among_parse_failed_nonempty_n": 0,
+      "raw_meta_heuristic_n": 0,
+      "raw_meta_heuristic_rate": 0.0,
+      "rows_total": 24,
+      "stored_strict_field_checked": 24,
+      "stored_strict_field_matches": 24,
+      "stored_strict_field_mismatches": 0,
+      "strict_n": 20,
+      "strict_nonempty_mean_lines": 4.0,
+      "strict_nonempty_n": 20,
+      "strict_nonempty_rate": 0.833333,
+      "strict_parse_rate": 0.833333,
+      "timeout_rate": 0.0,
+      "unique_keys": 24
+    },
+    "formats": {
+      "by_format": {
+        "json_compact": {
+          "embedded_exact_json_n": 0,
+          "embedded_exact_json_rate_of_nonempty_parse_failures": 0.0,
+          "empty_output_rate": 0.25,
+          "intended_silence_n": 0,
+          "intended_silence_rate": 0.0,
+          "n": 8,
+          "normalized_strict_n": 5,
+          "normalized_strict_rate": 0.625,
+          "outcome_counts": {
+            "empty_output": 2,
+            "parse_failed_nonempty": 1,
+            "strict_empty_intended_silence": 0,
+            "strict_nonempty": 5,
+            "timeout": 0
+          },
+          "parse_failed_nonempty_rate": 0.125,
+          "parse_failure_rate": 0.375,
+          "parse_failure_shapes": {
+            "empty_output": 2,
+            "json_error_non_object_preamble": 1
+          },
+          "raw_meta_among_parse_failed_nonempty_n": 0,
+          "raw_meta_heuristic_n": 0,
+          "raw_meta_heuristic_rate": 0.0,
+          "stored_strict_field_checked": 8,
+          "stored_strict_field_matches": 8,
+          "stored_strict_field_mismatches": 0,
+          "strict_n": 5,
+          "strict_nonempty_mean_lines": 2.8,
+          "strict_nonempty_n": 5,
+          "strict_nonempty_rate": 0.625,
+          "strict_parse_rate": 0.625,
+          "timeout_rate": 0.0
+        },
+        "json_full": {
+          "embedded_exact_json_n": 1,
+          "embedded_exact_json_rate_of_nonempty_parse_failures": 1.0,
+          "empty_output_rate": 0.125,
+          "intended_silence_n": 0,
+          "intended_silence_rate": 0.0,
+          "n": 8,
+          "normalized_strict_n": 7,
+          "normalized_strict_rate": 0.875,
+          "outcome_counts": {
+            "empty_output": 1,
+            "parse_failed_nonempty": 1,
+            "strict_empty_intended_silence": 0,
+            "strict_nonempty": 6,
+            "timeout": 0
+          },
+          "parse_failed_nonempty_rate": 0.125,
+          "parse_failure_rate": 0.25,
+          "parse_failure_shapes": {
+            "empty_output": 1,
+            "json_error_non_object_preamble": 1
+          },
+          "raw_meta_among_parse_failed_nonempty_n": 0,
+          "raw_meta_heuristic_n": 0,
+          "raw_meta_heuristic_rate": 0.0,
+          "stored_strict_field_checked": 8,
+          "stored_strict_field_matches": 8,
+          "stored_strict_field_mismatches": 0,
+          "strict_n": 6,
+          "strict_nonempty_mean_lines": 2.833333,
+          "strict_nonempty_n": 6,
+          "strict_nonempty_rate": 0.75,
+          "strict_parse_rate": 0.75,
+          "timeout_rate": 0.0
+        },
+        "ndjson": {
+          "embedded_exact_json_n": 0,
+          "embedded_exact_json_rate_of_nonempty_parse_failures": null,
+          "empty_output_rate": 0.25,
+          "intended_silence_n": 0,
+          "intended_silence_rate": 0.0,
+          "n": 8,
+          "normalized_strict_n": 0,
+          "normalized_strict_rate": 0.0,
+          "outcome_counts": {
+            "empty_output": 2,
+            "parse_failed_nonempty": 0,
+            "strict_empty_intended_silence": 0,
+            "strict_nonempty": 5,
+            "timeout": 1
+          },
+          "parse_failed_nonempty_rate": 0.0,
+          "parse_failure_rate": 0.375,
+          "parse_failure_shapes": {
+            "empty_output": 2,
+            "timeout": 1
+          },
+          "raw_meta_among_parse_failed_nonempty_n": 0,
+          "raw_meta_heuristic_n": 0,
+          "raw_meta_heuristic_rate": 0.0,
+          "stored_strict_field_checked": 8,
+          "stored_strict_field_matches": 8,
+          "stored_strict_field_mismatches": 0,
+          "strict_n": 5,
+          "strict_nonempty_mean_lines": 3.0,
+          "strict_nonempty_n": 5,
+          "strict_nonempty_rate": 0.625,
+          "strict_parse_rate": 0.625,
+          "timeout_rate": 0.125
+        },
+        "pipe": {
+          "embedded_exact_json_n": 0,
+          "embedded_exact_json_rate_of_nonempty_parse_failures": 0.0,
+          "empty_output_rate": 0.0,
+          "intended_silence_n": 0,
+          "intended_silence_rate": 0.0,
+          "n": 8,
+          "normalized_strict_n": 0,
+          "normalized_strict_rate": 0.0,
+          "outcome_counts": {
+            "empty_output": 0,
+            "parse_failed_nonempty": 2,
+            "strict_empty_intended_silence": 0,
+            "strict_nonempty": 6,
+            "timeout": 0
+          },
+          "parse_failed_nonempty_rate": 0.25,
+          "parse_failure_rate": 0.25,
+          "parse_failure_shapes": {
+            "format_strict_violation": 2
+          },
+          "raw_meta_among_parse_failed_nonempty_n": 1,
+          "raw_meta_heuristic_n": 1,
+          "raw_meta_heuristic_rate": 0.125,
+          "stored_strict_field_checked": 8,
+          "stored_strict_field_matches": 8,
+          "stored_strict_field_mismatches": 0,
+          "strict_n": 6,
+          "strict_nonempty_mean_lines": 2.666667,
+          "strict_nonempty_n": 6,
+          "strict_nonempty_rate": 0.75,
+          "strict_parse_rate": 0.75,
+          "timeout_rate": 0.0
+        },
+        "quote": {
+          "embedded_exact_json_n": 0,
+          "embedded_exact_json_rate_of_nonempty_parse_failures": 0.0,
+          "empty_output_rate": 0.125,
+          "intended_silence_n": 0,
+          "intended_silence_rate": 0.0,
+          "n": 8,
+          "normalized_strict_n": 0,
+          "normalized_strict_rate": 0.0,
+          "outcome_counts": {
+            "empty_output": 1,
+            "parse_failed_nonempty": 1,
+            "strict_empty_intended_silence": 0,
+            "strict_nonempty": 6,
+            "timeout": 0
+          },
+          "parse_failed_nonempty_rate": 0.125,
+          "parse_failure_rate": 0.25,
+          "parse_failure_shapes": {
+            "empty_output": 1,
+            "format_strict_violation": 1
+          },
+          "raw_meta_among_parse_failed_nonempty_n": 1,
+          "raw_meta_heuristic_n": 1,
+          "raw_meta_heuristic_rate": 0.125,
+          "stored_strict_field_checked": 8,
+          "stored_strict_field_matches": 8,
+          "stored_strict_field_mismatches": 0,
+          "strict_n": 6,
+          "strict_nonempty_mean_lines": 2.666667,
+          "strict_nonempty_n": 6,
+          "strict_nonempty_rate": 0.75,
+          "strict_parse_rate": 0.75,
+          "timeout_rate": 0.0
+        },
+        "stream_end": {
+          "embedded_exact_json_n": 0,
+          "embedded_exact_json_rate_of_nonempty_parse_failures": 0.0,
+          "empty_output_rate": 0.0,
+          "intended_silence_n": 0,
+          "intended_silence_rate": 0.0,
+          "n": 8,
+          "normalized_strict_n": 0,
+          "normalized_strict_rate": 0.0,
+          "outcome_counts": {
+            "empty_output": 0,
+            "parse_failed_nonempty": 2,
+            "strict_empty_intended_silence": 0,
+            "strict_nonempty": 6,
+            "timeout": 0
+          },
+          "parse_failed_nonempty_rate": 0.25,
+          "parse_failure_rate": 0.25,
+          "parse_failure_shapes": {
+            "format_strict_violation": 2
+          },
+          "raw_meta_among_parse_failed_nonempty_n": 1,
+          "raw_meta_heuristic_n": 1,
+          "raw_meta_heuristic_rate": 0.125,
+          "stored_strict_field_checked": 8,
+          "stored_strict_field_matches": 8,
+          "stored_strict_field_mismatches": 0,
+          "strict_n": 6,
+          "strict_nonempty_mean_lines": 3.333333,
+          "strict_nonempty_n": 6,
+          "strict_nonempty_rate": 0.75,
+          "strict_parse_rate": 0.75,
+          "timeout_rate": 0.0
+        }
+      },
+      "embedded_exact_json_n": 1,
+      "embedded_exact_json_rate_of_nonempty_parse_failures": 0.142857,
+      "empty_output_rate": 0.125,
+      "failure_preview": [
+        {
+          "embedded_exact_json": false,
+          "format": "quote",
+          "meta_hits": [
+            "ツールを実行",
+            "実行でき"
+          ],
+          "method": "FMT_quote",
+          "outcome": "parse_failed_nonempty",
+          "parse_error_shape": "format_strict_violation",
+          "raw_chars": 178,
+          "raw_meta_heuristic": true,
+          "scenario_id": "a7_c0001"
+        },
+        {
+          "embedded_exact_json": false,
+          "format": "json_full",
+          "meta_hits": [],
+          "method": "FMT_json_full",
+          "outcome": "empty_output",
+          "parse_error_shape": "empty_output",
+          "raw_chars": 0,
+          "raw_meta_heuristic": false,
+          "scenario_id": "a7_c0001"
+        },
+        {
+          "embedded_exact_json": false,
+          "format": "ndjson",
+          "meta_hits": [],
+          "method": "FMT_ndjson",
+          "outcome": "empty_output",
+          "parse_error_shape": "empty_output",
+          "raw_chars": 0,
+          "raw_meta_heuristic": false,
+          "scenario_id": "a7_c0026"
+        },
+        {
+          "embedded_exact_json": false,
+          "format": "pipe",
+          "meta_hits": [
+            "やったこと",
+            "残っていること",
+            "次にやること"
+          ],
+          "method": "FMT_pipe",
+          "outcome": "parse_failed_nonempty",
+          "parse_error_shape": "format_strict_violation",
+          "raw_chars": 196,
+          "raw_meta_heuristic": true,
+          "scenario_id": "a7_c0063"
+        },
+        {
+          "embedded_exact_json": false,
+          "format": "stream_end",
+          "meta_hits": [],
+          "method": "FMT_stream_end",
+          "outcome": "parse_failed_nonempty",
+          "parse_error_shape": "format_strict_violation",
+          "raw_chars": 183,
+          "raw_meta_heuristic": false,
+          "scenario_id": "a7_c0063"
+        },
+        {
+          "embedded_exact_json": false,
+          "format": "json_compact",
+          "meta_hits": [],
+          "method": "FMT_json_compact",
+          "outcome": "parse_failed_nonempty",
+          "parse_error_shape": "json_error_non_object_preamble",
+          "raw_chars": 542,
+          "raw_meta_heuristic": false,
+          "scenario_id": "a7_c0074"
+        },
+        {
+          "embedded_exact_json": false,
+          "format": "stream_end",
+          "meta_hits": [
+            "やったこと",
+            "残っていること",
+            "次にやること"
+          ],
+          "method": "FMT_stream_end",
+          "outcome": "parse_failed_nonempty",
+          "parse_error_shape": "format_strict_violation",
+          "raw_chars": 208,
+          "raw_meta_heuristic": true,
+          "scenario_id": "a7_c0080"
+        },
+        {
+          "embedded_exact_json": false,
+          "format": "json_compact",
+          "meta_hits": [],
+          "method": "FMT_json_compact",
+          "outcome": "empty_output",
+          "parse_error_shape": "empty_output",
+          "raw_chars": 0,
+          "raw_meta_heuristic": false,
+          "scenario_id": "a7_c0080"
+        }
+      ],
+      "intended_silence_n": 0,
+      "intended_silence_rate": 0.0,
+      "meta_crosscheck": {
+        "all_match": true,
+        "meta_file": "stage_a7_2/data/deepseek_formats_meta.json",
+        "rows_total_in_file_unique": {
+          "match": true,
+          "recomputed": 48,
+          "stored": 48
+        },
+        "tokens_breakdown": {
+          "match": true,
+          "recomputed": {
+            "cache_read": 185216,
+            "cache_write": 0,
+            "input": 87564,
+            "output": 3052,
+            "reasoning": 13993
+          },
+          "stored": {
+            "cache_read": 185216,
+            "cache_write": 0,
+            "input": 87564,
+            "output": 3052,
+            "reasoning": 13993
+          }
+        },
+        "tokens_total_this_file": {
+          "match": true,
+          "recomputed": 104609,
+          "stored": 104609
+        }
+      },
+      "n": 48,
+      "outcome_counts": {
+        "empty_output": 6,
+        "parse_failed_nonempty": 7,
+        "strict_empty_intended_silence": 0,
+        "strict_nonempty": 34,
+        "timeout": 1
+      },
+      "parse_failed_nonempty_rate": 0.145833,
+      "parse_failure_rate": 0.291667,
+      "parse_failure_shapes": {
+        "empty_output": 6,
+        "format_strict_violation": 5,
+        "json_error_non_object_preamble": 2,
+        "timeout": 1
+      },
+      "raw_meta_among_parse_failed_nonempty_n": 3,
+      "raw_meta_heuristic_n": 3,
+      "raw_meta_heuristic_rate": 0.0625,
+      "rows_total": 48,
+      "stored_strict_field_checked": 48,
+      "stored_strict_field_matches": 48,
+      "stored_strict_field_mismatches": 0,
+      "strict_n": 34,
+      "strict_nonempty_mean_lines": 2.882353,
+      "strict_nonempty_n": 34,
+      "strict_nonempty_rate": 0.708333,
+      "strict_parse_rate": 0.708333,
+      "timeout_rate": 0.020833,
+      "unique_keys": 48
+    },
+    "retry": {
+      "embedded_exact_json_n": 1,
+      "embedded_exact_json_rate_of_nonempty_parse_failures": 0.333333,
+      "empty_output_rate": 0.375,
+      "failure_preview": [
+        {
+          "embedded_exact_json": true,
+          "format": "json_full",
+          "meta_hits": [
+            "```"
+          ],
+          "method": "H",
+          "outcome": "parse_failed_nonempty",
+          "parse_error_shape": "json_error_code_fence",
+          "raw_chars": 836,
+          "raw_meta_heuristic": true,
+          "scenario_id": "a7_c0021"
+        },
+        {
+          "embedded_exact_json": false,
+          "format": "json_full",
+          "meta_hits": [],
+          "method": "H",
+          "outcome": "empty_output",
+          "parse_error_shape": "empty_output",
+          "raw_chars": 0,
+          "raw_meta_heuristic": false,
+          "scenario_id": "a7_c0018"
+        },
+        {
+          "embedded_exact_json": false,
+          "format": "json_full",
+          "meta_hits": [],
+          "method": "H",
+          "outcome": "empty_output",
+          "parse_error_shape": "empty_output",
+          "raw_chars": 0,
+          "raw_meta_heuristic": false,
+          "scenario_id": "a7_c0005"
+        },
+        {
+          "embedded_exact_json": false,
+          "format": "json_full",
+          "meta_hits": [],
+          "method": "H",
+          "outcome": "empty_output",
+          "parse_error_shape": "empty_output",
+          "raw_chars": 0,
+          "raw_meta_heuristic": false,
+          "scenario_id": "a7_c0031"
+        },
+        {
+          "embedded_exact_json": false,
+          "format": "json_full",
+          "meta_hits": [],
+          "method": "H",
+          "outcome": "empty_output",
+          "parse_error_shape": "empty_output",
+          "raw_chars": 0,
+          "raw_meta_heuristic": false,
+          "scenario_id": "a7_c0037"
+        },
+        {
+          "embedded_exact_json": false,
+          "format": "json_full",
+          "meta_hits": [],
+          "method": "H",
+          "outcome": "empty_output",
+          "parse_error_shape": "empty_output",
+          "raw_chars": 0,
+          "raw_meta_heuristic": false,
+          "scenario_id": "a7_c0051"
+        },
+        {
+          "embedded_exact_json": false,
+          "format": "json_full",
+          "meta_hits": [],
+          "method": "H",
+          "outcome": "empty_output",
+          "parse_error_shape": "empty_output",
+          "raw_chars": 0,
+          "raw_meta_heuristic": false,
+          "scenario_id": "a7_c0068"
+        },
+        {
+          "embedded_exact_json": false,
+          "format": "json_full",
+          "meta_hits": [
+            "DSML"
+          ],
+          "method": "H",
+          "outcome": "parse_failed_nonempty",
+          "parse_error_shape": "json_error_non_object_preamble",
+          "raw_chars": 58,
+          "raw_meta_heuristic": true,
+          "scenario_id": "a7_c0072"
+        }
+      ],
+      "intended_silence_n": 0,
+      "intended_silence_rate": 0.0,
+      "meta_crosscheck": {
+        "all_match": true,
+        "meta_file": "stage_a7_2/data/deepseek_retry_h_meta.json",
+        "rows_total_in_file_unique": {
+          "match": true,
+          "recomputed": 16,
+          "stored": 16
+        },
+        "tokens_breakdown": {
+          "match": true,
+          "recomputed": {
+            "cache_read": 72704,
+            "cache_write": 0,
+            "input": 28330,
+            "output": 967,
+            "reasoning": 2552
+          },
+          "stored": {
+            "cache_read": 72704,
+            "cache_write": 0,
+            "input": 28330,
+            "output": 967,
+            "reasoning": 2552
+          }
+        },
+        "tokens_total_this_file": {
+          "match": true,
+          "recomputed": 31849,
+          "stored": 31849
+        }
+      },
+      "n": 16,
+      "outcome_counts": {
+        "empty_output": 6,
+        "parse_failed_nonempty": 3,
+        "strict_empty_intended_silence": 0,
+        "strict_nonempty": 7,
+        "timeout": 0
+      },
+      "parse_failed_nonempty_rate": 0.1875,
+      "parse_failure_rate": 0.5625,
+      "parse_failure_shapes": {
+        "empty_output": 6,
+        "json_error_code_fence": 1,
+        "json_error_non_object_preamble": 2
+      },
+      "raw_meta_among_parse_failed_nonempty_n": 3,
+      "raw_meta_heuristic_n": 3,
+      "raw_meta_heuristic_rate": 0.1875,
+      "recovered_scenarios": [
+        "a7_c0023",
+        "a7_c0024",
+        "a7_c0033",
+        "a7_c0040",
+        "a7_c0050",
+        "a7_c0058",
+        "a7_c0069"
+      ],
+      "retry_target_scenarios_match": true,
+      "retry_targets_n": 16,
+      "rows_total": 16,
+      "stored_strict_field_checked": 16,
+      "stored_strict_field_matches": 16,
+      "stored_strict_field_mismatches": 0,
+      "strict_n": 7,
+      "strict_nonempty_mean_lines": 2.428571,
+      "strict_nonempty_n": 7,
+      "strict_nonempty_rate": 0.4375,
+      "strict_parse_rate": 0.4375,
+      "timeout_rate": 0.0,
+      "tokens_spent_on_retry": 31849,
+      "unique_keys": 16
+    },
+    "single": {
+      "embedded_exact_json_n": 0,
+      "embedded_exact_json_rate_of_nonempty_parse_failures": 0.0,
+      "empty_output_rate": 0.083333,
+      "failure_preview": [
+        {
+          "embedded_exact_json": false,
+          "format": "json_full",
+          "meta_hits": [],
+          "method": "S1_single_natural",
+          "outcome": "timeout",
+          "parse_error_shape": "timeout",
+          "raw_chars": 0,
+          "raw_meta_heuristic": false,
+          "scenario_id": "a7_c0058"
+        },
+        {
+          "embedded_exact_json": false,
+          "format": "json_full",
+          "meta_hits": [
+            "```"
+          ],
+          "method": "S1_single_natural",
+          "outcome": "timeout",
+          "parse_error_shape": "timeout",
+          "raw_chars": 24044,
+          "raw_meta_heuristic": true,
+          "scenario_id": "a7_c0032"
+        },
+        {
+          "embedded_exact_json": false,
+          "format": "json_full",
+          "meta_hits": [],
+          "method": "S1_single_natural",
+          "outcome": "timeout",
+          "parse_error_shape": "timeout",
+          "raw_chars": 29,
+          "raw_meta_heuristic": false,
+          "scenario_id": "a7_c0056"
+        },
+        {
+          "embedded_exact_json": false,
+          "format": "json_full",
+          "meta_hits": [],
+          "method": "S1_single_natural",
+          "outcome": "timeout",
+          "parse_error_shape": "timeout",
+          "raw_chars": 0,
+          "raw_meta_heuristic": false,
+          "scenario_id": "a7_c0038"
+        },
+        {
+          "embedded_exact_json": false,
+          "format": "json_full",
+          "meta_hits": [],
+          "method": "S1_single_natural",
+          "outcome": "empty_output",
+          "parse_error_shape": "empty_output",
+          "raw_chars": 0,
+          "raw_meta_heuristic": false,
+          "scenario_id": "a7_c0068"
+        },
+        {
+          "embedded_exact_json": false,
+          "format": "json_full",
+          "meta_hits": [],
+          "method": "S1_single_natural",
+          "outcome": "parse_failed_nonempty",
+          "parse_error_shape": "json_error_non_object_preamble",
+          "raw_chars": 862,
+          "raw_meta_heuristic": false,
+          "scenario_id": "a7_c0070"
+        }
+      ],
+      "intended_silence_n": 0,
+      "intended_silence_rate": 0.0,
+      "meta_crosscheck": {
+        "all_match": true,
+        "meta_file": "stage_a7_2/data/deepseek_single_meta.json",
+        "rows_total_in_file_unique": {
+          "match": true,
+          "recomputed": 12,
+          "stored": 12
+        },
+        "tokens_breakdown": {
+          "match": true,
+          "recomputed": {
+            "cache_read": 51712,
+            "cache_write": 0,
+            "input": 19099,
+            "output": 666,
+            "reasoning": 2710
+          },
+          "stored": {
+            "cache_read": 51712,
+            "cache_write": 0,
+            "input": 19099,
+            "output": 666,
+            "reasoning": 2710
+          }
+        },
+        "tokens_total_this_file": {
+          "match": true,
+          "recomputed": 22475,
+          "stored": 22475
+        }
+      },
+      "n": 12,
+      "outcome_counts": {
+        "empty_output": 1,
+        "parse_failed_nonempty": 1,
+        "strict_empty_intended_silence": 0,
+        "strict_nonempty": 6,
+        "timeout": 4
+      },
+      "parse_failed_nonempty_rate": 0.083333,
+      "parse_failure_rate": 0.5,
+      "parse_failure_shapes": {
+        "empty_output": 1,
+        "json_error_non_object_preamble": 1,
+        "timeout": 4
+      },
+      "raw_meta_among_parse_failed_nonempty_n": 0,
+      "raw_meta_heuristic_n": 1,
+      "raw_meta_heuristic_rate": 0.083333,
+      "rows_total": 12,
+      "stored_strict_field_checked": 12,
+      "stored_strict_field_matches": 12,
+      "stored_strict_field_mismatches": 0,
+      "strict_n": 6,
+      "strict_nonempty_mean_lines": 3.5,
+      "strict_nonempty_n": 6,
+      "strict_nonempty_rate": 0.5,
+      "strict_parse_rate": 0.5,
+      "timeout_rate": 0.333333,
+      "unique_keys": 12
+    }
+  },
+  "findings": [
+    "All 161 Stage A7.2 rows parsed deterministically with zero mismatch against stored strict_parse fields, meta row/token totals, and stored analysis aggregates.",
+    "U_user_priority: strict 37/61 (0.6066); strict-conditional refined reply 36/37 (0.9730); all-attempt refined reply 36/61 (0.5902); intended silence rows=0.",
+    "U parse failures: empty_output=9, non-empty parse failures=15, of which embedded exact-schema JSON is non-destructively recoverable=9; raw meta/tool marker heuristic hits among U rows=4.",
+    "Formats: raw strict range across formats 0.625-0.750; best raw 0.750 (json_full,pipe,quote,stream_end), best normalized 0.875 (json_full); intended silence rows=0.",
+    "Retry: 7/16 = 0.4375, tokens=31849; single strict 6/12; banter strict 20/24.",
+    "Combining the best measured user-priority prompt, line format, and one same-prompt retry does not reach the G19 targets: best raw format 75.0% becomes 85.9% with one retry and 92.1% with two retries at the measured 43.75% retry recovery; best normalized format 87.5% becomes 93.0% with one retry. User-priority all-attempt refined reply (59.0%) is projected to about 75.8% with one retry; its unlimited-retry ceiling is the measured strict-conditional quality 97.3% < 98%, so 98% also requires conditional-quality improvement beyond parse recovery. Reaching 99.5% format success needs base strict >=99.11% before one measured-rate retry (or >=98.42% before two; 7 / 6 extra retries at measured rate even from best raw/normalized base), far above 75-87.5%; more retries alone are not a practical fix.",
+    "G19 remains RESEARCHING and achieved=false: human blind evaluation, independent judge, direct paid DeepSeek API measurement, and Android real-device E2E remain unverified; this CPU-only retry adds no GPU/paid-API evidence for those gates."
+  ],
+  "inputs": [
+    {
+      "bytes": 118695,
+      "path": "stage_a7_2/data/deepseek_user_priority.jsonl",
+      "sha256": "5678402180ebc7e5388aca2aa404e99e1cd2bc079bb2a9cd856dedea5c16792c"
+    },
+    {
+      "bytes": 74582,
+      "path": "stage_a7_2/data/scenarios_a72_user.jsonl",
+      "sha256": "d7073c6eed0f884ef497597e6fa8fd9ca46fa435dc22d7960cc81aed3cf085ac"
+    },
+    {
+      "bytes": 2304,
+      "path": "stage_a7_2/data/deepseek_user_priority_meta.json",
+      "sha256": "f652ca4efff1b3052c81777ef7a7e613e9efbe6a6fe5e3b3c18603a7e3b7de6c"
+    },
+    {
+      "bytes": 73241,
+      "path": "stage_a7_2/data/deepseek_formats.jsonl",
+      "sha256": "0a85793326495e14362332519f90a514d56cf747dc9913474090864fd85da511"
+    },
+    {
+      "bytes": 9710,
+      "path": "stage_a7_2/data/scenarios_a72_format.jsonl",
+      "sha256": "8d5d1f99d9bcf69346f6932e7fe8a61909b9df57ecf6208a1f3fd824c9fb196a"
+    },
+    {
+      "bytes": 2903,
+      "path": "stage_a7_2/data/deepseek_formats_meta.json",
+      "sha256": "e907fca94d35e8f198ea7e303acacaea0849d8918b2c71a152b45be1b486e6bc"
+    },
+    {
+      "bytes": 47384,
+      "path": "stage_a7_2/data/deepseek_single.jsonl",
+      "sha256": "469bf5886ba4268de84404c6c0aff6abb406c7ebc1a6b8be35006b9543ff8572"
+    },
+    {
+      "bytes": 13881,
+      "path": "stage_a7_2/data/scenarios_a72_single.jsonl",
+      "sha256": "ca7d1f25f02ecf5e4e75cfeeeeec6b905ea2599139127b2e6962f9ca86f9e25a"
+    },
+    {
+      "bytes": 1429,
+      "path": "stage_a7_2/data/deepseek_single_meta.json",
+      "sha256": "1431fcc4d6a70d61f02c40956a3d9cb5fba961e46cf1fcedce6744be5edffbd3"
+    },
+    {
+      "bytes": 54522,
+      "path": "stage_a7_2/data/deepseek_banter.jsonl",
+      "sha256": "ed0c8df33563da57790c3f8a33b0af95aac5f71f88d97d53f1561b11900ce85d"
+    },
+    {
+      "bytes": 14834,
+      "path": "stage_a7_2/data/scenarios_a72_banter.jsonl",
+      "sha256": "b25787a72c3d998dda17bd16db172c12d8882e41f989c61de19338700c157c9a"
+    },
+    {
+      "bytes": 1832,
+      "path": "stage_a7_2/data/deepseek_banter_meta.json",
+      "sha256": "3c3bc3ddd24f2ed8c204ded4428612bcc28a7b362b5bc4af35ddb57144e96798"
+    },
+    {
+      "bytes": 23225,
+      "path": "stage_a7_2/data/deepseek_retry_h.jsonl",
+      "sha256": "05dcd094954deb1766a691208881d66435fefc9dac21834006d495a1562e5803"
+    },
+    {
+      "bytes": 19095,
+      "path": "stage_a7_2/data/scenarios_a72_retry.jsonl",
+      "sha256": "26ad8148cb0bc794bcf722c15498f527ffc6c750ae66d7b2784575d19eab6e61"
+    },
+    {
+      "bytes": 1457,
+      "path": "stage_a7_2/data/deepseek_retry_h_meta.json",
+      "sha256": "397f11152423347b9e29fe5ebf3839f3fa3cbb4aa6d7235bbe7f6f5cf1df0ef9"
+    },
+    {
+      "bytes": 4096,
+      "path": "stage_a7_2/results/retry_targets.json",
+      "sha256": "066b6e6d43404b25fb64c4f2292bba301f78f06379b5d9a7e116c559c9285e52"
+    },
+    {
+      "bytes": 61786,
+      "path": "stage_a7_2/results/user_response_analysis.json",
+      "sha256": "f433be1cd4405024cac20f80389ea0e455a9701d90b82f9dc745b1cfd549b6b4"
+    },
+    {
+      "bytes": 6648,
+      "path": "stage_a7_2/results/format_analysis.json",
+      "sha256": "02382346e4b623c6a5980abd9009e29a3511aa76cbb219a3befd60e510546063"
+    },
+    {
+      "bytes": 10727,
+      "path": "stage_a7_2/results/retry_analysis.json",
+      "sha256": "513286e6d53acf423d72bc58663ad0c9a34ee87d2fc8801e29f5f719207f7f42"
+    }
+  ],
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "model_display": "DeepSeek V4.1 Flash 1214",
+  "primary_failure_reason": "Primary research agent failed: the agent's turn was stopped because it was not done after 15 minutes.",
+  "schema": "engawa-a73-metric-contract-audit-v1",
+  "scope": {
+    "achieved_claim": false,
+    "canonical_ledger_edits": 0,
+    "goal_id": "G19",
+    "gpu_used": false,
+    "network_used": false,
+    "new_model_generations": 0,
+    "paid_api_calls": 0,
+    "paid_api_usd": 0
+  },
+  "stored_cross_checks": {
+    "meta_files": {
+      "U_user_priority": {
+        "all_match": true,
+        "meta_file": "stage_a7_2/data/deepseek_user_priority_meta.json",
+        "rows_total_in_file_unique": {
+          "match": true,
+          "recomputed": 61,
+          "stored": 61
+        },
+        "tokens_breakdown": {
+          "match": true,
+          "recomputed": {
+            "cache_read": 239232,
+            "cache_write": 0,
+            "input": 150697,
+            "output": 10208,
+            "reasoning": 15533
+          },
+          "stored": {
+            "cache_read": 239232,
+            "cache_write": 0,
+            "input": 150697,
+            "output": 10208,
+            "reasoning": 15533
+          }
+        },
+        "tokens_total_this_file": {
+          "match": true,
+          "recomputed": 176438,
+          "stored": 176438
+        }
+      },
+      "banter": {
+        "all_match": true,
+        "meta_file": "stage_a7_2/data/deepseek_banter_meta.json",
+        "rows_total_in_file_unique": {
+          "match": true,
+          "recomputed": 24,
+          "stored": 24
+        },
+        "tokens_breakdown": {
+          "match": true,
+          "recomputed": {
+            "cache_read": 61440,
+            "cache_write": 0,
+            "input": 40237,
+            "output": 5283,
+            "reasoning": 8435
+          },
+          "stored": {
+            "cache_read": 61440,
+            "cache_write": 0,
+            "input": 40237,
+            "output": 5283,
+            "reasoning": 8435
+          }
+        },
+        "tokens_total_this_file": {
+          "match": true,
+          "recomputed": 53955,
+          "stored": 53955
+        }
+      },
+      "formats": {
+        "all_match": true,
+        "meta_file": "stage_a7_2/data/deepseek_formats_meta.json",
+        "rows_total_in_file_unique": {
+          "match": true,
+          "recomputed": 48,
+          "stored": 48
+        },
+        "tokens_breakdown": {
+          "match": true,
+          "recomputed": {
+            "cache_read": 185216,
+            "cache_write": 0,
+            "input": 87564,
+            "output": 3052,
+            "reasoning": 13993
+          },
+          "stored": {
+            "cache_read": 185216,
+            "cache_write": 0,
+            "input": 87564,
+            "output": 3052,
+            "reasoning": 13993
+          }
+        },
+        "tokens_total_this_file": {
+          "match": true,
+          "recomputed": 104609,
+          "stored": 104609
+        }
+      },
+      "retry": {
+        "all_match": true,
+        "meta_file": "stage_a7_2/data/deepseek_retry_h_meta.json",
+        "rows_total_in_file_unique": {
+          "match": true,
+          "recomputed": 16,
+          "stored": 16
+        },
+        "tokens_breakdown": {
+          "match": true,
+          "recomputed": {
+            "cache_read": 72704,
+            "cache_write": 0,
+            "input": 28330,
+            "output": 967,
+            "reasoning": 2552
+          },
+          "stored": {
+            "cache_read": 72704,
+            "cache_write": 0,
+            "input": 28330,
+            "output": 967,
+            "reasoning": 2552
+          }
+        },
+        "tokens_total_this_file": {
+          "match": true,
+          "recomputed": 31849,
+          "stored": 31849
+        }
+      },
+      "single": {
+        "all_match": true,
+        "meta_file": "stage_a7_2/data/deepseek_single_meta.json",
+        "rows_total_in_file_unique": {
+          "match": true,
+          "recomputed": 12,
+          "stored": 12
+        },
+        "tokens_breakdown": {
+          "match": true,
+          "recomputed": {
+            "cache_read": 51712,
+            "cache_write": 0,
+            "input": 19099,
+            "output": 666,
+            "reasoning": 2710
+          },
+          "stored": {
+            "cache_read": 51712,
+            "cache_write": 0,
+            "input": 19099,
+            "output": 666,
+            "reasoning": 2710
+          }
+        },
+        "tokens_total_this_file": {
+          "match": true,
+          "recomputed": 22475,
+          "stored": 22475
+        }
+      }
+    },
+    "meta_files_all_match": true,
+    "stored_analyses": {
+      "all_match": true,
+      "checks": [
+        {
+          "match": true,
+          "name": "U.new_u_overall.n",
+          "recomputed": 61,
+          "stored": 61
+        },
+        {
+          "match": true,
+          "name": "U.new_u_overall.strict_n",
+          "recomputed": 37,
+          "stored": 37
+        },
+        {
+          "match": true,
+          "name": "U.new_u_overall.strict_parse_rate",
+          "recomputed": 0.606557,
+          "stored": 0.6066
+        },
+        {
+          "match": true,
+          "name": "U.new_u_overall.strict_and_refined_reply_rate",
+          "recomputed": 0.590164,
+          "stored": 0.5902
+        },
+        {
+          "match": true,
+          "name": "U.new_u_overall.refined_reply_rate_strict_only",
+          "recomputed": 0.972973,
+          "stored": 0.973
+        },
+        {
+          "match": true,
+          "name": "U.new_u_stop_ack_count",
+          "recomputed": 2,
+          "stored": 2
+        },
+        {
+          "match": true,
+          "name": "U.new_u_stop_n",
+          "recomputed": 2,
+          "stored": 2
+        },
+        {
+          "match": true,
+          "name": "U.P1.n",
+          "recomputed": 34,
+          "stored": 34
+        },
+        {
+          "match": true,
+          "name": "U.P1.strict_parse_rate",
+          "recomputed": 0.617647,
+          "stored": 0.6176
+        },
+        {
+          "match": true,
+          "name": "U.P1.strict_and_refined_reply_rate",
+          "recomputed": 0.588235,
+          "stored": 0.5882
+        },
+        {
+          "match": true,
+          "name": "formats.rows_total_in_file",
+          "recomputed": 48,
+          "stored": 48
+        },
+        {
+          "match": true,
+          "name": "formats.unique_rows",
+          "recomputed": 48,
+          "stored": 48
+        },
+        {
+          "match": true,
+          "name": "formats.json_full.n",
+          "recomputed": 8,
+          "stored": 8
+        },
+        {
+          "match": true,
+          "name": "formats.json_full.raw_strict_rate",
+          "recomputed": 0.75,
+          "stored": 0.75
+        },
+        {
+          "match": true,
+          "name": "formats.json_full.normalized_strict_rate",
+          "recomputed": 0.875,
+          "stored": 0.875
+        },
+        {
+          "match": true,
+          "name": "formats.json_compact.n",
+          "recomputed": 8,
+          "stored": 8
+        },
+        {
+          "match": true,
+          "name": "formats.json_compact.raw_strict_rate",
+          "recomputed": 0.625,
+          "stored": 0.625
+        },
+        {
+          "match": true,
+          "name": "formats.json_compact.normalized_strict_rate",
+          "recomputed": 0.625,
+          "stored": 0.625
+        },
+        {
+          "match": true,
+          "name": "formats.ndjson.n",
+          "recomputed": 8,
+          "stored": 8
+        },
+        {
+          "match": true,
+          "name": "formats.ndjson.raw_strict_rate",
+          "recomputed": 0.625,
+          "stored": 0.625
+        },
+        {
+          "match": true,
+          "name": "formats.ndjson.normalized_strict_rate",
+          "recomputed": 0.0,
+          "stored": 0.0
+        },
+        {
+          "match": true,
+          "name": "formats.pipe.n",
+          "recomputed": 8,
+          "stored": 8
+        },
+        {
+          "match": true,
+          "name": "formats.pipe.raw_strict_rate",
+          "recomputed": 0.75,
+          "stored": 0.75
+        },
+        {
+          "match": true,
+          "name": "formats.pipe.normalized_strict_rate",
+          "recomputed": 0.0,
+          "stored": 0.0
+        },
+        {
+          "match": true,
+          "name": "formats.quote.n",
+          "recomputed": 8,
+          "stored": 8
+        },
+        {
+          "match": true,
+          "name": "formats.quote.raw_strict_rate",
+          "recomputed": 0.75,
+          "stored": 0.75
+        },
+        {
+          "match": true,
+          "name": "formats.quote.normalized_strict_rate",
+          "recomputed": 0.0,
+          "stored": 0.0
+        },
+        {
+          "match": true,
+          "name": "formats.stream_end.n",
+          "recomputed": 8,
+          "stored": 8
+        },
+        {
+          "match": true,
+          "name": "formats.stream_end.raw_strict_rate",
+          "recomputed": 0.75,
+          "stored": 0.75
+        },
+        {
+          "match": true,
+          "name": "formats.stream_end.normalized_strict_rate",
+          "recomputed": 0.0,
+          "stored": 0.0
+        },
+        {
+          "match": true,
+          "name": "retry.n_targets",
+          "recomputed": 16,
+          "stored": 16
+        },
+        {
+          "match": true,
+          "name": "retry.success_count",
+          "recomputed": 7,
+          "stored": 7
+        },
+        {
+          "match": true,
+          "name": "retry.success_rate",
+          "recomputed": 0.4375,
+          "stored": 0.4375
+        },
+        {
+          "match": true,
+          "name": "retry.tokens_spent_on_retry",
+          "recomputed": 31849,
+          "stored": 31849
+        },
+        {
+          "match": true,
+          "name": "retry.converted_rows",
+          "recomputed": [
+            "a7_c0023",
+            "a7_c0024",
+            "a7_c0033",
+            "a7_c0040",
+            "a7_c0050",
+            "a7_c0058",
+            "a7_c0069"
+          ],
+          "stored": [
+            "a7_c0023",
+            "a7_c0024",
+            "a7_c0033",
+            "a7_c0040",
+            "a7_c0050",
+            "a7_c0058",
+            "a7_c0069"
+          ]
+        }
+      ],
+      "match_count": 35,
+      "total": 35
+    },
+    "stored_strict_fields": [
+      {
+        "checked": 61,
+        "experiment": "U_user_priority",
+        "matches": 61,
+        "mismatches": 0
+      },
+      {
+        "checked": 48,
+        "experiment": "formats",
+        "matches": 48,
+        "mismatches": 0
+      },
+      {
+        "checked": 12,
+        "experiment": "single",
+        "matches": 12,
+        "mismatches": 0
+      },
+      {
+        "checked": 24,
+        "experiment": "banter",
+        "matches": 24,
+        "mismatches": 0
+      },
+      {
+        "checked": 16,
+        "experiment": "retry",
+        "matches": 16,
+        "mismatches": 0
+      }
+    ],
+    "stored_strict_fields_all_match": true
+  }
+}
