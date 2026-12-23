@@ -1,0 +1,107 @@
+{
+  "schema": "engawa-a72-r10-preregistration-v1",
+  "experiment_id": "G19-R10-COMBINED-CONTRACT-001",
+  "frozen_at_jst": "2026-12-23T19:23:19+09:00",
+  "frozen_before_any_r10_generation": true,
+  "goal": "Test whether combining U/user-priority prompt, prompt-head format declaration, tail output reminder, strict line-delimited NDJSON {s,t} format, and one validator-triggered schema-only retry closes the strict contract and P1 user-response gaps on frozen holdout scenes.",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "harness": "Isolated copy of Stage A7 OpenCode Go generation harness in stage_a7_2: fresh process/session per call, clean temp workspace outside repository, tools denied, no repo/dev/chat context, stdin prompt only, CLI --format json event parsing.",
+  "holdout": {
+    "file": "data/r10_holdout.jsonl",
+    "sha256": "9a6f5a4fedcbf1c5a9f39f9099d2c90dcb1541414ca6c34b003b1324e95b2d96",
+    "scenes": 100,
+    "single": 50,
+    "duo": 50,
+    "source_pool": "stage_a7_2 unique scenarios: scenarios_a7.jsonl (100) + 9 synthetic critical scenarios from scenarios_a72_user.jsonl = 109 unique IDs",
+    "selection": "All 9 synthetic critical scenes mandatory; remaining 46 single / 45 duo base scenes sampled deterministically (seed 20261224/20261225) round-robin across genres within mode.",
+    "order": "Holdout order stratified by (mode, P1) with seed 20261225 so first 20 contain 10 single/10 duo and 10 P1/10 non-P1 for early-stop gate.",
+    "priority_counts": {
+      "P1": 33,
+      "P2": 16,
+      "none": 45,
+      "P0": 2,
+      "P6": 3,
+      "P5": 1
+    },
+    "first20_priority_counts": {
+      "P1": 10,
+      "P2": 3,
+      "none": 6,
+      "P0": 1
+    },
+    "first20_mode_counts": {
+      "single": 10,
+      "duo": 10
+    },
+    "overlap_with_prior_a72_tuning_subsets_yet_in_holdout_count": {
+      "format": 7,
+      "single": 12,
+      "banter": 12,
+      "retry": 15,
+      "user": 55
+    }
+  },
+  "conditions": {
+    "a_baseline": {
+      "description": "Frozen A7 method H prompt (JSON full output) via a7_prompts_snapshot; single attempt, no retry.",
+      "calls": "100 (1 per scene)"
+    },
+    "b_combined": {
+      "description": "U/user-priority + prompt-head format declaration + tail output reminder + strict line-delimited NDJSON {s,t} format; exactly one validator-triggered retry if and only if first attempt fails contract.",
+      "retry_prompt": "Identical combined prompt + frozen schema-only retry suffix; no failed output echoed, no content repair.",
+      "calls": "100 base + up to 100 retry = up to 200"
+    }
+  },
+  "parser_and_failure_rules": {
+    "combined_parser": "prompts_a72.parse_output(text, mode, 'ndjson'): each non-empty line must be a JSON object with exact keys {'s','t'}, s in allowed speakers, t non-empty <=60 chars, 1..4 lines; fences/explanations/arrays fail.",
+    "baseline_parser": "a7_prompts_snapshot.parse_output: strict JSON object {'lines':[{'speaker','text'}]} only; no normalization/repair.",
+    "failures": "timeouts, empty output, truncated/invalid JSON, forced JSON closure, schema-invalid rows, and filler-only rows (every parsed line in FILLERS after punctuation strip) count as contract failures. No destructive repair.",
+    "scoring_denominator": "P1 user addressing scored on ALL P1 user-utterance rows with parse/contract failures counted as failures (not strict-only).",
+    "p1_metric": "a72_core.assess_user_response(lines, user_utterance): responded (type-aware refined reply using first two lines) on after-retry output; also report reply_first_line separately."
+  },
+  "metrics_separated": [
+    "strict_format_contract_first_attempt",
+    "strict_format_contract_after_retry",
+    "retry_rate_retry_success_total_calls",
+    "p1_user_addressing_all_rows",
+    "p1_first_line_addressing_all_rows",
+    "all_user_rows_by_priority",
+    "banter_duo_speakers_uniqueness",
+    "repetition_repeat_flag",
+    "persona_memory_meta_leak_memory_suspect",
+    "tokens_calls_wall_harness_latency"
+  ],
+  "gates": {
+    "primary_success": "after-retry strict contract >= 0.995 (Wilson 95% CI reported) AND P1 user addressing >= 0.98 on all applicable P1 rows; retry rate and total calls disclosed.",
+    "early_stop": "After first 20 combined scenes: if after-retry strict contract < 0.95 OR P1 user addressing < 0.90, stop holdout generation and report NEGATIVE without tuning on holdout.",
+    "if_fail": "Report negative; do not tune on holdout; do not proceed to G19-R10-VALIDATION-003.",
+    "if_pass": "Proceed to G19-R10-VALIDATION-003: replicate on 100 new held-out scenes under same frozen protocol, export 40-pair blind sample into HUMAN_BLIND_EVALUATION UI, attempt non-DeepSeek independent judge; quality remains unvalidated until human ratings."
+  },
+  "call_budget": {
+    "max_total_calls": 300,
+    "combined_base": 100,
+    "combined_retries_max": 100,
+    "baseline": 100,
+    "enforcement": "Generator refuses to exceed 300 R10 rows and refuses retry after a passing first attempt."
+  },
+  "budgets": {
+    "gpu_cu_used_this_cycle": 0.0,
+    "gpu_disabled": true,
+    "paid_api_calls": 0,
+    "paid_api_usd": 0,
+    "token_cap": 1000000000
+  },
+  "hashes": {
+    "r10_prompts_frozen.json": "67144734958f602209fd8a78d707bdbd53deb4c8814ac782119a4fc57298037c",
+    "scripts": {
+      "r10_prompts.py": "fd468245826ba8e194492c743c8f24b0db17d4401b443d883317894bdae315a1",
+      "a7_prompts_snapshot.py": "a699d5a64a8b9e614411b0ae20e7fbe5d172fdbf0c2cc3d8e44f7c745e2a7c5b",
+      "a72_core.py": "6bccf825aea30a39aec732096bccbcc2b147ba9df7177968e7e8871fa540b0ef",
+      "prompts_a72.py": "fccd0a05fea98c6fb3b512c849986c37b94083c8d8dbe65ef3e007159ff3d908",
+      "build_r10_holdout.py": "1260fb1094f94bd4cf51e08c26f015b9a1268b7ecba5900cc1a78a17752e8512",
+      "generate_r10.py": "c38744af0995d283b53935fb93dcba2d3f9de58572c2aec3618b5fdf6277f563",
+      "evaluate_r10.py": "e0d268437ff40df4e8e2b39e1e649c72fb1d23df1f407165014a5fc102a2b347"
+    },
+    "policy_note": "Hashes frozen before generation; prompt file must not be edited after freeze."
+  }
+}

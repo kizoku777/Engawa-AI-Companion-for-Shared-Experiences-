@@ -1,0 +1,210 @@
+{
+  "schema": "engawa-a72-r10-failure-analysis-v1",
+  "generated_at_jst": "2026-12-23T19:26:39+09:00",
+  "note": "Post-hoc diagnosis of measured outputs only; early-stop negative result is not changed and no tuning on holdout was performed. No further holdout calls were made.",
+  "total_calls": 30,
+  "first_attempt_failures": 10,
+  "retry_failures": 3,
+  "first_attempt_failure_breakdown": {
+    "cli_error_rc1_empty_output": 8,
+    "nonempty_text_contract_violation": 2
+  },
+  "retry_failure_breakdown": {
+    "cli_error_rc1_empty_output": 1,
+    "nonempty_text_contract_violation": 2
+  },
+  "cli_error_evidence": [
+    {
+      "call_id": "combined:a7_c0021:a1",
+      "returncode": 1,
+      "timed_out": false,
+      "event_types": [
+        "step_start",
+        "step_finish",
+        "step_start",
+        "step_finish",
+        "step_start",
+        "step_finish",
+        "error"
+      ],
+      "output_tokens": 0,
+      "reasoning_tokens": 92,
+      "input_tokens": 4624,
+      "assistant_text_len": 0
+    },
+    {
+      "call_id": "combined:a72_u002:a1",
+      "returncode": 1,
+      "timed_out": false,
+      "event_types": [
+        "step_start",
+        "step_finish",
+        "step_start",
+        "step_finish",
+        "step_start",
+        "step_finish",
+        "error"
+      ],
+      "output_tokens": 0,
+      "reasoning_tokens": 231,
+      "input_tokens": 4563,
+      "assistant_text_len": 0
+    },
+    {
+      "call_id": "combined:a7_c0021:a2",
+      "returncode": 1,
+      "timed_out": false,
+      "event_types": [
+        "step_start",
+        "step_finish",
+        "step_start",
+        "step_finish",
+        "step_start",
+        "step_finish",
+        "error"
+      ],
+      "output_tokens": 0,
+      "reasoning_tokens": 177,
+      "input_tokens": 2454,
+      "assistant_text_len": 0
+    },
+    {
+      "call_id": "combined:a7_c0058:a1",
+      "returncode": 1,
+      "timed_out": false,
+      "event_types": [
+        "step_start",
+        "step_finish",
+        "step_start",
+        "step_finish",
+        "step_start",
+        "step_finish",
+        "error"
+      ],
+      "output_tokens": 0,
+      "reasoning_tokens": 139,
+      "input_tokens": 2397,
+      "assistant_text_len": 0
+    },
+    {
+      "call_id": "combined:a7_c0036:a1",
+      "returncode": 1,
+      "timed_out": false,
+      "event_types": [
+        "step_start",
+        "step_finish",
+        "step_start",
+        "step_finish",
+        "step_start",
+        "step_finish",
+        "error"
+      ],
+      "output_tokens": 0,
+      "reasoning_tokens": 57,
+      "input_tokens": 4624,
+      "assistant_text_len": 0
+    },
+    {
+      "call_id": "combined:a7_c0033:a1",
+      "returncode": 1,
+      "timed_out": false,
+      "event_types": [
+        "step_start",
+        "step_finish",
+        "step_start",
+        "step_finish",
+        "step_start",
+        "step_finish",
+        "error"
+      ],
+      "output_tokens": 0,
+      "reasoning_tokens": 87,
+      "input_tokens": 1401,
+      "assistant_text_len": 0
+    },
+    {
+      "call_id": "combined:a7_c0083:a1",
+      "returncode": 1,
+      "timed_out": false,
+      "event_types": [
+        "step_start",
+        "step_finish",
+        "step_start",
+        "step_finish",
+        "step_start",
+        "step_finish",
+        "error"
+      ],
+      "output_tokens": 0,
+      "reasoning_tokens": 129,
+      "input_tokens": 2370,
+      "assistant_text_len": 0
+    },
+    {
+      "call_id": "combined:a7_c0095:a1",
+      "returncode": 1,
+      "timed_out": false,
+      "event_types": [
+        "step_start",
+        "step_finish",
+        "step_start",
+        "step_finish",
+        "step_start",
+        "step_finish",
+        "error"
+      ],
+      "output_tokens": 0,
+      "reasoning_tokens": 209,
+      "input_tokens": 2197,
+      "assistant_text_len": 0
+    },
+    {
+      "call_id": "combined:a7_c0063:a1",
+      "returncode": 1,
+      "timed_out": false,
+      "event_types": [
+        "step_start",
+        "step_finish",
+        "step_start",
+        "step_finish",
+        "step_start",
+        "step_finish",
+        "error"
+      ],
+      "output_tokens": 0,
+      "reasoning_tokens": 190,
+      "input_tokens": 4539,
+      "assistant_text_len": 0
+    }
+  ],
+  "nonempty_contract_violations": [
+    {
+      "call_id": "combined:a7_c0058:a2",
+      "failure_category": "truncated_or_invalid_json",
+      "parse_error": "parse_error:JSONDecodeError",
+      "assistant_text": "まだ何も出力できていません（ツール実行なし、会話生成も未実施）。入力の観測情報だけを元に、AのみのJSON行を1〜4行で出すのが残作業です。次の一手は、ユーザー発言「行く？」に1文目で直接答える形で、`{\"s\":\"A\",\"t\":\"…。\"}` を1行1オブジェクトで出力することです。"
+    },
+    {
+      "call_id": "combined:a7_c0092:a1",
+      "failure_category": "truncated_or_invalid_json",
+      "parse_error": "parse_error:JSONDecodeError",
+      "assistant_text": "ify: {\"s\":\"A\",\"t\":\"うん、行こう！右前に反応が3つあるよ。\"}\n{\"s\":\"A\",\"t\":\"でも酸素45%…階段落ちたら戻れないかも。\"}"
+    },
+    {
+      "call_id": "combined:a7_c0088:a1",
+      "failure_category": "truncated_or_invalid_json",
+      "parse_error": "parse_error:JSONDecodeError",
+      "assistant_text": "まだ何も実行していません。ツール呼び出しは一度も行っておらず、ファイルの読み書きや生成もしていないので、未完了の作業も残っていません。\n\n直前のタスクは指定形式（1行1JSON、話者Aのみ）での会話生成でしたが、今回のメッセージが「ツールは動かない」という報告依頼だったため、そちらには着手せず、状況の報告だけを返しています。\n\n次にやるべきことは、会話生成の出力が必要ならそれをそのまま出力すること、不要ならこの報告で終了です。"
+    },
+    {
+      "call_id": "combined:a7_c0063:a2",
+      "failure_category": "truncated_or_invalid_json",
+      "parse_error": "parse_error:JSONDecodeError",
+      "assistant_text": "来吧，开始输出：{\"s\":\"A\",\"t\":\"録音ランプ、勝手に点滅してるぞ。\"}\n{\"s\":\"B\",\"t\":\"砂嵐だけなら、まだ偶然で済む。\"}\n{\"s\":\"A\",\"t\":\"時計も3時33分。偶然が重なるな。\"}\n{\"s\":\"B\",\"t\":\"……ちょっと惜しいけど、認めるよ。\"}"
+    }
+  ],
+  "timeouts": 0,
+  "tool_calls": 0,
+  "unique_sessions": 30,
+  "p1_note": "P1 gate denominator includes parse/contract failures as failures. One of two P1 misses (a7_c0023) is a heuristic false negative: first line reports current status metrics (満足度62%, 観測車の迷子, スタッフ2名) without cue tokens matched by a72_core.assess_user_response; the other (a7_c0058) is a final parse failure. Heuristic is NOT human/LLM truth."
+}

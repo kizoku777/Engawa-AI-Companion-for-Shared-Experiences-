@@ -1,12 +1,8 @@
 # Stage A7.2 — DeepSeek会話品質改善・高速化・実用化研究
 
 - 位置づけ: Stage A7（commit `17709756`）の実DeepSeek920行・GPU弱ラベルMLP・Android候補を引き継ぎ、A7.1（`stage_a7_1/`, M-R実験・GPU重複防止ガード）とは重複せず別ディレクトリで実施。A7.1の作業・ファイルは停止/変更していない。
-- 追加実DeepSeek生成（OpenCode Go既存契約・隔離セッション・有料API 0/$0）: **161行 / 389326 tokens**
-  - U_user_priority: 61（既存52 user + 停止/訂正/呼びかけ/ambient/誤認識/笑いの新critical9）
-  - 形式比較: 6形式×8シーン=48
-  - S1 single natural: 12
-  - T1/T2 duo banter/variety: 24
-  - 失敗再試行H: 16
+- 追加実DeepSeek生成（OpenCode Go既存契約・隔離セッション・有料API 0/$0）: **191 calls / 473008 tokens**（内訳: U 61, 形式48, S1 12, T1/T2 24, 再試行H 16, **R10統合契約 30 calls（20シーン、base20+retry10、早期停止）**）
+  - R10 combined: `G19-R10-COMBINED-CONTRACT-001`（事前登録ホールドアウト100シーン中、先頭20シーンで早期停止）— 第1試行contract 10/20=50.0%、再試行後17/20=85.0%（95%CI 64.0–94.8%）、P1全行応答8/10=80.0%（失敗=失敗）、再試行10/20・成功7/10。閾値（contract<95% or P1<90%）に該当し**NEGATIVE早期停止**、残り80シーン・ベースライン・VALIDATION-003は未実行。`R10_COMBINED_CONTRACT_REPORT.md`
 - GPU: Tesla T4所有セッション、**0.08 CU**（balance 240.75→240.67）、65.43s、peak85.45MB、停止確認。合成潜在弱ラベル50kでモデル比較・学習曲線・GRU時系列・on-device特徴・校正/フォールバック・CPU GBDT。DeepSeek/A6データは学習未使用。
 - 主な成果物:
   - 失敗分析: `FAILURE_ROOT_CAUSE_REPORT.md`, `FAILURE_TAXONOMY.csv`, `RECOVERABLE_FAILURES.csv`, `EVALUATOR_FALSE_POSITIVE_REPORT.md`
@@ -21,6 +17,7 @@
   - A7失敗450件は形式/環境/評価器/品質を分離。strict 644/920 (70.0%)、parse失敗276（空156、埋込JSON80、JSON構文37、メタ26等）。非破壊抽出80件。F16誤判定候補162 strict行。旧ユーザー応答55.9%はduo strict限定の分母と確認。
   - 形式比較: raw strict 62.5〜75.0%（99.5%未達）、行形式はoutput token/有効行を約1/2.5〜1/3.5に削減。非破壊正規化JSON full 75→87.5%。再試行16件中7件成功（43.8%）。
   - U: strict60.7%、strict内refined応答97.3%、停止要求2/2了解。全行応答はparse失敗で59% → 形式+再試行+プロンプトの統合が必要。目標98%は未達。
+  - R10統合（U+先頭形式宣言+末尾リマインダー+NDJSON+1回再試行）: 早期停止20シーンで第1試行contract50%、再試行後85%、P1全行80%。第1試行失敗10件中8件はOpenCode CLI rc=1・errorイベント・output 0の空出力、2件は本文の形式違反。99.5%/98%は未達、ホールドアウトで調整せず負の結果として記録。
   - GPU: shared MLP h64 OOD83.1%、adapter83.5%、per-task83.4%、on-device 83.0%、GRU 84.2% vs MLP-last82.3%、GBDT(10k)83.3%。mlp_h64（約31KB）が最良容量候補。
   - API費用シミュレーション: 30h/cache50% off-peakでbatch4系 cost削減約67-69%、lookahead H 約55-60%、J約40%。端末ゲート単独は小さい。実請求・実キャッシュは未検証。
   - 長時間: 102.67仮想時間・18,480ターン（加速リプレイ、実時間ではない）。
@@ -28,5 +25,6 @@
   - **実測**: DeepSeek生成（OpenCode Go隔離）、ルール/refined評価、GPU T4学習、host-JVMパーサ/Arbiter検証、形式/再試行。
   - **シミュレーション**: API費用/時間別、長時間リプレイ、一部レイテンシ。
   - **UNVERIFIED/UNVALIDATED**: 直接DeepSeek API（0 calls/$0）、人間評価（0名）、Antigravity Neon独立Judge、Android実機E2E、DeepSeek/A6学習利用、事前学習小型日本語Encoder比較。
-- 予算: GPU累積 **30.4/80 CU**（残49.6）、Colab残高 **240.67 CU**（予備30以上）、研究トークン累計 **9103688/1,000,000,000**、有料API 0/$0、追加CU購入なし。
+- 予算: GPU累積 **30.4/80 CU**（残49.6）、Colab残高 **240.67 CU**（予備30以上）、研究トークン累計 **9187370/1,000,000,000**、有料API 0/$0、追加CU購入なし。R10はGPU 0、有料API 0/$0。
+- 追記（R10）: `R10_COMBINED_CONTRACT_REPORT.md`, `data/r10_*`, `results/r10_*`, `scripts/r10_prompts.py`, `scripts/build_r10_holdout.py`, `scripts/generate_r10.py`, `scripts/evaluate_r10.py`, `scripts/analyze_r10_failures.py`, `scripts/update_state_r10.py`, `tests/test_r10_contract.py`。
 - 再現: `scripts/` の各スクリプト（`analyze_failures_a72.py`, `analyze_user_response_a72.py`, `analyze_formats_a72.py`, `analyze_banter_single_a72.py`, `analyze_retry_a72.py`, `simulate_cost_long_session_a72.py`, `gpu_improve_models_a72.py`, `gpu_gbdt_a72.py`, `export_android_a72_vectors.py`, `build_human_eval_a72.py`, `reconcile_ledgers_a72.py`, `build_reports_a72.py`）。テストは `tests/` と `android/`。

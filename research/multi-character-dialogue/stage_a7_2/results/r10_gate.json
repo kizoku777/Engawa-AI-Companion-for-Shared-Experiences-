@@ -1,0 +1,59 @@
+{
+  "schema": "engawa-a72-r10-gate-v1",
+  "evaluated_at_jst": "2026-12-23T19:25:32+09:00",
+  "primary_experiment": "G19-R10-COMBINED-CONTRACT-001",
+  "scenes_planned": 100,
+  "scenes_evaluated": 20,
+  "thresholds": {
+    "after_retry_strict_contract_min": 0.995,
+    "p1_user_addressing_all_rows_min": 0.98
+  },
+  "after_retry_strict_contract": {
+    "k": 17,
+    "n": 20,
+    "rate": 0.85,
+    "ci95_low": 0.639581,
+    "ci95_high": 0.947631
+  },
+  "p1_user_addressing_all_rows": {
+    "k": 8,
+    "n": 10,
+    "rate": 0.8,
+    "ci95_low": 0.490162,
+    "ci95_high": 0.943318
+  },
+  "retry_rate": 0.5,
+  "total_calls_all_conditions": 30,
+  "combined_calls": 30,
+  "baseline_calls": null,
+  "early_stop": {
+    "schema": "engawa-a72-r10-early-stop-v1",
+    "evaluated_at_jst": "2026-12-23T19:25:32+09:00",
+    "scenes_evaluated": 20,
+    "required_scenes": 20,
+    "after_retry_contract_pass": {
+      "k": 17,
+      "n": 20,
+      "rate": 0.85,
+      "ci95_low": 0.639581,
+      "ci95_high": 0.947631
+    },
+    "p1_all_rows_addressed": {
+      "k": 8,
+      "n": 10,
+      "rate": 0.8,
+      "ci95_low": 0.490162,
+      "ci95_high": 0.943318
+    },
+    "thresholds": {
+      "contract_below": 0.95,
+      "p1_below": 0.9
+    },
+    "triggered": true,
+    "decision": "EARLY_STOP_NEGATIVE"
+  },
+  "criterion_contract_met": false,
+  "criterion_p1_met": false,
+  "gate_passed": false,
+  "status": "NEGATIVE_EARLY_STOP_AFTER_20"
+}

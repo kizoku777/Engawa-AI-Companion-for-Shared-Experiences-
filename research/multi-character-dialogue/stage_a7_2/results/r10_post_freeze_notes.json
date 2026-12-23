@@ -1,0 +1,57 @@
+{
+  "schema": "engawa-a72-r10-post-freeze-notes-v1",
+  "recorded_at_jst": "2026-12-23T19:26:39+09:00",
+  "prereg_frozen_hashes": {
+    "r10_prompts_frozen.json": "67144734958f602209fd8a78d707bdbd53deb4c8814ac782119a4fc57298037c",
+    "scripts": {
+      "r10_prompts.py": "fd468245826ba8e194492c743c8f24b0db17d4401b443d883317894bdae315a1",
+      "a7_prompts_snapshot.py": "a699d5a64a8b9e614411b0ae20e7fbe5d172fdbf0c2cc3d8e44f7c745e2a7c5b",
+      "a72_core.py": "6bccf825aea30a39aec732096bccbcc2b147ba9df7177968e7e8871fa540b0ef",
+      "prompts_a72.py": "fccd0a05fea98c6fb3b512c849986c37b94083c8d8dbe65ef3e007159ff3d908",
+      "build_r10_holdout.py": "1260fb1094f94bd4cf51e08c26f015b9a1268b7ecba5900cc1a78a17752e8512",
+      "generate_r10.py": "c38744af0995d283b53935fb93dcba2d3f9de58572c2aec3618b5fdf6277f563",
+      "evaluate_r10.py": "e0d268437ff40df4e8e2b39e1e649c72fb1d23df1f407165014a5fc102a2b347"
+    },
+    "policy_note": "Hashes frozen before generation; prompt file must not be edited after freeze."
+  },
+  "current_script_hashes": {
+    "r10_prompts.py": {
+      "prereg_sha256": "fd468245826ba8e194492c743c8f24b0db17d4401b443d883317894bdae315a1",
+      "current_sha256": "fd468245826ba8e194492c743c8f24b0db17d4401b443d883317894bdae315a1",
+      "changed_after_freeze": false
+    },
+    "a7_prompts_snapshot.py": {
+      "prereg_sha256": "a699d5a64a8b9e614411b0ae20e7fbe5d172fdbf0c2cc3d8e44f7c745e2a7c5b",
+      "current_sha256": "a699d5a64a8b9e614411b0ae20e7fbe5d172fdbf0c2cc3d8e44f7c745e2a7c5b",
+      "changed_after_freeze": false
+    },
+    "a72_core.py": {
+      "prereg_sha256": "6bccf825aea30a39aec732096bccbcc2b147ba9df7177968e7e8871fa540b0ef",
+      "current_sha256": "6bccf825aea30a39aec732096bccbcc2b147ba9df7177968e7e8871fa540b0ef",
+      "changed_after_freeze": false
+    },
+    "prompts_a72.py": {
+      "prereg_sha256": "fccd0a05fea98c6fb3b512c849986c37b94083c8d8dbe65ef3e007159ff3d908",
+      "current_sha256": "fccd0a05fea98c6fb3b512c849986c37b94083c8d8dbe65ef3e007159ff3d908",
+      "changed_after_freeze": false
+    },
+    "build_r10_holdout.py": {
+      "prereg_sha256": "1260fb1094f94bd4cf51e08c26f015b9a1268b7ecba5900cc1a78a17752e8512",
+      "current_sha256": "1260fb1094f94bd4cf51e08c26f015b9a1268b7ecba5900cc1a78a17752e8512",
+      "changed_after_freeze": false
+    },
+    "generate_r10.py": {
+      "prereg_sha256": "c38744af0995d283b53935fb93dcba2d3f9de58572c2aec3618b5fdf6277f563",
+      "current_sha256": "c38744af0995d283b53935fb93dcba2d3f9de58572c2aec3618b5fdf6277f563",
+      "changed_after_freeze": false
+    },
+    "evaluate_r10.py": {
+      "prereg_sha256": "e0d268437ff40df4e8e2b39e1e649c72fb1d23df1f407165014a5fc102a2b347",
+      "current_sha256": "afd0b9c4b1ef6de59b9d90828ba2fca21416f09aa4d7b370d806aa87b698a3b3",
+      "changed_after_freeze": true
+    }
+  },
+  "prompt_file_unchanged": true,
+  "holdout_file_unchanged": true,
+  "note": "evaluate_r10.py was fixed after the first 20 combined scenes were generated (before any further generation): initial grouping overwrote attempt 1 with attempt 2 in memory, so the first evaluation undercounted completed first attempts. Fix only corrects attempt-keyed grouping in the evaluator; generator, frozen prompts, holdout, parser thresholds and gates were not changed. Re-evaluation used the unchanged raw r10_generations.jsonl (30 calls). No additional model calls were made."
+}

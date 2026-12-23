@@ -1,6 +1,6 @@
 {
   "schema": "engawa-stage-a7_2-research-state-v1",
-  "updated": "2026-12-23T12:48:35",
+  "updated": "2026-12-23T19:27:44+09:00",
   "stage": "stage_a7_2",
   "branch": "research/multi-character-dialogue",
   "status": "researching_unvalidated",
@@ -9,14 +9,14 @@
   "model": "opencode-go/deepseek-v4.1-flash (OpenCode Go isolated; paid direct API 0/$0)",
   "new_deepseek_experiments": {
     "model": "opencode-go/deepseek-v4.1-flash",
-    "generation_rows_including_retries": 161,
-    "unique_keys": 161,
-    "tokens_total": 389326,
+    "generation_rows_including_retries": 191,
+    "unique_keys": 191,
+    "tokens_total": 473008,
     "tokens_breakdown": {
-      "input": 325927,
-      "output": 20176,
-      "reasoning": 43223,
-      "cache_read": 610304,
+      "input": 401560,
+      "output": 21732,
+      "reasoning": 49716,
+      "cache_read": 765696,
       "cache_write": 0
     },
     "base_pre_a72_tokens": 7386612,
@@ -90,10 +90,26 @@
           "cache_write": 0
         },
         "missing": false
+      },
+      "r10_generations.jsonl": {
+        "file": "r10_generations.jsonl",
+        "rows_in_file": 30,
+        "unique_keys": 30,
+        "tokens_total": 83682,
+        "breakdown": {
+          "input": 75633,
+          "output": 1556,
+          "reasoning": 6493,
+          "cache_read": 155392,
+          "cache_write": 0
+        },
+        "missing": false,
+        "experiment_id": "G19-R10-COMBINED-CONTRACT-001",
+        "note": "combined condition only (20 scenes, 20 base + 10 schema-only retries); early-stopped per preregistered negative gate; baseline condition 0 calls; calls = rows including retries"
       }
     },
     "stream_probe_tokens_unmeasured": true,
-    "note": "A7.2 actual OpenCode Go generations (user priority 61, formats 48, single 12, banter 24, retry_H 16) all counted including retry attempts. Stream probe 4 calls token usage not instrumented -> excluded, not fabricated. Direct paid API 0 calls/$0. Does not include concurrent A7.1 agent generation."
+    "note": "A7.2 actual OpenCode Go generations (user priority 61, formats 48, single 12, banter 24, retry_H 16, R10 combined 30 calls incl. 10 retries) all counted including retry attempts. Stream probe 4 calls token usage not instrumented -> excluded, not fabricated. Direct paid API 0 calls/$0. Does not include concurrent A7.1 agent generation."
   },
   "key_results": {
     "a7_failure_taxonomy": {
@@ -205,6 +221,139 @@
       "pairs": 60,
       "rated": 0,
       "status": "UNVALIDATED"
+    },
+    "r10_combined_contract": {
+      "experiment_id": "G19-R10-COMBINED-CONTRACT-001",
+      "gate_record": "G19-R10-QUALITY-GATE-002",
+      "validation_003": "NOT_STARTED_EARLY_STOP_NEGATIVE",
+      "scenes_planned": 100,
+      "scenes_evaluated": 20,
+      "early_stop_triggered": true,
+      "status": "NEGATIVE_EARLY_STOP_AFTER_20",
+      "gate_passed": false,
+      "early_stop": {
+        "schema": "engawa-a72-r10-early-stop-v1",
+        "evaluated_at_jst": "2026-12-23T19:25:32+09:00",
+        "scenes_evaluated": 20,
+        "required_scenes": 20,
+        "after_retry_contract_pass": {
+          "k": 17,
+          "n": 20,
+          "rate": 0.85,
+          "ci95_low": 0.639581,
+          "ci95_high": 0.947631
+        },
+        "p1_all_rows_addressed": {
+          "k": 8,
+          "n": 10,
+          "rate": 0.8,
+          "ci95_low": 0.490162,
+          "ci95_high": 0.943318
+        },
+        "thresholds": {
+          "contract_below": 0.95,
+          "p1_below": 0.9
+        },
+        "triggered": true,
+        "decision": "EARLY_STOP_NEGATIVE"
+      },
+      "after_retry_strict_contract": {
+        "k": 17,
+        "n": 20,
+        "rate": 0.85,
+        "ci95_low": 0.639581,
+        "ci95_high": 0.947631
+      },
+      "first_attempt_strict_contract": {
+        "k": 10,
+        "n": 20,
+        "rate": 0.5,
+        "ci95_low": 0.299298,
+        "ci95_high": 0.700702
+      },
+      "p1_user_addressing_all_rows": {
+        "k": 8,
+        "n": 10,
+        "rate": 0.8,
+        "ci95_low": 0.490162,
+        "ci95_high": 0.943318
+      },
+      "p1_user_addressing_strict_only": {
+        "k": 8,
+        "n": 9,
+        "rate": 0.888889,
+        "ci95_low": 0.565,
+        "ci95_high": 0.980109
+      },
+      "all_user_rows_addressed": {
+        "k": 12,
+        "n": 14,
+        "rate": 0.857143,
+        "ci95_low": 0.600586,
+        "ci95_high": 0.959906
+      },
+      "retry_called": 10,
+      "retry_rate": 0.5,
+      "retry_success_given_retry": {
+        "k": 7,
+        "n": 10,
+        "rate": 0.7,
+        "ci95_low": 0.396778,
+        "ci95_high": 0.892209
+      },
+      "first_attempt_failure_categories": {
+        "pass": 10,
+        "empty_output": 8,
+        "truncated_or_invalid_json": 2
+      },
+      "final_failure_categories": {
+        "pass": 17,
+        "empty_output": 1,
+        "truncated_or_invalid_json": 2
+      },
+      "combined_calls": 30,
+      "baseline_calls": 0,
+      "tokens_total": 83682,
+      "tokens_breakdown": {
+        "input": 75633,
+        "output": 1556,
+        "reasoning": 6493,
+        "cache_read": 155392,
+        "cache_write": 0
+      },
+      "harness_wall_ms_p50": 13815.61,
+      "harness_wall_ms_p95": 25323.08,
+      "failed_first_attempt_cli_error_rc1_empty_output": 8,
+      "failed_first_attempt_nonempty_contract_violation": 2,
+      "separate_metrics": {
+        "banter": {
+          "duo_n": 10,
+          "duo_strict_n": 8,
+          "duo_both_speakers_rate_all_duo": 0.8,
+          "duo_both_speakers_rate_strict": 1.0,
+          "banter_component_proxy_mean_all": 21.25
+        },
+        "repetition": {
+          "repeat_flag_rate_all": 0.0,
+          "pair_rep_mean": 0.0213,
+          "hist_rep_mean": 0.0257,
+          "question_end_rate_mean": 0.05
+        },
+        "persona_memory": {
+          "meta_leak_rate_all": 0.0,
+          "natural_end_all_rate": 0.85,
+          "screen_hit_rate_all_strict": 1.0,
+          "memory_present_n": 16,
+          "memory_used_rate_when_present_strict": 0.0,
+          "memory_claim_suspect_rate_all": 0.05
+        },
+        "format": {
+          "mean_lines_final_pass": 3.118,
+          "code_fence_rate_any_attempt": 0.0,
+          "timeout_rate_any_attempt": 0.0
+        }
+      },
+      "note": "OpenCode Go isolated sessions; paid direct API 0/$0; GPU 0; T3/OpenCode wall is harness latency not direct API latency; quality heuristic/unvalidated; no tuning on holdout after early stop."
     }
   },
   "budgets": {
@@ -214,9 +363,9 @@
     "colab_balance_cu": 240.67,
     "colab_reserve_min_cu": 30,
     "token_cap": 1000000000,
-    "token_measured_total": 9103688,
-    "token_remaining": 990896312,
-    "a72_tokens": 389326,
+    "token_measured_total": 9187370,
+    "token_remaining": 990812630,
+    "a72_tokens": 473008,
     "paid_api_calls": 0,
     "paid_api_usd": 0,
     "additional_cu_purchase": false
@@ -248,7 +397,27 @@
     "results/",
     "scripts/",
     "android/",
-    "tests/"
+    "tests/",
+    "R10_COMBINED_CONTRACT_REPORT.md",
+    "data/r10_holdout.jsonl",
+    "data/r10_prompts_frozen.json",
+    "data/r10_preregistration.json",
+    "data/r10_generations.jsonl",
+    "data/r10_generation_meta.json",
+    "results/r10_metrics.json",
+    "results/r10_gate.json",
+    "results/r10_early_stop.json",
+    "results/r10_cost_latency.json",
+    "results/r10_rows.csv",
+    "results/r10_examples.json",
+    "results/r10_failure_analysis.json",
+    "results/r10_post_freeze_notes.json",
+    "scripts/r10_prompts.py",
+    "scripts/build_r10_holdout.py",
+    "scripts/generate_r10.py",
+    "scripts/evaluate_r10.py",
+    "scripts/analyze_r10_failures.py",
+    "tests/test_r10_contract.py"
   ],
   "unverified": [
     "direct DeepSeek API TTFT/full/usage/cache/billing (0 paid calls; adapter dry-run tested)",
@@ -257,13 +426,14 @@
     "Android device/emulator E2E",
     "pretrained small Japanese encoder comparison (license/download unconfirmed)",
     "DeepSeek output training/distillation (terms hold)",
-    "A6 human commentary data (rights hold)"
+    "A6 human commentary data (rights hold)",
+    "G19-R10 validation-003 (100 new scenes replication + 40-pair blind sample + non-DeepSeek judge) not started: primary early-stopped negative at 20 scenes"
   ],
   "next_priorities": [
-    "Combine U/user-priority + line format + one retry + prompt head fix to approach format 99.5% and P1 response 98%",
-    "Owner approval for direct API Pilot1<=10JPY using adapter; measure real TTFT/usage/cache/billing",
-    "Human evaluation of 60 blind pairs + Antigravity Neon independent judge",
-    "Android device integration/E2E + PSD regression + 6 demos (evidence labels)",
+    "R10 negative early-stop: do not tune on holdout; separately diagnose OpenCode CLI returncode=1 error-event empty outputs (store error payload) and preregister a split transport-vs-format retry study on new scenes",
+    "Owner approval for direct API Pilot1<=10JPY using existing adapter (unchanged); measure real TTFT/usage/cache/billing",
+    "Human evaluation of existing 60 blind pairs + Antigravity Neon independent judge (0 raters so far; R10 blind sample not created because gate failed)",
+    "Android device integration/E2E + PSD regression + 6 demos (evidence labels); existing candidate unchanged",
     "After terms confirmation: real DeepSeek/human labels for GPU distillation; compare pretrained tiny Japanese encoder"
   ]
 }

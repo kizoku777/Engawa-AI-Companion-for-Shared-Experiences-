@@ -17,6 +17,7 @@
 | 直接API | dry-run adapter（SSE/TTFT/first-utterance/full/usage/cache/cost/budget guard/kill switch）テスト10/10、Pilot≤10/30/100円計画 | 準備完了・0 calls/$0 |
 | Android候補 | 純Java形式/増分パーサ、ユーザーArbiter、表示スケジューラ。host JVMパーサ145ベクトル一致、Arbiter45/45、増分/スケジューラPASS | host JVMのみ・実機未実施 |
 | 自律workflow | autonomous-researchにA7.2優先・stage_a7_2状態・A7.1非干渉を統合、構文PASS。auto-report台帳再計算継続 | 更新済み |
+| R10統合契約（追加） | 事前登録100シーン中、先頭20シーンで早期停止: 第1試行contract 10/20=50.0%、再試行後17/20=85.0%（CI64.0–94.8%）、P1全行8/10=80.0%（CI49.0–94.3%）、再試行10/20成功7/10、30 calls/83,682 tokens。閾値未達で**NEGATIVE_EARLY_STOP_AFTER_20**、残80シーン・base・VALIDATION-003未実行。失敗10件中8件はCLI rc=1/error/output0空出力 | 実測・負の結果 |
 
 ## 実測 / シミュレーション / 未検証の分離
 - **実測**: OpenCode Go隔離セッションのDeepSeek生成（A7 920 + A7.2 161行、追加389326 tokens）、ルール/refined評価、再試行、GPU T4学習、host-JVM Android候補検証。
@@ -25,13 +26,13 @@
 
 ## 予算
 - GPU累積 **30.4/80 CU**（残49.6、予備30以上、balance 240.67 CU、active 0、所有セッション停止済み）。有料API 0/$0。追加CU購入なし。
-- 研究トークン **9103688/1,000,000,000**（A7.2追加389326、残990896312）。stream probe 4 callsのtokensは未計測として除外（捏造しない）。
+- 研究トークン **9187370/1,000,000,000**（A7.2追加473008: 前回389326+R10 83682、残990812630）。stream probe 4 callsのtokensは未計測として除外（捏造しない）。
 
 ## 必須成果物（すべて保存）
 `README.md`, `FAILURE_ROOT_CAUSE_REPORT.md`, `FAILURE_TAXONOMY.csv`, `RECOVERABLE_FAILURES.csv`, `EVALUATOR_FALSE_POSITIVE_REPORT.md`, `USER_RESPONSE_REPORT.md`, `OUTPUT_STABILITY_REPORT.md`, `BANTER_QUALITY_REPORT.md`, `SINGLE_CHARACTER_REPORT.md`, `MULTI_CHARACTER_REPORT.md`, `GPU_MODEL_IMPROVEMENT_REPORT.md`, `API_COST_REALISTIC_REPORT.md`, `LATENCY_OPTIMIZATION_REPORT.md`, `HUMAN_BLIND_EVALUATION/`, `MODEL_COMPARISON.csv`, `LONG_SESSION_REPORT.md`, `DIRECT_API_APPROVAL_PLAN.md`, `ANDROID_INTEGRATION_HANDOFF.md`, `ANTIGRAVITY_HANDOFF.md`, `GPU_RESOURCE_LEDGER.json`, `RESEARCH_STATE.json`, `PROGRESS.md`, `FINAL_REPORT.md`。再現スクリプト・設定・データ・ログ・モデル・テストは `scripts/`, `data/`, `results/`, `android/`, `tests/`。
 
 ## 次の優先順位
-1. **Uプロンプト×行形式×失敗1回再試行×先頭固定**の統合反復で形式成功率・P1応答率を引き上げ、99.5%/98%目標を再測（現状未達）。
+1. **R10は負の結果**: ホールドアウトで調整せず、OpenCode CLI rc=1 errorイベント空出力を別データで原因診断（error本文保存）し、輸送エラーと形式違反を分けた再試行を事前登録で検証。
 2. オーナー承認後の直接API Pilot1（≤10円）で、adapterを使い実TTFT/first-utterance/full/usage/cache/請求を実測し、T3 wall・シミュレーション・本番速度を分離更新。
 3. 人間ブラインド評価60ペア・Antigravity Neon独立Judgeを実施し、ルール代理ではなく満足度で採否。
 4. Android実機E2E（Arbiter/増分パーサ/表示スケジューラ/T3ExpressionBridge/PSD18表情回帰、割込み≤100ms・間隔150-600ms・電池/温度、6デモ証拠区分明示）。
