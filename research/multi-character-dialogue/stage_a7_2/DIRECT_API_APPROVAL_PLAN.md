@@ -1,7 +1,7 @@
 # DIRECT_API_APPROVAL_PLAN — Stage A7.2 Phase 10（実行準備完了 / 有料API未実行）
 
 - 状態: **直接有料DeepSeek APIは0 calls / $0**。オーナーの明示承認と実費枠設定まで、いかなる従量課金APIも呼び出さない。本計画は準備・計算・ドライラン検証のみ。
-- アダプター候補: `scripts/direct_api_adapter.py`（dry-run既定、`allow_paid=True`と環境変数キーが必要）。実装機能: OpenAI互換SSE streaming、TTFT/first-complete-utterance/full計測、usage（cache hit/miss/output/reasoning）取得、公式価格計算、call上限・USD/JPY上限・kill-switchファイル・タイムアウト/APIエラー安全復帰、キー非ログ出力。モックテスト **10/10 PASS**（`tests/test_a72_direct_api_adapter.py`）。実ネットワーク/実キーは未使用。
+- アダプター候補: `scripts/direct_api_adapter.py`（`dry_run=True` 既定。有効化は明示承認後に `dry_run=False` と環境変数キーが必要）。実装機能: OpenAI互換SSE streaming、TTFT/first-complete-utterance/full計測、usage（cache hit/miss/output/reasoning）取得、公式価格計算、試行予約（transport前にattemptを記録）、call上限・USD/JPY上限、kill-switch **pre-call gate**（各リクエスト開始前にチェック。in-flight の1リクエストは中断しない）、タイムアウト/APIエラー安全復帰、キー非ログ出力、EOF `finish()`/`flush()` と strict parser 同等の最終検証。モックテスト **30/30 PASS**（従来10 + G19回帰20: `tests/test_a72_direct_api_adapter.py`, `tests/test_g19_direct_api_adapter_regression.py`）。実ネットワーク/実キーは未使用。
 - 公式価格（2026-12-23取得、https://api-docs.deepseek.com/quick_start/pricing、deepseek-flash / DeepSeek-V4.1-Flash-1214）: off-peak hit $0.003/1M・miss $0.15/1M・output $0.6/1M、peak hit $0.006/1M・miss $0.3/1M・output $1.2/1M。Peak=01:00-04:00/06:00-10:00 UTC 月〜金（中国祝日除く）。価格改定あり得るため実行時に再取得。
 - 換算仮定: 1 USD = 150.0 JPY（計画用仮定、実際の請求はUSD）。A7実測1コール平均: input 1368.6、output 113.6、reasoning 315.5 tokens（reasoningをoutput課金と保守仮定）。固定prefix率 49.1%、cache hit率50%を仮定ケースとして提示。
 
@@ -30,9 +30,9 @@
 2. 使用モデル名・エンドポイント・APIキーの安全な注入方法（リポジトリに書かない）。
 3. 実行時刻（peak/off-peak）、最大コール数、最大出力トークン、kill-switch手順、ログ保存先。
 4. 出力の研究利用範囲（評価・学習利用条件）とキャッシュ利用の確認。
-- 承認後も有料APIは自動で呼ばない。明示承認されたPilotのみ、adapterのdry_run=False + 環境変数で実行し、usage/請求を`results/`へ実測保存する。緊急停止はkill-switchファイル作成で即時BudgetExceeded。タイムアウト30秒・APIエラー時は安全に戻り再試行上限を設ける。
+- 承認後も有料APIは自動で呼ばない。明示承認されたPilotのみ、adapterの`dry_run=False` + 環境変数で実行し、usage/請求を`results/`へ実測保存する。緊急停止はkill-switchファイル作成で **pre-call** に BudgetExceeded（次回リクエスト開始前に停止）。実行中（**in-flight**）の1リクエストは中断しない。タイムアウト30秒・APIエラー時は安全に戻り再試行上限を設ける。試行は usage の有無に関わらず transport 前に予約され、`attempt_start`/`attempt_end` として ledger に記録される。
 
 ## 事前準備の検証結果
-- ストリーミングSSEパーサ: chunk単位で完全発言だけをemit、部分文非表示、usage/cache計上、TTFT/first-utterance/fullを記録。ユニットテストPASS。
+- ストリーミングSSEパーサ: chunk単位で完全発言だけをemit、部分文非表示、EOFで最終行を確定、stream_endはEND必須、post-END/不正行はfail-closed、usage/cache計上、TTFT/first-utterance/fullを記録。G19回帰テスト20件 + 従来10件 = 30/30 PASS。直接API実測（TTFT/full/usage/cache/請求）は未検証。
 - CLI到着プローブ（参考、直接APIではない）: first text event ms = FMT_pipe=16341.8 | FMT_pipe=15746.83 | FMT_json_full=30261.5。CLI経由ではtoken-level streamingが観測できず、直接APIでのTTFT検証が必要であることを確認。
 - 本計画は**有料APIを一切実行していない**（tx ledger paid_api.calls=0, usd_spent=0）。

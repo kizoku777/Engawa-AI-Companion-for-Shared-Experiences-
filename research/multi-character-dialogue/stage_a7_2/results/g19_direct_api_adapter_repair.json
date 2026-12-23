@@ -1,0 +1,214 @@
+{
+  "schema": "engawa-g19-a72-direct-api-adapter-repair-v1",
+  "experiments": [
+    "G19-R9-DIRECT-API-ADAPTER-REPAIR-001",
+    "G19-R9-DIRECT-API-REGRESSION-002"
+  ],
+  "goal_id": "G19",
+  "g19_status": "RESEARCHING",
+  "achieved_claim": false,
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "budget_flags": {
+    "paid_api_calls": 0,
+    "paid_api_usd": 0.0,
+    "network_calls": 0,
+    "model_generations": 0,
+    "gpu_cu": 0.0,
+    "gpu_session": "NONE"
+  },
+  "test_results": {
+    "adapter_existing_suite": {
+      "tests_run": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 10,
+      "success": true
+    },
+    "g19_regression_suite": {
+      "tests_run": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 20,
+      "success": true
+    },
+    "user_arbiter_suite": {
+      "tests_run": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 10,
+      "success": true
+    },
+    "full_stage_a7_2_suite": {
+      "tests_run": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 40,
+      "success": true
+    }
+  },
+  "r8_f1_cost": {
+    "all_hit_offpeak_usd": 0.003,
+    "all_hit_peak_usd": 0.006,
+    "normalized_all_hit_miss_tokens": 0,
+    "normalized_all_hit_offpeak_usd": 0.003,
+    "jpy10_guard": {
+      "jpy_allocated": 10.0,
+      "max_usd": 0.066666667,
+      "cost_usd_after_all_hit": 0.003,
+      "raised_exception": null,
+      "calls": 1
+    }
+  },
+  "r8_f2_attempt_cap": {
+    "with_usage": {
+      "transport_calls": 1,
+      "guard_calls": 1,
+      "statuses": [
+        "ok"
+      ],
+      "blocked_attempts": 4,
+      "attempt_start_entries": 1,
+      "attempt_end_entries": 1,
+      "recorded_outcomes": [
+        "ok"
+      ]
+    },
+    "finish_no_usage": {
+      "transport_calls": 1,
+      "guard_calls": 1,
+      "statuses": [
+        "ok"
+      ],
+      "blocked_attempts": 4,
+      "attempt_start_entries": 1,
+      "attempt_end_entries": 1,
+      "recorded_outcomes": [
+        "ok"
+      ]
+    },
+    "empty_stream": {
+      "transport_calls": 1,
+      "guard_calls": 1,
+      "statuses": [
+        "parse_error"
+      ],
+      "blocked_attempts": 4,
+      "attempt_start_entries": 1,
+      "attempt_end_entries": 1,
+      "recorded_outcomes": [
+        "parse_error"
+      ]
+    },
+    "api_error": {
+      "transport_calls": 1,
+      "guard_calls": 1,
+      "statuses": [
+        "api_error"
+      ],
+      "blocked_attempts": 4,
+      "attempt_start_entries": 1,
+      "attempt_end_entries": 1,
+      "recorded_outcomes": [
+        "api_error"
+      ]
+    },
+    "timeout": {
+      "transport_calls": 1,
+      "guard_calls": 1,
+      "statuses": [
+        "timeout"
+      ],
+      "blocked_attempts": 4,
+      "attempt_start_entries": 1,
+      "attempt_end_entries": 1,
+      "recorded_outcomes": [
+        "timeout"
+      ]
+    }
+  },
+  "r8_f3_f4_incremental_parity": {
+    "committed_format_rows": 48,
+    "line_format_rows": 32,
+    "strict_success_line_rows": 23,
+    "exact_lines_match_strict_success": 23,
+    "exact_error_match_all_line_rows": 32,
+    "chunked_4char_exact_match_all_line_rows": 32,
+    "eof_finalization_cases": {
+      "pipe": {
+        "lines_finalized": 2,
+        "expected": 2,
+        "error": null,
+        "done": true
+      },
+      "quote": {
+        "lines_finalized": 2,
+        "expected": 2,
+        "error": null,
+        "done": true
+      },
+      "ndjson": {
+        "lines_finalized": 2,
+        "expected": 2,
+        "error": null,
+        "done": true
+      },
+      "stream_end": {
+        "lines_finalized": 2,
+        "expected": 2,
+        "error": null,
+        "done": true
+      }
+    },
+    "post_end_chunk_variants": [
+      {
+        "error": "missing_END_marker",
+        "lines": [],
+        "done": false
+      },
+      {
+        "error": "missing_END_marker",
+        "lines": [],
+        "done": false
+      },
+      {
+        "error": "missing_END_marker",
+        "lines": [],
+        "done": false
+      }
+    ],
+    "ndjson_schema_probes": {
+      "{\"s\":\"A\",\"t\":\"やあ\",\"extra\":1}": {
+        "error": "ndjson_item_schema_mismatch",
+        "lines": [],
+        "strict_error": "ndjson_item_schema_mismatch"
+      },
+      "{\"s\":\"A\",\"t\":123}": {
+        "error": "line_0_type",
+        "lines": [],
+        "strict_error": "line_0_type"
+      }
+    }
+  },
+  "r8_f5_gate_docs": {
+    "constructor_params": [
+      "self",
+      "guard",
+      "api_key",
+      "dry_run",
+      "transport",
+      "ledger_path"
+    ],
+    "has_dry_run": true,
+    "has_allow_paid": false,
+    "allow_paid_in_adapter_source": false,
+    "allow_paid_in_plan": false,
+    "plan_mentions_dry_run_false": true,
+    "plan_mentions_pre_call": true,
+    "plan_mentions_in_flight": true
+  },
+  "note": "CPU-only mock-transport regression repair of R8-F1..F5; no paid direct API, no network, no model generation, no GPU; canonical ledgers untouched."
+}

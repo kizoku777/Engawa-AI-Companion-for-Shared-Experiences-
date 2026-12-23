@@ -453,7 +453,7 @@ def main():
 - 増分パーサ＋逐次表示: 完全発言単位で表示可能（hostテスト）。部分文は表示しない安全設計。
 - 端末側判断: 感情・表情・モーション・表示間隔を生成出力から削減し、Arbiter/PSD既存判断へ移管（設計・候補実装、実機未検証）。
 - 先読み/キャッシュ: API費用研究で破棄コストを含め試算。実APIキャッシュ/TTFTは次の承認後Pilotで測定。
-- 直接API検証準備: `scripts/direct_api_adapter.py`（SSE、TTFT/first_utterance/full、usage/cache/cost、budget guard、kill switch、dry-run既定、単体テスト10/10 PASS）。有料APIは**0 calls/$0**。
+- 直接API検証準備: `scripts/direct_api_adapter.py`（SSE、TTFT/first_utterance/full、usage/cache/cost、attempt予約budget guard、pre-call kill switch、dry_run既定、単体テスト30/30 PASS）。有料APIは**0 calls/$0**。
 
 ## 6. 次の実験
 1. 承認後Pilot1（≤10円）で直接DeepSeek API streamingのTTFT/first-utterance/full/usage/cacheを実測し、T3 wall・simulatedと分離記録。
@@ -507,7 +507,7 @@ def main():
     (OUT / "DIRECT_API_APPROVAL_PLAN.md").write_text(f"""# DIRECT_API_APPROVAL_PLAN — Stage A7.2 Phase 10（実行準備完了 / 有料API未実行）
 
 - 状態: **直接有料DeepSeek APIは0 calls / $0**。オーナーの明示承認と実費枠設定まで、いかなる従量課金APIも呼び出さない。本計画は準備・計算・ドライラン検証のみ。
-- アダプター候補: `scripts/direct_api_adapter.py`（dry-run既定、`allow_paid=True`と環境変数キーが必要）。実装機能: OpenAI互換SSE streaming、TTFT/first-complete-utterance/full計測、usage（cache hit/miss/output/reasoning）取得、公式価格計算、call上限・USD/JPY上限・kill-switchファイル・タイムアウト/APIエラー安全復帰、キー非ログ出力。モックテスト **10/10 PASS**（`tests/test_a72_direct_api_adapter.py`）。実ネットワーク/実キーは未使用。
+- アダプター候補: `scripts/direct_api_adapter.py`（`dry_run=True` 既定。有効化は明示承認後に `dry_run=False` と環境変数キーが必要）。実装機能: OpenAI互換SSE streaming、TTFT/first-complete-utterance/full計測、usage（cache hit/miss/output/reasoning）取得、公式価格計算、試行予約（transport前にattemptを記録）、call上限・USD/JPY上限、kill-switch **pre-call gate**（各リクエスト開始前にチェック。in-flight の1リクエストは中断しない）、タイムアウト/APIエラー安全復帰、キー非ログ出力、EOF `finish()`/`flush()` と strict parser 同等の最終検証。モックテスト **30/30 PASS**（従来10 + G19回帰20: `tests/test_a72_direct_api_adapter.py`, `tests/test_g19_direct_api_adapter_regression.py`）。実ネットワーク/実キーは未使用。
 - 公式価格（2026-12-23取得、{PRICE.get('source_url')}、deepseek-flash / DeepSeek-V4.1-Flash-1214）: off-peak hit ${PRICE['off_peak']['cache_hit_input']}/1M・miss ${PRICE['off_peak']['cache_miss_input']}/1M・output ${PRICE['off_peak']['output']}/1M、peak hit ${PRICE['peak']['cache_hit_input']}/1M・miss ${PRICE['peak']['cache_miss_input']}/1M・output ${PRICE['peak']['output']}/1M。Peak=01:00-04:00/06:00-10:00 UTC 月〜金（中国祝日除く）。価格改定あり得るため実行時に再取得。
 - 換算仮定: 1 USD = {API.get('jpy_per_usd_assumption')} JPY（計画用仮定、実際の請求はUSD）。A7実測1コール平均: input {in_avg:.1f}、output {out_avg:.1f}、reasoning {rea_avg:.1f} tokens（reasoningをoutput課金と保守仮定）。固定prefix率 {pct(API.get('fixed_prefix_share_assumption'))}、cache hit率50%を仮定ケースとして提示。
 
@@ -523,10 +523,10 @@ def main():
 2. 使用モデル名・エンドポイント・APIキーの安全な注入方法（リポジトリに書かない）。
 3. 実行時刻（peak/off-peak）、最大コール数、最大出力トークン、kill-switch手順、ログ保存先。
 4. 出力の研究利用範囲（評価・学習利用条件）とキャッシュ利用の確認。
-- 承認後も有料APIは自動で呼ばない。明示承認されたPilotのみ、adapterのdry_run=False + 環境変数で実行し、usage/請求を`results/`へ実測保存する。緊急停止はkill-switchファイル作成で即時BudgetExceeded。タイムアウト30秒・APIエラー時は安全に戻り再試行上限を設ける。
+- 承認後も有料APIは自動で呼ばない。明示承認されたPilotのみ、adapterの`dry_run=False` + 環境変数で実行し、usage/請求を`results/`へ実測保存する。緊急停止はkill-switchファイル作成で **pre-call** に BudgetExceeded（次回リクエスト開始前に停止）。実行中（**in-flight**）の1リクエストは中断しない。タイムアウト30秒・APIエラー時は安全に戻り再試行上限を設ける。試行は usage の有無に関わらず transport 前に予約され、`attempt_start`/`attempt_end` として ledger に記録される。
 
 ## 事前準備の検証結果
-- ストリーミングSSEパーサ: chunk単位で完全発言だけをemit、部分文非表示、usage/cache計上、TTFT/first-utterance/fullを記録。ユニットテストPASS。
+- ストリーミングSSEパーサ: chunk単位で完全発言だけをemit、部分文非表示、EOFで最終行を確定、stream_endはEND必須、post-END/不正行はfail-closed、usage/cache計上、TTFT/first-utterance/fullを記録。G19回帰テスト20件 + 従来10件 = 30/30 PASS。直接API実測（TTFT/full/usage/cache/請求）は未検証。
 - CLI到着プローブ（参考、直接APIではない）: first text event ms = {stre or 'n/a'}。CLI経由ではtoken-level streamingが観測できず、直接APIでのTTFT検証が必要であることを確認。
 - 本計画は**有料APIを一切実行していない**（tx ledger paid_api.calls=0, usd_spent=0）。
 """, encoding="utf-8")
@@ -737,7 +737,7 @@ def main():
   3. GPU T4所有セッション（0.08 CU、65.43s、停止確認）で弱ラベル改善研究: 50k scaling、shared h64/par-task/adapter/on-device subset、GRU時系列（84.2% vs MLP 82.3%）、GBDT(10k)83.3%、校正ECE・フォールバック検証。mlp_h64約31KBが容量最良候補、単純ルールフォールバックは逆効果、on-device 36特徴で精度ほぼ維持。
   4. API費用現実的シミュレーション（A7実測分布+2026-12-23公式価格、10/30/60/90/150h単・2人、失敗/再試行/キャッシュ/先読み破棄/履歴成長含む）：30h/cache50/off-peakでbatch4系cost削減約67〜69%、先読みH約55〜60%、J約40%。旧「約70%」をそのまま使わない。102.67仮想時間・18,480ターン長時間リプレイ。
   5. オーナー用ブラインド評価UI（`HUMAN_BLIND_EVALUATION/index.html`、60匿名ペア single30/duo30、吹き出し再生、localStorage中断再開、JSON/CSV出力）。評価者0名（未実施）。
-  6. 直接API準備: `direct_api_adapter.py`（dry-run既定、budget guard/kill switch、SSE streaming/TTFT/first-utterance/full/usage/cache/cost）テスト10/10 PASS、`DIRECT_API_APPROVAL_PLAN.md`（Pilot1≤10円/2≤30円/3≤100円の理論callsと推奨上限）。有料APIは0/$0。
+  6. 直接API準備: `direct_api_adapter.py`（dry_run既定、attempt予約budget guard/pre-call kill switch、SSE streaming/TTFT/first-utterance/full/usage/cache/cost、EOF finish/strict parity）テスト30/30 PASS、`DIRECT_API_APPROVAL_PLAN.md`（Pilot1≤10円/2≤30円/3≤100円の理論callsと推奨上限）。有料APIは0/$0。
   7. Android統合候補: 純Java形式/増分パーサ・ユーザーArbiter・表示スケジューラ。host JVMでパーサ{AND.get('parser_agree')}/{AND.get('vectors')}一致、Arbiter分類/決定{AND.get('user_decision_agree')}/45、増分・スケジューラPASS。実機未実施。
   8. 自律workflow更新: `engawa-autonomous-research.ts` にStage A7.2優先事項・`stage_a7_2`状態読み込み・A7.1非干渉を追記、構文チェックPASS。既存auto-reportの台帳再計算は継続。
 - 実測と推定の区別: 実DeepSeek生成/ルール・refined評価/GPU/host JVM/再試行は実測。API費用・時間別・長時間・一部レイテンシはシミュレーション。直接API/人間/独立Judge/Android実機/学習利用はUNVERIFIED/保留。

@@ -108,13 +108,15 @@ class TestDirectApiAdapter(unittest.TestCase):
         ad = D.DeepSeekDirectAdapter(g, dry_run=False, api_key="k", transport=timeout_transport)
         res = ad.stream_chat("prompt", fmt="pipe")
         self.assertEqual(res.status, "timeout")
-        self.assertEqual(g.calls, 0)
+        # R8-F2 repair: every attempt (including timeout) is reserved/recorded before transport.
+        self.assertEqual(g.calls, 1)
         def err_lines():
             yield "data: " + json.dumps({"error": {"message": "rate limited"}})
         ad2 = D.DeepSeekDirectAdapter(g, dry_run=False, api_key="k", transport=lambda *a: err_lines())
         res2 = ad2.stream_chat("prompt", fmt="pipe")
         self.assertEqual(res2.status, "api_error")
         self.assertIsNotNone(res2.error)
+        self.assertEqual(g.calls, 2)
 
     def test_budget_stop_propagates(self):
         usage = {"prompt_tokens": 1000, "completion_tokens": 100}

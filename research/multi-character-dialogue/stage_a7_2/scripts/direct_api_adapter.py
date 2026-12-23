@@ -4,17 +4,21 @@
 Features prepared for future approved pilots:
 - OpenAI-compatible streaming SSE parser with TTFT / first-complete-utterance / full time tracking
 - usage/cache accounting + official price formula (fetched 2026-12-23) + JPY/USD assumption
-- budget guard: call cap, USD/JPY cap, kill-switch file, emergency stop
-- timeout/retry/error safe-fail, no key logging, no network in dry-run
-- incremental format parsers (pipe/stream_end/ndjson) so first complete utterance can display before full completion
+- budget guard: attempt reservation before transport, call cap, USD/JPY cap,
+  pre-call kill-switch file (checked before each request; does not interrupt an in-flight request)
+- timeout/retry/error safe-fail, attempt-level outcome ledger entries (including no-usage/error/timeout)
+- no key logging, no network in dry-run
+- incremental format parsers (pipe/quote/stream_end/ndjson) with EOF finish()/flush(),
+  fail-closed error/done latches, and final parity with prompts_a72 strict parsing
 
-Real paid execution requires BOTH explicit owner approval and passing allow_paid=True with env key.
+Real paid execution requires BOTH explicit owner approval and passing dry_run=False with env key.
 This repository/run does not contain an API key and performs 0 paid calls.
 """
 from __future__ import annotations
 import datetime
 import json
 import os
+import re
 import time
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
@@ -46,7 +50,12 @@ def is_peak_utc(dt_utc: datetime.datetime | None = None) -> bool:
 def compute_cost_usd(usage: dict, pricing: dict, peak: bool = False) -> float:
     p = pricing["peak"] if peak else pricing["off_peak"]
     hit = float(usage.get("cache_hit_input_tokens") or 0)
-    miss = float(usage.get("cache_miss_input_tokens") or usage.get("input_tokens") or 0)
+    # Preserve an explicit zero cache_miss_input_tokens (100% cache hit) instead of
+    # falling back to the full input_tokens count.
+    if "cache_miss_input_tokens" in usage and usage.get("cache_miss_input_tokens") is not None:
+        miss = float(usage["cache_miss_input_tokens"])
+    else:
+        miss = max(0.0, float(usage.get("input_tokens") or 0) - hit)
     out = float(usage.get("output_tokens") or 0) + float(usage.get("reasoning_tokens") or 0)
     return (hit * p["cache_hit_input"] + miss * p["cache_miss_input"] + out * p["output"]) / 1e6
 
@@ -74,12 +83,32 @@ class BudgetGuard:
     cache_miss_input_tokens: int = 0
     jpy_allocated: float | None = None
     ledger_path: str | None = None
+    _attempt_peaks: dict = field(default_factory=dict, repr=False)
 
     def __post_init__(self):
         if self.jpy_allocated is not None:
             self.max_usd = min(self.max_usd, self.jpy_allocated / self.jpy_per_usd)
 
+    def _append_ledger(self, rec):
+        if self.ledger_path:
+            Path(self.ledger_path).parent.mkdir(parents=True, exist_ok=True)
+            with open(self.ledger_path, "a", encoding="utf-8") as f:
+                f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+
+    @staticmethod
+    def _usage_counts(usage):
+        usage = usage or {}
+        inp = int(usage.get("input_tokens") or 0)
+        reasoning = int(usage.get("reasoning_tokens") or 0)
+        out = int(usage.get("output_tokens") or 0) + reasoning
+        hit = int(usage.get("cache_hit_input_tokens") or 0)
+        miss_raw = usage.get("cache_miss_input_tokens")
+        miss = int(miss_raw) if miss_raw is not None else 0
+        return inp, out, hit, miss, reasoning
+
     def check_before_call(self):
+        # Pre-call gate only: a kill-switch file is checked before each request and
+        # does not interrupt a request already in flight.
         if self.kill_switch_path and Path(self.kill_switch_path).exists():
             raise BudgetExceeded("kill_switch_file_present")
         if self.calls >= self.max_calls:
@@ -87,22 +116,84 @@ class BudgetGuard:
         if self.usd_spent_estimate >= self.max_usd:
             raise BudgetExceeded(f"max_usd_reached:{self.usd_spent_estimate:.6f}/{self.max_usd:.6f}")
 
-    def record(self, usage: dict, peak: bool | None = None):
+    def begin_attempt(self, meta: dict | None = None):
+        """Reserve one request attempt BEFORE transport; appends an attempt_start ledger entry."""
+        self.check_before_call()
+        peak = is_peak_utc()
+        self.calls += 1
+        attempt = self.calls
+        self._attempt_peaks[attempt] = peak
+        rec = {
+            "ts": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "event": "attempt_start", "attempt": attempt, "outcome": "in_flight",
+            "peak": peak, "cost_usd_estimate": 0.0, "calls": self.calls,
+            "usd_spent_estimate": round(self.usd_spent_estimate, 8),
+            "jpy_estimate_at_assumption": round(self.usd_spent_estimate * self.jpy_per_usd, 4),
+            "input_tokens": 0, "output_tokens": 0, "reasoning_tokens": 0,
+            "cache_hit_input_tokens": 0, "cache_miss_input_tokens": 0,
+        }
+        if meta:
+            rec["meta"] = dict(meta)
+        self._append_ledger(rec)
+        return attempt
+
+    def end_attempt(self, attempt_id: int, usage: dict | None = None, outcome: str = "unknown",
+                    peak: bool | None = None, meta: dict | None = None):
+        """Record attempt outcome/usage. Calls were already counted by begin_attempt."""
+        if peak is None:
+            peak = self._attempt_peaks.pop(attempt_id, is_peak_utc())
+        else:
+            self._attempt_peaks.pop(attempt_id, None)
+            peak = bool(peak)
+        usage = dict(usage or {})
+        cost = compute_cost_usd(usage, self.pricing, peak) if usage else 0.0
+        inp, out, hit, miss, reasoning = self._usage_counts(usage)
+        self.usd_spent_estimate += cost
+        self.input_tokens += inp
+        self.output_tokens += out
+        self.cache_hit_input_tokens += hit
+        self.cache_miss_input_tokens += miss
+        rec = {
+            "ts": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "event": "attempt_end", "attempt": attempt_id, "outcome": outcome,
+            "peak": peak, "cost_usd_estimate": round(cost, 8), "calls": self.calls,
+            "usd_spent_estimate": round(self.usd_spent_estimate, 8),
+            "jpy_estimate_at_assumption": round(self.usd_spent_estimate * self.jpy_per_usd, 4),
+            "input_tokens": inp, "output_tokens": out, "reasoning_tokens": reasoning,
+            "cache_hit_input_tokens": hit, "cache_miss_input_tokens": miss,
+            "has_usage": bool(usage),
+        }
+        if meta:
+            rec["meta"] = dict(meta)
+        self._append_ledger(rec)
+        if self.usd_spent_estimate > self.max_usd + 1e-12 or self.calls > self.max_calls:
+            raise BudgetExceeded(f"budget_exceeded_after_call: usd={self.usd_spent_estimate:.6f} cap={self.max_usd:.6f} calls={self.calls}/{self.max_calls}")
+        return rec
+
+    def record(self, usage: dict, peak: bool | None = None, outcome: str = "usage_recorded", meta: dict | None = None):
+        """Direct usage booking for compatibility (increments calls and writes one ledger entry)."""
         peak = is_peak_utc() if peak is None else bool(peak)
+        usage = dict(usage or {})
         cost = compute_cost_usd(usage, self.pricing, peak)
+        inp, out, hit, miss, reasoning = self._usage_counts(usage)
         self.calls += 1
         self.usd_spent_estimate += cost
-        self.input_tokens += int(usage.get("input_tokens") or 0)
-        self.output_tokens += int(usage.get("output_tokens") or 0) + int(usage.get("reasoning_tokens") or 0)
-        self.cache_hit_input_tokens += int(usage.get("cache_hit_input_tokens") or 0)
-        self.cache_miss_input_tokens += int(usage.get("cache_miss_input_tokens") or 0)
-        rec = {"ts": datetime.datetime.now(datetime.timezone.utc).isoformat(), "peak": peak, "cost_usd_estimate": round(cost, 8),
-               "calls": self.calls, "usd_spent_estimate": round(self.usd_spent_estimate, 8),
-               "jpy_estimate_at_assumption": round(self.usd_spent_estimate * self.jpy_per_usd, 4), **usage}
-        if self.ledger_path:
-            Path(self.ledger_path).parent.mkdir(parents=True, exist_ok=True)
-            with open(self.ledger_path, "a", encoding="utf-8") as f:
-                f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        self.input_tokens += inp
+        self.output_tokens += out
+        self.cache_hit_input_tokens += hit
+        self.cache_miss_input_tokens += miss
+        rec = {
+            "ts": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "event": "usage_record", "attempt": self.calls, "outcome": outcome,
+            "peak": peak, "cost_usd_estimate": round(cost, 8), "calls": self.calls,
+            "usd_spent_estimate": round(self.usd_spent_estimate, 8),
+            "jpy_estimate_at_assumption": round(self.usd_spent_estimate * self.jpy_per_usd, 4),
+            "input_tokens": inp, "output_tokens": out, "reasoning_tokens": reasoning,
+            "cache_hit_input_tokens": hit, "cache_miss_input_tokens": miss, "has_usage": True,
+        }
+        if meta:
+            rec["meta"] = dict(meta)
+        self._append_ledger(rec)
         if self.usd_spent_estimate > self.max_usd + 1e-12 or self.calls > self.max_calls:
             raise BudgetExceeded(f"budget_exceeded_after_call: usd={self.usd_spent_estimate:.6f} cap={self.max_usd:.6f} calls={self.calls}/{self.max_calls}")
         return rec
@@ -111,7 +202,8 @@ class BudgetGuard:
         return {"calls": self.calls, "max_calls": self.max_calls, "usd_spent_estimate": round(self.usd_spent_estimate, 8),
                 "max_usd": self.max_usd, "jpy_allocated": self.jpy_allocated, "jpy_per_usd": self.jpy_per_usd,
                 "jpy_estimate": round(self.usd_spent_estimate * self.jpy_per_usd, 3), "input_tokens": self.input_tokens,
-                "output_tokens": self.output_tokens, "cache_hit_input_tokens": self.cache_hit_input_tokens}
+                "output_tokens": self.output_tokens, "cache_hit_input_tokens": self.cache_hit_input_tokens,
+                "cache_miss_input_tokens": self.cache_miss_input_tokens}
 
 
 @dataclass
@@ -127,70 +219,237 @@ class StreamResult:
     status: str = "not_started"
 
 
+def _strict_validate_line_format(text, fmt, mode, max_lines=4, max_chars=60):
+    """Strict reference validation for line formats; mirrors prompts_a72.parse_output."""
+    raw = (text or "").strip()
+    if not raw:
+        return {"strict_parse": False, "error": "empty_output", "lines": [], "line_count": 0}
+    allowed = {"A"} if mode == "single" else {"A", "B"}
+
+    def fail(err):
+        return {"strict_parse": False, "error": err, "lines": [], "line_count": 0}
+
+    def valid(pairs):
+        if len(pairs) > max_lines:
+            return fail(f"too_many_lines:{len(pairs)}")
+        out = []
+        for i, (sp, tx) in enumerate(pairs):
+            if not isinstance(sp, str) or not isinstance(tx, str):
+                return fail(f"line_{i}_type")
+            sp = sp.strip(); tx = tx.strip()
+            if sp not in allowed:
+                return fail(f"line_{i}_invalid_speaker:{sp!r}")
+            if not tx:
+                return fail(f"line_{i}_empty_text")
+            if len(tx) > max_chars:
+                return fail(f"line_{i}_text_too_long:{len(tx)}")
+            out.append({"speaker": sp, "text": tx})
+        return {"strict_parse": True, "error": None, "lines": out, "line_count": len(out)}
+
+    try:
+        if fmt == "ndjson":
+            pairs = []
+            for ln in raw.splitlines():
+                s = ln.strip()
+                if not s:
+                    continue
+                obj = json.loads(s)
+                if not isinstance(obj, dict) or set(obj.keys()) != {"s", "t"}:
+                    return fail("ndjson_item_schema_mismatch")
+                pairs.append((obj.get("s"), obj.get("t")))
+            if not pairs:
+                return fail("empty_output")
+            return valid(pairs)
+        if fmt == "pipe":
+            pairs = []
+            for ln in raw.splitlines():
+                if not ln.strip():
+                    continue
+                m = re.match(r"^\s*([A-Za-z]+)\s*\|\s*(.+)$", ln)
+                if not m:
+                    return fail("pipe_line_format")
+                pairs.append((m.group(1), m.group(2)))
+            if not pairs:
+                return fail("empty_output")
+            return valid(pairs)
+        if fmt == "quote":
+            pairs = []
+            for ln in raw.splitlines():
+                if not ln.strip():
+                    continue
+                m = re.match(r"^\s*([A-Za-z]+)\s*「(.+)」\s*$", ln)
+                if not m:
+                    return fail("quote_line_format")
+                pairs.append((m.group(1), m.group(2)))
+            if not pairs:
+                return fail("empty_output")
+            return valid(pairs)
+        if fmt == "stream_end":
+            lines = [ln for ln in raw.splitlines() if ln.strip()]
+            if not lines:
+                return fail("empty_output")
+            if lines[-1].strip() != "END":
+                return fail("missing_END_marker")
+            pairs = []
+            for ln in lines[:-1]:
+                m = re.match(r"^\s*([A-Za-z]+)\s*\|\s*(.+)$", ln)
+                if not m:
+                    return fail("stream_line_format")
+                pairs.append((m.group(1), m.group(2)))
+            return valid(pairs)
+    except Exception as e:
+        return fail(f"parse_error:{type(e).__name__}")
+    return fail("unsupported_format")
+
+
 class IncrementalLineParser:
     """Streaming-friendly incremental parser for pipe/quote/stream_end/ndjson formats.
-    Emits only complete utterances; never emits partial/uncertain text."""
+    Emits only complete utterances; never emits partial/uncertain text.
+    Call finish() (or flush()) at EOF to resolve the trailing buffered line, enforce
+    stream_end END, and guarantee final lines/error parity with strict parsing.
+    error/done are fail-closed latches: no lines are emitted after either."""
     def __init__(self, fmt="pipe", mode="duo", max_lines=4, max_chars=60):
         self.fmt = fmt; self.mode = mode; self.buf = ""; self.lines = []; self.error = None; self.done = False
         self.max_lines = max_lines; self.max_chars = max_chars
         self.allowed = {"A"} if mode == "single" else {"A", "B"}
+        self.finished = False
+        self._raw_parts = []
+        self._total_pairs = 0
+
+    def _fail(self, msg):
+        if self.error is None:
+            self.error = msg
+        self.lines = []
+
+    def _parse_line(self, line):
+        if not line.strip():
+            return ("SKIP", None, None)
+        if self.fmt == "stream_end":
+            if line.strip() == "END":
+                return ("END", None, None)
+            m = re.match(r"^\s*([A-Za-z]+)\s*\|\s*(.+)$", line)
+            if not m:
+                return ("ERR", "stream_line_format", None)
+            return ("PAIR", m.group(1), m.group(2))
+        if self.fmt == "pipe":
+            m = re.match(r"^\s*([A-Za-z]+)\s*\|\s*(.+)$", line)
+            if not m:
+                return ("ERR", "pipe_line_format", None)
+            return ("PAIR", m.group(1), m.group(2))
+        if self.fmt == "quote":
+            m = re.match(r"^\s*([A-Za-z]+)\s*「(.+)」\s*$", line)
+            if not m:
+                return ("ERR", "quote_line_format", None)
+            return ("PAIR", m.group(1), m.group(2))
+        if self.fmt == "ndjson":
+            try:
+                obj = json.loads(line.strip())
+            except Exception as e:
+                return ("ERR", f"parse_error:{type(e).__name__}", None)
+            if not isinstance(obj, dict) or set(obj.keys()) != {"s", "t"}:
+                return ("ERR", "ndjson_item_schema_mismatch", None)
+            return ("PAIR", obj.get("s"), obj.get("t"))
+        return ("ERR", "unsupported_format", None)
+
+    def _process_line(self, line):
+        kind, a, b = self._parse_line(line)
+        if kind == "SKIP":
+            return []
+        if kind == "END":
+            self.done = True
+            return []
+        if kind == "ERR":
+            self._fail(a)
+            return []
+        self._total_pairs += 1
+        if self._total_pairs > self.max_lines:
+            self._fail(f"too_many_lines:{self._total_pairs}")
+            return []
+        i = self._total_pairs - 1
+        sp, tx = a, b
+        if not isinstance(sp, str) or not isinstance(tx, str):
+            self._fail(f"line_{i}_type")
+            return []
+        sp = sp.strip(); tx = tx.strip()
+        if sp not in self.allowed:
+            self._fail(f"line_{i}_invalid_speaker:{sp!r}")
+            return []
+        if not tx:
+            self._fail(f"line_{i}_empty_text")
+            return []
+        if len(tx) > self.max_chars:
+            self._fail(f"line_{i}_text_too_long:{len(tx)}")
+            return []
+        item = {"speaker": sp, "text": tx}
+        self.lines.append(item)
+        return [item]
 
     def feed(self, chunk: str):
+        if self.finished:
+            return []
+        chunk = chunk or ""
+        self._raw_parts.append(chunk)
+        if self.done or self.error is not None:
+            # Fail-closed latch: never emit after done/error. Any non-whitespace
+            # content after stream_end END is rejected independent of chunking.
+            if self.done and self.error is None and chunk.strip():
+                self._fail("post_end_content")
+            return []
+        self.buf += chunk
         new = []
-        self.buf += chunk or ""
-        while True:
+        while self.error is None and not self.done:
             nl = self.buf.find("\n")
             if nl < 0:
                 break
-            line = self.buf[:nl].strip(); self.buf = self.buf[nl + 1:]
-            parsed = self._parse_line(line)
-            if parsed == "END":
-                self.done = True; break
-            if parsed is None:
-                if line:
-                    self.error = "malformed_line"
+            raw_line = self.buf[:nl]
+            self.buf = self.buf[nl + 1:]
+            if raw_line.endswith("\r"):
+                raw_line = raw_line[:-1]
+            if not raw_line.strip():
                 continue
-            if isinstance(parsed, str):
-                self.error = parsed; continue
-            if len(self.lines) >= self.max_lines:
-                self.error = "too_many_lines"; continue
-            sp, tx = parsed
-            if sp not in self.allowed:
-                self.error = f"invalid_speaker:{sp}"; continue
-            if not tx or len(tx) > self.max_chars:
-                self.error = "text_length"; continue
-            item = {"speaker": sp, "text": tx}
-            self.lines.append(item); new.append(item)
+            out = self._process_line(raw_line)
+            if out:
+                new.extend(out)
+        if self.done and self.error is None and self.buf.strip():
+            self._fail("post_end_content")
+        if self.error is not None:
+            return []
         return new
 
-    def _parse_line(self, line):
-        if self.fmt == "stream_end":
-            if line == "END":
-                return "END"
-            if "|" not in line:
-                return None
-            sp, tx = line.split("|", 1)
-            return sp.strip(), tx.strip()
-        if self.fmt == "pipe":
-            if "|" not in line:
-                return None
-            sp, tx = line.split("|", 1)
-            return sp.strip(), tx.strip()
-        if self.fmt == "quote":
-            m = line.find("「")
-            if m < 0 or not line.endswith("」"):
-                return None
-            return line[:m].strip(), line[m + 1:-1].strip()
-        if self.fmt == "ndjson":
-            try:
-                import json as _json
-                obj = _json.loads(line)
-                if not isinstance(obj, dict) or "s" not in obj or "t" not in obj:
-                    return "ndjson_schema"
-                return str(obj["s"]), str(obj["t"])
-            except Exception:
-                return "ndjson_parse"
-        return None
+    def finish(self):
+        """EOF finalization: resolve trailing buffer, enforce END, match strict parser."""
+        if self.finished:
+            return []
+        self.finished = True
+        new = []
+        if self.error is None and not self.done:
+            tail = self.buf
+            if tail.endswith("\r"):
+                tail = tail[:-1]
+            if tail.strip():
+                self.buf = ""
+                out = self._process_line(tail)
+                if self.error is None:
+                    new.extend(out)
+        strict = _strict_validate_line_format("".join(self._raw_parts), self.fmt, self.mode,
+                                              self.max_lines, self.max_chars)
+        if strict["strict_parse"]:
+            if self.error is not None or self.lines != strict["lines"]:
+                self.error = self.error or "incremental_strict_mismatch"
+                self.lines = []
+                self.done = False
+                return []
+            self.lines = strict["lines"]
+            self.error = None
+            self.done = True
+            return new
+        self.error = strict["error"]
+        self.lines = []
+        self.done = False
+        return []
+
+    def flush(self):
+        return self.finish()
 
 
 def parse_sse_lines(lines: Iterable[str], start_time: float | None = None, incremental: IncrementalLineParser | None = None):
@@ -237,18 +496,31 @@ def parse_sse_lines(lines: Iterable[str], start_time: float | None = None, incre
     now = time.perf_counter()
     res["full_ms"] = round((now - t0) * 1000, 2)
     if incremental is not None:
+        try:
+            tail = incremental.finish()
+            if tail and res["first_complete_utterance_ms"] is None:
+                res["first_complete_utterance_ms"] = round((time.perf_counter() - t0) * 1000, 2)
+        except Exception as e:
+            if not incremental.error:
+                incremental.error = f"parser_error:{type(e).__name__}"
         res["utterance_lines"] = incremental.lines
-        if incremental.error: res["error"] = incremental.error
+        if incremental.error and not res["error"]:
+            res["error"] = incremental.error
+            res["status"] = "parse_error"
     res["status"] = "ok" if (res["finish_reason"] is not None and not res["error"]) else res["status"]
     res.pop("usage_raw", None)
     return res
 
 
 def normalize_usage(api_usage: dict):
-    """Map DeepSeek/OpenAI usage to cache-hit/miss accounting."""
+    """Map DeepSeek/OpenAI usage to cache-hit/miss accounting (explicit zero preserved)."""
     prompt = int(api_usage.get("prompt_tokens") or 0)
-    hit = int(api_usage.get("prompt_cache_hit_tokens") or api_usage.get("cache_hit_tokens") or 0)
-    miss = int(api_usage.get("prompt_cache_miss_tokens") or max(0, prompt - hit))
+    hit_raw = api_usage.get("prompt_cache_hit_tokens")
+    if hit_raw is None:
+        hit_raw = api_usage.get("cache_hit_tokens")
+    hit = int(hit_raw or 0)
+    miss_raw = api_usage.get("prompt_cache_miss_tokens")
+    miss = int(miss_raw) if miss_raw is not None else max(0, prompt - hit)
     out = int(api_usage.get("completion_tokens") or 0)
     details = api_usage.get("completion_tokens_details") or {}
     reasoning = int(details.get("reasoning_tokens") or api_usage.get("reasoning_tokens") or 0)
@@ -270,13 +542,15 @@ def build_request_payload(prompt: str, mode="duo", fmt="json_full", model=DEFAUL
 
 
 class DeepSeekDirectAdapter:
-    """Candidate adapter. dry_run=True by default; requires allow_paid=True AND owner approval to network."""
+    """Candidate adapter. dry_run=True by default; requires dry_run=False AND owner approval to network."""
     def __init__(self, guard: BudgetGuard, api_key: str | None = None, dry_run: bool = True,
                  transport: Callable[[dict, dict, float, float], Iterable[str]] | None = None,
                  ledger_path: str | None = None):
         self.guard = guard; self.dry_run = dry_run; self._api_key = api_key or os.environ.get("DEEPSEEK_API_KEY")
         self.transport = transport  # injected test transport; real network only when None & approved
         self.ledger_path = ledger_path
+        if ledger_path is not None:
+            self.guard.ledger_path = ledger_path
 
     def build_and_check(self, prompt: str, mode="duo", fmt="pipe", model=DEFAULT_MODEL, max_tokens=220):
         if self.dry_run:
@@ -292,6 +566,18 @@ class DeepSeekDirectAdapter:
         payload = self.build_and_check(prompt, mode, fmt, model, max_tokens)
         inc = IncrementalLineParser(fmt=fmt, mode=mode) if fmt in ("pipe", "quote", "stream_end", "ndjson") else None
         headers = {"Authorization": f"Bearer {self._api_key}", "Content-Type": "application/json"} if self._api_key else {}
+        # Reserve/count the attempt BEFORE transport so max_calls covers every
+        # no-usage/error/timeout/empty attempt, not only usage-bearing responses.
+        attempt_id = self.guard.begin_attempt(meta={"fmt": fmt, "mode": mode, "model": model})
+        closed = False
+
+        def close_attempt(usage, outcome, meta=None):
+            nonlocal closed
+            if closed:
+                return
+            closed = True
+            self.guard.end_attempt(attempt_id, usage=usage, outcome=outcome, meta=meta)
+
         t0 = time.perf_counter()
         try:
             if self.transport is not None:
@@ -309,7 +595,6 @@ class DeepSeekDirectAdapter:
                             yield raw.decode("utf-8", errors="replace")
                 lines = gen()
             # We need usage normalization; parse_sse_lines drops raw usage; use internal parse here
-            t0p = t0
             text = ""; ttft = None; first_utt = None; finish = None; usage_raw = {}; error = None; status = "streaming"
             for raw in lines:
                 if time.perf_counter() - t0 > timeout_s:
@@ -334,25 +619,41 @@ class DeepSeekDirectAdapter:
                             if new_lines and first_utt is None: first_utt = round((now - t0) * 1000, 2)
                     if ch.get("finish_reason"): finish = ch["finish_reason"]
                 if ev.get("usage"): usage_raw = ev["usage"]
+            if inc is not None:
+                try:
+                    tail_lines = inc.finish()
+                    if tail_lines and first_utt is None:
+                        first_utt = round((time.perf_counter() - t0) * 1000, 2)
+                except Exception as e:
+                    if not inc.error:
+                        inc.error = f"parser_error:{type(e).__name__}"
+                if inc.error and not error:
+                    error = inc.error; status = "parse_error"
             full = round((time.perf_counter() - t0) * 1000, 2)
             usage = normalize_usage(usage_raw) if usage_raw else {}
-            if usage:
-                self.guard.ledger_path = self.ledger_path
-                self.guard.record(usage)
-            if inc is not None and inc.error and not error:
-                error = inc.error; status = "parse_error"
-            elif finish is not None and not error:
-                status = "ok"
-            elif error is None:
-                status = "incomplete_stream"
+            if error is None:
+                if finish is not None:
+                    status = "ok"
+                else:
+                    status = "incomplete_stream"
+            close_attempt(usage, status, meta={"fmt": fmt, "mode": mode, "finish_reason": finish,
+                                               "has_usage": bool(usage), "error": error})
             return StreamResult(text=text, utterance_lines=inc.lines if inc else [], ttft_ms=ttft, first_complete_utterance_ms=first_utt,
                                 full_ms=full, usage=usage, finish_reason=finish, error=error, status=status)
         except BudgetExceeded:
+            if not closed:
+                try:
+                    close_attempt({}, "budget_exceeded", meta={"error": "budget_exceeded"})
+                except BudgetExceeded:
+                    pass
             raise
-        except TimeoutError as e:
+        except TimeoutError:
+            close_attempt({}, "timeout", meta={"error": "timeout"})
             return StreamResult(full_ms=round((time.perf_counter() - t0) * 1000, 2), error="timeout", status="timeout")
         except Exception as e:
-            return StreamResult(full_ms=round((time.perf_counter() - t0) * 1000, 2), error=f"adapter_error:{type(e).__name__}", status="error")
+            err = f"adapter_error:{type(e).__name__}"
+            close_attempt({}, "error", meta={"error": err})
+            return StreamResult(full_ms=round((time.perf_counter() - t0) * 1000, 2), error=err, status="error")
 
 
 if __name__ == "__main__":
