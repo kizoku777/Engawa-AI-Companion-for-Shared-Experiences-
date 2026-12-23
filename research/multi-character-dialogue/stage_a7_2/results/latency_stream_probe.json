@@ -1,0 +1,101 @@
+{
+  "schema": "engawa-a72-stream-probe-v1",
+  "note": "T3/OpenCode Go CLI event timing; NOT direct API TTFT; small n exploratory",
+  "rows": [
+    {
+      "scenario_id": "a7_c0001",
+      "mode": "duo",
+      "method": "FMT_pipe",
+      "format": "pipe",
+      "timed_out": false,
+      "wall_ms": 21478.21,
+      "first_json_event_ms": 15724.57,
+      "first_text_event_ms": 16341.8,
+      "last_event_ms": 19396.15,
+      "event_count": 3,
+      "text_events": [
+        {
+          "ts_ms": 16341.8,
+          "text_len": 53
+        }
+      ],
+      "event_types": [
+        "step_start",
+        "text",
+        "step_finish"
+      ],
+      "note": "Observed OpenCode CLI JSON event arrival on T3; includes CLI/agent/session overhead; NOT direct DeepSeek API TTFT or token-level streaming."
+    },
+    {
+      "scenario_id": "a7_c0001",
+      "mode": "duo",
+      "method": "FMT_json_full",
+      "format": "json_full",
+      "timed_out": false,
+      "wall_ms": 22017.09,
+      "first_json_event_ms": 15517.97,
+      "first_text_event_ms": null,
+      "last_event_ms": 21110.76,
+      "event_count": 7,
+      "text_events": [],
+      "event_types": [
+        "step_start",
+        "step_finish",
+        "step_start",
+        "step_finish",
+        "step_start",
+        "step_finish",
+        "error"
+      ],
+      "note": "Observed OpenCode CLI JSON event arrival on T3; includes CLI/agent/session overhead; NOT direct DeepSeek API TTFT or token-level streaming."
+    },
+    {
+      "scenario_id": "a7_c0026",
+      "mode": "single",
+      "method": "FMT_pipe",
+      "format": "pipe",
+      "timed_out": false,
+      "wall_ms": 18639.29,
+      "first_json_event_ms": 12288.69,
+      "first_text_event_ms": 15746.83,
+      "last_event_ms": 17910.37,
+      "event_count": 3,
+      "text_events": [
+        {
+          "ts_ms": 15746.83,
+          "text_len": 50
+        }
+      ],
+      "event_types": [
+        "step_start",
+        "text",
+        "step_finish"
+      ],
+      "note": "Observed OpenCode CLI JSON event arrival on T3; includes CLI/agent/session overhead; NOT direct DeepSeek API TTFT or token-level streaming."
+    },
+    {
+      "scenario_id": "a7_c0026",
+      "mode": "single",
+      "method": "FMT_json_full",
+      "format": "json_full",
+      "timed_out": false,
+      "wall_ms": 31974.1,
+      "first_json_event_ms": 19649.12,
+      "first_text_event_ms": 30261.5,
+      "last_event_ms": 30713.72,
+      "event_count": 3,
+      "text_events": [
+        {
+          "ts_ms": 30261.5,
+          "text_len": 10092
+        }
+      ],
+      "event_types": [
+        "step_start",
+        "text",
+        "step_finish"
+      ],
+      "note": "Observed OpenCode CLI JSON event arrival on T3; includes CLI/agent/session overhead; NOT direct DeepSeek API TTFT or token-level streaming."
+    }
+  ]
+}

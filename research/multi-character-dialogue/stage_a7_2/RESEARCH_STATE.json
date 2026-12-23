@@ -1,0 +1,269 @@
+{
+  "schema": "engawa-stage-a7_2-research-state-v1",
+  "updated": "2026-12-23T12:48:35",
+  "stage": "stage_a7_2",
+  "branch": "research/multi-character-dialogue",
+  "status": "researching_unvalidated",
+  "base_commit": "17709756",
+  "a7_1_coordination": "A7.1 stage_a7_1 (M-R full run) active concurrently; not stopped/modified/duplicated; A7.2 uses separate directory/files and frozen A7 prompts snapshot.",
+  "model": "opencode-go/deepseek-v4.1-flash (OpenCode Go isolated; paid direct API 0/$0)",
+  "new_deepseek_experiments": {
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "generation_rows_including_retries": 161,
+    "unique_keys": 161,
+    "tokens_total": 389326,
+    "tokens_breakdown": {
+      "input": 325927,
+      "output": 20176,
+      "reasoning": 43223,
+      "cache_read": 610304,
+      "cache_write": 0
+    },
+    "base_pre_a72_tokens": 7386612,
+    "experiments": {
+      "deepseek_user_priority.jsonl": {
+        "file": "deepseek_user_priority.jsonl",
+        "rows_in_file": 61,
+        "unique_keys": 61,
+        "tokens_total": 176438,
+        "breakdown": {
+          "input": 150697,
+          "output": 10208,
+          "reasoning": 15533,
+          "cache_read": 239232,
+          "cache_write": 0
+        },
+        "missing": false
+      },
+      "deepseek_formats.jsonl": {
+        "file": "deepseek_formats.jsonl",
+        "rows_in_file": 48,
+        "unique_keys": 48,
+        "tokens_total": 104609,
+        "breakdown": {
+          "input": 87564,
+          "output": 3052,
+          "reasoning": 13993,
+          "cache_read": 185216,
+          "cache_write": 0
+        },
+        "missing": false
+      },
+      "deepseek_single.jsonl": {
+        "file": "deepseek_single.jsonl",
+        "rows_in_file": 12,
+        "unique_keys": 12,
+        "tokens_total": 22475,
+        "breakdown": {
+          "input": 19099,
+          "output": 666,
+          "reasoning": 2710,
+          "cache_read": 51712,
+          "cache_write": 0
+        },
+        "missing": false
+      },
+      "deepseek_banter.jsonl": {
+        "file": "deepseek_banter.jsonl",
+        "rows_in_file": 24,
+        "unique_keys": 24,
+        "tokens_total": 53955,
+        "breakdown": {
+          "input": 40237,
+          "output": 5283,
+          "reasoning": 8435,
+          "cache_read": 61440,
+          "cache_write": 0
+        },
+        "missing": false
+      },
+      "deepseek_retry_h.jsonl": {
+        "file": "deepseek_retry_h.jsonl",
+        "rows_in_file": 16,
+        "unique_keys": 16,
+        "tokens_total": 31849,
+        "breakdown": {
+          "input": 28330,
+          "output": 967,
+          "reasoning": 2552,
+          "cache_read": 72704,
+          "cache_write": 0
+        },
+        "missing": false
+      }
+    },
+    "stream_probe_tokens_unmeasured": true,
+    "note": "A7.2 actual OpenCode Go generations (user priority 61, formats 48, single 12, banter 24, retry_H 16) all counted including retry attempts. Stream probe 4 calls token usage not instrumented -> excluded, not fabricated. Direct paid API 0 calls/$0. Does not include concurrent A7.1 agent generation."
+  },
+  "key_results": {
+    "a7_failure_taxonomy": {
+      "rows": 920,
+      "strict_rate": 0.7,
+      "parse_failures": 276,
+      "recoverable_non_destructive": 80,
+      "f16_suspects": 162
+    },
+    "user_response": {
+      "old_55_9_denominator": "duo strict only",
+      "a7_all_legacy": 0.4375,
+      "a7_strict_refined": 0.9681,
+      "u_strict": 0.6066,
+      "u_refined_strict_only": 0.973,
+      "stop_ack": "2/2",
+      "target_98pct_met_overall": false
+    },
+    "formats": {
+      "raw_strict_range": [
+        0.625,
+        0.75
+      ],
+      "json_full_normalized": 0.875,
+      "target_99_5_met_raw": false
+    },
+    "retry": {
+      "success": "7/16",
+      "converted_rows": [
+        "a7_c0023",
+        "a7_c0024",
+        "a7_c0033",
+        "a7_c0040",
+        "a7_c0050",
+        "a7_c0058",
+        "a7_c0069"
+      ]
+    },
+    "gpu": {
+      "t4_cu": 0.08,
+      "wall_s": 65.43,
+      "peak_mb": 85.45,
+      "shared_h64_ood": 0.8309,
+      "gru_temporal_ood": 0.8416,
+      "gbdt_10k_ood": 0.8265
+    },
+    "api_savings_30h_cache50_offpeak": {
+      "single|D_batch4": {
+        "call_reduction_vs_A": 0.6857,
+        "token_reduction_vs_A": 0.6994,
+        "cost_reduction_vs_A_off_peak": 0.6744
+      },
+      "single|G_dynamic_observed": {
+        "call_reduction_vs_A": 0.6858,
+        "token_reduction_vs_A": 0.6995,
+        "cost_reduction_vs_A_off_peak": 0.6744
+      },
+      "single|H_dynamic_lookahead": {
+        "call_reduction_vs_A": 0.5855,
+        "token_reduction_vs_A": 0.6036,
+        "cost_reduction_vs_A_off_peak": 0.5703
+      },
+      "single|I_dynamic_gate": {
+        "call_reduction_vs_A": 0.6869,
+        "token_reduction_vs_A": 0.7007,
+        "cost_reduction_vs_A_off_peak": 0.6755
+      },
+      "single|J_quality_first": {
+        "call_reduction_vs_A": 0.4084,
+        "token_reduction_vs_A": 0.418,
+        "cost_reduction_vs_A_off_peak": 0.4009
+      },
+      "duo|D_batch4": {
+        "call_reduction_vs_A": 0.7169,
+        "token_reduction_vs_A": 0.7236,
+        "cost_reduction_vs_A_off_peak": 0.6859
+      },
+      "duo|G_dynamic_observed": {
+        "call_reduction_vs_A": 0.7163,
+        "token_reduction_vs_A": 0.723,
+        "cost_reduction_vs_A_off_peak": 0.6849
+      },
+      "duo|H_dynamic_lookahead": {
+        "call_reduction_vs_A": 0.5941,
+        "token_reduction_vs_A": 0.6037,
+        "cost_reduction_vs_A_off_peak": 0.5494
+      },
+      "duo|I_dynamic_gate": {
+        "call_reduction_vs_A": 0.722,
+        "token_reduction_vs_A": 0.7285,
+        "cost_reduction_vs_A_off_peak": 0.6912
+      },
+      "duo|J_quality_first": {
+        "call_reduction_vs_A": 0.435,
+        "token_reduction_vs_A": 0.4399,
+        "cost_reduction_vs_A_off_peak": 0.4128
+      }
+    },
+    "long_session": {
+      "virtual_hours": 102.67,
+      "turns": 18480
+    },
+    "android_host_jvm": {
+      "parser_agree": 145,
+      "vectors": 145,
+      "user_cases_agree": 45
+    },
+    "human_eval": {
+      "pairs": 60,
+      "rated": 0,
+      "status": "UNVALIDATED"
+    }
+  },
+  "budgets": {
+    "gpu_cap": 80,
+    "gpu_used_cu": 30.4,
+    "gpu_remaining_cu": 49.6,
+    "colab_balance_cu": 240.67,
+    "colab_reserve_min_cu": 30,
+    "token_cap": 1000000000,
+    "token_measured_total": 9103688,
+    "token_remaining": 990896312,
+    "a72_tokens": 389326,
+    "paid_api_calls": 0,
+    "paid_api_usd": 0,
+    "additional_cu_purchase": false
+  },
+  "artifacts": [
+    "README.md",
+    "FAILURE_ROOT_CAUSE_REPORT.md",
+    "FAILURE_TAXONOMY.csv",
+    "RECOVERABLE_FAILURES.csv",
+    "EVALUATOR_FALSE_POSITIVE_REPORT.md",
+    "USER_RESPONSE_REPORT.md",
+    "OUTPUT_STABILITY_REPORT.md",
+    "BANTER_QUALITY_REPORT.md",
+    "SINGLE_CHARACTER_REPORT.md",
+    "MULTI_CHARACTER_REPORT.md",
+    "GPU_MODEL_IMPROVEMENT_REPORT.md",
+    "API_COST_REALISTIC_REPORT.md",
+    "LATENCY_OPTIMIZATION_REPORT.md",
+    "HUMAN_BLIND_EVALUATION/",
+    "MODEL_COMPARISON.csv",
+    "LONG_SESSION_REPORT.md",
+    "DIRECT_API_APPROVAL_PLAN.md",
+    "ANDROID_INTEGRATION_HANDOFF.md",
+    "ANTIGRAVITY_HANDOFF.md",
+    "GPU_RESOURCE_LEDGER.json",
+    "RESEARCH_STATE.json",
+    "PROGRESS.md",
+    "FINAL_REPORT.md",
+    "results/",
+    "scripts/",
+    "android/",
+    "tests/"
+  ],
+  "unverified": [
+    "direct DeepSeek API TTFT/full/usage/cache/billing (0 paid calls; adapter dry-run tested)",
+    "human blind evaluation (UI+60 pairs ready; 0 raters)",
+    "Antigravity Neon independent judge (unavailable)",
+    "Android device/emulator E2E",
+    "pretrained small Japanese encoder comparison (license/download unconfirmed)",
+    "DeepSeek output training/distillation (terms hold)",
+    "A6 human commentary data (rights hold)"
+  ],
+  "next_priorities": [
+    "Combine U/user-priority + line format + one retry + prompt head fix to approach format 99.5% and P1 response 98%",
+    "Owner approval for direct API Pilot1<=10JPY using adapter; measure real TTFT/usage/cache/billing",
+    "Human evaluation of 60 blind pairs + Antigravity Neon independent judge",
+    "Android device integration/E2E + PSD regression + 6 demos (evidence labels)",
+    "After terms confirmation: real DeepSeek/human labels for GPU distillation; compare pretrained tiny Japanese encoder"
+  ]
+}

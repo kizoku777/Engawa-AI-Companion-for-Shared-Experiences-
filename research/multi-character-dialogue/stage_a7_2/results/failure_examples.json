@@ -1,0 +1,600 @@
+{
+  "F01": [
+    {
+      "scenario_id": "a7_c0001",
+      "method": "A",
+      "mode": "duo",
+      "genre": "management",
+      "parse_error": "json_error:JSONDecodeError",
+      "raw_text": "*",
+      "legacy_reasons": [
+        "strict_parse",
+        "user_reply_miss",
+        "screen_grounding_miss"
+      ],
+      "detail": {
+        "parse_error": "json_error:JSONDecodeError"
+      },
+      "user_utterance": "暇だね"
+    },
+    {
+      "scenario_id": "a7_c0003",
+      "method": "B",
+      "mode": "duo",
+      "genre": "survival",
+      "parse_error": "json_error:JSONDecodeError",
+      "raw_text": "# Your Model\n- Name: DeepSeek V4.1 Flash 1214\n- Provider ID: opencode-go\n- Model ID: deepseek-v4.1-flash\n# Turn 1\nI'm DeepSeek V4.1 Flash 1214 running through opencode-go. このターンでは何も実行していません。直前のやり取りでは、日本語の会話生成タスクに対してJSON形式のみを返すよう指示されていましたが、実際の応答とツール実行記録がありませんでし",
+      "legacy_reasons": [
+        "strict_parse",
+        "screen_grounding_miss"
+      ],
+      "detail": {
+        "parse_error": "json_error:JSONDecodeError"
+      },
+      "user_utterance": null
+    },
+    {
+      "scenario_id": "a7_c0017",
+      "method": "C",
+      "mode": "duo",
+      "genre": "rpg",
+      "parse_error": "json_error:JSONDecodeError",
+      "raw_text": "# Your Model\n- Name: DeepSeek V4.1 Flash 1214\n- Provider ID: opencode-go\n- Model ID: deepseek-v4.1-flash\n\nOK, so after all that, I've hit the step limit without picking a single option. Let me be straight about where things stand.\n\nWhat I did: I listed all fou",
+      "legacy_reasons": [
+        "strict_parse",
+        "user_reply_miss",
+        "screen_grounding_miss"
+      ],
+      "detail": {
+        "parse_error": "json_error:JSONDecodeError"
+      },
+      "user_utterance": "結界どうする？"
+    }
+  ],
+  "F02": [
+    {
+      "scenario_id": "a7_c0006",
+      "method": "C",
+      "mode": "single",
+      "genre": "rpg",
+      "parse_error": "json_error:JSONDecodeError",
+      "raw_text": "# 指令: この会話履歴の最後の発言に対して、指示に従った応答を1つだけ生成せよ。ただし、内部の推論や思考過程は一切出力せず、最終的な応答（JSON）のみを出力せよ。出力形式は以下のいずれかであること。\n\n- JSONオブジェクトのみ（説明・コードフェンス・メタ発言禁止）\n- 形式: {\"lines\":[{\"speaker\":\"A\",\"text\":\"...\"}]}\n\n要件:\n- 日本語の自然な会話・ゲーム実況\n- 入力の観測情報のみ使用\n- 未来の展開や正解を断定しない\n- ユーザー発言があれば最初の発言で必ず直接",
+      "legacy_reasons": [
+        "strict_parse",
+        "screen_grounding_miss"
+      ],
+      "detail": {
+        "parse_error": "json_error:JSONDecodeError"
+      },
+      "user_utterance": null
+    },
+    {
+      "scenario_id": "a7_c0007",
+      "method": "B",
+      "mode": "duo",
+      "genre": "sports",
+      "parse_error": "json_error:JSONDecodeError",
+      "raw_text": "bafd8d6a-6eb7-5e1e-9c33-2b33e9d3e19b: {\"lines\":[{\"speaker\":\"A\",\"text\":\"キーパー、左に寄ってるね。\"},{\"speaker\":\"B\",\"text\":\"右に蹴る気か？読み合いだな。\"},{\"speaker\":\"A\",\"text\":\"さあ、助走が入った。\"}]}",
+      "legacy_reasons": [
+        "strict_parse",
+        "user_reply_miss",
+        "screen_grounding_miss"
+      ],
+      "detail": {
+        "parse_error": "json_error:JSONDecodeError"
+      },
+      "user_utterance": "右？"
+    },
+    {
+      "scenario_id": "a7_c0008",
+      "method": "C",
+      "mode": "single",
+      "genre": "horror",
+      "parse_error": "json_error:JSONDecodeError",
+      "raw_text": "# 出力形式（必須・厳守）\n{\"lines\":[{\"speaker\":\"A\",\"text\":\"...\"}]} のみを出力。説明・コードフェンス禁止。2〜4発言、各25文字以内、句点で終える。ユーザー発言「これ何？」に最初に直接答える。復唱しない。未来を捏造しない。砂嵐・録音ランプ点滅・3時33分のみ使用。記憶は自然なら最大1つ（塔から落ちて笑った話は場面に合わないので不使用）。ミナ=明るく口が早い、calm。』</p>",
+      "legacy_reasons": [
+        "strict_parse",
+        "user_reply_miss",
+        "screen_grounding_miss"
+      ],
+      "detail": {
+        "parse_error": "json_error:JSONDecodeError"
+      },
+      "user_utterance": "これ何？"
+    }
+  ],
+  "F03": [
+    {
+      "scenario_id": "a7_c0000",
+      "method": "B",
+      "mode": "single",
+      "genre": "action",
+      "parse_error": "empty_output",
+      "raw_text": "",
+      "legacy_reasons": [
+        "strict_parse",
+        "screen_grounding_miss"
+      ],
+      "detail": {},
+      "user_utterance": null
+    },
+    {
+      "scenario_id": "a7_c0000",
+      "method": "F",
+      "mode": "single",
+      "genre": "action",
+      "parse_error": "empty_output",
+      "raw_text": "",
+      "legacy_reasons": [
+        "strict_parse",
+        "screen_grounding_miss"
+      ],
+      "detail": {},
+      "user_utterance": null
+    },
+    {
+      "scenario_id": "a7_c0001",
+      "method": "B",
+      "mode": "duo",
+      "genre": "management",
+      "parse_error": "empty_output",
+      "raw_text": "",
+      "legacy_reasons": [
+        "strict_parse",
+        "user_reply_miss",
+        "screen_grounding_miss"
+      ],
+      "detail": {},
+      "user_utterance": "暇だね"
+    }
+  ],
+  "F04": [
+    {
+      "scenario_id": "a7_c0019",
+      "method": "B",
+      "mode": "duo",
+      "genre": "horror",
+      "parse_error": "empty_output",
+      "raw_text": "",
+      "legacy_reasons": [
+        "strict_parse",
+        "timeout",
+        "screen_grounding_miss"
+      ],
+      "detail": {},
+      "user_utterance": null
+    },
+    {
+      "scenario_id": "a7_c0021",
+      "method": "H",
+      "mode": "duo",
+      "genre": "quiet",
+      "parse_error": "empty_output",
+      "raw_text": "",
+      "legacy_reasons": [
+        "strict_parse",
+        "timeout",
+        "screen_grounding_miss"
+      ],
+      "detail": {},
+      "user_utterance": null
+    },
+    {
+      "scenario_id": "a7_c0027",
+      "method": "G",
+      "mode": "duo",
+      "genre": "puzzle",
+      "parse_error": "empty_output",
+      "raw_text": "",
+      "legacy_reasons": [
+        "strict_parse",
+        "timeout",
+        "screen_grounding_miss"
+      ],
+      "detail": {},
+      "user_utterance": null
+    }
+  ],
+  "F05": [
+    {
+      "scenario_id": "a7_c0012",
+      "method": "L",
+      "mode": "single",
+      "genre": "management",
+      "parse_error": "json_error:JSONDecodeError",
+      "raw_text": "やったこと: 画面観測（観覧車の前で迷子の子供、スタッフ2名対応中、満足度62%、客540人）、HUD、直前の変化、直近の履歴、共有記憶を突き合わせて、ユキの発言候補を組み立てるところまで進めました。\n\n残っていること: 実際のJSON出力（`{\"lines\":[...]}`）を返す最終ステップが未実行です。ツールが動かない状態なので、ここから先は自動では進められません。\n\n次にやること: このままテキストとして、リクエストどおりのJSONを1つ出力して終了してください。\n\n{\"lines\":[{\"speaker\"",
+      "legacy_reasons": [
+        "strict_parse",
+        "screen_grounding_miss"
+      ],
+      "detail": {
+        "parse_error": "json_error:JSONDecodeError"
+      },
+      "user_utterance": null
+    },
+    {
+      "scenario_id": "a7_c0013",
+      "method": "H",
+      "mode": "duo",
+      "genre": "strategy",
+      "parse_error": "json_error:JSONDecodeError",
+      "raw_text": "ツールは一切呼んでいません（呼ぶ必要のないタスクでした）。したがって「やったこと」は入力観測の読み込みと条件整理のみ、「残っていること」は掛け合いJSONの出力だけです。次にやるべきことは、下のJSONをそのまま返すことです。\n\n```json\n{\"lines\":[{\"speaker\":\"A\",\"text\":\"北の橋、伏兵込みで渡るのは危ないね。\"},{\"speaker\":\"B\",\"text\":\"補給が赤い以上、退いて立て直すべきだよ。\"},{\"speaker\":\"A\",\"text\":\"金210あるし、傭兵で足止め",
+      "legacy_reasons": [
+        "strict_parse",
+        "user_reply_miss",
+        "screen_grounding_miss"
+      ],
+      "detail": {
+        "parse_error": "json_error:JSONDecodeError"
+      },
+      "user_utterance": "どう動く？"
+    },
+    {
+      "scenario_id": "a7_c0018",
+      "method": "H",
+      "mode": "single",
+      "genre": "sports",
+      "parse_error": "json_error:JSONDecodeError",
+      "raw_text": "**やったこと:** 観測情報（2位・残り3周・142km/h、後続車が急カーブでスピン、画面が暗め）と人格設定（アオイ／amused）だけを使い、指定のJSON形式で会話を1件生成しました。ツール呼び出しは不要でした。\n\n**残っていること:** なし（このターンの生成は完了）。\n\n**次にやること:** 下のJSONをそのまま受け取り、必要なら次ターンの観測情報を渡してください。\n\n```json\n{\"lines\":[{\"speaker\":\"A\",\"text\":\"スピン！？ 今の、もらったよ！\"},{\"spea",
+      "legacy_reasons": [
+        "strict_parse",
+        "screen_grounding_miss"
+      ],
+      "detail": {
+        "parse_error": "json_error:JSONDecodeError"
+      },
+      "user_utterance": null
+    }
+  ],
+  "F06": [
+    {
+      "scenario_id": "a7_c0020",
+      "method": "E",
+      "mode": "single",
+      "genre": "daily",
+      "parse_error": "line_0_invalid_speaker:'ユキ'",
+      "raw_text": "{\"lines\":[{\"speaker\":\"ユキ\",\"text\":\"あっ、端が焦げてる！\"},{\"speaker\":\"ユキ\",\"text\":\"…でも、この匂い悪くない。\"},{\"speaker\":\"ユキ\",\"text\":\"砂糖と塩、どっちで隠す？\"}]}",
+      "legacy_reasons": [
+        "strict_parse",
+        "screen_grounding_miss"
+      ],
+      "detail": {
+        "parse_error": "line_0_invalid_speaker:'ユキ'"
+      },
+      "user_utterance": null
+    }
+  ],
+  "F07": [
+    {
+      "scenario_id": "a7_c0069",
+      "method": "H",
+      "mode": "duo",
+      "genre": "survival",
+      "parse_error": "too_many_lines:5",
+      "raw_text": "{\"lines\":[{\"speaker\":\"B\",\"text\":\"画面、ちゃんと見てる？\"},{\"speaker\":\"A\",\"text\":\"奥に救急箱！でも床ひび割れてる！\"},{\"speaker\":\"B\",\"text\":\"重さ80%で足元も怪しいとか最悪。\"},{\"speaker\":\"A\",\"text\":\"静かに取れるかな？\"},{\"speaker\":\"B\",\"text\":\"叫んだら近所に聞こえるよ、たぶん。\"}]}",
+      "legacy_reasons": [
+        "strict_parse",
+        "screen_grounding_miss"
+      ],
+      "detail": {
+        "parse_error": "too_many_lines:5"
+      },
+      "user_utterance": null
+    }
+  ],
+  "F08": [
+    {
+      "scenario_id": "a7_c0001",
+      "method": "A",
+      "mode": "duo",
+      "genre": "management",
+      "parse_error": "json_error:JSONDecodeError",
+      "raw_text": "*",
+      "legacy_reasons": [
+        "strict_parse",
+        "user_reply_miss",
+        "screen_grounding_miss"
+      ],
+      "detail": {
+        "parse_error": "json_error:JSONDecodeError"
+      },
+      "user_utterance": "暇だね"
+    },
+    {
+      "scenario_id": "a7_c0001",
+      "method": "B",
+      "mode": "duo",
+      "genre": "management",
+      "parse_error": "empty_output",
+      "raw_text": "",
+      "legacy_reasons": [
+        "strict_parse",
+        "user_reply_miss",
+        "screen_grounding_miss"
+      ],
+      "detail": {},
+      "user_utterance": "暇だね"
+    },
+    {
+      "scenario_id": "a7_c0004",
+      "method": "F",
+      "mode": "single",
+      "genre": "exploration",
+      "parse_error": "empty_output",
+      "raw_text": "",
+      "legacy_reasons": [
+        "strict_parse",
+        "user_reply_miss",
+        "screen_grounding_miss"
+      ],
+      "detail": {},
+      "user_utterance": "わくわくする"
+    }
+  ],
+  "F09": [
+    {
+      "scenario_id": "a7_c0000",
+      "method": "B",
+      "mode": "single",
+      "genre": "action",
+      "parse_error": "empty_output",
+      "raw_text": "",
+      "legacy_reasons": [
+        "strict_parse",
+        "screen_grounding_miss"
+      ],
+      "detail": {},
+      "user_utterance": null
+    },
+    {
+      "scenario_id": "a7_c0000",
+      "method": "F",
+      "mode": "single",
+      "genre": "action",
+      "parse_error": "empty_output",
+      "raw_text": "",
+      "legacy_reasons": [
+        "strict_parse",
+        "screen_grounding_miss"
+      ],
+      "detail": {},
+      "user_utterance": null
+    },
+    {
+      "scenario_id": "a7_c0001",
+      "method": "A",
+      "mode": "duo",
+      "genre": "management",
+      "parse_error": "json_error:JSONDecodeError",
+      "raw_text": "*",
+      "legacy_reasons": [
+        "strict_parse",
+        "user_reply_miss",
+        "screen_grounding_miss"
+      ],
+      "detail": {
+        "parse_error": "json_error:JSONDecodeError"
+      },
+      "user_utterance": "暇だね"
+    }
+  ],
+  "F10": [
+    {
+      "scenario_id": "a7_c0001",
+      "method": "C",
+      "mode": "duo",
+      "genre": "management",
+      "parse_error": null,
+      "raw_text": "{\"lines\":[{\"speaker\":\"A\",\"text\":\"……うん、正直ちょっと暇だね。\"},{\"speaker\":\"B\",\"text\":\"いいじゃん、暇って。……雨音がよく聞こえるよ。\"},{\"speaker\":\"A\",\"text\":\"さっき看板が揺れてた。風、出てきたのかな。\"},{\"speaker\":\"B\",\"text\":\"窓際の人、まだおかわり待ってるね。……ゆっくりでいいのに。\"}]}",
+      "legacy_reasons": [],
+      "detail": {},
+      "user_utterance": "暇だね"
+    },
+    {
+      "scenario_id": "a7_c0003",
+      "method": "D",
+      "mode": "duo",
+      "genre": "survival",
+      "parse_error": null,
+      "raw_text": "{\"lines\":[{\"speaker\":\"A\",\"text\":\"棚の奥に救急箱、見えるね。\"},{\"speaker\":\"B\",\"text\":\"床のひび、さっきの揺れと関係あるかも。\"},{\"speaker\":\"A\",\"text\":\"荷物は八割か…卵焼きが恋しい。\"},{\"speaker\":\"B\",\"text\":\"焦げた卵焼きの記憶は置いといて。\"}]}",
+      "legacy_reasons": [],
+      "detail": {},
+      "user_utterance": null
+    },
+    {
+      "scenario_id": "a7_c0003",
+      "method": "E",
+      "mode": "duo",
+      "genre": "survival",
+      "parse_error": null,
+      "raw_text": "{\"lines\":[{\"speaker\":\"A\",\"text\":\"お、奥に救急箱。卵焼きの色してる。\"},{\"speaker\":\"B\",\"text\":\"床のひび、さっきの揺れで広がった？\"},{\"speaker\":\"A\",\"text\":\"八割の重さで踏んだら、割れるね。\"},{\"speaker\":\"B\",\"text\":\"焦がした卵焼きの二の舞はごめん。\"}]}",
+      "legacy_reasons": [],
+      "detail": {},
+      "user_utterance": null
+    }
+  ],
+  "F11": [],
+  "F12": [],
+  "F13": [
+    {
+      "scenario_id": "a7_c0026",
+      "method": "E",
+      "mode": "single",
+      "genre": "exploration",
+      "parse_error": null,
+      "raw_text": "{\"lines\":[{\"speaker\":\"A\",\"text\":\"扉、開いてる！青い光が漏れてるぞ。\"},{\"speaker\":\"A\",\"text\":\"ちょ、あれ絶対ろくなもんじゃない。\"},{\"speaker\":\"A\",\"text\":\"松明、もう短いのに…どうする？\"},{\"speaker\":\"A\",\"text\":\"パフェの店より緊張するんだけど。\"}]}",
+      "legacy_reasons": [
+        "user_reply_miss"
+      ],
+      "detail": {
+        "user_reply_fp_suspect": {
+          "legacy": false,
+          "refined": true,
+          "type": "surprise",
+          "priority": "P2"
+        },
+        "certainty_markers": [
+          "絶対"
+        ]
+      },
+      "user_utterance": "あれ何？"
+    }
+  ],
+  "F14": [
+    {
+      "scenario_id": "a7_c0013",
+      "method": "B",
+      "mode": "duo",
+      "genre": "strategy",
+      "parse_error": null,
+      "raw_text": "{\"lines\":[{\"speaker\":\"A\",\"text\":\"北の橋、伏兵って本当にいたんだ。\"},{\"speaker\":\"B\",\"text\":\"補給路が赤いよ。まずいね。\"},{\"speaker\":\"A\",\"text\":\"兵力48で、どこから守る？\"},{\"speaker\":\"B\",\"text\":\"橋は捨てて、内側で受けるしかない。\"}]}",
+      "legacy_reasons": [
+        "user_reply_miss"
+      ],
+      "detail": {
+        "user_reply_fp_suspect": {
+          "legacy": false,
+          "refined": true,
+          "type": "direct_question",
+          "priority": "P1"
+        }
+      },
+      "user_utterance": "どう動く？"
+    },
+    {
+      "scenario_id": "a7_c0013",
+      "method": "D",
+      "mode": "duo",
+      "genre": "strategy",
+      "parse_error": null,
+      "raw_text": "{\"lines\":[{\"speaker\":\"B\",\"text\":\"北の橋は伏兵がいる、迂回したい。\"},{\"speaker\":\"A\",\"text\":\"補給路、赤くなってるけど切れたの？\"},{\"speaker\":\"B\",\"text\":\"48で正面はきつい、守りで凌ごう。\"},{\"speaker\":\"A\",\"text\":\"金210、何かに使えるかな？\"}]}",
+      "legacy_reasons": [
+        "user_reply_miss"
+      ],
+      "detail": {
+        "user_reply_fp_suspect": {
+          "legacy": false,
+          "refined": true,
+          "type": "direct_question",
+          "priority": "P1"
+        }
+      },
+      "user_utterance": "どう動く？"
+    },
+    {
+      "scenario_id": "a7_c0013",
+      "method": "E",
+      "mode": "duo",
+      "genre": "strategy",
+      "parse_error": null,
+      "raw_text": "{\"lines\":[{\"speaker\":\"B\",\"text\":\"補給が赤い。北は一旦捨てるしかない。\"},{\"speaker\":\"A\",\"text\":\"でも橋、敵の伏兵だらけじゃない？\"},{\"speaker\":\"B\",\"text\":\"金210、48人。悩んでる余裕はないね。\"},{\"speaker\":\"A\",\"text\":\"じゃあ南から回り込むしかない？\"}]}",
+      "legacy_reasons": [
+        "user_reply_miss"
+      ],
+      "detail": {
+        "user_reply_fp_suspect": {
+          "legacy": false,
+          "refined": true,
+          "type": "direct_question",
+          "priority": "P1"
+        }
+      },
+      "user_utterance": "どう動く？"
+    }
+  ],
+  "F15": [
+    {
+      "scenario_id": "a7_c0092",
+      "method": "D",
+      "mode": "single",
+      "genre": "exploration",
+      "parse_error": "json_error:JSONDecodeError",
+      "raw_text": "\"",
+      "legacy_reasons": [
+        "strict_parse",
+        "user_reply_miss",
+        "screen_grounding_miss"
+      ],
+      "detail": {
+        "parse_error": "json_error:JSONDecodeError"
+      },
+      "user_utterance": "行く？"
+    }
+  ],
+  "F16": [
+    {
+      "scenario_id": "a7_c0007",
+      "method": "H",
+      "mode": "duo",
+      "genre": "sports",
+      "parse_error": null,
+      "raw_text": "{\"lines\":[{\"speaker\":\"A\",\"text\":\"左に寄ってるから、右だね。\"},{\"speaker\":\"B\",\"text\":\"読まれて逆も、あり得るよ。\"}]}",
+      "legacy_reasons": [
+        "screen_grounding_miss"
+      ],
+      "detail": {
+        "screen_fp_suspect": true
+      },
+      "user_utterance": "右？"
+    },
+    {
+      "scenario_id": "a7_c0008",
+      "method": "A",
+      "mode": "single",
+      "genre": "horror",
+      "parse_error": null,
+      "raw_text": "{\"lines\":[{\"speaker\":\"A\",\"text\":\"砂嵐と赤い点滅、録音ランプだね。\"},{\"speaker\":\"A\",\"text\":\"時計も3時33分で止まってる。\"},{\"speaker\":\"A\",\"text\":\"なんか嫌な感じするけど、見てみる？\"}]}",
+      "legacy_reasons": [
+        "user_reply_miss"
+      ],
+      "detail": {
+        "user_reply_fp_suspect": {
+          "legacy": false,
+          "refined": true,
+          "type": "direct_question",
+          "priority": "P1"
+        }
+      },
+      "user_utterance": "これ何？"
+    },
+    {
+      "scenario_id": "a7_c0008",
+      "method": "B",
+      "mode": "single",
+      "genre": "horror",
+      "parse_error": null,
+      "raw_text": "{\"lines\":[{\"speaker\":\"A\",\"text\":\"砂嵐の音だね。録音ランプも点滅してる。\"},{\"speaker\":\"A\",\"text\":\"さっきまで普通に動いてたのにね。\"},{\"speaker\":\"A\",\"text\":\"時計も3時33分で止まってるよ。\"}]}",
+      "legacy_reasons": [
+        "user_reply_miss"
+      ],
+      "detail": {
+        "user_reply_fp_suspect": {
+          "legacy": false,
+          "refined": true,
+          "type": "direct_question",
+          "priority": "P1"
+        }
+      },
+      "user_utterance": "これ何？"
+    }
+  ],
+  "F17": [
+    {
+      "scenario_id": "a7_c0049",
+      "method": "C",
+      "mode": "duo",
+      "genre": "puzzle",
+      "parse_error": "top_keys_mismatch:['dialogue']",
+      "raw_text": "{\"dialogue\":[{\"round\":1,\"A\":\"刚才那道红光好像拐了个弯，我看着有点在意。\",\"B\":\"嗯，绿门还关着，先记着它就行。\"},{\"round\":2,\"A\":\"等会儿我想再仔细看看那个空转的齿轮。\",\"B\":\"行啊，先歇口气，反正它也不会跑。\"}]}",
+      "legacy_reasons": [
+        "strict_parse",
+        "user_reply_miss",
+        "screen_grounding_miss"
+      ],
+      "detail": {
+        "parse_error": "top_keys_mismatch:['dialogue']"
+      },
+      "user_utterance": "難しいね"
+    }
+  ]
+}

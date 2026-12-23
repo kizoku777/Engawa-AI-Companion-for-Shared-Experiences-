@@ -1,0 +1,156 @@
+{
+  "features": [
+    "screen_change_magnitude",
+    "time_since_last_speech_norm",
+    "user_present",
+    "user_is_question",
+    "user_urgency",
+    "current_speaker_is_A",
+    "duo_mode",
+    "recent_utterance_len_norm",
+    "repetition_similarity",
+    "memory_relevance",
+    "relationship_closeness",
+    "persona_consistency_risk",
+    "screen_hud_present",
+    "event_important",
+    "quiet_scene",
+    "lookahead_age_norm",
+    "prefetch_lines_norm",
+    "semantic_delta",
+    "last_api_age_norm",
+    "api_calls_last_min_norm",
+    "emotion_A_valence",
+    "emotion_A_arousal",
+    "emotion_B_valence",
+    "emotion_B_arousal",
+    "relationship_tension",
+    "genre_game",
+    "genre_daily",
+    "ocr_new_token_ratio",
+    "comm_delay_norm",
+    "cancel_requested",
+    "speaker_consistency",
+    "pending_lines_valid",
+    "recent_failure",
+    "topic_shift_prob",
+    "last_speaker_is_A",
+    "grounding_evidence",
+    "user_priority_rank",
+    "interrupt_pending",
+    "format_failure_prob",
+    "recent_context_tokens_norm"
+  ],
+  "android_unavailable_dropped": [
+    "ocr_new_token_ratio",
+    "comm_delay_norm",
+    "prefetch_lines_norm",
+    "recent_context_tokens_norm"
+  ],
+  "android_available_features": [
+    "screen_change_magnitude",
+    "time_since_last_speech_norm",
+    "user_present",
+    "user_is_question",
+    "user_urgency",
+    "current_speaker_is_A",
+    "duo_mode",
+    "recent_utterance_len_norm",
+    "repetition_similarity",
+    "memory_relevance",
+    "relationship_closeness",
+    "persona_consistency_risk",
+    "screen_hud_present",
+    "event_important",
+    "quiet_scene",
+    "lookahead_age_norm",
+    "semantic_delta",
+    "last_api_age_norm",
+    "api_calls_last_min_norm",
+    "emotion_A_valence",
+    "emotion_A_arousal",
+    "emotion_B_valence",
+    "emotion_B_arousal",
+    "relationship_tension",
+    "genre_game",
+    "genre_daily",
+    "cancel_requested",
+    "speaker_consistency",
+    "pending_lines_valid",
+    "recent_failure",
+    "topic_shift_prob",
+    "last_speaker_is_A",
+    "grounding_evidence",
+    "user_priority_rank",
+    "interrupt_pending",
+    "format_failure_prob"
+  ],
+  "tasks": [
+    {
+      "name": "R1_dialogue_quality",
+      "kind": "binary"
+    },
+    {
+      "name": "R2_banter_quality",
+      "kind": "binary"
+    },
+    {
+      "name": "R3_turn_taking",
+      "kind": "binary"
+    },
+    {
+      "name": "R4_speech_timing",
+      "kind": "binary"
+    },
+    {
+      "name": "R5_lookahead_validity",
+      "kind": "binary"
+    },
+    {
+      "name": "R6_semantic_replan",
+      "kind": "binary"
+    },
+    {
+      "name": "R7_memory_relevance",
+      "kind": "binary"
+    },
+    {
+      "name": "R8_persona_consistency",
+      "kind": "binary"
+    },
+    {
+      "name": "R9_relationship_context",
+      "kind": "binary"
+    },
+    {
+      "name": "R10_grounding",
+      "kind": "binary"
+    },
+    {
+      "name": "R11_repetition",
+      "kind": "binary"
+    },
+    {
+      "name": "R12_api_invocation",
+      "kind": "binary"
+    },
+    {
+      "name": "R13_nonverbal_reaction",
+      "kind": "binary"
+    },
+    {
+      "name": "R14_dynamic_batch",
+      "kind": "4class"
+    }
+  ],
+  "temporal_tasks": [
+    "R3_turn_taking",
+    "R4_speech_timing",
+    "R5_lookahead_validity",
+    "R6_semantic_replan",
+    "R12_api_invocation",
+    "R13_nonverbal_reaction",
+    "R14_dynamic_batch"
+  ],
+  "input_dim": 40
+}

@@ -1,0 +1,51 @@
+{
+  "schema": "engawa-a72-deepseek-run-meta-v1",
+  "experiment": "single_natural",
+  "updated_jst": "2026-12-23T12:32:51+09:00",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "agent": "engawa-dialogue-a72",
+  "policy": "OpenCode Go existing subscription; no direct paid DeepSeek API; outputs research/eval only until training-use terms confirmed",
+  "scenarios_file": "..\\data\\scenarios_a72_single.jsonl",
+  "scenarios_total": 12,
+  "methods": [
+    "S1_single_natural"
+  ],
+  "rows_total_in_file_unique": 12,
+  "new_rows_this_run": 12,
+  "started_epoch": 1797996431.6458228,
+  "elapsed_seconds_this_run": 340.0,
+  "tokens_total_this_file": 22475,
+  "tokens_breakdown": {
+    "input": 19099,
+    "output": 666,
+    "reasoning": 2710,
+    "cache_read": 51712,
+    "cache_write": 0
+  },
+  "by_method": {
+    "S1_single_natural": {
+      "n": 12,
+      "strict": 6,
+      "timeout": 4,
+      "lines": 21,
+      "tokens": 22475,
+      "wall_ms": [
+        52450.03,
+        63417.95,
+        63841.32,
+        219718.88,
+        286747.3,
+        228918.39,
+        243378.96,
+        30430.75,
+        30245.15,
+        37943.26,
+        39515.76,
+        25959.33
+      ]
+    }
+  },
+  "workers": 4,
+  "timeout_s": 120.0,
+  "note": "Fresh isolated sessions in clean temp workspace with tools denied; input only A7/A7.2 scenario observation. Usage from OpenCode step_finish events. T3/OpenCode wall is not direct API latency."
+}

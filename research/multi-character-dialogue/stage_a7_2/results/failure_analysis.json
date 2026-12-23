@@ -1,0 +1,1156 @@
+{
+  "schema": "engawa-a72-failure-analysis-v1",
+  "total_rows": 920,
+  "strict_parse_rows": 644,
+  "strict_parse_rate": 0.7,
+  "parse_failure_rows": 276,
+  "parse_failure_rate": 0.3,
+  "rows_with_any_label": 508,
+  "parse_and_quality_both_flagged": 276,
+  "quality_flagged_rows_strict_only": 232,
+  "stored_strict_vs_canonical_mismatches": 0,
+  "label_counts": {
+    "F01": 37,
+    "F02": 80,
+    "F03": 156,
+    "F04": 5,
+    "F05": 26,
+    "F06": 1,
+    "F07": 1,
+    "F08": 270,
+    "F09": 340,
+    "F10": 76,
+    "F11": 0,
+    "F12": 0,
+    "F13": 1,
+    "F14": 25,
+    "F15": 1,
+    "F16": 162,
+    "F17": 1
+  },
+  "label_names": {
+    "F01": "JSON構文/スキーマ不一致",
+    "F02": "JSON外の説明文・コードフェンス",
+    "F03": "空出力",
+    "F04": "タイムアウト",
+    "F05": "コーディングエージェント由来のメタ発言",
+    "F06": "話者IDの誤り",
+    "F07": "不正な発言数",
+    "F08": "ユーザーへの応答漏れ",
+    "F09": "画面との不一致",
+    "F10": "記憶の捏造（疑い）",
+    "F11": "同一表現の反復",
+    "F12": "人格崩壊（AI口調）",
+    "F13": "会話の論理的不整合（疑い）",
+    "F14": "不適切な割込み/優先順位違反",
+    "F15": "生成途中の打ち切り",
+    "F16": "評価ルール側の誤判定候補",
+    "F17": "その他"
+  },
+  "label_counts_by_method": {
+    "A": {
+      "n": 100,
+      "F01": {
+        "count": 4,
+        "rate": 0.04
+      },
+      "F02": {
+        "count": 11,
+        "rate": 0.11
+      },
+      "F03": {
+        "count": 16,
+        "rate": 0.16
+      },
+      "F05": {
+        "count": 4,
+        "rate": 0.04
+      },
+      "F08": {
+        "count": 26,
+        "rate": 0.26
+      },
+      "F09": {
+        "count": 38,
+        "rate": 0.38
+      },
+      "F10": {
+        "count": 6,
+        "rate": 0.06
+      },
+      "F14": {
+        "count": 1,
+        "rate": 0.01
+      },
+      "F16": {
+        "count": 16,
+        "rate": 0.16
+      }
+    },
+    "B": {
+      "n": 100,
+      "F01": {
+        "count": 4,
+        "rate": 0.04
+      },
+      "F02": {
+        "count": 11,
+        "rate": 0.11
+      },
+      "F03": {
+        "count": 13,
+        "rate": 0.13
+      },
+      "F04": {
+        "count": 1,
+        "rate": 0.01
+      },
+      "F05": {
+        "count": 4,
+        "rate": 0.04
+      },
+      "F08": {
+        "count": 29,
+        "rate": 0.29
+      },
+      "F09": {
+        "count": 35,
+        "rate": 0.35
+      },
+      "F10": {
+        "count": 8,
+        "rate": 0.08
+      },
+      "F14": {
+        "count": 5,
+        "rate": 0.05
+      },
+      "F16": {
+        "count": 17,
+        "rate": 0.17
+      }
+    },
+    "C": {
+      "n": 100,
+      "F01": {
+        "count": 9,
+        "rate": 0.09
+      },
+      "F02": {
+        "count": 10,
+        "rate": 0.1
+      },
+      "F03": {
+        "count": 15,
+        "rate": 0.15
+      },
+      "F05": {
+        "count": 4,
+        "rate": 0.04
+      },
+      "F08": {
+        "count": 29,
+        "rate": 0.29
+      },
+      "F09": {
+        "count": 40,
+        "rate": 0.4
+      },
+      "F10": {
+        "count": 10,
+        "rate": 0.1
+      },
+      "F16": {
+        "count": 13,
+        "rate": 0.13
+      },
+      "F17": {
+        "count": 1,
+        "rate": 0.01
+      }
+    },
+    "D": {
+      "n": 100,
+      "F01": {
+        "count": 4,
+        "rate": 0.04
+      },
+      "F02": {
+        "count": 4,
+        "rate": 0.04
+      },
+      "F03": {
+        "count": 18,
+        "rate": 0.18
+      },
+      "F08": {
+        "count": 28,
+        "rate": 0.28
+      },
+      "F09": {
+        "count": 30,
+        "rate": 0.3
+      },
+      "F10": {
+        "count": 14,
+        "rate": 0.14
+      },
+      "F14": {
+        "count": 3,
+        "rate": 0.03
+      },
+      "F15": {
+        "count": 1,
+        "rate": 0.01
+      },
+      "F16": {
+        "count": 14,
+        "rate": 0.14
+      }
+    },
+    "E": {
+      "n": 100,
+      "F01": {
+        "count": 4,
+        "rate": 0.04
+      },
+      "F02": {
+        "count": 6,
+        "rate": 0.06
+      },
+      "F03": {
+        "count": 16,
+        "rate": 0.16
+      },
+      "F05": {
+        "count": 3,
+        "rate": 0.03
+      },
+      "F06": {
+        "count": 1,
+        "rate": 0.01
+      },
+      "F08": {
+        "count": 30,
+        "rate": 0.3
+      },
+      "F09": {
+        "count": 35,
+        "rate": 0.35
+      },
+      "F10": {
+        "count": 11,
+        "rate": 0.11
+      },
+      "F13": {
+        "count": 1,
+        "rate": 0.01
+      },
+      "F14": {
+        "count": 3,
+        "rate": 0.03
+      },
+      "F16": {
+        "count": 22,
+        "rate": 0.22
+      }
+    },
+    "F": {
+      "n": 100,
+      "F01": {
+        "count": 3,
+        "rate": 0.03
+      },
+      "F02": {
+        "count": 8,
+        "rate": 0.08
+      },
+      "F03": {
+        "count": 21,
+        "rate": 0.21
+      },
+      "F04": {
+        "count": 1,
+        "rate": 0.01
+      },
+      "F05": {
+        "count": 2,
+        "rate": 0.02
+      },
+      "F08": {
+        "count": 31,
+        "rate": 0.31
+      },
+      "F09": {
+        "count": 35,
+        "rate": 0.35
+      },
+      "F10": {
+        "count": 7,
+        "rate": 0.07
+      },
+      "F14": {
+        "count": 1,
+        "rate": 0.01
+      },
+      "F16": {
+        "count": 14,
+        "rate": 0.14
+      }
+    },
+    "G": {
+      "n": 100,
+      "F01": {
+        "count": 1,
+        "rate": 0.01
+      },
+      "F02": {
+        "count": 7,
+        "rate": 0.07
+      },
+      "F03": {
+        "count": 17,
+        "rate": 0.17
+      },
+      "F04": {
+        "count": 1,
+        "rate": 0.01
+      },
+      "F05": {
+        "count": 1,
+        "rate": 0.01
+      },
+      "F08": {
+        "count": 26,
+        "rate": 0.26
+      },
+      "F09": {
+        "count": 36,
+        "rate": 0.36
+      },
+      "F10": {
+        "count": 5,
+        "rate": 0.05
+      },
+      "F14": {
+        "count": 4,
+        "rate": 0.04
+      },
+      "F16": {
+        "count": 22,
+        "rate": 0.22
+      }
+    },
+    "H": {
+      "n": 100,
+      "F01": {
+        "count": 6,
+        "rate": 0.06
+      },
+      "F02": {
+        "count": 10,
+        "rate": 0.1
+      },
+      "F03": {
+        "count": 17,
+        "rate": 0.17
+      },
+      "F04": {
+        "count": 1,
+        "rate": 0.01
+      },
+      "F05": {
+        "count": 4,
+        "rate": 0.04
+      },
+      "F07": {
+        "count": 1,
+        "rate": 0.01
+      },
+      "F08": {
+        "count": 30,
+        "rate": 0.3
+      },
+      "F09": {
+        "count": 43,
+        "rate": 0.43
+      },
+      "F10": {
+        "count": 7,
+        "rate": 0.07
+      },
+      "F14": {
+        "count": 1,
+        "rate": 0.01
+      },
+      "F16": {
+        "count": 18,
+        "rate": 0.18
+      }
+    },
+    "I": {
+      "n": 30,
+      "F01": {
+        "count": 1,
+        "rate": 0.0333
+      },
+      "F02": {
+        "count": 3,
+        "rate": 0.1
+      },
+      "F03": {
+        "count": 3,
+        "rate": 0.1
+      },
+      "F05": {
+        "count": 1,
+        "rate": 0.0333
+      },
+      "F08": {
+        "count": 11,
+        "rate": 0.3667
+      },
+      "F09": {
+        "count": 12,
+        "rate": 0.4
+      },
+      "F10": {
+        "count": 1,
+        "rate": 0.0333
+      },
+      "F14": {
+        "count": 3,
+        "rate": 0.1
+      },
+      "F16": {
+        "count": 9,
+        "rate": 0.3
+      }
+    },
+    "J": {
+      "n": 30,
+      "F02": {
+        "count": 1,
+        "rate": 0.0333
+      },
+      "F03": {
+        "count": 10,
+        "rate": 0.3333
+      },
+      "F04": {
+        "count": 1,
+        "rate": 0.0333
+      },
+      "F08": {
+        "count": 12,
+        "rate": 0.4
+      },
+      "F09": {
+        "count": 12,
+        "rate": 0.4
+      },
+      "F14": {
+        "count": 2,
+        "rate": 0.0667
+      },
+      "F16": {
+        "count": 6,
+        "rate": 0.2
+      }
+    },
+    "K": {
+      "n": 30,
+      "F01": {
+        "count": 1,
+        "rate": 0.0333
+      },
+      "F02": {
+        "count": 5,
+        "rate": 0.1667
+      },
+      "F03": {
+        "count": 4,
+        "rate": 0.1333
+      },
+      "F05": {
+        "count": 1,
+        "rate": 0.0333
+      },
+      "F08": {
+        "count": 7,
+        "rate": 0.2333
+      },
+      "F09": {
+        "count": 13,
+        "rate": 0.4333
+      },
+      "F10": {
+        "count": 5,
+        "rate": 0.1667
+      },
+      "F14": {
+        "count": 1,
+        "rate": 0.0333
+      },
+      "F16": {
+        "count": 5,
+        "rate": 0.1667
+      }
+    },
+    "L": {
+      "n": 30,
+      "F02": {
+        "count": 4,
+        "rate": 0.1333
+      },
+      "F03": {
+        "count": 6,
+        "rate": 0.2
+      },
+      "F05": {
+        "count": 2,
+        "rate": 0.0667
+      },
+      "F08": {
+        "count": 11,
+        "rate": 0.3667
+      },
+      "F09": {
+        "count": 11,
+        "rate": 0.3667
+      },
+      "F10": {
+        "count": 2,
+        "rate": 0.0667
+      },
+      "F14": {
+        "count": 1,
+        "rate": 0.0333
+      },
+      "F16": {
+        "count": 6,
+        "rate": 0.2
+      }
+    }
+  },
+  "label_counts_by_mode": {
+    "duo": {
+      "n": 460,
+      "F01": {
+        "count": 22,
+        "rate": 0.0478
+      },
+      "F02": {
+        "count": 39,
+        "rate": 0.0848
+      },
+      "F03": {
+        "count": 78,
+        "rate": 0.1696
+      },
+      "F04": {
+        "count": 3,
+        "rate": 0.0065
+      },
+      "F05": {
+        "count": 13,
+        "rate": 0.0283
+      },
+      "F07": {
+        "count": 1,
+        "rate": 0.0022
+      },
+      "F08": {
+        "count": 141,
+        "rate": 0.3065
+      },
+      "F09": {
+        "count": 184,
+        "rate": 0.4
+      },
+      "F10": {
+        "count": 53,
+        "rate": 0.1152
+      },
+      "F14": {
+        "count": 17,
+        "rate": 0.037
+      },
+      "F16": {
+        "count": 97,
+        "rate": 0.2109
+      },
+      "F17": {
+        "count": 1,
+        "rate": 0.0022
+      }
+    },
+    "single": {
+      "n": 460,
+      "F01": {
+        "count": 15,
+        "rate": 0.0326
+      },
+      "F02": {
+        "count": 41,
+        "rate": 0.0891
+      },
+      "F03": {
+        "count": 78,
+        "rate": 0.1696
+      },
+      "F04": {
+        "count": 2,
+        "rate": 0.0043
+      },
+      "F05": {
+        "count": 13,
+        "rate": 0.0283
+      },
+      "F06": {
+        "count": 1,
+        "rate": 0.0022
+      },
+      "F08": {
+        "count": 129,
+        "rate": 0.2804
+      },
+      "F09": {
+        "count": 156,
+        "rate": 0.3391
+      },
+      "F10": {
+        "count": 23,
+        "rate": 0.05
+      },
+      "F13": {
+        "count": 1,
+        "rate": 0.0022
+      },
+      "F14": {
+        "count": 8,
+        "rate": 0.0174
+      },
+      "F15": {
+        "count": 1,
+        "rate": 0.0022
+      },
+      "F16": {
+        "count": 65,
+        "rate": 0.1413
+      }
+    }
+  },
+  "label_counts_by_genre": {
+    "action": {
+      "n": 96,
+      "F01": {
+        "count": 6,
+        "rate": 0.0625
+      },
+      "F02": {
+        "count": 6,
+        "rate": 0.0625
+      },
+      "F03": {
+        "count": 15,
+        "rate": 0.1562
+      },
+      "F05": {
+        "count": 3,
+        "rate": 0.0312
+      },
+      "F08": {
+        "count": 31,
+        "rate": 0.3229
+      },
+      "F09": {
+        "count": 30,
+        "rate": 0.3125
+      },
+      "F10": {
+        "count": 6,
+        "rate": 0.0625
+      },
+      "F14": {
+        "count": 5,
+        "rate": 0.0521
+      },
+      "F16": {
+        "count": 21,
+        "rate": 0.2188
+      }
+    },
+    "daily": {
+      "n": 80,
+      "F01": {
+        "count": 1,
+        "rate": 0.0125
+      },
+      "F02": {
+        "count": 10,
+        "rate": 0.125
+      },
+      "F03": {
+        "count": 13,
+        "rate": 0.1625
+      },
+      "F05": {
+        "count": 4,
+        "rate": 0.05
+      },
+      "F06": {
+        "count": 1,
+        "rate": 0.0125
+      },
+      "F08": {
+        "count": 24,
+        "rate": 0.3
+      },
+      "F09": {
+        "count": 30,
+        "rate": 0.375
+      },
+      "F10": {
+        "count": 4,
+        "rate": 0.05
+      },
+      "F16": {
+        "count": 14,
+        "rate": 0.175
+      }
+    },
+    "exploration": {
+      "n": 80,
+      "F01": {
+        "count": 5,
+        "rate": 0.0625
+      },
+      "F02": {
+        "count": 7,
+        "rate": 0.0875
+      },
+      "F03": {
+        "count": 16,
+        "rate": 0.2
+      },
+      "F05": {
+        "count": 2,
+        "rate": 0.025
+      },
+      "F08": {
+        "count": 31,
+        "rate": 0.3875
+      },
+      "F09": {
+        "count": 28,
+        "rate": 0.35
+      },
+      "F10": {
+        "count": 14,
+        "rate": 0.175
+      },
+      "F13": {
+        "count": 1,
+        "rate": 0.0125
+      },
+      "F15": {
+        "count": 1,
+        "rate": 0.0125
+      },
+      "F16": {
+        "count": 12,
+        "rate": 0.15
+      }
+    },
+    "horror": {
+      "n": 84,
+      "F01": {
+        "count": 4,
+        "rate": 0.0476
+      },
+      "F02": {
+        "count": 9,
+        "rate": 0.1071
+      },
+      "F03": {
+        "count": 15,
+        "rate": 0.1786
+      },
+      "F04": {
+        "count": 1,
+        "rate": 0.0119
+      },
+      "F05": {
+        "count": 1,
+        "rate": 0.0119
+      },
+      "F08": {
+        "count": 11,
+        "rate": 0.131
+      },
+      "F09": {
+        "count": 33,
+        "rate": 0.3929
+      },
+      "F10": {
+        "count": 9,
+        "rate": 0.1071
+      },
+      "F16": {
+        "count": 11,
+        "rate": 0.131
+      }
+    },
+    "management": {
+      "n": 84,
+      "F01": {
+        "count": 4,
+        "rate": 0.0476
+      },
+      "F02": {
+        "count": 4,
+        "rate": 0.0476
+      },
+      "F03": {
+        "count": 15,
+        "rate": 0.1786
+      },
+      "F04": {
+        "count": 1,
+        "rate": 0.0119
+      },
+      "F05": {
+        "count": 4,
+        "rate": 0.0476
+      },
+      "F08": {
+        "count": 32,
+        "rate": 0.381
+      },
+      "F09": {
+        "count": 29,
+        "rate": 0.3452
+      },
+      "F10": {
+        "count": 7,
+        "rate": 0.0833
+      },
+      "F14": {
+        "count": 4,
+        "rate": 0.0476
+      },
+      "F16": {
+        "count": 16,
+        "rate": 0.1905
+      }
+    },
+    "puzzle": {
+      "n": 84,
+      "F01": {
+        "count": 1,
+        "rate": 0.0119
+      },
+      "F02": {
+        "count": 8,
+        "rate": 0.0952
+      },
+      "F03": {
+        "count": 13,
+        "rate": 0.1548
+      },
+      "F04": {
+        "count": 1,
+        "rate": 0.0119
+      },
+      "F05": {
+        "count": 1,
+        "rate": 0.0119
+      },
+      "F08": {
+        "count": 20,
+        "rate": 0.2381
+      },
+      "F09": {
+        "count": 23,
+        "rate": 0.2738
+      },
+      "F10": {
+        "count": 8,
+        "rate": 0.0952
+      },
+      "F14": {
+        "count": 4,
+        "rate": 0.0476
+      },
+      "F16": {
+        "count": 8,
+        "rate": 0.0952
+      },
+      "F17": {
+        "count": 1,
+        "rate": 0.0119
+      }
+    },
+    "quiet": {
+      "n": 80,
+      "F01": {
+        "count": 1,
+        "rate": 0.0125
+      },
+      "F02": {
+        "count": 6,
+        "rate": 0.075
+      },
+      "F03": {
+        "count": 17,
+        "rate": 0.2125
+      },
+      "F04": {
+        "count": 2,
+        "rate": 0.025
+      },
+      "F05": {
+        "count": 1,
+        "rate": 0.0125
+      },
+      "F08": {
+        "count": 34,
+        "rate": 0.425
+      },
+      "F09": {
+        "count": 32,
+        "rate": 0.4
+      },
+      "F10": {
+        "count": 6,
+        "rate": 0.075
+      },
+      "F14": {
+        "count": 2,
+        "rate": 0.025
+      },
+      "F16": {
+        "count": 19,
+        "rate": 0.2375
+      }
+    },
+    "rpg": {
+      "n": 80,
+      "F01": {
+        "count": 4,
+        "rate": 0.05
+      },
+      "F02": {
+        "count": 9,
+        "rate": 0.1125
+      },
+      "F03": {
+        "count": 13,
+        "rate": 0.1625
+      },
+      "F05": {
+        "count": 1,
+        "rate": 0.0125
+      },
+      "F08": {
+        "count": 20,
+        "rate": 0.25
+      },
+      "F09": {
+        "count": 39,
+        "rate": 0.4875
+      },
+      "F10": {
+        "count": 10,
+        "rate": 0.125
+      },
+      "F14": {
+        "count": 2,
+        "rate": 0.025
+      },
+      "F16": {
+        "count": 14,
+        "rate": 0.175
+      }
+    },
+    "sports": {
+      "n": 84,
+      "F01": {
+        "count": 4,
+        "rate": 0.0476
+      },
+      "F02": {
+        "count": 8,
+        "rate": 0.0952
+      },
+      "F03": {
+        "count": 14,
+        "rate": 0.1667
+      },
+      "F05": {
+        "count": 3,
+        "rate": 0.0357
+      },
+      "F08": {
+        "count": 23,
+        "rate": 0.2738
+      },
+      "F09": {
+        "count": 31,
+        "rate": 0.369
+      },
+      "F16": {
+        "count": 14,
+        "rate": 0.1667
+      }
+    },
+    "strategy": {
+      "n": 88,
+      "F01": {
+        "count": 3,
+        "rate": 0.0341
+      },
+      "F02": {
+        "count": 7,
+        "rate": 0.0795
+      },
+      "F03": {
+        "count": 14,
+        "rate": 0.1591
+      },
+      "F05": {
+        "count": 4,
+        "rate": 0.0455
+      },
+      "F08": {
+        "count": 37,
+        "rate": 0.4205
+      },
+      "F09": {
+        "count": 34,
+        "rate": 0.3864
+      },
+      "F10": {
+        "count": 2,
+        "rate": 0.0227
+      },
+      "F14": {
+        "count": 8,
+        "rate": 0.0909
+      },
+      "F16": {
+        "count": 25,
+        "rate": 0.2841
+      }
+    },
+    "survival": {
+      "n": 80,
+      "F01": {
+        "count": 4,
+        "rate": 0.05
+      },
+      "F02": {
+        "count": 6,
+        "rate": 0.075
+      },
+      "F03": {
+        "count": 11,
+        "rate": 0.1375
+      },
+      "F05": {
+        "count": 2,
+        "rate": 0.025
+      },
+      "F07": {
+        "count": 1,
+        "rate": 0.0125
+      },
+      "F08": {
+        "count": 7,
+        "rate": 0.0875
+      },
+      "F09": {
+        "count": 31,
+        "rate": 0.3875
+      },
+      "F10": {
+        "count": 10,
+        "rate": 0.125
+      },
+      "F16": {
+        "count": 8,
+        "rate": 0.1
+      }
+    }
+  },
+  "token_relations": {
+    "strict_success": {
+      "n": 644,
+      "tokens_total_mean": 1802.5,
+      "input_mean": 1366.3,
+      "output_mean": 75.0,
+      "reasoning_mean": 361.3,
+      "wall_ms_mean": 14880.2
+    },
+    "parse_failure": {
+      "n": 276,
+      "tokens_total_mean": 1786.5,
+      "input_mean": 1374.0,
+      "output_mean": 203.9,
+      "reasoning_mean": 208.6,
+      "wall_ms_mean": 18371.7
+    },
+    "timeout": {
+      "n": 5,
+      "tokens_total_mean": 373,
+      "input_mean": 355.8,
+      "output_mean": 0,
+      "reasoning_mean": 17.2,
+      "wall_ms_mean": 120543.7
+    },
+    "empty_output": {
+      "n": 156,
+      "tokens_total_mean": 1956.7,
+      "input_mean": 1700.2,
+      "output_mean": 0.5,
+      "reasoning_mean": 256.0,
+      "wall_ms_mean": 20214.0
+    },
+    "JSON_error": {
+      "n": 37,
+      "tokens_total_mean": 1479.5,
+      "input_mean": 823.9,
+      "output_mean": 537.7,
+      "reasoning_mean": 117.9,
+      "wall_ms_mean": 15779.4
+    },
+    "quality_flagged_strict": {
+      "n": 232,
+      "tokens_total_mean": 1776.0,
+      "input_mean": 1321.4,
+      "output_mean": 75.0,
+      "reasoning_mean": 379.7,
+      "wall_ms_mean": 14685.6
+    }
+  },
+  "timeout_count": 5,
+  "recoverable_non_destructive_count": 80,
+  "recoverable_non_destructive_rate_of_parse_failures": 0.2899,
+  "f16_strict_rows": 162,
+  "f16_fp_breakdown": {
+    "user_reply_fp_suspect": 124,
+    "screen_fp_suspect": 62,
+    "punctuation_fp_suspect": 0
+  },
+  "note": "Rules/heuristics only; labels F08-F14/F16 are deterministic proxies, not human/LLM-judge ground truth. Format failures are separated from conversation-quality failures.",
+  "retry_improvement_pilot_duplicates": {
+    "duplicate_rows_in_raw": 41,
+    "duplicate_keys": 41,
+    "converted_fail_to_success": 26,
+    "converted_success_to_fail": 0,
+    "unchanged": 15,
+    "retry_tokens_spent": 78269,
+    "note": "Duplicates are actual pilot retries preserved in deepseek_raw.jsonl; latest row per key is used in evaluation."
+  }
+}

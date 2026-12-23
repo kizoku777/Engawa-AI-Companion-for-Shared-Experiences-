@@ -1,0 +1,7 @@
+format,n,raw_strict_rate,normalized_strict_rate,normalization_gain,mean_lines_raw,tokens_total_mean,tokens_output_mean,output_tokens_per_valid_line_raw,tokens_per_valid_line_raw,timeout_rate,empty_output_rate,wall_p50_ms,estimated_2try_success_if_independent,line_streamable_raw,note
+json_full,8,0.75,0.875,0.125,2.12,2242.1,143.6,67.6,1055.1,0.0,0.125,23004.1,0.9375,False,single JSON object requires complete object/array or incremental JSON parser; first line cannot be emitted from raw strict parser until full JSON
+json_compact,8,0.625,0.625,0.0,1.75,2742,51.8,29.6,1566.9,0.0,0.25,34035.2,0.8594,False,single compact JSON object; same limitation as JSON full
+ndjson,8,0.625,0.0,-0.625,1.88,2462.9,34.8,18.5,1313.5,0.125,0.375,24142.7,0.8594,True,newline-delimited objects can be parsed/displayed per complete line
+pipe,8,0.75,0.0,-0.75,2.0,1762.6,51.1,25.6,881.3,0.0,0.0,20998.2,0.9375,True,each newline is a complete speaker|text utterance
+quote,8,0.75,0.0,-0.75,2.0,1868.2,40,20.0,934.1,0.0,0.125,22589.6,0.9375,True,each newline is a complete speaker「text」 utterance
+stream_end,8,0.75,0.0,-0.75,2.5,1998.2,60.2,24.1,799.3,0.0,0.0,21414.1,0.9375,True,line-streamable with explicit END marker; incomplete tail is not displayed

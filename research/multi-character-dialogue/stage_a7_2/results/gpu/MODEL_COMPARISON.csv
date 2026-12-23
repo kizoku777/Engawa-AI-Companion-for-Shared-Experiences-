@@ -1,0 +1,7 @@
+model,params,size_float32_kb,iid_mean_accuracy,iid_mean_f1,ood_mean_accuracy,ood_mean_f1,fallback_ood_accuracy,ece_ood_raw,ece_ood_calibrated,train_s,note
+shared_mlp_h64_50k,7889,30.82,0.8321,0.8039,0.8309,0.7979,0.8186,0.0357,0.0355,8.13,A7 architecture baseline retrained on A7.2 latent synthetic 50k
+per_task_mlp_h32,26049,101.75,0.833,0.8029,0.8341,0.8021,,,,12.46,14 separate MLPs
+shared_trunk_adapter,59473,232.32,0.8331,0.802,0.8348,0.7943,,,,13.42,shared trunk h96 + per-task bottleneck adapters
+on_device_subset_mlp_h64,7633,29.82,0.831,0.8025,0.8303,0.7982,,,,7.74,"only 36 on-device-available features; dropped ['ocr_new_token_ratio', 'comm_delay_norm', 'prefetch_lines_norm', 'recent_context_tokens_norm']"
+gru_temporal_7tasks,13450,52.54,0.8396,0.7938,0.8416,0.8232,,,,2.2,7 temporal tasks on T=4 synthetic sequences; compare MLP-last baseline below
+mlp_last_timestep_7tasks,7889,30.82,0.8214,0.7697,0.8233,0.8043,,,,,MLP baseline using only final timestep for same 7 temporal tasks

@@ -1,0 +1,30 @@
+kind,name,mode,n,strict_parse_rate,quality_proxy,notes
+deepseek_prompt_method_A7,A,ALL,100,0.69,64.38,"A7 actual DeepSeek, rule proxy, T3 wall"
+deepseek_prompt_method_A7,B,ALL,100,0.72,67.25,"A7 actual DeepSeek, rule proxy, T3 wall"
+deepseek_prompt_method_A7,C,ALL,100,0.65,60.94,"A7 actual DeepSeek, rule proxy, T3 wall"
+deepseek_prompt_method_A7,D,ALL,100,0.74,70.25,"A7 actual DeepSeek, rule proxy, T3 wall"
+deepseek_prompt_method_A7,E,ALL,100,0.73,67.91,"A7 actual DeepSeek, rule proxy, T3 wall"
+deepseek_prompt_method_A7,F,ALL,100,0.68,64.1,"A7 actual DeepSeek, rule proxy, T3 wall"
+deepseek_prompt_method_A7,G,ALL,100,0.75,69.16,"A7 actual DeepSeek, rule proxy, T3 wall"
+deepseek_prompt_method_A7,H,ALL,100,0.66,60.52,"A7 actual DeepSeek, rule proxy, T3 wall"
+deepseek_prompt_method_A7,I,ALL,30,0.7667,69.27,"A7 actual DeepSeek, rule proxy, T3 wall"
+deepseek_prompt_method_A7,J,ALL,30,0.6333,59.03,"A7 actual DeepSeek, rule proxy, T3 wall"
+deepseek_prompt_method_A7,K,ALL,30,0.6667,62.73,"A7 actual DeepSeek, rule proxy, T3 wall"
+deepseek_prompt_method_A7,L,ALL,30,0.6667,61.83,"A7 actual DeepSeek, rule proxy, T3 wall"
+deepseek_prompt_format_A7.2,U_user_priority,user61,61,0.6066,59.02,actual U generation; quality_proxy=refined user response % all rows
+deepseek_format_A7.2,json_full,8scenes,8,0.75,,format-only actual DeepSeek; output tokens/line see OUTPUT_STABILITY_REPORT
+deepseek_format_A7.2,json_compact,8scenes,8,0.625,,format-only actual DeepSeek; output tokens/line see OUTPUT_STABILITY_REPORT
+deepseek_format_A7.2,ndjson,8scenes,8,0.625,,format-only actual DeepSeek; output tokens/line see OUTPUT_STABILITY_REPORT
+deepseek_format_A7.2,pipe,8scenes,8,0.75,,format-only actual DeepSeek; output tokens/line see OUTPUT_STABILITY_REPORT
+deepseek_format_A7.2,quote,8scenes,8,0.75,,format-only actual DeepSeek; output tokens/line see OUTPUT_STABILITY_REPORT
+deepseek_format_A7.2,stream_end,8scenes,8,0.75,,format-only actual DeepSeek; output tokens/line see OUTPUT_STABILITY_REPORT
+deepseek_prompt_method_A7.2,S1_single_natural,single12,12,0.5,95.0,single companion heuristic proxy (not human)
+deepseek_prompt_method_A7.2,T1_banter_chemistry,duo12,12,0.8333,70.17,banter heuristic proxy (not human)
+deepseek_prompt_method_A7.2,T2_long_session_variety,duo12,12,0.8333,72.5,banter heuristic proxy (not human)
+gpu_control_model_A7.2,shared_mlp_h64_50k,14tasks,5000,,0.8309,params=7889 size_f32_kb=30.82 synthetic_o iid=0.8321 ood=0.8309 fallback=None
+gpu_control_model_A7.2,per_task_mlp_h32,14tasks,5000,,0.8341,params=26049 size_f32_kb=101.75 synthetic_o iid=0.833 ood=0.8341 fallback=None
+gpu_control_model_A7.2,shared_trunk_adapter,14tasks,5000,,0.8348,params=59473 size_f32_kb=232.32 synthetic_o iid=0.8331 ood=0.8348 fallback=None
+gpu_control_model_A7.2,on_device_subset_mlp_h64,14tasks,5000,,0.8303,params=7633 size_f32_kb=29.82 synthetic_o iid=0.831 ood=0.8303 fallback=None
+gpu_control_model_A7.2,gru_temporal_7tasks,14tasks,5000,,0.8416,params=13450 size_f32_kb=52.54 synthetic_o iid=0.8396 ood=0.8416 fallback=None
+gpu_control_model_A7.2,mlp_last_timestep_7tasks,14tasks,5000,,0.8233,params=7889 size_f32_kb=30.82 synthetic_o iid=0.8214 ood=0.8233 fallback=None
+gpu_control_model_CPU_A7.2,gbdt_per_task_hist_gbdt_10k,14tasks,5000,,0.8265,"CPU GBDT 10k subset, pickle size 1.27MB, iid=0.8281, fallback OOD=0.8178"

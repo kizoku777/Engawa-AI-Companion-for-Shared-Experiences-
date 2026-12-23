@@ -1,0 +1,197 @@
+{
+  "schema": "engawa-a72-format-stability-v1",
+  "rows_file": "C:\\Users\\junca\\.t3\\worktrees\\engawa-dev\\engawa-multi-character-dialogue\\research\\multi-character-dialogue\\stage_a7_2\\data\\deepseek_formats.jsonl",
+  "rows_total_in_file": 48,
+  "unique_rows": 48,
+  "formats": {
+    "json_full": {
+      "n": 8,
+      "raw_strict_rate": 0.75,
+      "normalized_strict_rate": 0.875,
+      "normalization_gain": 0.125,
+      "mean_lines_raw": 2.12,
+      "valid_lines_total_raw": 17,
+      "tokens_total_mean": 2242.1,
+      "tokens_output_mean": 143.6,
+      "tokens_per_valid_line_raw": 1055.1,
+      "output_tokens_per_valid_line_raw": 67.6,
+      "chars_mean": 394.2,
+      "timeout_rate": 0.0,
+      "empty_output_rate": 0.125,
+      "parse_error_counts": {
+        "empty_output": 1,
+        "json_error:JSONDecodeError": 1
+      },
+      "wall_p50_ms": 23004.1,
+      "estimated_2try_success_if_independent": 0.9375
+    },
+    "json_compact": {
+      "n": 8,
+      "raw_strict_rate": 0.625,
+      "normalized_strict_rate": 0.625,
+      "normalization_gain": 0.0,
+      "mean_lines_raw": 1.75,
+      "valid_lines_total_raw": 14,
+      "tokens_total_mean": 2742,
+      "tokens_output_mean": 51.8,
+      "tokens_per_valid_line_raw": 1566.9,
+      "output_tokens_per_valid_line_raw": 29.6,
+      "chars_mean": 123.1,
+      "timeout_rate": 0.0,
+      "empty_output_rate": 0.25,
+      "parse_error_counts": {
+        "empty_output": 2,
+        "parse_error:JSONDecodeError": 1
+      },
+      "wall_p50_ms": 34035.2,
+      "estimated_2try_success_if_independent": 0.8594
+    },
+    "ndjson": {
+      "n": 8,
+      "raw_strict_rate": 0.625,
+      "normalized_strict_rate": 0.0,
+      "normalization_gain": -0.625,
+      "mean_lines_raw": 1.88,
+      "valid_lines_total_raw": 15,
+      "tokens_total_mean": 2462.9,
+      "tokens_output_mean": 34.8,
+      "tokens_per_valid_line_raw": 1313.5,
+      "output_tokens_per_valid_line_raw": 18.5,
+      "chars_mean": 54.8,
+      "timeout_rate": 0.125,
+      "empty_output_rate": 0.375,
+      "parse_error_counts": {
+        "empty_output": 3
+      },
+      "wall_p50_ms": 24142.7,
+      "estimated_2try_success_if_independent": 0.8594
+    },
+    "pipe": {
+      "n": 8,
+      "raw_strict_rate": 0.75,
+      "normalized_strict_rate": 0.0,
+      "normalization_gain": -0.75,
+      "mean_lines_raw": 2.0,
+      "valid_lines_total_raw": 16,
+      "tokens_total_mean": 1762.6,
+      "tokens_output_mean": 51.1,
+      "tokens_per_valid_line_raw": 881.3,
+      "output_tokens_per_valid_line_raw": 25.6,
+      "chars_mean": 71,
+      "timeout_rate": 0.0,
+      "empty_output_rate": 0.0,
+      "parse_error_counts": {
+        "pipe_line_format": 2
+      },
+      "wall_p50_ms": 20998.2,
+      "estimated_2try_success_if_independent": 0.9375
+    },
+    "quote": {
+      "n": 8,
+      "raw_strict_rate": 0.75,
+      "normalized_strict_rate": 0.0,
+      "normalization_gain": -0.75,
+      "mean_lines_raw": 2.0,
+      "valid_lines_total_raw": 16,
+      "tokens_total_mean": 1868.2,
+      "tokens_output_mean": 40,
+      "tokens_per_valid_line_raw": 934.1,
+      "output_tokens_per_valid_line_raw": 20.0,
+      "chars_mean": 54.1,
+      "timeout_rate": 0.0,
+      "empty_output_rate": 0.125,
+      "parse_error_counts": {
+        "quote_line_format": 1,
+        "empty_output": 1
+      },
+      "wall_p50_ms": 22589.6,
+      "estimated_2try_success_if_independent": 0.9375
+    },
+    "stream_end": {
+      "n": 8,
+      "raw_strict_rate": 0.75,
+      "normalized_strict_rate": 0.0,
+      "normalization_gain": -0.75,
+      "mean_lines_raw": 2.5,
+      "valid_lines_total_raw": 20,
+      "tokens_total_mean": 1998.2,
+      "tokens_output_mean": 60.2,
+      "tokens_per_valid_line_raw": 799.3,
+      "output_tokens_per_valid_line_raw": 24.1,
+      "chars_mean": 90.9,
+      "timeout_rate": 0.0,
+      "empty_output_rate": 0.0,
+      "parse_error_counts": {
+        "stream_line_format": 2
+      },
+      "wall_p50_ms": 21414.1,
+      "estimated_2try_success_if_independent": 0.9375
+    }
+  },
+  "format_streamability": {
+    "json_full": {
+      "line_streamable_raw": false,
+      "note": "single JSON object requires complete object/array or incremental JSON parser; first line cannot be emitted from raw strict parser until full JSON"
+    },
+    "json_compact": {
+      "line_streamable_raw": false,
+      "note": "single compact JSON object; same limitation as JSON full"
+    },
+    "ndjson": {
+      "line_streamable_raw": true,
+      "note": "newline-delimited objects can be parsed/displayed per complete line"
+    },
+    "pipe": {
+      "line_streamable_raw": true,
+      "note": "each newline is a complete speaker|text utterance"
+    },
+    "quote": {
+      "line_streamable_raw": true,
+      "note": "each newline is a complete speaker「text」 utterance"
+    },
+    "stream_end": {
+      "line_streamable_raw": true,
+      "note": "line-streamable with explicit END marker; incomplete tail is not displayed"
+    }
+  },
+  "method_prompt_base": "Stage A7 G dynamic multi-utterance instructions + format-only differences; actual DeepSeek OpenCode Go isolated sessions",
+  "note": "Strict parsers are format-specific and fail-closed; conservative normalization only strips code fences/outer prose around an exact complete payload; malformed/truncated content is never repaired. Japanese naturalness is evaluated separately; punctuation omission on short quips is not counted as format failure.",
+  "target_99_5_check": {
+    "json_full": {
+      "raw_strict_rate": 0.75,
+      "met_99_5_raw": false,
+      "estimated_success_after_2_retries_independent": 0.9375,
+      "met_99_5_after_2_retries_estimate": false
+    },
+    "json_compact": {
+      "raw_strict_rate": 0.625,
+      "met_99_5_raw": false,
+      "estimated_success_after_2_retries_independent": 0.8594,
+      "met_99_5_after_2_retries_estimate": false
+    },
+    "ndjson": {
+      "raw_strict_rate": 0.625,
+      "met_99_5_raw": false,
+      "estimated_success_after_2_retries_independent": 0.8594,
+      "met_99_5_after_2_retries_estimate": false
+    },
+    "pipe": {
+      "raw_strict_rate": 0.75,
+      "met_99_5_raw": false,
+      "estimated_success_after_2_retries_independent": 0.9375,
+      "met_99_5_after_2_retries_estimate": false
+    },
+    "quote": {
+      "raw_strict_rate": 0.75,
+      "met_99_5_raw": false,
+      "estimated_success_after_2_retries_independent": 0.9375,
+      "met_99_5_after_2_retries_estimate": false
+    },
+    "stream_end": {
+      "raw_strict_rate": 0.75,
+      "met_99_5_raw": false,
+      "estimated_success_after_2_retries_independent": 0.9375,
+      "met_99_5_after_2_retries_estimate": false
+    }
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "schema": "engawa-gpu-resource-ledger-v1",
+  "updated": "2026-12-23T12:48:49+09:00",
+  "branch": "research/multi-character-dialogue",
+  "budget": {
+    "gpu_cu_total_cap": 80,
+    "reserve_min_cu": 30,
+    "additional_cu_purchase": false,
+    "rate_note": "Colab L4 official CLI; observed rate ~2.73 CU/hr while active",
+    "intermediate_review_points_cu": [
+      20,
+      40,
+      60,
+      70
+    ]
+  },
+  "usage": {
+    "stage_a2_cu": 7.89,
+    "stage_a3_cu": 4.21,
+    "total_used_cu": 30.4,
+    "remaining_cu": 49.6,
+    "stage_a3_breakdown": [
+      {
+        "token": "a3a+a3b teacher/judge",
+        "cu": 1.89
+      },
+      {
+        "token": "a3c failed realtime attempt 0.41min",
+        "cu": 0.95
+      },
+      {
+        "token": "a3d completed 30.35min realtime demo",
+        "cu": 1.37
+      }
+    ],
+    "note": "CU tracked by Colab balance deltas in stage_a3/logs/cu_usage_log.jsonl and stage_a2/GPU_RESOURCE_LEDGER.json; no double counting.",
+    "stage_a4_attempted_cu": 0.36,
+    "stage_a4_note": "A4-E1 GPU attempt: T4 batch12 OOM (14.56GiB), T4 bf16 compute too slow (>4min first batch); L4 allocation hung twice; stopped; 0 outputs; 0.36 CU spent; active 0, balance 258.61.",
+    "stage_a4_cu_attempted": 0.36,
+    "stage_a4_e1_gpu_cu": 1.29,
+    "stage_a4_latency_gpu_cu": 2.83,
+    "owned_cu_total": 23.66,
+    "account_wide_conservative_note": "total_used_cu=23.76 includes 14.19 owned before + 2.83 owned L4 run + 1.82 concurrent other-session usage already in prior 16.01 + 4.92 concurrent other-session usage 23:25-04:09; satisfies simultaneous-usage-inclusive 80 CU cap conservatively.",
+    "stage_a4_latency_run": {
+      "run_id": "lat_20261223_040930",
+      "gpu": "NVIDIA L4",
+      "session": "engawa-scout-l4-040306",
+      "owned_cu_delta": 2.83,
+      "balance_before": 250.14,
+      "balance_after": 247.31,
+      "remote_done_jst": "2026-12-23T04:42:09+09:00",
+      "worker_stop_jst": "2026-12-23T05:12:15+09:00",
+      "effective_command_seconds": 1907.4,
+      "idle_waste_seconds_due_to_worker_probe_truncation_bug": 1800,
+      "bug": "worker probe truncated DONE.json to 12000 chars (actual 20849) so DONE was not detected until 55-min hard timeout; fixed in a4_gpu_worker.py (full DONE up to 300000 chars; download judge_results.jsonl/speculative_probe.json).",
+      "status": "completed_and_stopped",
+      "targets_met": false
+    },
+    "stage_a4_lat002_repeat_runs_cu": 6.49,
+    "note_overnight_repeats": "Worker/scout were resumed after A4-LAT-001 without pausing on completion; worker reran A4-LAT-002 plan 7 times (06:09-09:56 JST) on owned L4 sessions. Balance 247.31->240.82 (6.49 CU); all counted conservatively; scout/worker paused 11:00 JST; no active sessions. Latest run summary: 1.7B custom strict 27.5%, first P50 ~999ms, full P95 ~2601ms, <=3s 97.5-100%; 4B custom strict 55%, first P50 ~1200ms, full P95 ~3800ms; Qwen2.5-7B judge parse 100% score 3.294.",
+    "stage_a7_gpu_cu": 0.07,
+    "stage_a7_gpu_note": "T4 16GB owned session engawa-a7-gpu-m1m9: shared-encoder multi-task MLP M1-M9/R1-R14 synthetic weak-label study; 21.02s training wall, 33.11MB peak alloc; balance 240.82->240.75 CU (0.07 CU); session stopped and verified no active sessions; no paid API; outputs under stage_a7/results/gpu.",
+    "stage_a7_2_gpu_cu": 0.08,
+    "stage_a7_2_gpu_note": "T4 16GB owned session engawa-a72-gpu: A7.2 model-improvement study; balance 240.75->240.67 (0.08 CU); session stopped, no active sessions; no paid API."
+  },
+  "current_balance": {
+    "balance_cu": 240.67,
+    "rate_cu_per_hr": 0.0,
+    "active_assignments": 0,
+    "sessions": [],
+    "reserve_ok": true,
+    "verified_at_jst": "2026-12-23T12:48:49+09:00"
+  },
+  "paid_api": {
+    "calls": 0,
+    "usd_spent": 0
+  },
+  "artifacts": [
+    "stage_a2/GPU_RESOURCE_LEDGER.json",
+    "stage_a3/GPU_RESOURCE_LEDGER.json",
+    "stage_a3/logs/cu_usage_log.jsonl"
+  ],
+  "stage_a4": {
+    "cu_used": 0.36,
+    "balance_start_cu": 258.97,
+    "balance_end_cu": 258.61,
+    "sessions": [
+      {
+        "session": "engawa-mcd-a4e1",
+        "gpu": "T4 14.56GiB",
+        "status": "terminated_by_agent",
+        "cu_delta": 0.36,
+        "note": "A4-E1 attempt: batch12 OOM; second run batch4/nctx8 on T4 with bf16 compute emulation ran >4min with no completed batch; stopped; no output saved"
+      },
+      {
+        "session": "engawa-mcd-a4e1l4",
+        "gpu": "L4",
+        "status": "allocation_hung_terminated",
+        "cu_delta": 0
+      },
+      {
+        "session": "engawa-mcd-a4e1l4b",
+        "gpu": "L4",
+        "status": "allocation_hung_terminated",
+        "cu_delta": 0
+      }
+    ],
+    "outcome": "A4-E1_GPU_BLOCKED_NO_RESULT"
+  },
+  "stage_a4_gpu": {
+    "gpu": "T4 14.56GiB",
+    "session": "engawa-gpu-t4",
+    "cu_used": 1.29,
+    "balance_before": 258.17,
+    "balance_after": 256.88,
+    "status": "completed_and_stopped",
+    "records_teacher": 72,
+    "records_judge": 24
+  },
+  "stage_a7_gpu": {
+    "session": "engawa-a7-gpu-m1m9",
+    "gpu": "Tesla T4 (16GB)",
+    "cu_used": 0.07,
+    "balance_before": 240.82,
+    "balance_after": 240.75,
+    "status": "completed_and_stopped",
+    "trained_at_jst": "2026-12-23T11:35:04+09:00",
+    "script": "stage_a7/scripts/gpu_train_m1_m9.py",
+    "outcome": "5 multi-task models trained/evaluated; mlp_h64 7,633 params / 29.82KB float32, iid 0.8694 / ood 0.8830 mean task accuracy (synthetic weak-label); session stopped; no active sessions."
+  },
+  "stage_a7_2_gpu": {
+    "session": "engawa-a72-gpu",
+    "gpu": "Tesla T4 (16GB, 14.56GB reported)",
+    "cu_used": 0.08,
+    "balance_before": 240.75,
+    "balance_after": 240.67,
+    "status": "completed_and_stopped",
+    "base_pre_a72_used_cu": 30.32,
+    "base_pre_a72_owned_cu": 23.58,
+    "script": "stage_a7_2/scripts/gpu_improve_models_a72.py",
+    "outcome": "shared_mlp_h64_50k OOD83.09%; adapter83.48%; per-task83.41%; on-device subset83.03%; GRU temporal84.16% vs MLP-last82.33%; T4 wall65.43s peak85.45MB; 4 models saved; GBDT CPU baseline OOD83.29% (10k subset)."
+  },
+  "stage_a7_1": {
+    "gpu_used_cu": 0.0,
+    "gpu_allocated_in_stage": false,
+    "registry": "stage_a7_1/EXPERIMENT_REGISTRY.json",
+    "registry_runnable_experiments": 0,
+    "guard": "scout/worker pause; no PENDING experiment -> no GPU acquisition (SCOUT_NO_PENDING_EXPERIMENTS verified)",
+    "note": "Stage A7.1 used CPU only; A7 T4 training 0.07 CU remains the latest GPU spend. Cumulative 30.4/80 CU (conservative, includes account-wide drift), remaining 49.6 CU, balance 240.67 CU, active 0, sessions none."
+  }
+}

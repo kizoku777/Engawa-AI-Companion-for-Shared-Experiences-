@@ -1,0 +1,1008 @@
+{
+  "schema": "engawa-a72-api-cost-realistic-v1",
+  "generated_at": "2026-12-23T12:26:04",
+  "pricing_source": {
+    "source_url": "https://api-docs.deepseek.com/quick_start/pricing",
+    "fetched_at_jst": "2026-12-23T11:45:00+09:00",
+    "model": "deepseek-flash (DeepSeek-V4.1-Flash-1214)",
+    "currency": "USD per 1M tokens",
+    "off_peak": {
+      "cache_hit_input": 0.003,
+      "cache_miss_input": 0.15,
+      "output": 0.6
+    },
+    "peak": {
+      "cache_hit_input": 0.006,
+      "cache_miss_input": 0.3,
+      "output": 1.2
+    },
+    "peak_hours_utc": "01:00-04:00 and 06:00-10:00 UTC Monday-Friday excluding Chinese public holidays",
+    "note": "Pricing page states prices may change; no paid API calls made. JPY conversion uses an explicit assumption, not an official quote."
+  },
+  "jpy_per_usd_assumption": 150.0,
+  "fixed_prefix_share_assumption": 0.491,
+  "context_growth_assumption": "+0.15%/hour history/summary context inflation, cap 1.6x; A7 measured scenario prompts are short (2 history lines) so this is an explicit assumption, not measured long-session API billing.",
+  "turns_per_hour_assumption": 180,
+  "included_cost_factors": [
+    "unused/cancelled prefetched calls (H)",
+    "failed calls + retries",
+    "timeouts/parse failures reflected in measured success probability",
+    "memory/system prompt included in measured A7 input tokens",
+    "input cache on fixed prefix with 0/50/85% hit sensitivity",
+    "reasoning tokens billed as output (assumption)",
+    "history context growth assumption",
+    "single/duo modes"
+  ],
+  "excluded_or_unmeasured_factors": [
+    "image input / OCR API tokens (A7 is text-only; unmeasured -> 0 in this simulation, not a claim for vision-enabled product)",
+    "realtime TTS/ASR (Irodori TTS out of scope)",
+    "direct API actual cache hit rate and billing (permission pending, 0 paid calls)",
+    "Android device compute/battery"
+  ],
+  "measured_a7_stats": {
+    "single": {
+      "n": 460,
+      "strict_rate": 0.7065,
+      "line_model": {
+        "n_fit": 325,
+        "params": {
+          "input": {
+            "a": 1599.44,
+            "b": -60.7
+          },
+          "output": {
+            "a": 8.06,
+            "b": 20.07
+          },
+          "reasoning": {
+            "a": 341.26,
+            "b": 3.63
+          },
+          "total_accounted": {
+            "a": 1948.75,
+            "b": -37.0
+          }
+        },
+        "raw": {
+          "input": [
+            1599.442293007527,
+            -60.70159266935748
+          ],
+          "output": [
+            8.055102541725766,
+            20.0726928111705
+          ],
+          "reasoning": [
+            341.25545434711466,
+            3.627277189920369
+          ],
+          "total_accounted": [
+            1948.7528498963675,
+            -37.00162266826661
+          ]
+        }
+      }
+    },
+    "duo": {
+      "n": 460,
+      "strict_rate": 0.6935,
+      "line_model": {
+        "n_fit": 319,
+        "params": {
+          "input": {
+            "a": 1515.09,
+            "b": -53.92
+          },
+          "output": {
+            "a": 4.13,
+            "b": 21.02
+          },
+          "reasoning": {
+            "a": 307.23,
+            "b": 17.81
+          },
+          "total_accounted": {
+            "a": 1826.45,
+            "b": -15.09
+          }
+        },
+        "raw": {
+          "input": [
+            1515.0871276092682,
+            -53.918783354725385
+          ],
+          "output": [
+            4.132692697426208,
+            21.024640275619806
+          ],
+          "reasoning": [
+            307.23368573937717,
+            17.80806255488752
+          ],
+          "total_accounted": [
+            1826.4535060460719,
+            -15.086080524218064
+          ]
+        }
+      }
+    }
+  },
+  "measured_by_mode_method": {
+    "single|A": {
+      "n": 50,
+      "valid_lines": 115,
+      "calls_per_100_valid_lines": 43.48,
+      "tokens_per_100_valid_lines": 82933.0,
+      "tokens_per_call": 1907.5,
+      "strict_rate": 0.66,
+      "cost_usd_off_peak_per_call": 0.000501
+    },
+    "single|B": {
+      "n": 50,
+      "valid_lines": 131,
+      "calls_per_100_valid_lines": 38.17,
+      "tokens_per_100_valid_lines": 64851.1,
+      "tokens_per_call": 1699.1,
+      "strict_rate": 0.74,
+      "cost_usd_off_peak_per_call": 0.000409
+    },
+    "single|C": {
+      "n": 50,
+      "valid_lines": 126,
+      "calls_per_100_valid_lines": 39.68,
+      "tokens_per_100_valid_lines": 73405.6,
+      "tokens_per_call": 1849.8,
+      "strict_rate": 0.72,
+      "cost_usd_off_peak_per_call": 0.00047
+    },
+    "single|D": {
+      "n": 50,
+      "valid_lines": 127,
+      "calls_per_100_valid_lines": 39.37,
+      "tokens_per_100_valid_lines": 60197.6,
+      "tokens_per_call": 1529.0,
+      "strict_rate": 0.68,
+      "cost_usd_off_peak_per_call": 0.000347
+    },
+    "single|E": {
+      "n": 50,
+      "valid_lines": 141,
+      "calls_per_100_valid_lines": 35.46,
+      "tokens_per_100_valid_lines": 61086.5,
+      "tokens_per_call": 1722.6,
+      "strict_rate": 0.74,
+      "cost_usd_off_peak_per_call": 0.000498
+    },
+    "single|F": {
+      "n": 50,
+      "valid_lines": 113,
+      "calls_per_100_valid_lines": 44.25,
+      "tokens_per_100_valid_lines": 72388.5,
+      "tokens_per_call": 1636.0,
+      "strict_rate": 0.64,
+      "cost_usd_off_peak_per_call": 0.00036
+    },
+    "single|G": {
+      "n": 50,
+      "valid_lines": 94,
+      "calls_per_100_valid_lines": 53.19,
+      "tokens_per_100_valid_lines": 90620.2,
+      "tokens_per_call": 1703.7,
+      "strict_rate": 0.78,
+      "cost_usd_off_peak_per_call": 0.000392
+    },
+    "single|H": {
+      "n": 50,
+      "valid_lines": 77,
+      "calls_per_100_valid_lines": 64.94,
+      "tokens_per_100_valid_lines": 119628.6,
+      "tokens_per_call": 1842.3,
+      "strict_rate": 0.68,
+      "cost_usd_off_peak_per_call": 0.000473
+    },
+    "single|I": {
+      "n": 15,
+      "valid_lines": 25,
+      "calls_per_100_valid_lines": 60.0,
+      "tokens_per_100_valid_lines": 123936.0,
+      "tokens_per_call": 2065.6,
+      "strict_rate": 0.8667,
+      "cost_usd_off_peak_per_call": 0.000444
+    },
+    "single|J": {
+      "n": 15,
+      "valid_lines": 18,
+      "calls_per_100_valid_lines": 83.33,
+      "tokens_per_100_valid_lines": 173444.4,
+      "tokens_per_call": 2081.3,
+      "strict_rate": 0.6,
+      "cost_usd_off_peak_per_call": 0.000555
+    },
+    "single|K": {
+      "n": 15,
+      "valid_lines": 45,
+      "calls_per_100_valid_lines": 33.33,
+      "tokens_per_100_valid_lines": 67664.4,
+      "tokens_per_call": 2029.9,
+      "strict_rate": 0.8,
+      "cost_usd_off_peak_per_call": 0.00054
+    },
+    "single|L": {
+      "n": 15,
+      "valid_lines": 21,
+      "calls_per_100_valid_lines": 71.43,
+      "tokens_per_100_valid_lines": 135019.0,
+      "tokens_per_call": 1890.3,
+      "strict_rate": 0.6,
+      "cost_usd_off_peak_per_call": 0.000448
+    },
+    "duo|A": {
+      "n": 50,
+      "valid_lines": 137,
+      "calls_per_100_valid_lines": 36.5,
+      "tokens_per_100_valid_lines": 63048.9,
+      "tokens_per_call": 1727.5,
+      "strict_rate": 0.72,
+      "cost_usd_off_peak_per_call": 0.000452
+    },
+    "duo|B": {
+      "n": 50,
+      "valid_lines": 137,
+      "calls_per_100_valid_lines": 36.5,
+      "tokens_per_100_valid_lines": 55420.4,
+      "tokens_per_call": 1518.5,
+      "strict_rate": 0.7,
+      "cost_usd_off_peak_per_call": 0.000415
+    },
+    "duo|C": {
+      "n": 50,
+      "valid_lines": 115,
+      "calls_per_100_valid_lines": 43.48,
+      "tokens_per_100_valid_lines": 92344.3,
+      "tokens_per_call": 2123.9,
+      "strict_rate": 0.58,
+      "cost_usd_off_peak_per_call": 0.000632
+    },
+    "duo|D": {
+      "n": 50,
+      "valid_lines": 153,
+      "calls_per_100_valid_lines": 32.68,
+      "tokens_per_100_valid_lines": 62625.5,
+      "tokens_per_call": 1916.3,
+      "strict_rate": 0.8,
+      "cost_usd_off_peak_per_call": 0.00051
+    },
+    "duo|E": {
+      "n": 50,
+      "valid_lines": 143,
+      "calls_per_100_valid_lines": 34.97,
+      "tokens_per_100_valid_lines": 67577.6,
+      "tokens_per_call": 1932.7,
+      "strict_rate": 0.72,
+      "cost_usd_off_peak_per_call": 0.000506
+    },
+    "duo|F": {
+      "n": 50,
+      "valid_lines": 142,
+      "calls_per_100_valid_lines": 35.21,
+      "tokens_per_100_valid_lines": 58221.8,
+      "tokens_per_call": 1653.5,
+      "strict_rate": 0.72,
+      "cost_usd_off_peak_per_call": 0.000413
+    },
+    "duo|G": {
+      "n": 50,
+      "valid_lines": 96,
+      "calls_per_100_valid_lines": 52.08,
+      "tokens_per_100_valid_lines": 91071.9,
+      "tokens_per_call": 1748.6,
+      "strict_rate": 0.72,
+      "cost_usd_off_peak_per_call": 0.000417
+    },
+    "duo|H": {
+      "n": 50,
+      "valid_lines": 90,
+      "calls_per_100_valid_lines": 55.56,
+      "tokens_per_100_valid_lines": 83420.0,
+      "tokens_per_call": 1501.6,
+      "strict_rate": 0.64,
+      "cost_usd_off_peak_per_call": 0.000407
+    },
+    "duo|I": {
+      "n": 15,
+      "valid_lines": 23,
+      "calls_per_100_valid_lines": 65.22,
+      "tokens_per_100_valid_lines": 125182.6,
+      "tokens_per_call": 1919.5,
+      "strict_rate": 0.6667,
+      "cost_usd_off_peak_per_call": 0.00045
+    },
+    "duo|J": {
+      "n": 15,
+      "valid_lines": 20,
+      "calls_per_100_valid_lines": 75.0,
+      "tokens_per_100_valid_lines": 165350.0,
+      "tokens_per_call": 2204.7,
+      "strict_rate": 0.6667,
+      "cost_usd_off_peak_per_call": 0.000573
+    },
+    "duo|K": {
+      "n": 15,
+      "valid_lines": 32,
+      "calls_per_100_valid_lines": 46.88,
+      "tokens_per_100_valid_lines": 124321.9,
+      "tokens_per_call": 2652.2,
+      "strict_rate": 0.5333,
+      "cost_usd_off_peak_per_call": 0.000879
+    },
+    "duo|L": {
+      "n": 15,
+      "valid_lines": 35,
+      "calls_per_100_valid_lines": 42.86,
+      "tokens_per_100_valid_lines": 87440.0,
+      "tokens_per_call": 2040.3,
+      "strict_rate": 0.7333,
+      "cost_usd_off_peak_per_call": 0.000482
+    }
+  },
+  "simulated_strategies": {
+    "single": {
+      "A_batch1": {
+        "label": "A_batch1",
+        "mode": "single",
+        "batch": 1,
+        "turns": 3000,
+        "calls": 12322,
+        "valid_lines": 8734,
+        "failed_calls": 3588,
+        "prefetch_calls": 0,
+        "cancelled_prefetch_calls": 0,
+        "gate_suppressed_turns": 0,
+        "tokens_input": 18960362.9,
+        "tokens_output": 346590.7,
+        "tokens_reasoning": 4249645.0,
+        "tokens_total": 23556598.6,
+        "tokens_per_valid_line": 2697.1,
+        "calls_per_100_valid_lines": 141.08,
+        "cost_usd_off_peak": 4.9175,
+        "cost_usd_peak": 9.8351,
+        "cost_jpy_off_peak": 737.63,
+        "assumptions": {
+          "p_success": 0.7065,
+          "cache_hit_rate": 0.5,
+          "fixed_prefix_share": 0.491,
+          "max_retries": 1,
+          "p_stable": 0.0,
+          "p_cancel": 0.0,
+          "p_gate_suppress": 0.0
+        }
+      },
+      "B_batch2": {
+        "label": "B_batch2",
+        "mode": "single",
+        "batch": 2,
+        "turns": 3000,
+        "calls": 6841,
+        "valid_lines": 8771,
+        "failed_calls": 2030,
+        "prefetch_calls": 0,
+        "cancelled_prefetch_calls": 0,
+        "gate_suppressed_turns": 0,
+        "tokens_input": 10186839.0,
+        "tokens_output": 304749.0,
+        "tokens_reasoning": 2379641.0,
+        "tokens_total": 12871229.1,
+        "tokens_per_valid_line": 1467.5,
+        "calls_per_100_valid_lines": 78.0,
+        "cost_usd_off_peak": 2.771,
+        "cost_usd_peak": 5.5421,
+        "cost_jpy_off_peak": 415.65,
+        "assumptions": {
+          "p_success": 0.7065,
+          "cache_hit_rate": 0.5,
+          "fixed_prefix_share": 0.491,
+          "max_retries": 1,
+          "p_stable": 0.0,
+          "p_cancel": 0.0,
+          "p_gate_suppress": 0.0
+        }
+      },
+      "C_batch3": {
+        "label": "C_batch3",
+        "mode": "single",
+        "batch": 3,
+        "turns": 3000,
+        "calls": 5515,
+        "valid_lines": 8748,
+        "failed_calls": 1569,
+        "prefetch_calls": 0,
+        "cancelled_prefetch_calls": 0,
+        "gate_suppressed_turns": 0,
+        "tokens_input": 8080122.0,
+        "tokens_output": 289391.0,
+        "tokens_reasoning": 1926291.1,
+        "tokens_total": 10295804.2,
+        "tokens_per_valid_line": 1176.9,
+        "calls_per_100_valid_lines": 63.04,
+        "cost_usd_off_peak": 2.2498,
+        "cost_usd_peak": 4.4997,
+        "cost_jpy_off_peak": 337.47,
+        "assumptions": {
+          "p_success": 0.7065,
+          "cache_hit_rate": 0.5,
+          "fixed_prefix_share": 0.491,
+          "max_retries": 1,
+          "p_stable": 0.0,
+          "p_cancel": 0.0,
+          "p_gate_suppress": 0.0
+        }
+      },
+      "D_batch4": {
+        "label": "D_batch4",
+        "mode": "single",
+        "batch": 4,
+        "turns": 3000,
+        "calls": 3873,
+        "valid_lines": 8719,
+        "failed_calls": 1131,
+        "prefetch_calls": 0,
+        "cancelled_prefetch_calls": 0,
+        "gate_suppressed_turns": 0,
+        "tokens_input": 5448435.3,
+        "tokens_output": 277951.0,
+        "tokens_reasoning": 1366272.5,
+        "tokens_total": 7092658.8,
+        "tokens_per_valid_line": 813.5,
+        "calls_per_100_valid_lines": 44.42,
+        "cost_usd_off_peak": 1.6072,
+        "cost_usd_peak": 3.2143,
+        "cost_jpy_off_peak": 241.08,
+        "assumptions": {
+          "p_success": 0.7065,
+          "cache_hit_rate": 0.5,
+          "fixed_prefix_share": 0.491,
+          "max_retries": 1,
+          "p_stable": 0.0,
+          "p_cancel": 0.0,
+          "p_gate_suppress": 0.0
+        }
+      },
+      "E_batch6": {
+        "label": "E_batch6",
+        "mode": "single",
+        "batch": 6,
+        "turns": 3000,
+        "calls": 3871,
+        "valid_lines": 8705,
+        "failed_calls": 1119,
+        "prefetch_calls": 0,
+        "cancelled_prefetch_calls": 0,
+        "gate_suppressed_turns": 0,
+        "tokens_input": 5445479.2,
+        "tokens_output": 277854.6,
+        "tokens_reasoning": 1365575.5,
+        "tokens_total": 7088909.3,
+        "tokens_per_valid_line": 814.3,
+        "calls_per_100_valid_lines": 44.47,
+        "cost_usd_off_peak": 1.6064,
+        "cost_usd_peak": 3.2127,
+        "cost_jpy_off_peak": 240.95,
+        "assumptions": {
+          "p_success": 0.7065,
+          "cache_hit_rate": 0.5,
+          "fixed_prefix_share": 0.491,
+          "max_retries": 1,
+          "p_stable": 0.0,
+          "p_cancel": 0.0,
+          "p_gate_suppress": 0.0
+        }
+      },
+      "F_batch8": {
+        "label": "F_batch8",
+        "mode": "single",
+        "batch": 8,
+        "turns": 3000,
+        "calls": 3886,
+        "valid_lines": 8779,
+        "failed_calls": 1143,
+        "prefetch_calls": 0,
+        "cancelled_prefetch_calls": 0,
+        "gate_suppressed_turns": 0,
+        "tokens_input": 5460365.6,
+        "tokens_output": 280986.4,
+        "tokens_reasoning": 1371238.4,
+        "tokens_total": 7112590.4,
+        "tokens_per_valid_line": 810.2,
+        "calls_per_100_valid_lines": 44.26,
+        "cost_usd_off_peak": 1.6133,
+        "cost_usd_peak": 3.2267,
+        "cost_jpy_off_peak": 242.0,
+        "assumptions": {
+          "p_success": 0.7065,
+          "cache_hit_rate": 0.5,
+          "fixed_prefix_share": 0.491,
+          "max_retries": 1,
+          "p_stable": 0.0,
+          "p_cancel": 0.0,
+          "p_gate_suppress": 0.0
+        }
+      },
+      "G_dynamic_observed": {
+        "label": "G_dynamic_observed",
+        "mode": "single",
+        "batch": 4,
+        "turns": 3000,
+        "calls": 3871,
+        "valid_lines": 8662,
+        "failed_calls": 1131,
+        "prefetch_calls": 0,
+        "cancelled_prefetch_calls": 0,
+        "gate_suppressed_turns": 0,
+        "tokens_input": 5447785.9,
+        "tokens_output": 277091.9,
+        "tokens_reasoning": 1365437.6,
+        "tokens_total": 7090315.4,
+        "tokens_per_valid_line": 818.6,
+        "calls_per_100_valid_lines": 44.69,
+        "cost_usd_off_peak": 1.6061,
+        "cost_usd_peak": 3.2122,
+        "cost_jpy_off_peak": 240.91,
+        "assumptions": {
+          "p_success": 0.7065,
+          "cache_hit_rate": 0.5,
+          "fixed_prefix_share": 0.491,
+          "max_retries": 1,
+          "p_stable": 0.0,
+          "p_cancel": 0.0,
+          "p_gate_suppress": 0.0
+        }
+      },
+      "H_dynamic_lookahead": {
+        "label": "H_dynamic_lookahead",
+        "mode": "single",
+        "batch": 4,
+        "turns": 3000,
+        "calls": 5107,
+        "valid_lines": 8772,
+        "failed_calls": 1144,
+        "prefetch_calls": 1203,
+        "cancelled_prefetch_calls": 715,
+        "gate_suppressed_turns": 0,
+        "tokens_input": 7183529.2,
+        "tokens_output": 366796.8,
+        "tokens_reasoning": 1801640.6,
+        "tokens_total": 9351966.5,
+        "tokens_per_valid_line": 1066.1,
+        "calls_per_100_valid_lines": 58.22,
+        "cost_usd_off_peak": 2.1193,
+        "cost_usd_peak": 4.2387,
+        "cost_jpy_off_peak": 317.9,
+        "assumptions": {
+          "p_success": 0.7065,
+          "cache_hit_rate": 0.5,
+          "fixed_prefix_share": 0.491,
+          "max_retries": 1,
+          "p_stable": 0.397,
+          "p_cancel": 0.603,
+          "p_gate_suppress": 0.0
+        }
+      },
+      "I_dynamic_gate": {
+        "label": "I_dynamic_gate",
+        "mode": "single",
+        "batch": 4,
+        "turns": 3000,
+        "calls": 3858,
+        "valid_lines": 8671,
+        "failed_calls": 1146,
+        "prefetch_calls": 0,
+        "cancelled_prefetch_calls": 0,
+        "gate_suppressed_turns": 34,
+        "tokens_input": 5421347.9,
+        "tokens_output": 278853.9,
+        "tokens_reasoning": 1361338.7,
+        "tokens_total": 7061540.5,
+        "tokens_per_valid_line": 814.4,
+        "calls_per_100_valid_lines": 44.49,
+        "cost_usd_off_peak": 1.6017,
+        "cost_usd_peak": 3.2033,
+        "cost_jpy_off_peak": 240.25,
+        "assumptions": {
+          "p_success": 0.7065,
+          "cache_hit_rate": 0.5,
+          "fixed_prefix_share": 0.491,
+          "max_retries": 1,
+          "p_stable": 0.0,
+          "p_cancel": 0.0,
+          "p_gate_suppress": 0.0185
+        }
+      },
+      "J_quality_first": {
+        "label": "J_quality_first",
+        "mode": "single",
+        "batch": 2,
+        "turns": 3000,
+        "calls": 7290,
+        "valid_lines": 9251,
+        "failed_calls": 2176,
+        "prefetch_calls": 0,
+        "cancelled_prefetch_calls": 0,
+        "gate_suppressed_turns": 0,
+        "tokens_input": 10858127.0,
+        "tokens_output": 323861.9,
+        "tokens_reasoning": 2535665.0,
+        "tokens_total": 13717653.8,
+        "tokens_per_valid_line": 1482.8,
+        "calls_per_100_valid_lines": 78.8,
+        "cost_usd_off_peak": 2.9526,
+        "cost_usd_peak": 5.9052,
+        "cost_jpy_off_peak": 442.89,
+        "assumptions": {
+          "p_success": 0.7065,
+          "cache_hit_rate": 0.5,
+          "fixed_prefix_share": 0.491,
+          "max_retries": 2,
+          "p_stable": 0.0,
+          "p_cancel": 0.0,
+          "p_gate_suppress": 0.0
+        }
+      }
+    },
+    "duo": {
+      "A_batch1": {
+        "label": "A_batch1",
+        "mode": "duo",
+        "batch": 1,
+        "turns": 3000,
+        "calls": 13766,
+        "valid_lines": 9599,
+        "failed_calls": 4167,
+        "prefetch_calls": 0,
+        "cancelled_prefetch_calls": 0,
+        "gate_suppressed_turns": 0,
+        "tokens_input": 20114443.4,
+        "tokens_output": 346315.8,
+        "tokens_reasoning": 4474524.7,
+        "tokens_total": 24935284.0,
+        "tokens_per_valid_line": 2597.7,
+        "calls_per_100_valid_lines": 143.41,
+        "cost_usd_off_peak": 5.1838,
+        "cost_usd_peak": 10.3675,
+        "cost_jpy_off_peak": 777.57,
+        "assumptions": {
+          "p_success": 0.6935,
+          "cache_hit_rate": 0.5,
+          "fixed_prefix_share": 0.491,
+          "max_retries": 1,
+          "p_stable": 0.0,
+          "p_cancel": 0.0,
+          "p_gate_suppress": 0.0
+        }
+      },
+      "B_batch2": {
+        "label": "B_batch2",
+        "mode": "duo",
+        "batch": 2,
+        "turns": 3000,
+        "calls": 7246,
+        "valid_lines": 9589,
+        "failed_calls": 2245,
+        "prefetch_calls": 0,
+        "cancelled_prefetch_calls": 0,
+        "gate_suppressed_turns": 0,
+        "tokens_input": 10229928.6,
+        "tokens_output": 321767.5,
+        "tokens_reasoning": 2473391.2,
+        "tokens_total": 13025087.3,
+        "tokens_per_valid_line": 1358.3,
+        "calls_per_100_valid_lines": 75.57,
+        "cost_usd_off_peak": 2.8424,
+        "cost_usd_peak": 5.6848,
+        "cost_jpy_off_peak": 426.36,
+        "assumptions": {
+          "p_success": 0.6935,
+          "cache_hit_rate": 0.5,
+          "fixed_prefix_share": 0.491,
+          "max_retries": 1,
+          "p_stable": 0.0,
+          "p_cancel": 0.0,
+          "p_gate_suppress": 0.0
+        }
+      },
+      "C_batch3": {
+        "label": "C_batch3",
+        "mode": "duo",
+        "batch": 3,
+        "turns": 3000,
+        "calls": 6517,
+        "valid_lines": 9533,
+        "failed_calls": 1946,
+        "prefetch_calls": 0,
+        "cancelled_prefetch_calls": 0,
+        "gate_suppressed_turns": 0,
+        "tokens_input": 9140904.8,
+        "tokens_output": 312720.7,
+        "tokens_reasoning": 2244306.9,
+        "tokens_total": 11697932.4,
+        "tokens_per_valid_line": 1227.1,
+        "calls_per_100_valid_lines": 68.36,
+        "cost_usd_off_peak": 2.5755,
+        "cost_usd_peak": 5.1509,
+        "cost_jpy_off_peak": 386.32,
+        "assumptions": {
+          "p_success": 0.6935,
+          "cache_hit_rate": 0.5,
+          "fixed_prefix_share": 0.491,
+          "max_retries": 1,
+          "p_stable": 0.0,
+          "p_cancel": 0.0,
+          "p_gate_suppress": 0.0
+        }
+      },
+      "D_batch4": {
+        "label": "D_batch4",
+        "mode": "duo",
+        "batch": 4,
+        "turns": 3000,
+        "calls": 3897,
+        "valid_lines": 9612,
+        "failed_calls": 1171,
+        "prefetch_calls": 0,
+        "cancelled_prefetch_calls": 0,
+        "gate_suppressed_turns": 0,
+        "tokens_input": 5162156.4,
+        "tokens_output": 305488.3,
+        "tokens_reasoning": 1442399.8,
+        "tokens_total": 6910044.5,
+        "tokens_per_valid_line": 718.9,
+        "calls_per_100_valid_lines": 40.54,
+        "cost_usd_off_peak": 1.6368,
+        "cost_usd_peak": 3.2735,
+        "cost_jpy_off_peak": 245.51,
+        "assumptions": {
+          "p_success": 0.6935,
+          "cache_hit_rate": 0.5,
+          "fixed_prefix_share": 0.491,
+          "max_retries": 1,
+          "p_stable": 0.0,
+          "p_cancel": 0.0,
+          "p_gate_suppress": 0.0
+        }
+      },
+      "E_batch6": {
+        "label": "E_batch6",
+        "mode": "duo",
+        "batch": 6,
+        "turns": 3000,
+        "calls": 3904,
+        "valid_lines": 9608,
+        "failed_calls": 1177,
+        "prefetch_calls": 0,
+        "cancelled_prefetch_calls": 0,
+        "gate_suppressed_turns": 0,
+        "tokens_input": 5174595.3,
+        "tokens_output": 304802.3,
+        "tokens_reasoning": 1443945.0,
+        "tokens_total": 6923342.6,
+        "tokens_per_valid_line": 720.6,
+        "calls_per_100_valid_lines": 40.63,
+        "cost_usd_off_peak": 1.6387,
+        "cost_usd_peak": 3.2774,
+        "cost_jpy_off_peak": 245.8,
+        "assumptions": {
+          "p_success": 0.6935,
+          "cache_hit_rate": 0.5,
+          "fixed_prefix_share": 0.491,
+          "max_retries": 1,
+          "p_stable": 0.0,
+          "p_cancel": 0.0,
+          "p_gate_suppress": 0.0
+        }
+      },
+      "F_batch8": {
+        "label": "F_batch8",
+        "mode": "duo",
+        "batch": 8,
+        "turns": 3000,
+        "calls": 3913,
+        "valid_lines": 9567,
+        "failed_calls": 1199,
+        "prefetch_calls": 0,
+        "cancelled_prefetch_calls": 0,
+        "gate_suppressed_turns": 0,
+        "tokens_input": 5184564.6,
+        "tokens_output": 306269.2,
+        "tokens_reasoning": 1447921.1,
+        "tokens_total": 6938754.8,
+        "tokens_per_valid_line": 725.3,
+        "calls_per_100_valid_lines": 40.9,
+        "cost_usd_off_peak": 1.6431,
+        "cost_usd_peak": 3.2862,
+        "cost_jpy_off_peak": 246.46,
+        "assumptions": {
+          "p_success": 0.6935,
+          "cache_hit_rate": 0.5,
+          "fixed_prefix_share": 0.491,
+          "max_retries": 1,
+          "p_stable": 0.0,
+          "p_cancel": 0.0,
+          "p_gate_suppress": 0.0
+        }
+      },
+      "G_dynamic_observed": {
+        "label": "G_dynamic_observed",
+        "mode": "duo",
+        "batch": 4,
+        "turns": 3000,
+        "calls": 3905,
+        "valid_lines": 9575,
+        "failed_calls": 1177,
+        "prefetch_calls": 0,
+        "cancelled_prefetch_calls": 0,
+        "gate_suppressed_turns": 0,
+        "tokens_input": 5177027.0,
+        "tokens_output": 304449.1,
+        "tokens_reasoning": 1443949.5,
+        "tokens_total": 6925425.5,
+        "tokens_per_valid_line": 723.3,
+        "calls_per_100_valid_lines": 40.78,
+        "cost_usd_off_peak": 1.6388,
+        "cost_usd_peak": 3.2775,
+        "cost_jpy_off_peak": 245.81,
+        "assumptions": {
+          "p_success": 0.6935,
+          "cache_hit_rate": 0.5,
+          "fixed_prefix_share": 0.491,
+          "max_retries": 1,
+          "p_stable": 0.0,
+          "p_cancel": 0.0,
+          "p_gate_suppress": 0.0
+        }
+      },
+      "H_dynamic_lookahead": {
+        "label": "H_dynamic_lookahead",
+        "mode": "duo",
+        "batch": 4,
+        "turns": 3000,
+        "calls": 5587,
+        "valid_lines": 9627,
+        "failed_calls": 1200,
+        "prefetch_calls": 1643,
+        "cancelled_prefetch_calls": 716,
+        "gate_suppressed_turns": 0,
+        "tokens_input": 7405611.2,
+        "tokens_output": 436097.4,
+        "tokens_reasoning": 2066336.2,
+        "tokens_total": 9908044.8,
+        "tokens_per_valid_line": 1029.2,
+        "calls_per_100_valid_lines": 58.03,
+        "cost_usd_off_peak": 2.345,
+        "cost_usd_peak": 4.6901,
+        "cost_jpy_off_peak": 351.76,
+        "assumptions": {
+          "p_success": 0.6935,
+          "cache_hit_rate": 0.5,
+          "fixed_prefix_share": 0.491,
+          "max_retries": 1,
+          "p_stable": 0.539,
+          "p_cancel": 0.461,
+          "p_gate_suppress": 0.0
+        }
+      },
+      "I_dynamic_gate": {
+        "label": "I_dynamic_gate",
+        "mode": "duo",
+        "batch": 4,
+        "turns": 3000,
+        "calls": 3827,
+        "valid_lines": 9368,
+        "failed_calls": 1166,
+        "prefetch_calls": 0,
+        "cancelled_prefetch_calls": 0,
+        "gate_suppressed_turns": 79,
+        "tokens_input": 5073408.2,
+        "tokens_output": 298450.1,
+        "tokens_reasoning": 1415177.1,
+        "tokens_total": 6787035.4,
+        "tokens_per_valid_line": 724.5,
+        "calls_per_100_valid_lines": 40.85,
+        "cost_usd_off_peak": 1.6061,
+        "cost_usd_peak": 3.2122,
+        "cost_jpy_off_peak": 240.91,
+        "assumptions": {
+          "p_success": 0.6935,
+          "cache_hit_rate": 0.5,
+          "fixed_prefix_share": 0.491,
+          "max_retries": 1,
+          "p_stable": 0.0,
+          "p_cancel": 0.0,
+          "p_gate_suppress": 0.0313
+        }
+      },
+      "J_quality_first": {
+        "label": "J_quality_first",
+        "mode": "duo",
+        "batch": 2,
+        "turns": 3000,
+        "calls": 7777,
+        "valid_lines": 10248,
+        "failed_calls": 2446,
+        "prefetch_calls": 0,
+        "cancelled_prefetch_calls": 0,
+        "gate_suppressed_turns": 0,
+        "tokens_input": 10977501.6,
+        "tokens_output": 346164.0,
+        "tokens_reasoning": 2655337.6,
+        "tokens_total": 13979003.2,
+        "tokens_per_valid_line": 1364.1,
+        "calls_per_100_valid_lines": 75.89,
+        "cost_usd_off_peak": 3.0514,
+        "cost_usd_peak": 6.1027,
+        "cost_jpy_off_peak": 457.7,
+        "assumptions": {
+          "p_success": 0.6935,
+          "cache_hit_rate": 0.5,
+          "fixed_prefix_share": 0.491,
+          "max_retries": 2,
+          "p_stable": 0.0,
+          "p_cancel": 0.0,
+          "p_gate_suppress": 0.0
+        }
+      }
+    }
+  },
+  "savings_30h_cache50_offpeak_vs_A": {
+    "single|D_batch4": {
+      "call_reduction_vs_A": 0.6857,
+      "token_reduction_vs_A": 0.6994,
+      "cost_reduction_vs_A_off_peak": 0.6744
+    },
+    "single|G_dynamic_observed": {
+      "call_reduction_vs_A": 0.6858,
+      "token_reduction_vs_A": 0.6995,
+      "cost_reduction_vs_A_off_peak": 0.6744
+    },
+    "single|H_dynamic_lookahead": {
+      "call_reduction_vs_A": 0.5855,
+      "token_reduction_vs_A": 0.6036,
+      "cost_reduction_vs_A_off_peak": 0.5703
+    },
+    "single|I_dynamic_gate": {
+      "call_reduction_vs_A": 0.6869,
+      "token_reduction_vs_A": 0.7007,
+      "cost_reduction_vs_A_off_peak": 0.6755
+    },
+    "single|J_quality_first": {
+      "call_reduction_vs_A": 0.4084,
+      "token_reduction_vs_A": 0.418,
+      "cost_reduction_vs_A_off_peak": 0.4009
+    },
+    "duo|D_batch4": {
+      "call_reduction_vs_A": 0.7169,
+      "token_reduction_vs_A": 0.7236,
+      "cost_reduction_vs_A_off_peak": 0.6859
+    },
+    "duo|G_dynamic_observed": {
+      "call_reduction_vs_A": 0.7163,
+      "token_reduction_vs_A": 0.723,
+      "cost_reduction_vs_A_off_peak": 0.6849
+    },
+    "duo|H_dynamic_lookahead": {
+      "call_reduction_vs_A": 0.5941,
+      "token_reduction_vs_A": 0.6037,
+      "cost_reduction_vs_A_off_peak": 0.5494
+    },
+    "duo|I_dynamic_gate": {
+      "call_reduction_vs_A": 0.722,
+      "token_reduction_vs_A": 0.7285,
+      "cost_reduction_vs_A_off_peak": 0.6912
+    },
+    "duo|J_quality_first": {
+      "call_reduction_vs_A": 0.435,
+      "token_reduction_vs_A": 0.4399,
+      "cost_reduction_vs_A_off_peak": 0.4128
+    }
+  },
+  "horizon_rows_count": 180,
+  "note": "SIMULATION ONLY using actual A7 measured token distributions/parse success + official price list. Previous A7 claim of ~70% call/token reduction came from batch4 simulated with fixed success assumptions; here with retries, prefetch cancellation, cache sensitivity and 5 horizons the range is realistic/conditional and direct API cost remains UNVERIFIED."
+}
