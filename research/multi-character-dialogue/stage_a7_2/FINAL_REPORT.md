@@ -36,3 +36,6 @@
 3. 人間ブラインド評価60ペア・Antigravity Neon独立Judgeを実施し、ルール代理ではなく満足度で採否。
 4. Android実機E2E（Arbiter/増分パーサ/表示スケジューラ/T3ExpressionBridge/PSD18表情回帰、割込み≤100ms・間隔150-600ms・電池/温度、6デモ証拠区分明示）。
 5. 利用条件確認後の実会話ラベル蒸留・小型日本語Encoder比較、GPUモデルのAndroid移植（候補: shared_mlp_h64 約31KB / GRU52.5KB、GBDTは容量過大で保留）。
+
+## G18 / A4-E2 addendum (CPU-only, no paid API, no GPU)
+- See `A4_E2_WIRE_LATENCY_REPORT.md`. G18 remains **UNVERIFIED/achieved=false** because direct paid API is 0 calls/$0; CPU replay shows client parse/emit/scheduler/arbiter overhead <0.1ms (not generation speed). Local mock SSE validation 11/11 PASS (MOCK_ONLY_NOT_LIVE_EVIDENCE). Pilot1 plan 48 calls <=10 JPY is gated and not executed. Human/judge gate UNVALIDATED (0 raters/0 judge calls). Budgets unchanged: GPU 30.4/80 CU, tokens 9,103,688/1B, paid API $0.

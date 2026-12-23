@@ -118,6 +118,9 @@ class BudgetGuard:
 class StreamResult:
     text: str = ""
     utterance_lines: list = field(default_factory=list)
+    request_start_utc: str | None = None
+    request_start_epoch_ms: float | None = None
+    response_headers_ms: float | None = None
     ttft_ms: float | None = None
     first_complete_utterance_ms: float | None = None
     full_ms: float | None = None
@@ -135,6 +138,25 @@ class IncrementalLineParser:
         self.max_lines = max_lines; self.max_chars = max_chars
         self.allowed = {"A"} if mode == "single" else {"A", "B"}
 
+    def _accept_line(self, line):
+        parsed = self._parse_line(line)
+        if parsed == "END":
+            self.done = True; return None
+        if parsed is None:
+            if line:
+                self.error = "malformed_line"
+            return None
+        if isinstance(parsed, str):
+            self.error = parsed; return None
+        if len(self.lines) >= self.max_lines:
+            self.error = "too_many_lines"; return None
+        sp, tx = parsed
+        if sp not in self.allowed:
+            self.error = f"invalid_speaker:{sp}"; return None
+        if not tx or len(tx) > self.max_chars:
+            self.error = "text_length"; return None
+        return {"speaker": sp, "text": tx}
+
     def feed(self, chunk: str):
         new = []
         self.buf += chunk or ""
@@ -143,24 +165,37 @@ class IncrementalLineParser:
             if nl < 0:
                 break
             line = self.buf[:nl].strip(); self.buf = self.buf[nl + 1:]
-            parsed = self._parse_line(line)
-            if parsed == "END":
-                self.done = True; break
-            if parsed is None:
-                if line:
-                    self.error = "malformed_line"
+            if not line:
                 continue
-            if isinstance(parsed, str):
-                self.error = parsed; continue
-            if len(self.lines) >= self.max_lines:
-                self.error = "too_many_lines"; continue
-            sp, tx = parsed
-            if sp not in self.allowed:
-                self.error = f"invalid_speaker:{sp}"; continue
-            if not tx or len(tx) > self.max_chars:
-                self.error = "text_length"; continue
-            item = {"speaker": sp, "text": tx}
+            item = self._accept_line(line)
+            if self.done:
+                break
+            if item is not None:
+                self.lines.append(item); new.append(item)
+        return new
+
+    def flush(self):
+        """Flush a final line that arrived without a trailing newline at end-of-stream."""
+        new = []
+        if self.done:
+            self.buf = ""
+            return new
+        remainder = self.buf.strip()
+        self.buf = ""
+        if not remainder:
+            if self.fmt == "stream_end":
+                self.error = "missing_END_marker"
+            return new
+        if self.fmt == "stream_end" and remainder == "END":
+            self.done = True
+            return new
+        item = self._accept_line(remainder)
+        if self.done:
+            return new
+        if item is not None:
             self.lines.append(item); new.append(item)
+        if self.fmt == "stream_end" and not self.done:
+            self.error = "missing_END_marker"
         return new
 
     def _parse_line(self, line):
@@ -237,6 +272,10 @@ def parse_sse_lines(lines: Iterable[str], start_time: float | None = None, incre
     now = time.perf_counter()
     res["full_ms"] = round((now - t0) * 1000, 2)
     if incremental is not None:
+        if not incremental.error:
+            tail = incremental.flush()
+            if tail and res["first_complete_utterance_ms"] is None:
+                res["first_complete_utterance_ms"] = res["full_ms"]
         res["utterance_lines"] = incremental.lines
         if incremental.error: res["error"] = incremental.error
     res["status"] = "ok" if (res["finish_reason"] is not None and not res["error"]) else res["status"]
@@ -273,10 +312,11 @@ class DeepSeekDirectAdapter:
     """Candidate adapter. dry_run=True by default; requires allow_paid=True AND owner approval to network."""
     def __init__(self, guard: BudgetGuard, api_key: str | None = None, dry_run: bool = True,
                  transport: Callable[[dict, dict, float, float], Iterable[str]] | None = None,
-                 ledger_path: str | None = None):
+                 ledger_path: str | None = None, base_url: str = BASE_URL):
         self.guard = guard; self.dry_run = dry_run; self._api_key = api_key or os.environ.get("DEEPSEEK_API_KEY")
         self.transport = transport  # injected test transport; real network only when None & approved
         self.ledger_path = ledger_path
+        self.base_url = (base_url or BASE_URL).rstrip("/")
 
     def build_and_check(self, prompt: str, mode="duo", fmt="pipe", model=DEFAULT_MODEL, max_tokens=220):
         if self.dry_run:
@@ -293,14 +333,32 @@ class DeepSeekDirectAdapter:
         inc = IncrementalLineParser(fmt=fmt, mode=mode) if fmt in ("pipe", "quote", "stream_end", "ndjson") else None
         headers = {"Authorization": f"Bearer {self._api_key}", "Content-Type": "application/json"} if self._api_key else {}
         t0 = time.perf_counter()
+        req_start_utc = datetime.datetime.now(datetime.timezone.utc).isoformat()
+        req_start_epoch_ms = round(time.time() * 1000.0, 3)
+        headers_ms = None
         try:
             if self.transport is not None:
                 lines = self.transport(payload, headers, timeout_s, t0)
             else:
-                import urllib.request
-                req = urllib.request.Request(BASE_URL + "/chat/completions", data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST")
+                import urllib.request, urllib.error
+                req = urllib.request.Request(self.base_url + "/chat/completions", data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST")
                 # Streaming request; read lines with timeout and hard overall deadline
-                resp = urllib.request.urlopen(req, timeout=timeout_s)
+                try:
+                    resp = urllib.request.urlopen(req, timeout=timeout_s)
+                except urllib.error.HTTPError as he:
+                    body = ""
+                    try:
+                        body = he.read().decode("utf-8", errors="replace")[:300]
+                    except Exception:
+                        pass
+                    try:
+                        he.close()
+                    except Exception:
+                        pass
+                    return StreamResult(request_start_utc=req_start_utc, request_start_epoch_ms=req_start_epoch_ms,
+                                        full_ms=round((time.perf_counter() - t0) * 1000, 2),
+                                        error=f"http_error:{he.code}:{body}"[:300], status="api_error")
+                headers_ms = round((time.perf_counter() - t0) * 1000, 2)
                 def gen():
                     with resp:
                         for raw in resp:
@@ -311,48 +369,67 @@ class DeepSeekDirectAdapter:
             # We need usage normalization; parse_sse_lines drops raw usage; use internal parse here
             t0p = t0
             text = ""; ttft = None; first_utt = None; finish = None; usage_raw = {}; error = None; status = "streaming"
-            for raw in lines:
-                if time.perf_counter() - t0 > timeout_s:
-                    error = "overall_timeout"; status = "timeout"; break
-                s = str(raw).strip()
-                if not s: continue
-                if s.startswith("data:"): s = s[5:].strip()
-                if s == "[DONE]": break
-                if not s.startswith("{"): continue
-                try: ev = json.loads(s)
-                except Exception: continue
-                if ev.get("error"): error = str(ev.get("error"))[:300]; status = "api_error"; break
-                choices = ev.get("choices") or []
-                if choices:
-                    ch = choices[0]; delta = ch.get("delta") or {}; content = delta.get("content")
-                    if isinstance(content, str) and content:
-                        now = time.perf_counter()
-                        if ttft is None: ttft = round((now - t0) * 1000, 2)
-                        text += content
-                        if inc is not None:
-                            new_lines = inc.feed(content)
-                            if new_lines and first_utt is None: first_utt = round((now - t0) * 1000, 2)
-                    if ch.get("finish_reason"): finish = ch["finish_reason"]
-                if ev.get("usage"): usage_raw = ev["usage"]
+            try:
+                for raw in lines:
+                    if time.perf_counter() - t0 > timeout_s:
+                        error = "overall_timeout"; status = "timeout"; break
+                    s = str(raw).strip()
+                    if not s: continue
+                    if s.startswith("data:"): s = s[5:].strip()
+                    if s == "[DONE]": break
+                    if not s.startswith("{"): continue
+                    try: ev = json.loads(s)
+                    except Exception: continue
+                    if ev.get("error"): error = str(ev.get("error"))[:300]; status = "api_error"; break
+                    choices = ev.get("choices") or []
+                    if choices:
+                        ch = choices[0]; delta = ch.get("delta") or {}; content = delta.get("content")
+                        if isinstance(content, str) and content:
+                            now = time.perf_counter()
+                            if ttft is None: ttft = round((now - t0) * 1000, 2)
+                            text += content
+                            if inc is not None:
+                                new_lines = inc.feed(content)
+                                if new_lines and first_utt is None: first_utt = round((now - t0) * 1000, 2)
+                        if ch.get("finish_reason"): finish = ch["finish_reason"]
+                    if ev.get("usage"): usage_raw = ev["usage"]
+            except TimeoutError:
+                error = "timeout"; status = "timeout"
             full = round((time.perf_counter() - t0) * 1000, 2)
             usage = normalize_usage(usage_raw) if usage_raw else {}
             if usage:
                 self.guard.ledger_path = self.ledger_path
                 self.guard.record(usage)
+            if inc is not None and not inc.error and not error:
+                tail = inc.flush()
+                if tail and first_utt is None:
+                    first_utt = full
             if inc is not None and inc.error and not error:
                 error = inc.error; status = "parse_error"
             elif finish is not None and not error:
                 status = "ok"
             elif error is None:
                 status = "incomplete_stream"
-            return StreamResult(text=text, utterance_lines=inc.lines if inc else [], ttft_ms=ttft, first_complete_utterance_ms=first_utt,
+            return StreamResult(text=text, utterance_lines=inc.lines if inc else [], request_start_utc=req_start_utc,
+                                request_start_epoch_ms=req_start_epoch_ms, response_headers_ms=headers_ms,
+                                ttft_ms=ttft, first_complete_utterance_ms=first_utt,
                                 full_ms=full, usage=usage, finish_reason=finish, error=error, status=status)
         except BudgetExceeded:
             raise
         except TimeoutError as e:
-            return StreamResult(full_ms=round((time.perf_counter() - t0) * 1000, 2), error="timeout", status="timeout")
+            return StreamResult(request_start_utc=req_start_utc, request_start_epoch_ms=req_start_epoch_ms,
+                                response_headers_ms=headers_ms, full_ms=round((time.perf_counter() - t0) * 1000, 2),
+                                error="timeout", status="timeout")
         except Exception as e:
-            return StreamResult(full_ms=round((time.perf_counter() - t0) * 1000, 2), error=f"adapter_error:{type(e).__name__}", status="error")
+            name = type(e).__name__
+            err_text = str(e)
+            if "timed out" in err_text.lower() or isinstance(getattr(e, "reason", None), TimeoutError):
+                return StreamResult(request_start_utc=req_start_utc, request_start_epoch_ms=req_start_epoch_ms,
+                                    response_headers_ms=headers_ms, full_ms=round((time.perf_counter() - t0) * 1000, 2),
+                                    error="timeout", status="timeout")
+            return StreamResult(request_start_utc=req_start_utc, request_start_epoch_ms=req_start_epoch_ms,
+                                response_headers_ms=headers_ms, full_ms=round((time.perf_counter() - t0) * 1000, 2),
+                                error=f"adapter_error:{name}", status="error")
 
 
 if __name__ == "__main__":

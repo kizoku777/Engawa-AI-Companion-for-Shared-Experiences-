@@ -1,0 +1,534 @@
+{
+  "schema": "engawa-a4-e2-api-01-plan-v1",
+  "experiment": "A4-E2-API-01",
+  "generated_at": "2026-12-23T13:02:56",
+  "status": "GATED_NOT_EXECUTED_OWNER_APPROVAL_REQUIRED",
+  "paid_api_calls": 0,
+  "paid_api_usd": 0.0,
+  "gpu_used": false,
+  "approval_required": {
+    "owner_approval": true,
+    "budget_cap_jpy": 10.0,
+    "env_token": "ENGAWA_PILOT1_APPROVED=I_UNDERSTAND_PAID_API_MAX_10JPY",
+    "env_key": "DEEPSEEK_API_KEY (not stored in repo)",
+    "cli_flag": "--execute-approved-pilot1",
+    "off_peak_required": true,
+    "kill_switch_file": "results/a4_e2/PILOT1_KILL_SWITCH"
+  },
+  "design": {
+    "scenes": [
+      "a7_c0001",
+      "a7_c0026",
+      "a7_c0031",
+      "a7_c0063",
+      "a7_c0074",
+      "a7_c0080",
+      "a7_c0082",
+      "a7_c0095"
+    ],
+    "scene_modes": {
+      "a7_c0001": "duo",
+      "a7_c0026": "single",
+      "a7_c0031": "duo",
+      "a7_c0063": "duo",
+      "a7_c0074": "single",
+      "a7_c0080": "single",
+      "a7_c0082": "single",
+      "a7_c0095": "duo"
+    },
+    "formats": [
+      "custom",
+      "ndjson",
+      "json_full"
+    ],
+    "caps": [
+      48,
+      96
+    ],
+    "calls_planned": 48,
+    "call_matrix": "8 scenes (4 single, 4 duo) x 3 formats x 2 caps",
+    "metrics_target": [
+      "request_start_to_first_token_ms(T3->T4)",
+      "request_start_to_first_complete_utterance_ms(T3->T5)",
+      "request_start_to_all_utterance_ms(T3->T7)",
+      "usage/cache/cost",
+      "strict parse & quality pass rate"
+    ],
+    "quality_gate": "A4-E2-QUAL-03 human blind + independent non-DeepSeek judge required before acceptability claim"
+  },
+  "guards": {
+    "max_calls": 48,
+    "jpy_allocated": 10.0,
+    "max_usd": 0.066667,
+    "max_tokens_per_request_cap_max": 96,
+    "timeout_s": 30.0,
+    "retry_max": 1,
+    "stop_conditions": [
+      "BudgetExceeded (calls/USD/kill-switch)",
+      "peak UTC window",
+      "missing key",
+      "more than 20% timeouts/API errors in first 10 calls",
+      "usage/billing not recorded"
+    ]
+  },
+  "budget_feasibility": {
+    "pricing_source": "https://api-docs.deepseek.com/quick_start/pricing",
+    "jpy_per_usd_assumption": 150.0,
+    "measured_a7_avg_input_tokens": 1368.6,
+    "measured_a7_avg_output_plus_reasoning_tokens": 429.1,
+    "offpeak_cache0_cap96": {
+      "usd": 0.012619,
+      "jpy_at_150": 1.8928,
+      "input_tokens_est": 65692,
+      "output_tokens_est": 4608
+    },
+    "offpeak_cache50_cap96": {
+      "usd": 0.00779,
+      "jpy_at_150": 1.1685,
+      "input_tokens_est": 65692,
+      "output_tokens_est": 4608
+    },
+    "worst_case_within_10jpy": true,
+    "caveat": "Estimates only; live usage/reasoning/cache/billing must be recorded; no claim before live measurement."
+  },
+  "configs": [
+    {
+      "scenario_id": "a7_c0001",
+      "mode": "duo",
+      "genre": "management",
+      "format_family": "custom",
+      "parser_format": "pipe",
+      "prompt_method": "FMT_pipe",
+      "cap": 48
+    },
+    {
+      "scenario_id": "a7_c0001",
+      "mode": "duo",
+      "genre": "management",
+      "format_family": "custom",
+      "parser_format": "pipe",
+      "prompt_method": "FMT_pipe",
+      "cap": 96
+    },
+    {
+      "scenario_id": "a7_c0001",
+      "mode": "duo",
+      "genre": "management",
+      "format_family": "ndjson",
+      "parser_format": "ndjson",
+      "prompt_method": "FMT_ndjson",
+      "cap": 48
+    },
+    {
+      "scenario_id": "a7_c0001",
+      "mode": "duo",
+      "genre": "management",
+      "format_family": "ndjson",
+      "parser_format": "ndjson",
+      "prompt_method": "FMT_ndjson",
+      "cap": 96
+    },
+    {
+      "scenario_id": "a7_c0001",
+      "mode": "duo",
+      "genre": "management",
+      "format_family": "json_full",
+      "parser_format": "json_full",
+      "prompt_method": "FMT_json_full",
+      "cap": 48
+    },
+    {
+      "scenario_id": "a7_c0001",
+      "mode": "duo",
+      "genre": "management",
+      "format_family": "json_full",
+      "parser_format": "json_full",
+      "prompt_method": "FMT_json_full",
+      "cap": 96
+    },
+    {
+      "scenario_id": "a7_c0026",
+      "mode": "single",
+      "genre": "exploration",
+      "format_family": "custom",
+      "parser_format": "pipe",
+      "prompt_method": "FMT_pipe",
+      "cap": 48
+    },
+    {
+      "scenario_id": "a7_c0026",
+      "mode": "single",
+      "genre": "exploration",
+      "format_family": "custom",
+      "parser_format": "pipe",
+      "prompt_method": "FMT_pipe",
+      "cap": 96
+    },
+    {
+      "scenario_id": "a7_c0026",
+      "mode": "single",
+      "genre": "exploration",
+      "format_family": "ndjson",
+      "parser_format": "ndjson",
+      "prompt_method": "FMT_ndjson",
+      "cap": 48
+    },
+    {
+      "scenario_id": "a7_c0026",
+      "mode": "single",
+      "genre": "exploration",
+      "format_family": "ndjson",
+      "parser_format": "ndjson",
+      "prompt_method": "FMT_ndjson",
+      "cap": 96
+    },
+    {
+      "scenario_id": "a7_c0026",
+      "mode": "single",
+      "genre": "exploration",
+      "format_family": "json_full",
+      "parser_format": "json_full",
+      "prompt_method": "FMT_json_full",
+      "cap": 48
+    },
+    {
+      "scenario_id": "a7_c0026",
+      "mode": "single",
+      "genre": "exploration",
+      "format_family": "json_full",
+      "parser_format": "json_full",
+      "prompt_method": "FMT_json_full",
+      "cap": 96
+    },
+    {
+      "scenario_id": "a7_c0031",
+      "mode": "duo",
+      "genre": "daily",
+      "format_family": "custom",
+      "parser_format": "pipe",
+      "prompt_method": "FMT_pipe",
+      "cap": 48
+    },
+    {
+      "scenario_id": "a7_c0031",
+      "mode": "duo",
+      "genre": "daily",
+      "format_family": "custom",
+      "parser_format": "pipe",
+      "prompt_method": "FMT_pipe",
+      "cap": 96
+    },
+    {
+      "scenario_id": "a7_c0031",
+      "mode": "duo",
+      "genre": "daily",
+      "format_family": "ndjson",
+      "parser_format": "ndjson",
+      "prompt_method": "FMT_ndjson",
+      "cap": 48
+    },
+    {
+      "scenario_id": "a7_c0031",
+      "mode": "duo",
+      "genre": "daily",
+      "format_family": "ndjson",
+      "parser_format": "ndjson",
+      "prompt_method": "FMT_ndjson",
+      "cap": 96
+    },
+    {
+      "scenario_id": "a7_c0031",
+      "mode": "duo",
+      "genre": "daily",
+      "format_family": "json_full",
+      "parser_format": "json_full",
+      "prompt_method": "FMT_json_full",
+      "cap": 48
+    },
+    {
+      "scenario_id": "a7_c0031",
+      "mode": "duo",
+      "genre": "daily",
+      "format_family": "json_full",
+      "parser_format": "json_full",
+      "prompt_method": "FMT_json_full",
+      "cap": 96
+    },
+    {
+      "scenario_id": "a7_c0063",
+      "mode": "duo",
+      "genre": "horror",
+      "format_family": "custom",
+      "parser_format": "pipe",
+      "prompt_method": "FMT_pipe",
+      "cap": 48
+    },
+    {
+      "scenario_id": "a7_c0063",
+      "mode": "duo",
+      "genre": "horror",
+      "format_family": "custom",
+      "parser_format": "pipe",
+      "prompt_method": "FMT_pipe",
+      "cap": 96
+    },
+    {
+      "scenario_id": "a7_c0063",
+      "mode": "duo",
+      "genre": "horror",
+      "format_family": "ndjson",
+      "parser_format": "ndjson",
+      "prompt_method": "FMT_ndjson",
+      "cap": 48
+    },
+    {
+      "scenario_id": "a7_c0063",
+      "mode": "duo",
+      "genre": "horror",
+      "format_family": "ndjson",
+      "parser_format": "ndjson",
+      "prompt_method": "FMT_ndjson",
+      "cap": 96
+    },
+    {
+      "scenario_id": "a7_c0063",
+      "mode": "duo",
+      "genre": "horror",
+      "format_family": "json_full",
+      "parser_format": "json_full",
+      "prompt_method": "FMT_json_full",
+      "cap": 48
+    },
+    {
+      "scenario_id": "a7_c0063",
+      "mode": "duo",
+      "genre": "horror",
+      "format_family": "json_full",
+      "parser_format": "json_full",
+      "prompt_method": "FMT_json_full",
+      "cap": 96
+    },
+    {
+      "scenario_id": "a7_c0074",
+      "mode": "single",
+      "genre": "horror",
+      "format_family": "custom",
+      "parser_format": "pipe",
+      "prompt_method": "FMT_pipe",
+      "cap": 48
+    },
+    {
+      "scenario_id": "a7_c0074",
+      "mode": "single",
+      "genre": "horror",
+      "format_family": "custom",
+      "parser_format": "pipe",
+      "prompt_method": "FMT_pipe",
+      "cap": 96
+    },
+    {
+      "scenario_id": "a7_c0074",
+      "mode": "single",
+      "genre": "horror",
+      "format_family": "ndjson",
+      "parser_format": "ndjson",
+      "prompt_method": "FMT_ndjson",
+      "cap": 48
+    },
+    {
+      "scenario_id": "a7_c0074",
+      "mode": "single",
+      "genre": "horror",
+      "format_family": "ndjson",
+      "parser_format": "ndjson",
+      "prompt_method": "FMT_ndjson",
+      "cap": 96
+    },
+    {
+      "scenario_id": "a7_c0074",
+      "mode": "single",
+      "genre": "horror",
+      "format_family": "json_full",
+      "parser_format": "json_full",
+      "prompt_method": "FMT_json_full",
+      "cap": 48
+    },
+    {
+      "scenario_id": "a7_c0074",
+      "mode": "single",
+      "genre": "horror",
+      "format_family": "json_full",
+      "parser_format": "json_full",
+      "prompt_method": "FMT_json_full",
+      "cap": 96
+    },
+    {
+      "scenario_id": "a7_c0080",
+      "mode": "single",
+      "genre": "survival",
+      "format_family": "custom",
+      "parser_format": "pipe",
+      "prompt_method": "FMT_pipe",
+      "cap": 48
+    },
+    {
+      "scenario_id": "a7_c0080",
+      "mode": "single",
+      "genre": "survival",
+      "format_family": "custom",
+      "parser_format": "pipe",
+      "prompt_method": "FMT_pipe",
+      "cap": 96
+    },
+    {
+      "scenario_id": "a7_c0080",
+      "mode": "single",
+      "genre": "survival",
+      "format_family": "ndjson",
+      "parser_format": "ndjson",
+      "prompt_method": "FMT_ndjson",
+      "cap": 48
+    },
+    {
+      "scenario_id": "a7_c0080",
+      "mode": "single",
+      "genre": "survival",
+      "format_family": "ndjson",
+      "parser_format": "ndjson",
+      "prompt_method": "FMT_ndjson",
+      "cap": 96
+    },
+    {
+      "scenario_id": "a7_c0080",
+      "mode": "single",
+      "genre": "survival",
+      "format_family": "json_full",
+      "parser_format": "json_full",
+      "prompt_method": "FMT_json_full",
+      "cap": 48
+    },
+    {
+      "scenario_id": "a7_c0080",
+      "mode": "single",
+      "genre": "survival",
+      "format_family": "json_full",
+      "parser_format": "json_full",
+      "prompt_method": "FMT_json_full",
+      "cap": 96
+    },
+    {
+      "scenario_id": "a7_c0082",
+      "mode": "single",
+      "genre": "puzzle",
+      "format_family": "custom",
+      "parser_format": "pipe",
+      "prompt_method": "FMT_pipe",
+      "cap": 48
+    },
+    {
+      "scenario_id": "a7_c0082",
+      "mode": "single",
+      "genre": "puzzle",
+      "format_family": "custom",
+      "parser_format": "pipe",
+      "prompt_method": "FMT_pipe",
+      "cap": 96
+    },
+    {
+      "scenario_id": "a7_c0082",
+      "mode": "single",
+      "genre": "puzzle",
+      "format_family": "ndjson",
+      "parser_format": "ndjson",
+      "prompt_method": "FMT_ndjson",
+      "cap": 48
+    },
+    {
+      "scenario_id": "a7_c0082",
+      "mode": "single",
+      "genre": "puzzle",
+      "format_family": "ndjson",
+      "parser_format": "ndjson",
+      "prompt_method": "FMT_ndjson",
+      "cap": 96
+    },
+    {
+      "scenario_id": "a7_c0082",
+      "mode": "single",
+      "genre": "puzzle",
+      "format_family": "json_full",
+      "parser_format": "json_full",
+      "prompt_method": "FMT_json_full",
+      "cap": 48
+    },
+    {
+      "scenario_id": "a7_c0082",
+      "mode": "single",
+      "genre": "puzzle",
+      "format_family": "json_full",
+      "parser_format": "json_full",
+      "prompt_method": "FMT_json_full",
+      "cap": 96
+    },
+    {
+      "scenario_id": "a7_c0095",
+      "mode": "duo",
+      "genre": "sports",
+      "format_family": "custom",
+      "parser_format": "pipe",
+      "prompt_method": "FMT_pipe",
+      "cap": 48
+    },
+    {
+      "scenario_id": "a7_c0095",
+      "mode": "duo",
+      "genre": "sports",
+      "format_family": "custom",
+      "parser_format": "pipe",
+      "prompt_method": "FMT_pipe",
+      "cap": 96
+    },
+    {
+      "scenario_id": "a7_c0095",
+      "mode": "duo",
+      "genre": "sports",
+      "format_family": "ndjson",
+      "parser_format": "ndjson",
+      "prompt_method": "FMT_ndjson",
+      "cap": 48
+    },
+    {
+      "scenario_id": "a7_c0095",
+      "mode": "duo",
+      "genre": "sports",
+      "format_family": "ndjson",
+      "parser_format": "ndjson",
+      "prompt_method": "FMT_ndjson",
+      "cap": 96
+    },
+    {
+      "scenario_id": "a7_c0095",
+      "mode": "duo",
+      "genre": "sports",
+      "format_family": "json_full",
+      "parser_format": "json_full",
+      "prompt_method": "FMT_json_full",
+      "cap": 48
+    },
+    {
+      "scenario_id": "a7_c0095",
+      "mode": "duo",
+      "genre": "sports",
+      "format_family": "json_full",
+      "parser_format": "json_full",
+      "prompt_method": "FMT_json_full",
+      "cap": 96
+    }
+  ],
+  "execution": "NOT EXECUTED (dry-run only)",
+  "dry_run_checks": {
+    "adapter_dry_run_blocked": true,
+    "guard_calls": 0,
+    "guard_max_usd": 0.066667
+  }
+}

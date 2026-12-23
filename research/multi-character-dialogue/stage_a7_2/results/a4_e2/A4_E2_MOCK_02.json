@@ -1,0 +1,254 @@
+{
+  "schema": "engawa-a4-e2-mock-02-v1",
+  "experiment": "A4-E2-MOCK-02",
+  "generated_at": "2026-12-23T13:05:32",
+  "evidence_label": "MOCK_ONLY_NOT_LIVE_EVIDENCE",
+  "warning": "Local 127.0.0.1 mock SSE server only. NO live DeepSeek API call, NO external network, NO paid usage. Timings are loopback mock timings, not live TTFT or generation speed.",
+  "server": {
+    "bind": "127.0.0.1",
+    "transport": "HTTP SSE OpenAI-compatible mock",
+    "requests_received": 8,
+    "paid_api_calls": 0,
+    "paid_api_usd": 0.0
+  },
+  "cases": [
+    {
+      "case": "normal_pipe",
+      "scenario": "normal_pipe",
+      "checks": {
+        "status_ok": true,
+        "lines": true,
+        "ttft_lt_first_utt": true,
+        "first_utt_lt_full": true,
+        "timings_positive": true,
+        "request_start_before_server_arrival": true,
+        "request_start_to_server_ms_plausible": true,
+        "usage_cache": true,
+        "guard_recorded": true,
+        "ledger_written": true,
+        "request_start_utc": true
+      },
+      "all_ok": true,
+      "result": {
+        "status": "ok",
+        "ttft_ms": 57.35,
+        "first_complete_utterance_ms": 57.35,
+        "full_ms": 103.05,
+        "response_headers_ms": 37.02,
+        "request_start_epoch_ms": 1797998731326.384,
+        "server_arrival_epoch_ms": 1797998731363.061,
+        "request_start_to_server_ms": 36.677,
+        "utterance_lines": [
+          {
+            "speaker": "A",
+            "text": "やあ"
+          },
+          {
+            "speaker": "B",
+            "text": "どうも"
+          }
+        ],
+        "usage": {
+          "input_tokens": 1200,
+          "cache_hit_input_tokens": 800,
+          "cache_miss_input_tokens": 400,
+          "output_tokens": 20,
+          "reasoning_tokens": 10
+        },
+        "cost_usd_estimate": 8.04e-05,
+        "cost_jpy_estimate_at_150": 0.01206,
+        "guard_calls": 1
+      },
+      "label": "MOCK_ONLY_NOT_LIVE_EVIDENCE"
+    },
+    {
+      "case": "normal_ndjson",
+      "checks": {
+        "status_ok": true,
+        "lines": true,
+        "ttft_le_utt_le_full": true,
+        "guard_calls": true
+      },
+      "all_ok": true,
+      "result": {
+        "status": "ok",
+        "ttft_ms": 21.9,
+        "first_complete_utterance_ms": 21.9,
+        "full_ms": 48.11,
+        "utterance_lines": [
+          {
+            "speaker": "A",
+            "text": "やあ"
+          },
+          {
+            "speaker": "B",
+            "text": "どうも"
+          }
+        ]
+      },
+      "label": "MOCK_ONLY_NOT_LIVE_EVIDENCE"
+    },
+    {
+      "case": "slow_timeout",
+      "checks": {
+        "status_timeout": true,
+        "error_timeout": true,
+        "within_deadline_grace": true,
+        "no_usage_recorded": true
+      },
+      "all_ok": true,
+      "result": {
+        "status": "timeout",
+        "error": "timeout",
+        "full_ms": 166.92,
+        "guard_calls": 0
+      },
+      "label": "MOCK_ONLY_NOT_LIVE_EVIDENCE"
+    },
+    {
+      "case": "slow_after_first",
+      "checks": {
+        "status_timeout": true,
+        "error_timeout": true,
+        "first_utt_observed": true,
+        "within_deadline_grace": true,
+        "no_usage_recorded": true
+      },
+      "all_ok": true,
+      "result": {
+        "status": "timeout",
+        "error": "timeout",
+        "ttft_ms": 22.44,
+        "first_complete_utterance_ms": 22.44,
+        "full_ms": 235.89,
+        "utterance_lines": [
+          {
+            "speaker": "A",
+            "text": "やあ"
+          }
+        ],
+        "guard_calls": 0
+      },
+      "label": "MOCK_ONLY_NOT_LIVE_EVIDENCE"
+    },
+    {
+      "case": "api_error_sse",
+      "checks": {
+        "status_api_error": true,
+        "error_present": true,
+        "guard_calls_0": true
+      },
+      "all_ok": true,
+      "result": {
+        "status": "api_error",
+        "error": "{'message': 'mock rate limited'}",
+        "full_ms": 1.88
+      },
+      "label": "MOCK_ONLY_NOT_LIVE_EVIDENCE"
+    },
+    {
+      "case": "http_500",
+      "checks": {
+        "status_api_error": true,
+        "http_500_in_error": true,
+        "guard_calls_0": true
+      },
+      "all_ok": true,
+      "result": {
+        "status": "api_error",
+        "error": "http_error:500:{\"error\":\"mock\"}",
+        "full_ms": 1.52
+      },
+      "label": "MOCK_ONLY_NOT_LIVE_EVIDENCE"
+    },
+    {
+      "case": "kill_switch",
+      "checks": {
+        "raised_budget_exceeded": true,
+        "no_network_request": true,
+        "guard_calls_0": true
+      },
+      "all_ok": true,
+      "result": {
+        "killed": true,
+        "requests_added": 0,
+        "guard_calls": 0
+      },
+      "label": "MOCK_ONLY_NOT_LIVE_EVIDENCE"
+    },
+    {
+      "case": "budget_exceeded",
+      "checks": {
+        "raised_budget_after_call": true,
+        "guard_calls_1": true,
+        "next_call_blocked": true,
+        "ledger_written": true,
+        "jpy_over_cap_flagged": true
+      },
+      "all_ok": true,
+      "result": {
+        "error": "budget_exceeded_after_call: usd=6.000150 cap=0.066667 calls=1/5",
+        "guard_calls": 1,
+        "usd_spent_estimate": 6.00015,
+        "max_usd": 0.06666666666666667,
+        "next_call_blocked": true
+      },
+      "label": "MOCK_ONLY_NOT_LIVE_EVIDENCE"
+    },
+    {
+      "case": "max_calls_guard",
+      "checks": {
+        "first_ok": true,
+        "second_blocked": true,
+        "guard_calls_1": true
+      },
+      "all_ok": true,
+      "result": {
+        "first_status": "ok",
+        "second_blocked": true,
+        "guard_calls": 1
+      },
+      "label": "MOCK_ONLY_NOT_LIVE_EVIDENCE"
+    },
+    {
+      "case": "dry_run_default_block",
+      "checks": {
+        "paid_api_disabled": true,
+        "no_network_request": true,
+        "guard_calls_0": true
+      },
+      "all_ok": true,
+      "result": {
+        "blocked": true,
+        "requests_added": 0
+      },
+      "label": "MOCK_ONLY_NOT_LIVE_EVIDENCE"
+    },
+    {
+      "case": "eof_flush_no_trailing_newline",
+      "checks": {
+        "partial_held": true
+      },
+      "all_ok": true,
+      "result": {
+        "lines": [
+          {
+            "speaker": "A",
+            "text": "いち"
+          },
+          {
+            "speaker": "B",
+            "text": "に"
+          }
+        ]
+      },
+      "label": "UNIT_CHECK_NO_NETWORK"
+    }
+  ],
+  "cases_total": 11,
+  "cases_passed": 11,
+  "all_passed": true,
+  "paid_api_calls": 0,
+  "paid_api_usd": 0.0,
+  "live_evidence": false
+}

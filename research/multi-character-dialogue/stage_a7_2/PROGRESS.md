@@ -13,3 +13,11 @@
 - 実測と推定の区別: 実DeepSeek生成/ルール・refined評価/GPU/host JVM/再試行は実測。API費用・時間別・長時間・一部レイテンシはシミュレーション。直接API/人間/独立Judge/Android実機/学習利用はUNVERIFIED/保留。
 - 予算: GPU 30.4/80 CU（残49.6）、Colab残高240.67 CU（予備30以上）、研究トークン9103688/1B、有料API 0/$0、追加CU購入なし。所有Colabセッション停止確認。
 - 次: 形式+再試行+プロンプトの反復（99.5%/98%目標）、直接API承認後Pilot、人間評価60ペア、Android実機、利用条件確認後の蒸留/実ラベル学習。
+
+## G18 / A4-E2 wire-latency cycle (CPU-only, 0 paid API calls, 0 GPU CU)
+- WIRE-00: frozen 840 primary configs (A-G, caps 24/48/64/96/128, json_min/ndjson/custom+json_full, batch 1/2/4, single/duo) and T0-T7/failure criteria; Pilot1 fixed 48 calls gated.
+- REPLAY-01: 920 A7 rows + 48 format rows + 145 vectors + 45 user cases; strict equiv 968/968, vector 145/145, user 45/45, incremental 100%. Client CPU P50/P95/P99 0.020/0.043/0.066 ms (NOT generation speed). Display window P50/P95/P99 564/1008/1092 ms.
+- Cap inference: cap96 hit-cap (output+reasoning) 769/920; output-only diagnostic 137/920; strict-success cap96 6.1%. Direct API reasoning/cap behavior UNVERIFIED.
+- MOCK-02: local 127.0.0.1 mock SSE 11/11 PASS, paid 0 calls/$0, MOCK_ONLY_NOT_LIVE_EVIDENCE. Fixed EOF flush bug in Python/Java incremental parsers; timeout keeps partial timing; Android host-JVM 145/145, 45/45, EOF flush PASS.
+- API-01: GATED_NOT_EXECUTED (48 calls, <=10 JPY, estimated worst 1.89 JPY). QUAL-03: UI 60->73 pairs, 48-item speed sheet, non-DeepSeek judge protocol; 0 raters/0 judge, UNVALIDATED.
+- G18 achievement: false / UNVERIFIED (no live API).

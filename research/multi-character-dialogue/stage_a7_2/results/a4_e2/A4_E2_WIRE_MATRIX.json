@@ -1,0 +1,716 @@
+{
+  "schema": "engawa-a4-e2-wire-matrix-v1",
+  "experiment": "A4-E2-WIRE-00",
+  "generated_at": "2026-12-23T12:59:21",
+  "status": "FROZEN_FOR_REPLAY_AND_GATED_PILOT",
+  "gpu_used": false,
+  "paid_api_calls": 0,
+  "paid_api_usd": 0.0,
+  "new_generation": false,
+  "evidence_label": "FROZEN_PREREGISTRATION_NO_NEW_GENERATION",
+  "method_matrix": {
+    "methods_primary": [
+      {
+        "id": "A",
+        "name": "A_existing_style"
+      },
+      {
+        "id": "B",
+        "name": "B_short"
+      },
+      {
+        "id": "C",
+        "name": "C_persona_relationship"
+      },
+      {
+        "id": "D",
+        "name": "D_screen_event"
+      },
+      {
+        "id": "E",
+        "name": "E_banter_humor"
+      },
+      {
+        "id": "F",
+        "name": "F_shared_memory"
+      },
+      {
+        "id": "G",
+        "name": "G_dynamic_multiple"
+      }
+    ],
+    "methods_extended_reference": [
+      {
+        "id": "H",
+        "name": "H_best_combination"
+      },
+      {
+        "id": "I",
+        "name": "I_priority_dynamic_count"
+      },
+      {
+        "id": "J",
+        "name": "J_immediate_lookahead_safe"
+      },
+      {
+        "id": "K",
+        "name": "K_relationship_humor"
+      },
+      {
+        "id": "L",
+        "name": "L_integrated_optimized"
+      }
+    ],
+    "caps": [
+      24,
+      48,
+      64,
+      96,
+      128
+    ],
+    "batch_sizes": [
+      1,
+      2,
+      4
+    ],
+    "modes": [
+      "single",
+      "duo"
+    ],
+    "formats": [
+      {
+        "family": "json_min",
+        "parser_variant": "json_compact",
+        "frozen_method": "FMT_json_compact",
+        "definition": "{\"l\":[{\"s\":\"A|B\",\"t\":\"text\"}]} short-key compact JSON (one complete parse at end)"
+      },
+      {
+        "family": "ndjson",
+        "parser_variant": "ndjson",
+        "frozen_method": "FMT_ndjson",
+        "definition": "one JSON object per line {\"s\":\"A|B\",\"t\":\"text\"} (incremental emit per complete line)"
+      },
+      {
+        "family": "custom",
+        "parser_variant": "pipe",
+        "frozen_method": "FMT_pipe",
+        "definition": "one utterance per line \"speaker|text\" (incremental emit per complete line)"
+      },
+      {
+        "family": "json_full",
+        "parser_variant": "json_full",
+        "frozen_method": "FMT_json_full",
+        "definition": "registered reference baseline {\"lines\":[{\"speaker\":\"A|B\",\"text\":\"text\"}]}"
+      }
+    ],
+    "config_count_primary": 840,
+    "config_count_primary_formula": "7 methods * 5 caps * 4 formats (3 requested + json_full baseline) * 3 batch * 2 modes"
+  },
+  "timestamps": [
+    {
+      "id": "T0",
+      "name": "event_origin",
+      "meaning": "screen change or user input event occurs",
+      "measured_by": "device event timestamp (UNVERIFIED); scenarios have no wall timestamp; replay uses synthetic origin 0"
+    },
+    {
+      "id": "T1",
+      "name": "urgency_priority_decided",
+      "meaning": "UserTurnArbiter P0-P6 decision complete",
+      "measured_by": "host Python CPU benchmark in A4-E2-REPLAY-01 (client overhead only); Android device UNVERIFIED"
+    },
+    {
+      "id": "T2",
+      "name": "request_start",
+      "meaning": "prompt/context assembled and HTTP request about to be sent",
+      "measured_by": "host prompt build not timed in replay; T3=request_start is the first network timestamp"
+    },
+    {
+      "id": "T3",
+      "name": "request_start",
+      "meaning": "HTTP POST /chat/completions request start (request_start_epoch_ms)",
+      "measured_by": "direct API live: UNVERIFIED; A4-E2-MOCK-02 on local mock SSE server: MOCK_ONLY_NOT_LIVE_EVIDENCE; T3/OpenCode wall is NOT this"
+    },
+    {
+      "id": "T4",
+      "name": "first_token",
+      "meaning": "first non-empty SSE delta.content (TTFT)",
+      "measured_by": "direct API live: UNVERIFIED; mock SSE: measured; TTFT alone is not success"
+    },
+    {
+      "id": "T5",
+      "name": "first_complete_utterance",
+      "meaning": "first complete, validated utterance parsed/emitted (partial text never displayed)",
+      "measured_by": "direct API live: UNVERIFIED; mock SSE: measured; replay: pure host CPU parse/emit overhead only (NOT generation time)"
+    },
+    {
+      "id": "T6",
+      "name": "first_display_due",
+      "meaning": "first utterance scheduled for display by A7DisplayScheduler",
+      "measured_by": "host display-scheduler formula/plan simulation only; Android device UNVERIFIED"
+    },
+    {
+      "id": "T7",
+      "name": "full_generation_complete",
+      "meaning": "finish_reason received / all utterances emitted (request-start to all-utterance completion = T3->T7)",
+      "measured_by": "direct API live: UNVERIFIED (T3->T7 is the G18 production metric); T3/OpenCode wall is non-API evidence only; mock SSE: measured locally"
+    }
+  ],
+  "failure_criteria": [
+    {
+      "code": "timeout",
+      "definition": "no finish_reason before timeout_s or overall deadline exceeded"
+    },
+    {
+      "code": "unresponded",
+      "definition": "user_utterance present (P0/P1/P2) and line 1/any line fails type-aware direct response assessment"
+    },
+    {
+      "code": "filler_backchannel_only",
+      "definition": "all emitted lines are fillers/backchannels (e.g. あ/うん/へえ/そう/なるほど/たしかに/はい) or <=2 normalized chars"
+    },
+    {
+      "code": "hit_cap",
+      "definition": "measured output+reasoning tokens >= max_tokens cap, or finish_reason=='length'; replay inference when frozen usage > cap"
+    },
+    {
+      "code": "forced_json_closure",
+      "definition": "output required wrapper stripping/embedded JSON extraction/loose JSON closure to parse; raw strict parse fails"
+    },
+    {
+      "code": "truncation",
+      "definition": "output ends mid-JSON/mid-line or stream_end lacks END; unbalanced braces/quotes or incomplete final utterance"
+    },
+    {
+      "code": "parse_failure",
+      "definition": "empty output, invalid speaker/text/length/line count, or schema mismatch per frozen strict parser"
+    },
+    {
+      "code": "priority_violation",
+      "definition": "P0 stop ack >1 line or banter before direct answer; ambient/misrecognition fabricated as user answer"
+    }
+  ],
+  "success_definition": {
+    "strict_success": "strict_parse == True AND not timeout AND not hit_cap AND not truncation AND not forced_json_closure",
+    "quality_gate": "A fast candidate is NOT acceptable until human blind rating and independent non-DeepSeek judge are recorded (A4-E2-QUAL-03)."
+  },
+  "g18_targets": {
+    "request_start_to_first_meaningful_p50_ms": 1000,
+    "request_start_to_all_utterance_p95_ms": 3000,
+    "request_start_to_all_utterance_aim_ms": 2000,
+    "normal_utterance_gap_ms": [
+      150,
+      600
+    ],
+    "user_interrupt_processing_max_ms": 100,
+    "note": "All generation targets remain UNVERIFIED until live direct API measurement after owner approval; CPU client replay is not generation speed."
+  },
+  "frozen_datasets": {
+    "a7_unique_rows": 920,
+    "a7_method_counts": {
+      "A": 100,
+      "B": 100,
+      "C": 100,
+      "D": 100,
+      "E": 100,
+      "F": 100,
+      "G": 100,
+      "H": 100,
+      "I": 30,
+      "J": 30,
+      "K": 30,
+      "L": 30
+    },
+    "a7_mode_counts": {
+      "single": 460,
+      "duo": 460
+    },
+    "a72_format_rows": 48,
+    "a72_format_counts": {
+      "json_compact": 8,
+      "json_full": 8,
+      "ndjson": 8,
+      "pipe": 8,
+      "quote": 8,
+      "stream_end": 8
+    },
+    "android_parser_vectors": 145,
+    "android_user_cases": 45
+  },
+  "pilot1_gated_manifest": {
+    "experiment": "A4-E2-API-01",
+    "status": "GATED_NOT_EXECUTED_OWNER_APPROVAL_REQUIRED",
+    "scenes": [
+      "a7_c0001",
+      "a7_c0026",
+      "a7_c0031",
+      "a7_c0063",
+      "a7_c0074",
+      "a7_c0080",
+      "a7_c0082",
+      "a7_c0095"
+    ],
+    "scene_modes": {
+      "a7_c0001": "duo",
+      "a7_c0026": "single",
+      "a7_c0031": "duo",
+      "a7_c0063": "duo",
+      "a7_c0074": "single",
+      "a7_c0080": "single",
+      "a7_c0082": "single",
+      "a7_c0095": "duo"
+    },
+    "calls_planned": 48,
+    "budget_cap_jpy": 10.0,
+    "peak_window": "off-peak required (UTC weekday outside 01-04 and 06-10)",
+    "guards": [
+      "max_calls=48",
+      "jpy_allocated=10.0",
+      "max_tokens<=96",
+      "kill_switch_file",
+      "timeout_s=30",
+      "no retries beyond 1"
+    ],
+    "configs": [
+      {
+        "scenario_id": "a7_c0001",
+        "mode": "duo",
+        "genre": "management",
+        "format": "custom",
+        "parser_variant": "pipe",
+        "cap": 48
+      },
+      {
+        "scenario_id": "a7_c0001",
+        "mode": "duo",
+        "genre": "management",
+        "format": "custom",
+        "parser_variant": "pipe",
+        "cap": 96
+      },
+      {
+        "scenario_id": "a7_c0001",
+        "mode": "duo",
+        "genre": "management",
+        "format": "ndjson",
+        "parser_variant": "ndjson",
+        "cap": 48
+      },
+      {
+        "scenario_id": "a7_c0001",
+        "mode": "duo",
+        "genre": "management",
+        "format": "ndjson",
+        "parser_variant": "ndjson",
+        "cap": 96
+      },
+      {
+        "scenario_id": "a7_c0001",
+        "mode": "duo",
+        "genre": "management",
+        "format": "json_full",
+        "parser_variant": "json_full",
+        "cap": 48
+      },
+      {
+        "scenario_id": "a7_c0001",
+        "mode": "duo",
+        "genre": "management",
+        "format": "json_full",
+        "parser_variant": "json_full",
+        "cap": 96
+      },
+      {
+        "scenario_id": "a7_c0026",
+        "mode": "single",
+        "genre": "exploration",
+        "format": "custom",
+        "parser_variant": "pipe",
+        "cap": 48
+      },
+      {
+        "scenario_id": "a7_c0026",
+        "mode": "single",
+        "genre": "exploration",
+        "format": "custom",
+        "parser_variant": "pipe",
+        "cap": 96
+      },
+      {
+        "scenario_id": "a7_c0026",
+        "mode": "single",
+        "genre": "exploration",
+        "format": "ndjson",
+        "parser_variant": "ndjson",
+        "cap": 48
+      },
+      {
+        "scenario_id": "a7_c0026",
+        "mode": "single",
+        "genre": "exploration",
+        "format": "ndjson",
+        "parser_variant": "ndjson",
+        "cap": 96
+      },
+      {
+        "scenario_id": "a7_c0026",
+        "mode": "single",
+        "genre": "exploration",
+        "format": "json_full",
+        "parser_variant": "json_full",
+        "cap": 48
+      },
+      {
+        "scenario_id": "a7_c0026",
+        "mode": "single",
+        "genre": "exploration",
+        "format": "json_full",
+        "parser_variant": "json_full",
+        "cap": 96
+      },
+      {
+        "scenario_id": "a7_c0031",
+        "mode": "duo",
+        "genre": "daily",
+        "format": "custom",
+        "parser_variant": "pipe",
+        "cap": 48
+      },
+      {
+        "scenario_id": "a7_c0031",
+        "mode": "duo",
+        "genre": "daily",
+        "format": "custom",
+        "parser_variant": "pipe",
+        "cap": 96
+      },
+      {
+        "scenario_id": "a7_c0031",
+        "mode": "duo",
+        "genre": "daily",
+        "format": "ndjson",
+        "parser_variant": "ndjson",
+        "cap": 48
+      },
+      {
+        "scenario_id": "a7_c0031",
+        "mode": "duo",
+        "genre": "daily",
+        "format": "ndjson",
+        "parser_variant": "ndjson",
+        "cap": 96
+      },
+      {
+        "scenario_id": "a7_c0031",
+        "mode": "duo",
+        "genre": "daily",
+        "format": "json_full",
+        "parser_variant": "json_full",
+        "cap": 48
+      },
+      {
+        "scenario_id": "a7_c0031",
+        "mode": "duo",
+        "genre": "daily",
+        "format": "json_full",
+        "parser_variant": "json_full",
+        "cap": 96
+      },
+      {
+        "scenario_id": "a7_c0063",
+        "mode": "duo",
+        "genre": "horror",
+        "format": "custom",
+        "parser_variant": "pipe",
+        "cap": 48
+      },
+      {
+        "scenario_id": "a7_c0063",
+        "mode": "duo",
+        "genre": "horror",
+        "format": "custom",
+        "parser_variant": "pipe",
+        "cap": 96
+      },
+      {
+        "scenario_id": "a7_c0063",
+        "mode": "duo",
+        "genre": "horror",
+        "format": "ndjson",
+        "parser_variant": "ndjson",
+        "cap": 48
+      },
+      {
+        "scenario_id": "a7_c0063",
+        "mode": "duo",
+        "genre": "horror",
+        "format": "ndjson",
+        "parser_variant": "ndjson",
+        "cap": 96
+      },
+      {
+        "scenario_id": "a7_c0063",
+        "mode": "duo",
+        "genre": "horror",
+        "format": "json_full",
+        "parser_variant": "json_full",
+        "cap": 48
+      },
+      {
+        "scenario_id": "a7_c0063",
+        "mode": "duo",
+        "genre": "horror",
+        "format": "json_full",
+        "parser_variant": "json_full",
+        "cap": 96
+      },
+      {
+        "scenario_id": "a7_c0074",
+        "mode": "single",
+        "genre": "horror",
+        "format": "custom",
+        "parser_variant": "pipe",
+        "cap": 48
+      },
+      {
+        "scenario_id": "a7_c0074",
+        "mode": "single",
+        "genre": "horror",
+        "format": "custom",
+        "parser_variant": "pipe",
+        "cap": 96
+      },
+      {
+        "scenario_id": "a7_c0074",
+        "mode": "single",
+        "genre": "horror",
+        "format": "ndjson",
+        "parser_variant": "ndjson",
+        "cap": 48
+      },
+      {
+        "scenario_id": "a7_c0074",
+        "mode": "single",
+        "genre": "horror",
+        "format": "ndjson",
+        "parser_variant": "ndjson",
+        "cap": 96
+      },
+      {
+        "scenario_id": "a7_c0074",
+        "mode": "single",
+        "genre": "horror",
+        "format": "json_full",
+        "parser_variant": "json_full",
+        "cap": 48
+      },
+      {
+        "scenario_id": "a7_c0074",
+        "mode": "single",
+        "genre": "horror",
+        "format": "json_full",
+        "parser_variant": "json_full",
+        "cap": 96
+      },
+      {
+        "scenario_id": "a7_c0080",
+        "mode": "single",
+        "genre": "survival",
+        "format": "custom",
+        "parser_variant": "pipe",
+        "cap": 48
+      },
+      {
+        "scenario_id": "a7_c0080",
+        "mode": "single",
+        "genre": "survival",
+        "format": "custom",
+        "parser_variant": "pipe",
+        "cap": 96
+      },
+      {
+        "scenario_id": "a7_c0080",
+        "mode": "single",
+        "genre": "survival",
+        "format": "ndjson",
+        "parser_variant": "ndjson",
+        "cap": 48
+      },
+      {
+        "scenario_id": "a7_c0080",
+        "mode": "single",
+        "genre": "survival",
+        "format": "ndjson",
+        "parser_variant": "ndjson",
+        "cap": 96
+      },
+      {
+        "scenario_id": "a7_c0080",
+        "mode": "single",
+        "genre": "survival",
+        "format": "json_full",
+        "parser_variant": "json_full",
+        "cap": 48
+      },
+      {
+        "scenario_id": "a7_c0080",
+        "mode": "single",
+        "genre": "survival",
+        "format": "json_full",
+        "parser_variant": "json_full",
+        "cap": 96
+      },
+      {
+        "scenario_id": "a7_c0082",
+        "mode": "single",
+        "genre": "puzzle",
+        "format": "custom",
+        "parser_variant": "pipe",
+        "cap": 48
+      },
+      {
+        "scenario_id": "a7_c0082",
+        "mode": "single",
+        "genre": "puzzle",
+        "format": "custom",
+        "parser_variant": "pipe",
+        "cap": 96
+      },
+      {
+        "scenario_id": "a7_c0082",
+        "mode": "single",
+        "genre": "puzzle",
+        "format": "ndjson",
+        "parser_variant": "ndjson",
+        "cap": 48
+      },
+      {
+        "scenario_id": "a7_c0082",
+        "mode": "single",
+        "genre": "puzzle",
+        "format": "ndjson",
+        "parser_variant": "ndjson",
+        "cap": 96
+      },
+      {
+        "scenario_id": "a7_c0082",
+        "mode": "single",
+        "genre": "puzzle",
+        "format": "json_full",
+        "parser_variant": "json_full",
+        "cap": 48
+      },
+      {
+        "scenario_id": "a7_c0082",
+        "mode": "single",
+        "genre": "puzzle",
+        "format": "json_full",
+        "parser_variant": "json_full",
+        "cap": 96
+      },
+      {
+        "scenario_id": "a7_c0095",
+        "mode": "duo",
+        "genre": "sports",
+        "format": "custom",
+        "parser_variant": "pipe",
+        "cap": 48
+      },
+      {
+        "scenario_id": "a7_c0095",
+        "mode": "duo",
+        "genre": "sports",
+        "format": "custom",
+        "parser_variant": "pipe",
+        "cap": 96
+      },
+      {
+        "scenario_id": "a7_c0095",
+        "mode": "duo",
+        "genre": "sports",
+        "format": "ndjson",
+        "parser_variant": "ndjson",
+        "cap": 48
+      },
+      {
+        "scenario_id": "a7_c0095",
+        "mode": "duo",
+        "genre": "sports",
+        "format": "ndjson",
+        "parser_variant": "ndjson",
+        "cap": 96
+      },
+      {
+        "scenario_id": "a7_c0095",
+        "mode": "duo",
+        "genre": "sports",
+        "format": "json_full",
+        "parser_variant": "json_full",
+        "cap": 48
+      },
+      {
+        "scenario_id": "a7_c0095",
+        "mode": "duo",
+        "genre": "sports",
+        "format": "json_full",
+        "parser_variant": "json_full",
+        "cap": 96
+      }
+    ],
+    "paid_api_calls_now": 0
+  },
+  "provenance_sha256": {
+    "stage_a7\\data\\deepseek_raw.jsonl": {
+      "exists": true,
+      "bytes": 1432239,
+      "sha256": "ff5d7e4282868568a83cbd6cc17dad3c408f9bc9ddeee10e5bb39753b08e1d3f"
+    },
+    "stage_a7\\data\\deepseek_extension.jsonl": {
+      "exists": true,
+      "bytes": 218621,
+      "sha256": "4303a3b1e16108c9eca9a7dc4738b1072179694ec0290cb0756caba4d9b12e1a"
+    },
+    "stage_a7\\data\\scenarios_a7.jsonl": {
+      "exists": true,
+      "bytes": 120716,
+      "sha256": "c0dfce8dc30f6cca15bcccba561b8fb2006b8d92b88571044fd50af900940d95"
+    },
+    "stage_a7\\data\\scenarios_a7_extension.jsonl": {
+      "exists": true,
+      "bytes": 35582,
+      "sha256": "8afb1a6a699aa616236fa3648dabe5bf14c6107ae3f19854db7c6ba9ff336456"
+    },
+    "stage_a7_2\\data\\deepseek_formats.jsonl": {
+      "exists": true,
+      "bytes": 73241,
+      "sha256": "0a85793326495e14362332519f90a514d56cf747dc9913474090864fd85da511"
+    },
+    "stage_a7_2\\data\\scenarios_a72_format.jsonl": {
+      "exists": true,
+      "bytes": 9710,
+      "sha256": "8d5d1f99d9bcf69346f6932e7fe8a61909b9df57ecf6208a1f3fd824c9fb196a"
+    },
+    "stage_a7_2\\data\\android_a72_parser_vectors.tsv": {
+      "exists": true,
+      "bytes": 164753,
+      "sha256": "da6da97a88143dfe19b4d380e869091b821d5d273473d3676c40f4732efc7e62"
+    },
+    "stage_a7_2\\data\\android_a72_user_cases.tsv": {
+      "exists": true,
+      "bytes": 3868,
+      "sha256": "10da973117d7d42a5ecb9e523678487b8817249b1a93c047f07d37ddff0e6e4e"
+    },
+    "stage_a7_2\\data\\official_pricing_20261223.json": {
+      "exists": true,
+      "bytes": 651,
+      "sha256": "22528887f040d429cdbd9318388710d414a827e82fa33227cbc982ccbfa09694"
+    }
+  },
+  "budget_policy": {
+    "gpuCapCu": 80,
+    "reserveMinCu": 30,
+    "tokenCap": 1000000000,
+    "paidApiUsd": 0,
+    "noAdditionalCuPurchase": true
+  }
+}

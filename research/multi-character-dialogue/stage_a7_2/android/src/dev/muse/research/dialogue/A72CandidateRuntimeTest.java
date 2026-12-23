@@ -65,7 +65,15 @@ public final class A72CandidateRuntimeTest {
         A72IncrementalParser incEnd = new A72IncrementalParser("stream_end", "duo");
         incEnd.feed("A|やあ\nEND\n");
         boolean endStops = incEnd.lines.size()==1 && incEnd.done;
-        boolean incrementalOk = partialBuffered && firstComplete && secondComplete && singleRejectsB && endStops;
+        A72IncrementalParser incFlush = new A72IncrementalParser("pipe", "duo");
+        incFlush.feed("A|いち\nB|に");
+        List<A7DialogueParser.DialogueLine> flushed = incFlush.flush();
+        boolean eofFlush = flushed.size()==1 && flushed.get(0).text.equals("に") && incFlush.lines.size()==2 && incFlush.error==null;
+        A72IncrementalParser incFlushEnd = new A72IncrementalParser("stream_end", "duo");
+        incFlushEnd.feed("A|いち\nEND");
+        List<A7DialogueParser.DialogueLine> flushedEnd = incFlushEnd.flush();
+        boolean eofFlushEnd = flushedEnd.isEmpty() && incFlushEnd.done && incFlushEnd.lines.size()==1 && incFlushEnd.error==null;
+        boolean incrementalOk = partialBuffered && firstComplete && secondComplete && singleRejectsB && endStops && eofFlush && eofFlushEnd;
 
         // user arbiter cases
         List<UCase> ucs = new ArrayList<>();
@@ -128,6 +136,8 @@ public final class A72CandidateRuntimeTest {
         sb.append("  \"incremental_first_complete_ok\": ").append(firstComplete).append(",\n");
         sb.append("  \"incremental_single_rejects_B\": ").append(singleRejectsB).append(",\n");
         sb.append("  \"incremental_end_marker_ok\": ").append(endStops).append(",\n");
+        sb.append("  \"incremental_eof_flush_ok\": ").append(eofFlush).append(",\n");
+        sb.append("  \"incremental_eof_flush_stream_end_ok\": ").append(eofFlushEnd).append(",\n");
         sb.append("  \"user_cases\": ").append(ucs.size()).append(",\n");
         sb.append("  \"user_classify_agree\": ").append(arbClassOk).append(",\n");
         sb.append("  \"user_decision_agree\": ").append(arbDecisionOk).append(",\n");

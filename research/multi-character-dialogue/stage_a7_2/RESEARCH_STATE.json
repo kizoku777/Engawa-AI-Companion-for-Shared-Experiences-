@@ -1,6 +1,6 @@
 {
   "schema": "engawa-stage-a7_2-research-state-v1",
-  "updated": "2026-12-23T12:48:35",
+  "updated": "2026-12-23T13:05:21",
   "stage": "stage_a7_2",
   "branch": "research/multi-character-dialogue",
   "status": "researching_unvalidated",
@@ -205,6 +205,105 @@
       "pairs": 60,
       "rated": 0,
       "status": "UNVALIDATED"
+    },
+    "a4_e2_wire_latency_g18": {
+      "status": "CPU_ONLY_REPLAY_AND_MOCK_COMPLETE_LIVE_API_UNVERIFIED",
+      "g18_achieved": false,
+      "evidence_labels": {
+        "replay": "CLIENT_SIDE_CPU_OVERHEAD_ONLY_NOT_GENERATION_SPEED",
+        "mock": "MOCK_ONLY_NOT_LIVE_EVIDENCE",
+        "api": "GATED_NOT_EXECUTED_OWNER_APPROVAL_REQUIRED",
+        "quality": "UNVALIDATED_NO_RATERS_NO_JUDGE"
+      },
+      "wire_00": {
+        "configs_primary": 840,
+        "pilot1_calls": 48,
+        "no_new_generation": true
+      },
+      "replay_01": {
+        "a7_rows": 920,
+        "a72_format_rows": 48,
+        "android_vectors": 145,
+        "user_cases": 45,
+        "strict_equiv": 968,
+        "strict_equiv_n": 968,
+        "vector_parser_agree": 145,
+        "user_priority_decision_agree": 45,
+        "format_incremental_equiv_rate": 1.0,
+        "a7_client_total_p50_p95_p99_ms": [
+          0.0202,
+          0.0428,
+          0.0656
+        ],
+        "a7_parse_p50_p95_p99_ms": [
+          0.0078,
+          0.0137,
+          0.0203
+        ],
+        "a7_display_window_p50_p95_p99_ms": [
+          564.0,
+          1008.0,
+          1092.0
+        ],
+        "cap96_strict_success_a7": 0.0609,
+        "cap96_hit_cap_inferred_a7": 769,
+        "cap96_hit_cap_output_only_diag_a7": 137,
+        "format48_first_emit_chunk_median": {
+          "custom": 2.0,
+          "json_full": 13.5,
+          "json_min": 11,
+          "ndjson": 4,
+          "quote": 2.5,
+          "stream_end": 2.0
+        },
+        "note": "Host-Python client CPU only; NOT generation speed or API latency."
+      },
+      "mock_02": {
+        "cases_passed": 11,
+        "cases_total": 11,
+        "mock_requests": 8,
+        "paid_api_calls": 0,
+        "paid_api_usd": 0.0,
+        "label": "MOCK_ONLY_NOT_LIVE_EVIDENCE"
+      },
+      "api_01": {
+        "status": "GATED_NOT_EXECUTED_OWNER_APPROVAL_REQUIRED",
+        "calls_planned": 48,
+        "budget_cap_jpy": 10.0,
+        "worst_case_estimate_jpy": 1.8928,
+        "paid_api_calls": 0,
+        "paid_api_usd": 0.0
+      },
+      "qual_03": {
+        "status": "UNVALIDATED_NO_RATERS_NO_JUDGE",
+        "base_pairs": 60,
+        "speed_pairs_added": 13,
+        "pairs_total": 73,
+        "sheet48_items": 48,
+        "strict_displayable": 34,
+        "human_raters": 0,
+        "judge_calls": 0,
+        "acceptability_claim": false
+      },
+      "android_host_jvm": {
+        "parser_agree": 145,
+        "vectors": 145,
+        "user_cases_agree": 45,
+        "incremental_eof_flush_ok": true,
+        "device_e2e": "UNVERIFIED"
+      },
+      "adapter_fixes": [
+        "incremental final-line EOF flush (no trailing newline) Python+Java",
+        "timeout preserves partial TTFT/first-utterance instrumentation",
+        "HTTPError safe close",
+        "base_url injection for local mock only"
+      ],
+      "budgets": {
+        "gpu_used_cu_this_cycle": 0,
+        "token_new_this_cycle": 0,
+        "paid_api_calls": 0,
+        "paid_api_usd": 0.0
+      }
     }
   },
   "budgets": {
@@ -219,7 +318,8 @@
     "a72_tokens": 389326,
     "paid_api_calls": 0,
     "paid_api_usd": 0,
-    "additional_cu_purchase": false
+    "additional_cu_purchase": false,
+    "a4_e2_new_tokens": 0
   },
   "artifacts": [
     "README.md",
@@ -248,7 +348,19 @@
     "results/",
     "scripts/",
     "android/",
-    "tests/"
+    "tests/",
+    "A4_E2_WIRE_LATENCY_REPORT.md",
+    "A4_E2_QUAL_03_ROUTING.md",
+    "results/a4_e2/A4_E2_WIRE_MATRIX.json",
+    "results/a4_e2/A4_E2_WIRE_CONFIGS.csv",
+    "results/a4_e2/A4_E2_REPLAY_01.json",
+    "results/a4_e2/A4_E2_REPLAY_01_METHOD_CAP.csv",
+    "results/a4_e2/A4_E2_MOCK_02.json",
+    "results/a4_e2/A4_E2_API_01_PLAN.json",
+    "results/a4_e2/A4_E2_QUAL_03.json",
+    "HUMAN_BLIND_EVALUATION/SPEED_CANDIDATES/speed_candidates_sheet_48.csv",
+    "HUMAN_BLIND_EVALUATION/SPEED_CANDIDATES/blind_key_48.json",
+    "HUMAN_BLIND_EVALUATION/SPEED_CANDIDATES/JUDGE_PROTOCOL.md"
   ],
   "unverified": [
     "direct DeepSeek API TTFT/full/usage/cache/billing (0 paid calls; adapter dry-run tested)",
@@ -260,6 +372,7 @@
     "A6 human commentary data (rights hold)"
   ],
   "next_priorities": [
+    "A4-E2 G18: owner approval for direct API Pilot1 (<=10 JPY; A4_E2_API_01_PLAN.json, 48 calls, off-peak); CPU replay/mock done, live T3->T7 UNVERIFIED",
     "Combine U/user-priority + line format + one retry + prompt head fix to approach format 99.5% and P1 response 98%",
     "Owner approval for direct API Pilot1<=10JPY using adapter; measure real TTFT/usage/cache/billing",
     "Human evaluation of 60 blind pairs + Antigravity Neon independent judge",
