@@ -1,6 +1,6 @@
 {
   "schema": "engawa-multi-character-dialogue-research-state-v2",
-  "updated": "2026-12-22T08:37:04.425Z",
+  "updated": "2026-12-23T11:15:08+09:00",
   "branch": "research/multi-character-dialogue",
   "base_commit_stage_a2": "a99c234540043fbd2ea1735bfc6a40ebbf3228a8",
   "stage_a2_commit": "a99c234540043fbd2ea1735bfc6a40ebbf3228a8",
@@ -35,8 +35,8 @@
     ],
     "v2": true,
     "file": "~/.t3/workflows/engawa-autonomous-research.ts",
-    "lastRun": "45f1ac9e5be23fdff60b12888d0d2f30",
-    "lastCycle": 3
+    "lastRun": "79ddad7923f7ceda76e87f89b30306d2",
+    "lastCycle": 19
   },
   "budget": {
     "gpu_cap_total_cu": 80,
@@ -147,7 +147,9 @@
     "A4-E1 GPU execution blocked: T4 14.56GiB OOM at batch12 and bf16 compute emulation extremely slow; L4 allocation hung twice >150s; 0 outputs, 0.36 CU spent; retry with L4 or T4 fp16 when available."
   ],
   "next_priority": [
-    "1) Keep G3 status as RESEARCHING (not achieved). Do not merge the uncommitted retry worktree as-is: revert canonical ledger edits inside the feature branch, and either fix the two a4_g3_cpu_retry.py bugs (keep generation slot busy until duration_ms or model realistic single-event decode time; separate screen_epoch from user_interrupt_epoch) or consolidate onto the already-committed t3/a4-realtime-replay-streaming (b6f5181) codebase rather than duplicating CPU trace replays. 2) Restore git remote access / worktree provisioning so primary research cycles do not fail on fetchRemote. 3) Advance G3 past simulation by executing a real bounded streaming + immediate-cancel + user-reply-protected runtime run (A4-RT-REAL-002 on L4 GPU when available, or a provisioned small quantized CPU model) with timestamped TTFT, end-to-end reply latency, cancel-ack latency, display-gap distribution, and stale-epoch tags measured separately from total generation duration."
+    "Stage A7 G19: DeepSeek actual single/duo generation (isolated OpenCode Go sessions), early samples -> pilot 100 scenes A-H -> prompt/format/API efficiency eval",
+    "GPU M1-M9 lightweight on-device judgment models baseline comparison (existing gate/PSD models); no local Qwen speed replacement",
+    "Direct DeepSeek API latency/cost/cache/Android E2E: BLOCKED pending separate approval; A6 data rights hold"
   ],
   "artifact_index": {
     "stage_a3": "research/multi-character-dialogue/stage_a3/README_STAGE_A3.md",
@@ -182,5 +184,10 @@
   },
   "current_findings": [
     "CPU-only A3 realtime diagnostics: game topic-loop ratio 0.8571 (socks/key/treasure/door) vs screen-word ratio 0.0952; consecutive bigram overlap mean 0.158; explicit user-response latency n=9 mean 36.89s median 38.13 max 99.17s; stale pre-reply lines mean 0.86 max 4."
-  ]
+  ],
+  "deepseek_first_policy": {
+    "file": "DEEPSEEK_FIRST_RESEARCH_POLICY.md",
+    "started_jst": "2026-12-23T11:15:08+09:00",
+    "status": "ACTIVE"
+  }
 }

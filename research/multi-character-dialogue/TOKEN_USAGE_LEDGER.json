@@ -1,6 +1,6 @@
 {
   "schema": "engawa-token-usage-ledger-v1",
-  "updated": "2026-12-22T20:20:00.000Z",
+  "updated": "2026-12-23T11:22:00+09:00",
   "branch": "research/multi-character-dialogue",
   "budget": {
     "research_token_cap": 1000000000,
@@ -28,8 +28,8 @@
         "independent judge tokens (run_a3_judge.py not instrumented)"
       ]
     },
-    "total_measured_tokens": 4488138,
-    "remaining_measured_tokens": 995511862,
+    "total_measured_tokens": 5965151,
+    "remaining_measured_tokens": 994034849,
     "training_epoch_tokens": 0,
     "note": "Stage A2 carry-over from instruction; A3 measured from JSONL logs. Judge tokens and overwritten initial lookahead run not counted; no epoch repetition/double count.",
     "stage_a4_measured_tokens": 0,
@@ -123,5 +123,18 @@
       }
     },
     "note": "actual owned L4 GPU run; latency rows count full prompt tokens conservatively even with prefix cache; judge tokens included; measured only."
+  },
+  "stage_a4_lat002_repeat_runs": {
+    "runs": 7,
+    "tokens_in": 1173634,
+    "tokens_out": 70952,
+    "total": 1244586,
+    "note": "7 repeated focused A4-LAT-002 runs overnight; operational duplicate waste; counted conservatively as measured tokens."
+  },
+  "stage_a7_deepseek_pilot": {
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "generations": 96,
+    "tokens_total": 232427,
+    "note": "OpenCode Go step_finish accounted input+output+reasoning; initial pilot before retries/full; research-only outputs; direct API $0."
   }
 }

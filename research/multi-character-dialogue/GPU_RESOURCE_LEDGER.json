@@ -1,6 +1,6 @@
 {
   "schema": "engawa-gpu-resource-ledger-v1",
-  "updated": "2026-12-22T20:20:00.000Z",
+  "updated": "2026-12-23T02:20:00.000Z",
   "branch": "research/multi-character-dialogue",
   "budget": {
     "gpu_cu_total_cap": 80,
@@ -17,8 +17,8 @@
   "usage": {
     "stage_a2_cu": 7.89,
     "stage_a3_cu": 4.21,
-    "total_used_cu": 23.76,
-    "remaining_cu": 56.24,
+    "total_used_cu": 30.25,
+    "remaining_cu": 49.75,
     "stage_a3_breakdown": [
       {
         "token": "a3a+a3b teacher/judge",
@@ -39,7 +39,7 @@
     "stage_a4_cu_attempted": 0.36,
     "stage_a4_e1_gpu_cu": 1.29,
     "stage_a4_latency_gpu_cu": 2.83,
-    "owned_cu_total": 17.02,
+    "owned_cu_total": 23.51,
     "account_wide_conservative_note": "total_used_cu=23.76 includes 14.19 owned before + 2.83 owned L4 run + 1.82 concurrent other-session usage already in prior 16.01 + 4.92 concurrent other-session usage 23:25-04:09; satisfies simultaneous-usage-inclusive 80 CU cap conservatively.",
     "stage_a4_latency_run": {
       "run_id": "lat_20261223_040930",
@@ -55,15 +55,17 @@
       "bug": "worker probe truncated DONE.json to 12000 chars (actual 20849) so DONE was not detected until 55-min hard timeout; fixed in a4_gpu_worker.py (full DONE up to 300000 chars; download judge_results.jsonl/speculative_probe.json).",
       "status": "completed_and_stopped",
       "targets_met": false
-    }
+    },
+    "stage_a4_lat002_repeat_runs_cu": 6.49,
+    "note_overnight_repeats": "Worker/scout were resumed after A4-LAT-001 without pausing on completion; worker reran A4-LAT-002 plan 7 times (06:09-09:56 JST) on owned L4 sessions. Balance 247.31->240.82 (6.49 CU); all counted conservatively; scout/worker paused 11:00 JST; no active sessions. Latest run summary: 1.7B custom strict 27.5%, first P50 ~999ms, full P95 ~2601ms, <=3s 97.5-100%; 4B custom strict 55%, first P50 ~1200ms, full P95 ~3800ms; Qwen2.5-7B judge parse 100% score 3.294."
   },
   "current_balance": {
-    "balance_cu": 247.31,
+    "balance_cu": 240.82,
     "rate_cu_per_hr": 0.0,
     "active_assignments": 0,
     "sessions": [],
     "reserve_ok": true,
-    "verified_at_jst": "2026-12-22T20:20:00.000Z"
+    "verified_at_jst": "2026-12-23T02:20:00.000Z"
   },
   "paid_api": {
     "calls": 0,

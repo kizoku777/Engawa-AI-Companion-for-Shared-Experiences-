@@ -1,6 +1,6 @@
 {
   "schema": "engawa-goal-registry-v1",
-  "updated": "2026-12-23T05:20:00+09:00",
+  "updated": "2026-12-23T11:22:00+09:00",
   "branch": "research/multi-character-dialogue",
   "base_commit": "aa8073f73dda28f78c8db049116c9b6f2c671ed0",
   "status_values": [
@@ -23,6 +23,46 @@
     "main_merge_allowed": false
   },
   "goals": [
+    {
+      "id": "G19",
+      "title": "DeepSeek-first real-time companion conversation research (Stage A7)",
+      "status": "RESEARCHING",
+      "priority": "TOP",
+      "owner": "Stage A7 DeepSeek-first dialogue research",
+      "achievement_criteria": "Using T3/OpenCode Go opencode-go/deepseek-v4.1-flash in isolated conversation-only sessions (no dev/tool/repo/history contamination), generate actual Japanese single and duo dialogue/game commentary across shared observed-only scenes, compare prompt methods A-H and output formats/caps, preserve early inspectable samples, evaluate strict parse/semantic completeness/screen grounding/user reply/repetition/humor/persona/memory with independent/rule/human levels separated, measure API call/token efficiency and T3/OpenCode wall time (not direct API speed), and keep final 2-3s product target UNVERIFIED until direct DeepSeek API is separately approved. GPU only for M1-M9 lightweight judgment/control model comparisons/learning on device-available features with existing baselines; no additional API; adopt only on improvement. A6 data held pending rights; no paid API/main merge.",
+      "current_measurement": "Stage A7 pilot 12 scenes x A-H = 96 isolated OpenCode Go DeepSeek generations completed and evaluated (232,427 accounted tokens): strict parse 58/96 initially (60.4%), timeouts 8/96, empty_output/meta failures; rule score best D 63.42, G 61.92, E 57.67, A 57.17; duo D/G/H strict 83.3%, both speakers 83.3%, score ~77-80; single A strict 83.3%, score 82.0, B 77.17. Early real samples saved in stage_a7/results/SAMPLE_DIALOGUES.md. Direct DeepSeek API 0 calls/$0 (BLOCKED/UNVERIFIED); human/independent judge 0 (UNVERIFIED). Retry of failures + 100-scene full A-H run in progress (background).",
+      "comparison_baseline": "A4-LAT-001/002 local Qwen3-4B/1.7B 4bit L4 baselines (negative overall targets; custom format partial); A3/A6 prompt styles; existing spontaneous speech gate and PSD emotion models (Method F) for M1-M9 baselines.",
+      "evidence_files": [
+        "DEEPSEEK_FIRST_RESEARCH_POLICY.md",
+        "stage_a7/scripts/generate_deepseek.py",
+        "stage_a7/scripts/prompts_a7.py",
+        "stage_a7/scripts/scenarios_a7.py",
+        "stage_a7/scripts/evaluate_a7.py",
+        "stage_a7/SAMPLE_DIALOGUES.md",
+        "stage_a7/results/a7_metrics.json",
+        "stage_a7/results/SAMPLE_DIALOGUES.md",
+        "stage_a7/MODEL_COMPARISON.csv",
+        "stage_a7/FAILURE_CASES.json",
+        "stage_a7/DEEPSEEK_EXPERIMENT_REPORT.md",
+        "stage_a7/DEEPSEEK_TERMS_CHECK.md",
+        "stage_a7/FINAL_REPORT.md",
+        "stage_a7/data/scenarios_a7.jsonl"
+      ],
+      "unresolved_problems": [
+        "OpenCode Go wall time includes agent/server overhead and ~3k-token system context; direct DeepSeek API latency, usage billing, cache hit/miss and Android E2E remain UNVERIFIED/BLOCKED pending separate approval.",
+        "Output training-use terms: OpenCode Terms say user owns Output and OpenCode Go paid endpoints block training-capable endpoints by default; third-party DeepSeek training/retention confirmation still to be documented before any training use (research-only for now).",
+        "Earlier overnight GPU worker reran A4-LAT-002 multiple times (06:09-09:56 runs) because scout/worker automations were restarted without completion stop; duplicate spend must be reconciled in GPU/TOKEN ledgers; scout/worker paused.",
+        "Stage A6 78 moco/sakuyou target mismatch hold remains; no additional A6 collection/training/adoption.",
+        "Human blind evaluation not yet run; independent Antigravity evaluation not yet wired for A7 outputs."
+      ],
+      "next_experiment": "Run early single/duo samples -> pilot 100 scenes A-H -> evaluate prompt/format/caps/API efficiency; then expand only promising methods; run Phase 5 API-efficiency simulations using observed logs (direct API usage unverified); build M1-M9 GPU lightweight-model comparison plan using existing baselines; prepare Android/Antigravity handoff. Do not replace DeepSeek with Qwen for production speed.",
+      "budget": {
+        "gpu_cu_cap": 80,
+        "reserve_min_cu": 30,
+        "token_cap": 1000000000,
+        "paid_api_usd": 0
+      }
+    },
     {
       "id": "G18",
       "title": "会話生成全体の2〜3秒以内高速化（最優先追加指令）",
@@ -613,5 +653,5 @@
       "note": "JVM debug path 867 tests pass; device BLOCKED"
     }
   ],
-  "updated_by": "A4-LAT-001 GPU measurement integration"
+  "updated_by": "Stage A7 DeepSeek-first directive"
 }
