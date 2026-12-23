@@ -1,0 +1,98 @@
+{
+  "schema": "engawa-a8-android-mlp-weights-v1",
+  "input_dim": 24,
+  "hidden1": 64,
+  "hidden2": 64,
+  "heads": [
+    {
+      "task": "T01_speak_now",
+      "classes": 2
+    },
+    {
+      "task": "T02_observe_silent",
+      "classes": 3
+    },
+    {
+      "task": "T03_nonverbal_only",
+      "classes": 2
+    },
+    {
+      "task": "T04_user_direct_question",
+      "classes": 2
+    },
+    {
+      "task": "T05_user_type",
+      "classes": 6
+    },
+    {
+      "task": "T06_backchannel_or_interrupt",
+      "classes": 3
+    },
+    {
+      "task": "T07_screen_important",
+      "classes": 2
+    },
+    {
+      "task": "T08_utterance_grounded",
+      "classes": 2
+    },
+    {
+      "task": "T09_lookahead_valid",
+      "classes": 2
+    },
+    {
+      "task": "T10_api_call_needed",
+      "classes": 2
+    },
+    {
+      "task": "T11_batch_size",
+      "classes": 7
+    },
+    {
+      "task": "T12_memory_use",
+      "classes": 2
+    },
+    {
+      "task": "T13_memory_relevance",
+      "classes": 3
+    },
+    {
+      "task": "T14_emotion_consistency",
+      "classes": 2
+    },
+    {
+      "task": "T15_joke_or_serious",
+      "classes": 3
+    },
+    {
+      "task": "T16_sarcasm_or_quote",
+      "classes": 4
+    },
+    {
+      "task": "T17_persona_fit",
+      "classes": 2
+    },
+    {
+      "task": "T18_return_to_topic",
+      "classes": 3
+    },
+    {
+      "task": "T19_repetition",
+      "classes": 2
+    },
+    {
+      "task": "T20_reaction_type",
+      "classes": 6
+    }
+  ],
+  "params": 9660,
+  "fp32_weights_bytes": 38640,
+  "int8_est_bytes": 10736,
+  "quantization": "per-output-row symmetric int8 weights + fp32 bias",
+  "eval_states": 50,
+  "task_predictions": 1000,
+  "fp32_accuracy": 0.617,
+  "int8_accuracy": 0.616,
+  "python_reference_file": "a8_mlp_vectors.tsv",
+  "weights_file": "mlp_h64_a8.weights.txt"
+}

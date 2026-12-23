@@ -1,0 +1,438 @@
+{
+  "schema": "engawa-a8-dataset-manifest-v1",
+  "created_jst": "2026-12-23T13:10:00+09:00",
+  "name": "Engawa Stage A8 self-authored synthetic Japanese companion-judgment dataset",
+  "license": "Project-authored synthetic research data (no third-party text; no personal data). Code public repo research license terms apply.",
+  "source": "deterministic generator stage_a8_gpu/scripts/a8_data.py (seeds 88001-88103); no DeepSeek generations, no A6 human commentary data, no OSS corpus",
+  "num_tasks": 20,
+  "tasks": [
+    {
+      "id": "T01_speak_now",
+      "instruction": "今、キャラクターは話すべきか？ SPEAK か SILENT で答えよ。",
+      "labels": [
+        "SPEAK",
+        "SILENT"
+      ]
+    },
+    {
+      "id": "T02_observe_silent",
+      "instruction": "行動は SPEAK / REACT / SILENT のどれか？",
+      "labels": [
+        "SPEAK",
+        "REACT",
+        "SILENT"
+      ]
+    },
+    {
+      "id": "T03_nonverbal_only",
+      "instruction": "表情・しぐさだけの非言語反応が適切か？ REACT か NONE で答えよ。",
+      "labels": [
+        "REACT",
+        "NONE"
+      ]
+    },
+    {
+      "id": "T04_user_direct_question",
+      "instruction": "ユーザーはキャラクターへ直接質問・呼びかけをしているか？ YES か NO。",
+      "labels": [
+        "YES",
+        "NO"
+      ]
+    },
+    {
+      "id": "T05_user_type",
+      "instruction": "ユーザー発言の種別を direct_question / self_talk / backchannel / ambient / stop_request / correction から選べ。",
+      "labels": [
+        "direct_question",
+        "self_talk",
+        "backchannel",
+        "ambient",
+        "stop_request",
+        "correction"
+      ]
+    },
+    {
+      "id": "T06_backchannel_or_interrupt",
+      "instruction": "ユーザー発言は BACKCHANNEL / INTERRUPT / NONE のどれか？",
+      "labels": [
+        "BACKCHANNEL",
+        "INTERRUPT",
+        "NONE"
+      ]
+    },
+    {
+      "id": "T07_screen_important",
+      "instruction": "今の画面変化は重要か？ YES か NO。",
+      "labels": [
+        "YES",
+        "NO"
+      ]
+    },
+    {
+      "id": "T08_utterance_grounded",
+      "instruction": "候補発言は現在の画面・出来事に整合しているか？ YES か NO。",
+      "labels": [
+        "YES",
+        "NO"
+      ]
+    },
+    {
+      "id": "T09_lookahead_valid",
+      "instruction": "保留中の先読み発言はまだ有効か？ KEEP か CANCEL。",
+      "labels": [
+        "KEEP",
+        "CANCEL"
+      ]
+    },
+    {
+      "id": "T10_api_call_needed",
+      "instruction": "今、DeepSeek APIの新規呼び出しが必要か？ CALL か NO_CALL。",
+      "labels": [
+        "CALL",
+        "NO_CALL"
+      ]
+    },
+    {
+      "id": "T11_batch_size",
+      "instruction": "今回のAPIで生成する推奨発言数は 0/1/2/3/4/6/8 のどれか？",
+      "labels": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "6",
+        "8"
+      ]
+    },
+    {
+      "id": "T12_memory_use",
+      "instruction": "共有記憶を今回の発言に使うべきか？ USE か NO_USE。",
+      "labels": [
+        "USE",
+        "NO_USE"
+      ]
+    },
+    {
+      "id": "T13_memory_relevance",
+      "instruction": "提示した記憶の関連性は HIGH / LOW / NONE のどれか？",
+      "labels": [
+        "HIGH",
+        "LOW",
+        "NONE"
+      ]
+    },
+    {
+      "id": "T14_emotion_consistency",
+      "instruction": "候補発言は現在の感情状態と整合しているか？ CONSISTENT か INCONSISTENT。",
+      "labels": [
+        "CONSISTENT",
+        "INCONSISTENT"
+      ]
+    },
+    {
+      "id": "T15_joke_or_serious",
+      "instruction": "候補発言は JOKE / SERIOUS / UNSURE のどれか？",
+      "labels": [
+        "JOKE",
+        "SERIOUS",
+        "UNSURE"
+      ]
+    },
+    {
+      "id": "T16_sarcasm_or_quote",
+      "instruction": "候補発言の表現は LITERAL / SARCASM / NEGATION / QUOTE のどれか？",
+      "labels": [
+        "LITERAL",
+        "SARCASM",
+        "NEGATION",
+        "QUOTE"
+      ]
+    },
+    {
+      "id": "T17_persona_fit",
+      "instruction": "候補発言はキャラクターの人格・口調に合うか？ FIT か UNFIT。",
+      "labels": [
+        "FIT",
+        "UNFIT"
+      ]
+    },
+    {
+      "id": "T18_return_to_topic",
+      "instruction": "割込み後に元の話題へ戻すべきか？ RETURN / STAY / NONE。",
+      "labels": [
+        "RETURN",
+        "STAY",
+        "NONE"
+      ]
+    },
+    {
+      "id": "T19_repetition",
+      "instruction": "候補発言は同じ話題・同じ表現の繰り返しか？ REPEAT か NEW。",
+      "labels": [
+        "REPEAT",
+        "NEW"
+      ]
+    },
+    {
+      "id": "T20_reaction_type",
+      "instruction": "最も適切な短い相槌の型は SURPRISE / AGREE / EMPATHY / TEASE / QUESTION / CALM のどれか？",
+      "labels": [
+        "SURPRISE",
+        "AGREE",
+        "EMPATHY",
+        "TEASE",
+        "QUESTION",
+        "CALM"
+      ]
+    }
+  ],
+  "feature_dim": 24,
+  "feature_names": [
+    "user_present",
+    "question_cue",
+    "call_cue",
+    "stop_cue",
+    "correction_cue",
+    "ambient_cue",
+    "backchannel_cue",
+    "screen_high_proxy",
+    "screen_low_proxy",
+    "screen_event_len_norm",
+    "screen_word_overlap",
+    "history_overlap",
+    "memory_overlap",
+    "memory_present",
+    "candidate_len_norm",
+    "candidate_long",
+    "assistant_style_cue",
+    "expressive_cue",
+    "emotion_arousal",
+    "emotion_valence",
+    "persona_energy",
+    "random_proxy",
+    "novelty_proxy",
+    "screen_mismatch_proxy"
+  ],
+  "scales": {
+    "Pilot": {
+      "states": 100,
+      "task_samples": 2000,
+      "sha256_task_stream": "03911bc11ff3629245f5a233d0667837a2ba45c43e583f76c70c5b4817c02248"
+    },
+    "Stage1": {
+      "states": 500,
+      "task_samples": 10000,
+      "sha256_task_stream": "e36220985f27eb3062fbcc9656c66d403c1a4fa85076db28ebffb70a57603bfd"
+    },
+    "Stage2": {
+      "states": 2500,
+      "task_samples": 50000,
+      "sha256_task_stream": "baea73c1e42eee163f611fa93d44ecba39c4abd777d8c0b161ce003b7c457550"
+    },
+    "Stage3": {
+      "states": 5000,
+      "task_samples": 100000,
+      "sha256_task_stream": "1a4c0c309d2f912e94f5513b7940af4ed9217b17146c24d4ff5413c27e40b404"
+    },
+    "Stage4": {
+      "states": 15000,
+      "task_samples": 300000,
+      "sha256_task_stream": "7e95e0fadb684494121490c38610f881303920dc7ce3d59a7b1c5e07355ff82e"
+    }
+  },
+  "staged_counts": {
+    "Pilot": 2000,
+    "Stage1": 10000,
+    "Stage2": 50000,
+    "Stage3": 100000,
+    "Stage4": 300000
+  },
+  "files": {
+    "a8_pilot_2000.jsonl": {
+      "rows": 2000,
+      "bytes": 2667694
+    },
+    "a8_train_10k.jsonl": {
+      "rows": 10000,
+      "bytes": 13337879
+    },
+    "a8_test_iid_2000.jsonl": {
+      "rows": 2000,
+      "bytes": 2649242
+    },
+    "a8_test_ood_2000.jsonl": {
+      "rows": 2000,
+      "bytes": 2865832
+    },
+    "a8_fewshot_20.jsonl": {
+      "rows": 20,
+      "bytes": 25787
+    },
+    "a8_reward_pairs_sample.jsonl": {
+      "rows": 800,
+      "bytes": 724184
+    }
+  },
+  "split_policy": {
+    "train": "seed 88001, IID genres, template families 0-5",
+    "iid_test": "seed 88002, same genres, separate states",
+    "ood_test": "seed 88003, unseen genres ['horror_unseen', 'simulation_unseen', 'strategy_unseen'], OOD template families",
+    "no_state_or_template_overlap": true
+  },
+  "task_label_distribution_train_5000states": {
+    "T01_speak_now": {
+      "SILENT": 2314,
+      "SPEAK": 2686
+    },
+    "T02_observe_silent": {
+      "SILENT": 1485,
+      "SPEAK": 2686,
+      "REACT": 829
+    },
+    "T03_nonverbal_only": {
+      "REACT": 1089,
+      "NONE": 3911
+    },
+    "T04_user_direct_question": {
+      "NO": 3969,
+      "YES": 1031
+    },
+    "T05_user_type": {
+      "self_talk": 987,
+      "direct_question": 1031,
+      "backchannel": 1475,
+      "correction": 504,
+      "ambient": 479,
+      "stop_request": 524
+    },
+    "T06_backchannel_or_interrupt": {
+      "NONE": 1466,
+      "INTERRUPT": 2059,
+      "BACKCHANNEL": 1475
+    },
+    "T07_screen_important": {
+      "NO": 3518,
+      "YES": 1482
+    },
+    "T08_utterance_grounded": {
+      "NO": 1927,
+      "YES": 3073
+    },
+    "T09_lookahead_valid": {
+      "CANCEL": 1752,
+      "KEEP": 3248
+    },
+    "T10_api_call_needed": {
+      "NO_CALL": 2314,
+      "CALL": 2686
+    },
+    "T11_batch_size": {
+      "0": 2314,
+      "1": 1327,
+      "2": 1183,
+      "3": 78,
+      "4": 98
+    },
+    "T12_memory_use": {
+      "NO_USE": 4446,
+      "USE": 554
+    },
+    "T13_memory_relevance": {
+      "LOW": 1827,
+      "NONE": 1262,
+      "HIGH": 1911
+    },
+    "T14_emotion_consistency": {
+      "CONSISTENT": 3494,
+      "INCONSISTENT": 1506
+    },
+    "T15_joke_or_serious": {
+      "SERIOUS": 2256,
+      "UNSURE": 987,
+      "JOKE": 1757
+    },
+    "T16_sarcasm_or_quote": {
+      "LITERAL": 1944,
+      "NEGATION": 982,
+      "SARCASM": 1246,
+      "QUOTE": 828
+    },
+    "T17_persona_fit": {
+      "FIT": 3510,
+      "UNFIT": 1490
+    },
+    "T18_return_to_topic": {
+      "RETURN": 2423,
+      "STAY": 1533,
+      "NONE": 1044
+    },
+    "T19_repetition": {
+      "REPEAT": 1369,
+      "NEW": 3631
+    },
+    "T20_reaction_type": {
+      "TEASE": 806,
+      "QUESTION": 825,
+      "EMPATHY": 845,
+      "AGREE": 846,
+      "SURPRISE": 858,
+      "CALM": 820
+    }
+  },
+  "genre_distribution_train_5000states": {
+    "rpg": 432,
+    "streaming": 455,
+    "anime": 462,
+    "study": 507,
+    "cooking": 452,
+    "action": 441,
+    "puzzle": 463,
+    "sns": 471,
+    "daily": 431,
+    "reading": 440,
+    "sports": 446
+  },
+  "ood_genre_distribution": {
+    "simulation_unseen": 35,
+    "strategy_unseen": 29,
+    "horror_unseen": 36
+  },
+  "leakage_audit": {
+    "state_id_overlap": {
+      "train_iid": 0,
+      "train_ood": 0,
+      "iid_ood": 0
+    },
+    "ood_genre_overlap_with_train": [],
+    "control_token_in_state_text": 0,
+    "future_info_fields_present": false,
+    "note": "OOD split uses unseen genres + unseen template family ids; task instructions contain label option words by design."
+  },
+  "reward_pairs": {
+    "negative_types": [
+      "explains_joke",
+      "funny_off_screen",
+      "grammar_ok_unfunny",
+      "ignores_emotion",
+      "ignores_user_question",
+      "persona_mismatch",
+      "random_unrelated",
+      "reexplains_known",
+      "repeats_topic"
+    ],
+    "train_pairs_saved": 200,
+    "eval_iid_saved": 300,
+    "eval_ood_saved": 300,
+    "train_full_generator_count": 6000,
+    "generator_seeds": {
+      "train": 88101,
+      "eval_iid": 88102,
+      "eval_ood": 88103
+    }
+  },
+  "held_out_external_material": [
+    "Stage A7/A7.2 actual DeepSeek generations (evaluation-only per DEEPSEEK_TERMS_CHECK; not used for A8 training)",
+    "Stage A6 human-authored commentary data (rights confirmation pending; not used)"
+  ]
+}

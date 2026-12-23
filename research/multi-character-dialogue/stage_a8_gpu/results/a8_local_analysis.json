@@ -1,0 +1,448 @@
+{
+  "schema": "engawa-a8-local-analysis-v1",
+  "token_model": {
+    "a": 1368.6,
+    "b": 137.5,
+    "n_fit": null,
+    "source": "stage_a7_2 a7_extra api_optimization.batch_token_model"
+  },
+  "note": "All policy/schedule savings are simulations; no paid DeepSeek API calls; on-device measured only on T4/Colab CPU host, not Motorola edge 40.",
+  "api_invocation_policy_sim": {
+    "baseline_always_call_fixed4": {
+      "calls": 50,
+      "tokens": 95930.0,
+      "call_rate": 1.0,
+      "explicit_question_api_coverage": 1.0
+    },
+    "learned_gate": {
+      "policy": "encoder_gate_T10_pred_with_T11_batch",
+      "states": 50,
+      "calls": 6,
+      "call_rate": 0.12,
+      "tokens": 9036.6,
+      "tokens_per_state": 180.7,
+      "true_user_question_states": 12,
+      "true_user_questions_api_called": 1,
+      "explicit_question_api_coverage": 0.0833,
+      "by_split": {
+        "iid": {
+          "states": 25,
+          "calls": 5,
+          "call_rate": 0.2,
+          "tokens": 7530.5
+        },
+        "ood": {
+          "states": 25,
+          "calls": 1,
+          "call_rate": 0.04,
+          "tokens": 1506.1
+        }
+      },
+      "call_reduction_vs_fixed4": 0.88,
+      "token_reduction_vs_fixed4": 0.9058
+    },
+    "threshold_fallback_sweep": [
+      {
+        "policy": "encoder_gate_plus_fallback_conf_lt_0.55",
+        "states": 50,
+        "calls": 11,
+        "call_rate": 0.22,
+        "tokens": 16567.1,
+        "tokens_per_state": 331.3,
+        "true_user_question_states": 12,
+        "true_user_questions_api_called": 3,
+        "explicit_question_api_coverage": 0.25,
+        "by_split": {
+          "iid": {
+            "states": 25,
+            "calls": 10,
+            "call_rate": 0.4,
+            "tokens": 15061.0
+          },
+          "ood": {
+            "states": 25,
+            "calls": 1,
+            "call_rate": 0.04,
+            "tokens": 1506.1
+          }
+        },
+        "fallback_calls": 5,
+        "call_reduction_vs_fixed4": 0.78,
+        "token_reduction_vs_fixed4": 0.8273
+      },
+      {
+        "policy": "encoder_gate_plus_fallback_conf_lt_0.60",
+        "states": 50,
+        "calls": 50,
+        "call_rate": 1.0,
+        "tokens": 75305.0,
+        "tokens_per_state": 1506.1,
+        "true_user_question_states": 12,
+        "true_user_questions_api_called": 12,
+        "explicit_question_api_coverage": 1.0,
+        "by_split": {
+          "iid": {
+            "states": 25,
+            "calls": 25,
+            "call_rate": 1.0,
+            "tokens": 37652.5
+          },
+          "ood": {
+            "states": 25,
+            "calls": 25,
+            "call_rate": 1.0,
+            "tokens": 37652.5
+          }
+        },
+        "fallback_calls": 44,
+        "call_reduction_vs_fixed4": 0.0,
+        "token_reduction_vs_fixed4": 0.215
+      },
+      {
+        "policy": "encoder_gate_plus_fallback_conf_lt_0.65",
+        "states": 50,
+        "calls": 50,
+        "call_rate": 1.0,
+        "tokens": 75305.0,
+        "tokens_per_state": 1506.1,
+        "true_user_question_states": 12,
+        "true_user_questions_api_called": 12,
+        "explicit_question_api_coverage": 1.0,
+        "by_split": {
+          "iid": {
+            "states": 25,
+            "calls": 25,
+            "call_rate": 1.0,
+            "tokens": 37652.5
+          },
+          "ood": {
+            "states": 25,
+            "calls": 25,
+            "call_rate": 1.0,
+            "tokens": 37652.5
+          }
+        },
+        "fallback_calls": 44,
+        "call_reduction_vs_fixed4": 0.0,
+        "token_reduction_vs_fixed4": 0.215
+      },
+      {
+        "policy": "encoder_gate_plus_fallback_conf_lt_0.70",
+        "states": 50,
+        "calls": 50,
+        "call_rate": 1.0,
+        "tokens": 75305.0,
+        "tokens_per_state": 1506.1,
+        "true_user_question_states": 12,
+        "true_user_questions_api_called": 12,
+        "explicit_question_api_coverage": 1.0,
+        "by_split": {
+          "iid": {
+            "states": 25,
+            "calls": 25,
+            "call_rate": 1.0,
+            "tokens": 37652.5
+          },
+          "ood": {
+            "states": 25,
+            "calls": 25,
+            "call_rate": 1.0,
+            "tokens": 37652.5
+          }
+        },
+        "fallback_calls": 44,
+        "call_reduction_vs_fixed4": 0.0,
+        "token_reduction_vs_fixed4": 0.215
+      },
+      {
+        "policy": "encoder_gate_plus_fallback_conf_lt_0.75",
+        "states": 50,
+        "calls": 50,
+        "call_rate": 1.0,
+        "tokens": 75305.0,
+        "tokens_per_state": 1506.1,
+        "true_user_question_states": 12,
+        "true_user_questions_api_called": 12,
+        "explicit_question_api_coverage": 1.0,
+        "by_split": {
+          "iid": {
+            "states": 25,
+            "calls": 25,
+            "call_rate": 1.0,
+            "tokens": 37652.5
+          },
+          "ood": {
+            "states": 25,
+            "calls": 25,
+            "call_rate": 1.0,
+            "tokens": 37652.5
+          }
+        },
+        "fallback_calls": 44,
+        "call_reduction_vs_fixed4": 0.0,
+        "token_reduction_vs_fixed4": 0.215
+      },
+      {
+        "policy": "encoder_gate_plus_fallback_conf_lt_0.80",
+        "states": 50,
+        "calls": 50,
+        "call_rate": 1.0,
+        "tokens": 75305.0,
+        "tokens_per_state": 1506.1,
+        "true_user_question_states": 12,
+        "true_user_questions_api_called": 12,
+        "explicit_question_api_coverage": 1.0,
+        "by_split": {
+          "iid": {
+            "states": 25,
+            "calls": 25,
+            "call_rate": 1.0,
+            "tokens": 37652.5
+          },
+          "ood": {
+            "states": 25,
+            "calls": 25,
+            "call_rate": 1.0,
+            "tokens": 37652.5
+          }
+        },
+        "fallback_calls": 44,
+        "call_reduction_vs_fixed4": 0.0,
+        "token_reduction_vs_fixed4": 0.215
+      },
+      {
+        "policy": "encoder_gate_plus_fallback_conf_lt_0.85",
+        "states": 50,
+        "calls": 50,
+        "call_rate": 1.0,
+        "tokens": 75305.0,
+        "tokens_per_state": 1506.1,
+        "true_user_question_states": 12,
+        "true_user_questions_api_called": 12,
+        "explicit_question_api_coverage": 1.0,
+        "by_split": {
+          "iid": {
+            "states": 25,
+            "calls": 25,
+            "call_rate": 1.0,
+            "tokens": 37652.5
+          },
+          "ood": {
+            "states": 25,
+            "calls": 25,
+            "call_rate": 1.0,
+            "tokens": 37652.5
+          }
+        },
+        "fallback_calls": 44,
+        "call_reduction_vs_fixed4": 0.0,
+        "token_reduction_vs_fixed4": 0.215
+      },
+      {
+        "policy": "encoder_gate_plus_fallback_conf_lt_0.90",
+        "states": 50,
+        "calls": 50,
+        "call_rate": 1.0,
+        "tokens": 75305.0,
+        "tokens_per_state": 1506.1,
+        "true_user_question_states": 12,
+        "true_user_questions_api_called": 12,
+        "explicit_question_api_coverage": 1.0,
+        "by_split": {
+          "iid": {
+            "states": 25,
+            "calls": 25,
+            "call_rate": 1.0,
+            "tokens": 37652.5
+          },
+          "ood": {
+            "states": 25,
+            "calls": 25,
+            "call_rate": 1.0,
+            "tokens": 37652.5
+          }
+        },
+        "fallback_calls": 44,
+        "call_reduction_vs_fixed4": 0.0,
+        "token_reduction_vs_fixed4": 0.215
+      }
+    ],
+    "chosen_policy_98pct_coverage": {
+      "policy": "encoder_gate_plus_fallback_conf_lt_0.60",
+      "states": 50,
+      "calls": 50,
+      "call_rate": 1.0,
+      "tokens": 75305.0,
+      "tokens_per_state": 1506.1,
+      "true_user_question_states": 12,
+      "true_user_questions_api_called": 12,
+      "explicit_question_api_coverage": 1.0,
+      "by_split": {
+        "iid": {
+          "states": 25,
+          "calls": 25,
+          "call_rate": 1.0,
+          "tokens": 37652.5
+        },
+        "ood": {
+          "states": 25,
+          "calls": 25,
+          "call_rate": 1.0,
+          "tokens": 37652.5
+        }
+      },
+      "fallback_calls": 44,
+      "call_reduction_vs_fixed4": 0.0,
+      "token_reduction_vs_fixed4": 0.215
+    },
+    "targets": {
+      "calls_reduction_ge_50pct": false,
+      "tokens_reduction_ge_30pct": false,
+      "explicit_question_coverage_ge_98pct": true
+    },
+    "targets_note": "Coverage means API was invoked for states whose true T04 is YES; actual DeepSeek answer quality is not measured and remains UNVERIFIED. T04 includes direct_question + call in generator."
+  },
+  "continuous_cognition_sim": {
+    "schedules_30min": [
+      {
+        "schedule": "event_only",
+        "window_min": 30,
+        "model_evaluations_30min": 90,
+        "model_evaluations_per_hour": 180,
+        "sim_model_time_s_30min_gpu_t4_encoder_ms": 0.83,
+        "sim_model_time_s_30min_cpu_host_encoder_ms": 1.741,
+        "mean_event_response_delay_s_sim": 0.0,
+        "api_calls_30min_sim": 10.8,
+        "note": "simulation using measured per-call forward latency; polling schedules evaluate model even without new events; not Android"
+      },
+      {
+        "schedule": "poll_1s",
+        "window_min": 30,
+        "model_evaluations_30min": 1800,
+        "model_evaluations_per_hour": 3600,
+        "sim_model_time_s_30min_gpu_t4_encoder_ms": 16.607,
+        "sim_model_time_s_30min_cpu_host_encoder_ms": 34.823,
+        "mean_event_response_delay_s_sim": 1.0,
+        "api_calls_30min_sim": 10.8,
+        "note": "simulation using measured per-call forward latency; polling schedules evaluate model even without new events; not Android"
+      },
+      {
+        "schedule": "poll_3s",
+        "window_min": 30,
+        "model_evaluations_30min": 600,
+        "model_evaluations_per_hour": 1200,
+        "sim_model_time_s_30min_gpu_t4_encoder_ms": 5.536,
+        "sim_model_time_s_30min_cpu_host_encoder_ms": 11.608,
+        "mean_event_response_delay_s_sim": 3.0,
+        "api_calls_30min_sim": 10.8,
+        "note": "simulation using measured per-call forward latency; polling schedules evaluate model even without new events; not Android"
+      },
+      {
+        "schedule": "poll_5s",
+        "window_min": 30,
+        "model_evaluations_30min": 360,
+        "model_evaluations_per_hour": 720,
+        "sim_model_time_s_30min_gpu_t4_encoder_ms": 3.321,
+        "sim_model_time_s_30min_cpu_host_encoder_ms": 6.965,
+        "mean_event_response_delay_s_sim": 5.0,
+        "api_calls_30min_sim": 10.8,
+        "note": "simulation using measured per-call forward latency; polling schedules evaluate model even without new events; not Android"
+      },
+      {
+        "schedule": "poll_10s",
+        "window_min": 30,
+        "model_evaluations_30min": 180,
+        "model_evaluations_per_hour": 360,
+        "sim_model_time_s_30min_gpu_t4_encoder_ms": 1.661,
+        "sim_model_time_s_30min_cpu_host_encoder_ms": 3.482,
+        "mean_event_response_delay_s_sim": 10.0,
+        "api_calls_30min_sim": 10.8,
+        "note": "simulation using measured per-call forward latency; polling schedules evaluate model even without new events; not Android"
+      },
+      {
+        "schedule": "dynamic_1to10s",
+        "window_min": 30,
+        "model_evaluations_30min": 900,
+        "model_evaluations_per_hour": 1800,
+        "sim_model_time_s_30min_gpu_t4_encoder_ms": 8.303,
+        "sim_model_time_s_30min_cpu_host_encoder_ms": 17.411,
+        "mean_event_response_delay_s_sim": 0.5,
+        "api_calls_30min_sim": 10.8,
+        "note": "simulation using measured per-call forward latency; polling schedules evaluate model even without new events; not Android"
+      }
+    ],
+    "measured_components": {
+      "encoder_gpu_batch1_p50_ms": 9.226,
+      "encoder_cpu_host_batch1_p50_ms": 19.346,
+      "gemma_it_score_ms_per_sample_t4": 39.4,
+      "gemma_it_probe_extract_ms_per_sample_t4": 7.42,
+      "mlp_gpu_batch1_p50_ms": 0.583,
+      "mlp_cpu_host_batch1_p50_ms": 0.236
+    },
+    "hierarchy": [
+      {
+        "level": "L0",
+        "component": "rule/state machine",
+        "measured": "ASCII/A7 Arbiter tests 45/45 (host JVM); no new GPU cost"
+      },
+      {
+        "level": "L1",
+        "component": "MLP h64 9,660 params (~38KB fp32/10KB int8)",
+        "measured_accuracy_ood": 0.575,
+        "latency": "see measured_components"
+      },
+      {
+        "level": "L2",
+        "component": "DeBERTa-v2-tiny-ja multi-task encoder",
+        "measured_accuracy_ood": 0.514,
+        "latency": "see measured_components"
+      },
+      {
+        "level": "L3",
+        "component": "Gemma 3 270M IT (scoring/probe)",
+        "measured_accuracy_ood": 0.44,
+        "note": "weak zero-shot; LoRA/full-FT limited steps; not adopted as classifier"
+      },
+      {
+        "level": "L4",
+        "component": "DeepSeek API",
+        "note": "0 paid calls in A8; policy coverage simulated only"
+      }
+    ],
+    "cascade_simulation": {
+      "low_confidence_threshold": 0.7,
+      "fraction_to_L3_fallback_encoder": 1.0,
+      "note": "assuming L2 encoder handles >=0.7 confidence; cost/L3 latency measured on T4 but L3 routing accuracy not evaluated per-state; API calls follow chosen policy."
+    },
+    "note": "Simulated on 50 eval states repeated to 90 event slots; accuracy/latency extrapolation to Android/other sessions UNVERIFIED."
+  },
+  "model_comparison_rows": 23,
+  "training_curves": [
+    "encoder_multitask.csv",
+    "gemma_full_ft_2k.csv",
+    "gemma_lora_10k.csv",
+    "gemma_lora_2k.csv",
+    "mlp_baseline_history.csv",
+    "reward_cross_encoder.csv"
+  ],
+  "failure_models": {
+    "mlp_h64_a8": 10,
+    "gemma_it_zero_shot": 12,
+    "gemma_it_linear_probe": 12,
+    "gemma_base_zero_shot": 12,
+    "gemma_base_linear_probe": 12,
+    "gemma_it_lora_2k_fixed": 10,
+    "gemma_it_lora_10k_fixed": 10,
+    "gemma_it_full_ft_2k_fixed": 8,
+    "mlp_baseline": 12,
+    "gemma_it_few_shot_2shot": 8,
+    "gemma_it_lora_2k": 10,
+    "gemma_it_lora_2k_freegen": 8,
+    "gemma_it_lora_10k": 10,
+    "gemma_it_lora_10k_freegen": 8,
+    "qwen3_5_0_8b_zero": 10,
+    "encoder_multitask": 15,
+    "screen_grounding": 10,
+    "screen_grounding_balanced_fix": 10
+  }
+}

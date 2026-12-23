@@ -1,0 +1,115 @@
+{
+  "schema": "engawa-a8-quant-v1",
+  "gpu": "Tesla T4",
+  "bitsandbytes_initial_error": "ModuleNotFoundError:No module named 'bitsandbytes'",
+  "pip_rc": 0,
+  "pip_tail": "",
+  "bitsandbytes_version": "0.51.0",
+  "int8_bnb": {
+    "accuracy": 0.4417,
+    "iid_accuracy": 0.4833,
+    "ood_accuracy": 0.4,
+    "latency_ms_per_sample": 327.6,
+    "load_s": 0.93,
+    "vram_alloc_MB": 432.7,
+    "vram_peak_MB": 699.4,
+    "n": 120,
+    "errors": [
+      {
+        "task": "T01_speak_now",
+        "split": "iid",
+        "label": "SPEAK",
+        "pred": "SILENT"
+      },
+      {
+        "task": "T02_observe_silent",
+        "split": "iid",
+        "label": "SPEAK",
+        "pred": "SILENT"
+      },
+      {
+        "task": "T03_nonverbal_only",
+        "split": "iid",
+        "label": "NONE",
+        "pred": "REACT"
+      },
+      {
+        "task": "T06_backchannel_or_interrupt",
+        "split": "iid",
+        "label": "INTERRUPT",
+        "pred": "BACKCHANNEL"
+      },
+      {
+        "task": "T07_screen_important",
+        "split": "iid",
+        "label": "NO",
+        "pred": "YES"
+      },
+      {
+        "task": "T09_lookahead_valid",
+        "split": "iid",
+        "label": "KEEP",
+        "pred": "CANCEL"
+      }
+    ]
+  },
+  "int4_nf4_bnb": {
+    "accuracy": 0.4333,
+    "iid_accuracy": 0.4833,
+    "ood_accuracy": 0.3833,
+    "latency_ms_per_sample": 206.2,
+    "load_s": 0.55,
+    "vram_alloc_MB": 386.1,
+    "vram_peak_MB": 652.7,
+    "n": 120,
+    "errors": [
+      {
+        "task": "T01_speak_now",
+        "split": "iid",
+        "label": "SPEAK",
+        "pred": "SILENT"
+      },
+      {
+        "task": "T02_observe_silent",
+        "split": "iid",
+        "label": "SPEAK",
+        "pred": "SILENT"
+      },
+      {
+        "task": "T03_nonverbal_only",
+        "split": "iid",
+        "label": "NONE",
+        "pred": "REACT"
+      },
+      {
+        "task": "T06_backchannel_or_interrupt",
+        "split": "iid",
+        "label": "INTERRUPT",
+        "pred": "BACKCHANNEL"
+      },
+      {
+        "task": "T07_screen_important",
+        "split": "iid",
+        "label": "NO",
+        "pred": "YES"
+      },
+      {
+        "task": "T09_lookahead_valid",
+        "split": "iid",
+        "label": "KEEP",
+        "pred": "CANCEL"
+      }
+    ]
+  },
+  "fp16_reference": {
+    "accuracy": 0.425,
+    "iid_accuracy": 0.4667,
+    "ood_accuracy": 0.3833,
+    "latency_ms_per_sample": 66.7,
+    "vram_peak_MB": 844.0,
+    "n": 120
+  },
+  "cpu_dynamic_int8": {
+    "not_run": "bitsandbytes int8 succeeded; CPU dynamic int8 skipped to save GPU session time"
+  }
+}

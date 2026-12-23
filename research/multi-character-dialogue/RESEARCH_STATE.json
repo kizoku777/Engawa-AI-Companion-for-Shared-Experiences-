@@ -1,6 +1,6 @@
 {
   "schema": "engawa-multi-character-dialogue-research-state-v2",
-  "updated": "2026-12-23T12:48:49+09:00",
+  "updated": "2026-12-23T13:41:44+09:00",
   "branch": "research/multi-character-dialogue",
   "base_commit_stage_a2": "a99c234540043fbd2ea1735bfc6a40ebbf3228a8",
   "stage_a2_commit": "a99c234540043fbd2ea1735bfc6a40ebbf3228a8",
@@ -8,7 +8,7 @@
   "main_merge": false,
   "default_on": false,
   "public_release": false,
-  "status": "stage_a7_2_researching_unvalidated",
+  "status": "stage_a8_gpu_researching_unvalidated",
   "workflow": {
     "v2": true,
     "file": "~/.t3/workflows/engawa-autonomous-research.ts",
@@ -20,9 +20,9 @@
     "gpu_cap_total_cu": 80,
     "gpu_carried_stage_a2_cu": 7.89,
     "gpu_stage_a3_cu": 4.21,
-    "gpu_total_used_cu": 30.4,
-    "gpu_remaining_cu": 49.6,
-    "gpu_balance_cu": 240.67,
+    "gpu_total_used_cu": 30.85,
+    "gpu_remaining_cu": 49.15,
+    "gpu_balance_cu": 240.22,
     "gpu_reserve_min_cu": 30,
     "token_cap_total": 1000000000,
     "tokens_stage_a2_reported": 3414744,
@@ -36,10 +36,11 @@
     "gpu_used_cu_total": 12.46,
     "gpu_current_balance_cu": 258.61,
     "gpu_used_cu_stage_a7": 0.07,
-    "reconciled_from_ledgers_at": "2026-12-23T12:48:49+09:00",
+    "reconciled_from_ledgers_at": "2026-12-23T13:41:44+09:00",
     "gpu_used_cu_stage_a7_2": 0.08,
     "tokens_stage_a7_2": 389326,
-    "gpu_used_cu_stage_a7_1": 0.0
+    "gpu_used_cu_stage_a7_1": 0.0,
+    "gpu_used_cu_stage_a8": 0.45
   },
   "goals": {
     "registry": "research/multi-character-dialogue/GOAL_REGISTRY.json",
@@ -673,5 +674,44 @@
     },
     "reports_dir": "research/multi-character-dialogue/stage_a7_1/",
     "updated": "2026-12-23T12:46:19+09:00"
+  },
+  "stage_a8_gpu": {
+    "branch": "research/a8-gpu-companion-intelligence",
+    "dir": "research/multi-character-dialogue/stage_a8_gpu/",
+    "status": "researching_unvalidated",
+    "base_commit": "645c6ce5",
+    "gpu_cu_used": 0.45,
+    "gpu_balance_cu": 240.22,
+    "dataset": "self-authored synthetic 20 tasks, 2k->300k scales, OOD unseen genres",
+    "reports": [
+      "GEMMA_270M_RESEARCH_REPORT.md",
+      "GEMMA_FINETUNING_REPORT.md",
+      "QWEN_08B_COMPARISON.md",
+      "JAPANESE_ENCODER_REPORT.md",
+      "DATASET_MANIFEST.json",
+      "DATA_LICENSE_AUDIT.md",
+      "BANTER_REWARD_MODEL_REPORT.md",
+      "SCREEN_GROUNDING_REPORT.md",
+      "API_INVOCATION_POLICY_REPORT.md",
+      "CONTINUOUS_COGNITION_REPORT.md",
+      "QUANTIZATION_REPORT.md",
+      "ANDROID_RUNTIME_REPORT.md",
+      "MODEL_COMPARISON.csv",
+      "TRAINING_CURVES/",
+      "FAILURE_CASES.json",
+      "GPU_RESOURCE_LEDGER.json",
+      "EXPERIMENT_REGISTRY.json",
+      "LIVE_STATUS.json",
+      "PROGRESS.md",
+      "FINAL_REPORT.md"
+    ],
+    "unverified": [
+      "Android real-device/emulator benchmark",
+      "human/independent evaluation of fun/naturalness",
+      "paid direct DeepSeek API",
+      "real non-synthetic conversation labels",
+      "pretrained-encoder Android runtime",
+      "4bit/int8 Android runtime"
+    ]
   }
 }

@@ -1,0 +1,24 @@
+model,task_setting,n_eval,accuracy,iid_accuracy,ood_accuracy,params_M,size_MB,latency_ms,hardware,finetune,notes
+MLP_shared_h64_A8,20-task 24-feat,1000,0.6,0.625,0.575,0.00966,0.036845703125,0.583,T4 GPU / CPU host,supervised 5000 states x20,baseline weak-label classifier
+Gemma3_270M_Base_zero_shot_constrained,20-task,400,0.41,0.425,0.395,268.1,511.4,39.1,T4 GPU,none,mean label logprob choice over allowed tokens
+Gemma3_270M_IT_zero_shot_constrained,20-task,400,0.4425,0.445,0.44,268.1,511.4,39.4,T4 GPU,none,mean label logprob choice over allowed tokens
+Gemma3_270M_IT_zero_shot_freegen,free control token,80,0.0,,,0.268,536,56.4,T4 GPU,none,valid format rate=0.0
+Gemma3_270M_IT_fewshot_2shot,20-task,200,0.435,0.52,0.35,0.268,536,66.6,T4 GPU,2-shot prompt,constrained scoring
+Gemma3_270M_Base_linear_probe,20-task linear probe 640-dim,400,0.415,0.45,0.38,0.03846,probe tiny; backbone 536MB,3031.6,T4 GPU,linear probe 50 states,hidden=640
+Gemma3_270M_IT_linear_probe,20-task linear probe 640-dim,400,0.415,0.45,0.38,0.03846,probe tiny; backbone 536MB,2966.5,T4 GPU,linear probe 50 states,hidden=640
+Gemma3_270M_IT_lora_2k_fixed,20-task,400,0.43,0.42,0.44,2.166496,7.279321670532227,155.0,T4 GPU,lora_2k,steps=122 examples=488 wall_s=55.06 free_valid=1.0
+Gemma3_270M_IT_lora_10k_fixed,20-task,400,0.4775,0.47,0.485,2.166496,7.279321670532227,154.5,T4 GPU,lora_10k,steps=170 examples=680 wall_s=75.38 free_valid=1.0
+Gemma3_270M_IT_full_ft_2k_short,20-task subset200,200,0.45,0.45,,0.268,536,150.7,T4 GPU,full_ft_2k,steps=66 examples=132 wall_s=25.06 free_valid=None
+Qwen3.5-0.8B_zero_shot,20-task,200,0.345,0.31,0.38,752.39,1435.1,162.2,T4 GPU,none,class=Qwen3_5ForCausalLM; free_valid=0.95
+DeBERTa_v2_tiny_ja_multitask,20-task,1000,0.536,0.558,0.514,7.7,29.4,9.226,T4 GPU / CPU host,time-capped 45184 samples,macro_ood=0.514; cpu_ms=19.346
+Reward_CrossEncoder_DeBERTa_tiny,pairwise preference,500,0.998,0.998,0.996,7.689025,29.3,0.881,T4 GPU,time-capped,"hard_neg per-type={'explains_joke': 1.0, 'funny_off_screen': 0.9643, 'grammar_ok_unfunny': 1.0, 'ignores_emotion': 1.0, 'ignores_user_question': 1.0, 'persona_mismatch': 1.0, 'random_unrelated': 1.0, 'reexplains_known': 1.0, 'repeats_topic': 1.0}"
+Reward_heuristic_baseline,pairwise preference,500,0.934,0.934,0.92,,,,CPU,none,
+Random_baseline,pairwise preference,2,0.5,0.5,0.5,,,,n/a,none,
+ScreenGrounding_encoder_T08,matched/decoy T08,50,0.6,,,7.7,29.4,,T4 GPU,same encoder,decoy_false_hit=1.0
+ScreenGrounding_keyword_baseline_T08,matched/decoy T08,50,0.66,,,,,,CPU,none,decoy_false_hit=0.0
+ScreenGrounding_encoder_initial_multitask,T08 50 eval,50,0.6,,,7.7,29.4,,T4 GPU,shared multitask,matched=1.0 decoy_fpr=1.0 (FAILED decoys)
+ScreenGrounding_balanced_retrain_fix,T08 200 eval (100iid+100ood),200,0.445,0.47,0.42,7.7,29.4,,T4 GPU,balanced 2542 steps,matched=0.4906 decoy_fpr=0.6064; keyword acc=0.69
+DeBERTa_tiny_int8_dynamic_CPU,60-sample subset,60,0.5167,,,7.7,25.61,16.75,CPU host (Colab),dynamic int8 Linear,fp32_accuracy=0.5167 bytes_ratio=0.871
+Gemma3_270M_IT_fp16_reference,120-sample quant subset,120,0.425,0.4667,0.3833,0.268,536,66.7,T4 GPU,none,same subset baseline
+Gemma3_270M_IT_int8_bnb,120-sample quant subset,120,0.4417,0.4833,0.4,0.268,268,327.6,T4 GPU,int8_bnb,peak_vram_MB=699.4 est_size_MB
+Gemma3_270M_IT_int4_nf4_bnb,120-sample quant subset,120,0.4333,0.4833,0.3833,0.268,134,206.2,T4 GPU,int4_nf4_bnb,peak_vram_MB=652.7 est_size_MB

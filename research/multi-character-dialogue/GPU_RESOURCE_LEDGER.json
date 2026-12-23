@@ -1,6 +1,6 @@
 {
   "schema": "engawa-gpu-resource-ledger-v1",
-  "updated": "2026-12-23T12:48:49+09:00",
+  "updated": "2026-12-23T13:41:44+09:00",
   "branch": "research/multi-character-dialogue",
   "budget": {
     "gpu_cu_total_cap": 80,
@@ -17,8 +17,8 @@
   "usage": {
     "stage_a2_cu": 7.89,
     "stage_a3_cu": 4.21,
-    "total_used_cu": 30.4,
-    "remaining_cu": 49.6,
+    "total_used_cu": 30.85,
+    "remaining_cu": 49.15,
     "stage_a3_breakdown": [
       {
         "token": "a3a+a3b teacher/judge",
@@ -39,7 +39,7 @@
     "stage_a4_cu_attempted": 0.36,
     "stage_a4_e1_gpu_cu": 1.29,
     "stage_a4_latency_gpu_cu": 2.83,
-    "owned_cu_total": 23.66,
+    "owned_cu_total": 24.03,
     "account_wide_conservative_note": "total_used_cu=23.76 includes 14.19 owned before + 2.83 owned L4 run + 1.82 concurrent other-session usage already in prior 16.01 + 4.92 concurrent other-session usage 23:25-04:09; satisfies simultaneous-usage-inclusive 80 CU cap conservatively.",
     "stage_a4_latency_run": {
       "run_id": "lat_20261223_040930",
@@ -61,15 +61,17 @@
     "stage_a7_gpu_cu": 0.07,
     "stage_a7_gpu_note": "T4 16GB owned session engawa-a7-gpu-m1m9: shared-encoder multi-task MLP M1-M9/R1-R14 synthetic weak-label study; 21.02s training wall, 33.11MB peak alloc; balance 240.82->240.75 CU (0.07 CU); session stopped and verified no active sessions; no paid API; outputs under stage_a7/results/gpu.",
     "stage_a7_2_gpu_cu": 0.08,
-    "stage_a7_2_gpu_note": "T4 16GB owned session engawa-a72-gpu: A7.2 model-improvement study; balance 240.75->240.67 (0.08 CU); session stopped, no active sessions; no paid API."
+    "stage_a7_2_gpu_note": "T4 16GB owned session engawa-a72-gpu: A7.2 model-improvement study; balance 240.75->240.67 (0.08 CU); session stopped, no active sessions; no paid API.",
+    "stage_a8_gpu_cu": 0.45,
+    "stage_a8_gpu_note": "Stage A8-GPU T4 sessions (engawa-a8-gpu-t4/p1/p1b/screen): Gemma3-270M base/IT zero/few-shot, linear probes, LoRA 2k/10k, short full-FT, Qwen3.5-0.8B, DeBERTa tiny multi-task/reward, dedicated balanced screen-grounding fix, bnb int8/int4, CPU int8. Observed balance 240.67->240.22 = 0.45 CU. Sessions stopped, active 0. Paid API 0/$0."
   },
   "current_balance": {
-    "balance_cu": 240.67,
+    "balance_cu": 240.22,
     "rate_cu_per_hr": 0.0,
     "active_assignments": 0,
     "sessions": [],
     "reserve_ok": true,
-    "verified_at_jst": "2026-12-23T12:48:49+09:00"
+    "verified_at_jst": "2026-12-23T13:41:44+09:00"
   },
   "paid_api": {
     "calls": 0,
@@ -147,5 +149,72 @@
     "registry_runnable_experiments": 0,
     "guard": "scout/worker pause; no PENDING experiment -> no GPU acquisition (SCOUT_NO_PENDING_EXPERIMENTS verified)",
     "note": "Stage A7.1 used CPU only; A7 T4 training 0.07 CU remains the latest GPU spend. Cumulative 30.4/80 CU (conservative, includes account-wide drift), remaining 49.6 CU, balance 240.67 CU, active 0, sessions none."
+  },
+  "stage_a8_gpu": {
+    "branch": "research/a8-gpu-companion-intelligence",
+    "base_commit": "645c6ce5",
+    "base_used_cu": 30.4,
+    "base_balance_cu": 240.67,
+    "active_assignments": 0,
+    "balance_after_cu": 240.22,
+    "cu_used_total": 0.45,
+    "auction": "N/A",
+    "allocation_attempts": [
+      {
+        "attempt": "L4",
+        "session": "engawa-a8-gpu",
+        "result": "timeout/no READY (no assignment, 0 CU)"
+      },
+      {
+        "attempt": "T4",
+        "session": "engawa-a8-gpu-t4",
+        "result": "READY probe then stopped"
+      },
+      {
+        "session": "engawa-a8-gpu-screen",
+        "result": "T4 READY; balanced screen-grounding fix; stopped"
+      },
+      {
+        "session": "engawa-a8-gpu-p1",
+        "result": "OOM in first score_labels; stopped; preserved failure analysis"
+      },
+      {
+        "session": "engawa-a8-gpu-p1b",
+        "result": "T4 used for all final GPU experiments; stopped at end"
+      }
+    ],
+    "sessions_cu_estimate": [
+      {
+        "session": "engawa-a8-gpu-t4+p1-failed",
+        "cu": 0.03,
+        "note": "probe + failed first run (observed balance delta up to p1 stop was 0.03)"
+      },
+      {
+        "session": "engawa-a8-gpu-p1b",
+        "cu": 0.39,
+        "note": "Part1a/1b/1c/1b2/part2/part3; estimate split from observed aggregate, actual total delta is ledger total"
+      },
+      {
+        "session": "engawa-a8-gpu-screen",
+        "cu": 0.03,
+        "note": "dedicated balanced screen-grounding fix after T08 failure; stopped"
+      }
+    ],
+    "gpu": "Tesla T4 14.56GB (capability 7.5), torch 2.14.1+cu130",
+    "rate_observed": "1.32 CU/hr (T4 legacy rate)",
+    "experiments": [
+      "A8-GPU-PROBE-001",
+      "A8-GEMMA-ZERO-FEW-PROBE-001",
+      "A8-GEMMA-LORA-2K-001",
+      "A8-GEMMA-LORA-10K-001",
+      "A8-GEMMA-FULLFT-2K-001",
+      "A8-QWEN35-08B-001",
+      "A8-ENCODER-001",
+      "A8-SCREEN-GROUND-001",
+      "A8-REWARD-001",
+      "A8-QUANT-001",
+      "A8-SCREEN-FIX-001",
+      "A8-ANDROID-HOST-PARITY-001"
+    ]
   }
 }

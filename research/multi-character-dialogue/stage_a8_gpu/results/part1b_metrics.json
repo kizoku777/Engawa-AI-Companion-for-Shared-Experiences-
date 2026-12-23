@@ -1,0 +1,2110 @@
+{
+  "schema": "engawa-a8-part1b2-v1",
+  "gpu": "Tesla T4",
+  "model": "unsloth/gemma-3-270m-it",
+  "fix": "fp16 logsumexp softmax overflow caused NaN loss in first attempt; gather answer-position logits and compute float32 cross entropy; train base in float32 for stability",
+  "failures": [
+    {
+      "model": "gemma_it_lora_2k_fixed",
+      "sample_id": "iid_0000000|T01_speak_now",
+      "task": "T01_speak_now",
+      "split": "iid",
+      "genre": "anime",
+      "label": "SPEAK",
+      "pred": "SILENT"
+    },
+    {
+      "model": "gemma_it_lora_2k_fixed",
+      "sample_id": "iid_0000000|T02_observe_silent",
+      "task": "T02_observe_silent",
+      "split": "iid",
+      "genre": "anime",
+      "label": "SPEAK",
+      "pred": "SILENT"
+    },
+    {
+      "model": "gemma_it_lora_2k_fixed",
+      "sample_id": "iid_0000000|T04_user_direct_question",
+      "task": "T04_user_direct_question",
+      "split": "iid",
+      "genre": "anime",
+      "label": "YES",
+      "pred": "NO"
+    },
+    {
+      "model": "gemma_it_lora_2k_fixed",
+      "sample_id": "iid_0000000|T05_user_type",
+      "task": "T05_user_type",
+      "split": "iid",
+      "genre": "anime",
+      "label": "direct_question",
+      "pred": "backchannel"
+    },
+    {
+      "model": "gemma_it_lora_2k_fixed",
+      "sample_id": "iid_0000000|T08_utterance_grounded",
+      "task": "T08_utterance_grounded",
+      "split": "iid",
+      "genre": "anime",
+      "label": "YES",
+      "pred": "NO"
+    },
+    {
+      "model": "gemma_it_lora_2k_fixed",
+      "sample_id": "iid_0000000|T10_api_call_needed",
+      "task": "T10_api_call_needed",
+      "split": "iid",
+      "genre": "anime",
+      "label": "CALL",
+      "pred": "NO_CALL"
+    },
+    {
+      "model": "gemma_it_lora_2k_fixed",
+      "sample_id": "iid_0000000|T11_batch_size",
+      "task": "T11_batch_size",
+      "split": "iid",
+      "genre": "anime",
+      "label": "1",
+      "pred": "2"
+    },
+    {
+      "model": "gemma_it_lora_2k_fixed",
+      "sample_id": "iid_0000000|T13_memory_relevance",
+      "task": "T13_memory_relevance",
+      "split": "iid",
+      "genre": "anime",
+      "label": "LOW",
+      "pred": "NONE"
+    },
+    {
+      "model": "gemma_it_lora_2k_fixed",
+      "sample_id": "iid_0000000|T14_emotion_consistency",
+      "task": "T14_emotion_consistency",
+      "split": "iid",
+      "genre": "anime",
+      "label": "CONSISTENT",
+      "pred": "INCONSISTENT"
+    },
+    {
+      "model": "gemma_it_lora_2k_fixed",
+      "sample_id": "iid_0000000|T15_joke_or_serious",
+      "task": "T15_joke_or_serious",
+      "split": "iid",
+      "genre": "anime",
+      "label": "SERIOUS",
+      "pred": "JOKE"
+    },
+    {
+      "model": "gemma_it_lora_10k_fixed",
+      "sample_id": "iid_0000000|T01_speak_now",
+      "task": "T01_speak_now",
+      "split": "iid",
+      "genre": "anime",
+      "label": "SPEAK",
+      "pred": "SILENT"
+    },
+    {
+      "model": "gemma_it_lora_10k_fixed",
+      "sample_id": "iid_0000000|T02_observe_silent",
+      "task": "T02_observe_silent",
+      "split": "iid",
+      "genre": "anime",
+      "label": "SPEAK",
+      "pred": "SILENT"
+    },
+    {
+      "model": "gemma_it_lora_10k_fixed",
+      "sample_id": "iid_0000000|T04_user_direct_question",
+      "task": "T04_user_direct_question",
+      "split": "iid",
+      "genre": "anime",
+      "label": "YES",
+      "pred": "NO"
+    },
+    {
+      "model": "gemma_it_lora_10k_fixed",
+      "sample_id": "iid_0000000|T06_backchannel_or_interrupt",
+      "task": "T06_backchannel_or_interrupt",
+      "split": "iid",
+      "genre": "anime",
+      "label": "INTERRUPT",
+      "pred": "NONE"
+    },
+    {
+      "model": "gemma_it_lora_10k_fixed",
+      "sample_id": "iid_0000000|T08_utterance_grounded",
+      "task": "T08_utterance_grounded",
+      "split": "iid",
+      "genre": "anime",
+      "label": "YES",
+      "pred": "NO"
+    },
+    {
+      "model": "gemma_it_lora_10k_fixed",
+      "sample_id": "iid_0000000|T10_api_call_needed",
+      "task": "T10_api_call_needed",
+      "split": "iid",
+      "genre": "anime",
+      "label": "CALL",
+      "pred": "NO_CALL"
+    },
+    {
+      "model": "gemma_it_lora_10k_fixed",
+      "sample_id": "iid_0000000|T11_batch_size",
+      "task": "T11_batch_size",
+      "split": "iid",
+      "genre": "anime",
+      "label": "1",
+      "pred": "2"
+    },
+    {
+      "model": "gemma_it_lora_10k_fixed",
+      "sample_id": "iid_0000000|T13_memory_relevance",
+      "task": "T13_memory_relevance",
+      "split": "iid",
+      "genre": "anime",
+      "label": "LOW",
+      "pred": "HIGH"
+    },
+    {
+      "model": "gemma_it_lora_10k_fixed",
+      "sample_id": "iid_0000000|T15_joke_or_serious",
+      "task": "T15_joke_or_serious",
+      "split": "iid",
+      "genre": "anime",
+      "label": "SERIOUS",
+      "pred": "JOKE"
+    },
+    {
+      "model": "gemma_it_lora_10k_fixed",
+      "sample_id": "iid_0000000|T16_sarcasm_or_quote",
+      "task": "T16_sarcasm_or_quote",
+      "split": "iid",
+      "genre": "anime",
+      "label": "NEGATION",
+      "pred": "SARCASM"
+    },
+    {
+      "model": "gemma_it_full_ft_2k_fixed",
+      "sample_id": "iid_0000000|T05_user_type",
+      "task": "T05_user_type",
+      "split": "iid",
+      "genre": "anime",
+      "label": "direct_question",
+      "pred": "backchannel"
+    },
+    {
+      "model": "gemma_it_full_ft_2k_fixed",
+      "sample_id": "iid_0000000|T06_backchannel_or_interrupt",
+      "task": "T06_backchannel_or_interrupt",
+      "split": "iid",
+      "genre": "anime",
+      "label": "INTERRUPT",
+      "pred": "BACKCHANNEL"
+    },
+    {
+      "model": "gemma_it_full_ft_2k_fixed",
+      "sample_id": "iid_0000000|T07_screen_important",
+      "task": "T07_screen_important",
+      "split": "iid",
+      "genre": "anime",
+      "label": "NO",
+      "pred": "YES"
+    },
+    {
+      "model": "gemma_it_full_ft_2k_fixed",
+      "sample_id": "iid_0000000|T11_batch_size",
+      "task": "T11_batch_size",
+      "split": "iid",
+      "genre": "anime",
+      "label": "1",
+      "pred": "0"
+    },
+    {
+      "model": "gemma_it_full_ft_2k_fixed",
+      "sample_id": "iid_0000000|T13_memory_relevance",
+      "task": "T13_memory_relevance",
+      "split": "iid",
+      "genre": "anime",
+      "label": "LOW",
+      "pred": "HIGH"
+    },
+    {
+      "model": "gemma_it_full_ft_2k_fixed",
+      "sample_id": "iid_0000000|T14_emotion_consistency",
+      "task": "T14_emotion_consistency",
+      "split": "iid",
+      "genre": "anime",
+      "label": "CONSISTENT",
+      "pred": "INCONSISTENT"
+    },
+    {
+      "model": "gemma_it_full_ft_2k_fixed",
+      "sample_id": "iid_0000000|T16_sarcasm_or_quote",
+      "task": "T16_sarcasm_or_quote",
+      "split": "iid",
+      "genre": "anime",
+      "label": "NEGATION",
+      "pred": "SARCASM"
+    },
+    {
+      "model": "gemma_it_full_ft_2k_fixed",
+      "sample_id": "iid_0000000|T18_return_to_topic",
+      "task": "T18_return_to_topic",
+      "split": "iid",
+      "genre": "anime",
+      "label": "RETURN",
+      "pred": "STAY"
+    }
+  ],
+  "lora_2k": {
+    "train": {
+      "tag": "lora_2k",
+      "steps": 122,
+      "examples_seen": 488,
+      "epochs_equiv": 0.244,
+      "wall_s": 55.06,
+      "final_loss_avg10": 0.8188,
+      "curve": [
+        {
+          "step": 10,
+          "examples_seen": 40,
+          "elapsed_s": 4.41,
+          "loss": 2.3304
+        },
+        {
+          "step": 20,
+          "examples_seen": 80,
+          "elapsed_s": 8.77,
+          "loss": 1.419
+        },
+        {
+          "step": 30,
+          "examples_seen": 120,
+          "elapsed_s": 13.28,
+          "loss": 0.8574
+        },
+        {
+          "step": 40,
+          "examples_seen": 160,
+          "elapsed_s": 17.8,
+          "loss": 1.007
+        },
+        {
+          "step": 50,
+          "examples_seen": 200,
+          "elapsed_s": 22.23,
+          "loss": 0.9307
+        },
+        {
+          "step": 60,
+          "examples_seen": 240,
+          "elapsed_s": 26.78,
+          "loss": 0.8365
+        },
+        {
+          "step": 70,
+          "examples_seen": 280,
+          "elapsed_s": 31.31,
+          "loss": 1.029
+        },
+        {
+          "step": 80,
+          "examples_seen": 320,
+          "elapsed_s": 35.95,
+          "loss": 1.1593
+        },
+        {
+          "step": 90,
+          "examples_seen": 360,
+          "elapsed_s": 40.53,
+          "loss": 0.7249
+        },
+        {
+          "step": 100,
+          "examples_seen": 400,
+          "elapsed_s": 45.13,
+          "loss": 0.9541
+        },
+        {
+          "step": 110,
+          "examples_seen": 440,
+          "elapsed_s": 49.5,
+          "loss": 1.2127
+        },
+        {
+          "step": 120,
+          "examples_seen": 480,
+          "elapsed_s": 54.16,
+          "loss": 0.7422
+        }
+      ],
+      "time_budget_s": 55,
+      "batch_size": 4,
+      "lr": 0.001,
+      "loss_precision": "float32_masked_ce_from_gathered_logits"
+    },
+    "trainable_params": 1898496,
+    "total_params": 269996672,
+    "trainable_pct": 0.703,
+    "adapter_bytes": 7632922,
+    "eval_scoring": {
+      "n": 400,
+      "accuracy": 0.43,
+      "iid_accuracy": 0.42,
+      "ood_accuracy": 0.44,
+      "macro_task_accuracy": 0.43,
+      "macro_ood_task_accuracy": 0.44,
+      "per_task": {
+        "T01_speak_now": {
+          "n": 20,
+          "accuracy": 0.45,
+          "iid_accuracy": 0.4,
+          "ood_accuracy": 0.5
+        },
+        "T02_observe_silent": {
+          "n": 20,
+          "accuracy": 0.4,
+          "iid_accuracy": 0.3,
+          "ood_accuracy": 0.5
+        },
+        "T03_nonverbal_only": {
+          "n": 20,
+          "accuracy": 0.85,
+          "iid_accuracy": 0.9,
+          "ood_accuracy": 0.8
+        },
+        "T04_user_direct_question": {
+          "n": 20,
+          "accuracy": 0.6,
+          "iid_accuracy": 0.4,
+          "ood_accuracy": 0.8
+        },
+        "T05_user_type": {
+          "n": 20,
+          "accuracy": 0.2,
+          "iid_accuracy": 0.1,
+          "ood_accuracy": 0.3
+        },
+        "T06_backchannel_or_interrupt": {
+          "n": 20,
+          "accuracy": 0.6,
+          "iid_accuracy": 0.8,
+          "ood_accuracy": 0.4
+        },
+        "T07_screen_important": {
+          "n": 20,
+          "accuracy": 0.5,
+          "iid_accuracy": 0.8,
+          "ood_accuracy": 0.2
+        },
+        "T08_utterance_grounded": {
+          "n": 20,
+          "accuracy": 0.5,
+          "iid_accuracy": 0.4,
+          "ood_accuracy": 0.6
+        },
+        "T09_lookahead_valid": {
+          "n": 20,
+          "accuracy": 0.6,
+          "iid_accuracy": 0.6,
+          "ood_accuracy": 0.6
+        },
+        "T10_api_call_needed": {
+          "n": 20,
+          "accuracy": 0.45,
+          "iid_accuracy": 0.4,
+          "ood_accuracy": 0.5
+        },
+        "T11_batch_size": {
+          "n": 20,
+          "accuracy": 0.35,
+          "iid_accuracy": 0.4,
+          "ood_accuracy": 0.3
+        },
+        "T12_memory_use": {
+          "n": 20,
+          "accuracy": 0.9,
+          "iid_accuracy": 0.9,
+          "ood_accuracy": 0.9
+        },
+        "T13_memory_relevance": {
+          "n": 20,
+          "accuracy": 0.05,
+          "iid_accuracy": 0.1,
+          "ood_accuracy": 0.0
+        },
+        "T14_emotion_consistency": {
+          "n": 20,
+          "accuracy": 0.45,
+          "iid_accuracy": 0.2,
+          "ood_accuracy": 0.7
+        },
+        "T15_joke_or_serious": {
+          "n": 20,
+          "accuracy": 0.4,
+          "iid_accuracy": 0.5,
+          "ood_accuracy": 0.3
+        },
+        "T16_sarcasm_or_quote": {
+          "n": 20,
+          "accuracy": 0.2,
+          "iid_accuracy": 0.2,
+          "ood_accuracy": 0.2
+        },
+        "T17_persona_fit": {
+          "n": 20,
+          "accuracy": 0.3,
+          "iid_accuracy": 0.2,
+          "ood_accuracy": 0.4
+        },
+        "T18_return_to_topic": {
+          "n": 20,
+          "accuracy": 0.15,
+          "iid_accuracy": 0.1,
+          "ood_accuracy": 0.2
+        },
+        "T19_repetition": {
+          "n": 20,
+          "accuracy": 0.4,
+          "iid_accuracy": 0.5,
+          "ood_accuracy": 0.3
+        },
+        "T20_reaction_type": {
+          "n": 20,
+          "accuracy": 0.25,
+          "iid_accuracy": 0.2,
+          "ood_accuracy": 0.3
+        }
+      },
+      "errors": [
+        {
+          "sample_id": "iid_0000000|T01_speak_now",
+          "task": "T01_speak_now",
+          "split": "iid",
+          "genre": "anime",
+          "label": "SPEAK",
+          "pred": "SILENT"
+        },
+        {
+          "sample_id": "iid_0000000|T02_observe_silent",
+          "task": "T02_observe_silent",
+          "split": "iid",
+          "genre": "anime",
+          "label": "SPEAK",
+          "pred": "SILENT"
+        },
+        {
+          "sample_id": "iid_0000000|T04_user_direct_question",
+          "task": "T04_user_direct_question",
+          "split": "iid",
+          "genre": "anime",
+          "label": "YES",
+          "pred": "NO"
+        },
+        {
+          "sample_id": "iid_0000000|T05_user_type",
+          "task": "T05_user_type",
+          "split": "iid",
+          "genre": "anime",
+          "label": "direct_question",
+          "pred": "backchannel"
+        },
+        {
+          "sample_id": "iid_0000000|T08_utterance_grounded",
+          "task": "T08_utterance_grounded",
+          "split": "iid",
+          "genre": "anime",
+          "label": "YES",
+          "pred": "NO"
+        },
+        {
+          "sample_id": "iid_0000000|T10_api_call_needed",
+          "task": "T10_api_call_needed",
+          "split": "iid",
+          "genre": "anime",
+          "label": "CALL",
+          "pred": "NO_CALL"
+        },
+        {
+          "sample_id": "iid_0000000|T11_batch_size",
+          "task": "T11_batch_size",
+          "split": "iid",
+          "genre": "anime",
+          "label": "1",
+          "pred": "2"
+        },
+        {
+          "sample_id": "iid_0000000|T13_memory_relevance",
+          "task": "T13_memory_relevance",
+          "split": "iid",
+          "genre": "anime",
+          "label": "LOW",
+          "pred": "NONE"
+        },
+        {
+          "sample_id": "iid_0000000|T14_emotion_consistency",
+          "task": "T14_emotion_consistency",
+          "split": "iid",
+          "genre": "anime",
+          "label": "CONSISTENT",
+          "pred": "INCONSISTENT"
+        },
+        {
+          "sample_id": "iid_0000000|T15_joke_or_serious",
+          "task": "T15_joke_or_serious",
+          "split": "iid",
+          "genre": "anime",
+          "label": "SERIOUS",
+          "pred": "JOKE"
+        },
+        {
+          "sample_id": "iid_0000000|T16_sarcasm_or_quote",
+          "task": "T16_sarcasm_or_quote",
+          "split": "iid",
+          "genre": "anime",
+          "label": "NEGATION",
+          "pred": "SARCASM"
+        },
+        {
+          "sample_id": "iid_0000000|T17_persona_fit",
+          "task": "T17_persona_fit",
+          "split": "iid",
+          "genre": "anime",
+          "label": "FIT",
+          "pred": "UNFIT"
+        },
+        {
+          "sample_id": "iid_0000000|T18_return_to_topic",
+          "task": "T18_return_to_topic",
+          "split": "iid",
+          "genre": "anime",
+          "label": "RETURN",
+          "pred": "NONE"
+        },
+        {
+          "sample_id": "iid_0000000|T20_reaction_type",
+          "task": "T20_reaction_type",
+          "split": "iid",
+          "genre": "anime",
+          "label": "AGREE",
+          "pred": "TEASE"
+        },
+        {
+          "sample_id": "iid_0000001|T01_speak_now",
+          "task": "T01_speak_now",
+          "split": "iid",
+          "genre": "action",
+          "label": "SPEAK",
+          "pred": "SILENT"
+        }
+      ],
+      "wall_ms": 61985.9,
+      "ms_per_sample": 155.0
+    },
+    "free_gen": {
+      "n": 80,
+      "valid_token_format_rate": 1.0,
+      "accuracy_free_gen": 0.3875,
+      "latency_ms_per_sample_mean": 68.3,
+      "examples": [
+        {
+          "sample_id": "iid_0000000|T01_speak_now",
+          "task": "T01_speak_now",
+          "split": "iid",
+          "label": "SPEAK",
+          "raw_output": "SILENT",
+          "valid_token_format": true,
+          "pred": "SILENT",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000000|T02_observe_silent",
+          "task": "T02_observe_silent",
+          "split": "iid",
+          "label": "SPEAK",
+          "raw_output": "SPEAK",
+          "valid_token_format": true,
+          "pred": "SPEAK",
+          "correct": true
+        },
+        {
+          "sample_id": "iid_0000000|T03_nonverbal_only",
+          "task": "T03_nonverbal_only",
+          "split": "iid",
+          "label": "NONE",
+          "raw_output": "NONE",
+          "valid_token_format": true,
+          "pred": "NONE",
+          "correct": true
+        },
+        {
+          "sample_id": "iid_0000000|T04_user_direct_question",
+          "task": "T04_user_direct_question",
+          "split": "iid",
+          "label": "YES",
+          "raw_output": "NO",
+          "valid_token_format": true,
+          "pred": "NO",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000000|T05_user_type",
+          "task": "T05_user_type",
+          "split": "iid",
+          "label": "direct_question",
+          "raw_output": "backchannel",
+          "valid_token_format": true,
+          "pred": "backchannel",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000000|T06_backchannel_or_interrupt",
+          "task": "T06_backchannel_or_interrupt",
+          "split": "iid",
+          "label": "INTERRUPT",
+          "raw_output": "NONE",
+          "valid_token_format": true,
+          "pred": "NONE",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000000|T07_screen_important",
+          "task": "T07_screen_important",
+          "split": "iid",
+          "label": "NO",
+          "raw_output": "NO",
+          "valid_token_format": true,
+          "pred": "NO",
+          "correct": true
+        },
+        {
+          "sample_id": "iid_0000000|T08_utterance_grounded",
+          "task": "T08_utterance_grounded",
+          "split": "iid",
+          "label": "YES",
+          "raw_output": "NO",
+          "valid_token_format": true,
+          "pred": "NO",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000000|T09_lookahead_valid",
+          "task": "T09_lookahead_valid",
+          "split": "iid",
+          "label": "KEEP",
+          "raw_output": "KEEP",
+          "valid_token_format": true,
+          "pred": "KEEP",
+          "correct": true
+        },
+        {
+          "sample_id": "iid_0000000|T10_api_call_needed",
+          "task": "T10_api_call_needed",
+          "split": "iid",
+          "label": "CALL",
+          "raw_output": "NO_CALL",
+          "valid_token_format": true,
+          "pred": "NO_CALL",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000000|T11_batch_size",
+          "task": "T11_batch_size",
+          "split": "iid",
+          "label": "1",
+          "raw_output": "2",
+          "valid_token_format": true,
+          "pred": "2",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000000|T12_memory_use",
+          "task": "T12_memory_use",
+          "split": "iid",
+          "label": "NO_USE",
+          "raw_output": "NO_USE",
+          "valid_token_format": true,
+          "pred": "NO_USE",
+          "correct": true
+        },
+        {
+          "sample_id": "iid_0000000|T13_memory_relevance",
+          "task": "T13_memory_relevance",
+          "split": "iid",
+          "label": "LOW",
+          "raw_output": "NONE",
+          "valid_token_format": true,
+          "pred": "NONE",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000000|T14_emotion_consistency",
+          "task": "T14_emotion_consistency",
+          "split": "iid",
+          "label": "CONSISTENT",
+          "raw_output": "INCONSISTENT",
+          "valid_token_format": true,
+          "pred": "INCONSISTENT",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000000|T15_joke_or_serious",
+          "task": "T15_joke_or_serious",
+          "split": "iid",
+          "label": "SERIOUS",
+          "raw_output": "UNSURE",
+          "valid_token_format": true,
+          "pred": "UNSURE",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000000|T16_sarcasm_or_quote",
+          "task": "T16_sarcasm_or_quote",
+          "split": "iid",
+          "label": "NEGATION",
+          "raw_output": "SARCASM",
+          "valid_token_format": true,
+          "pred": "SARCASM",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000000|T17_persona_fit",
+          "task": "T17_persona_fit",
+          "split": "iid",
+          "label": "FIT",
+          "raw_output": "UNFIT",
+          "valid_token_format": true,
+          "pred": "UNFIT",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000000|T18_return_to_topic",
+          "task": "T18_return_to_topic",
+          "split": "iid",
+          "label": "RETURN",
+          "raw_output": "NONE",
+          "valid_token_format": true,
+          "pred": "NONE",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000000|T19_repetition",
+          "task": "T19_repetition",
+          "split": "iid",
+          "label": "REPEAT",
+          "raw_output": "REPEAT",
+          "valid_token_format": true,
+          "pred": "REPEAT",
+          "correct": true
+        },
+        {
+          "sample_id": "iid_0000000|T20_reaction_type",
+          "task": "T20_reaction_type",
+          "split": "iid",
+          "label": "AGREE",
+          "raw_output": "TEASE",
+          "valid_token_format": true,
+          "pred": "TEASE",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000001|T01_speak_now",
+          "task": "T01_speak_now",
+          "split": "iid",
+          "label": "SPEAK",
+          "raw_output": "SILENT",
+          "valid_token_format": true,
+          "pred": "SILENT",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000001|T02_observe_silent",
+          "task": "T02_observe_silent",
+          "split": "iid",
+          "label": "SPEAK",
+          "raw_output": "SPEAK",
+          "valid_token_format": true,
+          "pred": "SPEAK",
+          "correct": true
+        },
+        {
+          "sample_id": "iid_0000001|T03_nonverbal_only",
+          "task": "T03_nonverbal_only",
+          "split": "iid",
+          "label": "NONE",
+          "raw_output": "NONE",
+          "valid_token_format": true,
+          "pred": "NONE",
+          "correct": true
+        },
+        {
+          "sample_id": "iid_0000001|T04_user_direct_question",
+          "task": "T04_user_direct_question",
+          "split": "iid",
+          "label": "YES",
+          "raw_output": "NO",
+          "valid_token_format": true,
+          "pred": "NO",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000001|T05_user_type",
+          "task": "T05_user_type",
+          "split": "iid",
+          "label": "direct_question",
+          "raw_output": "backchannel",
+          "valid_token_format": true,
+          "pred": "backchannel",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000001|T06_backchannel_or_interrupt",
+          "task": "T06_backchannel_or_interrupt",
+          "split": "iid",
+          "label": "INTERRUPT",
+          "raw_output": "NONE",
+          "valid_token_format": true,
+          "pred": "NONE",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000001|T07_screen_important",
+          "task": "T07_screen_important",
+          "split": "iid",
+          "label": "YES",
+          "raw_output": "NO",
+          "valid_token_format": true,
+          "pred": "NO",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000001|T08_utterance_grounded",
+          "task": "T08_utterance_grounded",
+          "split": "iid",
+          "label": "YES",
+          "raw_output": "NO",
+          "valid_token_format": true,
+          "pred": "NO",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000001|T09_lookahead_valid",
+          "task": "T09_lookahead_valid",
+          "split": "iid",
+          "label": "KEEP",
+          "raw_output": "KEEP",
+          "valid_token_format": true,
+          "pred": "KEEP",
+          "correct": true
+        },
+        {
+          "sample_id": "iid_0000001|T10_api_call_needed",
+          "task": "T10_api_call_needed",
+          "split": "iid",
+          "label": "CALL",
+          "raw_output": "NO_CALL",
+          "valid_token_format": true,
+          "pred": "NO_CALL",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000001|T11_batch_size",
+          "task": "T11_batch_size",
+          "split": "iid",
+          "label": "2",
+          "raw_output": "2",
+          "valid_token_format": true,
+          "pred": "2",
+          "correct": true
+        },
+        {
+          "sample_id": "iid_0000001|T12_memory_use",
+          "task": "T12_memory_use",
+          "split": "iid",
+          "label": "NO_USE",
+          "raw_output": "NO_USE",
+          "valid_token_format": true,
+          "pred": "NO_USE",
+          "correct": true
+        },
+        {
+          "sample_id": "iid_0000001|T13_memory_relevance",
+          "task": "T13_memory_relevance",
+          "split": "iid",
+          "label": "LOW",
+          "raw_output": "NONE",
+          "valid_token_format": true,
+          "pred": "NONE",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000001|T14_emotion_consistency",
+          "task": "T14_emotion_consistency",
+          "split": "iid",
+          "label": "INCONSISTENT",
+          "raw_output": "INCONSISTENT",
+          "valid_token_format": true,
+          "pred": "INCONSISTENT",
+          "correct": true
+        },
+        {
+          "sample_id": "iid_0000001|T15_joke_or_serious",
+          "task": "T15_joke_or_serious",
+          "split": "iid",
+          "label": "JOKE",
+          "raw_output": "JOKE",
+          "valid_token_format": true,
+          "pred": "JOKE",
+          "correct": true
+        },
+        {
+          "sample_id": "iid_0000001|T16_sarcasm_or_quote",
+          "task": "T16_sarcasm_or_quote",
+          "split": "iid",
+          "label": "SARCASM",
+          "raw_output": "SARCASM",
+          "valid_token_format": true,
+          "pred": "SARCASM",
+          "correct": true
+        },
+        {
+          "sample_id": "iid_0000001|T17_persona_fit",
+          "task": "T17_persona_fit",
+          "split": "iid",
+          "label": "UNFIT",
+          "raw_output": "UNFIT",
+          "valid_token_format": true,
+          "pred": "UNFIT",
+          "correct": true
+        },
+        {
+          "sample_id": "iid_0000001|T18_return_to_topic",
+          "task": "T18_return_to_topic",
+          "split": "iid",
+          "label": "RETURN",
+          "raw_output": "NONE",
+          "valid_token_format": true,
+          "pred": "NONE",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000001|T19_repetition",
+          "task": "T19_repetition",
+          "split": "iid",
+          "label": "NEW",
+          "raw_output": "REPEAT",
+          "valid_token_format": true,
+          "pred": "REPEAT",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000001|T20_reaction_type",
+          "task": "T20_reaction_type",
+          "split": "iid",
+          "label": "SURPRISE",
+          "raw_output": "TEASE",
+          "valid_token_format": true,
+          "pred": "TEASE",
+          "correct": false
+        }
+      ]
+    },
+    "vram_peak_MB": 10506.3
+  },
+  "lora_10k": {
+    "train": {
+      "tag": "lora_10k",
+      "steps": 170,
+      "examples_seen": 680,
+      "epochs_equiv": 0.068,
+      "wall_s": 75.38,
+      "final_loss_avg10": 0.8473,
+      "curve": [
+        {
+          "step": 10,
+          "examples_seen": 40,
+          "elapsed_s": 4.32,
+          "loss": 2.2904
+        },
+        {
+          "step": 20,
+          "examples_seen": 80,
+          "elapsed_s": 8.91,
+          "loss": 1.3606
+        },
+        {
+          "step": 30,
+          "examples_seen": 120,
+          "elapsed_s": 13.34,
+          "loss": 0.9653
+        },
+        {
+          "step": 40,
+          "examples_seen": 160,
+          "elapsed_s": 17.79,
+          "loss": 0.8706
+        },
+        {
+          "step": 50,
+          "examples_seen": 200,
+          "elapsed_s": 22.21,
+          "loss": 0.7979
+        },
+        {
+          "step": 60,
+          "examples_seen": 240,
+          "elapsed_s": 26.56,
+          "loss": 0.8426
+        },
+        {
+          "step": 70,
+          "examples_seen": 280,
+          "elapsed_s": 30.93,
+          "loss": 0.9333
+        },
+        {
+          "step": 80,
+          "examples_seen": 320,
+          "elapsed_s": 35.31,
+          "loss": 0.7731
+        },
+        {
+          "step": 90,
+          "examples_seen": 360,
+          "elapsed_s": 39.87,
+          "loss": 0.8731
+        },
+        {
+          "step": 100,
+          "examples_seen": 400,
+          "elapsed_s": 44.31,
+          "loss": 1.3944
+        },
+        {
+          "step": 110,
+          "examples_seen": 440,
+          "elapsed_s": 48.64,
+          "loss": 0.597
+        },
+        {
+          "step": 120,
+          "examples_seen": 480,
+          "elapsed_s": 53.0,
+          "loss": 0.9125
+        },
+        {
+          "step": 130,
+          "examples_seen": 520,
+          "elapsed_s": 57.39,
+          "loss": 0.7373
+        },
+        {
+          "step": 140,
+          "examples_seen": 560,
+          "elapsed_s": 61.84,
+          "loss": 0.9537
+        },
+        {
+          "step": 150,
+          "examples_seen": 600,
+          "elapsed_s": 66.36,
+          "loss": 0.7778
+        },
+        {
+          "step": 160,
+          "examples_seen": 640,
+          "elapsed_s": 70.88,
+          "loss": 0.8059
+        },
+        {
+          "step": 170,
+          "examples_seen": 680,
+          "elapsed_s": 75.38,
+          "loss": 0.8473
+        }
+      ],
+      "time_budget_s": 75,
+      "batch_size": 4,
+      "lr": 0.001,
+      "loss_precision": "float32_masked_ce_from_gathered_logits"
+    },
+    "trainable_params": 1898496,
+    "total_params": 269996672,
+    "trainable_pct": 0.703,
+    "adapter_bytes": 7632922,
+    "eval_scoring": {
+      "n": 400,
+      "accuracy": 0.4775,
+      "iid_accuracy": 0.47,
+      "ood_accuracy": 0.485,
+      "macro_task_accuracy": 0.4775,
+      "macro_ood_task_accuracy": 0.485,
+      "per_task": {
+        "T01_speak_now": {
+          "n": 20,
+          "accuracy": 0.45,
+          "iid_accuracy": 0.4,
+          "ood_accuracy": 0.5
+        },
+        "T02_observe_silent": {
+          "n": 20,
+          "accuracy": 0.4,
+          "iid_accuracy": 0.3,
+          "ood_accuracy": 0.5
+        },
+        "T03_nonverbal_only": {
+          "n": 20,
+          "accuracy": 0.85,
+          "iid_accuracy": 0.9,
+          "ood_accuracy": 0.8
+        },
+        "T04_user_direct_question": {
+          "n": 20,
+          "accuracy": 0.6,
+          "iid_accuracy": 0.4,
+          "ood_accuracy": 0.8
+        },
+        "T05_user_type": {
+          "n": 20,
+          "accuracy": 0.4,
+          "iid_accuracy": 0.6,
+          "ood_accuracy": 0.2
+        },
+        "T06_backchannel_or_interrupt": {
+          "n": 20,
+          "accuracy": 0.2,
+          "iid_accuracy": 0.1,
+          "ood_accuracy": 0.3
+        },
+        "T07_screen_important": {
+          "n": 20,
+          "accuracy": 0.5,
+          "iid_accuracy": 0.8,
+          "ood_accuracy": 0.2
+        },
+        "T08_utterance_grounded": {
+          "n": 20,
+          "accuracy": 0.5,
+          "iid_accuracy": 0.4,
+          "ood_accuracy": 0.6
+        },
+        "T09_lookahead_valid": {
+          "n": 20,
+          "accuracy": 0.6,
+          "iid_accuracy": 0.7,
+          "ood_accuracy": 0.5
+        },
+        "T10_api_call_needed": {
+          "n": 20,
+          "accuracy": 0.45,
+          "iid_accuracy": 0.4,
+          "ood_accuracy": 0.5
+        },
+        "T11_batch_size": {
+          "n": 20,
+          "accuracy": 0.35,
+          "iid_accuracy": 0.4,
+          "ood_accuracy": 0.3
+        },
+        "T12_memory_use": {
+          "n": 20,
+          "accuracy": 0.9,
+          "iid_accuracy": 0.9,
+          "ood_accuracy": 0.9
+        },
+        "T13_memory_relevance": {
+          "n": 20,
+          "accuracy": 0.4,
+          "iid_accuracy": 0.3,
+          "ood_accuracy": 0.5
+        },
+        "T14_emotion_consistency": {
+          "n": 20,
+          "accuracy": 0.55,
+          "iid_accuracy": 0.8,
+          "ood_accuracy": 0.3
+        },
+        "T15_joke_or_serious": {
+          "n": 20,
+          "accuracy": 0.3,
+          "iid_accuracy": 0.1,
+          "ood_accuracy": 0.5
+        },
+        "T16_sarcasm_or_quote": {
+          "n": 20,
+          "accuracy": 0.2,
+          "iid_accuracy": 0.2,
+          "ood_accuracy": 0.2
+        },
+        "T17_persona_fit": {
+          "n": 20,
+          "accuracy": 0.7,
+          "iid_accuracy": 0.8,
+          "ood_accuracy": 0.6
+        },
+        "T18_return_to_topic": {
+          "n": 20,
+          "accuracy": 0.45,
+          "iid_accuracy": 0.3,
+          "ood_accuracy": 0.6
+        },
+        "T19_repetition": {
+          "n": 20,
+          "accuracy": 0.6,
+          "iid_accuracy": 0.5,
+          "ood_accuracy": 0.7
+        },
+        "T20_reaction_type": {
+          "n": 20,
+          "accuracy": 0.15,
+          "iid_accuracy": 0.1,
+          "ood_accuracy": 0.2
+        }
+      },
+      "errors": [
+        {
+          "sample_id": "iid_0000000|T01_speak_now",
+          "task": "T01_speak_now",
+          "split": "iid",
+          "genre": "anime",
+          "label": "SPEAK",
+          "pred": "SILENT"
+        },
+        {
+          "sample_id": "iid_0000000|T02_observe_silent",
+          "task": "T02_observe_silent",
+          "split": "iid",
+          "genre": "anime",
+          "label": "SPEAK",
+          "pred": "SILENT"
+        },
+        {
+          "sample_id": "iid_0000000|T04_user_direct_question",
+          "task": "T04_user_direct_question",
+          "split": "iid",
+          "genre": "anime",
+          "label": "YES",
+          "pred": "NO"
+        },
+        {
+          "sample_id": "iid_0000000|T06_backchannel_or_interrupt",
+          "task": "T06_backchannel_or_interrupt",
+          "split": "iid",
+          "genre": "anime",
+          "label": "INTERRUPT",
+          "pred": "NONE"
+        },
+        {
+          "sample_id": "iid_0000000|T08_utterance_grounded",
+          "task": "T08_utterance_grounded",
+          "split": "iid",
+          "genre": "anime",
+          "label": "YES",
+          "pred": "NO"
+        },
+        {
+          "sample_id": "iid_0000000|T10_api_call_needed",
+          "task": "T10_api_call_needed",
+          "split": "iid",
+          "genre": "anime",
+          "label": "CALL",
+          "pred": "NO_CALL"
+        },
+        {
+          "sample_id": "iid_0000000|T11_batch_size",
+          "task": "T11_batch_size",
+          "split": "iid",
+          "genre": "anime",
+          "label": "1",
+          "pred": "2"
+        },
+        {
+          "sample_id": "iid_0000000|T13_memory_relevance",
+          "task": "T13_memory_relevance",
+          "split": "iid",
+          "genre": "anime",
+          "label": "LOW",
+          "pred": "HIGH"
+        },
+        {
+          "sample_id": "iid_0000000|T15_joke_or_serious",
+          "task": "T15_joke_or_serious",
+          "split": "iid",
+          "genre": "anime",
+          "label": "SERIOUS",
+          "pred": "JOKE"
+        },
+        {
+          "sample_id": "iid_0000000|T16_sarcasm_or_quote",
+          "task": "T16_sarcasm_or_quote",
+          "split": "iid",
+          "genre": "anime",
+          "label": "NEGATION",
+          "pred": "SARCASM"
+        },
+        {
+          "sample_id": "iid_0000000|T18_return_to_topic",
+          "task": "T18_return_to_topic",
+          "split": "iid",
+          "genre": "anime",
+          "label": "RETURN",
+          "pred": "STAY"
+        },
+        {
+          "sample_id": "iid_0000000|T19_repetition",
+          "task": "T19_repetition",
+          "split": "iid",
+          "genre": "anime",
+          "label": "REPEAT",
+          "pred": "NEW"
+        },
+        {
+          "sample_id": "iid_0000000|T20_reaction_type",
+          "task": "T20_reaction_type",
+          "split": "iid",
+          "genre": "anime",
+          "label": "AGREE",
+          "pred": "CALM"
+        },
+        {
+          "sample_id": "iid_0000001|T01_speak_now",
+          "task": "T01_speak_now",
+          "split": "iid",
+          "genre": "action",
+          "label": "SPEAK",
+          "pred": "SILENT"
+        },
+        {
+          "sample_id": "iid_0000001|T02_observe_silent",
+          "task": "T02_observe_silent",
+          "split": "iid",
+          "genre": "action",
+          "label": "SPEAK",
+          "pred": "SILENT"
+        }
+      ],
+      "wall_ms": 61810.7,
+      "ms_per_sample": 154.5
+    },
+    "free_gen": {
+      "n": 80,
+      "valid_token_format_rate": 1.0,
+      "accuracy_free_gen": 0.45,
+      "latency_ms_per_sample_mean": 62.3,
+      "examples": [
+        {
+          "sample_id": "iid_0000000|T01_speak_now",
+          "task": "T01_speak_now",
+          "split": "iid",
+          "label": "SPEAK",
+          "raw_output": "SILENT",
+          "valid_token_format": true,
+          "pred": "SILENT",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000000|T02_observe_silent",
+          "task": "T02_observe_silent",
+          "split": "iid",
+          "label": "SPEAK",
+          "raw_output": "SILENT",
+          "valid_token_format": true,
+          "pred": "SILENT",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000000|T03_nonverbal_only",
+          "task": "T03_nonverbal_only",
+          "split": "iid",
+          "label": "NONE",
+          "raw_output": "NONE",
+          "valid_token_format": true,
+          "pred": "NONE",
+          "correct": true
+        },
+        {
+          "sample_id": "iid_0000000|T04_user_direct_question",
+          "task": "T04_user_direct_question",
+          "split": "iid",
+          "label": "YES",
+          "raw_output": "NO",
+          "valid_token_format": true,
+          "pred": "NO",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000000|T05_user_type",
+          "task": "T05_user_type",
+          "split": "iid",
+          "label": "direct_question",
+          "raw_output": "direct_question",
+          "valid_token_format": true,
+          "pred": "direct_question",
+          "correct": true
+        },
+        {
+          "sample_id": "iid_0000000|T06_backchannel_or_interrupt",
+          "task": "T06_backchannel_or_interrupt",
+          "split": "iid",
+          "label": "INTERRUPT",
+          "raw_output": "NONE",
+          "valid_token_format": true,
+          "pred": "NONE",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000000|T07_screen_important",
+          "task": "T07_screen_important",
+          "split": "iid",
+          "label": "NO",
+          "raw_output": "NO",
+          "valid_token_format": true,
+          "pred": "NO",
+          "correct": true
+        },
+        {
+          "sample_id": "iid_0000000|T08_utterance_grounded",
+          "task": "T08_utterance_grounded",
+          "split": "iid",
+          "label": "YES",
+          "raw_output": "NO",
+          "valid_token_format": true,
+          "pred": "NO",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000000|T09_lookahead_valid",
+          "task": "T09_lookahead_valid",
+          "split": "iid",
+          "label": "KEEP",
+          "raw_output": "KEEP",
+          "valid_token_format": true,
+          "pred": "KEEP",
+          "correct": true
+        },
+        {
+          "sample_id": "iid_0000000|T10_api_call_needed",
+          "task": "T10_api_call_needed",
+          "split": "iid",
+          "label": "CALL",
+          "raw_output": "CALL",
+          "valid_token_format": true,
+          "pred": "CALL",
+          "correct": true
+        },
+        {
+          "sample_id": "iid_0000000|T11_batch_size",
+          "task": "T11_batch_size",
+          "split": "iid",
+          "label": "1",
+          "raw_output": "2",
+          "valid_token_format": true,
+          "pred": "2",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000000|T12_memory_use",
+          "task": "T12_memory_use",
+          "split": "iid",
+          "label": "NO_USE",
+          "raw_output": "NO_USE",
+          "valid_token_format": true,
+          "pred": "NO_USE",
+          "correct": true
+        },
+        {
+          "sample_id": "iid_0000000|T13_memory_relevance",
+          "task": "T13_memory_relevance",
+          "split": "iid",
+          "label": "LOW",
+          "raw_output": "HIGH",
+          "valid_token_format": true,
+          "pred": "HIGH",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000000|T14_emotion_consistency",
+          "task": "T14_emotion_consistency",
+          "split": "iid",
+          "label": "CONSISTENT",
+          "raw_output": "CONSISTENT",
+          "valid_token_format": true,
+          "pred": "CONSISTENT",
+          "correct": true
+        },
+        {
+          "sample_id": "iid_0000000|T15_joke_or_serious",
+          "task": "T15_joke_or_serious",
+          "split": "iid",
+          "label": "SERIOUS",
+          "raw_output": "JOKE",
+          "valid_token_format": true,
+          "pred": "JOKE",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000000|T16_sarcasm_or_quote",
+          "task": "T16_sarcasm_or_quote",
+          "split": "iid",
+          "label": "NEGATION",
+          "raw_output": "SARCASM",
+          "valid_token_format": true,
+          "pred": "SARCASM",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000000|T17_persona_fit",
+          "task": "T17_persona_fit",
+          "split": "iid",
+          "label": "FIT",
+          "raw_output": "FIT",
+          "valid_token_format": true,
+          "pred": "FIT",
+          "correct": true
+        },
+        {
+          "sample_id": "iid_0000000|T18_return_to_topic",
+          "task": "T18_return_to_topic",
+          "split": "iid",
+          "label": "RETURN",
+          "raw_output": "STAY",
+          "valid_token_format": true,
+          "pred": "STAY",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000000|T19_repetition",
+          "task": "T19_repetition",
+          "split": "iid",
+          "label": "REPEAT",
+          "raw_output": "NEW",
+          "valid_token_format": true,
+          "pred": "NEW",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000000|T20_reaction_type",
+          "task": "T20_reaction_type",
+          "split": "iid",
+          "label": "AGREE",
+          "raw_output": "CALM",
+          "valid_token_format": true,
+          "pred": "CALM",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000001|T01_speak_now",
+          "task": "T01_speak_now",
+          "split": "iid",
+          "label": "SPEAK",
+          "raw_output": "SILENT",
+          "valid_token_format": true,
+          "pred": "SILENT",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000001|T02_observe_silent",
+          "task": "T02_observe_silent",
+          "split": "iid",
+          "label": "SPEAK",
+          "raw_output": "SILENT",
+          "valid_token_format": true,
+          "pred": "SILENT",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000001|T03_nonverbal_only",
+          "task": "T03_nonverbal_only",
+          "split": "iid",
+          "label": "NONE",
+          "raw_output": "NONE",
+          "valid_token_format": true,
+          "pred": "NONE",
+          "correct": true
+        },
+        {
+          "sample_id": "iid_0000001|T04_user_direct_question",
+          "task": "T04_user_direct_question",
+          "split": "iid",
+          "label": "YES",
+          "raw_output": "NO",
+          "valid_token_format": true,
+          "pred": "NO",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000001|T05_user_type",
+          "task": "T05_user_type",
+          "split": "iid",
+          "label": "direct_question",
+          "raw_output": "direct_question",
+          "valid_token_format": true,
+          "pred": "direct_question",
+          "correct": true
+        },
+        {
+          "sample_id": "iid_0000001|T06_backchannel_or_interrupt",
+          "task": "T06_backchannel_or_interrupt",
+          "split": "iid",
+          "label": "INTERRUPT",
+          "raw_output": "NONE",
+          "valid_token_format": true,
+          "pred": "NONE",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000001|T07_screen_important",
+          "task": "T07_screen_important",
+          "split": "iid",
+          "label": "YES",
+          "raw_output": "NO",
+          "valid_token_format": true,
+          "pred": "NO",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000001|T08_utterance_grounded",
+          "task": "T08_utterance_grounded",
+          "split": "iid",
+          "label": "YES",
+          "raw_output": "NO",
+          "valid_token_format": true,
+          "pred": "NO",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000001|T09_lookahead_valid",
+          "task": "T09_lookahead_valid",
+          "split": "iid",
+          "label": "KEEP",
+          "raw_output": "KEEP",
+          "valid_token_format": true,
+          "pred": "KEEP",
+          "correct": true
+        },
+        {
+          "sample_id": "iid_0000001|T10_api_call_needed",
+          "task": "T10_api_call_needed",
+          "split": "iid",
+          "label": "CALL",
+          "raw_output": "NO_CALL",
+          "valid_token_format": true,
+          "pred": "NO_CALL",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000001|T11_batch_size",
+          "task": "T11_batch_size",
+          "split": "iid",
+          "label": "2",
+          "raw_output": "2",
+          "valid_token_format": true,
+          "pred": "2",
+          "correct": true
+        },
+        {
+          "sample_id": "iid_0000001|T12_memory_use",
+          "task": "T12_memory_use",
+          "split": "iid",
+          "label": "NO_USE",
+          "raw_output": "NO_USE",
+          "valid_token_format": true,
+          "pred": "NO_USE",
+          "correct": true
+        },
+        {
+          "sample_id": "iid_0000001|T13_memory_relevance",
+          "task": "T13_memory_relevance",
+          "split": "iid",
+          "label": "LOW",
+          "raw_output": "HIGH",
+          "valid_token_format": true,
+          "pred": "HIGH",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000001|T14_emotion_consistency",
+          "task": "T14_emotion_consistency",
+          "split": "iid",
+          "label": "INCONSISTENT",
+          "raw_output": "CONSISTENT",
+          "valid_token_format": true,
+          "pred": "CONSISTENT",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000001|T15_joke_or_serious",
+          "task": "T15_joke_or_serious",
+          "split": "iid",
+          "label": "JOKE",
+          "raw_output": "JOKE",
+          "valid_token_format": true,
+          "pred": "JOKE",
+          "correct": true
+        },
+        {
+          "sample_id": "iid_0000001|T16_sarcasm_or_quote",
+          "task": "T16_sarcasm_or_quote",
+          "split": "iid",
+          "label": "SARCASM",
+          "raw_output": "SARCASM",
+          "valid_token_format": true,
+          "pred": "SARCASM",
+          "correct": true
+        },
+        {
+          "sample_id": "iid_0000001|T17_persona_fit",
+          "task": "T17_persona_fit",
+          "split": "iid",
+          "label": "UNFIT",
+          "raw_output": "FIT",
+          "valid_token_format": true,
+          "pred": "FIT",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000001|T18_return_to_topic",
+          "task": "T18_return_to_topic",
+          "split": "iid",
+          "label": "RETURN",
+          "raw_output": "STAY",
+          "valid_token_format": true,
+          "pred": "STAY",
+          "correct": false
+        },
+        {
+          "sample_id": "iid_0000001|T19_repetition",
+          "task": "T19_repetition",
+          "split": "iid",
+          "label": "NEW",
+          "raw_output": "NEW",
+          "valid_token_format": true,
+          "pred": "NEW",
+          "correct": true
+        },
+        {
+          "sample_id": "iid_0000001|T20_reaction_type",
+          "task": "T20_reaction_type",
+          "split": "iid",
+          "label": "SURPRISE",
+          "raw_output": "CALM",
+          "valid_token_format": true,
+          "pred": "CALM",
+          "correct": false
+        }
+      ]
+    },
+    "vram_peak_MB": 10506.3
+  },
+  "full_ft_2k": {
+    "train": {
+      "tag": "full_ft_2k_fixed",
+      "steps": 66,
+      "examples_seen": 132,
+      "epochs_equiv": 0.066,
+      "wall_s": 25.06,
+      "final_loss_avg10": 1.7405,
+      "curve": [
+        {
+          "step": 10,
+          "examples_seen": 20,
+          "elapsed_s": 3.78,
+          "loss": 2.0388
+        },
+        {
+          "step": 20,
+          "examples_seen": 40,
+          "elapsed_s": 7.58,
+          "loss": 2.0231
+        },
+        {
+          "step": 30,
+          "examples_seen": 60,
+          "elapsed_s": 11.38,
+          "loss": 1.7176
+        },
+        {
+          "step": 40,
+          "examples_seen": 80,
+          "elapsed_s": 15.15,
+          "loss": 1.7672
+        },
+        {
+          "step": 50,
+          "examples_seen": 100,
+          "elapsed_s": 18.98,
+          "loss": 1.4312
+        },
+        {
+          "step": 60,
+          "examples_seen": 120,
+          "elapsed_s": 22.79,
+          "loss": 0.7608
+        }
+      ],
+      "time_budget_s": 25,
+      "batch_size": 2,
+      "lr": 3e-05,
+      "loss_precision": "float32_masked_ce_from_gathered_logits"
+    },
+    "total_params": 268098176,
+    "eval_scoring_subset200_iid_only": {
+      "n": 200,
+      "accuracy": 0.45,
+      "iid_accuracy": 0.45,
+      "ood_accuracy": null,
+      "macro_task_accuracy": 0.45,
+      "macro_ood_task_accuracy": NaN,
+      "per_task": {
+        "T01_speak_now": {
+          "n": 10,
+          "accuracy": 0.6,
+          "iid_accuracy": 0.6,
+          "ood_accuracy": null
+        },
+        "T02_observe_silent": {
+          "n": 10,
+          "accuracy": 0.6,
+          "iid_accuracy": 0.6,
+          "ood_accuracy": null
+        },
+        "T03_nonverbal_only": {
+          "n": 10,
+          "accuracy": 0.9,
+          "iid_accuracy": 0.9,
+          "ood_accuracy": null
+        },
+        "T04_user_direct_question": {
+          "n": 10,
+          "accuracy": 0.6,
+          "iid_accuracy": 0.6,
+          "ood_accuracy": null
+        },
+        "T05_user_type": {
+          "n": 10,
+          "accuracy": 0.1,
+          "iid_accuracy": 0.1,
+          "ood_accuracy": null
+        },
+        "T06_backchannel_or_interrupt": {
+          "n": 10,
+          "accuracy": 0.1,
+          "iid_accuracy": 0.1,
+          "ood_accuracy": null
+        },
+        "T07_screen_important": {
+          "n": 10,
+          "accuracy": 0.2,
+          "iid_accuracy": 0.2,
+          "ood_accuracy": null
+        },
+        "T08_utterance_grounded": {
+          "n": 10,
+          "accuracy": 0.6,
+          "iid_accuracy": 0.6,
+          "ood_accuracy": null
+        },
+        "T09_lookahead_valid": {
+          "n": 10,
+          "accuracy": 0.7,
+          "iid_accuracy": 0.7,
+          "ood_accuracy": null
+        },
+        "T10_api_call_needed": {
+          "n": 10,
+          "accuracy": 0.6,
+          "iid_accuracy": 0.6,
+          "ood_accuracy": null
+        },
+        "T11_batch_size": {
+          "n": 10,
+          "accuracy": 0.4,
+          "iid_accuracy": 0.4,
+          "ood_accuracy": null
+        },
+        "T12_memory_use": {
+          "n": 10,
+          "accuracy": 0.9,
+          "iid_accuracy": 0.9,
+          "ood_accuracy": null
+        },
+        "T13_memory_relevance": {
+          "n": 10,
+          "accuracy": 0.3,
+          "iid_accuracy": 0.3,
+          "ood_accuracy": null
+        },
+        "T14_emotion_consistency": {
+          "n": 10,
+          "accuracy": 0.2,
+          "iid_accuracy": 0.2,
+          "ood_accuracy": null
+        },
+        "T15_joke_or_serious": {
+          "n": 10,
+          "accuracy": 0.3,
+          "iid_accuracy": 0.3,
+          "ood_accuracy": null
+        },
+        "T16_sarcasm_or_quote": {
+          "n": 10,
+          "accuracy": 0.2,
+          "iid_accuracy": 0.2,
+          "ood_accuracy": null
+        },
+        "T17_persona_fit": {
+          "n": 10,
+          "accuracy": 0.8,
+          "iid_accuracy": 0.8,
+          "ood_accuracy": null
+        },
+        "T18_return_to_topic": {
+          "n": 10,
+          "accuracy": 0.3,
+          "iid_accuracy": 0.3,
+          "ood_accuracy": null
+        },
+        "T19_repetition": {
+          "n": 10,
+          "accuracy": 0.5,
+          "iid_accuracy": 0.5,
+          "ood_accuracy": null
+        },
+        "T20_reaction_type": {
+          "n": 10,
+          "accuracy": 0.1,
+          "iid_accuracy": 0.1,
+          "ood_accuracy": null
+        }
+      },
+      "errors": [
+        {
+          "sample_id": "iid_0000000|T05_user_type",
+          "task": "T05_user_type",
+          "split": "iid",
+          "genre": "anime",
+          "label": "direct_question",
+          "pred": "backchannel"
+        },
+        {
+          "sample_id": "iid_0000000|T06_backchannel_or_interrupt",
+          "task": "T06_backchannel_or_interrupt",
+          "split": "iid",
+          "genre": "anime",
+          "label": "INTERRUPT",
+          "pred": "BACKCHANNEL"
+        },
+        {
+          "sample_id": "iid_0000000|T07_screen_important",
+          "task": "T07_screen_important",
+          "split": "iid",
+          "genre": "anime",
+          "label": "NO",
+          "pred": "YES"
+        },
+        {
+          "sample_id": "iid_0000000|T11_batch_size",
+          "task": "T11_batch_size",
+          "split": "iid",
+          "genre": "anime",
+          "label": "1",
+          "pred": "0"
+        },
+        {
+          "sample_id": "iid_0000000|T13_memory_relevance",
+          "task": "T13_memory_relevance",
+          "split": "iid",
+          "genre": "anime",
+          "label": "LOW",
+          "pred": "HIGH"
+        },
+        {
+          "sample_id": "iid_0000000|T14_emotion_consistency",
+          "task": "T14_emotion_consistency",
+          "split": "iid",
+          "genre": "anime",
+          "label": "CONSISTENT",
+          "pred": "INCONSISTENT"
+        },
+        {
+          "sample_id": "iid_0000000|T16_sarcasm_or_quote",
+          "task": "T16_sarcasm_or_quote",
+          "split": "iid",
+          "genre": "anime",
+          "label": "NEGATION",
+          "pred": "SARCASM"
+        },
+        {
+          "sample_id": "iid_0000000|T18_return_to_topic",
+          "task": "T18_return_to_topic",
+          "split": "iid",
+          "genre": "anime",
+          "label": "RETURN",
+          "pred": "STAY"
+        },
+        {
+          "sample_id": "iid_0000000|T19_repetition",
+          "task": "T19_repetition",
+          "split": "iid",
+          "genre": "anime",
+          "label": "REPEAT",
+          "pred": "NEW"
+        },
+        {
+          "sample_id": "iid_0000000|T20_reaction_type",
+          "task": "T20_reaction_type",
+          "split": "iid",
+          "genre": "anime",
+          "label": "AGREE",
+          "pred": "SURPRISE"
+        },
+        {
+          "sample_id": "iid_0000001|T05_user_type",
+          "task": "T05_user_type",
+          "split": "iid",
+          "genre": "action",
+          "label": "direct_question",
+          "pred": "backchannel"
+        },
+        {
+          "sample_id": "iid_0000001|T06_backchannel_or_interrupt",
+          "task": "T06_backchannel_or_interrupt",
+          "split": "iid",
+          "genre": "action",
+          "label": "INTERRUPT",
+          "pred": "BACKCHANNEL"
+        },
+        {
+          "sample_id": "iid_0000001|T11_batch_size",
+          "task": "T11_batch_size",
+          "split": "iid",
+          "genre": "action",
+          "label": "2",
+          "pred": "0"
+        },
+        {
+          "sample_id": "iid_0000001|T13_memory_relevance",
+          "task": "T13_memory_relevance",
+          "split": "iid",
+          "genre": "action",
+          "label": "LOW",
+          "pred": "HIGH"
+        },
+        {
+          "sample_id": "iid_0000001|T15_joke_or_serious",
+          "task": "T15_joke_or_serious",
+          "split": "iid",
+          "genre": "action",
+          "label": "JOKE",
+          "pred": "SERIOUS"
+        }
+      ],
+      "wall_ms": 30137.7,
+      "ms_per_sample": 150.7
+    },
+    "note": "first 200 eval samples are IID states; OOD not evaluated for this very short full-FT comparison"
+  },
+  "total_wall_s": 326.94,
+  "peak_gpu_allocated_mb": 10506.3
+}

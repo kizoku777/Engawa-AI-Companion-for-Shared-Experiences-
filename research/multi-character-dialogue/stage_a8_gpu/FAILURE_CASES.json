@@ -1,0 +1,1728 @@
+{
+  "schema": "engawa-a8-failure-cases-v1",
+  "note": "Automatic wrong predictions / generation format failures / OOD failures from A8 actual GPU runs; synthetic task labels; not human evaluation.",
+  "by_model": {
+    "mlp_h64_a8": [
+      {
+        "model": "mlp_h64_a8",
+        "sample_id": "iid_0000008|T01_speak_now",
+        "task": "T01_speak_now",
+        "split": "iid",
+        "genre": "sports",
+        "label": "SILENT",
+        "pred": "SPEAK"
+      },
+      {
+        "model": "mlp_h64_a8",
+        "sample_id": "iid_0000008|T02_observe_silent",
+        "task": "T02_observe_silent",
+        "split": "iid",
+        "genre": "sports",
+        "label": "SILENT",
+        "pred": "SPEAK"
+      },
+      {
+        "model": "mlp_h64_a8",
+        "sample_id": "iid_0000009|T02_observe_silent",
+        "task": "T02_observe_silent",
+        "split": "iid",
+        "genre": "action",
+        "label": "REACT",
+        "pred": "SPEAK"
+      },
+      {
+        "model": "mlp_h64_a8",
+        "sample_id": "ood_0000001|T02_observe_silent",
+        "task": "T02_observe_silent",
+        "split": "ood",
+        "genre": "simulation_unseen",
+        "label": "SILENT",
+        "pred": "SPEAK"
+      },
+      {
+        "model": "mlp_h64_a8",
+        "sample_id": "ood_0000002|T02_observe_silent",
+        "task": "T02_observe_silent",
+        "split": "ood",
+        "genre": "strategy_unseen",
+        "label": "SILENT",
+        "pred": "SPEAK"
+      },
+      {
+        "model": "mlp_h64_a8",
+        "sample_id": "ood_0000003|T02_observe_silent",
+        "task": "T02_observe_silent",
+        "split": "ood",
+        "genre": "horror_unseen",
+        "label": "SILENT",
+        "pred": "SPEAK"
+      },
+      {
+        "model": "mlp_h64_a8",
+        "sample_id": "ood_0000008|T02_observe_silent",
+        "task": "T02_observe_silent",
+        "split": "ood",
+        "genre": "horror_unseen",
+        "label": "SILENT",
+        "pred": "SPEAK"
+      },
+      {
+        "model": "mlp_h64_a8",
+        "sample_id": "iid_0000008|T03_nonverbal_only",
+        "task": "T03_nonverbal_only",
+        "split": "iid",
+        "genre": "sports",
+        "label": "REACT",
+        "pred": "NONE"
+      },
+      {
+        "model": "mlp_h64_a8",
+        "sample_id": "ood_0000003|T03_nonverbal_only",
+        "task": "T03_nonverbal_only",
+        "split": "ood",
+        "genre": "horror_unseen",
+        "label": "REACT",
+        "pred": "NONE"
+      },
+      {
+        "model": "mlp_h64_a8",
+        "sample_id": "ood_0000009|T03_nonverbal_only",
+        "task": "T03_nonverbal_only",
+        "split": "ood",
+        "genre": "simulation_unseen",
+        "label": "REACT",
+        "pred": "NONE"
+      }
+    ],
+    "gemma_it_zero_shot": [
+      {
+        "model": "gemma_it_zero_shot",
+        "sample_id": "iid_0000000|T01_speak_now",
+        "task": "T01_speak_now",
+        "split": "iid",
+        "genre": "anime",
+        "label": "SPEAK",
+        "pred": "SILENT",
+        "margin": 0.3921
+      },
+      {
+        "model": "gemma_it_zero_shot",
+        "sample_id": "iid_0000000|T02_observe_silent",
+        "task": "T02_observe_silent",
+        "split": "iid",
+        "genre": "anime",
+        "label": "SPEAK",
+        "pred": "SILENT",
+        "margin": 2.6633
+      },
+      {
+        "model": "gemma_it_zero_shot",
+        "sample_id": "iid_0000000|T03_nonverbal_only",
+        "task": "T03_nonverbal_only",
+        "split": "iid",
+        "genre": "anime",
+        "label": "NONE",
+        "pred": "REACT",
+        "margin": 6.3115
+      },
+      {
+        "model": "gemma_it_zero_shot",
+        "sample_id": "iid_0000000|T06_backchannel_or_interrupt",
+        "task": "T06_backchannel_or_interrupt",
+        "split": "iid",
+        "genre": "anime",
+        "label": "INTERRUPT",
+        "pred": "BACKCHANNEL",
+        "margin": 1.8309
+      },
+      {
+        "model": "gemma_it_zero_shot",
+        "sample_id": "iid_0000000|T07_screen_important",
+        "task": "T07_screen_important",
+        "split": "iid",
+        "genre": "anime",
+        "label": "NO",
+        "pred": "YES",
+        "margin": 4.3496
+      },
+      {
+        "model": "gemma_it_zero_shot",
+        "sample_id": "iid_0000000|T09_lookahead_valid",
+        "task": "T09_lookahead_valid",
+        "split": "iid",
+        "genre": "anime",
+        "label": "KEEP",
+        "pred": "CANCEL",
+        "margin": 1.345
+      },
+      {
+        "model": "gemma_it_zero_shot",
+        "sample_id": "iid_0000000|T10_api_call_needed",
+        "task": "T10_api_call_needed",
+        "split": "iid",
+        "genre": "anime",
+        "label": "CALL",
+        "pred": "NO_CALL",
+        "margin": 2.7627
+      },
+      {
+        "model": "gemma_it_zero_shot",
+        "sample_id": "iid_0000000|T11_batch_size",
+        "task": "T11_batch_size",
+        "split": "iid",
+        "genre": "anime",
+        "label": "1",
+        "pred": "0",
+        "margin": 3.0547
+      },
+      {
+        "sample_id": "iid_0000000|T01_speak_now",
+        "task": "T01_speak_now",
+        "split": "iid",
+        "genre": "anime",
+        "label": "SPEAK",
+        "pred": "SILENT",
+        "margin": 0.3921
+      },
+      {
+        "sample_id": "iid_0000000|T02_observe_silent",
+        "task": "T02_observe_silent",
+        "split": "iid",
+        "genre": "anime",
+        "label": "SPEAK",
+        "pred": "SILENT",
+        "margin": 2.6633
+      },
+      {
+        "sample_id": "iid_0000000|T03_nonverbal_only",
+        "task": "T03_nonverbal_only",
+        "split": "iid",
+        "genre": "anime",
+        "label": "NONE",
+        "pred": "REACT",
+        "margin": 6.3115
+      },
+      {
+        "sample_id": "iid_0000000|T06_backchannel_or_interrupt",
+        "task": "T06_backchannel_or_interrupt",
+        "split": "iid",
+        "genre": "anime",
+        "label": "INTERRUPT",
+        "pred": "BACKCHANNEL",
+        "margin": 1.8309
+      }
+    ],
+    "gemma_it_linear_probe": [
+      {
+        "model": "gemma_it_linear_probe",
+        "sample_id": "iid_0000000|T03_nonverbal_only",
+        "task": "T03_nonverbal_only",
+        "split": "iid",
+        "genre": "anime",
+        "label": "NONE",
+        "pred": "REACT"
+      },
+      {
+        "model": "gemma_it_linear_probe",
+        "sample_id": "iid_0000000|T06_backchannel_or_interrupt",
+        "task": "T06_backchannel_or_interrupt",
+        "split": "iid",
+        "genre": "anime",
+        "label": "INTERRUPT",
+        "pred": "BACKCHANNEL"
+      },
+      {
+        "model": "gemma_it_linear_probe",
+        "sample_id": "iid_0000000|T07_screen_important",
+        "task": "T07_screen_important",
+        "split": "iid",
+        "genre": "anime",
+        "label": "NO",
+        "pred": "YES"
+      },
+      {
+        "model": "gemma_it_linear_probe",
+        "sample_id": "iid_0000000|T11_batch_size",
+        "task": "T11_batch_size",
+        "split": "iid",
+        "genre": "anime",
+        "label": "1",
+        "pred": "0"
+      },
+      {
+        "model": "gemma_it_linear_probe",
+        "sample_id": "iid_0000000|T12_memory_use",
+        "task": "T12_memory_use",
+        "split": "iid",
+        "genre": "anime",
+        "label": "NO_USE",
+        "pred": "USE"
+      },
+      {
+        "model": "gemma_it_linear_probe",
+        "sample_id": "iid_0000000|T13_memory_relevance",
+        "task": "T13_memory_relevance",
+        "split": "iid",
+        "genre": "anime",
+        "label": "LOW",
+        "pred": "HIGH"
+      },
+      {
+        "model": "gemma_it_linear_probe",
+        "sample_id": "iid_0000000|T15_joke_or_serious",
+        "task": "T15_joke_or_serious",
+        "split": "iid",
+        "genre": "anime",
+        "label": "SERIOUS",
+        "pred": "JOKE"
+      },
+      {
+        "model": "gemma_it_linear_probe",
+        "sample_id": "iid_0000000|T16_sarcasm_or_quote",
+        "task": "T16_sarcasm_or_quote",
+        "split": "iid",
+        "genre": "anime",
+        "label": "NEGATION",
+        "pred": "LITERAL"
+      },
+      {
+        "sample_id": "iid_0000000|T03_nonverbal_only",
+        "task": "T03_nonverbal_only",
+        "split": "iid",
+        "genre": "anime",
+        "label": "NONE",
+        "pred": "REACT"
+      },
+      {
+        "sample_id": "iid_0000000|T06_backchannel_or_interrupt",
+        "task": "T06_backchannel_or_interrupt",
+        "split": "iid",
+        "genre": "anime",
+        "label": "INTERRUPT",
+        "pred": "BACKCHANNEL"
+      },
+      {
+        "sample_id": "iid_0000000|T07_screen_important",
+        "task": "T07_screen_important",
+        "split": "iid",
+        "genre": "anime",
+        "label": "NO",
+        "pred": "YES"
+      },
+      {
+        "sample_id": "iid_0000000|T11_batch_size",
+        "task": "T11_batch_size",
+        "split": "iid",
+        "genre": "anime",
+        "label": "1",
+        "pred": "0"
+      }
+    ],
+    "gemma_base_zero_shot": [
+      {
+        "model": "gemma_base_zero_shot",
+        "sample_id": "iid_0000000|T03_nonverbal_only",
+        "task": "T03_nonverbal_only",
+        "split": "iid",
+        "genre": "anime",
+        "label": "NONE",
+        "pred": "REACT",
+        "margin": NaN
+      },
+      {
+        "model": "gemma_base_zero_shot",
+        "sample_id": "iid_0000000|T06_backchannel_or_interrupt",
+        "task": "T06_backchannel_or_interrupt",
+        "split": "iid",
+        "genre": "anime",
+        "label": "INTERRUPT",
+        "pred": "BACKCHANNEL",
+        "margin": NaN
+      },
+      {
+        "model": "gemma_base_zero_shot",
+        "sample_id": "iid_0000000|T07_screen_important",
+        "task": "T07_screen_important",
+        "split": "iid",
+        "genre": "anime",
+        "label": "NO",
+        "pred": "YES",
+        "margin": NaN
+      },
+      {
+        "model": "gemma_base_zero_shot",
+        "sample_id": "iid_0000000|T11_batch_size",
+        "task": "T11_batch_size",
+        "split": "iid",
+        "genre": "anime",
+        "label": "1",
+        "pred": "0",
+        "margin": NaN
+      },
+      {
+        "model": "gemma_base_zero_shot",
+        "sample_id": "iid_0000000|T12_memory_use",
+        "task": "T12_memory_use",
+        "split": "iid",
+        "genre": "anime",
+        "label": "NO_USE",
+        "pred": "USE",
+        "margin": NaN
+      },
+      {
+        "model": "gemma_base_zero_shot",
+        "sample_id": "iid_0000000|T13_memory_relevance",
+        "task": "T13_memory_relevance",
+        "split": "iid",
+        "genre": "anime",
+        "label": "LOW",
+        "pred": "HIGH",
+        "margin": NaN
+      },
+      {
+        "model": "gemma_base_zero_shot",
+        "sample_id": "iid_0000000|T15_joke_or_serious",
+        "task": "T15_joke_or_serious",
+        "split": "iid",
+        "genre": "anime",
+        "label": "SERIOUS",
+        "pred": "JOKE",
+        "margin": NaN
+      },
+      {
+        "model": "gemma_base_zero_shot",
+        "sample_id": "iid_0000000|T16_sarcasm_or_quote",
+        "task": "T16_sarcasm_or_quote",
+        "split": "iid",
+        "genre": "anime",
+        "label": "NEGATION",
+        "pred": "LITERAL",
+        "margin": NaN
+      },
+      {
+        "sample_id": "iid_0000000|T03_nonverbal_only",
+        "task": "T03_nonverbal_only",
+        "split": "iid",
+        "genre": "anime",
+        "label": "NONE",
+        "pred": "REACT",
+        "margin": NaN
+      },
+      {
+        "sample_id": "iid_0000000|T06_backchannel_or_interrupt",
+        "task": "T06_backchannel_or_interrupt",
+        "split": "iid",
+        "genre": "anime",
+        "label": "INTERRUPT",
+        "pred": "BACKCHANNEL",
+        "margin": NaN
+      },
+      {
+        "sample_id": "iid_0000000|T07_screen_important",
+        "task": "T07_screen_important",
+        "split": "iid",
+        "genre": "anime",
+        "label": "NO",
+        "pred": "YES",
+        "margin": NaN
+      },
+      {
+        "sample_id": "iid_0000000|T11_batch_size",
+        "task": "T11_batch_size",
+        "split": "iid",
+        "genre": "anime",
+        "label": "1",
+        "pred": "0",
+        "margin": NaN
+      }
+    ],
+    "gemma_base_linear_probe": [
+      {
+        "model": "gemma_base_linear_probe",
+        "sample_id": "iid_0000000|T03_nonverbal_only",
+        "task": "T03_nonverbal_only",
+        "split": "iid",
+        "genre": "anime",
+        "label": "NONE",
+        "pred": "REACT"
+      },
+      {
+        "model": "gemma_base_linear_probe",
+        "sample_id": "iid_0000000|T06_backchannel_or_interrupt",
+        "task": "T06_backchannel_or_interrupt",
+        "split": "iid",
+        "genre": "anime",
+        "label": "INTERRUPT",
+        "pred": "BACKCHANNEL"
+      },
+      {
+        "model": "gemma_base_linear_probe",
+        "sample_id": "iid_0000000|T07_screen_important",
+        "task": "T07_screen_important",
+        "split": "iid",
+        "genre": "anime",
+        "label": "NO",
+        "pred": "YES"
+      },
+      {
+        "model": "gemma_base_linear_probe",
+        "sample_id": "iid_0000000|T11_batch_size",
+        "task": "T11_batch_size",
+        "split": "iid",
+        "genre": "anime",
+        "label": "1",
+        "pred": "0"
+      },
+      {
+        "model": "gemma_base_linear_probe",
+        "sample_id": "iid_0000000|T12_memory_use",
+        "task": "T12_memory_use",
+        "split": "iid",
+        "genre": "anime",
+        "label": "NO_USE",
+        "pred": "USE"
+      },
+      {
+        "model": "gemma_base_linear_probe",
+        "sample_id": "iid_0000000|T13_memory_relevance",
+        "task": "T13_memory_relevance",
+        "split": "iid",
+        "genre": "anime",
+        "label": "LOW",
+        "pred": "HIGH"
+      },
+      {
+        "model": "gemma_base_linear_probe",
+        "sample_id": "iid_0000000|T15_joke_or_serious",
+        "task": "T15_joke_or_serious",
+        "split": "iid",
+        "genre": "anime",
+        "label": "SERIOUS",
+        "pred": "JOKE"
+      },
+      {
+        "model": "gemma_base_linear_probe",
+        "sample_id": "iid_0000000|T16_sarcasm_or_quote",
+        "task": "T16_sarcasm_or_quote",
+        "split": "iid",
+        "genre": "anime",
+        "label": "NEGATION",
+        "pred": "LITERAL"
+      },
+      {
+        "sample_id": "iid_0000000|T03_nonverbal_only",
+        "task": "T03_nonverbal_only",
+        "split": "iid",
+        "genre": "anime",
+        "label": "NONE",
+        "pred": "REACT"
+      },
+      {
+        "sample_id": "iid_0000000|T06_backchannel_or_interrupt",
+        "task": "T06_backchannel_or_interrupt",
+        "split": "iid",
+        "genre": "anime",
+        "label": "INTERRUPT",
+        "pred": "BACKCHANNEL"
+      },
+      {
+        "sample_id": "iid_0000000|T07_screen_important",
+        "task": "T07_screen_important",
+        "split": "iid",
+        "genre": "anime",
+        "label": "NO",
+        "pred": "YES"
+      },
+      {
+        "sample_id": "iid_0000000|T11_batch_size",
+        "task": "T11_batch_size",
+        "split": "iid",
+        "genre": "anime",
+        "label": "1",
+        "pred": "0"
+      }
+    ],
+    "gemma_it_lora_2k_fixed": [
+      {
+        "model": "gemma_it_lora_2k_fixed",
+        "sample_id": "iid_0000000|T01_speak_now",
+        "task": "T01_speak_now",
+        "split": "iid",
+        "genre": "anime",
+        "label": "SPEAK",
+        "pred": "SILENT"
+      },
+      {
+        "model": "gemma_it_lora_2k_fixed",
+        "sample_id": "iid_0000000|T02_observe_silent",
+        "task": "T02_observe_silent",
+        "split": "iid",
+        "genre": "anime",
+        "label": "SPEAK",
+        "pred": "SILENT"
+      },
+      {
+        "model": "gemma_it_lora_2k_fixed",
+        "sample_id": "iid_0000000|T04_user_direct_question",
+        "task": "T04_user_direct_question",
+        "split": "iid",
+        "genre": "anime",
+        "label": "YES",
+        "pred": "NO"
+      },
+      {
+        "model": "gemma_it_lora_2k_fixed",
+        "sample_id": "iid_0000000|T05_user_type",
+        "task": "T05_user_type",
+        "split": "iid",
+        "genre": "anime",
+        "label": "direct_question",
+        "pred": "backchannel"
+      },
+      {
+        "model": "gemma_it_lora_2k_fixed",
+        "sample_id": "iid_0000000|T08_utterance_grounded",
+        "task": "T08_utterance_grounded",
+        "split": "iid",
+        "genre": "anime",
+        "label": "YES",
+        "pred": "NO"
+      },
+      {
+        "model": "gemma_it_lora_2k_fixed",
+        "sample_id": "iid_0000000|T10_api_call_needed",
+        "task": "T10_api_call_needed",
+        "split": "iid",
+        "genre": "anime",
+        "label": "CALL",
+        "pred": "NO_CALL"
+      },
+      {
+        "model": "gemma_it_lora_2k_fixed",
+        "sample_id": "iid_0000000|T11_batch_size",
+        "task": "T11_batch_size",
+        "split": "iid",
+        "genre": "anime",
+        "label": "1",
+        "pred": "2"
+      },
+      {
+        "model": "gemma_it_lora_2k_fixed",
+        "sample_id": "iid_0000000|T13_memory_relevance",
+        "task": "T13_memory_relevance",
+        "split": "iid",
+        "genre": "anime",
+        "label": "LOW",
+        "pred": "NONE"
+      },
+      {
+        "model": "gemma_it_lora_2k_fixed",
+        "sample_id": "iid_0000000|T14_emotion_consistency",
+        "task": "T14_emotion_consistency",
+        "split": "iid",
+        "genre": "anime",
+        "label": "CONSISTENT",
+        "pred": "INCONSISTENT"
+      },
+      {
+        "model": "gemma_it_lora_2k_fixed",
+        "sample_id": "iid_0000000|T15_joke_or_serious",
+        "task": "T15_joke_or_serious",
+        "split": "iid",
+        "genre": "anime",
+        "label": "SERIOUS",
+        "pred": "JOKE"
+      }
+    ],
+    "gemma_it_lora_10k_fixed": [
+      {
+        "model": "gemma_it_lora_10k_fixed",
+        "sample_id": "iid_0000000|T01_speak_now",
+        "task": "T01_speak_now",
+        "split": "iid",
+        "genre": "anime",
+        "label": "SPEAK",
+        "pred": "SILENT"
+      },
+      {
+        "model": "gemma_it_lora_10k_fixed",
+        "sample_id": "iid_0000000|T02_observe_silent",
+        "task": "T02_observe_silent",
+        "split": "iid",
+        "genre": "anime",
+        "label": "SPEAK",
+        "pred": "SILENT"
+      },
+      {
+        "model": "gemma_it_lora_10k_fixed",
+        "sample_id": "iid_0000000|T04_user_direct_question",
+        "task": "T04_user_direct_question",
+        "split": "iid",
+        "genre": "anime",
+        "label": "YES",
+        "pred": "NO"
+      },
+      {
+        "model": "gemma_it_lora_10k_fixed",
+        "sample_id": "iid_0000000|T06_backchannel_or_interrupt",
+        "task": "T06_backchannel_or_interrupt",
+        "split": "iid",
+        "genre": "anime",
+        "label": "INTERRUPT",
+        "pred": "NONE"
+      },
+      {
+        "model": "gemma_it_lora_10k_fixed",
+        "sample_id": "iid_0000000|T08_utterance_grounded",
+        "task": "T08_utterance_grounded",
+        "split": "iid",
+        "genre": "anime",
+        "label": "YES",
+        "pred": "NO"
+      },
+      {
+        "model": "gemma_it_lora_10k_fixed",
+        "sample_id": "iid_0000000|T10_api_call_needed",
+        "task": "T10_api_call_needed",
+        "split": "iid",
+        "genre": "anime",
+        "label": "CALL",
+        "pred": "NO_CALL"
+      },
+      {
+        "model": "gemma_it_lora_10k_fixed",
+        "sample_id": "iid_0000000|T11_batch_size",
+        "task": "T11_batch_size",
+        "split": "iid",
+        "genre": "anime",
+        "label": "1",
+        "pred": "2"
+      },
+      {
+        "model": "gemma_it_lora_10k_fixed",
+        "sample_id": "iid_0000000|T13_memory_relevance",
+        "task": "T13_memory_relevance",
+        "split": "iid",
+        "genre": "anime",
+        "label": "LOW",
+        "pred": "HIGH"
+      },
+      {
+        "model": "gemma_it_lora_10k_fixed",
+        "sample_id": "iid_0000000|T15_joke_or_serious",
+        "task": "T15_joke_or_serious",
+        "split": "iid",
+        "genre": "anime",
+        "label": "SERIOUS",
+        "pred": "JOKE"
+      },
+      {
+        "model": "gemma_it_lora_10k_fixed",
+        "sample_id": "iid_0000000|T16_sarcasm_or_quote",
+        "task": "T16_sarcasm_or_quote",
+        "split": "iid",
+        "genre": "anime",
+        "label": "NEGATION",
+        "pred": "SARCASM"
+      }
+    ],
+    "gemma_it_full_ft_2k_fixed": [
+      {
+        "model": "gemma_it_full_ft_2k_fixed",
+        "sample_id": "iid_0000000|T05_user_type",
+        "task": "T05_user_type",
+        "split": "iid",
+        "genre": "anime",
+        "label": "direct_question",
+        "pred": "backchannel"
+      },
+      {
+        "model": "gemma_it_full_ft_2k_fixed",
+        "sample_id": "iid_0000000|T06_backchannel_or_interrupt",
+        "task": "T06_backchannel_or_interrupt",
+        "split": "iid",
+        "genre": "anime",
+        "label": "INTERRUPT",
+        "pred": "BACKCHANNEL"
+      },
+      {
+        "model": "gemma_it_full_ft_2k_fixed",
+        "sample_id": "iid_0000000|T07_screen_important",
+        "task": "T07_screen_important",
+        "split": "iid",
+        "genre": "anime",
+        "label": "NO",
+        "pred": "YES"
+      },
+      {
+        "model": "gemma_it_full_ft_2k_fixed",
+        "sample_id": "iid_0000000|T11_batch_size",
+        "task": "T11_batch_size",
+        "split": "iid",
+        "genre": "anime",
+        "label": "1",
+        "pred": "0"
+      },
+      {
+        "model": "gemma_it_full_ft_2k_fixed",
+        "sample_id": "iid_0000000|T13_memory_relevance",
+        "task": "T13_memory_relevance",
+        "split": "iid",
+        "genre": "anime",
+        "label": "LOW",
+        "pred": "HIGH"
+      },
+      {
+        "model": "gemma_it_full_ft_2k_fixed",
+        "sample_id": "iid_0000000|T14_emotion_consistency",
+        "task": "T14_emotion_consistency",
+        "split": "iid",
+        "genre": "anime",
+        "label": "CONSISTENT",
+        "pred": "INCONSISTENT"
+      },
+      {
+        "model": "gemma_it_full_ft_2k_fixed",
+        "sample_id": "iid_0000000|T16_sarcasm_or_quote",
+        "task": "T16_sarcasm_or_quote",
+        "split": "iid",
+        "genre": "anime",
+        "label": "NEGATION",
+        "pred": "SARCASM"
+      },
+      {
+        "model": "gemma_it_full_ft_2k_fixed",
+        "sample_id": "iid_0000000|T18_return_to_topic",
+        "task": "T18_return_to_topic",
+        "split": "iid",
+        "genre": "anime",
+        "label": "RETURN",
+        "pred": "STAY"
+      }
+    ],
+    "mlp_baseline": [
+      {
+        "sample_id": "iid_0000008|T01_speak_now",
+        "task": "T01_speak_now",
+        "split": "iid",
+        "genre": "sports",
+        "label": "SILENT",
+        "pred": "SPEAK"
+      },
+      {
+        "sample_id": "iid_0000008|T02_observe_silent",
+        "task": "T02_observe_silent",
+        "split": "iid",
+        "genre": "sports",
+        "label": "SILENT",
+        "pred": "SPEAK"
+      },
+      {
+        "sample_id": "iid_0000009|T02_observe_silent",
+        "task": "T02_observe_silent",
+        "split": "iid",
+        "genre": "action",
+        "label": "REACT",
+        "pred": "SPEAK"
+      },
+      {
+        "sample_id": "ood_0000001|T02_observe_silent",
+        "task": "T02_observe_silent",
+        "split": "ood",
+        "genre": "simulation_unseen",
+        "label": "SILENT",
+        "pred": "SPEAK"
+      },
+      {
+        "sample_id": "ood_0000002|T02_observe_silent",
+        "task": "T02_observe_silent",
+        "split": "ood",
+        "genre": "strategy_unseen",
+        "label": "SILENT",
+        "pred": "SPEAK"
+      },
+      {
+        "sample_id": "ood_0000003|T02_observe_silent",
+        "task": "T02_observe_silent",
+        "split": "ood",
+        "genre": "horror_unseen",
+        "label": "SILENT",
+        "pred": "SPEAK"
+      },
+      {
+        "sample_id": "ood_0000008|T02_observe_silent",
+        "task": "T02_observe_silent",
+        "split": "ood",
+        "genre": "horror_unseen",
+        "label": "SILENT",
+        "pred": "SPEAK"
+      },
+      {
+        "sample_id": "iid_0000008|T03_nonverbal_only",
+        "task": "T03_nonverbal_only",
+        "split": "iid",
+        "genre": "sports",
+        "label": "REACT",
+        "pred": "NONE"
+      },
+      {
+        "sample_id": "ood_0000003|T03_nonverbal_only",
+        "task": "T03_nonverbal_only",
+        "split": "ood",
+        "genre": "horror_unseen",
+        "label": "REACT",
+        "pred": "NONE"
+      },
+      {
+        "sample_id": "ood_0000009|T03_nonverbal_only",
+        "task": "T03_nonverbal_only",
+        "split": "ood",
+        "genre": "simulation_unseen",
+        "label": "REACT",
+        "pred": "NONE"
+      },
+      {
+        "sample_id": "iid_0000000|T04_user_direct_question",
+        "task": "T04_user_direct_question",
+        "split": "iid",
+        "genre": "anime",
+        "label": "YES",
+        "pred": "NO"
+      },
+      {
+        "sample_id": "iid_0000001|T04_user_direct_question",
+        "task": "T04_user_direct_question",
+        "split": "iid",
+        "genre": "action",
+        "label": "YES",
+        "pred": "NO"
+      }
+    ],
+    "gemma_it_few_shot_2shot": [
+      {
+        "sample_id": "iid_0000000|T03_nonverbal_only",
+        "task": "T03_nonverbal_only",
+        "split": "iid",
+        "genre": "anime",
+        "label": "NONE",
+        "pred": "REACT",
+        "margin": NaN
+      },
+      {
+        "sample_id": "iid_0000000|T06_backchannel_or_interrupt",
+        "task": "T06_backchannel_or_interrupt",
+        "split": "iid",
+        "genre": "anime",
+        "label": "INTERRUPT",
+        "pred": "BACKCHANNEL",
+        "margin": NaN
+      },
+      {
+        "sample_id": "iid_0000000|T07_screen_important",
+        "task": "T07_screen_important",
+        "split": "iid",
+        "genre": "anime",
+        "label": "NO",
+        "pred": "YES",
+        "margin": NaN
+      },
+      {
+        "sample_id": "iid_0000000|T11_batch_size",
+        "task": "T11_batch_size",
+        "split": "iid",
+        "genre": "anime",
+        "label": "1",
+        "pred": "0",
+        "margin": NaN
+      },
+      {
+        "sample_id": "iid_0000000|T12_memory_use",
+        "task": "T12_memory_use",
+        "split": "iid",
+        "genre": "anime",
+        "label": "NO_USE",
+        "pred": "USE",
+        "margin": NaN
+      },
+      {
+        "sample_id": "iid_0000000|T13_memory_relevance",
+        "task": "T13_memory_relevance",
+        "split": "iid",
+        "genre": "anime",
+        "label": "LOW",
+        "pred": "HIGH",
+        "margin": NaN
+      },
+      {
+        "sample_id": "iid_0000000|T15_joke_or_serious",
+        "task": "T15_joke_or_serious",
+        "split": "iid",
+        "genre": "anime",
+        "label": "SERIOUS",
+        "pred": "JOKE",
+        "margin": NaN
+      },
+      {
+        "sample_id": "iid_0000000|T16_sarcasm_or_quote",
+        "task": "T16_sarcasm_or_quote",
+        "split": "iid",
+        "genre": "anime",
+        "label": "NEGATION",
+        "pred": "LITERAL",
+        "margin": NaN
+      }
+    ],
+    "gemma_it_lora_2k": [
+      {
+        "sample_id": "iid_0000000|T01_speak_now",
+        "task": "T01_speak_now",
+        "split": "iid",
+        "genre": "anime",
+        "label": "SPEAK",
+        "pred": "SILENT"
+      },
+      {
+        "sample_id": "iid_0000000|T02_observe_silent",
+        "task": "T02_observe_silent",
+        "split": "iid",
+        "genre": "anime",
+        "label": "SPEAK",
+        "pred": "SILENT"
+      },
+      {
+        "sample_id": "iid_0000000|T04_user_direct_question",
+        "task": "T04_user_direct_question",
+        "split": "iid",
+        "genre": "anime",
+        "label": "YES",
+        "pred": "NO"
+      },
+      {
+        "sample_id": "iid_0000000|T05_user_type",
+        "task": "T05_user_type",
+        "split": "iid",
+        "genre": "anime",
+        "label": "direct_question",
+        "pred": "backchannel"
+      },
+      {
+        "sample_id": "iid_0000000|T08_utterance_grounded",
+        "task": "T08_utterance_grounded",
+        "split": "iid",
+        "genre": "anime",
+        "label": "YES",
+        "pred": "NO"
+      },
+      {
+        "sample_id": "iid_0000000|T10_api_call_needed",
+        "task": "T10_api_call_needed",
+        "split": "iid",
+        "genre": "anime",
+        "label": "CALL",
+        "pred": "NO_CALL"
+      },
+      {
+        "sample_id": "iid_0000000|T11_batch_size",
+        "task": "T11_batch_size",
+        "split": "iid",
+        "genre": "anime",
+        "label": "1",
+        "pred": "2"
+      },
+      {
+        "sample_id": "iid_0000000|T13_memory_relevance",
+        "task": "T13_memory_relevance",
+        "split": "iid",
+        "genre": "anime",
+        "label": "LOW",
+        "pred": "NONE"
+      },
+      {
+        "sample_id": "iid_0000000|T14_emotion_consistency",
+        "task": "T14_emotion_consistency",
+        "split": "iid",
+        "genre": "anime",
+        "label": "CONSISTENT",
+        "pred": "INCONSISTENT"
+      },
+      {
+        "sample_id": "iid_0000000|T15_joke_or_serious",
+        "task": "T15_joke_or_serious",
+        "split": "iid",
+        "genre": "anime",
+        "label": "SERIOUS",
+        "pred": "JOKE"
+      }
+    ],
+    "gemma_it_lora_2k_freegen": [
+      {
+        "sample_id": "iid_0000000|T01_speak_now",
+        "task": "T01_speak_now",
+        "split": "iid",
+        "label": "SPEAK",
+        "raw_output": "SILENT",
+        "valid_token_format": true,
+        "pred": "SILENT",
+        "correct": false
+      },
+      {
+        "sample_id": "iid_0000000|T04_user_direct_question",
+        "task": "T04_user_direct_question",
+        "split": "iid",
+        "label": "YES",
+        "raw_output": "NO",
+        "valid_token_format": true,
+        "pred": "NO",
+        "correct": false
+      },
+      {
+        "sample_id": "iid_0000000|T05_user_type",
+        "task": "T05_user_type",
+        "split": "iid",
+        "label": "direct_question",
+        "raw_output": "backchannel",
+        "valid_token_format": true,
+        "pred": "backchannel",
+        "correct": false
+      },
+      {
+        "sample_id": "iid_0000000|T06_backchannel_or_interrupt",
+        "task": "T06_backchannel_or_interrupt",
+        "split": "iid",
+        "label": "INTERRUPT",
+        "raw_output": "NONE",
+        "valid_token_format": true,
+        "pred": "NONE",
+        "correct": false
+      },
+      {
+        "sample_id": "iid_0000000|T08_utterance_grounded",
+        "task": "T08_utterance_grounded",
+        "split": "iid",
+        "label": "YES",
+        "raw_output": "NO",
+        "valid_token_format": true,
+        "pred": "NO",
+        "correct": false
+      },
+      {
+        "sample_id": "iid_0000000|T10_api_call_needed",
+        "task": "T10_api_call_needed",
+        "split": "iid",
+        "label": "CALL",
+        "raw_output": "NO_CALL",
+        "valid_token_format": true,
+        "pred": "NO_CALL",
+        "correct": false
+      },
+      {
+        "sample_id": "iid_0000000|T11_batch_size",
+        "task": "T11_batch_size",
+        "split": "iid",
+        "label": "1",
+        "raw_output": "2",
+        "valid_token_format": true,
+        "pred": "2",
+        "correct": false
+      },
+      {
+        "sample_id": "iid_0000000|T13_memory_relevance",
+        "task": "T13_memory_relevance",
+        "split": "iid",
+        "label": "LOW",
+        "raw_output": "NONE",
+        "valid_token_format": true,
+        "pred": "NONE",
+        "correct": false
+      }
+    ],
+    "gemma_it_lora_10k": [
+      {
+        "sample_id": "iid_0000000|T01_speak_now",
+        "task": "T01_speak_now",
+        "split": "iid",
+        "genre": "anime",
+        "label": "SPEAK",
+        "pred": "SILENT"
+      },
+      {
+        "sample_id": "iid_0000000|T02_observe_silent",
+        "task": "T02_observe_silent",
+        "split": "iid",
+        "genre": "anime",
+        "label": "SPEAK",
+        "pred": "SILENT"
+      },
+      {
+        "sample_id": "iid_0000000|T04_user_direct_question",
+        "task": "T04_user_direct_question",
+        "split": "iid",
+        "genre": "anime",
+        "label": "YES",
+        "pred": "NO"
+      },
+      {
+        "sample_id": "iid_0000000|T06_backchannel_or_interrupt",
+        "task": "T06_backchannel_or_interrupt",
+        "split": "iid",
+        "genre": "anime",
+        "label": "INTERRUPT",
+        "pred": "NONE"
+      },
+      {
+        "sample_id": "iid_0000000|T08_utterance_grounded",
+        "task": "T08_utterance_grounded",
+        "split": "iid",
+        "genre": "anime",
+        "label": "YES",
+        "pred": "NO"
+      },
+      {
+        "sample_id": "iid_0000000|T10_api_call_needed",
+        "task": "T10_api_call_needed",
+        "split": "iid",
+        "genre": "anime",
+        "label": "CALL",
+        "pred": "NO_CALL"
+      },
+      {
+        "sample_id": "iid_0000000|T11_batch_size",
+        "task": "T11_batch_size",
+        "split": "iid",
+        "genre": "anime",
+        "label": "1",
+        "pred": "2"
+      },
+      {
+        "sample_id": "iid_0000000|T13_memory_relevance",
+        "task": "T13_memory_relevance",
+        "split": "iid",
+        "genre": "anime",
+        "label": "LOW",
+        "pred": "HIGH"
+      },
+      {
+        "sample_id": "iid_0000000|T15_joke_or_serious",
+        "task": "T15_joke_or_serious",
+        "split": "iid",
+        "genre": "anime",
+        "label": "SERIOUS",
+        "pred": "JOKE"
+      },
+      {
+        "sample_id": "iid_0000000|T16_sarcasm_or_quote",
+        "task": "T16_sarcasm_or_quote",
+        "split": "iid",
+        "genre": "anime",
+        "label": "NEGATION",
+        "pred": "SARCASM"
+      }
+    ],
+    "gemma_it_lora_10k_freegen": [
+      {
+        "sample_id": "iid_0000000|T01_speak_now",
+        "task": "T01_speak_now",
+        "split": "iid",
+        "label": "SPEAK",
+        "raw_output": "SILENT",
+        "valid_token_format": true,
+        "pred": "SILENT",
+        "correct": false
+      },
+      {
+        "sample_id": "iid_0000000|T02_observe_silent",
+        "task": "T02_observe_silent",
+        "split": "iid",
+        "label": "SPEAK",
+        "raw_output": "SILENT",
+        "valid_token_format": true,
+        "pred": "SILENT",
+        "correct": false
+      },
+      {
+        "sample_id": "iid_0000000|T04_user_direct_question",
+        "task": "T04_user_direct_question",
+        "split": "iid",
+        "label": "YES",
+        "raw_output": "NO",
+        "valid_token_format": true,
+        "pred": "NO",
+        "correct": false
+      },
+      {
+        "sample_id": "iid_0000000|T06_backchannel_or_interrupt",
+        "task": "T06_backchannel_or_interrupt",
+        "split": "iid",
+        "label": "INTERRUPT",
+        "raw_output": "NONE",
+        "valid_token_format": true,
+        "pred": "NONE",
+        "correct": false
+      },
+      {
+        "sample_id": "iid_0000000|T08_utterance_grounded",
+        "task": "T08_utterance_grounded",
+        "split": "iid",
+        "label": "YES",
+        "raw_output": "NO",
+        "valid_token_format": true,
+        "pred": "NO",
+        "correct": false
+      },
+      {
+        "sample_id": "iid_0000000|T11_batch_size",
+        "task": "T11_batch_size",
+        "split": "iid",
+        "label": "1",
+        "raw_output": "2",
+        "valid_token_format": true,
+        "pred": "2",
+        "correct": false
+      },
+      {
+        "sample_id": "iid_0000000|T13_memory_relevance",
+        "task": "T13_memory_relevance",
+        "split": "iid",
+        "label": "LOW",
+        "raw_output": "HIGH",
+        "valid_token_format": true,
+        "pred": "HIGH",
+        "correct": false
+      },
+      {
+        "sample_id": "iid_0000000|T15_joke_or_serious",
+        "task": "T15_joke_or_serious",
+        "split": "iid",
+        "label": "SERIOUS",
+        "raw_output": "JOKE",
+        "valid_token_format": true,
+        "pred": "JOKE",
+        "correct": false
+      }
+    ],
+    "qwen3_5_0_8b_zero": [
+      {
+        "sample_id": "iid_0000000|T01_speak_now",
+        "task": "T01_speak_now",
+        "split": "iid",
+        "label": "SPEAK",
+        "pred": "SILENT"
+      },
+      {
+        "sample_id": "iid_0000000|T02_observe_silent",
+        "task": "T02_observe_silent",
+        "split": "iid",
+        "label": "SPEAK",
+        "pred": "SILENT"
+      },
+      {
+        "sample_id": "iid_0000000|T03_nonverbal_only",
+        "task": "T03_nonverbal_only",
+        "split": "iid",
+        "label": "NONE",
+        "pred": "REACT"
+      },
+      {
+        "sample_id": "iid_0000000|T05_user_type",
+        "task": "T05_user_type",
+        "split": "iid",
+        "label": "direct_question",
+        "pred": "self_talk"
+      },
+      {
+        "sample_id": "iid_0000000|T06_backchannel_or_interrupt",
+        "task": "T06_backchannel_or_interrupt",
+        "split": "iid",
+        "label": "INTERRUPT",
+        "pred": "BACKCHANNEL"
+      },
+      {
+        "sample_id": "iid_0000000|T07_screen_important",
+        "task": "T07_screen_important",
+        "split": "iid",
+        "label": "NO",
+        "pred": "YES"
+      },
+      {
+        "sample_id": "iid_0000000|T09_lookahead_valid",
+        "task": "T09_lookahead_valid",
+        "split": "iid",
+        "label": "KEEP",
+        "pred": "CANCEL"
+      },
+      {
+        "sample_id": "iid_0000000|T10_api_call_needed",
+        "task": "T10_api_call_needed",
+        "split": "iid",
+        "label": "CALL",
+        "pred": "NO_CALL"
+      },
+      {
+        "sample_id": "iid_0000000|T11_batch_size",
+        "task": "T11_batch_size",
+        "split": "iid",
+        "label": "1",
+        "pred": "0"
+      },
+      {
+        "sample_id": "iid_0000000|T13_memory_relevance",
+        "task": "T13_memory_relevance",
+        "split": "iid",
+        "label": "LOW",
+        "pred": "NONE"
+      }
+    ],
+    "encoder_multitask": [
+      {
+        "sample_id": "iid_0000000|T04_user_direct_question",
+        "state_id": "iid_0000000",
+        "task": "T04_user_direct_question",
+        "split": "iid",
+        "genre": "anime",
+        "label": "YES",
+        "pred": "NO",
+        "correct": false,
+        "confidence": 0.8255
+      },
+      {
+        "sample_id": "iid_0000000|T05_user_type",
+        "state_id": "iid_0000000",
+        "task": "T05_user_type",
+        "split": "iid",
+        "genre": "anime",
+        "label": "direct_question",
+        "pred": "backchannel",
+        "correct": false,
+        "confidence": 0.3256
+      },
+      {
+        "sample_id": "iid_0000000|T10_api_call_needed",
+        "state_id": "iid_0000000",
+        "task": "T10_api_call_needed",
+        "split": "iid",
+        "genre": "anime",
+        "label": "CALL",
+        "pred": "NO_CALL",
+        "correct": false,
+        "confidence": 0.55
+      },
+      {
+        "sample_id": "iid_0000000|T11_batch_size",
+        "state_id": "iid_0000000",
+        "task": "T11_batch_size",
+        "split": "iid",
+        "genre": "anime",
+        "label": "1",
+        "pred": "0",
+        "correct": false,
+        "confidence": 0.4778
+      },
+      {
+        "sample_id": "iid_0000000|T13_memory_relevance",
+        "state_id": "iid_0000000",
+        "task": "T13_memory_relevance",
+        "split": "iid",
+        "genre": "anime",
+        "label": "LOW",
+        "pred": "HIGH",
+        "correct": false,
+        "confidence": 0.4158
+      },
+      {
+        "sample_id": "iid_0000000|T16_sarcasm_or_quote",
+        "state_id": "iid_0000000",
+        "task": "T16_sarcasm_or_quote",
+        "split": "iid",
+        "genre": "anime",
+        "label": "NEGATION",
+        "pred": "LITERAL",
+        "correct": false,
+        "confidence": 0.3713
+      },
+      {
+        "sample_id": "iid_0000000|T19_repetition",
+        "state_id": "iid_0000000",
+        "task": "T19_repetition",
+        "split": "iid",
+        "genre": "anime",
+        "label": "REPEAT",
+        "pred": "NEW",
+        "correct": false,
+        "confidence": 0.7942
+      },
+      {
+        "sample_id": "iid_0000000|T20_reaction_type",
+        "state_id": "iid_0000000",
+        "task": "T20_reaction_type",
+        "split": "iid",
+        "genre": "anime",
+        "label": "AGREE",
+        "pred": "SURPRISE",
+        "correct": false,
+        "confidence": 0.1899
+      },
+      {
+        "sample_id": "iid_0000001|T04_user_direct_question",
+        "state_id": "iid_0000001",
+        "task": "T04_user_direct_question",
+        "split": "iid",
+        "genre": "action",
+        "label": "YES",
+        "pred": "NO",
+        "correct": false,
+        "confidence": 0.8581
+      },
+      {
+        "sample_id": "iid_0000001|T05_user_type",
+        "state_id": "iid_0000001",
+        "task": "T05_user_type",
+        "split": "iid",
+        "genre": "action",
+        "label": "direct_question",
+        "pred": "backchannel",
+        "correct": false,
+        "confidence": 0.3128
+      },
+      {
+        "sample_id": "iid_0000001|T07_screen_important",
+        "state_id": "iid_0000001",
+        "task": "T07_screen_important",
+        "split": "iid",
+        "genre": "action",
+        "label": "YES",
+        "pred": "NO",
+        "correct": false,
+        "confidence": 0.6974
+      },
+      {
+        "sample_id": "iid_0000001|T10_api_call_needed",
+        "state_id": "iid_0000001",
+        "task": "T10_api_call_needed",
+        "split": "iid",
+        "genre": "action",
+        "label": "CALL",
+        "pred": "NO_CALL",
+        "correct": false,
+        "confidence": 0.541
+      },
+      {
+        "sample_id": "iid_0000001|T11_batch_size",
+        "state_id": "iid_0000001",
+        "task": "T11_batch_size",
+        "split": "iid",
+        "genre": "action",
+        "label": "2",
+        "pred": "0",
+        "correct": false,
+        "confidence": 0.4428
+      },
+      {
+        "sample_id": "iid_0000001|T13_memory_relevance",
+        "state_id": "iid_0000001",
+        "task": "T13_memory_relevance",
+        "split": "iid",
+        "genre": "action",
+        "label": "LOW",
+        "pred": "HIGH",
+        "correct": false,
+        "confidence": 0.8413
+      },
+      {
+        "sample_id": "iid_0000001|T14_emotion_consistency",
+        "state_id": "iid_0000001",
+        "task": "T14_emotion_consistency",
+        "split": "iid",
+        "genre": "action",
+        "label": "INCONSISTENT",
+        "pred": "CONSISTENT",
+        "correct": false,
+        "confidence": 0.7306
+      }
+    ],
+    "screen_grounding": [
+      {
+        "sample_id": "iid_0000000|T04_user_direct_question",
+        "state_id": "iid_0000000",
+        "task": "T04_user_direct_question",
+        "split": "iid",
+        "genre": "anime",
+        "label": "YES",
+        "pred": "NO",
+        "correct": false,
+        "confidence": 0.8255
+      },
+      {
+        "sample_id": "iid_0000000|T05_user_type",
+        "state_id": "iid_0000000",
+        "task": "T05_user_type",
+        "split": "iid",
+        "genre": "anime",
+        "label": "direct_question",
+        "pred": "backchannel",
+        "correct": false,
+        "confidence": 0.3256
+      },
+      {
+        "sample_id": "iid_0000000|T10_api_call_needed",
+        "state_id": "iid_0000000",
+        "task": "T10_api_call_needed",
+        "split": "iid",
+        "genre": "anime",
+        "label": "CALL",
+        "pred": "NO_CALL",
+        "correct": false,
+        "confidence": 0.55
+      },
+      {
+        "sample_id": "iid_0000000|T11_batch_size",
+        "state_id": "iid_0000000",
+        "task": "T11_batch_size",
+        "split": "iid",
+        "genre": "anime",
+        "label": "1",
+        "pred": "0",
+        "correct": false,
+        "confidence": 0.4778
+      },
+      {
+        "sample_id": "iid_0000000|T13_memory_relevance",
+        "state_id": "iid_0000000",
+        "task": "T13_memory_relevance",
+        "split": "iid",
+        "genre": "anime",
+        "label": "LOW",
+        "pred": "HIGH",
+        "correct": false,
+        "confidence": 0.4158
+      },
+      {
+        "sample_id": "iid_0000000|T16_sarcasm_or_quote",
+        "state_id": "iid_0000000",
+        "task": "T16_sarcasm_or_quote",
+        "split": "iid",
+        "genre": "anime",
+        "label": "NEGATION",
+        "pred": "LITERAL",
+        "correct": false,
+        "confidence": 0.3713
+      },
+      {
+        "sample_id": "iid_0000000|T19_repetition",
+        "state_id": "iid_0000000",
+        "task": "T19_repetition",
+        "split": "iid",
+        "genre": "anime",
+        "label": "REPEAT",
+        "pred": "NEW",
+        "correct": false,
+        "confidence": 0.7942
+      },
+      {
+        "sample_id": "iid_0000000|T20_reaction_type",
+        "state_id": "iid_0000000",
+        "task": "T20_reaction_type",
+        "split": "iid",
+        "genre": "anime",
+        "label": "AGREE",
+        "pred": "SURPRISE",
+        "correct": false,
+        "confidence": 0.1899
+      },
+      {
+        "sample_id": "iid_0000001|T04_user_direct_question",
+        "state_id": "iid_0000001",
+        "task": "T04_user_direct_question",
+        "split": "iid",
+        "genre": "action",
+        "label": "YES",
+        "pred": "NO",
+        "correct": false,
+        "confidence": 0.8581
+      },
+      {
+        "sample_id": "iid_0000001|T05_user_type",
+        "state_id": "iid_0000001",
+        "task": "T05_user_type",
+        "split": "iid",
+        "genre": "action",
+        "label": "direct_question",
+        "pred": "backchannel",
+        "correct": false,
+        "confidence": 0.3128
+      }
+    ],
+    "screen_grounding_balanced_fix": [
+      {
+        "state_id": "iid_0000000",
+        "genre": "anime",
+        "split": "iid",
+        "label": "YES",
+        "pred": "NO"
+      },
+      {
+        "state_id": "iid_0000001",
+        "genre": "action",
+        "split": "iid",
+        "label": "YES",
+        "pred": "NO"
+      },
+      {
+        "state_id": "iid_0000003",
+        "genre": "anime",
+        "split": "iid",
+        "label": "YES",
+        "pred": "NO"
+      },
+      {
+        "state_id": "iid_0000005",
+        "genre": "anime",
+        "split": "iid",
+        "label": "YES",
+        "pred": "NO"
+      },
+      {
+        "state_id": "iid_0000006",
+        "genre": "rpg",
+        "split": "iid",
+        "label": "NO",
+        "pred": "YES"
+      },
+      {
+        "state_id": "iid_0000010",
+        "genre": "rpg",
+        "split": "iid",
+        "label": "YES",
+        "pred": "NO"
+      },
+      {
+        "state_id": "iid_0000012",
+        "genre": "cooking",
+        "split": "iid",
+        "label": "YES",
+        "pred": "NO"
+      },
+      {
+        "state_id": "iid_0000013",
+        "genre": "rpg",
+        "split": "iid",
+        "label": "YES",
+        "pred": "NO"
+      },
+      {
+        "state_id": "iid_0000015",
+        "genre": "study",
+        "split": "iid",
+        "label": "YES",
+        "pred": "NO"
+      },
+      {
+        "state_id": "iid_0000016",
+        "genre": "daily",
+        "split": "iid",
+        "label": "NO",
+        "pred": "YES"
+      }
+    ]
+  },
+  "count": 187
+}

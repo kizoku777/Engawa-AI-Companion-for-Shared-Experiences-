@@ -1,6 +1,6 @@
 {
   "schema": "engawa-token-usage-ledger-v1",
-  "updated": "2026-12-23T12:48:49+09:00",
+  "updated": "2026-12-23T13:41:44+09:00",
   "branch": "research/multi-character-dialogue",
   "budget": {
     "research_token_cap": 1000000000,
@@ -66,7 +66,7 @@
     "gpu_attempts_cu": 0.36,
     "lastCycle": 2
   },
-  "updated_jst": "2026-12-23T12:48:49+09:00",
+  "updated_jst": "2026-12-23T13:41:44+09:00",
   "stage_a4_a4e1_teacher": {
     "records": 72,
     "tokens_in": 76119,
@@ -396,5 +396,10 @@
       "note": "100 scenes x methods M-R single full run; all attempts counted (including parse failures and timeouts)."
     },
     "note": "All measured OpenCode Go tokens counted conservatively including failed attempts, retries and corrupted-encoding pilot. Not direct DeepSeek API billing; paid API 0 calls/$0."
+  },
+  "stage_a8_gpu": {
+    "model_calls": "none via OpenCode/DeepSeek; all A8 work used OSS models on Colab GPU/CPU",
+    "tokens_added": 0,
+    "note": "No DeepSeek/OpenCode Go generation tokens in A8; token ledger total remains 9103688 (includes prior A7/A7.1/A7.2). Paid direct API 0 calls/$0."
   }
 }
