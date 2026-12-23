@@ -1,0 +1,816 @@
+{
+  "schema": "engawa-g19-cpu-retry-format-retry-audit-v1",
+  "goal_id": "G19",
+  "date_jst": "2026-12-23",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "mode": "bounded_cpu_only_post_hoc_audit_replay",
+  "retry_context": {
+    "primary_failure_reason": "The primary research agent failed because its turn was stopped after 15 minutes (15m), before it produced a completed result.",
+    "alternative_method": "Do not resume the broad primary run and do not launch new generation, GPU, or paid-API work. Run a bounded deterministic CPU-only post-hoc audit/replay of the committed Stage A7.2 format (48 rows) and retry (16 rows) experiments: verify SHA-256 provenance, reconstruct prompts, re-parse every raw output, re-aggregate stored metrics/meta/token ledger entries, and scan failed/recovered outputs for conversation-only contamination.",
+    "new_model_generations": 0,
+    "gpu_used": false,
+    "gpu_cu": 0.0,
+    "paid_api_calls": 0,
+    "paid_api_usd": 0.0,
+    "network_calls": 0,
+    "canonical_ledgers_modified": false,
+    "deferred_work": [
+      "new bounded DeepSeek generation shards",
+      "human blind evaluation by >=2 raters",
+      "independent Antigravity Neon judge",
+      "separately approved direct DeepSeek API TTFT/usage/cache/cost measurement",
+      "Android real-device E2E and product-speed verification"
+    ]
+  },
+  "g19_status": {
+    "status": "RESEARCHING",
+    "achieved_claim": false,
+    "why_not_achieved": "No human blind evaluation, no independent Antigravity judge, no direct DeepSeek API TTFT/usage/cache/cost measurement (0 calls/$0), no Android real-device E2E, and no verified 2-3s product speed; this audit adds no generation or validation."
+  },
+  "input_manifest": [
+    {
+      "path": "TOKEN_USAGE_LEDGER.json",
+      "sha256": "ce14104a8382f6cb99383dbca036cff7c23dad10a2e8841ccfba7ba88a28c853",
+      "bytes": 11801
+    },
+    {
+      "path": "stage_a7/data/deepseek_raw.jsonl",
+      "sha256": "ff5d7e4282868568a83cbd6cc17dad3c408f9bc9ddeee10e5bb39753b08e1d3f",
+      "bytes": 1432239
+    },
+    {
+      "path": "stage_a7/data/scenarios_a7.jsonl",
+      "sha256": "c0dfce8dc30f6cca15bcccba561b8fb2006b8d92b88571044fd50af900940d95",
+      "bytes": 120716
+    },
+    {
+      "path": "stage_a7_2/data/deepseek_formats.jsonl",
+      "sha256": "0a85793326495e14362332519f90a514d56cf747dc9913474090864fd85da511",
+      "bytes": 73241
+    },
+    {
+      "path": "stage_a7_2/data/deepseek_formats_meta.json",
+      "sha256": "e907fca94d35e8f198ea7e303acacaea0849d8918b2c71a152b45be1b486e6bc",
+      "bytes": 2903
+    },
+    {
+      "path": "stage_a7_2/data/deepseek_retry_h.jsonl",
+      "sha256": "05dcd094954deb1766a691208881d66435fefc9dac21834006d495a1562e5803",
+      "bytes": 23225
+    },
+    {
+      "path": "stage_a7_2/data/deepseek_retry_h_meta.json",
+      "sha256": "397f11152423347b9e29fe5ebf3839f3fa3cbb4aa6d7235bbe7f6f5cf1df0ef9",
+      "bytes": 1457
+    },
+    {
+      "path": "stage_a7_2/data/scenarios_a72_format.jsonl",
+      "sha256": "8d5d1f99d9bcf69346f6932e7fe8a61909b9df57ecf6208a1f3fd824c9fb196a",
+      "bytes": 9710
+    },
+    {
+      "path": "stage_a7_2/data/scenarios_a72_retry.jsonl",
+      "sha256": "26ad8148cb0bc794bcf722c15498f527ffc6c750ae66d7b2784575d19eab6e61",
+      "bytes": 19095
+    },
+    {
+      "path": "stage_a7_2/results/format_analysis.json",
+      "sha256": "02382346e4b623c6a5980abd9009e29a3511aa76cbb219a3befd60e510546063",
+      "bytes": 6648
+    },
+    {
+      "path": "stage_a7_2/results/format_by_format.csv",
+      "sha256": "ffab70e33fc0e2d57ffb667273e48efa2e67dbb790b105610c01aa92dc4093bf",
+      "bytes": 1238
+    },
+    {
+      "path": "stage_a7_2/results/retry_analysis.json",
+      "sha256": "513286e6d53acf423d72bc58663ad0c9a34ee87d2fc8801e29f5f719207f7f42",
+      "bytes": 10727
+    },
+    {
+      "path": "stage_a7_2/results/retry_targets.json",
+      "sha256": "066b6e6d43404b25fb64c4f2292bba301f78f06379b5d9a7e116c559c9285e52",
+      "bytes": 4096
+    },
+    {
+      "path": "stage_a7_2/scripts/a72_core.py",
+      "sha256": "6bccf825aea30a39aec732096bccbcc2b147ba9df7177968e7e8871fa540b0ef",
+      "bytes": 26350
+    },
+    {
+      "path": "stage_a7_2/scripts/analyze_formats_a72.py",
+      "sha256": "a8eae92dc0f87cc456e7abcba61dc3c4f9c989da855917bb4f0475cf18cf1de0",
+      "bytes": 8828
+    },
+    {
+      "path": "stage_a7_2/scripts/analyze_retry_a72.py",
+      "sha256": "28202e854d58910943142fda5c672fab1112a9dc713163e8e7c49ac9c9cc7d90",
+      "bytes": 2766
+    },
+    {
+      "path": "stage_a7_2/scripts/generate_a72.py",
+      "sha256": "ff40908719ff24cb663864efc0fbfb7b4f2f36b9e45e517d79b12040c19e57f5",
+      "bytes": 13806
+    },
+    {
+      "path": "stage_a7_2/scripts/prompts_a72.py",
+      "sha256": "fccd0a05fea98c6fb3b512c849986c37b94083c8d8dbe65ef3e007159ff3d908",
+      "bytes": 14121
+    },
+    {
+      "path": "stage_a7_2/OUTPUT_STABILITY_REPORT.md",
+      "sha256": "ef6d65b5cc49bab465227c5f9f6547fe9b2817db09b9b2302c97059f846426af",
+      "bytes": 5049
+    },
+    {
+      "path": "stage_a7_2/RESEARCH_STATE.json",
+      "sha256": "9add07dc0df22cc7dddc2a9c42110a7c47d88177d17c5931aa3a6552fcf64373",
+      "bytes": 8325
+    },
+    {
+      "path": "stage_a7_2/FINAL_REPORT.md",
+      "sha256": "bb03cd92d2b6540c8519eaa14c2ace6d17f60a5a07a67a26ddc8f263eb4076ef",
+      "bytes": 5988
+    }
+  ],
+  "input_manifest_sha256": "9c512c3eb3903fae306f3bc826d994c49047f01f2bbbf64b3d89daa7987d9711",
+  "mechanical_checks": {
+    "format_reparse_matches_stored_48_of_48": true,
+    "format_prompt_reconstruction_matches_48_of_48": true,
+    "format_mode_genre_matches_scenarios_48_of_48": true,
+    "format_meta_matches_rows": true,
+    "format_raw_aggregates_match_stored": true,
+    "format_normalization_bug_reproduced": true,
+    "retry_analysis_exactly_recomputed": true,
+    "retry_reparse_matches_stored_16_of_16": true,
+    "retry_targets_are_original_H_failures_16_of_16": true,
+    "retry_scenarios_identical_to_A7_16_of_16": true,
+    "retry_prompt_hash_matches_original_H_16_of_16": true,
+    "retry_meta_matches_rows": true,
+    "token_ledger_entries_match_format_and_retry_rows": true,
+    "format_rows_tool_calls_and_tool_use_events_all_zero": true,
+    "retry_tool_use_row_detected_and_matches_stored": true
+  },
+  "all_mechanical_checks_passed": true,
+  "format_experiment": {
+    "rows_in_file": 48,
+    "unique_rows": 48,
+    "scenarios": 8,
+    "raw_strict_successes": 34,
+    "raw_strict_rate": 0.7083,
+    "raw_strict_failures": 14,
+    "empty_failure_rows": 7,
+    "stored_normalized_strict_successes": 12,
+    "corrected_normalized_strict_successes": 35,
+    "corrected_normalized_strict_rate": 0.7292,
+    "formats": {
+      "json_full": {
+        "raw_strict_rate": 0.75,
+        "stored_normalized_strict_rate": 0.875,
+        "corrected_normalized_strict_rate": 0.875,
+        "stored_normalization_gain": 0.125,
+        "corrected_normalization_gain": 0.125,
+        "normalizer_none_rows": 1,
+        "normalizer_none_on_raw_strict_rows": 0,
+        "raw_strict_rows_marked_normalized_failure": 0,
+        "recovered_rows": [
+          "a7_c0095"
+        ]
+      },
+      "json_compact": {
+        "raw_strict_rate": 0.625,
+        "stored_normalized_strict_rate": 0.625,
+        "corrected_normalized_strict_rate": 0.625,
+        "stored_normalization_gain": 0.0,
+        "corrected_normalization_gain": 0.0,
+        "normalizer_none_rows": 3,
+        "normalizer_none_on_raw_strict_rows": 0,
+        "raw_strict_rows_marked_normalized_failure": 0,
+        "recovered_rows": []
+      },
+      "ndjson": {
+        "raw_strict_rate": 0.625,
+        "stored_normalized_strict_rate": 0.0,
+        "corrected_normalized_strict_rate": 0.625,
+        "stored_normalization_gain": -0.625,
+        "corrected_normalization_gain": 0.0,
+        "normalizer_none_rows": 8,
+        "normalizer_none_on_raw_strict_rows": 5,
+        "raw_strict_rows_marked_normalized_failure": 5,
+        "recovered_rows": []
+      },
+      "pipe": {
+        "raw_strict_rate": 0.75,
+        "stored_normalized_strict_rate": 0.0,
+        "corrected_normalized_strict_rate": 0.75,
+        "stored_normalization_gain": -0.75,
+        "corrected_normalization_gain": 0.0,
+        "normalizer_none_rows": 8,
+        "normalizer_none_on_raw_strict_rows": 6,
+        "raw_strict_rows_marked_normalized_failure": 6,
+        "recovered_rows": []
+      },
+      "quote": {
+        "raw_strict_rate": 0.75,
+        "stored_normalized_strict_rate": 0.0,
+        "corrected_normalized_strict_rate": 0.75,
+        "stored_normalization_gain": -0.75,
+        "corrected_normalization_gain": 0.0,
+        "normalizer_none_rows": 8,
+        "normalizer_none_on_raw_strict_rows": 6,
+        "raw_strict_rows_marked_normalized_failure": 6,
+        "recovered_rows": []
+      },
+      "stream_end": {
+        "raw_strict_rate": 0.75,
+        "stored_normalized_strict_rate": 0.0,
+        "corrected_normalized_strict_rate": 0.75,
+        "stored_normalization_gain": -0.75,
+        "corrected_normalization_gain": 0.0,
+        "normalizer_none_rows": 8,
+        "normalizer_none_on_raw_strict_rows": 6,
+        "raw_strict_rows_marked_normalized_failure": 6,
+        "recovered_rows": []
+      }
+    },
+    "reparse_mismatches": [],
+    "prompt_mismatches": [],
+    "meta_mismatches": [],
+    "aggregate_mismatches": [],
+    "token_totals": {
+      "input": 87564,
+      "output": 3052,
+      "reasoning": 13993,
+      "cache_read": 185216,
+      "cache_write": 0,
+      "total_accounted": 104609
+    },
+    "meta_scan_rows": [
+      {
+        "scenario_id": "a7_c0001",
+        "method": "FMT_quote",
+        "format": "quote",
+        "strict_parse": false,
+        "timed_out": false,
+        "empty_output": false,
+        "normalized_recovered": false,
+        "text_chars": 178,
+        "meta_markers": [
+          "tool_or_agent_status"
+        ]
+      },
+      {
+        "scenario_id": "a7_c0063",
+        "method": "FMT_pipe",
+        "format": "pipe",
+        "strict_parse": false,
+        "timed_out": false,
+        "empty_output": false,
+        "normalized_recovered": false,
+        "text_chars": 196,
+        "meta_markers": [
+          "tool_or_agent_status"
+        ]
+      },
+      {
+        "scenario_id": "a7_c0063",
+        "method": "FMT_stream_end",
+        "format": "stream_end",
+        "strict_parse": false,
+        "timed_out": false,
+        "empty_output": false,
+        "normalized_recovered": false,
+        "text_chars": 183,
+        "meta_markers": [
+          "model_or_prompt_reasoning"
+        ]
+      },
+      {
+        "scenario_id": "a7_c0074",
+        "method": "FMT_json_compact",
+        "format": "json_compact",
+        "strict_parse": false,
+        "timed_out": false,
+        "empty_output": false,
+        "normalized_recovered": false,
+        "text_chars": 542,
+        "meta_markers": [
+          "tool_or_agent_status"
+        ]
+      },
+      {
+        "scenario_id": "a7_c0080",
+        "method": "FMT_stream_end",
+        "format": "stream_end",
+        "strict_parse": false,
+        "timed_out": false,
+        "empty_output": false,
+        "normalized_recovered": false,
+        "text_chars": 208,
+        "meta_markers": [
+          "tool_or_agent_status"
+        ]
+      },
+      {
+        "scenario_id": "a7_c0095",
+        "method": "FMT_json_full",
+        "format": "json_full",
+        "strict_parse": false,
+        "timed_out": false,
+        "empty_output": false,
+        "normalized_recovered": true,
+        "text_chars": 2433,
+        "meta_markers": [
+          "model_or_prompt_reasoning"
+        ]
+      },
+      {
+        "scenario_id": "a7_c0095",
+        "method": "FMT_pipe",
+        "format": "pipe",
+        "strict_parse": false,
+        "timed_out": false,
+        "empty_output": false,
+        "normalized_recovered": false,
+        "text_chars": 128,
+        "meta_markers": [
+          "tool_or_agent_status"
+        ]
+      }
+    ]
+  },
+  "retry_experiment": {
+    "rows_in_file": 16,
+    "unique_rows": 16,
+    "scenarios": 16,
+    "targets": 16,
+    "target_original_error_counts": {
+      "empty_output": 7,
+      "json_error:JSONDecodeError": 8,
+      "too_many_lines:5": 1
+    },
+    "n_retried_found": 16,
+    "success_count": 7,
+    "success_rate": 0.4375,
+    "wilson_95_ci": [
+      0.231,
+      0.6682
+    ],
+    "converted_rows": [
+      "a7_c0023",
+      "a7_c0024",
+      "a7_c0033",
+      "a7_c0040",
+      "a7_c0050",
+      "a7_c0058",
+      "a7_c0069"
+    ],
+    "timeouts": 0,
+    "empty_outputs": 6,
+    "tokens_spent_on_retry": 31849,
+    "conversion_by_original_error": {
+      "empty_output": {
+        "n": 7,
+        "success": 3
+      },
+      "json_error:JSONDecodeError": {
+        "n": 8,
+        "success": 3
+      },
+      "too_many_lines:5": {
+        "n": 1,
+        "success": 1
+      }
+    },
+    "a7_raw_lines": 841,
+    "a7_H_unique": 100,
+    "a7_H_failures": 34,
+    "target_share_of_H_failures": 0.4706,
+    "target_errors": [],
+    "scenario_mismatches": [],
+    "prompt_hash_matches_original_H": 16,
+    "reparse_mismatches": [],
+    "prompt_mismatches": [],
+    "meta_mismatches": [],
+    "analysis_exact_match": true,
+    "token_totals": {
+      "input": 28330,
+      "output": 967,
+      "reasoning": 2552,
+      "cache_read": 72704,
+      "cache_write": 0,
+      "total_accounted": 31849
+    },
+    "meta_scan_rows": [
+      {
+        "scenario_id": "a7_c0021",
+        "method": "H",
+        "strict_parse": false,
+        "timed_out": false,
+        "empty_output": false,
+        "text_chars": 836,
+        "meta_markers": [
+          "model_or_prompt_reasoning"
+        ]
+      },
+      {
+        "scenario_id": "a7_c0072",
+        "method": "H",
+        "strict_parse": false,
+        "timed_out": false,
+        "empty_output": false,
+        "text_chars": 58,
+        "meta_markers": [
+          "dsml_tool_call_syntax"
+        ]
+      },
+      {
+        "scenario_id": "a7_c0080",
+        "method": "H",
+        "strict_parse": false,
+        "timed_out": false,
+        "empty_output": false,
+        "text_chars": 154,
+        "meta_markers": [
+          "dsml_tool_call_syntax"
+        ]
+      }
+    ],
+    "dsml_tool_call_rows": [
+      "a7_c0072",
+      "a7_c0080"
+    ],
+    "tool_calls": 1,
+    "tool_use_events": 1,
+    "tool_event_rows": [
+      {
+        "scenario_id": "a7_c0037",
+        "method": "H",
+        "tool_calls": 1,
+        "event_types": [
+          "step_start",
+          "tool_use",
+          "step_finish"
+        ],
+        "strict_parse": false,
+        "parse_error": "empty_output",
+        "assistant_text_chars": 0,
+        "wall_ms": 25946.72,
+        "tokens": {
+          "input": 1559,
+          "output": 0,
+          "reasoning": 45,
+          "cache_read": 2304,
+          "cache_write": 0,
+          "total_accounted": 1604,
+          "cost": 0.0
+        },
+        "returncode": 0
+      }
+    ]
+  },
+  "token_ledger_mismatches": [],
+  "findings": [
+    {
+      "id": "G19-CPU-FMT-RETRY-F1",
+      "severity": "high",
+      "title": "Normalized format metrics treat 'no wrapper to strip' as parse failure",
+      "detail": "analyze_formats_a72.py calls none_destructive_normalize(); for the four line formats it returns None on every already-clean raw output, and agg/summarize counts None as strict_normalized=false. Consequently stored format_analysis.json reports normalized_strict_rate=0.0 and impossible negative normalization gains (-0.75 / -0.625) for ndjson/pipe/quote/stream_end, dropping 23 raw-strict rows. The intended identity behavior gives normalized=raw (gain 0) for those four formats; only json_full gains +0.125 from one recovered row.",
+      "evidence": {
+        "affected_formats": [
+          "ndjson",
+          "pipe",
+          "quote",
+          "stream_end"
+        ],
+        "raw_strict_rows_marked_failed_total": 23,
+        "format_table": {
+          "json_full": {
+            "raw_strict_rate": 0.75,
+            "stored_normalized_strict_rate": 0.875,
+            "corrected_normalized_strict_rate": 0.875,
+            "stored_normalization_gain": 0.125,
+            "corrected_normalization_gain": 0.125,
+            "normalizer_none_rows": 1,
+            "normalizer_none_on_raw_strict_rows": 0,
+            "raw_strict_rows_marked_normalized_failure": 0,
+            "recovered_rows": [
+              "a7_c0095"
+            ]
+          },
+          "json_compact": {
+            "raw_strict_rate": 0.625,
+            "stored_normalized_strict_rate": 0.625,
+            "corrected_normalized_strict_rate": 0.625,
+            "stored_normalization_gain": 0.0,
+            "corrected_normalization_gain": 0.0,
+            "normalizer_none_rows": 3,
+            "normalizer_none_on_raw_strict_rows": 0,
+            "raw_strict_rows_marked_normalized_failure": 0,
+            "recovered_rows": []
+          },
+          "ndjson": {
+            "raw_strict_rate": 0.625,
+            "stored_normalized_strict_rate": 0.0,
+            "corrected_normalized_strict_rate": 0.625,
+            "stored_normalization_gain": -0.625,
+            "corrected_normalization_gain": 0.0,
+            "normalizer_none_rows": 8,
+            "normalizer_none_on_raw_strict_rows": 5,
+            "raw_strict_rows_marked_normalized_failure": 5,
+            "recovered_rows": []
+          },
+          "pipe": {
+            "raw_strict_rate": 0.75,
+            "stored_normalized_strict_rate": 0.0,
+            "corrected_normalized_strict_rate": 0.75,
+            "stored_normalization_gain": -0.75,
+            "corrected_normalization_gain": 0.0,
+            "normalizer_none_rows": 8,
+            "normalizer_none_on_raw_strict_rows": 6,
+            "raw_strict_rows_marked_normalized_failure": 6,
+            "recovered_rows": []
+          },
+          "quote": {
+            "raw_strict_rate": 0.75,
+            "stored_normalized_strict_rate": 0.0,
+            "corrected_normalized_strict_rate": 0.75,
+            "stored_normalization_gain": -0.75,
+            "corrected_normalization_gain": 0.0,
+            "normalizer_none_rows": 8,
+            "normalizer_none_on_raw_strict_rows": 6,
+            "raw_strict_rows_marked_normalized_failure": 6,
+            "recovered_rows": []
+          },
+          "stream_end": {
+            "raw_strict_rate": 0.75,
+            "stored_normalized_strict_rate": 0.0,
+            "corrected_normalized_strict_rate": 0.75,
+            "stored_normalization_gain": -0.75,
+            "corrected_normalization_gain": 0.0,
+            "normalizer_none_rows": 8,
+            "normalizer_none_on_raw_strict_rows": 6,
+            "raw_strict_rows_marked_normalized_failure": 6,
+            "recovered_rows": []
+          }
+        },
+        "impact_on_raw_ranking": "none: raw strict rates and 99.5% target failures are unchanged"
+      },
+      "recommended_action": "Fix none_destructive_normalize/treat None as unchanged raw output; regenerate format_analysis.json, format_by_format.csv, and the report table."
+    },
+    {
+      "id": "G19-CPU-FMT-RETRY-F2",
+      "severity": "high",
+      "title": "Conversation-only contamination appears in failed and normalized-recovered outputs",
+      "detail": "All 7 non-empty format failures and all 3 non-empty retry failures contain explicit agent/tool/prompt/reasoning meta markers, while 0 raw-strict-success rows do. The single normalization-recovered row (a7_c0095 FMT_json_full) is a 2,433-char `# Your Model` reasoning dump with system-prompt discussion, not clean dialogue. Two failed retry rows (a7_c0072, a7_c0080) contain DSML tool-call syntax without any recorded tool_use event in those rows, showing textual leakage; separately a7_c0037 records an actual tool_use event (finding F3). Strict parse alone therefore does not measure the G19 conversation-only cleanliness requirement; normalized 35/48 includes one contaminated recovered row.",
+      "evidence": {
+        "format_nonempty_failures": 7,
+        "format_nonempty_failures_with_meta_markers": 7,
+        "format_strict_successes_with_meta_markers": 0,
+        "format_meta_scan_rows": [
+          {
+            "scenario_id": "a7_c0001",
+            "method": "FMT_quote",
+            "format": "quote",
+            "strict_parse": false,
+            "timed_out": false,
+            "empty_output": false,
+            "normalized_recovered": false,
+            "text_chars": 178,
+            "meta_markers": [
+              "tool_or_agent_status"
+            ]
+          },
+          {
+            "scenario_id": "a7_c0063",
+            "method": "FMT_pipe",
+            "format": "pipe",
+            "strict_parse": false,
+            "timed_out": false,
+            "empty_output": false,
+            "normalized_recovered": false,
+            "text_chars": 196,
+            "meta_markers": [
+              "tool_or_agent_status"
+            ]
+          },
+          {
+            "scenario_id": "a7_c0063",
+            "method": "FMT_stream_end",
+            "format": "stream_end",
+            "strict_parse": false,
+            "timed_out": false,
+            "empty_output": false,
+            "normalized_recovered": false,
+            "text_chars": 183,
+            "meta_markers": [
+              "model_or_prompt_reasoning"
+            ]
+          },
+          {
+            "scenario_id": "a7_c0074",
+            "method": "FMT_json_compact",
+            "format": "json_compact",
+            "strict_parse": false,
+            "timed_out": false,
+            "empty_output": false,
+            "normalized_recovered": false,
+            "text_chars": 542,
+            "meta_markers": [
+              "tool_or_agent_status"
+            ]
+          },
+          {
+            "scenario_id": "a7_c0080",
+            "method": "FMT_stream_end",
+            "format": "stream_end",
+            "strict_parse": false,
+            "timed_out": false,
+            "empty_output": false,
+            "normalized_recovered": false,
+            "text_chars": 208,
+            "meta_markers": [
+              "tool_or_agent_status"
+            ]
+          },
+          {
+            "scenario_id": "a7_c0095",
+            "method": "FMT_json_full",
+            "format": "json_full",
+            "strict_parse": false,
+            "timed_out": false,
+            "empty_output": false,
+            "normalized_recovered": true,
+            "text_chars": 2433,
+            "meta_markers": [
+              "model_or_prompt_reasoning"
+            ]
+          },
+          {
+            "scenario_id": "a7_c0095",
+            "method": "FMT_pipe",
+            "format": "pipe",
+            "strict_parse": false,
+            "timed_out": false,
+            "empty_output": false,
+            "normalized_recovered": false,
+            "text_chars": 128,
+            "meta_markers": [
+              "tool_or_agent_status"
+            ]
+          }
+        ],
+        "recovered_row": {
+          "scenario_id": "a7_c0095",
+          "method": "FMT_json_full",
+          "raw_chars": 2433,
+          "raw_parse_error": "json_error:JSONDecodeError",
+          "output_tokens": 787,
+          "wall_ms": 24343.22,
+          "meta_markers": [
+            "model_or_prompt_reasoning"
+          ],
+          "extracted_json_chars": 95
+        },
+        "retry_nonempty_failures": 3,
+        "retry_nonempty_failures_with_meta_markers": 3,
+        "retry_strict_successes_with_meta_markers": 0,
+        "retry_dsml_tool_call_rows": [
+          "a7_c0072",
+          "a7_c0080"
+        ],
+        "retry_meta_scan_rows": [
+          {
+            "scenario_id": "a7_c0021",
+            "method": "H",
+            "strict_parse": false,
+            "timed_out": false,
+            "empty_output": false,
+            "text_chars": 836,
+            "meta_markers": [
+              "model_or_prompt_reasoning"
+            ]
+          },
+          {
+            "scenario_id": "a7_c0072",
+            "method": "H",
+            "strict_parse": false,
+            "timed_out": false,
+            "empty_output": false,
+            "text_chars": 58,
+            "meta_markers": [
+              "dsml_tool_call_syntax"
+            ]
+          },
+          {
+            "scenario_id": "a7_c0080",
+            "method": "H",
+            "strict_parse": false,
+            "timed_out": false,
+            "empty_output": false,
+            "text_chars": 154,
+            "meta_markers": [
+              "dsml_tool_call_syntax"
+            ]
+          }
+        ],
+        "tool_calls_and_tool_use_events": {
+          "format": [
+            0,
+            0
+          ],
+          "retry": [
+            1,
+            1
+          ]
+        }
+      },
+      "recommended_action": "Add an explicit meta/tool/CoT-contamination check to format/retry evaluators; do not count prose-embedded JSON dumps as clean conversation-only successes; report parse success and cleanliness success separately."
+    },
+    {
+      "id": "G19-CPU-FMT-RETRY-F3",
+      "severity": "high",
+      "title": "One retry row records an actual tool_use event despite tools-disabled config",
+      "detail": "Retry row a7_c0037 (H, duo, empty_output) has tool_calls=1 and event_types ['step_start','tool_use','step_finish'] with returncode=0 and empty assistant_text. generate_a72.py's isolated worker config sets all tools false and steps=1, so this contradicts a purely conversation-only, tool-free session assumption. The record does not show which tool was invoked or any resulting action; no repository/file effect can be inferred from this row alone. Format rows contain 0 tool_calls and 0 tool_use events. Any row with tool_use should be excluded/flagged in G19 purity counts and the harness config/event semantics should be investigated.",
+      "evidence": {
+        "tool_calls": 1,
+        "tool_use_event_rows": 1,
+        "rows": [
+          {
+            "scenario_id": "a7_c0037",
+            "method": "H",
+            "tool_calls": 1,
+            "event_types": [
+              "step_start",
+              "tool_use",
+              "step_finish"
+            ],
+            "strict_parse": false,
+            "parse_error": "empty_output",
+            "assistant_text_chars": 0,
+            "wall_ms": 25946.72,
+            "tokens": {
+              "input": 1559,
+              "output": 0,
+              "reasoning": 45,
+              "cache_read": 2304,
+              "cache_write": 0,
+              "total_accounted": 1604,
+              "cost": 0.0
+            },
+            "returncode": 0
+          }
+        ],
+        "format_tool_calls": 0,
+        "format_tool_use_events": 0
+      },
+      "recommended_action": "Audit OpenCode worker event logs/agent config for a7_c0037, exclude tool_use rows from conversation-only analysis, and add an automatic zero-tool_use provenance gate."
+    },
+    {
+      "id": "G19-CPU-FMT-RETRY-F4",
+      "severity": "medium",
+      "title": "Retry result is a bounded parse-recovery signal, not a representative reliability estimate",
+      "detail": "The 16 retry targets are a valid subset of the 34 strict-failed Stage A7 method-H rows (47.1%); their selection rule/randomization is not documented. The verified result is 7/16 parse recoveries (43.75%, Wilson 95% CI 23.1%-66.8%): 3/7 empty-output failures, 3/8 JSONDecodeError failures, and 1/1 too-many-lines failure. Successes have no semantic/screen-grounding/human evaluation, so this cannot establish 99.5% reliability or generalize to all 34 H failures. All 16 prompts/scenarios are confirmed identical to the original H run.",
+      "evidence": {
+        "H_failures_in_A7_raw": 34,
+        "retry_targets": 16,
+        "target_share_of_H_failures": 0.4706,
+        "target_original_error_counts": {
+          "empty_output": 7,
+          "json_error:JSONDecodeError": 8,
+          "too_many_lines:5": 1
+        },
+        "success_count": 7,
+        "success_rate": 0.4375,
+        "wilson_95_ci": [
+          0.231,
+          0.6682
+        ],
+        "conversion_by_original_error": {
+          "empty_output": {
+            "n": 7,
+            "success": 3
+          },
+          "json_error:JSONDecodeError": {
+            "n": 8,
+            "success": 3
+          },
+          "too_many_lines:5": {
+            "n": 1,
+            "success": 1
+          }
+        },
+        "retry_tokens_spent": 31849
+      },
+      "recommended_action": "Record deterministic/random target-selection rules and report confidence intervals; add semantic/human checks before treating retry recoveries as quality successes."
+    }
+  ],
+  "limits": [
+    "Contamination flags are deterministic marker diagnostics, not human semantic adjudication.",
+    "Format naturalness, dialogue quality, screen grounding and user-response quality are out of scope for this parse/accounting audit.",
+    "Retry parse recoveries are syntactic only and have no semantic/quality assessment.",
+    "T3/OpenCode wall times include agent/server overhead and are not direct API latency or product speed.",
+    "No primary source or canonical ledger was modified; only new audit/report/test artifacts are added."
+  ]
+}
