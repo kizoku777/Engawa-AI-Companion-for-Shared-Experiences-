@@ -1,6 +1,6 @@
 {
   "schema": "engawa-token-usage-ledger-v1",
-  "updated": "2026-12-23T12:48:49+09:00",
+  "updated": "2026-12-23T13:18:21+09:00",
   "branch": "research/multi-character-dialogue",
   "budget": {
     "research_token_cap": 1000000000,
@@ -28,8 +28,8 @@
         "independent judge tokens (run_a3_judge.py not instrumented)"
       ]
     },
-    "total_measured_tokens": 9103688,
-    "remaining_measured_tokens": 990896312,
+    "total_measured_tokens": 9231769,
+    "remaining_measured_tokens": 990768231,
     "training_epoch_tokens": 0,
     "note": "Stage A2 carry-over from instruction; A3 measured from JSONL logs. Judge tokens and overwritten initial lookahead run not counted; no epoch repetition/double count. Stage A7.1 reconciliation: total includes A7 retry-waste tokens (109985), corrupted-encoding A7.1 pilot (99183), corrected A7.1 pilot v2 (87188), and A7.1 M-R full (1031394). All measured attempts counted conservatively; no budget reset; paid API remains 0 calls/$0.",
     "stage_a4_measured_tokens": 0,
@@ -49,8 +49,13 @@
     "stage_a2_carry_over": "reported total only; see stage_a2/TOKEN_USAGE_LEDGER.json for original breakdown"
   },
   "paid_api": {
-    "calls": 0,
-    "usd_spent": 0
+    "calls": 176,
+    "usd_spent": 0.016779603,
+    "jpy_accounting_estimate": 2.7116,
+    "jpy_guard_conservative": 2.8525,
+    "approval": "Stage A8-API only: direct DeepSeek API approved with absolute cap 10 JPY",
+    "budget_cap_jpy": 10.0,
+    "note": "Measured direct DeepSeek API usage; actual invoice not reconciled; no paid API beyond Stage A8-API."
   },
   "artifacts": [
     "stage_a2/TOKEN_USAGE_LEDGER.json",
@@ -58,7 +63,11 @@
     "stage_a7_1/data/deepseek_mr_full.jsonl",
     "stage_a7_1/data/deepseek_mr_full_meta.json",
     "stage_a7_1/data/deepseek_mr_pilot_v2.jsonl",
-    "stage_a7_1/results/prompt_metrics.json"
+    "stage_a7_1/results/prompt_metrics.json",
+    "stage_a8_api/API_BUDGET_LEDGER.json",
+    "stage_a8_api/REAL_TOKEN_USAGE.csv",
+    "stage_a8_api/DIRECT_API_FINAL_REPORT.md",
+    "stage_a8_api/MONTHLY_COST_SIMULATION.csv"
   ],
   "stage_a4": {
     "measured_tokens": 0,
@@ -66,7 +75,7 @@
     "gpu_attempts_cu": 0.36,
     "lastCycle": 2
   },
-  "updated_jst": "2026-12-23T12:48:49+09:00",
+  "updated_jst": "2026-12-23T13:18:21+09:00",
   "stage_a4_a4e1_teacher": {
     "records": 72,
     "tokens_in": 76119,
@@ -396,5 +405,30 @@
       "note": "100 scenes x methods M-R single full run; all attempts counted (including parse failures and timeouts)."
     },
     "note": "All measured OpenCode Go tokens counted conservatively including failed attempts, retries and corrupted-encoding pilot. Not direct DeepSeek API billing; paid API 0 calls/$0."
+  },
+  "stage_a8_api": {
+    "schema": "engawa-a8-direct-api-usage-v1",
+    "model": "deepseek-flash (DeepSeek-V4.1-Flash-1214)",
+    "direct_api_calls": 176,
+    "total_tokens": 128081,
+    "tokens_breakdown": {
+      "input_tokens": 118476,
+      "completion_tokens": 9605,
+      "reasoning_tokens": 10,
+      "cache_hit_input_tokens": 45951,
+      "cache_miss_input_tokens": 72525
+    },
+    "cost_usd": 0.016779603,
+    "cost_jpy_accounting": 2.7116,
+    "cost_jpy_guard_conservative": 2.8525,
+    "absolute_cap_jpy": 10.0,
+    "usable_cap_jpy": 8.5,
+    "remaining_usable_jpy": 5.6475,
+    "source_files": [
+      "stage_a8_api/data/raw_calls.jsonl",
+      "stage_a8_api/API_BUDGET_LEDGER.json",
+      "stage_a8_api/REAL_TOKEN_USAGE.csv"
+    ],
+    "note": "All direct API attempts (including corrected realtime rerun) counted conservatively; API key/balance not stored. DeepSeek outputs held for training use pending terms confirmation."
   }
 }

@@ -1,0 +1,20 @@
+{
+  "schema": "engawa-a8-deepseek-pricing-v1",
+  "source_url": "https://api-docs.deepseek.com/quick_start/pricing/",
+  "fetched_at_jst": "2026-12-23T13:10:00+09:00",
+  "model_ids_confirmed": ["deepseek-flash", "deepseek-v4-pro"],
+  "selected_model": "deepseek-flash",
+  "model_version": "DeepSeek-V4.1-Flash-1214",
+  "currency": "USD per 1M tokens",
+  "off_peak": {"cache_hit_input": 0.003, "cache_miss_input": 0.15, "output": 0.6},
+  "peak": {"cache_hit_input": 0.006, "cache_miss_input": 0.3, "output": 1.2},
+  "peak_hours_utc": "01:00-04:00 and 06:00-10:00 UTC, Monday-Friday, excluding Chinese public holidays; all other hours off-peak",
+  "thinking_mode": "default enabled (effort high). Request thinking={'type':'disabled'} for non-thinking mode.",
+  "reasoning_billing_assumption": "API schema states completion_tokens includes generated completion tokens and completion_tokens_details.reasoning_tokens is a breakdown subset; guard charges completion_tokens (including reasoning) at output price, never double counts, and reserves max_tokens (which includes reasoning) at output price.",
+  "fx_observed_20261223": {
+    "usd_jpy_mid": 161.6,
+    "range_observed": [161.36, 161.8],
+    "source_note": "Market pages searched 2026-12-23 (investing.com/yahoo finance indicative quotes); planning rate not an official billing quote"
+  },
+  "fx_guard_conservative_jpy_per_usd": 170.0
+}

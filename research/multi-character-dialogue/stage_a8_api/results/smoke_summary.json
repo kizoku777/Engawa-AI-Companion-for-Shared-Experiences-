@@ -1,0 +1,157 @@
+{
+  "schema": "engawa-a8-smoke-summary-v1",
+  "generated_at_jst": "2026-12-23T13:09:10+09:00",
+  "requests": [
+    {
+      "request_id": "smoke_01_v_json_action_duo",
+      "scenario_id": "a8_action_enemy_approach_duo",
+      "method": "V",
+      "output_format": "json_full",
+      "status": "ok",
+      "error": null,
+      "finish_reason": "stop",
+      "ttft_ms": 393.172,
+      "first_meaningful_utterance_ms": 659.917,
+      "first_displayable_ms": 659.917,
+      "full_ms": 909.634,
+      "tokens_per_sec": 85.2,
+      "usage": {
+        "input_tokens": 822,
+        "cache_hit_input_tokens": 0,
+        "cache_miss_input_tokens": 822,
+        "completion_tokens": 44,
+        "reasoning_tokens": 0,
+        "visible_output_tokens": 44,
+        "total_tokens": 866,
+        "raw_usage_redacted": {
+          "prompt_tokens": 822,
+          "completion_tokens": 44,
+          "total_tokens": 866,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 822
+        }
+      },
+      "raw_parse_success": true,
+      "normalized_parse_success": true,
+      "parse_error": null,
+      "empty_output": false,
+      "mojibake": {
+        "replacement_char_count": 0,
+        "mojibake_sequence_count": 0,
+        "japanese_char_count": 21,
+        "mojibake_suspected": false
+      },
+      "assistant_text": "{\"lines\":[{\"speaker\":\"A\",\"text\":\"ちょっ、デカいのが来た！\"},{\"speaker\":\"B\",\"text\":\"あと3発。当てるしかないね。\"}]}",
+      "parsed_lines": [
+        {
+          "speaker": "A",
+          "text": "ちょっ、デカいのが来た！"
+        },
+        {
+          "speaker": "B",
+          "text": "あと3発。当てるしかないね。"
+        }
+      ],
+      "cost_usd": 0.00014969999999999998,
+      "cost_jpy_guard": 0.025448999999999996,
+      "cost_jpy_accounting": 0.024191519999999994,
+      "charge_source": "actual_usage",
+      "peak": false,
+      "prompt_chars": 1179
+    },
+    {
+      "request_id": "smoke_02_y_compact_user_question_duo",
+      "scenario_id": "a8_user_question_duo",
+      "method": "Y",
+      "output_format": "json_full",
+      "status": "ok",
+      "error": null,
+      "finish_reason": "stop",
+      "ttft_ms": 374.803,
+      "first_meaningful_utterance_ms": 530.092,
+      "first_displayable_ms": 530.092,
+      "full_ms": 734.77,
+      "tokens_per_sec": 180.57,
+      "usage": {
+        "input_tokens": 597,
+        "cache_hit_input_tokens": 0,
+        "cache_miss_input_tokens": 597,
+        "completion_tokens": 65,
+        "reasoning_tokens": 0,
+        "visible_output_tokens": 65,
+        "total_tokens": 662,
+        "raw_usage_redacted": {
+          "prompt_tokens": 597,
+          "completion_tokens": 65,
+          "total_tokens": 662,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 597
+        }
+      },
+      "raw_parse_success": true,
+      "normalized_parse_success": true,
+      "parse_error": null,
+      "empty_output": false,
+      "mojibake": {
+        "replacement_char_count": 0,
+        "mojibake_sequence_count": 0,
+        "japanese_char_count": 38,
+        "mojibake_suspected": false
+      },
+      "assistant_text": "{\"lines\":[{\"speaker\":\"A\",\"text\":\"大丈夫だよ、罠の気配ないし！\"},{\"speaker\":\"B\",\"text\":\"光り始めたのは気になるけどね。\"},{\"speaker\":\"A\",\"text\":\"とりあえず開けてみようよ！\"}]}",
+      "parsed_lines": [
+        {
+          "speaker": "A",
+          "text": "大丈夫だよ、罠の気配ないし！"
+        },
+        {
+          "speaker": "B",
+          "text": "光り始めたのは気になるけどね。"
+        },
+        {
+          "speaker": "A",
+          "text": "とりあえず開けてみようよ！"
+        }
+      ],
+      "cost_usd": 0.00012855,
+      "cost_jpy_guard": 0.0218535,
+      "cost_jpy_accounting": 0.02077368,
+      "charge_source": "actual_usage",
+      "peak": false,
+      "prompt_chars": 832
+    }
+  ],
+  "guard_snapshot": {
+    "cap_jpy_absolute": 10.0,
+    "usable_cap_jpy": 8.5,
+    "safety_margin_jpy": 1.5,
+    "committed_usd": 0.00027825,
+    "committed_jpy_guard": 0.047302,
+    "committed_jpy_accounting": 0.044965,
+    "open_reserved_usd": 0.0,
+    "open_reserved_jpy_guard": 0.0,
+    "remaining_usable_jpy": 8.452697,
+    "remaining_to_absolute_cap_jpy": 9.952697,
+    "calls_reserved": 2,
+    "calls_settled": 2,
+    "calls_failed": 0,
+    "auto_stopped": false,
+    "auto_stop_reason": null,
+    "fx_jpy_per_usd_guard": 170.0
+  },
+  "note": "Smoke only; direct DeepSeek API deepseek-flash non-thinking, stream=true. Not human evaluation."
+}

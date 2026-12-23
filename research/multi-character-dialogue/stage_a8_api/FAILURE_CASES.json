@@ -1,0 +1,34 @@
+{
+  "schema": "engawa-a8-failure-cases-v1",
+  "count": 1,
+  "note": "Measured direct DeepSeek API failures / raw-vs-normalized / empty / timeout / budget stops. Rule flags only.",
+  "cases": [
+    {
+      "request_id": "cache_stable_05",
+      "experiment": "cache",
+      "method": "CACHE_STABLE",
+      "scenario_id": "a8_calm_exploration_duo",
+      "mode": "duo",
+      "output_format": "pipe",
+      "reasons": [
+        "status:parse_error",
+        "raw_parse_fail"
+      ],
+      "error": null,
+      "finish_reason": "stop",
+      "parse_error_raw": "pipe_line_format",
+      "parse_error_normalized": "pipe_line_format",
+      "raw_text": "エマ|洞窟の入り口に明かりがついたね。\nナギ|誰かいるのかな、ドキドキする。\nエマ|ナギ、声が震えてるよ。",
+      "usage": {
+        "input_tokens": 382,
+        "completion_tokens": 45,
+        "reasoning_tokens": 0,
+        "cache_hit_input_tokens": 128,
+        "cache_miss_input_tokens": 254
+      },
+      "cost_usd": 6.548400000000001e-05,
+      "ttft_ms": 393.758,
+      "full_ms": 726.276
+    }
+  ]
+}

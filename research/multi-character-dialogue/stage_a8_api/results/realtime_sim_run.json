@@ -1,0 +1,634 @@
+{
+  "schema": "engawa-a8-realtime-sim-v1",
+  "generated_at_jst": "2026-12-23T13:16:29+09:00",
+  "note": "PC wall-clock simulation with actual streaming API; display gaps simulated; NOT Android device. Real-time (not accelerated).",
+  "scenarios": {
+    "duo_screen_change_lookahead": {
+      "turns": [
+        {
+          "request_id": "rt2_duo_01",
+          "scenario_id": "a8_action_enemy_approach_duo",
+          "mode": "duo",
+          "status": "ok",
+          "raw_parse": true,
+          "ttft_ms": 802.795,
+          "first_utterance_ms": 1131.834,
+          "full_ms": 1478.365,
+          "cost_jpy": 0.013396963199999999,
+          "line_offsets_ms": [
+            1131.834,
+            1315.112
+          ],
+          "display_log": [
+            {
+              "uid": "u_1_2",
+              "speaker": "A",
+              "text": "うわ、赤い警告！ 弾、あと3発しかない。",
+              "display_start_offset_ms": 1154.39,
+              "scheduled_gap_ms": 360
+            }
+          ],
+          "events": [
+            {
+              "event": "line_queued",
+              "line": {
+                "speaker": "A",
+                "text": "うわ、赤い警告！ 弾、あと3発しかない。"
+              },
+              "api_offset_ms": 1131.834
+            },
+            {
+              "event": "display_start",
+              "uid": "u_1_2",
+              "speaker": "A"
+            },
+            {
+              "event": "line_queued",
+              "line": {
+                "speaker": "B",
+                "text": "近いな。撃つなら今しかない。"
+              },
+              "api_offset_ms": 1315.112
+            },
+            {
+              "event": "screen_change_important",
+              "expired_count": 2,
+              "displayed_kept": 0
+            },
+            {
+              "event": "displayed",
+              "uid": "u_1_2"
+            }
+          ],
+          "screen_change_triggered": true,
+          "state_snapshot": {
+            "mode": "duo",
+            "world_revision": 1,
+            "generation_epoch": 1,
+            "waiting_user": false,
+            "state_counts": {
+              "GENERATING": 0,
+              "GENERATED": 0,
+              "QUEUED": 0,
+              "DISPLAYING": 0,
+              "DISPLAYED": 1,
+              "PARTIALLY_DISPLAYED": 0,
+              "CANCELLED": 0,
+              "EXPIRED": 2,
+              "WAITING_USER": 0,
+              "INTERRUPTED": 0
+            },
+            "displayed_history": [
+              {
+                "uid": "u_1_2",
+                "generation_id": 1,
+                "speaker": "A",
+                "text": "うわ、赤い警告！ 弾、あと3発しかない。",
+                "partial": false
+              }
+            ],
+            "memory_committed": [
+              {
+                "uid": "u_1_2",
+                "generation_id": 1,
+                "speaker": "A",
+                "text": "うわ、赤い警告！ 弾、あと3発しかない。",
+                "partial": false
+              }
+            ],
+            "interrupted_topic": null
+          },
+          "violations": [],
+          "generation": 1
+        },
+        {
+          "request_id": "rt2_duo_02",
+          "scenario_id": "a8_boss_victory_duo",
+          "mode": "duo",
+          "status": "ok",
+          "raw_parse": true,
+          "ttft_ms": 372.773,
+          "first_utterance_ms": 605.691,
+          "full_ms": 702.458,
+          "cost_jpy": 0.011942563199999999,
+          "line_offsets_ms": [
+            605.691
+          ],
+          "display_log": [
+            {
+              "uid": "u_2_5",
+              "speaker": "A",
+              "text": "VICTORYだ！HP12で勝ったね。",
+              "display_start_offset_ms": 632.59,
+              "scheduled_gap_ms": 348
+            }
+          ],
+          "events": [
+            {
+              "event": "line_queued",
+              "line": {
+                "speaker": "A",
+                "text": "VICTORYだ！HP12で勝ったね。"
+              },
+              "api_offset_ms": 605.691
+            },
+            {
+              "event": "display_start",
+              "uid": "u_2_5",
+              "speaker": "A"
+            },
+            {
+              "event": "displayed",
+              "uid": "u_2_5"
+            }
+          ],
+          "screen_change_triggered": false,
+          "state_snapshot": {
+            "mode": "duo",
+            "world_revision": 1,
+            "generation_epoch": 2,
+            "waiting_user": false,
+            "state_counts": {
+              "GENERATING": 1,
+              "GENERATED": 0,
+              "QUEUED": 0,
+              "DISPLAYING": 0,
+              "DISPLAYED": 2,
+              "PARTIALLY_DISPLAYED": 0,
+              "CANCELLED": 0,
+              "EXPIRED": 2,
+              "WAITING_USER": 0,
+              "INTERRUPTED": 0
+            },
+            "displayed_history": [
+              {
+                "uid": "u_1_2",
+                "generation_id": 1,
+                "speaker": "A",
+                "text": "うわ、赤い警告！ 弾、あと3発しかない。",
+                "partial": false
+              },
+              {
+                "uid": "u_2_5",
+                "generation_id": 2,
+                "speaker": "A",
+                "text": "VICTORYだ！HP12で勝ったね。",
+                "partial": false
+              }
+            ],
+            "memory_committed": [
+              {
+                "uid": "u_1_2",
+                "generation_id": 1,
+                "speaker": "A",
+                "text": "うわ、赤い警告！ 弾、あと3発しかない。",
+                "partial": false
+              },
+              {
+                "uid": "u_2_5",
+                "generation_id": 2,
+                "speaker": "A",
+                "text": "VICTORYだ！HP12で勝ったね。",
+                "partial": false
+              }
+            ],
+            "interrupted_topic": null
+          },
+          "violations": [],
+          "generation": 2
+        }
+      ],
+      "displayed_history": [
+        {
+          "uid": "u_1_2",
+          "generation_id": 1,
+          "speaker": "A",
+          "text": "うわ、赤い警告！ 弾、あと3発しかない。",
+          "partial": false
+        },
+        {
+          "uid": "u_2_5",
+          "generation_id": 2,
+          "speaker": "A",
+          "text": "VICTORYだ！HP12で勝ったね。",
+          "partial": false
+        }
+      ],
+      "memory_committed": [
+        {
+          "uid": "u_1_2",
+          "generation_id": 1,
+          "speaker": "A",
+          "text": "うわ、赤い警告！ 弾、あと3発しかない。",
+          "partial": false
+        },
+        {
+          "uid": "u_2_5",
+          "generation_id": 2,
+          "speaker": "A",
+          "text": "VICTORYだ！HP12で勝ったね。",
+          "partial": false
+        }
+      ],
+      "violations": []
+    },
+    "single_two_turns": {
+      "turns": [
+        {
+          "request_id": "rt2_single_01",
+          "scenario_id": "a8_boss_victory_single",
+          "mode": "single",
+          "status": "ok",
+          "raw_parse": true,
+          "ttft_ms": 310.037,
+          "first_utterance_ms": 536.766,
+          "full_ms": 612.02,
+          "cost_jpy": 0.0095049888,
+          "line_offsets_ms": [
+            536.766
+          ],
+          "display_log": [
+            {
+              "uid": "u_1_2",
+              "speaker": "A",
+              "text": "VICTORY、出たね。HPは12か、ぎりぎりだったな。",
+              "display_start_offset_ms": 577.92,
+              "scheduled_gap_ms": 456
+            }
+          ],
+          "events": [
+            {
+              "event": "line_queued",
+              "line": {
+                "speaker": "A",
+                "text": "VICTORY、出たね。HPは12か、ぎりぎりだったな。"
+              },
+              "api_offset_ms": 536.766
+            },
+            {
+              "event": "display_start",
+              "uid": "u_1_2",
+              "speaker": "A"
+            },
+            {
+              "event": "displayed",
+              "uid": "u_1_2"
+            }
+          ],
+          "screen_change_triggered": false,
+          "state_snapshot": {
+            "mode": "single",
+            "world_revision": 0,
+            "generation_epoch": 1,
+            "waiting_user": false,
+            "state_counts": {
+              "GENERATING": 1,
+              "GENERATED": 0,
+              "QUEUED": 0,
+              "DISPLAYING": 0,
+              "DISPLAYED": 1,
+              "PARTIALLY_DISPLAYED": 0,
+              "CANCELLED": 0,
+              "EXPIRED": 0,
+              "WAITING_USER": 0,
+              "INTERRUPTED": 0
+            },
+            "displayed_history": [
+              {
+                "uid": "u_1_2",
+                "generation_id": 1,
+                "speaker": "A",
+                "text": "VICTORY、出たね。HPは12か、ぎりぎりだったな。",
+                "partial": false
+              }
+            ],
+            "memory_committed": [
+              {
+                "uid": "u_1_2",
+                "generation_id": 1,
+                "speaker": "A",
+                "text": "VICTORY、出たね。HPは12か、ぎりぎりだったな。",
+                "partial": false
+              }
+            ],
+            "interrupted_topic": null
+          },
+          "violations": [],
+          "generation": 1
+        },
+        {
+          "request_id": "rt2_single_02",
+          "scenario_id": "a8_shared_memory_single",
+          "mode": "single",
+          "status": "ok",
+          "raw_parse": true,
+          "ttft_ms": 559.327,
+          "first_utterance_ms": 677.934,
+          "full_ms": 677.935,
+          "cost_jpy": 0.007056748799999998,
+          "line_offsets_ms": [],
+          "display_log": [],
+          "events": [],
+          "screen_change_triggered": false,
+          "state_snapshot": {
+            "mode": "single",
+            "world_revision": 0,
+            "generation_epoch": 2,
+            "waiting_user": false,
+            "state_counts": {
+              "GENERATING": 2,
+              "GENERATED": 0,
+              "QUEUED": 0,
+              "DISPLAYING": 0,
+              "DISPLAYED": 1,
+              "PARTIALLY_DISPLAYED": 0,
+              "CANCELLED": 0,
+              "EXPIRED": 0,
+              "WAITING_USER": 0,
+              "INTERRUPTED": 0
+            },
+            "displayed_history": [
+              {
+                "uid": "u_1_2",
+                "generation_id": 1,
+                "speaker": "A",
+                "text": "VICTORY、出たね。HPは12か、ぎりぎりだったな。",
+                "partial": false
+              }
+            ],
+            "memory_committed": [
+              {
+                "uid": "u_1_2",
+                "generation_id": 1,
+                "speaker": "A",
+                "text": "VICTORY、出たね。HPは12か、ぎりぎりだったな。",
+                "partial": false
+              }
+            ],
+            "interrupted_topic": null
+          },
+          "violations": [],
+          "generation": 2
+        }
+      ],
+      "displayed_history": [
+        {
+          "uid": "u_1_2",
+          "generation_id": 1,
+          "speaker": "A",
+          "text": "VICTORY、出たね。HPは12か、ぎりぎりだったな。",
+          "partial": false
+        }
+      ],
+      "violations": []
+    },
+    "user_interrupt": {
+      "turns": [
+        {
+          "request_id": "rt2_interrupt_01",
+          "scenario_id": "a8_user_question_duo",
+          "mode": "duo",
+          "status": "ok",
+          "raw_parse": true,
+          "ttft_ms": 328.522,
+          "first_utterance_ms": 497.215,
+          "full_ms": 793.998,
+          "cost_jpy": 0.010633603199999998,
+          "line_offsets_ms": [
+            497.215,
+            609.856,
+            723.003
+          ],
+          "display_log": [
+            {
+              "uid": "u_1_2",
+              "speaker": "A",
+              "text": "大丈夫だよ、罠の気配ないし！",
+              "display_start_offset_ms": 533.96,
+              "scheduled_gap_ms": 288
+            }
+          ],
+          "events": [
+            {
+              "event": "line_queued",
+              "line": {
+                "speaker": "A",
+                "text": "大丈夫だよ、罠の気配ないし！"
+              },
+              "api_offset_ms": 497.215
+            },
+            {
+              "event": "display_start",
+              "uid": "u_1_2",
+              "speaker": "A"
+            },
+            {
+              "event": "user_interrupt",
+              "history_len": 1,
+              "topic": {
+                "text": "大丈夫だよ、罠",
+                "speaker": "A",
+                "at_ms": 544.4984000059776
+              }
+            },
+            {
+              "event": "late_line_ignored_after_cancel",
+              "line": {
+                "speaker": "B",
+                "text": "でも箱が光ってるぞ、慎重にいこう。"
+              }
+            },
+            {
+              "event": "late_line_ignored_after_cancel",
+              "line": {
+                "speaker": "A",
+                "text": "松明もまだ二本あるし、余裕余裕。"
+              }
+            }
+          ],
+          "screen_change_triggered": false,
+          "state_snapshot": {
+            "mode": "duo",
+            "world_revision": 0,
+            "generation_epoch": 1,
+            "waiting_user": false,
+            "state_counts": {
+              "GENERATING": 0,
+              "GENERATED": 0,
+              "QUEUED": 0,
+              "DISPLAYING": 0,
+              "DISPLAYED": 0,
+              "PARTIALLY_DISPLAYED": 1,
+              "CANCELLED": 1,
+              "EXPIRED": 0,
+              "WAITING_USER": 0,
+              "INTERRUPTED": 0
+            },
+            "displayed_history": [
+              {
+                "uid": "u_1_2",
+                "generation_id": 1,
+                "speaker": "A",
+                "text": "大丈夫だよ、罠",
+                "partial": true,
+                "reason": "user_interrupt"
+              }
+            ],
+            "memory_committed": [],
+            "interrupted_topic": {
+              "text": "大丈夫だよ、罠",
+              "speaker": "A",
+              "at_ms": 544.4984000059776
+            }
+          },
+          "violations": [],
+          "generation": 1
+        },
+        {
+          "request_id": "rt2_interrupt_02",
+          "scenario_id": "a8_user_interruption_duo",
+          "mode": "duo",
+          "status": "ok",
+          "raw_parse": true,
+          "ttft_ms": 533.671,
+          "first_utterance_ms": 812.401,
+          "full_ms": 980.16,
+          "cost_jpy": 0.0075793632,
+          "line_offsets_ms": [
+            812.401
+          ],
+          "display_log": [
+            {
+              "uid": "u_2_4",
+              "speaker": "A",
+              "text": "わかった、止めるね。弾幕、まだ強いけど。",
+              "display_start_offset_ms": 856.64,
+              "scheduled_gap_ms": 360
+            }
+          ],
+          "events": [
+            {
+              "event": "line_queued",
+              "line": {
+                "speaker": "A",
+                "text": "わかった、止めるね。弾幕、まだ強いけど。"
+              },
+              "api_offset_ms": 812.401
+            },
+            {
+              "event": "display_start",
+              "uid": "u_2_4",
+              "speaker": "A"
+            },
+            {
+              "event": "displayed",
+              "uid": "u_2_4"
+            }
+          ],
+          "screen_change_triggered": false,
+          "state_snapshot": {
+            "mode": "duo",
+            "world_revision": 0,
+            "generation_epoch": 2,
+            "waiting_user": false,
+            "state_counts": {
+              "GENERATING": 1,
+              "GENERATED": 0,
+              "QUEUED": 0,
+              "DISPLAYING": 0,
+              "DISPLAYED": 1,
+              "PARTIALLY_DISPLAYED": 1,
+              "CANCELLED": 1,
+              "EXPIRED": 0,
+              "WAITING_USER": 0,
+              "INTERRUPTED": 0
+            },
+            "displayed_history": [
+              {
+                "uid": "u_1_2",
+                "generation_id": 1,
+                "speaker": "A",
+                "text": "大丈夫だよ、罠",
+                "partial": true,
+                "reason": "user_interrupt"
+              },
+              {
+                "uid": "u_2_4",
+                "generation_id": 2,
+                "speaker": "A",
+                "text": "わかった、止めるね。弾幕、まだ強いけど。",
+                "partial": false
+              }
+            ],
+            "memory_committed": [
+              {
+                "uid": "u_2_4",
+                "generation_id": 2,
+                "speaker": "A",
+                "text": "わかった、止めるね。弾幕、まだ強いけど。",
+                "partial": false
+              }
+            ],
+            "interrupted_topic": {
+              "text": "大丈夫だよ、罠",
+              "speaker": "A",
+              "at_ms": 544.4984000059776
+            }
+          },
+          "violations": [],
+          "generation": 2
+        }
+      ],
+      "displayed_history": [
+        {
+          "uid": "u_1_2",
+          "generation_id": 1,
+          "speaker": "A",
+          "text": "大丈夫だよ、罠",
+          "partial": true,
+          "reason": "user_interrupt"
+        },
+        {
+          "uid": "u_2_4",
+          "generation_id": 2,
+          "speaker": "A",
+          "text": "わかった、止めるね。弾幕、まだ強いけど。",
+          "partial": false
+        }
+      ],
+      "memory_committed": [
+        {
+          "uid": "u_2_4",
+          "generation_id": 2,
+          "speaker": "A",
+          "text": "わかった、止めるね。弾幕、まだ強いけど。",
+          "partial": false
+        }
+      ],
+      "interrupted_topic": {
+        "text": "大丈夫だよ、罠",
+        "speaker": "A",
+        "at_ms": 544.4984000059776
+      },
+      "violations": []
+    }
+  },
+  "guard_snapshot": {
+    "cap_jpy_absolute": 10.0,
+    "usable_cap_jpy": 8.5,
+    "safety_margin_jpy": 1.5,
+    "committed_usd": 0.016779603,
+    "committed_jpy_guard": 2.852533,
+    "committed_jpy_accounting": 2.711584,
+    "open_reserved_usd": 0.0,
+    "open_reserved_jpy_guard": 0.0,
+    "remaining_usable_jpy": 5.647467,
+    "remaining_to_absolute_cap_jpy": 7.147467,
+    "calls_reserved": 176,
+    "calls_settled": 176,
+    "calls_failed": 0,
+    "auto_stopped": false,
+    "auto_stop_reason": null,
+    "fx_jpy_per_usd_guard": 170.0
+  }
+}
