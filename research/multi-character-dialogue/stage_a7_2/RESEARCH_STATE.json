@@ -1,6 +1,6 @@
 {
   "schema": "engawa-stage-a7_2-research-state-v1",
-  "updated": "2026-12-23T12:48:35",
+  "updated": "2026-12-23T14:48:24+09:00",
   "stage": "stage_a7_2",
   "branch": "research/multi-character-dialogue",
   "status": "researching_unvalidated",
@@ -9,14 +9,14 @@
   "model": "opencode-go/deepseek-v4.1-flash (OpenCode Go isolated; paid direct API 0/$0)",
   "new_deepseek_experiments": {
     "model": "opencode-go/deepseek-v4.1-flash",
-    "generation_rows_including_retries": 161,
-    "unique_keys": 161,
-    "tokens_total": 389326,
+    "generation_rows_including_retries": 169,
+    "unique_keys": 169,
+    "tokens_total": 406820,
     "tokens_breakdown": {
-      "input": 325927,
-      "output": 20176,
-      "reasoning": 43223,
-      "cache_read": 610304,
+      "input": 338416,
+      "output": 20420,
+      "reasoning": 47984,
+      "cache_read": 657152,
       "cache_write": 0
     },
     "base_pre_a72_tokens": 7386612,
@@ -90,10 +90,26 @@
           "cache_write": 0
         },
         "missing": false
+      },
+      "deepseek_protocol.jsonl": {
+        "file": "deepseek_protocol.jsonl",
+        "rows_in_file": 8,
+        "unique_keys": 8,
+        "tokens_total": 17494,
+        "breakdown": {
+          "input": 12489,
+          "output": 244,
+          "reasoning": 4761,
+          "cache_read": 46848,
+          "cache_write": 0
+        },
+        "stopped_early": true,
+        "attempts_expected": 48,
+        "missing": false
       }
     },
     "stream_probe_tokens_unmeasured": true,
-    "note": "A7.2 actual OpenCode Go generations (user priority 61, formats 48, single 12, banter 24, retry_H 16) all counted including retry attempts. Stream probe 4 calls token usage not instrumented -> excluded, not fabricated. Direct paid API 0 calls/$0. Does not include concurrent A7.1 agent generation."
+    "note": "A7.2 actual OpenCode Go generations: user priority 61, formats 48, single 12, banter 24, retry_H 16, plus preregistered protocol pilot G19-ALT-002 8 serial attempts (stopped early at 4/8 failures; remaining 40 not run), all counted including retry attempts/failures/empty outputs. Stream probe 4 calls token usage not instrumented -> excluded, not fabricated. Direct paid API 0 calls/$0. Does not include concurrent A7.1 agent generation."
   },
   "key_results": {
     "a7_failure_taxonomy": {
@@ -205,6 +221,90 @@
       "pairs": 60,
       "rated": 0,
       "status": "UNVALIDATED"
+    },
+    "protocol_pilot": {
+      "experiment_ids": [
+        "G19-ALT-002",
+        "G19-ALT-003"
+      ],
+      "status": "STOPPED_EARLY_NEGATIVE_RESULT",
+      "attempts_recorded": 8,
+      "attempts_expected": 48,
+      "complete_48_rows": false,
+      "stopped_early": true,
+      "early_stop_rule": "after first 8 serial attempts (4 paired scenes x P0/P1), stop if empty_output+timeout+contamination/meta_leak >= 50%",
+      "early_stop_failures": 4,
+      "early_stop_rate": 0.5,
+      "outcomes": {
+        "strict_success": 4,
+        "parse_failure": 0,
+        "timeout": 0,
+        "empty_output": 3,
+        "contamination/meta_leak": 1,
+        "hit_cap": 0,
+        "other": 0
+      },
+      "outcome_rates_all_attempts": {
+        "strict_success": 0.5,
+        "parse_failure": 0.0,
+        "timeout": 0.0,
+        "empty_output": 0.375,
+        "contamination/meta_leak": 0.125,
+        "hit_cap": 0.0,
+        "other": 0.0
+      },
+      "P0_plain_lines": {
+        "attempts": 4,
+        "strict_success_all_attempts": "2/4",
+        "paired_strict_fail_closed": "2/8",
+        "paired_strict_attempted_only": "2/4",
+        "tokens_total": 7638,
+        "output_tokens_per_valid_line_all_attempt": 10.8,
+        "screen_grounding_refined_all_attempts": 0.5,
+        "user_reply_refined_all_attempts": 0.3333,
+        "banter_proxy_strict_conditional": 60.0,
+        "single_proxy_strict_conditional": 85.0,
+        "incremental_replay_partial_pass": true
+      },
+      "P1_labeled_lines": {
+        "attempts": 4,
+        "strict_success_all_attempts": "2/4",
+        "paired_strict_fail_closed": "2/8",
+        "paired_strict_attempted_only": "2/4",
+        "tokens_total": 9856,
+        "output_tokens_per_valid_line_all_attempt": 27.14,
+        "screen_grounding_refined_all_attempts": 0.5,
+        "user_reply_refined_all_attempts": 0.6667,
+        "banter_proxy_strict_conditional": 60.0,
+        "single_proxy_strict_conditional": null,
+        "output_tokens_per_valid_line_gate_pass": false,
+        "incremental_replay_partial_pass": true
+      },
+      "tokens_measured_total": 17494,
+      "tokens_breakdown": {
+        "input": 12489,
+        "output": 244,
+        "reasoning": 4761,
+        "cache_read": 46848,
+        "cache_write": 0
+      },
+      "wall_time_cli_p50_ms": 18412.44,
+      "wall_time_cli_p95_ms": 30431.82,
+      "wall_time_note": "T3/OpenCode CLI wall including harness overhead, NOT direct API TTFT/latency",
+      "gate_pass": false,
+      "failed_conditions": [
+        "early_stop_rule_triggered_after_first_8 (4/8 = 0.50 >= 0.50; remaining 40 rows NOT run per preregistration)",
+        "incomplete_protocol_pilot (8/48 attempts recorded)",
+        "overall_failure_guard_not_met (empty+timeout+meta_leak=4/8=0.5; required < 0.50)",
+        "primary_gate_failed (paired strict success fail-closed: P0=2/8, P1=2/8; required >=7/8 for at least one protocol; only 4/8 paired scenes attempted before early stop)",
+        "proxy_guard_failed_P0_plain_lines: ['screen_grounding_refined_all_attempts_min', 'user_reply_refined_all_attempts_min', 'banter_proxy_strict_conditional_min', 'single_proxy_strict_conditional_min'] on attempted paired subset (values={'screen_grounding_refined_all_attempts_min': 0.5, 'user_reply_refined_all_attempts_min': 0.3333, 'banter_proxy_strict_conditional_min': 60.0, 'single_proxy_strict_conditional_min': 85.0})",
+        "proxy_guard_failed_P1_labeled_lines: ['screen_grounding_refined_all_attempts_min', 'user_reply_refined_all_attempts_min', 'banter_proxy_strict_conditional_min', 'single_proxy_strict_conditional_min', 'output_tokens_per_valid_line_all_attempt_max'] on attempted paired subset (values={'screen_grounding_refined_all_attempts_min': 0.5, 'user_reply_refined_all_attempts_min': 0.6667, 'banter_proxy_strict_conditional_min': 60.0, 'single_proxy_strict_conditional_min': None, 'output_tokens_per_valid_line_all_attempt_max': 27.14})"
+      ],
+      "decision": "STOP_PROMPT_ONLY_FORMAT_ITERATION_PRESERVE_NEGATIVE_RESULT",
+      "report": "PROTOCOL_PILOT_REPORT.md",
+      "human_ratings": 0,
+      "paid_api_calls": 0,
+      "gpu_cu": 0.0
     }
   },
   "budgets": {
@@ -214,12 +314,15 @@
     "colab_balance_cu": 240.67,
     "colab_reserve_min_cu": 30,
     "token_cap": 1000000000,
-    "token_measured_total": 9103688,
-    "token_remaining": 990896312,
-    "a72_tokens": 389326,
+    "token_measured_total": 9121182,
+    "token_remaining": 990878818,
+    "a72_tokens": 406820,
     "paid_api_calls": 0,
     "paid_api_usd": 0,
-    "additional_cu_purchase": false
+    "additional_cu_purchase": false,
+    "protocol_pilot_tokens": 17494,
+    "deepseek_generation_rows_a72_including_retries": 169,
+    "token_measured_total_before_pilot": 9103688
   },
   "artifacts": [
     "README.md",
@@ -248,7 +351,20 @@
     "results/",
     "scripts/",
     "android/",
-    "tests/"
+    "tests/",
+    "PROTOCOL_PILOT_PREREGISTRATION.md",
+    "PROTOCOL_PILOT_REPORT.md",
+    "data/scenarios_a72_protocol.jsonl",
+    "data/protocol_pilot_manifest.json",
+    "data/deepseek_protocol.jsonl",
+    "data/deepseek_protocol_meta.json",
+    "results/protocol_pilot_baseline.json",
+    "results/protocol_pilot_run_state.json",
+    "results/protocol_pilot_results.json",
+    "results/protocol_pilot_rows.csv",
+    "scripts/run_protocol_pilot_a72.py",
+    "scripts/evaluate_protocol_pilot_a72.py",
+    "tests/test_protocol_pilot_results.py"
   ],
   "unverified": [
     "direct DeepSeek API TTFT/full/usage/cache/billing (0 paid calls; adapter dry-run tested)",
@@ -260,10 +376,10 @@
     "A6 human commentary data (rights hold)"
   ],
   "next_priorities": [
-    "Combine U/user-priority + line format + one retry + prompt head fix to approach format 99.5% and P1 response 98%",
-    "Owner approval for direct API Pilot1<=10JPY using adapter; measure real TTFT/usage/cache/billing",
-    "Human evaluation of 60 blind pairs + Antigravity Neon independent judge",
-    "Android device integration/E2E + PSD regression + 6 demos (evidence labels)",
-    "After terms confirmation: real DeepSeek/human labels for GPU distillation; compare pretrained tiny Japanese encoder"
+    "Prompt-only format iteration STOPPED by preregistered G19-ALT-003 gate (minimal protocol pilot stopped early at 4/8 failures; negative result preserved); move only to separately gated work.",
+    "Owner approval for direct API Pilot1<=10JPY using adapter; measure real TTFT/usage/cache/billing (paid API remains 0 calls/$0).",
+    "Human evaluation package repair/ratings (blind human ratings currently 0) + independent non-DeepSeek judge (0 ratings).",
+    "Android real-device E2E + PSD regression + 6 demos (evidence labels); host JVM only so far.",
+    "After terms confirmation: real DeepSeek/human labels for GPU distillation; compare pretrained tiny Japanese encoder (GPU disabled / 0 CU this cycle)."
   ]
 }

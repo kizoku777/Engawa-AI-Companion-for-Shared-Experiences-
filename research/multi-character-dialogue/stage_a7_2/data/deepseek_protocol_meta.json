@@ -1,0 +1,95 @@
+{
+  "schema": "engawa-a72-deepseek-run-meta-v1",
+  "experiment": "protocol_pilot",
+  "experiment_id": "G19-ALT-002",
+  "updated_jst": "2026-12-23T14:45:32+09:00",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "agent": "engawa-dialogue-a72",
+  "policy": "OpenCode Go existing isolated path; paid direct DeepSeek API 0 calls/$0; GPU 0 CU; outputs research/eval only until training-use terms confirmed",
+  "scenarios_file": "C:\\Users\\junca\\.t3\\worktrees\\engawa-dev\\t3-0f968e02-f7b87ac3e415288b\\research\\multi-character-dialogue\\stage_a7_2\\data\\scenarios_a72_protocol.jsonl",
+  "scenarios_sha256": "bc04ba93f59d445b332e9071f5e16463dd83531dc1c046f77a68a2ae52005e15",
+  "scenarios_total": 24,
+  "methods": [
+    "P0_plain_lines",
+    "P1_labeled_lines"
+  ],
+  "workers": 1,
+  "serial": true,
+  "attempts_per_row": 1,
+  "retries": 0,
+  "timeout_s": 120.0,
+  "rows_total_in_file_raw": 8,
+  "rows_total_in_file_unique": 8,
+  "new_rows_this_run": 7,
+  "attempts_recorded": 8,
+  "attempts_expected": 48,
+  "complete": false,
+  "stopped_early": true,
+  "first8_inspected": true,
+  "early_stop": {
+    "attempts": 8,
+    "failures": 4,
+    "failure_rate": 0.5,
+    "outcomes": {
+      "strict_success": 4,
+      "parse_failure": 0,
+      "timeout": 0,
+      "empty_output": 3,
+      "contamination/meta_leak": 1,
+      "hit_cap": 0,
+      "other": 0
+    },
+    "threshold": ">=0.50 stops pilot immediately",
+    "rule_triggered": true
+  },
+  "elapsed_seconds_this_run": 138.12,
+  "tokens_total_this_file": 17494,
+  "tokens_breakdown": {
+    "input": 12489,
+    "output": 244,
+    "reasoning": 4761,
+    "cache_read": 46848,
+    "cache_write": 0
+  },
+  "by_method": {
+    "P0_plain_lines": {
+      "n": 4,
+      "strict": 2,
+      "timeout": 0,
+      "empty": 2,
+      "lines": 5,
+      "tokens": 7638,
+      "wall_ms": [
+        20443.98,
+        15084.64,
+        19162.25,
+        15834.34
+      ]
+    },
+    "P1_labeled_lines": {
+      "n": 4,
+      "strict": 2,
+      "timeout": 0,
+      "empty": 1,
+      "lines": 7,
+      "tokens": 9856,
+      "wall_ms": [
+        20908.96,
+        13847.11,
+        17662.63,
+        35559.51
+      ]
+    }
+  },
+  "paid_api_calls": 0,
+  "paid_api_usd": 0.0,
+  "gpu_cu": 0.0,
+  "preview_outcomes": {
+    "strict_success": 4,
+    "empty_output": 3,
+    "timeout": 0,
+    "contamination/meta_leak": 1,
+    "parse_failure": 0
+  },
+  "note": "Fresh isolated sessions in clean temp workspace with tools denied; conversation-only input; serial workers=1; one attempt per row, failures recorded including empty outputs and timeouts. Usage from OpenCode step_finish events. T3/OpenCode wall is harness-inclusive CLI wall, NOT direct API latency."
+}

@@ -1,0 +1,41 @@
+{
+  "schema": "engawa-a72-protocol-pilot-run-state-v1",
+  "experiment": "G19-ALT-002",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "updated_epoch": 1798004732.7540457,
+  "workers": 1,
+  "serial": true,
+  "attempts_expected": 48,
+  "attempts_recorded_unique": 8,
+  "raw_rows_in_file": 8,
+  "completed": false,
+  "stopped_early": true,
+  "early_stop_checked_after_first_8": true,
+  "early_stop": {
+    "attempts": 8,
+    "failures": 4,
+    "failure_rate": 0.5,
+    "outcomes": {
+      "strict_success": 4,
+      "parse_failure": 0,
+      "timeout": 0,
+      "empty_output": 3,
+      "contamination/meta_leak": 1,
+      "hit_cap": 0,
+      "other": 0
+    },
+    "threshold": ">=0.50 stops pilot immediately",
+    "rule_triggered": true
+  },
+  "preview_outcomes": {
+    "strict_success": 4,
+    "empty_output": 3,
+    "timeout": 0,
+    "contamination/meta_leak": 1,
+    "other": 0
+  },
+  "paid_api_calls": 0,
+  "paid_api_usd": 0.0,
+  "gpu_cu": 0.0,
+  "note": "Serial OpenCode Go isolated CLI calls; one attempt per (scene, protocol); failures recorded not retried. Wall time is harness-inclusive, not direct API latency."
+}

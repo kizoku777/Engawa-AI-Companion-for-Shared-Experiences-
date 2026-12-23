@@ -17,6 +17,7 @@
   - 直接API準備: `DIRECT_API_APPROVAL_PLAN.md`, `scripts/direct_api_adapter.py`, `tests/test_a72_direct_api_adapter.py`
   - Android/Antigravity: `ANDROID_INTEGRATION_HANDOFF.md`, `ANTIGRAVITY_HANDOFF.md`, `android/`
   - 総括: `MODEL_COMPARISON.csv`, `RESEARCH_STATE.json`, `PROGRESS.md`, `FINAL_REPORT.md`
+  - 最小プロトコル pilot（事前登録）: `PROTOCOL_PILOT_PREREGISTRATION.md`, `PROTOCOL_PILOT_REPORT.md`, `data/deepseek_protocol.jsonl`, `results/protocol_pilot_results.json`, `results/protocol_pilot_rows.csv`, `scripts/run_protocol_pilot_a72.py`, `scripts/evaluate_protocol_pilot_a72.py`
 - 主要な実測結果:
   - A7失敗450件は形式/環境/評価器/品質を分離。strict 644/920 (70.0%)、parse失敗276（空156、埋込JSON80、JSON構文37、メタ26等）。非破壊抽出80件。F16誤判定候補162 strict行。旧ユーザー応答55.9%はduo strict限定の分母と確認。
   - 形式比較: raw strict 62.5〜75.0%（99.5%未達）、行形式はoutput token/有効行を約1/2.5〜1/3.5に削減。非破壊正規化JSON full 75→87.5%。再試行16件中7件成功（43.8%）。
@@ -24,9 +25,10 @@
   - GPU: shared MLP h64 OOD83.1%、adapter83.5%、per-task83.4%、on-device 83.0%、GRU 84.2% vs MLP-last82.3%、GBDT(10k)83.3%。mlp_h64（約31KB）が最良容量候補。
   - API費用シミュレーション: 30h/cache50% off-peakでbatch4系 cost削減約67-69%、lookahead H 約55-60%、J約40%。端末ゲート単独は小さい。実請求・実キャッシュは未検証。
   - 長時間: 102.67仮想時間・18,480ターン（加速リプレイ、実時間ではない）。
+  - 最小プロトコル pilot（G19-ALT-002/003、実DeepSeek 8行で早期停止）: P0 plain-line/P1 labeled-line を24固定シーン×2で事前登録。最初の8試行（4 paired scenes×P0/P1）で empty_output 3 + meta_leak 1 = 4/8 = 50% ≥ 50% の早期停止に該当し残り40行は未実行。strict 4/8（P0 2/4, P1 2/4）、paired fail-closed 2/8（ゲート>=7/8未達）、failure guard 4/8=0.50（<50%未達）、proxy/トークン効率条件の多く未達で**ゲートFAIL・プロンプトのみの形式反復停止**（負の結果を保存）。計測tokens 17,494（input 12,489 + output 244 + reasoning 4,761、cache_read 46,848は別掲）。T3/OpenCode CLI wallは直接APIレイテンシではない。
 - 検証区分:
   - **実測**: DeepSeek生成（OpenCode Go隔離）、ルール/refined評価、GPU T4学習、host-JVMパーサ/Arbiter検証、形式/再試行。
   - **シミュレーション**: API費用/時間別、長時間リプレイ、一部レイテンシ。
   - **UNVERIFIED/UNVALIDATED**: 直接DeepSeek API（0 calls/$0）、人間評価（0名）、Antigravity Neon独立Judge、Android実機E2E、DeepSeek/A6学習利用、事前学習小型日本語Encoder比較。
-- 予算: GPU累積 **30.4/80 CU**（残49.6）、Colab残高 **240.67 CU**（予備30以上）、研究トークン累計 **9103688/1,000,000,000**、有料API 0/$0、追加CU購入なし。
+- 予算: GPU累積 **30.4/80 CU**（残49.6）、Colab残高 **240.67 CU**（予備30以上）、研究トークン累計 **9121182/1,000,000,000**（A7.2追加406820、うちprotocol pilot 17494）、有料API 0/$0、追加CU購入なし。
 - 再現: `scripts/` の各スクリプト（`analyze_failures_a72.py`, `analyze_user_response_a72.py`, `analyze_formats_a72.py`, `analyze_banter_single_a72.py`, `analyze_retry_a72.py`, `simulate_cost_long_session_a72.py`, `gpu_improve_models_a72.py`, `gpu_gbdt_a72.py`, `export_android_a72_vectors.py`, `build_human_eval_a72.py`, `reconcile_ledgers_a72.py`, `build_reports_a72.py`）。テストは `tests/` と `android/`。

@@ -93,10 +93,20 @@ def main():
     check(gpu["paid_api_calls"] == 0 and gpu["paid_api_usd"] == 0.0, "gpu status paid")
 
     state = load("RESEARCH_STATE.json")
-    check(state["goal_id"] == "G19" and state["status"] == "researching_unvalidated", "state status")
-    check(state["achieved"] is False and state["achieved_claim"] is False, "state achieved")
-    check(state["budgets"]["gpu_used_cu"] == 30.32 and state["budgets"]["token_measured_total_from_ledger"] == 7386612, "budget invariants")
+    check(state["status"] == "researching_unvalidated", "state status")
     check(state["budgets"]["paid_api_calls"] == 0 and state["budgets"]["paid_api_usd"] == 0.0, "state paid")
+    check(state["budgets"]["token_measured_total"] == 9121182, "root state token total")
+    check(state["budgets"]["gpu_used_cu"] == 30.4, "root state gpu cu")
+    pilot = load("results/protocol_pilot_results.json")
+    check(pilot["attempts_recorded"] == 8 and pilot["attempts_expected"] == 48, "pilot attempts")
+    check(pilot["stopped_early"] is True and pilot["complete_48_rows"] is False, "pilot early stop")
+    check(pilot["gate_verdict"]["all_preregistered_conditions_pass"] is False, "pilot gate should fail")
+    check(pilot["tokens_measured_all_attempts_including_failures"]["total_input_output_reasoning"] == 17494, "pilot tokens")
+    check(pilot["gate_verdict"]["decision"] == "STOP_PROMPT_ONLY_FORMAT_ITERATION_PRESERVE_NEGATIVE_RESULT", "pilot decision")
+    check((STAGE / "PROTOCOL_PILOT_REPORT.md").exists(), "missing PROTOCOL_PILOT_REPORT.md")
+    check((STAGE / "data" / "deepseek_protocol.jsonl").exists(), "missing pilot raw rows")
+    state_snapshot = load("state/RESEARCH_STATE.json")
+    check(state_snapshot["goal_id"] == "G19" and state_snapshot["achieved"] is False, "state snapshot status")
 
     proposal = load("LEDGER_UPDATE_PROPOSAL.json")
     check(proposal["canonical_ledgers_modified"] is False, "proposal says canonical modified")
@@ -112,6 +122,8 @@ def main():
         "leak_diagnostic_non_human": 82, "direct_api_requests": 324,
         "paid_api_calls": 0, "blind_items": 48, "ratings": 0,
         "android_vectors": 926, "gpu_cu": 0.0,
+        "protocol_pilot_attempts": 8, "protocol_pilot_stopped_early": True,
+        "protocol_pilot_tokens": 17494, "protocol_pilot_gate_pass": False,
     }, ensure_ascii=False))
 
 

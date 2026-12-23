@@ -1,27 +1,30 @@
 {
   "schema": "engawa-a7-2-ledger-update-proposal-v1",
   "created": "2026-12-23T12:49:23",
-  "note": "Canonical parent ledgers were NOT modified by stage_a7_2 (workflow owns canonical ledger updates). This proposal and stage_a7_2/state/* snapshots contain the consistent measured updates.",
+  "note": "Canonical parent ledgers were NOT modified by stage_a7_2 (workflow owns canonical ledger updates). This proposal reflects measured Stage A7.2 results including the 161 prior A7.2 rows (389,326 tokens) and the preregistered G19-ALT-002 protocol pilot (8 measured rows, stopped early, 17,494 tokens incl. failures/empty outputs).",
   "canonical_ledgers_modified": false,
   "canonical_budget_invariants": {
-    "gpu_total_used_cu": 30.32,
+    "gpu_total_used_cu": 30.4,
     "gpu_cap_cu": 80,
-    "gpu_remaining_cu": 49.68,
+    "gpu_remaining_cu": 49.6,
     "reserve_min_cu": 30,
-    "balance_cu": 240.75,
-    "token_measured_total": 7386612,
+    "balance_cu": 240.67,
+    "token_measured_total": 9121182,
     "token_cap": 1000000000,
     "paid_api_calls": 0,
     "paid_api_usd": 0.0,
     "a7_2_gpu_cu_added": 0.0,
-    "a7_2_tokens_added": 0
+    "a7_2_tokens_added": 406820,
+    "a7_2_generation_rows_added_including_retries": 169,
+    "protocol_pilot_tokens_added": 17494,
+    "protocol_pilot_rows_recorded": 8
   },
   "proposed_updates": {
     "GOAL_REGISTRY.json": {
       "goal_id": "G19",
       "status": "RESEARCHING",
       "achieved": false,
-      "current_measurement": "Stage A7.2 contract repair on frozen 920 rows: strict 644/920 (70.00%), intended_silence=0, outcomes={'strict_success': 644, 'parse_failure': 38, 'timeout': 5, 'empty_output': 151, 'contamination/meta_leak': 82, 'hit_cap': 0, 'other': 0}, raw leak/meta diagnostic 82 (non-human-adjudicated); all-attempt vs strict-conditional screen 63.04%->90.06%, rule 65.26->93.08; direct API prereg 324 requests/mock-only 0 paid calls/$0; human/judge 0 ratings; GPU 0 CU; G19 not achieved.",
+      "current_measurement": "Stage A7.2: 161 prior OpenCode Go rows/389,326 tokens (user priority, formats, single, banter, retry) + G19-ALT-002 minimal plain-line protocol pilot: preregistered 24 scenes x P0/P1; stopped early after 8/48 serial attempts because empty_output 3 + timeout 0 + contamination/meta_leak 1 = 4/8 = 50% >= 50%; stored outcomes full 8 rows; strict 4/8, paired strict fail-closed 2/8, proxy/output-token/incremental gate FAIL -> prompt-only format iteration stopped. Pilot measured tokens 17,494 incl. failures/empty outputs. Cumulative measured tokens 9,121,182/1e9; GPU 30.4/80 CU (0 CU this cycle, disabled); paid direct API 0 calls/$0; human ratings 0; independent judge 0; Android device E2E UNVERIFIED; G19 not achieved.",
       "evidence_files_add": [
         "stage_a7_2/CONTRACT_REPORT.md",
         "stage_a7_2/results/a7_2_contract_metrics.json",
@@ -30,7 +33,12 @@
         "stage_a7_2/EVALUATION_PACKAGE_REPORT.md",
         "stage_a7_2/evaluation/evaluation_package_manifest.json",
         "stage_a7_2/ANDROID_HANDOFF.md",
-        "stage_a7_2/RESEARCH_STATE.json"
+        "stage_a7_2/RESEARCH_STATE.json",
+        "stage_a7_2/PROTOCOL_PILOT_PREREGISTRATION.md",
+        "stage_a7_2/PROTOCOL_PILOT_REPORT.md",
+        "stage_a7_2/results/protocol_pilot_results.json",
+        "stage_a7_2/results/protocol_pilot_rows.csv",
+        "stage_a7_2/data/deepseek_protocol.jsonl"
       ]
     },
     "EXPERIMENT_LEDGER.json": {
@@ -85,33 +93,90 @@
             "stage_a7_2/EVALUATION_PACKAGE_REPORT.md",
             "stage_a7_2/evaluation/evaluation_package_manifest.json"
           ]
+        },
+        {
+          "id": "G19-ALT-001",
+          "goal_ids": [
+            "G19"
+          ],
+          "date": "2026-12-23",
+          "hypothesis": "Frozen 24-scene minimal plain-line protocol pilot with same-scene FMT_pipe/FMT_json_full baseline enables a fail-closed gate without adding prompt variants.",
+          "setup": "CPU-only preregistration; 24 frozen scenes (12 single/12 duo; 8 paired format + 16 held-out seed 20261223); 0 generations/GPU/paid API.",
+          "result": "Frozen scenario SHA-256 bc04ba93f59d445b332e9071f5e16463dd83531dc1c046f77a68a2ae52005e15; FMT_pipe 6/8 strict, FMT_json_full 6/8 strict on paired 8; early-stop and proxy gates frozen.",
+          "verdict": "PREREGISTERED",
+          "gpu_cu": 0,
+          "tokens": 0,
+          "evidence": [
+            "stage_a7_2/PROTOCOL_PILOT_PREREGISTRATION.md",
+            "stage_a7_2/results/protocol_pilot_baseline.json"
+          ]
+        },
+        {
+          "id": "G19-ALT-002",
+          "goal_ids": [
+            "G19"
+          ],
+          "date": "2026-12-23",
+          "hypothesis": "Removing JSON/escaping syntax and deterministically assigning speakers (P0 plain lines, P1 A:/B: labels) reduces format failures versus frozen FMT_pipe/FMT_json_full.",
+          "setup": "Serial isolated OpenCode Go opencode-go/deepseek-v4.1-flash, 24 frozen scenes x 2 protocols, one attempt per row, tools denied, clean temp workspace, 0 GPU, paid direct API 0 calls/$0; preregistered early stop after first 8.",
+          "result": "Stopped early after 8/48 attempts: 4/8 = 50.0% empty_output(3)+timeout(0)+contamination/meta_leak(1) >= 50%; remaining 40 not run. strict 4/8 (P0 2/4, P1 2/4). Measured tokens 17,494 (input 12,489 + output 244 + reasoning 4,761; cache_read 46,848 separate) including failures/empty outputs. 0 retries.",
+          "verdict": "STOPPED_EARLY_NEGATIVE_RESULT",
+          "gpu_cu": 0,
+          "tokens": 17494,
+          "evidence": [
+            "stage_a7_2/PROTOCOL_PILOT_REPORT.md",
+            "stage_a7_2/data/deepseek_protocol.jsonl",
+            "stage_a7_2/data/deepseek_protocol_meta.json",
+            "stage_a7_2/results/protocol_pilot_results.json"
+          ]
+        },
+        {
+          "id": "G19-ALT-003",
+          "goal_ids": [
+            "G19"
+          ],
+          "date": "2026-12-23",
+          "hypothesis": "Apply the frozen fail-closed parser/contract gate and parity comparison to P0/P1 vs frozen FMT baselines.",
+          "setup": "CPU-only deterministic evaluation via scripts/protocol_eval_a72.py; all-attempt and strict-conditional denominators reported separately; proxies are heuristics not human ratings; CLI wall is not direct API latency.",
+          "result": "GATE FAIL: incomplete 8/48 due early stop; paired strict fail-closed P0 2/8, P1 2/8 (<7/8); overall failure guard 4/8=0.50 not <0.50; proxy checks failed (screen 0.50, user 0.3333/0.6667, banter 60.0, single 85.0/None, P1 output tok/line 27.14>25.56); incremental partial pass on strict rows; decision STOP_PROMPT_ONLY_FORMAT_ITERATION_PRESERVE_NEGATIVE_RESULT.",
+          "verdict": "GATE_FAIL_NEGATIVE_RESULT",
+          "gpu_cu": 0,
+          "tokens": 0,
+          "evidence": [
+            "stage_a7_2/PROTOCOL_PILOT_REPORT.md",
+            "stage_a7_2/results/protocol_pilot_results.json",
+            "stage_a7_2/results/protocol_pilot_rows.csv"
+          ]
         }
       ]
     },
     "GPU_RESOURCE_LEDGER.json": {
-      "total_used_cu": 30.32,
-      "remaining_cu": 49.68,
-      "balance_cu": 240.75,
+      "total_used_cu": 30.4,
+      "remaining_cu": 49.6,
+      "balance_cu": 240.67,
       "stage_a7_2_gpu_cu": 0.0,
       "gpu_session": "",
       "active_sessions": 0,
-      "note": "CPU-only cycle; GPU disabled; existing stage_a7_gpu_cu 0.07 preserved; no new CU."
+      "gpu_disabled_for_cycle": true,
+      "note": "CPU-only cycle; GPU disabled; 0 new CU; existing Stage A7/A7.2 T4 artifacts preserved; no Colab session."
     },
     "TOKEN_USAGE_LEDGER.json": {
-      "total_measured_tokens": 7386612,
-      "remaining_measured_tokens": 992613388,
-      "stage_a7_2_measured_tokens": 0,
-      "note": "No new generation/token spend; stage_a7 1,653,888 already counted and not double-counted; paid API 0/$0."
+      "total_measured_tokens": 9121182,
+      "remaining_measured_tokens": 990878818,
+      "stage_a7_2_measured_tokens": 406820,
+      "protocol_pilot_measured_tokens": 17494,
+      "note": "A7.2 161 prior rows (389,326 tokens) + protocol pilot 8 rows (17,494 tokens; includes failures/empty outputs; input 12,489/output 244/reasoning 4,761; cache_read 46,848 separate). No token fabrication; stream probe 4 calls unmeasured excluded; paid API 0/$0."
     },
     "RESEARCH_STATE.json": {
       "stage": "stage_a7_2",
       "status": "researching_unvalidated",
       "achieved": false,
-      "note": "Use stage_a7_2/RESEARCH_STATE.json for detailed state."
+      "note": "Use stage_a7_2/RESEARCH_STATE.json for detailed state; G19 not achieved; prompt-only iteration stopped by preregistered gate."
     },
     "CURRENT_EXPERIMENT.md": {
-      "active_experiment": "none (A7.2 CPU-only prep complete; direct API/human/judge/GPU blocked/gated)",
-      "note": "See stage_a7_2/CURRENT_EXPERIMENT.md."
+      "active_experiment": "none (protocol pilot stopped early at 8/48 and closed as negative result; direct API/human/judge/GPU gated)",
+      "note": "See stage_a7_2/CURRENT_EXPERIMENT.md and PROTOCOL_PILOT_REPORT.md."
     }
-  }
+  },
+  "updated": "2026-12-23"
 }
