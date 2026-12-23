@@ -19,7 +19,8 @@ import a7_prompts_snapshot as A7P
 import a72_core as C
 
 METHODS = list(A7P.METHODS) + ["U_user_priority", "S1_single_natural", "T1_banter_chemistry", "T2_long_session_variety",
-                               "FMT_json_full", "FMT_json_compact", "FMT_ndjson", "FMT_pipe", "FMT_quote", "FMT_stream_end"]
+                               "FMT_json_full", "FMT_json_compact", "FMT_ndjson", "FMT_pipe", "FMT_quote", "FMT_stream_end",
+                               "P0_plain_lines", "P1_labeled_lines"]
 METHOD_NAMES = dict(A7P.METHOD_NAMES)
 METHOD_NAMES.update({
     "U_user_priority": "U_user_priority_first_answer",
@@ -32,10 +33,13 @@ METHOD_NAMES.update({
     "FMT_pipe": "FMT_pipe_speaker_text",
     "FMT_quote": "FMT_japanese_quote_tag",
     "FMT_stream_end": "FMT_pipe_stream_end_marker",
+    "P0_plain_lines": "P0_plain_utterance_lines_client_speaker",
+    "P1_labeled_lines": "P1_labeled_A_colon_lines",
 })
 FORMAT_PARSE = {
     "FMT_json_full": "json_full", "FMT_json_compact": "json_compact", "FMT_ndjson": "ndjson",
     "FMT_pipe": "pipe", "FMT_quote": "quote", "FMT_stream_end": "stream_end",
+    "P0_plain_lines": "proto_plain", "P1_labeled_lines": "proto_labeled",
 }
 
 NEW_METHOD_INSTRUCTIONS = {
@@ -95,6 +99,41 @@ def build_prompt(sc, method):
         fmt = FORMAT_PARSE[method]
         base_method = "G"  # dynamic multi-utterance base for fair format comparison
         g_instr = A7P._method_instruction(base_method, sc).replace(A7P.OUTPUT_SCHEMA, "")
+        if method in ("P0_plain_lines", "P1_labeled_lines"):
+            # Minimal plain-line protocols: isolate dialogue content from output
+            # structure. Same G content base, but remove the inline JSON literal
+            # and speaker instruction so the plain protocol does not ask for JSON
+            # or labelled speakers in the content block.
+            g_instr = g_instr.replace('0個（"lines":[]）も可', '1〜4行（0行は不可）')
+            g_instr = g_instr.replace("speakerはAまたはB。", "")
+            mode = sc["mode"]
+            if fmt == "proto_plain":
+                if mode == "single":
+                    fmt_instr = (
+                        "【出力形式】1行に日本語の発言本文だけを1つ、1〜4行。"
+                        "話者はAのみ（クライアントがAを割り当てる）。"
+                        "話者名・A:/B:等のラベル・行番号・箇条書き記号・JSON・コードフェンス・説明文・メタ発言は禁止。"
+                    )
+                else:
+                    fmt_instr = (
+                        "【出力形式】1行に日本語の発言本文だけを1つ、1〜4行。"
+                        "クライアントが1行目=A、2行目=B、3行目=A、4行目=Bの順に交互に話者を割り当てる。"
+                        "その順で自然な掛け合いになる本文だけを書く。"
+                        "話者名・A:/B:等のラベル・行番号・箇条書き記号・JSON・コードフェンス・説明文・メタ発言は禁止。"
+                    )
+            else:  # proto_labeled
+                if mode == "single":
+                    fmt_instr = (
+                        "【出力形式】1行1発言で「A:本文」。話者はAのみ、1〜4行、各行60文字以内。"
+                        "説明文・コードフェンス・メタ発言・JSONは禁止。"
+                    )
+                else:
+                    fmt_instr = (
+                        "【出力形式】1行1発言で「A:本文」または「B:本文」。話者はA/Bのみ、1〜4行、各行60文字以内。"
+                        "説明文・コードフェンス・メタ発言・JSONは禁止。"
+                    )
+            parts = [A7P.COMMON_RULES, A7P._input_block(sc), g_instr, fmt_instr]
+            return "\n\n".join(p for p in parts if p)
         parts = [A7P.COMMON_RULES, A7P._input_block(sc), g_instr, _format_instruction(fmt)]
         return "\n\n".join(p for p in parts if p)
     if method not in NEW_METHOD_INSTRUCTIONS:
@@ -126,6 +165,78 @@ def build_prompt(sc, method):
 
 
 # ---------------- format parsers ----------------
+_PROTO_LEAK_RE = re.compile(
+    r"```|#\s*(?:Your Model|Code Mode|出力|指令)|Provider ID:|DeepSeek V\d|\bDSML\b|"
+    r"tool_use|\"lines\"|\"speaker\"|出力形式|JSONオブジェクト|JSON形式|"
+    r"やったこと|残っていること|次にやること|ツールは|ツール実行|"
+    r"system\s*prompt|システムプロンプト|assistant\s*:", re.I,
+)
+_PROTO_PLAIN_VIOLATION_RE = re.compile(
+    r"^\s*[\[{}\]】]|^\s*#|^\s*[-*・●○◆◇]\s*|^\s*\d+\s*[\.\)．、:：]\s*|"
+    r"^\s*[AB]\s*[:：|｜]|^\s*[AB]\s*「|^\s*[AB]\s*$|"
+    r"^\s*(?:speaker|話者)\s*[:：]", re.I,
+)
+_PROTO_LABEL_RE = re.compile(r"^\s*([AB])\s*([:：])\s*(.*)$")
+
+
+def _proto_leak(text):
+    return bool(_PROTO_LEAK_RE.search(str(text or "")))
+
+
+def _parse_proto_plain(raw, mode, max_lines=4, max_chars=60):
+    if not raw:
+        return {"strict_parse": False, "error": "empty_output", "lines": [], "line_count": 0, "speaker_assignment": None}
+    lines = [ln.strip() for ln in raw.splitlines() if ln.strip()]
+    if not lines:
+        return {"strict_parse": False, "error": "empty_output", "lines": [], "line_count": 0, "speaker_assignment": None}
+    if len(lines) > max_lines:
+        return {"strict_parse": False, "error": f"too_many_lines:{len(lines)}", "lines": [], "line_count": 0, "speaker_assignment": None}
+    out = []
+    for i, ln in enumerate(lines):
+        if _PROTO_PLAIN_VIOLATION_RE.search(ln) or _proto_leak(ln):
+            return {"strict_parse": False, "error": f"line_{i}_protocol_violation", "lines": [], "line_count": 0, "speaker_assignment": None}
+        if len(ln) > max_chars:
+            return {"strict_parse": False, "error": f"line_{i}_text_too_long:{len(ln)}", "lines": [], "line_count": 0, "speaker_assignment": None}
+        sp = "A" if (mode == "single" or i % 2 == 0) else "B"
+        out.append({"speaker": sp, "text": ln})
+    return {
+        "strict_parse": True, "error": None, "lines": out, "line_count": len(out),
+        "speaker_assignment": "client_single_A" if mode == "single" else "client_alternating_AB",
+    }
+
+
+def _parse_proto_labeled(raw, mode, max_lines=4, max_chars=60):
+    if not raw:
+        return {"strict_parse": False, "error": "empty_output", "lines": [], "line_count": 0, "speaker_assignment": None}
+    lines = [ln.strip() for ln in raw.splitlines() if ln.strip()]
+    if not lines:
+        return {"strict_parse": False, "error": "empty_output", "lines": [], "line_count": 0, "speaker_assignment": None}
+    if len(lines) > max_lines:
+        return {"strict_parse": False, "error": f"too_many_lines:{len(lines)}", "lines": [], "line_count": 0, "speaker_assignment": None}
+    pairs = []
+    styles = set()
+    for i, ln in enumerate(lines):
+        m = _PROTO_LABEL_RE.match(ln)
+        if not m:
+            return {"strict_parse": False, "error": f"line_{i}_label_format", "lines": [], "line_count": 0, "speaker_assignment": None}
+        sp, colon, tx = m.group(1), m.group(2), m.group(3).strip()
+        if not tx:
+            return {"strict_parse": False, "error": f"line_{i}_empty_text", "lines": [], "line_count": 0, "speaker_assignment": None}
+        if _proto_leak(tx):
+            return {"strict_parse": False, "error": f"line_{i}_protocol_violation", "lines": [], "line_count": 0, "speaker_assignment": None}
+        if len(tx) > max_chars:
+            return {"strict_parse": False, "error": f"line_{i}_text_too_long:{len(tx)}", "lines": [], "line_count": 0, "speaker_assignment": None}
+        pairs.append((sp, tx))
+        styles.add(colon)
+    res = _valid_lines_from_pairs(pairs, mode, max_lines=max_lines, max_chars=max_chars)
+    if res.get("strict_parse"):
+        res["speaker_assignment"] = "labels"
+        res["label_colon_styles"] = sorted(styles)
+    else:
+        res["speaker_assignment"] = None
+    return res
+
+
 def _valid_lines_from_pairs(pairs, mode, max_lines=4, max_chars=60):
     allowed = {"A"} if mode == "single" else {"A", "B"}
     if len(pairs) > max_lines:
@@ -150,6 +261,10 @@ def parse_output(text, mode, fmt="json_full"):
     raw = (text or "").strip()
     if not raw:
         return {"strict_parse": False, "error": "empty_output", "lines": [], "line_count": 0}
+    if fmt == "proto_plain":
+        return _parse_proto_plain(raw, mode)
+    if fmt == "proto_labeled":
+        return _parse_proto_labeled(raw, mode)
     if fmt == "json_full":
         return A7P.parse_output(raw, mode)
     try:

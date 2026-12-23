@@ -1,0 +1,667 @@
+{
+  "schema": "engawa-goal-registry-v1",
+  "updated": "2026-12-23T13:20:00",
+  "branch": "t3/a72-dialogue-protocol-pilot",
+  "base_commit": "aa8073f73dda28f78c8db049116c9b6f2c671ed0",
+  "status_values": [
+    "NOT_STARTED",
+    "RESEARCHING",
+    "IMPLEMENTED",
+    "VERIFIED",
+    "FAILED",
+    "BLOCKED",
+    "ACHIEVED"
+  ],
+  "policies": {
+    "no_achieved_without_independent_verification": true,
+    "human_eval_device_real_api_are_blocked_not_achieved": true,
+    "paid_api_calls": 0,
+    "gpu_total_budget_cu": 80,
+    "gpu_reserve_min_cu": 30,
+    "token_total_budget": 1000000000,
+    "irodori_tts": false,
+    "main_merge_allowed": false
+  },
+  "goals": [
+    {
+      "id": "G19",
+      "title": "DeepSeek-first real-time companion conversation research (Stage A7)",
+      "status": "RESEARCHING",
+      "priority": "TOP",
+      "owner": "Stage A7 DeepSeek-first dialogue research",
+      "achievement_criteria": "Using T3/OpenCode Go opencode-go/deepseek-v4.1-flash in isolated conversation-only sessions (no dev/tool/repo/history contamination), generate actual Japanese single and duo dialogue/game commentary across shared observed-only scenes, compare prompt methods A-H and output formats/caps, preserve early inspectable samples, evaluate strict parse/semantic completeness/screen grounding/user reply/repetition/humor/persona/memory with independent/rule/human levels separated, measure API call/token efficiency and T3/OpenCode wall time (not direct API speed), and keep final 2-3s product target UNVERIFIED until direct DeepSeek API is separately approved. GPU only for M1-M9 lightweight judgment/control model comparisons/learning on device-available features with existing baselines; no additional API; adopt only on improvement. A6 data held pending rights; no paid API/main merge.",
+      "current_measurement": "Stage A7.2 contract repair on frozen 920 rows: strict 644/920 (70.00%), intended_silence=0, outcomes={'strict_success': 644, 'parse_failure': 38, 'timeout': 5, 'empty_output': 151, 'contamination/meta_leak': 82, 'hit_cap': 0, 'other': 0}, raw leak/meta diagnostic 82 (non-human-adjudicated); all-attempt vs strict-conditional screen 63.04%->90.06%, rule 65.26->93.08; direct API prereg 324 requests/mock-only 0 paid calls/$0; human/judge 0 ratings; GPU 0 CU; G19 not achieved.",
+      "comparison_baseline": "A4-LAT-001/002 local Qwen3-4B/1.7B 4bit L4 baselines (negative overall targets; custom format partial); A3/A6 prompt styles; existing spontaneous speech gate and PSD emotion models (Method F) for M1-M9 baselines.",
+      "evidence_files": [
+        "DEEPSEEK_FIRST_RESEARCH_POLICY.md",
+        "stage_a7/scripts/generate_deepseek.py",
+        "stage_a7/scripts/prompts_a7.py",
+        "stage_a7/scripts/scenarios_a7.py",
+        "stage_a7/scripts/evaluate_a7.py",
+        "stage_a7/SAMPLE_DIALOGUES.md",
+        "stage_a7/results/a7_metrics.json",
+        "stage_a7/results/SAMPLE_DIALOGUES.md",
+        "stage_a7/MODEL_COMPARISON.csv",
+        "stage_a7/FAILURE_CASES.json",
+        "stage_a7/DEEPSEEK_EXPERIMENT_REPORT.md",
+        "stage_a7/DEEPSEEK_TERMS_CHECK.md",
+        "stage_a7/FINAL_REPORT.md",
+        "stage_a7/data/scenarios_a7.jsonl",
+        "stage_a7_2/CONTRACT_REPORT.md",
+        "stage_a7_2/results/a7_2_contract_metrics.json",
+        "stage_a7_2/DIRECT_API_PREREG.md",
+        "stage_a7_2/results/direct_api_protocol.json",
+        "stage_a7_2/EVALUATION_PACKAGE_REPORT.md",
+        "stage_a7_2/evaluation/evaluation_package_manifest.json",
+        "stage_a7_2/ANDROID_HANDOFF.md",
+        "stage_a7_2/RESEARCH_STATE.json"
+      ],
+      "unresolved_problems": [
+        "G19 remains RESEARCHING / achieved=false: direct DeepSeek API (0 calls/, separate owner approval required), blind human ratings (0), independent non-DeepSeek judge (0), Android device E2E (not run), and 2-3s product-target verification (UNVERIFIED) are outstanding.",
+        "Stage A7.2 actual work on this branch: 161 OpenCode Go isolated generations / 389,326 measured tokens (user-priority 61, formats 48, single 12, banter 24, retry 16) plus Stage A7 frozen 920-ledger baseline strict 644/920 (70.0%). Format raw strict 62.5-75.0% and retry 7/16 confirm prompt/format-only iteration has plateaued; bounded minimal-protocol pilot is the next experiment.",
+        "All T3/OpenCode wall times include CLI/agent/server harness overhead and are NOT direct API latency or TTFT; direct API request-start->all-utterance latency/usage/cache/billing remains UNVERIFIED at 0 calls/.",
+        "GPU disabled for the current CPU-only cycle; prior A7.2 T4 control-model artifacts (0.08 CU) are preserved, cumulative 30.4/80 CU with >=30 CU reserve, no additional CU purchase.",
+        "Training/distillation use of OpenCode Go/DeepSeek outputs and A6 commentary data remains HELD pending terms/rights confirmation; prior negative/plateau results are preserved.",
+        "G19-VALIDATE-001 (human ratings, independent non-DeepSeek judge, Android real-device E2E) and G19-GATE-001 (paid direct API pilot, <=10 JPY first) are gated and not executed this cycle."
+      ],
+      "next_experiment": "Separate paid-API approval -> live direct API measurement on frozen 324-request protocol; collect human blind ratings (48-item sheet/UI) and non-DeepSeek independent judge ratings; Android device E2E; GPU control-model work only after GPU enable + data-rights confirmation.",
+      "budget": {
+        "gpu_cu_cap": 80,
+        "reserve_min_cu": 30,
+        "token_cap": 1000000000,
+        "paid_api_usd": 0
+      },
+      "achieved": false
+    },
+    {
+      "id": "G18",
+      "title": "会話生成全体の2〜3秒以内高速化（最優先追加指令）",
+      "status": "RESEARCHING",
+      "priority": "TOP",
+      "owner": "A4 latency/E2 GPU benchmark",
+      "achievement_criteria": "Real OSS model GPU run on owned Colab GPU: first meaningful utterance P50 <= 1s; request-start -> all-utterance full generation P95 <= 3s (stretch <= 2s); normal display gap 0.15-0.60s; user interrupt processing <= 100ms. Not TTFT-only. Compare caps 24/48/64/96/128, json_min/ndjson/custom, 2-4 short utterances, single & duo, non-thinking, streaming, prefix/KV cache, quantization and lightweight models on G4/A100/L4/T4. Quality (naturalness, interest, screen fit) evaluated alongside speed; timeouts/unresponded/meaningless backchannels/truncation/forced JSON closure count as failures. Human/independent verification required for ACHIEVED.",
+      "current_measurement": "A4-LAT-001 actual owned L4 run lat_20261223_040930 (Qwen3-4B/1.7B 4bit bf16, HF transformers manual streaming, 150 req/model + 36 prefix + 80 E2 A-J/model + constrained packages + judge): Qwen3-4B strict 59/150 (39.3%), first meaningful P50 1185ms, full P50/P95 3178/3916ms, <=3s 35.3%, decode 14.5 tok/s; Qwen3-1.7B strict 19/150 (12.7%), first P50 1094ms, full P95 3494ms, <=3s 82.0%, decode 18.8 tok/s, custom-only success 19/50; prefix KV cache saved only ~17ms prefill (no e2e gain, decode dominates); E2 E/F/G interrupt ack P50 1.7-34.9ms max 63.7ms (<=100ms target achieved, synthetic trace) but strict success 0/8 (cancelled before 2 utterances); 1.7B A_serial strict 8/8 first P50 687ms full P95 1762ms (quality weak: repeat 50%, screen 50%); 1.7B D_stream strict 5/8 first 634ms full P95 2299ms; H/I/J parallel Latest/Oldest/Random on single GPU serialized: Latest silence 2.36s(1.7B)/4.69s(4B), Oldest stale 100%; xgrammar + llguidance 1.11.0 real packages installed and ran: parse failure 0/8 vs unconstrained 3/8; strict success 2/8; warm mask 18.0ms/req (xgrammar) vs 34.6ms (llguidance), cold spike 4068/2892ms; auxiliary Qwen2.5-3B judge degenerate (parse 68%, scores ~1.0) -> invalid; human ratings 0. Targets NOT met; achieved=false.",
+      "comparison_baseline": "A4-E1 T4 Qwen3-8B 4bit; A3 realtime 38.28s/call; paid DeepSeek API latency not measured (separate approval).",
+      "evidence_files": [
+        "A4_LATENCY_E2_IMPLEMENTATION.md",
+        "stage_a4/scripts/a4_latency_core.py",
+        "stage_a4/scripts/run_a4_latency_bench.py",
+        "stage_a4/scripts/run_a4_e2_bench.py",
+        "stage_a4/scripts/test_a4_latency.py",
+        "stage_a4/scripts/a4_gpu_worker.py",
+        "stage_a4/scripts/gpu_scout.py",
+        "A4_E2_ADDITIONAL_CANDIDATES.md",
+        "stage_a4/scripts/run_a4_constrained_packages.py",
+        "stage_a4/scripts/run_a4_speculative_probe.py",
+        "A4_LATENCY_GPU_REPORT.md",
+        "stage_a4/data/a4_latency_lat_20261223_040930"
+      ],
+      "unresolved_problems": [
+        "L4 HF-transformers manual streaming 4bit decode only 14.5 tok/s (Qwen3-4B) / 18.8 tok/s (Qwen3-1.7B): first meaningful P50 >1s and full P95 >3s overall; targets not met.",
+        "Qwen3-1.7B fails json_min/ndjson almost completely (0/50 strict; malformed JSON/code fences/truncation); custom is only usable format (19/50).",
+        "Low caps 24/48 cause hit_cap truncation (no forced closure, correctly failed). strict parser/semantic completeness heuristic rejects unpunctuated casual endings; prompt must enforce sentence-final punctuation and 2-4 lines.",
+        "Prefix KV cache benefit negligible (~17ms prefill) because prompt is short and decode dominates.",
+        "Constrained xgrammar/llguidance achieve 0% parse failure but need warm-up separation and prompt/content naturalness fixes; cold compile spikes ~2.9-4.1s.",
+        "E/F/G achieve <=100ms interrupt ack but strict_success 0/8 (cancelled before 2 complete utterances); priority reply quality/screen fit weak (screen 25-50%).",
+        "H/I/J parallel policies need true concurrent serving (vLLM/SGLang); single-GPU serialized candidates caused huge Latest silence and 100% stale Oldest selections.",
+        "Auxiliary Qwen2.5-3B judge degenerate/invalid; human evaluation 0; auxiliary judge raw results not downloaded due worker win bug (fixed for future).",
+        "Worker probe truncation bug caused ~30min idle L4 waste (~1.37 CU); fixed; budget recorded conservatively (account-side 23.76/80 CU, balance 247.31).",
+        "EAGLE-3/Suffix benchmark still pending vLLM/SGLang install on L4/A100; only apache-2.0 heads allowed (thoughtworks/RedHatAI Qwen3-8B); AngelSlim license None excluded."
+      ],
+      "next_experiment": "Follow the L4 measurements: (1) switch serving to vLLM/SGLang on owned L4/A100 for Qwen3-1.7B/4B/0.6B non-thinking + AWQ/GPTQ/FP8/prefix and test EAGLE-3 (licensed apache-2.0 heads only) or SuffixDecoding; (2) simplify custom format prompt: sentence-final punctuation, 2-4 short lines, no JSON/NDJSON for 1.7B until fixed, caps 64/96; (3) warm up xgrammar/llguidance then measure mask overhead and add punctuation/short text grammar; (4) redesign E/F/G so post-interrupt priority response delivers >=2 complete utterances; true parallel candidates via vLLM/SGLang for H/I/J; (5) fix auxiliary judge (valid JSON/scores, stronger model) and blind human evaluation; keep G18 RESEARCHING/achieved=false until real GPU targets+quality pass; do not scale static data/training yet.",
+      "budget": {
+        "gpu_cu_cap": 80,
+        "reserve_min_cu": 30,
+        "token_cap": 1000000000,
+        "paid_api_usd": 0
+      }
+    },
+    {
+      "id": "G1",
+      "title": "自然な日本語会話",
+      "status": "IMPLEMENTED",
+      "achievement_criteria": "Independent judge and blind human raters show natural Japanese at least on par with C_normal baseline; no example mimicry; no incoherent/repetitive failures.",
+      "current_measurement": "Independent read-only code-execution audit of commit 14a2ec146c437afff8f054ba90a70291f5a4ad82 (branch t3/g1-render-gate-fixes, worktree C:/Users/junca/.t3/worktrees/engawa-dev/t3-9c616205-9ae647b4174dd93b, pushed to origin/t3/g1-render-gate-fixes and origin/t3/g1-protocol-conformance): 0 GPU CU, 0 model calls, $0 paid API, 0 canonical ledger edits across 33fa42f..14a2ec1, c482f29..14a2ec1, and 040c38c..14a2ec1; 17/17 changed files strictly under research/multi-character-dialogue/stage_a4/, 17/17 LF-only (CR=0), byte-identical to git blob 14a2ec1, valid JSON/AST; clean worktree before and after read-only execution. All SHA-256 hashes match disk identically: 10/10 contract, 20/20 self-audit, 13/13 freeze-verification, 3/3 rerun-preregistration, and unchanged blind CSV sheet (fd475540...). Full stage_a4 unittest suite: 92/92 PASS (31.711s, exit 0, including 9/9 in test_g1_protocol_freeze.py). In-memory recomputations match stored artifacts identically: adversarial calibration 21/21 (failed_checks=[]), self-audit 42/42 (failed_checks=[]), eval_indep_status (BLOCKED_NO_INDEPENDENT_JUDGE_OR_HUMAN_RATINGS), and ledger reconciliation (14.19 CU used / 65.81 remaining / 256.88 balance, 0.44 ",
+      "comparison_baseline": "A2 realtime log: example share 23.99%, fixed A-first 100%, parser defaults emotion/timing/reply_to.",
+      "evidence_files": [
+        "stage_a3/A3_BASELINE_FAILURES.json",
+        "stage_a3/CONTINUOUS_DIALOGUE_REPORT.md",
+        "stage_a3/results/continuous_metrics.json",
+        "stage_a3/results/realtime_metrics.json"
+      ],
+      "unresolved_problems": [
+        "VERIFIED HYGIENE, LINEAGE, REMOTE PUSH, ZERO SPEND & HASH INTEGRITY: Worktree C:/Users/junca/.t3/worktrees/engawa-dev/t3-9c616205-9ae647b4174dd93b on t3/g1-render-gate-fixes at 14a2ec146c437afff8f054ba90a70291f5a4ad82 is clean before and after read-only tests/probes. Diff 33fa42f..14a2ec1 touches exactly the 17 claimed files strictly under research/multi-character-dialogue/stage_a4/ (0 canonical ledger edits across 33fa42f..14a2ec1, c482f29..14a2ec1, and 040c38c..14a2ec1; merge 33fa42f brought only AUTO_PROGRESS.md and INTEGRATION_CANDIDATES.{json,md} from parent 3110b61). All 17 files are LF-only (CR=0), LF-terminated, valid JSON/Python AST, and byte-identical to git blob 14a2ec1. Both origin/t3/g1-render-gate-fixes and origin/t3/g1-protocol-conformance point to 14a2ec1. All locked SHA-256 hashes match disk identically (10/10 contract, 20/20 self-audit, 13/13 freeze-verification, 3/3 rerun-preregistration). Human CSV sheet remains byte-identical, blinded, and blank. Full unittest suite passes 92/92 (31.711s, exit 0), and calibration (21/21), self-audit (42/42), eval_indep_status, and ledger reconciliation all recompute identically. Zero GPU CU, zero model calls, $0 paid API; G1-DATA-002 stays parked (sft_blocked=true); g1_a4_e1_rerun_preregistration.json keeps explicit_authorization_granted=false and marks prior 6885d14 reaudit superseded.",
+        "VERIFIED CLOSURE OF PRIOR BLOCKING DEFECT 1 (UNIFIED SENTINEL-AWARE BLIND VISIBILITY — g1_visibility.py, g1_run_single_event.py, g1_eval_prep.py): Confirmed function identity (runner.visible_events_for_row is vis.visible_events_for_row and prep.visible_events_for_row is vis.visible_events_for_row) and explicit sentinel check `'displayed_this_turn' in row and row['displayed_this_turn'] is not None`. Independent probe verified that a D_A4 row with displayed_this_turn=[] and non-empty parsed and accepted ('完全に重複した発言だよ。') renders empty string '' in BOTH runner.render_blinded_dialogue() and prep.render_conversation(). Independent mocked main() probe with distinct near-duplicate suffixes across turns confirmed unresolved turn-1 duplicates trigger 2 retries, set displayed_this_turn=[], are suppressed from both blind renderers, and never enter subsequent D_A4 history prompts. Stub-model 144-row E2E test passes (32 suppressed unresolved D_A4 duplicates, 64 guard rejections, renderer agreement, J1-J5 and item-aware H1-H3 structural passes).",
+        "VERIFIED CLOSURE OF PRIOR BLOCKING DEFECT 2 (HUMAN GATE H2/H3 EDGE CASES — g1_eval_indep.py, g1_eval_prep.py, g1_human_scoring_key.json): Independent probes confirmed (a) example_mimicry_0_1 strictly enforces binary {0, 1} (rejects 0.5, '0.5', 2, -1, True, False, NaN, Inf; accepts 0, 1, 0.0, 1.0, '1', fullwidth '１'); (b) H2 counts combined per-rater rejection (naturalness_jp_1to5 <= 2.0 or example_mimicry_0_1 >= 1.0), turning the exact prior 2-rater 16-item split counterexample into bad_counts={'D_A4': 16, 'C_normal': 0}, H2=False, human_gate_passed=False, and properly counting 3-rater 2/3 split majorities as rejected; (c) g1_human_scoring_key.json accurately emits has_user_turn and user_turns matching default_user_text (18/48 user-turn items across g1_c001/004/007/010/013/016, 30/48 non-user items), and H3 accepts blank/''/'N/A'/'na'/'なし'/'該当なし'/'-'/'—'/None/omitted on non-user items while rejecting them on user items, rejecting invalid non-user values (99, 'xyz'), and failing closed on missing or non-bool ('false') metadata.",
+        "MINOR NON-BLOCKING OBSERVATIONS: (1) results/g1_protocol_freeze_verification.json line 5 contains mojibake `\"goal_title\": \"????????\"` instead of '自然な日本語会話' (cosmetic only; rerun preregistration and markdown report are valid UTF-8 Japanese); (2) on hypothetical silence-only rows without text, prep.render_conversation() emits '（沈黙）' while runner.render_blinded_dialogue() skips them (no divergence on single-event runner rows since parse_single_utterance never emits silence events); (3) human 5-point columns accept finite floats in [1.0, 5.0] such as 3.5 whereas judge items enforce integer 1..5; (4) local branch t3/g1-protocol-conformance in its older worktree stays at c482f29 while origin/t3/g1-protocol-conformance is pushed to 14a2ec1; (5) previously noted non-blocking surface-heuristic false positives in g1_rerank_policy.py remain outside G1-A4-E1 scope.",
+        "ACHIEVEMENT STATUS (G1 NOT ACHIEVED): Zero G1 single-event model generations on g1_c001..g1_c016, zero different-family non-Qwen judge ratings, and zero blind human ratings exist; G1-DATA-002 remains parked pending independent human review. Goal G1 stays RESEARCHING with achieved=false until real single-event outputs pass both independent non-Qwen judge gates (J1-J5) and blind human gates (H1-H3)."
+      ],
+      "next_experiment": "G1-REAUDIT-GATE-001 is satisfied on commit 14a2ec146c437afff8f054ba90a70291f5a4ad82 with zero blocking defects. Keep G1 RESEARCHING (achieved=false) and G1-DATA-002 parked (sft_blocked=true), and now request explicit human/workflow authorization to execute the bounded G1-A4-E1-RERUN-001 single-event generation run (144 unconstrained float16 calls over g1_c001..g1_c016 x 3 conditions x 3 turns, starting with a 2-context batch 1-2 pilot under the <=5.0 CU cap, passing --expected-prereg-sha256 c013dd23250f1157111fdc67ec66eb2fe82ee9b11be75da30b5eac58c172752b). After single-event outputs exist, run independent non-Qwen judge evaluation (J1-J5 with explicit screening_flags) and populate the blinded human sheet for >=2 blind human raters (H1-H3 frozen before unblinding). Optional cosmetic cleanup",
+      "owner": "Dialogue Researcher + Independent Auditor",
+      "budget": {
+        "gpu_cu_planned": 1.5,
+        "tokens_planned": 150000,
+        "status": "within 80 CU / 1B"
+      }
+    },
+    {
+      "id": "G2",
+      "title": "複数キャラクターの面白い掛け合い",
+      "status": "RESEARCHING",
+      "achievement_criteria": "Independent/human banter ratings significantly improve over baseline; boke/tsukkomi/joke_react are semantically appropriate and non-repetitive.",
+      "current_measurement": "A4-E1 judge joke_fresh: C_normal 2.5, D_A3 2.125, D_A4 2.5; interaction C 3.625, D_A3 3.25, D_A4 3.5; no banter win yet",
+      "comparison_baseline": "A2 fixed template lines / weak ack; A3 state engine adds kinds but no judge win.",
+      "evidence_files": [
+        "stage_a3/CONTINUOUS_DIALOGUE_REPORT.md",
+        "stage_a3/TURN_TAKING_REPORT.md",
+        "stage_a3/PREFERENCE_LEARNING_REPORT.md"
+      ],
+      "unresolved_problems": [
+        "No statistically meaningful improvement in fresh independent evaluation",
+        "Semantic repetition (socks/key/door loop)",
+        "Preference learner overfits small synthetic labels"
+      ],
+      "next_experiment": "A4_D prompt variants: concise banter-first, anti-repetition, forced new angle; evaluate with fixed judge + pairwise preference on fresh contexts.",
+      "owner": "Dialogue Researcher",
+      "budget": {
+        "gpu_cu_planned": 1.5,
+        "tokens_planned": 150000,
+        "status": "planned"
+      }
+    },
+    {
+      "id": "G3",
+      "title": "軽快な発話テンポ",
+      "status": "IMPLEMENTED",
+      "achievement_criteria": "Substantially lower response latency and appropriate display pacing without stale lines; measured separately from model generation time.",
+      "current_measurement": "A3 realtime baseline 38.28s/call; A4-E2 CPU replay PASS controller-only; A4-E1 actual T4 comparison: C_normal judge overall 3.5, D_A3 3.25, D_A4 3.25; GPU realtime/streaming still not validated",
+      "comparison_baseline": "A2 realtime 642 lines with per-event generation; A3 fewer lines (90) due blocking queue.",
+      "evidence_files": [
+        "stage_a3/GAME_COMMENTARY_REPORT.md",
+        "stage_a3/results/realtime_metrics.json"
+      ],
+      "unresolved_problems": [
+        "VERIFIED GIT HYGIENE, PROVENANCE & ZERO BUDGET: Commit 114c8eac2ff75aea86a2cf9bb0b204931c5f77f3 exists on t3/g3-paired-replay-benchmark and matches origin/t3/g3-paired-replay-benchmark identically; worktree C:/Users/junca/.t3/worktrees/engawa-dev/t3-5955ea91-274c9653db16a8ad is clean. git diff --name-status 62611a3..114c8ea confirms exactly 19 files strictly under research/multi-character-dialogue/stage_a4/ with 0 canonical ledger edits. Pre-registrations preceded execution (paired prereg mtime 20:13:39 < results 20:14:00, SHA-256 verified; CPU-002 prereg mtime 20:18:07 < run 20:18:45-20:22:40 JST, SHA-256 verified). 0 GPU CU, $0 paid API, offline CPU execution enforced.",
+        "VERIFIED PRIOR 3 HARNESS DEFECT FIXES & 44/44 UNIT TESTS: Confirmed nearest-rank ceiling percentile_nearest_rank() eliminates the p95<p50 floor bug, PolicyRun._process_queue() and _display_tick() dynamically validate schema_valid() and increment malformed_emitted_events/malformed_displayed_events wired into G5, and PolicyRun._set_desired() blocks lower-priority screen_commentary from overwriting pending current-epoch user_reply in both A4 policies including the cancel-ack window. Read-only unittest discovery passed 44/44 tests in 0.580s (13 a4_g3_cpu_real + 5 a4_g3_paired_replay + 2 a4_g3_cpu_real_002 + 6 a4_prefetch + 18 a4_rt).",
+        "VERIFIED PAIRED REPLAY REPRODUCIBILITY & ROOT CAUSE OF NEGATIVE GATES: Independent in-memory re-execution of a4_g3_paired_replay.py reproduced all 7,309 JSONL rows and bootstrap_ci95 (B=2000) bit-for-bit, with 0 mismatches against raw scheduled_event timestamps for stale_user/stale_screen tags and exact agreement with aggregate/per-seed metrics and gate booleans. Root-cause diagnosis from raw trace: all 26/120 unreplied stream user turns (24/24 on user_epoch=2, 2/24 on user_epoch=3) were superseded by rapid next user events arriving before first complete event (~1.5-4s); of 56/60 starved settled screen revisions in stream, 29 were overwritten in the single desired slot by a later user turn before starting, 16 were cancelled in-flight by user_interrupt, and 11 were cancelled by screen_change.",
+        "VERIFIED REAL CPU EXECUTION FOR A4-G3-CPU-REAL-002: Verified local Qwen/Qwen2.5-0.5B-Instruct weights file (988,097,824 B, SHA-256 fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe), monotonic 222.87s perf_counter span across 22 jobs, ~4.4-5.4 tok/s CPU decode, 100% verbatim greedy output match across policies for identical non-cancelled prompts, 0 IncrementalJsonEventParser mismatches across all 22 jobs, 0 raw t_abs stale-flag mismatches, and exact gate match (G2 FAIL). Stream cancelled 9/10 user turns before emitting an event because user turns arrive every 4-7s while CPU 0.5B first-complete-event TTFT is ~11.8-12.7s.",
+        "SECONDARY DEFECT #1 (A4_PREFETCH BASELINE BIAS VIA screen_exempt=False): In both a4_g3_cpu_real.py (line 720) and a4_g3_paired_replay.py (line 374), A4_PREFETCH sets screen_exempt=False for user_reply jobs. When _set_desired() protects a pending user_reply from a later screen event (116 times in paired replay; 7 times in CPU-002), self.screen_epoch still advances, so when the active job finishes, ss=(nxt.screen_epoch < self.screen_epoch) and not nxt.screen_exempt evaluates to True and immediately drops that protected user_reply as pending_dropped_stale. In paired replay, 37/120 A4_PREFETCH user replies were dropped solely for stale_screen (stale_user=False), artificially inflating A4_PREFETCH unreplied_user_rate (75.83%) and never_started_user_job_count (73).",
+        "SECONDARY DEFECT #2 (HARDCODED pending_user_overwrite_count=0 IN PAIRED REPLAY): In a4_g3_paired_replay.py (line 588), run_end hardcodes pending_user_overwrite_count=0 and SimRun never emits a pending_user_overwrite event row. Although independent trace checks confirmed 0 actual pending-user overwrites occurred under current _set_desired(), G2's overwrite check cannot fail dynamically in SimRun if a regression is introduced; overwrite detection should be derived directly from raw trace state transitions.",
+        "SECONDARY DEFECT #3 (MEDIAN DEFINITION INCONSISTENCY IN CPU-002): a4_g3_cpu_real_002.py enrich_policy_summary() computes 'median' via percentile_nearest_rank(vals, 50) (lower middle element for even n), whereas a4_g3_cpu_real.py computes ttft_event_median_ms and ttft_token_median_ms via statistics.median(). On A3_BLOCKING (n=6), the same JSON reports conflicting medians: ttft_event_median_ms=13861.94 vs ttft_first_complete_event_ms.median=13264.74, and ttft_token_median_ms=1245.61 vs prefill_plus_first_token_proxy_ms.median=1191.02 (report table quotes the lower nearest-rank values).",
+        "SECONDARY DEFECT #4 (AUDIT SCRIPTS MUTATE TRACKED FILES BY DEFAULT): Despite claiming read-only operation, audit_a4_g3_paired_replay.py (without --out) and audit_a4_g3_cpu_real_002.py (no --out flag) unconditionally overwrite committed results/*_audit.json files when run; additionally audit_a4_g3_cpu_real_002.py checks malformed counters against literal 0 rather than re-validating emitted/displayed rows, and preregistration.path in results JSONs still omits the leading research/multi-character-dialogue/ prefix.",
+        "ACHIEVEMENT STATUS (G3 NOT ACHIEVED): Pre-registered pacing gates failed in both paired replay (unreplied rate, display-gap P95, 93.3% screen-commentary starvation) and bounded CPU validation (G2 failed, 9/10 unreplied, 0% strict schema, 57.98s stall, n=1 screen line). Representative model/device timing and naturalness remain unverified, so achieved=false is mandatory."
+      ],
+      "next_experiment": "Keep G3 status as RESEARCHING (achieved=false), record A4-G3-HARNESS-FIX-001, A4-G3-PAIRED-REPLAY-001 (FAILED_GATES_NEGATIVE_RESULT), and A4-G3-CPU-REAL-002 (G2 FAIL) as verified evidence (passed=true), and do not merge t3/g3-paired-replay-benchmark to main. Before the next controller iteration: (1) fix the 4 minor harness/audit defects—set screen_exempt=True for user_reply in A4_PREFETCH (or update its screen_epoch on start) so protected pending user replies are not dropped as stale_screen, derive pending_user_overwrite_count from raw trace transitions instead of hardcoding 0 in SimRun, unify median computation to statistics.median() in a4_g3_cpu_real_002.py, and make audit scripts strictly read-only unless --out is passed; (2) redesign the A4_STREAM_CANCEL_REPLAN scheduler to resolve the",
+      "owner": "Runtime Engineer",
+      "budget": {
+        "gpu_cu_planned": 1,
+        "tokens_planned": 150000,
+        "status": "planned"
+      }
+    },
+    {
+      "id": "G4",
+      "title": "自然な発話権移動、相槌、沈黙",
+      "status": "IMPLEMENTED",
+      "achievement_criteria": "Turn-taking patterns, backchannels, interruptions and silence are natural under independent/human evaluation; not forced alternation or forced 50:50.",
+      "current_measurement": "A3 pilot: B-first 56.25%, same-speaker transition 4.17%; realtime A-first 13.3%, same-speaker 13.75%, silence 9 (all casual). Human evaluation not done.",
+      "comparison_baseline": "A2 fixed A-first 100%, no silence/backchannel in realtime.",
+      "evidence_files": [
+        "stage_a3/TURN_TAKING_REPORT.md",
+        "stage_a3/GAME_COMMENTARY_REPORT.md",
+        "stage_a3/results/continuous_metrics.json"
+      ],
+      "unresolved_problems": [
+        "Backchannel type not systematically modeled",
+        "Silence timing/naturalness unverified",
+        "4.17% may be below target range in pilot"
+      ],
+      "next_experiment": "A4 dialogue prompt/state experiment includes explicit backchannel/silence decision and naturalness judge; keep no forced ratios.",
+      "owner": "Dialogue Researcher",
+      "budget": {
+        "gpu_cu_planned": 0.5,
+        "tokens_planned": 50000,
+        "status": "planned"
+      }
+    },
+    {
+      "id": "G5",
+      "title": "ユーザーを含む3者会話",
+      "status": "RESEARCHING",
+      "achievement_criteria": "User utterances are answered accurately and promptly (>=70% semantic responses by independent judge/human), with no stale pre-interrupt lines dominating.",
+      "current_measurement": "A3 pilot explicit reply_to=user 3/12; realtime a3d 14 interrupts: 9/14 turns had >=1 explicit reply marker (raw_preview lower bound), latency 0.03-99.17s, stale lines 1-4; harness immediate replan not wired in stored log.",
+      "comparison_baseline": "A2 weak ack condition `or len(text)>0`, reply_to=user 0/37.",
+      "evidence_files": [
+        "stage_a3/TURN_TAKING_REPORT.md",
+        "stage_a3/GAME_COMMENTARY_REPORT.md",
+        "stage_a3/results/realtime_metrics.json"
+      ],
+      "unresolved_problems": [
+        "Response latency and stale queue",
+        "Semantic answer quality inconsistent",
+        "True 3-party multi-turn evaluation absent",
+        "Judge user_reply was always null in A3 judge run"
+      ],
+      "next_experiment": "A4 user-interrupt focused experiment + fixed judge user_reply rubric + immediate replan in runtime prototype; run 14-20 controlled user turns.",
+      "owner": "Dialogue Researcher + Runtime Engineer",
+      "budget": {
+        "gpu_cu_planned": 1,
+        "tokens_planned": 100000,
+        "status": "planned"
+      }
+    },
+    {
+      "id": "G6",
+      "title": "キャラクターごとの人格と価値観",
+      "status": "IMPLEMENTED",
+      "achievement_criteria": "Personas/values remain consistent and distinguishable in blind evaluation; not merely explicit name/phrase mimicry.",
+      "current_measurement": "A3 judge persona_consistency D 4.688 / C 4.812 (ceiling effect); A2 identity tests above chance; A3 persona state included in prompt.",
+      "comparison_baseline": "A2 identity tests dev/test ~0.73 A/B, pair 0.48/0.58; A3 personas in state engine.",
+      "evidence_files": [
+        "stage_a3/CONTINUOUS_DIALOGUE_REPORT.md",
+        "stage_a2/CHARACTER_PERSONALITY_REPORT.md"
+      ],
+      "unresolved_problems": [
+        "Human blind persona evaluation absent",
+        "Judge scores compressed near ceiling",
+        "Values/opinions conflict driven by authored contexts"
+      ],
+      "next_experiment": "Add value-conflict hard subset to A4 dialogue evaluation; keep human blind sheet for G6/G2.",
+      "owner": "Social Intelligence Researcher",
+      "budget": {
+        "gpu_cu_planned": 0.5,
+        "tokens_planned": 40000,
+        "status": "planned"
+      }
+    },
+    {
+      "id": "G7",
+      "title": "長期的な関係性の変化",
+      "status": "IMPLEMENTED",
+      "achievement_criteria": "Relationship state changes naturally over days/months without forced monotonic increase; verified by human/independent rubric and non-forgetting tests.",
+      "current_measurement": "3 pairs x day 1/7/30/90/180; bounded 0-1; non-monotonic day30 -0.021 due authored event schedule; not emergent from dialogue inference.",
+      "comparison_baseline": "A2 independent day attributes only; no sequential state carry.",
+      "evidence_files": [
+        "stage_a3/LONG_TERM_RELATIONSHIP_REPORT.md",
+        "stage_a3/results/longterm_metrics.json"
+      ],
+      "unresolved_problems": [
+        "Relationship updates authored, not inferred from text",
+        "day180 one pair generated 0 events",
+        "Human long-term evaluation absent"
+      ],
+      "next_experiment": "A4 text-to-relationship update classifier or rubric-based inference experiment with held-out days; compare authored schedule vs inferred updates.",
+      "owner": "Social Intelligence Researcher",
+      "budget": {
+        "gpu_cu_planned": 1,
+        "tokens_planned": 100000,
+        "status": "planned"
+      }
+    },
+    {
+      "id": "G8",
+      "title": "共同体験と過去の記憶の自然な利用",
+      "status": "IMPLEMENTED",
+      "achievement_criteria": "Relevant shared memories/internal jokes are recalled naturally, deleted/consent-withdrawn memories are not recalled, no hallucinated IDs.",
+      "current_measurement": "A3 D memory citations valid 83/84 (98.8%) vs C 0/60; C_normal hallucinated IDs; long-term false memory recalled 0/3; inside joke mention 1/3 pairs; deleted memory tests pass in Python/JVM.",
+      "comparison_baseline": "A2 A2-6 memory ranker test recall@1 0.6063; deletion/tombstone tests pass.",
+      "evidence_files": [
+        "stage_a3/TURN_TAKING_REPORT.md",
+        "stage_a3/LONG_TERM_RELATIONSHIP_REPORT.md",
+        "stage_a3/DATASET_CARD.md"
+      ],
+      "unresolved_problems": [
+        "Natural usage frequency low",
+        "Memory retrieval quality not human-evaluated",
+        "Same memory DB reuse needs Android real-device restart test"
+      ],
+      "next_experiment": "Include memory-required contexts in A4 judge with memory_use criterion; test deletion/consent propagation in existing JVM tests (already passing) and document.",
+      "owner": "Social Intelligence Researcher + Android Engineer",
+      "budget": {
+        "gpu_cu_planned": 0.5,
+        "tokens_planned": 50000,
+        "status": "planned"
+      }
+    },
+    {
+      "id": "G9",
+      "title": "リアルタイムのゲーム実況",
+      "status": "IMPLEMENTED",
+      "achievement_criteria": "Commentary reacts promptly and accurately to real game screen changes in real time; evaluated on actual game/rendered stream with screen-fit and latency metrics; real Android game screen verified.",
+      "current_measurement": "A3 a3d 30.35min complete; rendered mock action game; pixel-only perception 59/59 exact on synthetic frames; 90 displayed, but generation blocking (38.28s/call), repetition and weak screen grounding; actual Android game/ML Kit not used.",
+      "comparison_baseline": "A2 realtime 29.65min partial, HUD OCR synthetic; fixed examples 23.99%.",
+      "evidence_files": [
+        "stage_a3/GAME_COMMENTARY_REPORT.md",
+        "stage_a3/results/perception_a3.json",
+        "stage_a3/videos/video_report.json"
+      ],
+      "unresolved_problems": [
+        "Real game screen / Android ML Kit path untested",
+        "Screen grounding weak",
+        "Event bursts and latency",
+        "No human/AI judge screen_fit for realtime log"
+      ],
+      "next_experiment": "A4-RT prefetch/streaming + concise screen-grounded prompt on a fresh 10-min wall-clock test; measure parse, latency, screen references and repetition; no real device available (BLOCKED).",
+      "owner": "Runtime Engineer + OSS Researcher",
+      "budget": {
+        "gpu_cu_planned": 1,
+        "tokens_planned": 150000,
+        "status": "planned"
+      }
+    },
+    {
+      "id": "G10",
+      "title": "一回のAPIによる複数発言生成",
+      "status": "IMPLEMENTED",
+      "achievement_criteria": "One call reliably produces multiple complete dialogue events with valid speaker/emotion/timing/reply_to schema and no example lines; parse failure rate low.",
+      "current_measurement": "A4-G10-REPAIR-001 (48 paired CPU calls, Qwen2.5-0.5B-Instruct float32, max_new_tokens=160, 12 held-out contexts g10_h002-g10_h013 x 2 seeds [101,202], 1472.94s): Constrained SchemaFsm (n=24) strict_schema=24/24 (100.0%, Gate A PASS), natural_completion=7/24 (29.17%, Gate B FAIL <0.90), >=2 natural events=4/24 (16.67%, Gate C FAIL <0.90), malformed_or_truncation=0/24 (0.0%, Gate D PASS), zero_event=0/24 (0.0%, Gate E PASS), misclassified_truncations=0 (Gate F PASS), hit_max_new_tokens=9/24 (37.5%), ended_with_eos=false 9/24 (37.5%), budget_forced_truncation=17/24 (70.83%), grammar_final_state_done=15/24 (62.5%), 40/40 valid events (hist 1:12, 2:8, 3:4). Baseline (n=24) strict_schema=0/24 (all 24 code-fenced; 0/24 even if fences stripped), natural_completion=0/24, zero_event=24/24, hit_max_new_tokens=13/24 (54.17%). FAILCLOSED-002 (60 raw outputs: 12 G3 + 48 repair + synthetic streams): 0 malformed emissions, complete_event_counts_match_reparse=true, all_failclosed_checks_passed=true. Diagnostic: 30 flagged truncations (13 baseline + 17 constrained), 17 hidden by JSON closure, 0 misclassified natural successes. Unit tests: 47/47 passed.",
+      "comparison_baseline": "A2 1 event/call 120 calls/120 events; parser defaults.",
+      "evidence_files": [
+        "stage_a3/STREAMING_LOOKAHEAD_REPORT.md",
+        "stage_a3/GAME_COMMENTARY_REPORT.md",
+        "stage_a3/DATASET_CARD.md"
+      ],
+      "unresolved_problems": [
+        "VERIFIED provenance & timing: branch t3/g10-cpu-repair-experiment pushed at d8390a2df9362aafcab5eb4af0ff3cf26a50bff5 matching origin; repair/prereg commit e5e0a00 (20:47:10+09:00) and prereg timestamp (20:46:42+09:00) precede model execution (20:48:51+09:00 to 21:13:24+09:00). Zero edits to canonical ledgers or stage_a3/ between 1b3f60f and d8390a2; gpu_used=false, paid_api_usd=0.",
+        "VERIFIED protocol repairs: g10_contexts.py applies 5-25 char guidance; prompt manifest SHA-256 ea713672377843826ab72611323fb975f0e49c5183407a7f36d0e6215738ebfe and prereg SHA-256 f381c94accbe3b7aa8ed5377ae075fc93d5a3e91a5c2d11bfca820d4c1ffc046 recomputed and match; a4_g10_schema.py fixed _token_next_state single-char bug with regression test; runner hardcodes achieved_claim=false.",
+        "VERIFIED by independent token-by-token replay: replaying all 24 constrained output_token_ids through ConstrainedSchemaLogitsProcessor(max_new_tokens=160) and decoding all 48 outputs produced 0 mismatches against stored grammar_final_state_done, budget_forced_truncation, ended_with_eos, hit_max_new_tokens, strict_schema_pass, and natural_completion. All 47 stage_a4 unit tests passed independently (13.591s).",
+        "VERIFIED negative outcome & root cause: G10 is NOT achieved. Constrained FSM guarantees exact-schema JSON (24/24) vs baseline (0/24 even after fence stripping), but Qwen2.5-0.5B-Instruct ignores the 5-25 char guidance—10/17 non-natural constrained calls hit the 160-char text cap and 17/24 triggered budget-forced truncation at max_new_tokens=160, yielding only 29.17% natural completion and 16.67% >=2 natural events. Even among the 7 natural-completion constrained calls (max text len 59), manual inspection shows history copying (g10_h003 s101) and prompt-meta leakage (g10_h008 s202, g10_h010 s101).",
+        "AUDIT NOTE (non-blocking minor code bug): a4_g10_constrained.py lines 656-667 look up prompt_manifest_file_sha256 and prompt_manifest.contexts at top-level prereg instead of prereg['final_prompt'], silently skipping runtime manifest verification (independent recomputation confirmed exact match across all 12 contexts and 48 rows).",
+        "AUDIT NOTE (non-blocking accounting gap for higher token budgets): SchemaFsm/ConstrainedSchemaLogitsProcessor does not separately flag TEXT_MAX_LEN=160 char-cap forced quote closure; in this run all 10 calls hitting 160 chars also triggered budget_forced_truncation (0 misclassifications), so metrics are unaffected, but char_cap_forced_truncation should be tracked before raising max_new_tokens.",
+        "AUDIT NOTE (minor reporting completeness): filesChanged listed 25 files vs 29 added in git diff 1b3f60f..d8390a2 (4 restored prior pilot/feasibility JSON/JSONL files were omitted from the list; none touch canonical ledgers or stage_a3)."
+      ],
+      "next_experiment": "Accept A4-G10-REPAIR-001 as a valid negative CPU mechanism result and follow its stop rule: do not run further 0.5B CPU prompt/budget sweeps. Before the next G10 experiment on the target A4 model/runtime (per G10 next_experiment: 3-event cap, max_new_tokens 560-700, optional field trimming on a capable Japanese model with GPU budget when authorized), fix the prereg['final_prompt'] lookup in a4_g10_constrained.py and add explicit char_cap_forced_truncation tracking in ConstrainedSchemaLogitsProcessor (and consider enforcing a tighter per-event text cap or stop-conditioned brevity with a stronger model rather than relying on 0.5B to obey 5-25 char guidance).",
+      "owner": "Runtime Engineer",
+      "budget": {
+        "gpu_cu_planned": 0.5,
+        "tokens_planned": 50000,
+        "status": "planned"
+      }
+    },
+    {
+      "id": "G11",
+      "title": "先読みと画面変化への動的再計画",
+      "status": "IMPLEMENTED",
+      "achievement_criteria": "Lookahead reduces API calls >=30% while maintaining quality; screen changes discard/update only undisplayed stale lines; replan model generalizes beyond A2 distribution.",
+      "current_measurement": "A3 A-G simulation F_variable -77.3% calls (128->29), G -72.7% but A2 replan student over-regenerates (discard19 vs2); realtime perception 59 events, replan discarded 14 stale undisplayed lines.",
+      "comparison_baseline": "A2 lookahead/replan proxy 0.76-0.96x; A2 replan trained on A2 transitions.",
+      "evidence_files": [
+        "stage_a3/STREAMING_LOOKAHEAD_REPORT.md",
+        "stage_a3/results/lookahead_metrics.json",
+        "stage_a3/results/realtime_metrics.json"
+      ],
+      "unresolved_problems": [
+        "No A3-distribution replan retraining",
+        "Offline simulation only for A-G schedule comparison",
+        "Lookahead quality not judged"
+      ],
+      "next_experiment": "A4 prefetch/lookahead runtime test with world_revision invalidation and optional A3/A4 replan labels (small); keep future-screen facts out of prompt.",
+      "owner": "Runtime Engineer",
+      "budget": {
+        "gpu_cu_planned": 1,
+        "tokens_planned": 80000,
+        "status": "planned"
+      }
+    },
+    {
+      "id": "G12",
+      "title": "軽量なAndroid統合",
+      "status": "IMPLEMENTED",
+      "achievement_criteria": "Debug-only opt-in Android integration with low memory/CPU/battery and passing JVM/instrumentation tests; no large models in APK; real device verification must be recorded separately.",
+      "current_measurement": "A3 pure Java A3ContinuousDialogueSession/A3StreamingDialogueParser/A3DialogueEvent integrated into controller/AutonomyHost/debug flag default OFF; JVM 156 suites / 867 tests / 0 failures / 0 errors / 0 skipped; real device/emulator/power not run.",
+      "comparison_baseline": "A2 JVM 862 tests; A3 adds 5 tests.",
+      "evidence_files": [
+        "stage_a3/ANDROID_INTEGRATION_REPORT.md",
+        "engawa/app/src/main/java/dev/engawa/dialogue/A3ContinuousDialogueSession.java",
+        "engawa/app/src/test/java/dev/engawa/dialogue/A3ContinuousDialogueTest.java"
+      ],
+      "unresolved_problems": [
+        "Real device Motorola edge 40 measurements BLOCKED/not performed",
+        "Python-Java exhaustive parity not done",
+        "TTS/Irodori out of scope"
+      ],
+      "next_experiment": "Keep JVM regression as A4 changes occur; Android real-device checks remain owner/Neon blocked.",
+      "owner": "Android Engineer",
+      "budget": {
+        "gpu_cu_planned": 0,
+        "tokens_planned": 0,
+        "status": "blocked_for_device"
+      }
+    },
+    {
+      "id": "G13",
+      "title": "既存機能・プライバシーの保護",
+      "status": "VERIFIED",
+      "achievement_criteria": "Existing functionality, deletion/consent/tombstone/privacy contracts and budget gates remain intact; regression tests pass.",
+      "current_measurement": "A3 final full JVM regression 156 suites / 867 tests / 0 failures / 0 errors / 0 skipped after final Java edit; A3 did not add new DB or change privacy contracts; default execution path unchanged (flag OFF). Python longterm deletion checks false memory 0. Stage A2 privacy/deletion tests preserved.",
+      "comparison_baseline": "A2 JVM 862 tests; A3 adds 5 tests with full regression green.",
+      "evidence_files": [
+        "stage_a3/ANDROID_INTEGRATION_REPORT.md",
+        "stage_a3/LONG_TERM_RELATIONSHIP_REPORT.md",
+        "stage_a3/FINAL_REPORT.md"
+      ],
+      "unresolved_problems": [
+        "Real device SQLite deletion/restart end-to-end BLOCKED",
+        "No real API budget protector integration test"
+      ],
+      "next_experiment": "Re-run full JVM regression after any A4 code change; leave device real-SQLite deletion test as BLOCKED until device access.",
+      "owner": "Android Engineer + Independent Auditor",
+      "budget": {
+        "gpu_cu_planned": 0,
+        "tokens_planned": 0,
+        "status": "local_verified_remote_device_blocked"
+      }
+    },
+    {
+      "id": "G14",
+      "title": "Unified dialogue engine independent of character count (1/2/3-party)",
+      "priority": "P0",
+      "status": "RESEARCHING",
+      "owner": "Dialogue Researcher + Runtime Engineer",
+      "achievement_criteria": "One shared state/control architecture supports single character+user chat, single spontaneous game commentary, shared viewing/reading/study, 2-character banter, and user+2-character 3-party conversation; shared perception/memory/persona/screen modules; regression evidence for both 1 and 2 character modes.",
+      "current_measurement": "A3/A4 state engine and A4 prefetch controller currently validated for 2-character mix; single-character mode not yet experimentally compared. Existing memory/persona/perception modules reusable.",
+      "comparison_baseline": "Traditional Engawa single-character reply-per-user-turn and A3 two-character state engine.",
+      "evidence_files": [
+        "stage_a3/CONTINUOUS_DIALOGUE_REPORT.md",
+        "stage_a4/scripts/a4_prefetch_controller.py",
+        "SINGLE_MODE_RESEARCH_PLAN.md"
+      ],
+      "unresolved_problems": [
+        "single-character spontaneous topic/turn scheduling not implemented yet",
+        "no single-vs-duo comparison run",
+        "shared lightweight model generalization untested"
+      ],
+      "next_experiment": "A5-E1: implement UnifiedDialogueController adapter for speaker rosters {1,2,3} on top of A3 state + A4 prefetch controller; CPU unit tests for single-mode silence/multi-utterance/user interrupt then model comparison.",
+      "budget": {
+        "gpu_cu_planned": 1,
+        "tokens_planned": 150000
+      }
+    },
+    {
+      "id": "G15",
+      "title": "Single-character mode conversation quality (natural chat, spontaneous commentary, multi-utterance split, memory, silence)",
+      "priority": "P0",
+      "status": "NOT_STARTED",
+      "owner": "Dialogue Researcher + Social Intelligence Researcher",
+      "achievement_criteria": "Single character produces natural tempo, fast user responses, spontaneous topics, short reactions/backchannels/jokes/soliloquy, natural splitting of long text into multiple utterances, immediate screen reactions, shared memory use, context-dependent volume/tempo/silence; evaluated by blind human + independent judge against improved single mode and duo mode.",
+      "current_measurement": "Not yet measured for A5 single mode. A3 duo metrics show user response latency mean 36.89s, screen loop 85.71%, strict JSON 16/43.",
+      "comparison_baseline": "Traditional Engawa single-character one-reply mode (Stage A/A2).",
+      "evidence_files": [
+        "SINGLE_MODE_RESEARCH_PLAN.md",
+        "NEGATIVE_RESULTS.md"
+      ],
+      "unresolved_problems": [
+        "no single-mode benchmark yet",
+        "human evaluation BLOCKED",
+        "TTS excluded"
+      ],
+      "next_experiment": "A5-E2: single-character 10/30/60min CPU/model comparison (traditional vs improved single vs duo) with API mode A-D; latency breakdown P50/P95/P99.",
+      "budget": {
+        "gpu_cu_planned": 1.5,
+        "tokens_planned": 200000
+      }
+    },
+    {
+      "id": "G16",
+      "title": "Shared lightweight models for 1-character and 2-character modes",
+      "priority": "P1",
+      "status": "NOT_STARTED",
+      "owner": "GPU Researcher + Android Engineer",
+      "achievement_criteria": "Train/evaluate shared vs single-only vs duo-only lightweight predictors for spontaneous speech, timing, lookahead length, user interrupt, stale discard, quality/screen fit, memory relevance, persona/relationship/emotion, fatigue/repetition/silence; choose by generalization and runtime efficiency; ONNX FP32/FP16/INT8 and device candidates.",
+      "current_measurement": "A2/A3 lightweight students exist for quality/replan/turn/memory; A4-E2 prefetch controller unit tests 6/6; no shared 1/2-mode training yet.",
+      "comparison_baseline": "Rule-based/traditional Engawa and A2 single-domain students.",
+      "evidence_files": [
+        "stage_a2/MODEL_CARD.md",
+        "stage_a3/MODEL_CARD.md",
+        "stage_a4/A4_E1_STATUS_AND_DIAGNOSTICS.md"
+      ],
+      "unresolved_problems": [
+        "GPU training blocked during current allocation issues",
+        "shared model generalization not measured"
+      ],
+      "next_experiment": "After A5-E1/E2 data collection: compare rule/linear/MLP/transformer shared vs per-mode predictors; export winning ONNX candidates.",
+      "budget": {
+        "gpu_cu_planned": 2,
+        "tokens_planned": 200000
+      }
+    },
+    {
+      "id": "G17",
+      "title": "Single/duo comparison and API policy A-D evaluation with long-duration videos/logs",
+      "priority": "P1",
+      "status": "NOT_STARTED",
+      "owner": "Independent Auditor + Runtime Engineer",
+      "achievement_criteria": "Same scene/user/event conditions compare traditional single, improved single, duo across API policies A save, B balanced, C experience-first, D no-suppression research baseline; 10/30/60+ min trials separated into virtual vs wall-clock; videos rebuilt from actual logs; metrics include calls/tokens/estimated cost, latency, screen fit, banter, fatigue, persona/memory consistency.",
+      "current_measurement": "Only A3 30.35min wall-clock duo demo and synthetic perception; A4-E2 CPU replay in progress; no single-mode 10/30/60min comparison or policy A-D experiment.",
+      "comparison_baseline": "Stage A2/A3 pair commentary; monthly 500 JPY cost target already abolished.",
+      "evidence_files": [
+        "stage_a3/GAME_COMMENTARY_REPORT.md",
+        "stage_a4/A4_E1_STATUS_AND_DIAGNOSTICS.md",
+        "SINGLE_MODE_RESEARCH_PLAN.md"
+      ],
+      "unresolved_problems": [
+        "GPU availability",
+        "real API and device BLOCKED",
+        "videos for new genres/modes pending"
+      ],
+      "next_experiment": "A5-E3: after G14/G15 implementation, run CPU/virtual comparison + GPU wall-clock where available; produce 30s/5min/10min comparison videos and logs.",
+      "budget": {
+        "gpu_cu_planned": 2,
+        "tokens_planned": 300000
+      }
+    }
+  ],
+  "a4_progress": {
+    "attempted": [
+      "A4-E1 GPU fresh-context dialogue comparison"
+    ],
+    "completed": [
+      "A4-DIAG-001 realtime diagnostics",
+      "workflow mock validation all scenarios",
+      "persistent goal/experiment/GPU/token ledgers",
+      "A4-E2 prefetch/user-interrupt controller unit tests 6/6 pass"
+    ],
+    "blocked": [
+      "A4-E1 GPU: T4 OOM/bf16 slow, L4 allocation hung; 0.36 CU spent; no quality result"
+    ],
+    "next": [
+      "retry A4-E1 when L4 available / T4 float16",
+      "A4-E2 prefetch/user-interrupt prototype after GPU capacity returns"
+    ]
+  },
+  "subgoals": [
+    {
+      "id": "SG-OSS-1",
+      "parent_goals": [
+        "G9",
+        "G3",
+        "G4"
+      ],
+      "title": "OSS-first upstream audit and reproduction (Proact-VL/LiveCC/VideoLLM-online/MaAI/VAP/smart-turn/DuplexCascade/LoopSpeech/SoulX-Duplug/kaburi-tts/full-duplex-bench-ja etc.)",
+      "status": "RESEARCHING",
+      "stage": "L0/L1 license+repo audit completed for GitHub candidates; upstream L2+ not run; forbidden/unknown licenses excluded"
+    },
+    {
+      "id": "SG-A4-E1",
+      "parent_goals": [
+        "G1",
+        "G2",
+        "G4",
+        "G5",
+        "G6"
+      ],
+      "title": "A4-E1 fresh-context 3-method dialogue comparison",
+      "status": "BLOCKED",
+      "blocker": "GPU allocation(T4 OOM/bf16 slow; L4 new hung); 0 outputs"
+    },
+    {
+      "id": "SG-A4-E2",
+      "parent_goals": [
+        "G3",
+        "G5",
+        "G9",
+        "G10",
+        "G11"
+      ],
+      "title": "A4-E2 async prefetch, streaming, immediate user-interrupt invalidation, short schema",
+      "status": "RESEARCHING",
+      "note": "prefetch controller unit tests 6/6 pass; child research-2 doing CPU replay A4-RT-REPLAY-001"
+    },
+    {
+      "id": "SG-A4-TRAIN",
+      "parent_goals": [
+        "G1",
+        "G2",
+        "G3",
+        "G6",
+        "G7",
+        "G12"
+      ],
+      "title": "Large-scale generation (10k/50k/100k/300k), SFT/LoRA/DPO/preference/distillation",
+      "status": "NOT_STARTED",
+      "blocker": "basic quality/runtime gates not yet passed; GPU availability"
+    },
+    {
+      "id": "SG-A4-GAME",
+      "parent_goals": [
+        "G9",
+        "G11"
+      ],
+      "title": "Dynamic 8-genre simulated commentary, virtual/real-time trials, 30s/5min/10min videos",
+      "status": "RESEARCHING",
+      "note": "A3 30min mock action exists; new genres and async/streaming pending"
+    },
+    {
+      "id": "SG-A4-METRICS",
+      "parent_goals": [
+        "G1",
+        "G3",
+        "G5",
+        "G9",
+        "G13"
+      ],
+      "title": "Latency breakdown (screen/perception/memory/prompt/TTFT/first utterance/generation/queue P50/P95/P99) and strict JSON 99.5%+/response 95%+ gates",
+      "status": "RESEARCHING"
+    },
+    {
+      "id": "SG-A4-LTM",
+      "parent_goals": [
+        "G7",
+        "G8"
+      ],
+      "title": "365-day relationship/memory adversarial simulation, inside-joke saturation, deletion/consent",
+      "status": "NOT_STARTED"
+    },
+    {
+      "id": "SG-A4-ANDROID",
+      "parent_goals": [
+        "G12",
+        "G13"
+      ],
+      "title": "On-device lightweight predictors (timing/backchannel/quality/screen gate), ONNX quantization and Android device validation",
+      "status": "IMPLEMENTED",
+      "note": "JVM debug path 867 tests pass; device BLOCKED"
+    }
+  ],
+  "updated_by": "Stage A7 DeepSeek-first directive"
+}

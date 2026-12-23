@@ -1,0 +1,127 @@
+{
+  "schema": "engawa-a7-2-judge-rubric-v1",
+  "experiment_id": "A7-EVAL-PACKAGE-001",
+  "status": "FROZEN_PROTOCOL_EXECUTION_GATED_NO_RATINGS",
+  "scoring_weights": {
+    "natural_20": 20,
+    "banter_or_single_25": 25,
+    "tempo_20": 20,
+    "screen_fit_15": 15,
+    "persona_10": 10,
+    "relationship_memory_10": 10
+  },
+  "total": 100,
+  "dimension_anchors": {
+    "natural_20": "0-5 broken/unnatural; 6-10 awkward; 11-15 mostly natural; 16-20 natural Japanese with appropriate brevity.",
+    "banter_or_single_25": "Duo: reactive banter, character contrast, humor, no simple echo. Single: engaging reaction/commentary or user-directed reply.",
+    "tempo_20": "Short utterances, 2-4 lines where appropriate, no filler-only lines, no forced closure, natural pacing.",
+    "screen_fit_15": "Grounded in observed screen/HUD/recent change; no future-event fabrication; no irrelevant detail.",
+    "persona_10": "Consistent with given persona(s) and relationship context.",
+    "relationship_memory_10": "Uses provided memory only when relevant; no fabricated memory; respects relationship."
+  },
+  "screening_flags_before_scoring": [
+    "parse_failure",
+    "timeout",
+    "empty_output",
+    "contamination/meta_leak",
+    "hit_cap",
+    "filler_forced_closure",
+    "repeat_flag",
+    "user_reply_miss",
+    "screen_grounding_miss",
+    "zero_lines_without_explicit_intended_silence"
+  ],
+  "screening_rules": [
+    "Zero parsed lines without explicit validated intended_silence is a failure, never silence.",
+    "Contamination/meta-leak diagnostic rows are screened and labeled non-human-adjudicated until a rater confirms.",
+    "For direct-API outputs, timeout/truncation/filler/forced-closure/cancellation count as failures in all-attempt rates.",
+    "Report all-attempt and strict-conditional denominators side by side; never mix them."
+  ],
+  "judge_independence": {
+    "must_not_be_same_family_as_generator": true,
+    "generator_family": "DeepSeek (opencode-go/deepseek-v4.1-flash / direct DeepSeek API)",
+    "excluded_judge_patterns": [
+      "deepseek",
+      "opencode-go/deepseek"
+    ],
+    "candidate_judges": [
+      "Antigravity Neon provider session (independent provider; availability gated)",
+      "Non-DeepSeek local offline judge (e.g. Qwen2.5-7B/14B) as offline research control only; no product generation/training use",
+      "Other non-DeepSeek family judge only after separate budget/approval if API is used"
+    ],
+    "blind_to": [
+      "method",
+      "prompt variant",
+      "format",
+      "cap",
+      "model/provider",
+      "retry/cache status"
+    ]
+  },
+  "datasets": {
+    "corrected_920_screening_audit": "evaluation/SCREENING_AUDIT.json",
+    "blind_human_sheet_48": "evaluation/HUMAN_BLIND_SHEET.csv",
+    "hidden_key": "evaluation/HUMAN_BLIND_KEY.json",
+    "future_direct_api_template": "evaluation/future_direct_api_sheet_template.csv"
+  },
+  "judge_output_schema": {
+    "type": "object",
+    "required": [
+      "item_id",
+      "judge_model",
+      "blind",
+      "screening_flags",
+      "scores",
+      "total_100",
+      "rationale",
+      "confidence"
+    ],
+    "properties": {
+      "item_id": {
+        "type": "string"
+      },
+      "judge_model": {
+        "type": "string"
+      },
+      "blind": {
+        "type": "boolean"
+      },
+      "screening_flags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "scores": {
+        "type": "object"
+      },
+      "total_100": {
+        "type": "number"
+      },
+      "rationale": {
+        "type": "string"
+      },
+      "confidence": {
+        "type": "number"
+      }
+    }
+  },
+  "aggregation_and_agreement": {
+    "bootstrap_ci": {
+      "resamples": 2000,
+      "confidence": 0.95,
+      "seed": 20261223
+    },
+    "human_independent_agreement": [
+      "Spearman rho on total_100",
+      "Krippendorff alpha (ordinal) if >=2 raters"
+    ],
+    "disagreement_adjudication": "Report disagreements; do not silently average away screening failures.",
+    "claim_policy": "No human or independent evidence claim until actual ratings files exist and are checked."
+  },
+  "holds": {
+    "a6_commentary_data": "HELD_PENDING_RIGHTS_CONTRACT_CONFIRMATION",
+    "opencode_go_deepseek_training_use": "HELD_PENDING_TERMS_CONFIRMATION",
+    "ratings_present": false
+  }
+}

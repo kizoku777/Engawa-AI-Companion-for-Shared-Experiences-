@@ -1,0 +1,241 @@
+{
+  "schema": "engawa-token-usage-ledger-v1",
+  "updated": "2026-12-23T12:49:23",
+  "branch": "research/multi-character-dialogue",
+  "budget": {
+    "research_token_cap": 1000000000,
+    "note": "1B research processing tokens; NOT a paid API allowance. Paid external API remains 0 calls/$0 without separate approval."
+  },
+  "usage": {
+    "stage_a2_research_tokens_reported": 3414744,
+    "stage_a3_measured_tokens": {
+      "input": 434038,
+      "output": 126367,
+      "total": 560405,
+      "breakdown": {
+        "teacher_generation": {
+          "input": 342350,
+          "output": 104704,
+          "records": 287
+        },
+        "realtime_demo_generation": {
+          "input": 91688,
+          "output": 21663,
+          "calls": 43
+        }
+      },
+      "excluded_unmeasured": [
+        "independent judge tokens (run_a3_judge.py not instrumented)"
+      ]
+    },
+    "total_measured_tokens": 7386612,
+    "remaining_measured_tokens": 992613388,
+    "training_epoch_tokens": 0,
+    "note": "Stage A2 carry-over from instruction; A3 measured from JSONL logs. Judge tokens and overwritten initial lookahead run not counted; no epoch repetition/double count.",
+    "stage_a4_measured_tokens": 0,
+    "stage_a4_note": "A4-E1 GPU attempts produced no saved outputs; tokens unmeasured/excluded. No SFT/LoRA epochs.",
+    "stage_a7_2_measured_tokens": 0,
+    "stage_a7_2_note": "CPU-only cycle: no new generations/tokens; stage_a7 1,653,888 tokens already counted and not double-counted; paid API 0/$0."
+  },
+  "separation": {
+    "training_generation": {
+      "input": 342350,
+      "output": 104704
+    },
+    "runtime_generation_demo": {
+      "input": 91688,
+      "output": 21663
+    },
+    "model_training_epochs": 0,
+    "evaluation_generation_judge": "not instrumented",
+    "stage_a2_carry_over": "reported total only; see stage_a2/TOKEN_USAGE_LEDGER.json for original breakdown"
+  },
+  "paid_api": {
+    "calls": 0,
+    "usd_spent": 0
+  },
+  "artifacts": [
+    "stage_a2/TOKEN_USAGE_LEDGER.json",
+    "stage_a3/TOKEN_USAGE_LEDGER.json"
+  ],
+  "stage_a4": {
+    "measured_tokens": 0,
+    "note": "Agent-reported token counts not instrumented; reservations used for cap safety; do not fabricate exact tokens.",
+    "gpu_attempts_cu": 0.36,
+    "lastCycle": 1
+  },
+  "updated_jst": "2026-12-23T12:49:23",
+  "stage_a4_a4e1_teacher": {
+    "records": 72,
+    "tokens_in": 76119,
+    "tokens_out": 23364,
+    "total": 99483,
+    "note": "actual T4 GPU run; add to measured total when judge completes"
+  },
+  "stage_a4_e1_gpu": {
+    "teacher": {
+      "input": 76119,
+      "output": 23364
+    },
+    "judge": {
+      "input": 22815,
+      "output": 2100
+    },
+    "total": 124398,
+    "note": "actual T4 GPU A4-E1 run"
+  },
+  "a4_e1_token_restore_note": "Restored A4-E1 124,398 measured tokens after workflow stale-memory overwrite; counts are measured tokens only.",
+  "stage_a4_latency_gpu": {
+    "tokens_in": 359769,
+    "tokens_out": 28822,
+    "total": 388591,
+    "run_id": "lat_20261223_040930",
+    "breakdown": {
+      "latency_main_4b": {
+        "in": 74495,
+        "out": 6154
+      },
+      "latency_prefix_4b": {
+        "in": 18078,
+        "out": 1679
+      },
+      "latency_main_17b": {
+        "in": 74495,
+        "out": 6041
+      },
+      "latency_prefix_17b": {
+        "in": 18078,
+        "out": 1600
+      },
+      "e2_4b": {
+        "in": 67326,
+        "out": 4353
+      },
+      "e2_17b": {
+        "in": 67212,
+        "out": 3538
+      },
+      "constrained": {
+        "in": 13938,
+        "out": 1100
+      },
+      "quality_judge": {
+        "in": 26147,
+        "out": 4357
+      }
+    },
+    "note": "actual owned L4 GPU run; latency rows count full prompt tokens conservatively even with prefix cache; judge tokens included; measured only."
+  },
+  "stage_a4_lat002_repeat_runs": {
+    "runs": 7,
+    "tokens_in": 1173634,
+    "tokens_out": 70952,
+    "total": 1244586,
+    "note": "7 repeated focused A4-LAT-002 runs overnight; operational duplicate waste; counted conservatively as measured tokens."
+  },
+  "stage_a7_deepseek_pilot": {
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "generations": 96,
+    "tokens_total": 232427,
+    "note": "initial 96 pilot rows; included in stage_a7_deepseek.tokens_total, not double counted."
+  },
+  "stage_a7_deepseek": {
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "generations_unique_rows": 920,
+    "tokens_total": 1653888,
+    "tokens_breakdown": {
+      "input": 1259111,
+      "output": 104552,
+      "reasoning": 290225,
+      "cache_read": 3849344,
+      "cache_write": 0
+    },
+    "by_method": {
+      "F": {
+        "rows": 100,
+        "tokens": 164474,
+        "strict_parse": 68,
+        "timed_out": 1
+      },
+      "C": {
+        "rows": 100,
+        "tokens": 198687,
+        "strict_parse": 65,
+        "timed_out": 0
+      },
+      "B": {
+        "rows": 100,
+        "tokens": 160881,
+        "strict_parse": 72,
+        "timed_out": 1
+      },
+      "A": {
+        "rows": 100,
+        "tokens": 181750,
+        "strict_parse": 69,
+        "timed_out": 0
+      },
+      "E": {
+        "rows": 100,
+        "tokens": 182768,
+        "strict_parse": 73,
+        "timed_out": 0
+      },
+      "D": {
+        "rows": 100,
+        "tokens": 172268,
+        "strict_parse": 74,
+        "timed_out": 0
+      },
+      "H": {
+        "rows": 100,
+        "tokens": 167192,
+        "strict_parse": 66,
+        "timed_out": 1
+      },
+      "G": {
+        "rows": 100,
+        "tokens": 172612,
+        "strict_parse": 75,
+        "timed_out": 1
+      },
+      "I": {
+        "rows": 30,
+        "tokens": 59776,
+        "strict_parse": 23,
+        "timed_out": 0
+      },
+      "L": {
+        "rows": 30,
+        "tokens": 58958,
+        "strict_parse": 20,
+        "timed_out": 0
+      },
+      "J": {
+        "rows": 30,
+        "tokens": 64290,
+        "strict_parse": 19,
+        "timed_out": 1
+      },
+      "K": {
+        "rows": 30,
+        "tokens": 70232,
+        "strict_parse": 20,
+        "timed_out": 0
+      }
+    },
+    "note": "OpenCode Go step_finish accounted input+output+reasoning over unique scenario/method rows from deepseek_raw.jsonl + deepseek_extension.jsonl; pilot 96 rows are included inside raw and NOT double counted. Base pre-A7 5,732,724 + A7 unique total. Direct paid API 0 calls/$0. Provider cache_read is reported separately, not treated as input.",
+    "base_pre_a7_tokens": 5732724
+  },
+  "stage_a7_2": {
+    "measured_tokens": 0,
+    "new_generations": 0,
+    "gpu_cu": 0.0,
+    "experiments": [
+      "A7-CONTRACT-001",
+      "A7-DIRECT-API-PREREG-001",
+      "A7-EVAL-PACKAGE-001"
+    ],
+    "note": "Existing frozen 920-row data re-evaluated on CPU only; no token spend."
+  }
+}

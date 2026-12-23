@@ -1,0 +1,378 @@
+{
+  "schema": "engawa-a72-protocol-pilot-manifest-v1",
+  "experiment_ids": [
+    "G19-ALT-001",
+    "G19-ALT-002",
+    "G19-ALT-003"
+  ],
+  "created_jst": "2026-12-23T13:22:28+09:00",
+  "selection_seed": 20261223,
+  "scenarios_total": 24,
+  "modes": {
+    "duo": 12,
+    "single": 12
+  },
+  "scenario_file": "data/scenarios_a72_protocol.jsonl",
+  "scenario_file_sha256": "bc04ba93f59d445b332e9071f5e16463dd83531dc1c046f77a68a2ae52005e15",
+  "paired_format_ids": [
+    "a7_c0001",
+    "a7_c0026",
+    "a7_c0031",
+    "a7_c0063",
+    "a7_c0074",
+    "a7_c0080",
+    "a7_c0082",
+    "a7_c0095"
+  ],
+  "heldout_single_ids": [
+    "a7_c0000",
+    "a7_c0014",
+    "a7_c0020",
+    "a7_c0028",
+    "a7_c0030",
+    "a7_c0036",
+    "a7_c0048",
+    "a7_c0090"
+  ],
+  "heldout_duo_ids": [
+    "a7_c0027",
+    "a7_c0039",
+    "a7_c0041",
+    "a7_c0045",
+    "a7_c0057",
+    "a7_c0087",
+    "a7_c0091",
+    "a7_c0093"
+  ],
+  "splits": {
+    "a7_c0001": "paired_format",
+    "a7_c0026": "paired_format",
+    "a7_c0031": "paired_format",
+    "a7_c0063": "paired_format",
+    "a7_c0074": "paired_format",
+    "a7_c0080": "paired_format",
+    "a7_c0082": "paired_format",
+    "a7_c0095": "paired_format",
+    "a7_c0000": "heldout",
+    "a7_c0014": "heldout",
+    "a7_c0020": "heldout",
+    "a7_c0028": "heldout",
+    "a7_c0030": "heldout",
+    "a7_c0036": "heldout",
+    "a7_c0048": "heldout",
+    "a7_c0090": "heldout",
+    "a7_c0027": "heldout",
+    "a7_c0039": "heldout",
+    "a7_c0041": "heldout",
+    "a7_c0045": "heldout",
+    "a7_c0057": "heldout",
+    "a7_c0087": "heldout",
+    "a7_c0091": "heldout",
+    "a7_c0093": "heldout"
+  },
+  "heldout_pool_remaining_single": [
+    "a7_c0002",
+    "a7_c0012",
+    "a7_c0042",
+    "a7_c0054",
+    "a7_c0060",
+    "a7_c0078",
+    "a7_c0084",
+    "a7_c0094",
+    "a7_c0096"
+  ],
+  "heldout_pool_remaining_duo": [
+    "a7_c0009",
+    "a7_c0015",
+    "a7_c0061",
+    "a7_c0075",
+    "a7_c0085",
+    "a7_c0099"
+  ],
+  "excluded_prior_a72_subset_ids_count": 78,
+  "protocols": {
+    "P0_plain_lines": {
+      "format": "proto_plain",
+      "prompt_rule": "Japanese utterance text only, one per line, 1-4 lines, no JSON/speaker labels/prefixes; client deterministically assigns A (single) or alternating A/B (duo).",
+      "speaker_assignment": "client_single_A / client_alternating_AB"
+    },
+    "P1_labeled_lines": {
+      "format": "proto_labeled",
+      "prompt_rule": "One utterance per line as A:text or B:text (single A only), 1-4 lines, <=60 chars each; no JSON/prose.",
+      "speaker_assignment": "parsed A:/B: labels (ASCII or fullwidth colon), single restricts A only"
+    }
+  },
+  "baseline": {
+    "source_file": "data/deepseek_formats.jsonl",
+    "raw_rows_in_file": 48,
+    "frozen_pipe_paired_strict": "6/8",
+    "frozen_json_full_paired_strict": "6/8",
+    "frozen_pipe_aggregate": {
+      "n_all_attempts": 8,
+      "strict_n": 6,
+      "strict_conditional_denominator_note": "strict-conditional metrics use strict_success rows only (n=strict_n); all-attempt metrics use all rows with failures scored 0/false.",
+      "contract_strict_success_all_attempts": {
+        "count": 6,
+        "rate": 0.75
+      },
+      "contract_strict_success_given_strict": 1.0,
+      "attempt_outcome_counts": {
+        "strict_success": 6,
+        "parse_failure": 0,
+        "timeout": 0,
+        "empty_output": 0,
+        "contamination/meta_leak": 2,
+        "hit_cap": 0,
+        "other": 0
+      },
+      "attempt_outcome_rates_all_attempts": {
+        "strict_success": 0.75,
+        "parse_failure": 0.0,
+        "timeout": 0.0,
+        "empty_output": 0.0,
+        "contamination/meta_leak": 0.25,
+        "hit_cap": 0.0,
+        "other": 0.0
+      },
+      "attempt_suboutcome_counts": {
+        "strict_success": 6,
+        "meta_or_dev_prose": 2
+      },
+      "empty_output_rate_all_attempts": 0.0,
+      "empty_output_rate_given_strict": 0.0,
+      "timeout_rate_all_attempts": 0.0,
+      "timeout_rate_given_strict": 0.0,
+      "meta_leak_rate_all_attempts": 0.25,
+      "meta_leak_rate_given_strict": 1.0,
+      "empty_timeout_leak_rate_all_attempts": 0.25,
+      "output_tokens_per_valid_line": {
+        "all_attempt_tokens_over_strict_valid_lines": 25.56,
+        "strict_rows_tokens_over_strict_valid_lines": 12.81
+      },
+      "total_accounted_tokens_per_valid_line": {
+        "all_attempt_tokens_over_strict_valid_lines": 881.31,
+        "strict_rows_tokens_over_strict_valid_lines": 692.75
+      },
+      "output_tokens_mean_all_attempts": 51.125,
+      "output_tokens_mean_given_strict": 34.167,
+      "total_tokens_sum": 14101,
+      "tokens_breakdown_sum": {
+        "input": 12062,
+        "output": 409,
+        "reasoning": 1630,
+        "cache_read": 30464,
+        "cache_write": 0
+      },
+      "user_reply_proxy": {
+        "all_attempts": 1.0,
+        "strict_conditional": 1.0,
+        "legacy_all_attempts": 0.75,
+        "legacy_strict_conditional": 0.75,
+        "rows_with_user_all": 4,
+        "rows_with_user_strict": 4
+      },
+      "screen_grounding_proxy": {
+        "refined_all_attempts": 0.75,
+        "refined_strict_conditional": 1.0,
+        "legacy_all_attempts": 0.75,
+        "legacy_strict_conditional": 1.0
+      },
+      "banter_proxy_100_duo": {
+        "all_attempts_failures_zero": 36.25,
+        "strict_conditional": 72.5,
+        "n_all": 4,
+        "n_strict": 2
+      },
+      "single_proxy_100": {
+        "all_attempts_failures_zero": 92.5,
+        "strict_conditional": 92.5,
+        "n_all": 4,
+        "n_strict": 4
+      },
+      "duo_both_speakers_proxy": {
+        "all_attempts": 0.5,
+        "strict_conditional": 1.0
+      },
+      "rule_score_100": {
+        "all_attempts_failures_zero": 70.375,
+        "strict_conditional": 93.833
+      },
+      "repetition_flag": {
+        "refined_all_attempts": 0.0,
+        "refined_strict_conditional": 0.0
+      },
+      "sentence_end_natural": {
+        "all_attempts": 0.75,
+        "strict_conditional": 1.0
+      },
+      "incremental_display_compatibility": {
+        "line_streamable_protocol": "mixed_see_per_method",
+        "compatible_rate_all_attempts": 0.75,
+        "compatible_rate_given_strict": 1.0,
+        "lines_emitted_before_end_mean_given_strict": 1.667,
+        "note": "CPU parser replay of complete newline-delimited units; not direct-API streaming latency."
+      },
+      "wall_ms_T3_OpenCode_CLI_NOT_direct_API": {
+        "all_attempts_p50": 20998.2,
+        "all_attempts_p95": 36033.98,
+        "strict_conditional_p50": 20998.2,
+        "strict_conditional_p95": 38030.86,
+        "n_wall_all": 8,
+        "n_wall_strict": 6,
+        "label": "T3/OpenCode CLI wall includes agent/server/harness overhead; NOT direct DeepSeek API latency or TTFT"
+      }
+    },
+    "frozen_json_full_aggregate": {
+      "n_all_attempts": 8,
+      "strict_n": 6,
+      "strict_conditional_denominator_note": "strict-conditional metrics use strict_success rows only (n=strict_n); all-attempt metrics use all rows with failures scored 0/false.",
+      "contract_strict_success_all_attempts": {
+        "count": 6,
+        "rate": 0.75
+      },
+      "contract_strict_success_given_strict": 1.0,
+      "attempt_outcome_counts": {
+        "strict_success": 6,
+        "parse_failure": 0,
+        "timeout": 0,
+        "empty_output": 1,
+        "contamination/meta_leak": 1,
+        "hit_cap": 0,
+        "other": 0
+      },
+      "attempt_outcome_rates_all_attempts": {
+        "strict_success": 0.75,
+        "parse_failure": 0.0,
+        "timeout": 0.0,
+        "empty_output": 0.125,
+        "contamination/meta_leak": 0.125,
+        "hit_cap": 0.0,
+        "other": 0.0
+      },
+      "attempt_suboutcome_counts": {
+        "empty_output": 1,
+        "strict_success": 6,
+        "system_prompt_leak": 1
+      },
+      "empty_output_rate_all_attempts": 0.125,
+      "empty_output_rate_given_strict": 0.0,
+      "timeout_rate_all_attempts": 0.0,
+      "timeout_rate_given_strict": 0.0,
+      "meta_leak_rate_all_attempts": 0.125,
+      "meta_leak_rate_given_strict": 1.0,
+      "empty_timeout_leak_rate_all_attempts": 0.25,
+      "output_tokens_per_valid_line": {
+        "all_attempt_tokens_over_strict_valid_lines": 67.59,
+        "strict_rows_tokens_over_strict_valid_lines": 21.29
+      },
+      "total_accounted_tokens_per_valid_line": {
+        "all_attempt_tokens_over_strict_valid_lines": 1055.12,
+        "strict_rows_tokens_over_strict_valid_lines": 828.94
+      },
+      "output_tokens_mean_all_attempts": 143.625,
+      "output_tokens_mean_given_strict": 60.333,
+      "total_tokens_sum": 17937,
+      "tokens_breakdown_sum": {
+        "input": 14740,
+        "output": 1149,
+        "reasoning": 2048,
+        "cache_read": 35968,
+        "cache_write": 0
+      },
+      "user_reply_proxy": {
+        "all_attempts": 0.75,
+        "strict_conditional": 1.0,
+        "legacy_all_attempts": 0.5,
+        "legacy_strict_conditional": 0.6667,
+        "rows_with_user_all": 4,
+        "rows_with_user_strict": 3
+      },
+      "screen_grounding_proxy": {
+        "refined_all_attempts": 0.75,
+        "refined_strict_conditional": 1.0,
+        "legacy_all_attempts": 0.75,
+        "legacy_strict_conditional": 1.0
+      },
+      "banter_proxy_100_duo": {
+        "all_attempts_failures_zero": 32.5,
+        "strict_conditional": 65.0,
+        "n_all": 4,
+        "n_strict": 2
+      },
+      "single_proxy_100": {
+        "all_attempts_failures_zero": 92.5,
+        "strict_conditional": 92.5,
+        "n_all": 4,
+        "n_strict": 4
+      },
+      "duo_both_speakers_proxy": {
+        "all_attempts": 0.5,
+        "strict_conditional": 1.0
+      },
+      "rule_score_100": {
+        "all_attempts_failures_zero": 69.625,
+        "strict_conditional": 92.833
+      },
+      "repetition_flag": {
+        "refined_all_attempts": 0.0,
+        "refined_strict_conditional": 0.0
+      },
+      "sentence_end_natural": {
+        "all_attempts": 0.75,
+        "strict_conditional": 1.0
+      },
+      "incremental_display_compatibility": {
+        "line_streamable_protocol": "mixed_see_per_method",
+        "compatible_rate_all_attempts": 0.0,
+        "compatible_rate_given_strict": 0.0,
+        "lines_emitted_before_end_mean_given_strict": 0,
+        "note": "CPU parser replay of complete newline-delimited units; not direct-API streaming latency."
+      },
+      "wall_ms_T3_OpenCode_CLI_NOT_direct_API": {
+        "all_attempts_p50": 23004.06,
+        "all_attempts_p95": 52905.55,
+        "strict_conditional_p50": 21631.82,
+        "strict_conditional_p95": 51004.1,
+        "n_wall_all": 8,
+        "n_wall_strict": 6,
+        "label": "T3/OpenCode CLI wall includes agent/server/harness overhead; NOT direct DeepSeek API latency or TTFT"
+      }
+    }
+  },
+  "gate": {
+    "preregistered_before_pilot_generation": true,
+    "paired_scenes_n": 8,
+    "frozen_pipe_paired_strict_count": 6,
+    "frozen_pipe_paired_strict_rate": 0.75,
+    "frozen_json_full_paired_strict_count": 6,
+    "continue_rule": {
+      "primary": "At least one protocol (P0 or P1) must have paired all-attempt contract strict success count >= 7/8 (strictly greater than frozen FMT_pipe 6/8).",
+      "early_stop": "After the first 8 serial attempts (4 paired scenes x P0/P1), if (empty_output + timeout + contamination/meta_leak) / 8 >= 0.50, stop the pilot immediately and do not run the remaining 40 attempts.",
+      "overall_failure_guard": "Across all pilot attempts, empty_output + timeout + contamination/meta_leak must be < 50% of attempts.",
+      "no_proxy_regression_vs_frozen_pipe_on_paired_scenes": {
+        "screen_grounding_proxy_refined_all_attempts_min": 0.7,
+        "user_reply_proxy_refined_all_attempts_min": 0.95,
+        "banter_proxy_given_strict_min": 67.5,
+        "single_proxy_given_strict_min": 87.5,
+        "output_tokens_per_valid_line_all_attempt_max": 25.56,
+        "rule": "absolute proxy drop <= 5 percentage points / 5 proxy points; output tokens per valid line (all-attempt tokens / strict valid lines) <= frozen pipe value"
+      },
+      "incremental_display_requirement": "Both line-delimited protocol parsers must verify complete-line incremental compatibility in CPU parser replay (P0 client-assigned speakers; P1 A:/B: labels)."
+    },
+    "decision_on_fail": "If gate fails, stop prompt-only iteration and escalate to owner-gated direct API + human validation; do not claim 99.5%/98% from this 48-row pilot.",
+    "limitations": "n=24 scenes/protocol (8 paired with frozen pipe); heuristic proxies only; T3/OpenCode CLI wall includes harness overhead and is NOT direct API latency; no human ratings, no paid API, no GPU."
+  },
+  "execution": {
+    "path": "existing isolated OpenCode Go research path (generate_a72.py), opencode-go/deepseek-v4.1-flash",
+    "serial": true,
+    "workers": 1,
+    "attempts_per_row": 1,
+    "clean_temp_workspace": true,
+    "tools_denied": true,
+    "conversation_only": true,
+    "paid_api_calls": 0,
+    "gpu_cu": 0.0
+  },
+  "prompt_code_sha256": "eaa7063cd92d43d26f6b18206d8ab2b87922f08a8de5bbff8e79f2190091f456",
+  "eval_code_sha256": "1211d11981e04fe60dda19dcf20b116252eeb57a93aebab9199cf172092e2286"
+}
