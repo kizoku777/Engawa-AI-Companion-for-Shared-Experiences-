@@ -1,0 +1,151 @@
+{
+  "schema": "engawa-stage-a7-2-research-state-v1",
+  "updated": "2026-12-23T12:49:23",
+  "stage": "stage_a7_2",
+  "branch": "t3/stage-a72-deepseek-research",
+  "status": "researching_unvalidated",
+  "goal_id": "G19",
+  "achieved": false,
+  "achieved_claim": false,
+  "policy": "DEEPSEEK_FIRST_RESEARCH_POLICY.md",
+  "generation_model": "opencode-go/deepseek-v4.1-flash",
+  "execution_model": "opencode-go/deepseek-v4.1-flash",
+  "data": {
+    "frozen_source": "stage_a7/data/deepseek_raw.jsonl + deepseek_extension.jsonl (read-only)",
+    "evaluated_rows_latest_wins": 920,
+    "duplicates_ignored": 41,
+    "scenarios": 100,
+    "existing_measured_tokens": 1653888,
+    "new_generations_this_stage": 0,
+    "new_tokens_this_stage": 0,
+    "training_use": "HELD_PENDING_OPENCODE_GO_DEEPSEEK_TERMS; A6 data HELD_PENDING_RIGHTS"
+  },
+  "contract_metrics": {
+    "primary_outcomes": {
+      "strict_success": 644,
+      "parse_failure": 38,
+      "timeout": 5,
+      "empty_output": 151,
+      "contamination/meta_leak": 82,
+      "hit_cap": 0,
+      "other": 0
+    },
+    "strict_success_n": 644,
+    "strict_parse_rate": 0.7,
+    "intended_silence_explicit_n": 0,
+    "zero_line_non_strict_n": 276,
+    "raw_text_contamination_meta_leak_rows": 82,
+    "raw_text_leak_adjudication": "NON_HUMAN_ADJUDICATED_DETERMINISTIC_DIAGNOSTIC",
+    "all_attempt": {
+      "screen_grounded_rate": 0.6304,
+      "user_reply_rate": 0.4375,
+      "duo_both_speakers_rate": 0.6935,
+      "mean_rule_score_100": 65.26
+    },
+    "strict_conditional": {
+      "screen_grounded_rate": 0.9006,
+      "user_reply_rate": 0.6087,
+      "duo_both_speakers_rate": 1.0,
+      "mean_rule_score_100": 93.08
+    },
+    "stored_metrics_reproduced": true
+  },
+  "direct_api": {
+    "status": "FROZEN_PREREGISTERED_NOT_EXECUTED",
+    "paid_api_calls": 0,
+    "paid_api_usd": 0.0,
+    "protocol_requests": 324,
+    "approval_present": false,
+    "live_transport_implemented": false,
+    "mock_dry_run_requests": 324,
+    "mock_dry_run_paid_calls": 0,
+    "mock_evidence_label": "MOCK_ONLY_NOT_LIVE_EVIDENCE",
+    "planning_estimate_usd_not_billed": {
+      "hit_0pct_off_peak": 0.0885975,
+      "hit_0pct_peak": 0.177195,
+      "hit_50pct_off_peak": 0.05600569,
+      "hit_50pct_peak": 0.11201138,
+      "hit_90pct_off_peak": 0.02993215,
+      "hit_90pct_peak": 0.0598643
+    }
+  },
+  "evaluation_package": {
+    "status": "FROZEN_PREPARATION_ONLY_NO_RATINGS",
+    "screening_rows": 920,
+    "blind_human_items": 48,
+    "human_ratings": 0,
+    "independent_judge_ratings": 0,
+    "judge_family_excludes_deepseek": true,
+    "hold_flags": {
+      "a6_commentary_data": "HELD_PENDING_RIGHTS_CONTRACT_CONFIRMATION",
+      "opencode_go_deepseek_training_use": "HELD_PENDING_TERMS_CONFIRMATION"
+    }
+  },
+  "android": {
+    "handoff": "ANDROID_HANDOFF.md",
+    "vectors_total": 926,
+    "stage_a7_host_jvm_parity": {
+      "vectors": 920,
+      "parser_agree": 920,
+      "strict_agree": 644,
+      "runtime": "host-JVM NOT Android device"
+    },
+    "android_device_e2e": "UNVERIFIED_NOT_RUN",
+    "product_wiring": false,
+    "main_merge": false
+  },
+  "gpu": {
+    "gpu_used": false,
+    "gpu_cu_this_stage": 0.0,
+    "gpu_session": "",
+    "status": "BLOCKED_GPU_DISABLED_AND_DATA_HOLD",
+    "existing_stage_a7_gpu_cu": 0.07
+  },
+  "budgets": {
+    "gpu_cap_total_cu": 80,
+    "gpu_used_cu": 30.32,
+    "gpu_remaining_cu": 49.68,
+    "reserve_min_cu": 30,
+    "colab_balance_cu": 240.75,
+    "token_cap": 1000000000,
+    "token_measured_total_from_ledger": 7386612,
+    "token_added_this_stage": 0,
+    "paid_api_calls": 0,
+    "paid_api_usd": 0.0,
+    "additional_cu_purchase": false
+  },
+  "evaluation_limits": {
+    "human_blind_eval": "NOT_RUN_UNVERIFIED_0_RATINGS",
+    "independent_judge": "NOT_RUN_UNVERIFIED_0_RATINGS",
+    "direct_deepseek_api_latency_cost_cache": "BLOCKED_0_CALLS_UNVERIFIED",
+    "android_device_e2e": "NOT_RUN_UNVERIFIED",
+    "product_speed_2_3s": "UNVERIFIED",
+    "t3_opencode_wall_time_is_not_direct_api_latency": true,
+    "mock_dry_run_is_not_live_evidence": true
+  },
+  "experiments": [
+    "A7-CONTRACT-001",
+    "A7-DIRECT-API-PREREG-001",
+    "A7-EVAL-PACKAGE-001"
+  ],
+  "reports": [
+    "README.md",
+    "CONTRACT_REPORT.md",
+    "DIRECT_API_PREREG.md",
+    "EVALUATION_PACKAGE_REPORT.md",
+    "ANDROID_HANDOFF.md",
+    "GPU_CONTROL_MODEL_PLAN.md",
+    "CURRENT_EXPERIMENT.md",
+    "PROGRESS.md",
+    "LEDGER_UPDATE_PROPOSAL.json",
+    "data_freeze_manifest.json",
+    "RESEARCH_STATE.json"
+  ],
+  "next_priorities": [
+    "Separate paid-API approval -> implement approved live transport -> run frozen direct API protocol (currently 0 calls/$0)",
+    "Human blind ratings using evaluation/human_blind_ui.html or HUMAN_BLIND_SHEET.csv (currently 0)",
+    "Independent non-DeepSeek judge execution using frozen protocol/rubric (currently 0)",
+    "Android device E2E for contract vectors + PSD/T3ExpressionBridge regression (UNVERIFIED)",
+    "GPU control-model work only when GPU enabled AND training-use terms/rights confirmed (currently blocked)"
+  ]
+}

@@ -1,0 +1,1164 @@
+{
+  "schema": "engawa-experiment-ledger-v1",
+  "updated": "2026-12-23T12:49:23",
+  "branch": "research/multi-character-dialogue",
+  "base_commit_stage_a2": "a99c234540043fbd2ea1735bfc6a40ebbf3228a8",
+  "stage_a3_commit": "aa8073f73dda28f78c8db049116c9b6f2c671ed0",
+  "experiments": [
+    {
+      "id": "A3-AUDIT-001",
+      "goal_ids": [
+        "G1",
+        "G3",
+        "G4",
+        "G9"
+      ],
+      "date": "2026-12-22",
+      "hypothesis": "Stage A2 failures are caused by prompt example lines, parser defaults, missing history/memory/state, weak ack condition and future-event guessing rather than purely model capability.",
+      "setup": "Independent recount of stage_a2/results/commentary_realtime.jsonl (642 lines/222 events) + code audit.",
+      "result": "VERIFIED_FAILURE: example share 23.99%, A-first 222/222, neutral/250/None defaults 642/642, user interrupt reply_to=user 0/37, 29.65min partial.",
+      "verdict": "PASSED_AUDIT",
+      "gpu_cu": 0,
+      "tokens": 0,
+      "evidence": [
+        "stage_a3/A3_INDEPENDENT_AUDIT.md",
+        "stage_a3/A3_BASELINE_FAILURES.json"
+      ]
+    },
+    {
+      "id": "A3-CONT-001",
+      "goal_ids": [
+        "G1",
+        "G2",
+        "G4",
+        "G6",
+        "G8"
+      ],
+      "date": "2026-12-22",
+      "hypothesis": "State-aware prompt/engine improves example-mimicry, turn-taking, model field explicitness and memory citation.",
+      "setup": "16 contexts x 3 turns, C_normal vs D_continuous, Qwen3-8B 4bit teacher; blind independent Qwen2.5-14B judge 32 dialogues.",
+      "result": "D improved structure (example 0%, B-first 56.25%, same-speaker 4.17%, emotion 100%, memory 83/84 valid) but independent judge overall D 3.25 vs C 3.50 (n=16); user explicit reply_to 3/12; silence 0.",
+      "verdict": "MIXED_NEGATIVE_QUALITY",
+      "gpu_cu": 1.2,
+      "tokens": 139662,
+      "evidence": [
+        "stage_a3/CONTINUOUS_DIALOGUE_REPORT.md",
+        "stage_a3/results/continuous_metrics.json",
+        "stage_a3/results/continuous_judge.jsonl"
+      ]
+    },
+    {
+      "id": "A3-LOOK-001",
+      "goal_ids": [
+        "G10",
+        "G11"
+      ],
+      "date": "2026-12-22",
+      "hypothesis": "Variable-length multi-utterance lookahead reduces API calls >=30% without future-screen hallucination.",
+      "setup": "8 contexts x schemes A-G (1/2/4/6/8/variable/variable+replan), Qwen3-8B 4bit teacher; 90s offline schedule simulation with actual events.",
+      "result": "F_variable 29 calls vs A_1 128 (-77.3%); G 35 calls (-72.7%) with A2 replan student over-discarding 19 vs F 2; E_8 1/8 parse fail.",
+      "verdict": "PASSED_EFFICIENCY_MIXED_QUALITY",
+      "gpu_cu": 0.3,
+      "tokens": 97344,
+      "evidence": [
+        "stage_a3/STREAMING_LOOKAHEAD_REPORT.md",
+        "stage_a3/results/lookahead_metrics.json"
+      ]
+    },
+    {
+      "id": "A3-PREF-001",
+      "goal_ids": [
+        "G1",
+        "G2"
+      ],
+      "date": "2026-12-22",
+      "hypothesis": "Good-vs-good preference ranking can be learned from independent LLM judge labels.",
+      "setup": "20 contexts x 6 candidates = 120, judged 120/120; context-group split train 12/dev 1/test 7 ctx; heuristic/TF-IDF/e5-small Ridge & pairwise logistic.",
+      "result": "e5_pairwise_logistic sealed test pairwise acc 0.706/Spearman 0.323 (34 pairs, 7 ctx); tfidf pairwise 0.588; heuristic 0.529; dev 1 ctx unstable; Judge reasons placeholder '短い理由' issue; no human GT.",
+      "verdict": "PILOT_PROMISING_SMALL_SAMPLE",
+      "gpu_cu": 0.4,
+      "tokens": 59950,
+      "evidence": [
+        "stage_a3/PREFERENCE_LEARNING_REPORT.md",
+        "stage_a3/results/preference_metrics.json"
+      ]
+    },
+    {
+      "id": "A3-LONG-001",
+      "goal_ids": [
+        "G7",
+        "G8"
+      ],
+      "date": "2026-12-22",
+      "hypothesis": "Bounded 3-edge relationship and shared memory state persist over long simulated days and respect deletion.",
+      "setup": "3 pairs x days 1/7/30/90/180, Qwen3-8B 4bit; authored shared event schedule updates relationships; deletion checks.",
+      "result": "Bounded 0-1, day30 -0.021 non-monotonic (authored schedule, not emergent), deletion false recall 0, inside-joke mention 1/3, day180 one pair 0 lines, duplicate rejection 2 at day7.",
+      "verdict": "IMPLEMENTED_NOT_EMERGENT",
+      "gpu_cu": 0.15,
+      "tokens": 30392,
+      "evidence": [
+        "stage_a3/LONG_TERM_RELATIONSHIP_REPORT.md",
+        "stage_a3/results/longterm_metrics.json"
+      ]
+    },
+    {
+      "id": "A3-RT-001",
+      "goal_ids": [
+        "G3",
+        "G4",
+        "G5",
+        "G9",
+        "G10",
+        "G11",
+        "G13"
+      ],
+      "date": "2026-12-22",
+      "hypothesis": "A3 state engine can sustain >=30min real wall-clock chat+game commentary using pixel-only perception.",
+      "setup": "0-10min casual, 10-30min self-rendered action game, pixel perception only, Qwen3-8B 4bit blocking calls, 14 user interrupts; a3d completed; a3c failed at 0.41min due dict attribute bug.",
+      "result": "Complete 30.35min, 43 calls, 90 displayed, perception 59/59 synthetic, replan discarded 14, errors 0; strict JSON 16/43, 0-parse 8 (game n=5), mean generation 38.28s, repetition loops, user response latency/quality issues, logger reply_to key bug.",
+      "verdict": "COMPLETED_BUT_QUALITY_INSUFFICIENT",
+      "gpu_cu": 2.32,
+      "tokens": 113351,
+      "evidence": [
+        "stage_a3/GAME_COMMENTARY_REPORT.md",
+        "stage_a3/results/realtime_metrics.json",
+        "stage_a3/videos/video_report.json"
+      ]
+    },
+    {
+      "id": "A3-AND-001",
+      "goal_ids": [
+        "G12",
+        "G13"
+      ],
+      "date": "2026-12-22",
+      "hypothesis": "A3 pure-Java streaming/state path integrates debug-only default-off without JVM regression.",
+      "setup": "Add A3 event/parser/session + controller/memory/autonomy hooks; Gradle offline JVM full regression.",
+      "result": "A3 tests 5/5; full JVM 156 suites/867 tests/0 failures/0 errors/0 skipped; real device/emulator/power not run.",
+      "verdict": "IMPLEMENTED_JVM_VERIFIED",
+      "gpu_cu": 0,
+      "tokens": 0,
+      "evidence": [
+        "stage_a3/ANDROID_INTEGRATION_REPORT.md"
+      ]
+    },
+    {
+      "id": "A4-WF-001",
+      "goal_ids": [
+        "G13"
+      ],
+      "date": "2026-12-22",
+      "hypothesis": "Durable T3 workflow for autonomous research can be built and mock-validated without paid API/GPU.",
+      "setup": "~/.t3/workflows/engawa-autonomous-research.ts; real T3 workflow engine CLI runs validate + mock-test scenarios; no agents/GPU/paid API.",
+      "result": "ALL_PASSED: validate, normal completion, eval-fail + retry, eval-fail-hard stop, budget-stop, real pause+resume, ask timeout, onEnd cleanup (7 entries).",
+      "verdict": "VERIFIED_MOCK",
+      "gpu_cu": 0,
+      "tokens": 0,
+      "evidence": [
+        "research/multi-character-dialogue/autonomous/workflow_mock_validation.json",
+        "research/multi-character-dialogue/WORKFLOW_VALIDATION_REPORT.md",
+        "research/multi-character-dialogue/autonomous/engawa-autonomous-research.ts"
+      ]
+    },
+    {
+      "id": "A4-DIAG-001",
+      "date": "2026-12-22",
+      "goal_ids": [
+        "G3",
+        "G5",
+        "G9"
+      ],
+      "title": "CPU-only diagnostic of A3 realtime repetition/topic-loop/user-delay log",
+      "setup": "stage_a4/scripts/analyze_a3_realtime_diagnostics.py on stage_a3 realtime.jsonl; no GPU/API",
+      "result": "81 spoken; consecutive bigram overlap mean 0.158, >=0.50 2 pairs, >=0.70 1; game topic-loop ratio 0.8571 vs screen-word ratio 0.0952; user explicit latency n=9 mean 36.89s median 38.13 max 99.17s; stale pre-reply mean 0.86 max 4",
+      "verdict": "DIAGNOSTIC_COMPLETED",
+      "evidence": [
+        "stage_a4/results/a3_realtime_diagnostics.json",
+        "stage_a4/A4_E1_STATUS_AND_DIAGNOSTICS.md"
+      ],
+      "gpu_cu": 0,
+      "tokens": 0
+    },
+    {
+      "id": "A4-E1-ATTEMPT",
+      "date": "2026-12-22",
+      "goal_ids": [
+        "G1",
+        "G2",
+        "G4",
+        "G5",
+        "G6"
+      ],
+      "title": "A4-E1 fresh-context three-method dialogue experiment attempt",
+      "setup": "stage_a4 scripts; fresh contexts offset=200; C_normal vs D_A3 vs D_A4; T4 14.56GiB and L4 allocation attempts",
+      "result": "BLOCKED_GPU_INFRA: T4 batch12 OOM; T4 bf16 compute too slow (first batch >4min GPU 100%); L4 allocation hung twice >150s; terminated; 0 outputs; 0.36 CU spent",
+      "verdict": "BLOCKED_NO_RESULT",
+      "evidence": [
+        "stage_a4/scripts/",
+        "stage_a4/A4_E1_STATUS_AND_DIAGNOSTICS.md",
+        "GPU_RESOURCE_LEDGER.json"
+      ],
+      "gpu_cu": 0.36,
+      "tokens": 0,
+      "next_action": "Retry on L4 when available, or T4 with bnb compute dtype float16 and batch<=2; do not report quality numbers before completion."
+    },
+    {
+      "id": "A4-E2-PROTO",
+      "date": "2026-12-22",
+      "goal_ids": [
+        "G3",
+        "G5",
+        "G9",
+        "G10",
+        "G11"
+      ],
+      "title": "Non-blocking prefetch + immediate user-interrupt/screen-change invalidation prototype",
+      "setup": "stage_a4/scripts/a4_prefetch_controller.py; mock engine unit tests test_a4_prefetch.py; no GPU/API",
+      "result": "6/6 unit tests pass: prefetch while queue non-empty; user interrupt discards queued and stale in-flight results; screen change discards stale undisplayed while keeping valid; fresh revision generation; empty-parse retry then fail-closed; low-water display prefetch",
+      "verdict": "PROTOTYPE_UNIT_VERIFIED_NO_MODEL_RUN",
+      "evidence": [
+        "stage_a4/scripts/a4_prefetch_controller.py",
+        "stage_a4/scripts/test_a4_prefetch.py",
+        "stage_a4/A4_E1_STATUS_AND_DIAGNOSTICS.md"
+      ],
+      "gpu_cu": 0,
+      "tokens": 0
+    },
+    {
+      "id": "cycle-45f1ac9e5be23fdff60b12888d0d2f30-1",
+      "date": "2026-12-22T07:23:47.637Z",
+      "goal_ids": [
+        "G3"
+      ],
+      "title": "Workflow v2 autonomous cycle 1",
+      "setup": "workflow v2 research cycle",
+      "result": "No new result was produced by this research cycle (result=null; worktree provisioning failed and the turn was stopped after 1h30m). Prior A3 evidence verified on branch t3/cpu-streaming-latency-prototype: 43 blocking generation calls, mean 38.28s/call (min 28.4s, max 42.81s), 1645.83s of 1820.99s wall time in generation (~90.4%), 90 displayed events, display gaps clamped to 0.7-4.5s, and no token-streaming TTFT measurement. CPU diagnostics on that log report 9 explicit user replies with mean 36.89s, median 38.13s, max 99.17s, and up to 4 stale pre-interrupt lines displayed before the reply. A4-E2 prefetch/interrupt logic was only verified by 6/6 mock unit tests; no realtime model measurement was produced.",
+      "verdict": "FAILED_INDEPENDENT_EVAL",
+      "evidence": [],
+      "gpu_cu": 0.44,
+      "tokens": 0,
+      "model": "",
+      "evaluator_model": "DeepSeek V4.1 Flash 1214",
+      "cycle": 1
+    },
+    {
+      "id": "cycle-45f1ac9e5be23fdff60b12888d0d2f30-2",
+      "date": "2026-12-22T07:40:20.416Z",
+      "goal_ids": [
+        "G3"
+      ],
+      "title": "Workflow v2 autonomous cycle 2",
+      "setup": "1) Pre-registered gates before running experiments (a4_rt_gate_preregistration.json). 2) Extended a4_prefetch_controller.py with optional injected virtual scheduler and optional cancel_inflight policy (default A4-E2 behavior preserved). 3) Built clock-injected deterministic replay harness around the controller using the read-only A3 a3d timing trace with sha256/count provenance checks, comparing A3_BLOCKING, A4_E2_PREFETCH, A4_RT_IMMEDIATE_CANCEL_REPLAN across scales 0.75/1.00/1.25 and seeds 0/1/2. 4) Built IncrementalEventEmitter (complete validated JSON events only, fail-closed on malformed/truncated), decoupled streaming display scheduler, and synthetic timed chunk traces for normal/burst/slow_tail/user_interrupt/screen_change comparing blocking batch, nonstream prefetch, and streaming prefetch. 5) Evaluated preregistered gates honestly without model/GPU; labelled all results simulated/controller-only.",
+      "result": "CPU-only simulated/controller-only evaluation verified bit-exact against commit b6f5181 on t3/a4-realtime-replay-streaming (0 GPU CU, $0 API, 24/24 unit tests passing). Provenance verified on read-only stage_a3/data/realtime/realtime.jsonl (sha256 747ba8166ea5745e87a892246b21999492fe48b2a00c9271aa851be431bcb6e2; 43 gens, mean 38.28s, min 28.4s, max 42.81s, 90 displayed, 106 accepted, 14 user interrupts, 59 screen events). Replay scale 1.00 (simulated): A3_BLOCKING explicit reply mean 84.17s (n=13, 1 unreplied, 41 stale, stale-before-reply max 4); A4_E2_PREFETCH 148.25s (n=10, 4 unreplied, 0 stale, 31 stale batches discarded); A4_RT_IMMEDIATE_CANCEL_REPLAN 59.57s (n=14, 0 unreplied, 0 stale, 0ms virtual fresh-start/cancel-ack, 69/69 cancels, 105 gen calls). Synthetic streaming scale 1.00: STREAMING_PREFETCH TTFT 3500ms vs 38000ms blocking (normal/user_interrupt/screen_change), 1200 vs 2500ms (burst), 2500 vs 38250ms (slow_tail); user_interrupt reply 3500ms streaming vs 68000ms nonstream vs 73110ms blocking (4 stale blocking vs 0 A4); min consecutive display gap 380.0ms across all runs (0 <250ms). Pre-registered gates: G1/G2/G4/G5 PASS, G3/G6 FAIL (all_cpu_gates_passed=false due to E2<A3 ordering failing). Real-model trial A4-RT-REAL-002 not executed; G3 remains RESEARCHING (achieved=false).",
+      "verdict": "PASSED_INDEPENDENT_EVAL",
+      "evidence": [
+        "Pre-registration written before experiment run: stage_a4/results/a4_rt_gate_preregistration.json",
+        "provenance trace sha256 747ba8166ea5745e87a892246b21999492fe48b2a00c9271aa851be431bcb6e2; verified counts 43 generations, mean 38.28s, min 28.4s, max 42.81s, 90 displayed, 106 accepted, 14 user interrupts, 59 screen events, 1645.83s generation / 1820.99s wall",
+        "Replay results: stage_a4/results/a4_rt_replay_results.json (scale 1.00 A3_BLOCKING 84.17s mean reply/41 stale; A4_E2_PREFETCH 148.25s/0 stale/4 unreplied; A4_RT_IMMEDIATE_CANCEL 59.57s/0 stale/0 unreplied/fresh-start 0ms/69 cancels ack 0ms)",
+        "Stream results: stage_a4/results/a4_rt_stream_results.json (normal TTFT 38000 vs 3500ms; slow_tail 38250 vs 2500ms; user reply 73110/68000/3500ms; screen-change ack 73110/68000/3500ms; stale 4 blocking vs 0 A4; non-stall out-of-band 0)",
+        "Gate results: stage_a4/results/a4_rt_gate_results.json (all_cpu_gates_passed=false, failed_gates=[G3_LATENCY_IMPROVEMENT_G6_SENSITIVITY], achievedClaim=false, real_model_validation.executed=false)",
+        "Report: stage_a4/A4_RT_REPORT.md; commit b6f5181 pushed to t3/a4-realtime-replay-streaming; no canonical ledgers modified; zero GPU/paid API usage this cycle"
+      ],
+      "gpu_cu": 0,
+      "tokens": 0,
+      "model": "DeepSeek V4.1 Flash 1214 (opencode-go/deepseek-v4.1-flash)",
+      "evaluator_model": "Gemini 4 Neon (High)",
+      "cycle": 2
+    },
+    {
+      "id": "cycle-45f1ac9e5be23fdff60b12888d0d2f30-3",
+      "date": "2026-12-22T08:37:04.425Z",
+      "goal_ids": [
+        "G3"
+      ],
+      "title": "Workflow v2 autonomous cycle 3",
+      "setup": "CPU-only deterministic virtual-time replay (stage_a4/scripts/a4_g3_cpu_retry.py) over the read-only A3 realtime trace (SHA-256/count provenance: 43 gens, 90 displayed, 14 user interrupts, 59 screen events, mean generation 38.28s). Compares A3_BLOCKING, A4_PREFETCH (immediate queue discard + epoch invalidation, no cancel), and A4_CANCEL_STREAM (immediate cancel/restart + simulated incremental event stream with assumed TTFT fraction, default 0.10). Includes sensitivity over scale 0.75/1.00/1.25 and TTFT fraction 0.10/0.25/0.50, determinism hashes, and unit tests. Records failure reason and alternative method in report/ledgers. No GPU, no paid API, no model/network; CPU small-model leg not run because llama_cpp is absent and no small quantized model is cached.",
+      "result": "Read-only independent eval of A4-G3-CPU-RETRY-001 (0 GPU CU, $0 API, 0 model tokens) in uncommitted worktree t3-0900d7d7-e823074ad9259e3d (branch t3/g3-cpu-research-retry, base 4fe3a09). Verified: 8/8 claimed files exist (uncommitted), A3 trace SHA-256/counts match (43 gens, mean 38.28s, 90 displayed, 14 user interrupts, 59 screen events), 13/13 unit tests pass (0.091s), in-memory recomputation matches a4_g3_cpu_retry_results.json bit-for-bit, llama_cpp absent, HF cache has only Qwen3-8B/Qwen3-VL-2B as LLMs. Scale 1.00 simulated: A3_BLOCKING reply mean 61.03s (1 unreplied, 73 stale, stale-before-reply max 4, TTFT 38.06s); A4_PREFETCH reply mean 122.16s (8 unreplied, 0 stale); A4_CANCEL_STREAM (assumed 10% TTFT) reply mean 6.65s (0 unreplied, 0 stale, TTFT 3.82s vs gen 38.24s, 143 display stalls mean 12.28s, min gap 1822.7ms, 0 <250ms). Not passed/not achieved: work is uncommitted with canonical ledger edits, two simulation bugs distort metrics (19/54 completed A4_CANCEL_STREAM gens exit 10x early at ttft_ms when n_events==1; A3_BLOCKING stale_displayed_after_user_interrupt=73 misattributes 40 screen-only stale lines vs 33 true user-stale), and no real-model measurement exists.",
+      "verdict": "FAILED_INDEPENDENT_EVAL",
+      "evidence": [
+        "research/multi-character-dialogue/stage_a4/A4_G3_CPU_RETRY_REPORT.md",
+        "research/multi-character-dialogue/stage_a4/scripts/a4_g3_cpu_retry.py",
+        "research/multi-character-dialogue/stage_a4/scripts/test_a4_g3_cpu_retry.py",
+        "research/multi-character-dialogue/stage_a4/results/a4_g3_cpu_retry_results.json",
+        "research/multi-character-dialogue/EXPERIMENT_LEDGER.json (A4-G3-CPU-RETRY-001)",
+        "research/multi-character-dialogue/GOAL_REGISTRY.json (G3 current_measurement/unresolved/next_experiment)",
+        "research/multi-character-dialogue/RESEARCH_STATE.json (a4_attempt.cpu_retry)",
+        "research/multi-character-dialogue/LIVE_STATUS.json (g3_cpu_retry)",
+        "A3 trace provenance: stage_a3/data/realtime/realtime.jsonl sha256 747ba8166ea5745e87a892246b21999492fe48b2a00c9271aa851be431bcb6e2; metrics sha256 305d6b21a75e2f098d74402d544026a4712b3ac6b722175b6637726c600790af"
+      ],
+      "gpu_cu": 0,
+      "tokens": 0,
+      "model": "DeepSeek V4.1 Flash 1214",
+      "evaluator_model": "Gemini 4 Neon (high reasoning effort)",
+      "cycle": 3
+    },
+    {
+      "id": "cycle-45f1ac9e5be23fdff60b12888d0d2f30-4",
+      "date": "2026-12-22T10:28:30.772Z",
+      "goal_ids": [
+        "G3"
+      ],
+      "title": "Workflow v2 autonomous cycle 4",
+      "setup": "1) Recorded the primary failure (1h30m timeout, no result). 2) Downloaded and pinned Qwen/Qwen2.5-0.5B-Instruct revision 7ae557604adf67be50417f59c2c2f167def9a775 (apache-2.0; weights SHA-256 fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe; 988,097,824 bytes) into the local HF cache, then ran the trial offline on CPU with CUDA hidden. 3) Pre-registered six gates before execution in results/a4_g3_cpu_real_prereg.json. 4) Implemented scripts/a4_g3_cpu_real.py: a clock-driven policy harness with real TextIteratorStreamer token streaming, a real StoppingCriteria + threading.Event cooperative cancel checked at each decode step, incremental fail-closed complete-event JSON parsing, separate user_epoch/screen_epoch stale tags, user-reply screen-cancellation protection, and a 700ms display pacer. 5) Ran one bounded trial per policy with an identical 7-event schedule over 28s + 12s drain. 6) Added 7 pure unit tests for parser/gates and ran the full stage_a4 suite; wrote results JSON, raw trace JSONL and report; committed and pushed branch t3/g3-cpu-research-retry-1. No virtual time, assumed TTFT, assumed 0ms cancel ack, synthetic reply overlay, GPU, or paid API was used.",
+      "result": "Independent read-only audit of A4-G3-CPU-REAL-001 (commit 6c06357 on origin/t3/g3-cpu-research-retry-1, clean worktree, 0 canonical ledger edits, 0 GPU CU, $0 API). Verified real local Qwen/Qwen2.5-0.5B-Instruct (rev 7ae557604adf67be50417f59c2c2f167def9a775, Apache-2.0, model.safetensors 988,097,824 B, SHA-256 fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe), 32/32 stage_a4 unit tests pass (0.437s; 8 new + 6 prefetch + 18 rt), preregistration written at 19:16:21 before run 19:21:12-19:23:07 JST (105.33s perf_counter span across policies, ~6.1-6.8 decode tok/s), and bit-exact recomputation of durations, cancel-acks, display gaps, user-reply latencies, stale tags, parser outputs, and all 6 controller gates (G1-G6 PASS). A3_BLOCKING: 3 jobs, 5 displayed (3 screen, 2 user), 1/3 replied (17729.85ms), 5 stale_user / 5 stale_screen, 2 stalls >3200ms, 1 non-cancel parse failure. A4_PREFETCH: 4 jobs, 2 displayed (0 screen, 2 user), 1/3 replied (11593.63ms), 0 stale, 4 discarded stale events, 1 non-cancel parse failure. A4_STREAM_CANCEL_REPLAN: 5 jobs, 4 displayed (0 screen, 4 user), 2/3 replied (7821.02ms, 7594.83ms; median 7707.93ms), TTFT_event median 7700.01ms (first-token median 1069.41ms), 3 real cancel acks [96.49, 17.74, 41.75]ms (median 41.75ms, max 96.49ms), 3 screen events protected in-flight user replies / 0 screen cancels, 0 stale_user / 0 stale_screen, 1 discarded stale event, 0 gaps <250ms, 1 display stall of 17712.96ms, 0 non-cancel / 3 cancel-truncated parse failures, 0% strict schema compliance. Honest smoke trial passes audit (passed=true), but G3 is NOT achieved (achieved=false).",
+      "verdict": "PASSED_INDEPENDENT_EVAL",
+      "evidence": [
+        "research/multi-character-dialogue/stage_a4/results/a4_g3_cpu_real_prereg.json",
+        "research/multi-character-dialogue/stage_a4/results/a4_g3_cpu_real_results.json",
+        "research/multi-character-dialogue/stage_a4/results/a4_g3_cpu_real_trace.jsonl",
+        "research/multi-character-dialogue/stage_a4/A4_G3_CPU_REAL_REPORT.md",
+        "research/multi-character-dialogue/stage_a4/scripts/a4_g3_cpu_real.py",
+        "git commit 6c06357 on branch t3/g3-cpu-research-retry-1, pushed to origin; worktree clean; canonical ledgers untouched",
+        "Model revision 7ae557604adf67be50417f59c2c2f167def9a775; weights sha256 fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe; license apache-2.0"
+      ],
+      "gpu_cu": 0,
+      "tokens": 0,
+      "model": "DeepSeek V4.1 Flash 1214",
+      "evaluator_model": "Gemini 4 Neon (high reasoning effort)",
+      "cycle": 4
+    },
+    {
+      "id": "cycle-45f1ac9e5be23fdff60b12888d0d2f30-5",
+      "date": "2026-12-22T11:02:08.053Z",
+      "goal_ids": [
+        "G1"
+      ],
+      "title": "Workflow v2 autonomous cycle 5",
+      "setup": "Implemented a small tokenizer-vocabulary SchemaFsm constrained decoder via transformers LogitsProcessor (no outlines/xgrammar/lmformatenforcer present) with token-budget feasibility masking, exact six-field schema (speaker, kind, text, emotion, timing, reply_to), strict fail-closed incremental parser with no defaults/fragment recovery, and paired 24 contexts x 3 seeds x 2 arms CPU experiment on cached Qwen/Qwen2.5-0.5B-Instruct float32. Also imported A4-G3-CPU-REAL-001 artifacts and hardened its IncrementalJsonEventParser to exact schema with cancel/truncation failure accounting. Pre-registered before primary execution; disclosed 3-call development pilot and amended prereg before the registered primary run (max_new_tokens 104, 8 threads, shorter text guidance, budget-aware grammar closure).",
+      "result": "G1 (Natural Japanese Conversation): 0 new experiments or quality metrics produced (A3 baseline unchanged: Qwen2.5-14B judge overall 3.25 vs C_normal 3.50, human eval 0/blocked). Submitted cycle targeted G10 (A4-G10-CONSTRAINED-001) on CPU-only Qwen2.5-0.5B-Instruct (0 GPU CU, $0 paid API) and is itself incomplete: 3/144 raw rows at turn end (9/144 on disk with PID 10292 still running), no aggregated results JSON, no FAILCLOSED-002 results artifact, no report, and 18 uncommitted files on t3/g10-constrained-json-decoding. Independent read-only audit verified decoder feasibility PASS (all_checks_passed=true) and 44/44 stage_a4 unit tests PASS (12.26s). In the first 7 primary raw rows inspected: baseline 0/4 strict pass (0 events), constrained 3/3 strict pass (2 events each), but 2/3 constrained rows hit max_new_tokens=104 and forced mid-verb Japanese truncation ('を拾') while marked malformed_or_truncated=false, and 1/3 verbatim echoed the user's question.",
+      "verdict": "FAILED_INDEPENDENT_EVAL",
+      "evidence": [
+        "research/multi-character-dialogue/stage_a4/results/a4_g10_constrained_prereg.json (amended prereg registered 2026-12-22T19:54:25+09:00, discloses initial prereg and 3-call pilot)",
+        "research/multi-character-dialogue/stage_a4/results/a4_g10_decoder_feasibility.json",
+        "research/multi-character-dialogue/stage_a4/results/a4_g10_constrained_raw.jsonl (partial 3 rows only)",
+        "research/multi-character-dialogue/stage_a4/results/a4_g10_dev2_raw.jsonl (2-call smoke: constrained strict=true events=2, baseline strict=false events=0)",
+        "research/multi-character-dialogue/stage_a4/scripts/a4_g10_schema.py",
+        "research/multi-character-dialogue/stage_a4/scripts/a4_g10_constrained.py",
+        "research/multi-character-dialogue/stage_a4/scripts/a4_g10_failclosed.py"
+      ],
+      "gpu_cu": 0,
+      "tokens": 0,
+      "model": "opencode-go/deepseek-v4.1-flash (DeepSeek V4.1 Flash 1214)",
+      "evaluator_model": "Gemini 4 Neon (High)",
+      "cycle": 5
+    },
+    {
+      "id": "cycle-45f1ac9e5be23fdff60b12888d0d2f30-6",
+      "date": "2026-12-22T11:34:20.363Z",
+      "goal_ids": [
+        "G3"
+      ],
+      "title": "Workflow v2 autonomous cycle 6",
+      "setup": "Implemented nearest-rank p95/p99 (ceil-rank, monotone >= median), per-emitted/per-displayed schema validation counters that can fail G5, and pending-user priority guard in PolicyRun._set_desired for A4_PREFETCH and A4_STREAM_CANCEL_REPLAN including cancel-ack state, with regression tests. Built deterministic SimRun replay comparing A3_BLOCKING/A4_PREFETCH/A4_STREAM_CANCEL_REPLAN on identical 24-seed schedules (screen bursts, user interrupts, cancel-ack screen revisions, silence), pre-registered gates and bootstrap CIs (B=2000) before execution, then independently recomputed every metric read-only from raw JSONL. Added bounded CPU 002 pre-registration+runner reusing fixed harness with offline CPU model, fixed seed, prefill-proxy/decode/TTFT reporting, raw trace, and independent trace audit.",
+      "result": "Independent read-only audit of commit 114c8eac2ff75aea86a2cf9bb0b204931c5f77f3 (origin/t3/g3-paired-replay-benchmark, clean worktree, 19 files strictly under stage_a4/, 0 canonical ledger edits vs parent 62611a3, 0 GPU CU, $0 paid API, 44/44 unit tests pass in 0.580s). (1) A4-G3-HARNESS-FIX-001: all 3 prior harness defects fixed and verified by 13/13 regression tests (monotonic nearest-rank p95/p99, dynamic per-emitted/displayed schema_valid counters wired into G5, _set_desired pending-user priority guard). (2) A4-G3-PAIRED-REPLAY-001 (24 paired seeds x 3 policies = 72 runs, 7,309 trace rows): bit-exact deterministic trace and bootstrap CI (B=2000) reproduction, 0 raw-timestamp stale-tag mismatches, 0 metric/gate mismatches; honest FAILED_GATES_NEGATIVE_RESULT (G1/G2/G6 PASS; G3/G4/G5 FAIL). A4_STREAM_CANCEL_REPLAN reply latency P50/P95/P99 = 2946.08/4339.74/4581.16ms (vs A4_PREFETCH 9319.89/13447.75/15531.72ms, A3_BLOCKING 60153.10/82783.24/89429.51ms), 0 stale lines (vs blocking 768 stale_user/720 stale_screen), cancel-ack P95 133.37ms (231 acks), pause-to-start P95 128.07ms, 65 blocked screen overwrites, 79 protected in-flight user replies, 0 screen cancels of user replies; FAILs on unreplied user rate 21.67% (26/120 superseded by rapid next user turn) vs blocking 0.0%, display-gap P95 7220.0ms (>5000ms gate; P99 7840ms, max 8160ms, 85 stalls >3200ms), and settled screen-commentary starvation 56/60 (93.33%, only 4 screen lines displayed). (3) A4-G3-CPU-REAL-002 (offline local Qwen/Qwen2.5-0.5B-Instruct float32 CPU, fixed seed 20261222, 10 user + 10 screen events): verified genuine weights (model.safetensors 988,097,824 B, SHA-256 fdf756fa...) and 222.87s monotonic perf_counter span across 22 jobs with verbatim greedy cross-policy matches, 0 parser mismatches, 0 raw-timestamp stale mismatches; all_controller_gates_passed=false (G2 FAIL: stream 9/10 unreplied > blocking 8/10 despite latency 12831.50ms vs blocking 34284.33ms/prefetch 16041.28ms). Stream had 0 stale lines, 0 malformed emitted/displayed, 0 non-cancel parse failures (10 cancel-truncated), cancel-ack median 77.95ms (max 147.79ms, n=10), 9 protected user replies, 1 fresh screen line displayed, 57.98s max display gap, 0% strict schema, ~192ms/tok decode, first-token proxy median 1229.85ms, first-complete-event TTFT median 11851.18ms. G3 remains RESEARCHING (achieved=false).",
+      "verdict": "PASSED_INDEPENDENT_EVAL",
+      "evidence": [
+        "Harness defects fixed with regression tests in research/multi-character-dialogue/stage_a4/scripts/a4_g3_cpu_real.py and test_a4_g3_cpu_real.py: nearest-rank p95/p99 monotonic (p95([100,200])=200.0 vs old 100.0), per-emitted/per-displayed malformed counters can fail G5, _set_desired protects pending current-epoch user_reply from screen_commentary overwrite in both A4 policies including cancel-ack window.",
+        "Paired replay pre-registered before execution: results/a4_g3_paired_replay_prereg.json sha256 69be9e501771...; 24 paired seeds x 3 policies = 72 runs, 7309 raw trace rows; aggregate metrics and bootstrap CIs in results/a4_g3_paired_replay_results.json.",
+        "Paired replay result FAILED_GATES_NEGATIVE_RESULT: G1 PASS (stream stale user/screen/total 0 vs blocking stale_user 768), G2 PASS (0 actual overwrites/orphans; stream blocked 65, prefetch 116), G3 FAIL (stream unreplied rate 0.2167 > blocking 0.0 despite p50/p95 bounds passing), G4 FAIL (stream gap P95 7220ms > 5000ms; P99 7840, max 8160), G5 FAIL (stream settled screen starvation 56/60 = 0.9333; only 4 fresh screen commentary lines), G6 PASS (231 cancel acks, ack P95 133.37ms, pause P95 128.07ms, 79 protected in-flight replies, 0 screen cancels of user replies).",
+        "Paired replay latency: stream P50/P95/P99 = 2946.08/4339.74/4581.16 ms (CI95 P50 2752.50-3096.03) vs prefetch 9319.89/13447.75/15531.72 ms and blocking 60153.10/82783.24/89429.51 ms; paired stream-minus-prefetch P50 CI95 [-8305.59,-4004.68] ms.",
+        "Real CPU 002 (Qwen2.5-0.5B-Instruct, CPU float32, CUDA_VISIBLE_DEVICES='', HF offline/local_files_only, seed 20261222, 10 user + 10 screen events, 20:18:45-20:22:40 JST): stream 0 stale user/screen, 10 cancel acks median 77.95ms max 147.79ms, 0 malformed emitted/displayed, parse failures 10 cancel-truncated/0 non-cancel, 1 fresh screen commentary line displayed (screen pacing evaluable=true but n=1 weak), reply latency 12831.50ms (1/10 replied), prefill+first-token proxy median 1229.85ms, decode/token median 192.18ms, TTFT complete-event median 11851.18ms; G2 failed (stream unreplied 9 > blocking 8). Blocking 9 stale user lines, 0 fresh screen commentary, 0% strict schema.",
+        "Audits: a4_g3_paired_replay_audit.json audit_passed true (0 mismatches, gate booleans match, forbidden imports [], canonical ledgers untouched, tests pass); a4_g3_cpu_real_002_audit.json audit_passed true (85/85 checks, canonical ledgers untouched, tests pass, GPU/API zeros).",
+        "Branch t3/g3-paired-replay-benchmark pushed to origin; commit 114c8eac2ff75aea86a2cf9bb0b204931c5f77f3; working tree clean; no canonical ledger diffs vs origin/research/multi-character-dialogue."
+      ],
+      "gpu_cu": 0,
+      "tokens": 0,
+      "model": "DeepSeek V4.1 Flash 1214 (opencode-go/deepseek-v4.1-flash)",
+      "evaluator_model": "Gemini 4 Neon (High)",
+      "cycle": 6
+    },
+    {
+      "id": "cycle-45f1ac9e5be23fdff60b12888d0d2f30-7",
+      "date": "2026-12-22T12:20:39.003Z",
+      "goal_ids": [
+        "G10"
+      ],
+      "title": "Workflow v2 autonomous cycle 7",
+      "setup": "Pre-registered paired CPU structural mechanism test: 12 held-out contexts (g10_h002-g10_h013, disjoint from development pilot g10_h001), 2 seeds (101,202), 2 arms (unconstrained compact-schema prompt baseline vs SchemaFsm constrained decoding), 48 calls total, max_new_tokens=160 validated by tokenizer/FSM feasibility, float32 CPU offline cached Qwen/Qwen2.5-0.5B-Instruct revision 7ae557604adf67be50417f59c2c2f167def9a775, 8 threads, 30-min hard stop. Final prompt manifest with text/hashes/token counts recorded before execution; natural_completion = strict_schema_pass AND ended_with_eos AND grammar_final_state_done (constrained) AND NOT budget_forced_truncation. FAILCLOSED-002 replay over all 48 repaired raw rows plus G3 raw rows and targeted token-limit/mid-word-cut/malformed streams; truncation-vs-validity diagnostic reports per-event text endings for flagged truncations; independent read-only audit recomputes hashes, token counts, rates, gates, confusion matrices, tests, and provenance from raw JSONL.",
+      "result": "A4-G10-REPAIR-001 (48 paired CPU calls, Qwen2.5-0.5B-Instruct float32, max_new_tokens=160, 12 held-out contexts g10_h002-g10_h013 x 2 seeds [101,202], 1472.94s): Constrained SchemaFsm (n=24) strict_schema=24/24 (100.0%, Gate A PASS), natural_completion=7/24 (29.17%, Gate B FAIL <0.90), >=2 natural events=4/24 (16.67%, Gate C FAIL <0.90), malformed_or_truncation=0/24 (0.0%, Gate D PASS), zero_event=0/24 (0.0%, Gate E PASS), misclassified_truncations=0 (Gate F PASS), hit_max_new_tokens=9/24 (37.5%), ended_with_eos=false 9/24 (37.5%), budget_forced_truncation=17/24 (70.83%), grammar_final_state_done=15/24 (62.5%), 40/40 valid events (hist 1:12, 2:8, 3:4). Baseline (n=24) strict_schema=0/24 (all 24 code-fenced; 0/24 even if fences stripped), natural_completion=0/24, zero_event=24/24, hit_max_new_tokens=13/24 (54.17%). FAILCLOSED-002 (60 raw outputs: 12 G3 + 48 repair + synthetic streams): 0 malformed emissions, complete_event_counts_match_reparse=true, all_failclosed_checks_passed=true. Diagnostic: 30 flagged truncations (13 baseline + 17 constrained), 17 hidden by JSON closure, 0 misclassified natural successes. Unit tests: 47/47 passed.",
+      "verdict": "PASSED_INDEPENDENT_EVAL",
+      "evidence": [
+        "Pre-registration A4-G10-REPAIR-001 registered 2026-12-22T20:46:42+09:00 before model execution; prompt manifest SHA-256 ea713672377843826ab72611323fb975f0e49c5183407a7f36d0e6215738ebfe matches prereg and results; prompt text contains 5〜25字目安 and lacks old 20〜45字目安.",
+        "Raw JSONL contains 48 calls = 12 contexts g10_h002..g10_h013 x 2 seeds [101,202] x 2 arms, pairing_ok=true, no pilot g10_h001.",
+        "Constrained metrics: strict_schema_pass 24/24 (100%), natural_completion 7/24 (29.17%), >=2 natural events 4/24 (16.67%), zero_event 0/24, malformed_or_truncation 0/24, hit_max_new_tokens 9/24 (37.5%), ended_with_eos_false 9/24 (37.5%), budget_forced_truncation 17/24 (70.83%), grammar_final_state_done 15/24 (62.5%), misclassified_truncation_count 0, per-event validity 40/40 (100%).",
+        "Baseline metrics: strict_schema_pass 0/24 (0%), natural_completion 0/24, zero_event 24/24 (100%), malformed_or_truncation 24/24 (100%), hit_max_new_tokens 13/24 (54.17%), ended_with_eos_false 13/24 (54.17%), budget_forced_truncation 13/24 (54.17%).",
+        "Pre-registered gates: A strict schema (>=1.00) passed=1.00; B natural completion (>=0.90) failed=0.2917; C >=2 natural events (>=0.90) failed=0.1667; D malformed/truncation (<=0.02) passed=0.00; E zero-event (<=0.02) passed=0.00; F zero misclassified truncations (==0) passed=0. all_primary_gates_passed=false; achieved_claim=false.",
+        "FAILCLOSED-002 raw outputs checked 60 (12 G3 + 48 repair); malformed_emitted_events_total=0; complete_event_counts_match_reparse=true; truncation diagnostic hidden_by_json_closure_count=17 with per-event text endings (e.g., constrained g10_h002 seed101 tail 前を横切た, seed202 tail 子を追いか, g10_h004 seed101 event2 tail ないかドキ); no truncated call reported natural success.",
+        "Independent audit recomputed prompt hashes/token counts and rates from raw JSONL; no GPU used, paid_api_usd=0, canonical_ledger_edits=[], stage_a3_edits=[], 47/47 tests passed; branch t3/g10-cpu-repair-experiment pushed at d8390a2 (repair commit e5e0a00).",
+        "Run elapsed 1472.94s (within 30-min hard stop), complete_run=true, stopped_due_to_timebox=false; CPU float32, cached local model, offline, CUDA unavailable."
+      ],
+      "gpu_cu": 0.99,
+      "tokens": 0,
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "evaluator_model": "Gemini Neon (High reasoning effort)",
+      "cycle": 7
+    },
+    {
+      "id": "A4-E1-GPU-001",
+      "date": "2026-12-22",
+      "goal_ids": [
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6"
+      ],
+      "title": "A4-E1 fresh-context 3-method dialogue comparison on actual T4 GPU",
+      "setup": "T4 14.56GiB, Qwen3-8B 4bit float16 teacher, batch4 n_ctx8 offset200 max_new_tokens460; Qwen2.5-14B-Instruct 4bit judge; methods C_normal/D_A3/D_A4",
+      "result": "teacher completed 72 records (76,119 in/23,364 out, 1692.1s, ~13.8 tok/s); judge 24 dialogues completed (22,815 in/2,100 out); strict json C 24/24, D_A3 7/24, D_A4 18/24; visible spoken C96/D_A3 43/D_A4 46; judge overall C 3.50, D_A3 3.25, D_A4 3.25; joke_fresh C2.5, D_A3 2.125, D_A4 2.5; interaction C3.625, D_A3 3.25, D_A4 3.5; user explicit reply C0.5, D_A3 0.5, D_A4 0.167; example mimicry 0 all; T4 stopped; CU 1.29; balance 258.17->256.88",
+      "verdict": "GPU_ACTUAL_EXPERIMENT_COMPLETED_MIXED_NEGATIVE",
+      "evidence": [
+        "stage_a4/A4_E1_GPU_REPORT.md",
+        "stage_a4/results/a4_e1_metrics.json",
+        "stage_a4/data/e1_teacher.jsonl",
+        "stage_a4/data/e1_judge.jsonl"
+      ],
+      "gpu_cu": 1.29,
+      "tokens": 124398
+    },
+    {
+      "id": "cycle-45f1ac9e5be23fdff60b12888d0d2f30-8",
+      "date": "2026-12-22T12:43:56.646Z",
+      "goal_ids": [
+        "G1"
+      ],
+      "title": "Workflow v2 autonomous cycle 8",
+      "setup": "No-GPU, no-model-call artifacts: authored a locked judge rubric and preregistration excluding G10 SchemaFsm/one-shot multi-event evidence; generated a deterministic Fisher-Yates (seed 20261222) 48-item blind human sheet/key from fresh held-out contexts a3_c00400..a3_c00415 with method/context labels hidden and scores blank; implemented a deterministic screening auditor for semantic repetition, user echo, mid-utterance truncation, prompt-meta leakage and example mimicry with a preregistered taxonomy; added 7 unit tests and ran existing stage_a4 tests; committed and pushed branch t3/g1-natural-japanese-eval-prep (commits 55021dc, 7b69f22).",
+      "result": "G1 remains RESEARCHING (passed=false, achieved=false, achieved_claim=false). Zero GPU CU, $0 paid API, 0 model calls on branch t3/g1-natural-japanese-eval-prep (HEAD 7b69f22). Judge gate: unmeasured (false); Blind human gate: 0/48 dialogues filled, 0/48 scores filled (false, BLOCKED_GPU). Read-only tests verified: 31/31 PASS (test_g1_eval_prep 7/7, test_a4_prefetch 6/6, test_a4_rt 18/18). Diagnostic screening rates verified from g1_failure_audit.json (all g1_evidence=false): A3 realtime (n=81) rep 9.88%, adj-overlap 5.0%, user_echo 0/47, rec_trunc 44.19% (19/43), mimicry 0%; A2 baseline (n=642) mimicry 32.09% (206/642); A4-E1 partial (8 rows/32 utts) incomplete; excluded A4-G10-REPAIR-001 constrained (n=40) rep 45.0%, echo 9.52% (2/21), rec_trunc 70.83% (17/24), event_trunc 45.0%, meta 15.0%. Note: A3 continuous overall rep 0.0% is an artifact of a cross-condition interleaving bug (by_condition.D_continuous has 2.13% / 2 events). Sibling branch research/multi-character-dialogue (d64a2cc) separately completed an n_ctx=8 T4 A4-E1 pilot with negative judge results (C_normal 3.50 vs D_A3 3.25 vs D_A4 3.25; 0 human ratings).",
+      "verdict": "FAILED_INDEPENDENT_EVAL",
+      "evidence": [
+        "stage_a4/results/g1_preregistration.json: G1 status RESEARCHING, passed=false, achieved=false, achieved_claim=false; resource_gate.status=BLOCKED_GPU, gpu_used_this_turn=false, gpu_cu_spent_this_turn=0.0, paid_api_calls=0; G10 SchemaFsm/one-shot outputs excluded; fresh contexts offset=400 (a3_c00400-a3_c00415), events_per_call=1, no_schema_fsm=true, no_multi_event_oneshot=true",
+        "stage_a4/results/g1_judge_rubric.json: locked independent-judge rubric covering naturalness_jp, coherence, repetition, example_mimicry, user_reply_quality, incoherence_flag, meta_leakage_flag, overall_g1; blind_to_condition=true; deterministic decoding; paired bootstrap CI seed 20261222",
+        "stage_a4/human_eval/g1_human_rating_sheet.csv + key: 48 randomized slots (16 contexts x 3 conditions), method names and context IDs absent from sheet, all score cells blank, dialogue cells blank pending GPU outputs; key status BLOCKED_GPU_NO_G1_SINGLE_EVENT_OUTPUTS; sheet sha256 180a831a1c5412e49b9f80e1ecf025706eaf774552b5ec719b173d0dae086e8b",
+        "stage_a4/results/g1_rejection_taxonomy.json: preregistered screening-only taxonomy (example_mimicry, semantic_repetition, user_echo, mid_utterance_truncation, prompt_meta_leakage), achievement_claim_allowed=false",
+        "stage_a4/results/g1_failure_audit.json: evidence_role=DIAGNOSTIC_SCREENING_ONLY, achieved_claim=false, all corpora g1_evidence=false; A3 realtime 81 utterances repetition 9.88%, adjacent-high-overlap 5.0%, truncation-recovery 19/43 calls, 0 echo/meta/mimicry; A3 continuous 259 utterances 0 repetition overall, 74/96 raw-incomplete records; A2 baseline mimicry 32.09% (206/642); A4-E1 partial 8 rows/32 utterances not completed; A4-G10-REPAIR-001 constrained arm 40 events: repetition 45.0%, user_echo 9.52%, record truncation 70.83%, event truncation 45.0%, meta leakage 15.0% (excluded from G1 evidence)",
+        "Canonical ledgers and stage_a3 were not modified; branch t3/g1-natural-japanese-eval-prep pushed (HEAD 7b69f22)"
+      ],
+      "gpu_cu": 0.22,
+      "tokens": 0,
+      "model": "DeepSeek V4.1 Flash 1214 (opencode-go/deepseek-v4.1-flash)",
+      "evaluator_model": "Gemini 4 Neon (High)",
+      "cycle": 8
+    },
+    {
+      "id": "cycle-45f1ac9e5be23fdff60b12888d0d2f30-9",
+      "date": "2026-12-22T13:22:49.875Z",
+      "goal_ids": [
+        "G1"
+      ],
+      "title": "Workflow v2 autonomous cycle 9",
+      "setup": "CPU-only deterministic evaluation-substrate repair, diagnostic recomputation from raw A4-E1 JSONL, curated synthetic alignment seed dataset construction with taxonomy-based hard-negative filtering and SHA-256 provenance/leak checks, read-only ledger reconciliation, and read-only self-audit; no GPU, no model calls, no canonical ledger edits.",
+      "result": "Independent read-only audit of commit 3218f09 on origin/t3/g1-eval-fix-002 (clean worktree, 0 GPU CU, $0 paid API, 0 model calls, 0 canonical ledger edits; diff e2b33db..3218f09 touches only 26 files under stage_a4/). All 13 generated artifacts match disk, g1_self_audit.json, and git blob 3218f09 SHA-256 hashes identically with LF-only endings; 48/48 stage_a4 unit tests PASS (14.002s, exit 0, worktree clean post-run). G1-EVAL-FIX-002 verified: 16/16 unique explicitly authored contexts (g1_c001-g1_c016), 0 overlap with legacy offsets 0/200/400, blind sheet 48 rows / 16 unique context_summary / 0 method or context_id leaks / all dialogue & score cells blank / deterministic Fisher-Yates seed 20261222 (sheet sha256 fd4755400d753aa12b54c833de4d3426496eef1f06de2b0cc2a87be6f4b601c2); a3_continuous keyed by <method>:<cid> with top-level adjacent_pairs=227 (149 C_normal + 78 D_continuous), semantic_repetition_event_rate=0.007722 (2/259), D_continuous 2/94=0.021277 (1/78=0.012821, D_continuous:a3_c00005); a4_e1_teacher 72 records / 185 visible utterances / 0 repetition, mimicry, meta, echo. G1-DIAG-002 independently recomputed from raw E1 JSONL (72 teacher records: 76,119 in / 23,364 out = 99,483 tok; 24 judge records: 22,815 in / 2,100 out = 24,915 tok): strict JSON C 24/24 vs D_A3 7/24 vs D_A4 18/24; visible spoken 96 vs 43 vs 46; explicit user reply 3/6 vs 3/6 vs 1/6 (0.167); judge overall 3.50 vs 3.25 vs 3.25 (D_A4-C -0.25, bootstrap 95% CI [-0.75, +0.25], w/l/t 1/3/4; context_specific -0.625, CI [-1.25, -0.125]); judge user_reply null on 5/9 user-present dialogues (C 2/3, D_A3 1/3, D_A4 2/3). G1-DATA-001 verified: 32 accepted synthetic CC0-1.0 seeds (reply-first 16/16 on user turns, 128 unique utterances) + 10 hard negatives rejected across all 5 categories; independent unprefixed leak check (including memories) confirms 0 exact matches and 0 shared 8-grams vs held-out contexts and existing/G10 outputs, while flagging pre-training naturalness/A-first issues (independent human review still required). Read-only ledger reconciliation totals verified: GPU 14.19 CU used (271.07->256.88), 65.81 CU remaining, balance 256.88 CU; Tokens 4,099,547 measured (stage_a4 124,398), 995,900,453 remaining; 6 stale canonical rollups identified without editing canonical ledgers. G1 remains RESEARCHING (achieved=false, judge_gate_passed=false, human_gate_passed=false, human_ratings=0).",
+      "verdict": "PASSED_INDEPENDENT_EVAL",
+      "evidence": [
+        "Branch t3/g1-eval-fix-002 pushed to origin (commit 3218f09) off t3/g1-natural-japanese-eval-prep with A4-E1 data merge e2b33db; work diff touches only research/multi-character-dialogue/stage_a4 (0 canonical ledger edits).",
+        "stage_a4/results/g1_self_audit.json: eval_substrate_passed_self_audit=true, 32/32 checks, audit_role=SELF_AUDIT_NOT_INDEPENDENT, independent_audit_required=true, gpu_allowed_before_independent_audit=false; g1_decision judge_gate_passed=false, human_gate_passed=false, human_ratings=0, goal_status=RESEARCHING, achieved=false.",
+        "stage_a4/results/g1_failure_audit.json: a3_continuous top-level semantic_repetition_event_rate=0.007722 (2/259), adjacent_high_overlap_pair_rate=0.004405 (1/227); D_continuous by_condition 2/94=0.021277, adjacent 1/78=0.012821, example conversation_id='D_continuous:a3_c00005'; a4_e1_teacher=185 visible utterances, record_truncation=0.222222, repetition/meta/mimicry=0; all corpora g1_evidence=false.",
+        "stage_a4/human_eval/g1_human_scoring_key.json: n=48, condition_counts C_normal/D_A3/D_A4=16 each, fresh_contexts g1_c001–g1_c016, generator=g1_authored_contexts.py:make_g1_contexts, pairwise_distinct=true, zero_overlap_with_legacy_offsets_0_200_400=true, sheet_sha256=fd4755400d753aa12b54c833de4d3426496eef1f06de2b0cc2a87be6f4b601c2, method/context leaks=[], all_score_cells_blank=true, status=BLOCKED_GPU_NO_G1_SINGLE_EVENT_OUTPUTS, g1_a4_e1_status=BLOCKED_GPU.",
+        "stage_a4/results/g1_diag_e1.json: C_normal vs D_A3 vs D_A4 strict JSON 24/24 vs 7/24 vs 18/24; visible spoken 96 vs 43 vs 46; explicit user reply 3/6 vs 3/6 vs 1/6 (0.167); judge overall 3.50 vs 3.25 vs 3.25; D_A4-C normal overall paired diff -0.25 with 95% bootstrap CI [-0.75,+0.25] (includes 0), context_specific -0.625 CI [-1.25,-0.125]; judge user_reply null on 5/9 user-present dialogues; findings categorized prompt_schema (F1,F2,F5), judging_artifact (F3,F4), none_observed (F6); alternative_fix_contract preregistered.",
+        "stage_a4/results/g1_dataset_provenance.json: 32 accepted seeds (128 unique utterances, 8 contexts x 4 turns, mean 28.02 chars, max 37, all 4 events), 16/16 user records reply-first, 0 non-user reply_on_user; 10 hard negatives rejected with detected counts semantic_repetition=2, user_echo=2, fragmented_ending=3, example_mimicry=2, prompt_meta_leakage=2; leak check vs 1564 held-out context strings + 40 G10 one-shot outputs + 1580 existing G1/A3 outputs: 0 exact, 0 shared 8-grams, 0 context-id overlap, max bigram Jaccard 0.2381; license CC0-1.0 project-original synthetic, human_authored=false, independent_human_review=false (PENDING_INDEPENDENT_HUMAN_REVIEW).",
+        "stage_a4/results/g1_ledger_reconciliation.json: canonical ledgers untouched; GPU total 14.19/remaining 65.81/balance 256.88 match balance 271.07->256.88, explicit component sum 13.75 with 0.44 CU gap (pre-E1 0.36 explicit vs 0.80 balance-implied; stage_a4 implied total 2.09); tokens recomputed total 4,099,547 / remaining 995,900,453 / stage_a4 124,398; identified stale fields 6 (TOKEN_USAGE_LEDGER stage_a4_measured_tokens=0 vs 124398, RESEARCH_STATE 3,975,149 vs 4,099,547, LIVE_STATUS tokens same stale, RESEARCH_STATE GPU rollup stale); recommended workflow updates recorded, not applied.",
+        "Artifact hashes: g1_preregistration.json 091e44dd7c4f7bb3ea439830f7ff5750857796a325927f8ea7c417ab0dadc6df; g1_rejection_taxonomy.json ec43509bb3a305159e60a4205f91026be445694f7377470c3a65b03c206bb3cf; g1_failure_audit.json e0b9ca012392bf9ddbbf7747324f4081bde9e064db241735df061bf8e8817e1c; g1_diag_e1.json 7042444933b541adcba2474357d4a885820025c9d558444f1de95de9bb4cd623; g1_dataset_provenance.json 85ac6ecb3a7034d8cd24dac11bb844e3511296b2c74bf01808c3488dd3258586; g1_alignment_seeds.jsonl 3316ede891ac7c94b64345c02c19d124155dafcd39164e8253c842ff316fb969; g1_alignment_hard_negatives.jsonl 432f56f48dc4306df33ab0e12cc18c8641e4fc0ec7d467f9df8da1c66079b499; g1_ledger_reconciliation.json cffae33da94d063f91a2adc47f0dc32dddc98399e4b0be9ea7dc361f813cca04.",
+        "Reports: stage_a4/G1_EVAL_FIX_002_REPORT.md, stage_a4/G1_DIAG_002_REPORT.md, stage_a4/G1_DATA_001_REPORT.md; old G1_EVAL_PREP_REPORT.md marked SUPERSEDED."
+      ],
+      "gpu_cu": 0.56,
+      "tokens": 0,
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "evaluator_model": "Gemini Neon (High reasoning effort)",
+      "cycle": 9
+    },
+    {
+      "id": "cycle-45f1ac9e5be23fdff60b12888d0d2f30-10",
+      "date": "2026-12-22T13:42:04.450Z",
+      "goal_ids": [
+        "G1"
+      ],
+      "title": "Workflow v2 autonomous cycle 10",
+      "setup": "CPU-only read/recompute and deterministic artifact regeneration; merged prior t3/g1-eval-fix-002 G1 work into the work branch, then applied protocol/prereg reconciliation, source-data edits and parked-SFT provenance, new dedicated runner + rerank policy + independent evaluation contract scripts with regression tests; regenerated dataset, diag, failure audit, ledger reconciliation (read-only), independent-eval readiness status, and self-audit; verified 63/63 unit tests and 40/40 self-audit checks with canonical ledgers untouched; committed and pushed.",
+      "result": "Independent read-only audit of commit cc54909 (origin/t3/g1-eval-first-baseline, clean worktree C:/Users/junca/.t3/worktrees/engawa-dev/t3-4f40a8a6-e42b1211116c691a): 0 GPU CU, $0 paid API, 0 model calls, 0 canonical ledger edits; commit cc54909 modifies only the 23 listed files under stage_a4/ with LF-only endings; 16/16 self-audit artifact SHA-256 hashes match disk, g1_self_audit.json, report, and git blob cc54909 identically; 63/63 unit tests PASS (11.921s, exit 0, clean post-run status); 40/40 self-audit checks recompute identically. Prior hygiene/prose/AST/POSIX-path/413-string defects and G1-DATA-002 SFT parking are verified. However, independent code execution exposed 3 blocking defects in the new scripts: (1) g1_run_single_event.py does not actually implement the preregistered C_normal vs D_A3 vs D_A4 contrast (10/11 prompt lines identical; C_normal receives memories+relationship; D_A3/D_A4 have 0 turn history and 0 near-duplicate guard); (2) g1_eval_indep.py has silent false-pass/false-fail bugs in J4 (ignores screening_flags completely) and H2 (float 1.0 ratings with 100% mimicry pass H2=True/human_gate_passed=True; perfect D_A4 fails H2 if C_normal >10% rejected; CLI auto-sets human_frozen=True); (3) g1_rerank_policy.py explicit_reply_signal triggers on any single shared Japanese particle (e.g. 'の') and its tiebreak (-len) contradicts its own preregistration ('longer text'). 0 independent judge ratings and 0 human ratings exist; G1 remains RESEARCHING/achieved=false.",
+      "verdict": "FAILED_INDEPENDENT_EVAL",
+      "evidence": [
+        "Commit cc54909 pushed to origin/t3/g1-eval-first-baseline; merge base includes prior G1-EVAL-FIX-002 commit 3218f09.",
+        "g1_preregistration.json sha256 c013dd23250f1157111fdc67ec66eb2fe82ee9b11be75da30b5eac58c172752b; protocol_reconciliation status RECONCILED_BEFORE_EXECUTION; G1-A4-E1 events_per_call=1, no_schema_fsm=true, no_multi_event_oneshot=true, max_new_tokens_max=160, compute_dtype=float16.",
+        "g1_rerank_alt_preregistration.json sha256 bf688af602ffcd6b380a45f2a0173469141379087ef337ea8720f3c2c11203c1; separate_from_g1_a4_e1=true, K=4, near_duplicate_guard=0.80, no model calls/GPU.",
+        "g1_eval_indep_status.json sha256 c1abdcf5f01197407d7dbc518c53aeb4c711a0063b7e2353ee2a770eaef59ddf; status BLOCKED_NO_INDEPENDENT_JUDGE_OR_HUMAN_RATINGS, judge_gate_passed=false, human_gate_passed=false, goal_status RESEARCHING.",
+        "g1_dataset_provenance.json sha256 aecd1b5b097fa1f37f39849a13c46afdf871771e955ac9aec46cbc623929e80b; status PARKED_FOR_SFT_PENDING_INDEPENDENT_HUMAN_REVIEW, sft_blocked=true, 32 seeds/10 hard negatives, 104 utterances, first speakers A16/B16, event counts {2:8,3:8,4:16}, timing unique 33, 35 events with memory_ids, leak exact/8gram=0, max bigram Jaccard 0.2381, e1_teacher leak strings 413.",
+        "g1_self_audit.json sha256 6b982002a675cc0138451d53bde444307ec52d5e85f72e39fa51b79fcab73b31; 40/40 checks, failed_checks=[].",
+        "g1_ledger_reconciliation.json recompute summary: GPU total 14.19, remaining 65.81, balance 256.88, explicit component gap 0.44, tokens 4,099,547, remaining 995,900,453, stage_a4 tokens 124,398, canonical_ledgers_modified=false."
+      ],
+      "gpu_cu": 0.33,
+      "tokens": 0,
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "evaluator_model": "Gemini Neon (High)",
+      "cycle": 10
+    },
+    {
+      "id": "cycle-45f1ac9e5be23fdff60b12888d0d2f30-11",
+      "date": "2026-12-22T14:06:29.643Z",
+      "goal_ids": [
+        "G1"
+      ],
+      "title": "Workflow v2 autonomous cycle 11",
+      "setup": "CPU-only code patch, machine-checkable conformance contract, deterministic golden/adversarial fixtures, replay of saved negative outputs, full unit tests, SHA-256/LF validation. No GPU, no model calls, no paid API.",
+      "result": "Independent read-only audit of commit 6885d14033ead4d877b98ca0a519226f0ea65edc (branch t3/g1-protocol-conformance, clean worktree C:/Users/junca/.t3/worktrees/engawa-dev/t3-cee68343-db6712c0a067cb31, parent merge 040c38c): 0 GPU CU, $0 paid API, 0 model calls, 0 canonical ledger edits relative to 040c38c (15/15 changed files strictly under stage_a4/, 15/15 LF-only, 0 CRLF, disk==git blob 6885d14); 18/18 g1_self_audit.json and 7/7 g1_protocol_conformance_contract.json SHA-256 hashes match identically; 83/83 stage_a4 unit tests PASS (29.302s, exit 0, clean post-run worktree); 17/17 adversarial calibration checks, 42/42 self-audit checks, and ledger reconciliation (14.19 CU used / 65.81 remaining / 256.88 balance, 0.44 explicit-component gap, 4,099,547 measured tokens) recompute identically. All 3 prior blocking defects are fixed, but independent probes found 1 fail-open D_A4 duplicate rendering leak across 2 files plus H2/H3 edge cases and unpushed branch. G1 outputs=0, non-Qwen judge ratings=0, blind human ratings=0; G1 passed=false, achieved=false.",
+      "verdict": "FAILED_INDEPENDENT_EVAL",
+      "evidence": [
+        "Patch commit 6885d14033ead4d877b98ca0a519226f0ea65edc on branch t3/g1-protocol-conformance; 15 files changed, all under research/multi-character-dialogue/stage_a4/, 0 canonical ledger edits relative to parent 040c38c.",
+        "results/g1_adversarial_calibration.json: passed=true, failed_checks=[], gpu_used=false, model_calls=0, paid_api_calls=0, 17 checks covering turn0/1/2 prompts, 0.79/0.80/0.81 duplicate boundaries, screening failure, float/string ratings, blank rows, C_normal->10%-rejected non-penalty, rerank preconditions, answer-freeze CLI, saved negative replays.",
+        "results/g1_self_audit.json: 42 checks passed, gpu_allowed_before_independent_audit=false, audit_role=SELF_AUDIT_NOT_INDEPENDENT, goal_status=RESEARCHING, achieved_claim=false.",
+        "results/g1_eval_indep_status.json: BLOCKED_NO_INDEPENDENT_JUDGE_OR_HUMAN_RATINGS, judge_gate_passed=false, human_gate_passed=false, passed=false, achieved=false, paid_api_calls=0.",
+        "results/g1_rerank_alt_preregistration.json: max_total_calls_if_scaled=336, call accounting C_normal 48/D_A3 48/D_A4 48/D_RERANK_ALT 192, single_utterance_per_call=true, no_json_events_wrapper=true, no_schema_fsm=true.",
+        "GPU_RESOURCE_LEDGER/TOKEN_USAGE_LEDGER not modified by this branch; 0 GPU CU spent, $0 paid API, 0 model calls."
+      ],
+      "gpu_cu": 0.49,
+      "tokens": 0,
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "evaluator_model": "gemini-4-neon (high)",
+      "cycle": 11
+    },
+    {
+      "id": "cycle-45f1ac9e5be23fdff60b12888d0d2f30-12",
+      "date": "2026-12-22T14:23:05.817Z",
+      "goal_ids": [
+        "G1"
+      ],
+      "title": "Workflow v2 autonomous cycle 12",
+      "setup": "Added shared g1_visibility.py:visible_events_for_row() used by g1_run_single_event.render_blinded_dialogue() and g1_eval_prep.visible_events_for_row()/render_conversation(), with explicit sentinel check 'displayed_this_turn' in row and row['displayed_this_turn'] is not None so [] renders no assistant utterance and never falls back to parsed. In g1_eval_indep.apply_human_gates(): enforce binary {0,1} example_mimicry_0_1, compute combined per-rater rejection as naturalness<=2.0 or mimicry>=1.0, and make H3 item-aware via hidden-key metadata has_user_turn/user_turns (blank/N/A allowed on non-user items; user items still require numeric 1..5; unknown metadata fails closed). Added g1_eval_prep metadata emission, regression tests in test_g1_protocol_freeze.py (both renderers, mocked main() retry/suppression, stub-model 144-row E2E through judge/human contracts, H2/H3 edge cases), calibration checks, contract/self-audit/rerun-prereg hash updates, and verification/report artifacts.",
+      "result": "Independent read-only code-execution audit of commit 14a2ec146c437afff8f054ba90a70291f5a4ad82 (branch t3/g1-render-gate-fixes, worktree C:/Users/junca/.t3/worktrees/engawa-dev/t3-9c616205-9ae647b4174dd93b, pushed to origin/t3/g1-render-gate-fixes and origin/t3/g1-protocol-conformance): 0 GPU CU, 0 model calls, $0 paid API, 0 canonical ledger edits across 33fa42f..14a2ec1, c482f29..14a2ec1, and 040c38c..14a2ec1; 17/17 changed files strictly under research/multi-character-dialogue/stage_a4/, 17/17 LF-only (CR=0), byte-identical to git blob 14a2ec1, valid JSON/AST; clean worktree before and after read-only execution. All SHA-256 hashes match disk identically: 10/10 contract, 20/20 self-audit, 13/13 freeze-verification, 3/3 rerun-preregistration, and unchanged blind CSV sheet (fd475540...). Full stage_a4 unittest suite: 92/92 PASS (31.711s, exit 0, including 9/9 in test_g1_protocol_freeze.py). In-memory recomputations match stored artifacts identically: adversarial calibration 21/21 (failed_checks=[]), self-audit 42/42 (failed_checks=[]), eval_indep_status (BLOCKED_NO_INDEPENDENT_JUDGE_OR_HUMAN_RATINGS), and ledger reconciliation (14.19 CU used / 65.81 remaining / 256.88 balance, 0.44 explicit-component gap, 4,099,547 measured tokens). Both prior blocking defects (D_A4 render leak and H2/H3 edge cases) are verified closed by direct adversarial execution probes with zero new blocking defects. Goal G1 remains RESEARCHING (achieved=false): 0 G1 single-event outputs, 0 non-Qwen judge ratings, 0 blind human ratings.",
+      "verdict": "PASSED_INDEPENDENT_EVAL",
+      "evidence": [
+        "g1_visibility.py implements explicit check 'displayed_this_turn' in row and row['displayed_this_turn'] is not None; both renderers use the same function (identity asserted in tests/calibration).",
+        "test_g1_protocol_freeze.py proves D_A4 displayed_this_turn=[] with non-empty parsed renders no assistant utterance in both renderers; mocked main() suppresses unresolved duplicates (2 retries, 2 unresolved turns for n_ctx=1) and keeps hidden text out of later D_A4 history prompts.",
+        "144-row stub-model E2E via main() produces 32 suppressed unresolved D_A4 duplicates (64 guard rejections); both blind renderers agree, judge J1-J5 fixture passes, item-aware human H1-H3 fixture passes.",
+        "H2 split 2-rater rejection (one naturalness, one mimicry) now counts 2 rejecting raters and fails H2; example_mimicry_0_1=0.5 rejected; H3 allows blank/N/A/absent user_reply_quality on non-user metadata items but rejects blank/N/A/missing on user items and fails closed on unknown metadata.",
+        "g1_protocol_freeze_verification.json records 0 GPU CU, 0 model calls, $0 paid API, goal_status=RESEARCHING, passed=false, achieved=false, achieved_claim=false, g1_evidence=false, independent_audit_completed=false, gpu_spend_authorized=false.",
+        "g1_a4_e1_rerun_preregistration.json remains PREREGISTERED_PENDING_EXPLICIT_AUTHORIZATION with explicit_authorization_granted=false and updated runner/visibility/eval-prep hashes; old G1-PROTOCOL-REAUDIT-001 PASS_WITH_CAVEATS is marked superseded (applied only to commit 6885d14).",
+        "Committed 14a2ec1 and pushed to origin/t3/g1-render-gate-fixes and origin/t3/g1-protocol-conformance (c482f29..14a2ec1)."
+      ],
+      "gpu_cu": 0.22,
+      "tokens": 0,
+      "model": "DeepSeek V4.1 Flash 1214 (opencode-go/deepseek-v4.1-flash)",
+      "evaluator_model": "Gemini 4 Neon (High)",
+      "cycle": 12
+    },
+    {
+      "id": "cycle-79ddad7923f7ceda76e87f89b30306d2-1",
+      "date": "2026-12-22T15:00:37.630Z",
+      "goal_ids": [
+        "G18"
+      ],
+      "title": "Workflow v2 autonomous cycle 1",
+      "setup": "Pre-registered gates before running (stage_a4/results/g18_cpu_feasibility_prereg.json). Recorded primary failure reason (turn stopped after 15m; primary branch commit b75f370 had CPU Qwen2.5-0.5B smoke prefill 11.85/13.19s > 8s timeout, 0 tokens) and alternative method. Loaded only local tokenizers (Qwen/Qwen3-8B and Qwen/Qwen2.5-0.5B-Instruct) and read-only e1_teacher.jsonl/e1_teacher.summary.json with SHA-256 checks. Computed decode-only projections at measured 13.81 tok/s for 72 E1 outputs and caps 24/48/64/96/128; built 1,296-row token matrix over 2 tokenizers x 12 scenarios x 2 modes x 3 formats x n=2/3/4 x 3 length profiles; computed required throughput; simulated display scheduling at 13.81/30/50/100 tok/s. Ran script twice in-process for determinism and added 7 CPU tests. No GPU/Colab/model inference/paid API. Commit da9be40 pushed to origin/t3/g18-cpu-research-retry; canonical ledgers untouched.",
+      "result": "Verified CPU-only feasibility audit (commit da9be40 on origin/t3/g18-cpu-research-retry; 0 GPU CU, $0 paid API). Provenance verified: e1_teacher.jsonl (sha256 54aef6f9...17f7, 72 records, 76,119 in / 23,364 out tokens, range 136-460, P50 335.5, P95 460) and e1_teacher.summary.json (sha256 48601dd0...4715, total_seconds 1692.1 incl. 245.8s load -> 13.8077 tok/s; record_seconds 1445.852s -> 16.1593 tok/s). Baseline decode-only capacity: 41 tok/3s, 13 tok/1s; E1 projected decode-only P50 24,298.05ms, P95 33,314.76ms, min 9,849.58ms, 0% <=3s/2s; caps 24..128 truncate 100% of E1 outputs. Synthetic 1,296-row tokenizer matrix (Qwen3-8B & Qwen2.5-0.5B-Instruct): output means custom 40.111 (P95 76), ndjson 56.556 (P95 97), json_min 57.556 (P95 97); P3 format order failed honestly at n=4 (6 violations, ndjson==json_min). Required decode-only throughput: synthetic full P95<=3s min/P50/max 5.67/17.0/32.33 tok/s (0.41x-2.34x), first P50<=1s 8.0/19.0/29.0 tok/s; actual E1 outputs 45.3-153.3 tok/s (3.28x-11.1x). Display pacing simulation (medium custom duo): 13.81 tok/s gaps 724-869ms (0.0 in 150-600ms band) vs 1.0 at 30/50/100 tok/s. Tests independently verified read-only: 7/7 new (incl. deterministic rebuild sha256 2ff08d18...) + 40/40 existing stage_a4 = 47/47 PASS. Primary b75f370 CPU smoke failure independently verified (SMOKE_FAILED, prefill 11.85s/13.19s > 8s timeout, 0 tokens). Budget within tolerance: canonical GPU_RESOURCE_LEDGER 16.01/80 CU used, 63.99 remaining, Colab balance 255.06 CU (>=30 reserve), 4,099,547/1B measured tokens, $0 paid API. Real GPU latency/quality/interrupt/human metrics remain unmeasured.",
+      "verdict": "PASSED_INDEPENDENT_EVAL",
+      "evidence": [
+        "stage_a4/results/g18_cpu_feasibility_prereg.json (pre-registered before run; sha256 recorded in results)",
+        "stage_a4/results/g18_cpu_feasibility_results.json (full metrics, 1,296-row token matrix summary, 54-config required throughput, display simulation, predictions, primary_failure and alternative_method)",
+        "stage_a4/G18_CPU_RETRY_REPORT.md (failure reason, alternative method, metrics, evidence boundary, next step)",
+        "A4-E1 provenance: e1_teacher.jsonl sha256 54aef6f950d937fb63eeaddd433fc014541ebc0b1c2fb6dbd68549722b0717f7, 72 records, 23,364 output tokens, official 1692.1s -> 13.8077 tok/s",
+        "Commit da9be40 on origin/t3/g18-cpu-research-retry; working tree clean; no canonical ledger edits",
+        "No GPU/Colab/network/model inference/paid API used; paid_api_usd=0"
+      ],
+      "gpu_cu": 0,
+      "tokens": 0,
+      "model": "DeepSeek V4.1 Flash 1214",
+      "evaluator_model": "Gemini 4 Neon (High)",
+      "cycle": 1
+    },
+    {
+      "id": "cycle-79ddad7923f7ceda76e87f89b30306d2-2",
+      "date": "2026-12-22T15:21:51.257Z",
+      "goal_ids": [
+        "G18"
+      ],
+      "title": "Workflow v2 autonomous cycle 2",
+      "setup": "CPU-only preflight: (1) removed the extra system-side FORMAT_INSTRUCTIONS append for ndjson/custom in a4_latency_core.build_prompt(), keeping one format block in the user turn for all three formats and leaving json_min text unchanged; (2) added prompt-construction unit tests for format-once across all formats/modes/caps, deterministic token-proxy token-count regression, and cap/format/mode equalization; (3) wrote a4_g18_e0_preflight.py to audit the full 1,440-config matrix, reconstruct the legacy duplicate prompt only for before/after accounting, and measure real prompt tokens with local Qwen3-8B and Qwen2.5-0.5B-Instruct tokenizer snapshots with local_files_only=True (no model weights, no network); (4) wrote reconcile_g18_gpu_ledger.py to read stage A2/A3 ledgers, GPU_RESOURCE_LEDGER.json, stage_a4/logs/cu_usage_log.jsonl, GPU_ACQUISITION.json and CURRENT_EXPERIMENT.md read-only and separate owned stage spend, omitted 0.44 CU log entry, unowned concurrent drift, and G18 dedicated spend; (5) added tests for reconciliation and tokenizer-cache-free preflight, then ran full unittest discovery. No GPU/Colab/API calls.",
+      "result": "Independently verified read-only CPU-only E0 preflight (commit 472988c65463b8bb56a75040364a11fe2d5fd912 on origin/t3/g18-conversation-latency; clean worktree; 0 GPU CU, $0 paid API). Exact in-memory rebuild matched both committed JSON artifacts field-for-field (except timestamp) and all 6 source SHA-256 hashes + reconciliation SHA-256 (60a223e7...05ac). Stage A4 suite: 46/46 PASS (40 pre-existing + 6 new). Prompt matrix: 12 scenarios x 2 modes x 3 formats x 4 utterance counts x 5 caps = 1,440 cap configs (288 prompt keys, prompt_matrix_sha256=9b4ba81b1366adc268d76b29be536ab7ed7cc6382b9abf88d7ff1bafaee567ad); FORMAT_INSTRUCTIONS now appears once (user turn only) and system prompt is identical across all formats/modes. Local-only tokenizers (no weights/network) verified exact prompt-token deltas (legacy minus fixed): Qwen3-8B ndjson=114 (593.25->479.25), custom=120 (605.25->485.25), json_min=0 (492.25), fixed system=145; Qwen2.5-0.5B-Instruct ndjson=114 (589.25->475.25), custom=120 (601.25->481.25), json_min=0 (488.25), fixed system=141. CU reconciliation verified on branch base (ba99368): owned cumulative 14.19 CU (7.89 A2 + 4.21 A3 + 0.36 A4-E1 attempt + 0.44 omitted workflow-v2 cycle-1 G3 log entry + 1.29 A4-E1 GPU; A4 owned=2.09), unowned concurrent drift 1.82 CU at 255.06 balance / 16.01 account total (confirmed against live engawa-multi-character-dialogue GPU_RESOURCE_LEDGER.json), G18 dedicated spend 0.00 CU, room 65.81 CU owned-only / 63.99 CU account-side (80 CU cap, 30 CU reserve ok). G18 remains NOT ACHIEVED: E1-E4 not run; zero real OSS owned-GPU request-start->all-utterance P50/P95, first-meaningful P50, interrupt <=100ms, failure/truncation/filler rates, or quality metrics exist.",
+      "verdict": "PASSED_INDEPENDENT_EVAL",
+      "evidence": [
+        "Commit 472988c65463b8bb56a75040364a11fe2d5fd912 on branch t3/g18-conversation-latency pushed to origin; working tree clean; 8 changed files all under research/multi-character-dialogue/stage_a4/; canonical ledgers and prior artifacts unmodified.",
+        "research/multi-character-dialogue/stage_a4/results/g18_e0_preflight.json: E0 matrix 1,440 configs, prompt_matrix_sha256=9b4ba81b1366adc268d76b29be536ab7ed7cc6382b9abf88d7ff1bafaee567ad; all checks true; actual tokenizer counts from local-only tokenizers (no model weights loaded): Qwen3-8B fixed total mean json_min=492.25, ndjson=479.25 (legacy 593.25, delta 114), custom=485.25 (legacy 605.25, delta 120); Qwen2.5-0.5B fixed total mean json_min=488.25, ndjson=475.25 (legacy 589.25, delta 114), custom=481.25 (legacy 601.25, delta 120); fixed system tokens equal across formats/modes (Qwen3 145, Qwen2.5 141).",
+        "research/multi-character-dialogue/stage_a4/results/g18_gpu_cu_reconciliation.json: owned components 7.89 + 4.21 + 0.36 + 0.44 + 1.29 = 14.19 CU; naive named-field sum 13.75 + omitted 0.44 workflow-v2 cycle1 G3 log entry = 14.19; observations show unowned drift 0.00 (21:33 ledger balance 256.88), 1.48 (23:05 GPU_ACQUISITION balance 255.40 active 1 unowned), 1.60 (23:14 CURRENT_EXPERIMENT 15.79), 1.82 (task-supplied latest snapshot 255.06 / account 16.01, not re-probed due GPU/Colab disabled); G18 dedicated spend 0.00 CU; owned room 65.81 CU, account-side room 63.99 CU; reserve_ok=true; paid_api 0/$0; canonical_ledgers_modified=false.",
+        "research/multi-character-dialogue/stage_a4/G18_E0_CPU_PREFLIGHT.md: report explicitly states E0 complete, G18 not achieved, no GPU run, no bulk dialogue generation, and next E1 micro-screen constraints.",
+        "Prior honest negative results and staged artifacts on other branches were not overwritten; no new GPU spend or paid API calls were made."
+      ],
+      "gpu_cu": 0,
+      "tokens": 0,
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "evaluator_model": "Gemini Neon (High)",
+      "cycle": 2
+    },
+    {
+      "id": "cycle-79ddad7923f7ceda76e87f89b30306d2-3",
+      "date": "2026-12-22T15:34:36.643Z",
+      "goal_ids": [
+        "G18"
+      ],
+      "title": "Workflow v2 autonomous cycle 3",
+      "setup": "Read-only ledger reconciliation with owned components derived from stage A2/A3 ledgers + stage-A4 CU log + stage_a4_gpu balance delta; cross-format tokenizer system-token equality check per (tokenizer, scenario, mode, n_utterances); staged G18 runner/preregistration integrated with existing judge upload/analyzer hooks; unit tests with temp mutated ledger copies.",
+      "result": "Independently verified read-only CPU-only prerequisite cycle on t3/g18-conversation-speed (origin/t3/g18-conversation-speed == 418287c3b6a5a2bb9a7f7e5f68893db4db86f17f; commits 8bdf79f + 418287c on base 9841de5; clean worktree; 25 files changed under research/multi-character-dialogue/; 0 canonical ledgers modified; 0 GPU CU / $0 paid API). Independent test runs (python -B): stage_a4 69/69 PASS, stage_a3 6/6 PASS, MCD 14/14 PASS; py_compile OK on all 9 modified/added scripts. Exact in-memory rebuilds of g18_gpu_cu_reconciliation.json (schema v2, sha256 564f7d7d...8e7, 9/9 checks PASS) and g18_e0_preflight.json (prompt_matrix_sha256 9b4ba81b...567ad, all checks PASS) matched committed JSONs field-for-field excluding generated_at_jst; all 6 source_sha256 hashes and g18_staged_preregistration.json sha256 (3f055677...2a66) matched. Verified against LIVE research/multi-character-dialogue GPU_RESOURCE_LEDGER.json (usage.total_used_cu=16.01 with 1.82 unowned drift): reconcile_g18_gpu_ledger.py passed 9/9 checks both with and without --latest-balance. Owned cumulative 14.19 CU (balance chain 271.07->256.88), account-side 16.01 CU (1.82 unowned drift, balance 255.06 >= 30 reserve), G18 dedicated spend 0.00 CU, cap room 65.81 owned / 63.99 account-side vs 80 CU cap, measured tokens 4,099,547 / 1,000,000,000. Tokenizer cross-format equality verified: 192/192 groups x 3 formats, 0 mismatches (Qwen3-8B fixed system=145, deltas ndjson 114/custom 120/json_min 0; Qwen2.5-0.5B-Instruct fixed system=141, deltas ndjson 114/custom 120/json_min 0). No real owned-GPU latency/quality run executed (first_meaningful P50, full request-start->all-utterance P95, display gap, interrupt ms, failure rates, and quality all unmeasured); G18 remains NOT ACHIEVED.",
+      "verdict": "PASSED_INDEPENDENT_EVAL",
+      "evidence": [
+        "git commits 8bdf79f and 418287c pushed to origin/t3/g18-conversation-speed",
+        "stage_a4/results/g18_gpu_cu_reconciliation.json: schema v2, owned_cumulative_cu=14.19, owned_final_balance_cu=256.88, ledger_reported_total_used_cu=14.19, unowned_drift_latest=1.82, account_side_latest=16.01, 9/9 checks passed",
+        "stage_a4/scripts/test_g18_e0_preflight.py: tests owned 14.19 validation with temp ledger usage.total_used_cu=16.01 + 1.82 drift folded in, unexplained drift rejection, and cross-format tokenizer equality vs per-format min==max",
+        "stage_a4/results/g18_e0_preflight.json: all_available_checks_passed=true; tokenizer_system_cross_format_check groups_checked=192, formats_per_group=3, mismatch_count=0; Qwen3-8B and Qwen2.5 deltas ndjson 114/custom 120/json_min 0",
+        "Canonical ledgers GPU_RESOURCE_LEDGER.json, GOAL_REGISTRY.json, EXPERIMENT_LEDGER.json, TOKEN_USAGE_LEDGER.json were not modified; no Colab/GPU calls made"
+      ],
+      "gpu_cu": 0,
+      "tokens": 0,
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "evaluator_model": "Gemini 4 Neon (High)",
+      "cycle": 3
+    },
+    {
+      "id": "cycle-79ddad7923f7ceda76e87f89b30306d2-4",
+      "date": "2026-12-22T15:41:36.716Z",
+      "goal_ids": [
+        "G18"
+      ],
+      "title": "Workflow v2 autonomous cycle 4",
+      "setup": "CPU-only branch merge, invariant verification, read-only ledger reconciliation hardening, and unit/regression tests. No GPU allocation, no model inference, no paid API, no static dialogue generation.",
+      "result": "Read-only independent verification of t3/g18-conversation-speed-1 (f85709d14287446b697b4e61f937dbf4c95402da == origin/t3/g18-conversation-speed-1, merge 705ab1d over 027060a + 418287c): clean worktree; 0 canonical ledger edits; frozen g18_staged_preregistration.json SHA-256 verified (3f0556773a81c0d8b55000e932c559bcb969be48bd800f56cd17f9cf866e2a66); 91/91 unit tests PASS (stage_a4 71/71, stage_a3 6/6, MCD 14/14); all 12 stage_a4 scripts compile cleanly; GPU CU reconciliation passes 9/9 checks on both branch snapshot (exact field-for-field rebuild match) and live research/multi-character-dialogue root with and without --latest-balance. Budget within limits: 14.19 CU owned (65.81 room vs 80 CU cap), 16.01 CU ledger account-side (255.06 balance; live scout 253.53 / 17.54 account-side / 3.35 unowned drift >= 30 reserve), 0.00 CU G18 spend, 4,099,547 / 1,000,000,000 measured tokens, $0 paid API. Real owned-GPU OSS latency/quality measurements remain uncollected (first-meaningful P50, full-generation P95, display gap, interrupt<=100ms, failure/truncation/filler rates, blind quality review all unverified), so G18 achieved=false.",
+      "verdict": "PASSED_INDEPENDENT_EVAL",
+      "evidence": [
+        "Frozen preregistration SHA-256 verified: 3f0556773a81c0d8b55000e932c559bcb969be48bd800f56cd17f9cf866e2a66.",
+        "Merge commit 705ab1d integrates 418287c onto 027060a; work branch t3/g18-conversation-speed-1 pushed to origin.",
+        "Canonical ledgers (GOAL_REGISTRY.json, EXPERIMENT_LEDGER.json, GPU_RESOURCE_LEDGER.json, TOKEN_USAGE_LEDGER.json) have zero diff from HEAD and were not edited.",
+        "read-only reconciliation still reports owned cumulative 14.19 CU, unowned drift 1.82 CU at supplied latest snapshot, G18 dedicated spend 0.00 CU, paid API 0 calls/$0, and all 9 arithmetic checks passing.",
+        "No real owned-GPU OSS measurement exists this cycle, so first-meaningful P50<=1s, full P95<=3s, display gap 0.15-0.60s, interrupt<=100ms, and quality gates remain unverified."
+      ],
+      "gpu_cu": 0,
+      "tokens": 0,
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "evaluator_model": "Gemini Neon (High)",
+      "cycle": 4
+    },
+    {
+      "id": "cycle-79ddad7923f7ceda76e87f89b30306d2-5",
+      "date": "2026-12-22T15:55:34.215Z",
+      "goal_ids": [
+        "G18"
+      ],
+      "title": "Workflow v2 autonomous cycle 5",
+      "setup": "CPU-only git promotion (fast-forward to f85709d), code audit of run_a4_g18_staged.py/g18_staged.py against frozen preregistration, targeted fixes with fake-engine unit/regression tests and full suite verification. No GPU, no Colab, no model load, no paid API, no canonical ledger edits.",
+      "result": "Read-only independent audit of t3/g18-conversation-speed-2 (a43b63d64b6f23f332b6479c9a3fff1183c5531d == origin/t3/g18-conversation-speed-2, parent f85709d14287446b697b4e61f937dbf4c95402da): clean worktree; 0 canonical ledger edits; frozen g18_staged_preregistration.json SHA-256 verified (3f0556773a81c0d8b55000e932c559bcb969be48bd800f56cd17f9cf866e2a66); 97/97 unit tests PASS (test_g18_staged 26/26, test_a4_latency 19/19, test_a4_prefetch 6/6, test_a4_rt 18/18, test_g18_e0_preflight 8/8, test_a3_engine 6/6, test_mcd 14/14); all 27 stage_a4 Python scripts compile cleanly; --stage plan verified (screen 34 [2 smoke+32 gate], fallback 34/34, expand 150, E2 56). Budget within tolerances: 0.00 CU spent this cycle, 16.01 CU ledger cumulative (63.99 room vs 80 CU cap, 255.06 balance; live scout 253.53 balance / 17.54 account-side cumulative >= 30 CU reserve), 4,099,547 / 1,000,000,000 measured tokens, $0 paid API. Zero real owned-GPU OSS latency/quality measurements exist for G18 (first-meaningful P50, full-generation P95, display gap, interrupt<=100ms, failure/truncation/filler rates, blind human quality review all unmeasured), so achieved=false.",
+      "verdict": "PASSED_INDEPENDENT_EVAL",
+      "evidence": [
+        "Committed a43b63d on t3/g18-conversation-speed-2 and pushed to origin/t3/g18-conversation-speed-2 (fast-forward included f85709d).",
+        "Frozen preregistration stage_a4/results/g18_staged_preregistration.json unchanged; SHA-256 3f0556773a81c0d8b55000e932c559bcb969be48bd800f56cd17f9cf866e2a66 verified by Get-FileHash and --stage plan.",
+        "Canonical ledgers GOAL_REGISTRY.json, EXPERIMENT_LEDGER.json, GPU_RESOURCE_LEDGER.json, TOKEN_USAGE_LEDGER.json not modified (git diff empty).",
+        "Audit found run_a4_e2_bench rows use labels A_serial/B_batch/C_prefetch/D_stream/E_stream_cancel/F_stream_selective/G_variable_prefetch while frozen E2 plan/gates expect A..G; staged run_e2 now normalizes e2_method and preserves e2_method_label; fake-engine 56-row E2 now evaluates PASS with winner G and 8-item blind packet (previously INCOMPLETE).",
+        "Resume tests prove screen early-stop at n=16 now stays at 16 gate rows (new_requests=0) and expand cap-24 early-stop stays at 30 rows instead of continuing to higher caps.",
+        "Smoke soft-failure test proves VERDICT SMOKE_FAILED with 0 gate requests when smoke has failure=true without error/timeout.",
+        "Exception test proves uncaught gate exceptions record full_generation_ms elapsed time and failure=true, preventing P95 survivorship bias.",
+        "G18_CPU_HARDENING_20261223.md documents scope, fixes, tests, and honest no-GPU boundary."
+      ],
+      "gpu_cu": 0,
+      "tokens": 0,
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "evaluator_model": "Gemini 4 Neon (High)",
+      "cycle": 5
+    },
+    {
+      "id": "cycle-79ddad7923f7ceda76e87f89b30306d2-6",
+      "date": "2026-12-22T16:36:03.928Z",
+      "goal_ids": [
+        "G18"
+      ],
+      "title": "Workflow v2 autonomous cycle 6",
+      "setup": "Pre-registered A4-G18-CPU-MICRO-001 (prereg sha256 61294afc57d688770a5bd89b63982481e0ba681bdb3f0a3b5e977f1053ca5f9c) written before execution. Ran existing token-by-token HFStreamEngine with local Qwen/Qwen2.5-0.5B-Instruct snapshot 7ae557604adf67be50417f59c2c2f167def9a775 on CPU float32, greedy temperature=0.0/top_p=1.0, non-thinking, no 4-bit, no prefix cache, HF_HUB_OFFLINE=1/TRANSFORMERS_OFFLINE=1. Frozen requests: scenarios lat_001 (duo) and lat_002 (single with user question) x formats custom/ndjson/json_min at cap48, plus custom cap24 for each scenario; timeout_s=120; wall_budget_s=420. Measurements include prefill, decode compute/tok/s, first meaningful utterance, full generation, strict parser validity/success, truncation/hit-cap, display-schedule gap and quality heuristics. No fake JSON closure; achieved_claim and research_evidence are hard-coded false.",
+      "result": "A4-G18-CPU-MICRO-001 (Qwen/Qwen2.5-0.5B-Instruct CPU float32, offline, greedy, timeout_s=120, wall_budget_s=420): 8/8 rows completed in 416.27s wall (load 50.88s, sum of row full_generation_ms 364.95s), 0 timeouts, 0 unhandled errors, 269 total output tokens (mean 33.62). Prefill P50/P95 13,560.49/20,382.22ms (range 8,192.02-21,624.59ms), decode compute P50 28,048.11ms, decode throughput 0.57-1.62 tok/s (P50 1.155). Strict success 1/8 (12.5%; custom 0/4, ndjson 0/2, json_min 1/2), failures 7/8 (87.5%), hit_cap/truncated 5/8, EOS 3/8, early_stop 0/8, fake JSON closure 0/8. First meaningful present on 1/8 row (r06) at 52,746.55ms; full-generation P50/P95 41,112.05/71,251.70ms (range 23,965.70-75,119.70ms); 0/8 rows met first-meaningful<=1s or full<=3s; effective quality 0/8 (sole strict success r06 echoed the user question verbatim and emitted speaker B in single mode). Predictions P1/P2a/P2b/P3/P4 all passed. Budget: 0.00 CU GPU, $0 paid API; canonical ledger 16.01/80 CU used (63.99 remaining, ledger balance 255.06 CU; live GPU_ACQUISITION.json 252.44 CU >= 30 CU reserve, WAITING_SESSION_SLOT due to unowned engawa-a6-gpu), 4,099,547/1,000,000,000 measured tokens.",
+      "verdict": "PASSED_INDEPENDENT_EVAL",
+      "evidence": [
+        "research/multi-character-dialogue/stage_a4/G18_CPU_MICRO_REPORT.md records 15m primary failure, 8s-vs-prefill diagnosis, alternative method, model state and boundary.",
+        "research/multi-character-dialogue/stage_a4/results/g18_cpu_micro_prereg.json: frozen prereg before run (sha256 61294afc57d688770a5bd89b63982481e0ba681bdb3f0a3b5e977f1053ca5f9c).",
+        "research/multi-character-dialogue/stage_a4/results/g18_cpu_micro_results.json: complete 8/8, 0 timeouts, 0 errors, 1/8 strict success (r06 repeated user-question echo), 5/8 hit_cap/truncated, prefill P50 13,560.49ms, decode tok/s range 0.57-1.62, full generation P50/P95 41,112.05/71,251.70ms.",
+        "research/multi-character-dialogue/stage_a4/data/g18_cpu_pipeline_validation_20261222/attempt_0_7ae557604adf67be50417f59c2c2f167def9a775/summary.json (in primary branch commit b75f370): SMOKE_FAILED with 2 zero-token timeouts at timeout_s=8.0.",
+        "Commit 0199487 on branch t3/g18-cpu-research-retry-1 contains the 6 new files; working tree clean."
+      ],
+      "gpu_cu": 0,
+      "tokens": 0,
+      "model": "opencode-go/deepseek-v4.1-flash (agent); Qwen/Qwen2.5-0.5B-Instruct snapshot 7ae557604adf67be50417f59c2c2f167def9a775 CPU float32 (experiment)",
+      "evaluator_model": "Gemini 4 Neon (High)",
+      "cycle": 6
+    },
+    {
+      "id": "cycle-79ddad7923f7ceda76e87f89b30306d2-7",
+      "date": "2026-12-22T17:12:07.907Z",
+      "goal_ids": [
+        "G18"
+      ],
+      "title": "Workflow v2 autonomous cycle 7",
+      "setup": "Bounded CPU-only retry: (1) run existing A4 latency/prefetch/rt unit suite; (2) new run_a4_g18_cpu_scope.py builds 72 prompts (12 scenarios x 3 formats x 2 modes) and counts tokens with local Qwen/Qwen3-8B tokenizer (local_files_only, no weights), measures build_prompt CPU cost; (3) synthetic 3-character-chunk streaming parse + metadata/display/quality replay, 30 trials x 72 configs = 2160 trials; (4) analytic decode-only feasibility for caps 24/48/64/96/128 using recorded A4-E1 T4 Qwen3-8B rate 13.8077 tok/s; (5) write JSON results and Markdown report recording primary timeout failure and alternative method. No GPU, paid API, or model weight load.",
+      "result": "Primary attempt timed out after 15m (FAILED_STOPPED). Bounded CPU retry artifacts exist only as 3 untracked (uncommitted) files in worktree t3-a41708a7-c9d5d994d7a6f8d4 (branch t3/a41708a7, HEAD b165bbe9). Independently verified: 40/40 A4 unit tests PASS (0.961s, python -B, including 16/16 test_a4_latency.py); 72-prompt Qwen/Qwen3-8B offline tokenizer counts reproduce identically (raw P50 json_min=472, ndjson=459, custom=465; chat-template P50 489/476/482; user P50=217; max format spread=13 tokens across 24 groups); synthetic streaming replay strict_success=1.0 (2160/2160 in stored JSON, 144/144 in-memory recheck; stored total incremental CPU P50/P95/P99=0.4207/8.8999/12.7073ms). Methodological defect found in decode_feasibility: claimed 13.8077 tok/s decode-only lower bound (23364/1692.1) erroneously includes 245.8s one-time model load_seconds plus 76,119 prefill tokens; excluding load_seconds alone yields 16.1593 tok/s (cap48=2.970s <= 3s, flipping reported 3.476s fail), and comparable-prompt C_normal rate is 21.0960 tok/s (cap48=2.275s, cap64=3.034s). Zero real GPU/CPU OSS model latency, failure-rate, interrupt<=100ms, or quality runs executed. Spend: 0.00 CU GPU, $0 paid API, 0 canonical ledger edits. Canonical ledgers: 16.01/80 CU used (63.99 remaining; live GPU_ACQUISITION.json 251.91 CU >= 30 CU reserve at 2026-12-23T02:02:59+09:00, WAITING_SESSION_SLOT due to unowned engawa-a6-gpu; LIVE_STATUS.json 251.79 CU at 02:07:08+09:00), 4,099,547/1,000,000,000 measured tokens, $0 paid API.",
+      "verdict": "FAILED_INDEPENDENT_EVAL",
+      "evidence": [
+        "research/multi-character-dialogue/stage_a4/results/a4_g18_cpu_scope_results.json: schema=engawa-a4-g18-cpu-scope-v1; primary_attempt.status=FAILED_STOPPED; g18_achieved=false; environment.gpu_used=false; environment.paid_api_usd=0; environment.tokenizer_used=true; environment.model_weights_loaded=false.",
+        "research/multi-character-dialogue/stage_a4/G18_CPU_RETRY_REPORT.md: records 15-minute primary timeout, alternative CPU-only method, results tables, unsupported claims, and next bounded GPU step.",
+        "Prompt token accounting (Qwen3-8B tokenizer proxy, 72 prompts): raw total P50 tokens json_min=472, ndjson=459, custom=465; chat-template total P50 tokens 489/476/482; user tokens P50=217 for all formats; max format spread per scenario/mode=13 tokens across 24 groups.",
+        "Synthetic streaming CPU overhead (2160 replays): total incremental P50=0.4207 ms, P95=8.8999 ms, P99=12.7073 ms; parser-only P50 custom=0.0767 ms, ndjson=0.0989 ms, json_min=0.1336 ms.",
+        "Decode-only feasibility at 13.8077 tok/s: cap 24 = 1.738s (meets 2s/3s); cap 48 = 3.476s, cap 64 = 4.635s, cap 96 = 6.953s, cap 128 = 9.270s (all fail 3s before prefill/comms/display)."
+      ],
+      "gpu_cu": 0,
+      "tokens": 0,
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "evaluator_model": "Gemini 4 Neon (High)",
+      "cycle": 7
+    },
+    {
+      "id": "cycle-79ddad7923f7ceda76e87f89b30306d2-8",
+      "date": "2026-12-22T17:37:13.678Z",
+      "goal_ids": [
+        "G18"
+      ],
+      "title": "Workflow v2 autonomous cycle 8",
+      "setup": "Independent audit of the pre-GPU v2 re-freeze: merge base artifacts, copy 7 modified stage_a4 scripts + v2 prereg into own worktree, inspect diffs/contracts, fix defects with regression tests, update v2 correctness amendments only (thresholds/splits/gates untouched), write audit report, stage/commit/push branch b9d3cee4.",
+      "result": "No G18 latency or quality metrics were produced (no GPU run). Verified commit b9d3cee41bbdfa454c4d1f8a8bc3c82be9deeba4 on t3/g18-conversation-latency-1 and matching origin ref; v2 prereg sha256 7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c; v1 sha256 3f0556773a81c0d8b55000e932c559bcb969be48bd800f56cd17f9cf866e2a66 with all frozen sections value-identical; independently reran 30/30 test_g18_staged.py and 27/27 test_a4_latency.py tests (OK); plan output reproduced screen=34 (2 smoke + 32 gate), expand=150, e2=56; 0 GPU CU and $0 paid API spent this cycle; achieved=false is correct.",
+      "verdict": "PASSED_INDEPENDENT_EVAL",
+      "evidence": [
+        "Commit b9d3cee41bbdfa454c4d1f8a8bc3c82be9deeba4 on branch t3/g18-conversation-latency-1 (merge of a6e0a701 and d330d11b); pushed to origin/t3/g18-conversation-latency-1, ls-remote matches HEAD",
+        "research/multi-character-dialogue/stage_a4/G18_PRE_GPU_HARDENING_AUDIT_002.md documents findings: uncommitted test stub crashed real generate_request path (2 failures/3 errors before fix); custom parser accepted rejected-line docs as strict success; json_min accepted extra keys/non-string text; E2 raw row could record method_success=true on single-mode speaker B",
+        "research/multi-character-dialogue/stage_a4/results/g18_staged_preregistration_v2.json: version 2, refreeze_id A4-G18-PRE-GPU-HARDEN-002, status REFROZEN_CORRECTNESS_ONLY_BEFORE_GPU_RUN, amendments C1-C5, frozen sections value-identical to v1",
+        "Tests 94 stage_a4 + 14 mcd pass; no canonical ledgers modified in this worktree",
+        "0 GPU CU, 0 model calls, 0 weights loaded, $0 paid API"
+      ],
+      "gpu_cu": 0,
+      "tokens": 0,
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "evaluator_model": "opencode-go/deepseek-v4.1-flash",
+      "cycle": 8
+    },
+    {
+      "id": "cycle-79ddad7923f7ceda76e87f89b30306d2-9",
+      "date": "2026-12-22T17:55:31.627Z",
+      "goal_ids": [
+        "G18"
+      ],
+      "title": "Workflow v2 autonomous cycle 9",
+      "setup": "Zero-GPU preregistration/hash verification, staged-runner integration and hardening, deterministic local rule-based composer baseline with strict parser/serializer/display/quality evaluation on the frozen lat_* scenarios, and unit tests. No model weights loaded, no Colab calls, no paid API, no canonical ledger edits.",
+      "result": "CPU-only local deterministic rule composer (explicitly NOT G18 research evidence): n=360, strict_success_rate=1.0, failures/timeouts/truncations=0, first/full generation P50=0.1311 ms / P95=0.2322 ms, display_gap_within_150_600_rate=1.0, mean_display_gap=426 ms, full-display-start P50=867.65 ms / P95=1056.16 ms; frozen 32-row heuristic gate FAIL only on screen_grounded_rate=0.75 vs 0.80 (overall 0.9167). Frozen v2 prereg SHA-256 verified; plan 34/150/56; 110/110 stage_a4 tests pass. No real OSS GPU run, no interrupt-latency measurement, no human review; 0 GPU CU and $0 paid API this cycle; cumulative owned GPU usage ~14.19/80 CU with 30 CU reserve intact.",
+      "verdict": "PASSED_INDEPENDENT_EVAL",
+      "evidence": [
+        "Frozen v2 prereg sha256 verified = 7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c",
+        "A4-G18-LOCAL-COMPOSER-001 results: 360/360 strict success, failure_rate=0.0, timeouts=0; first/full generation P50=0.1311ms P95=0.2322ms P99=0.7141ms; display_gap_within_150_600_rate=1.0, mean_gap=426ms; full_display_start P50=867.65ms P95=1056.16ms; overall screen_grounded_rate=0.9167, user_reply_heuristic_rate=1.0, repetition_flag_rate=0.0, mean_chars=11.9",
+        "Frozen 32-row screen-gate heuristic check on local composer: verdict FAIL; only failing gate screen_grounded_rate=0.75 (24/32, lat_001) vs threshold 0.80; speed/pacing/reliability and other quality heuristics pass; research_evidence=false; final achieved=false; blind review human status NOT_RUN",
+        "Worker plan remains staged screen only (engawa-a4-latency-plan-v2, 1 command run_a4_g18_staged.py --stage screen with v2 prereg); worker now refuses upload/launch on v2 hash mismatch",
+        "G18 remains RESEARCHING/achieved=false; zero real owned-GPU OSS latency/quality measurements; GPU CU spent 0 this cycle; paid API $0; canonical ledgers untouched",
+        "Branch t3/g18-gpu-latency-screen pushed to origin at commit 3af5b5ef (merge commit 1b0304be)"
+      ],
+      "gpu_cu": 0,
+      "tokens": 0,
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "evaluator_model": "opencode-go/deepseek-v4.1-flash (DeepSeek V4.1 Flash 1214); fallback evaluator, same model family as researcher",
+      "cycle": 9
+    },
+    {
+      "id": "cycle-79ddad7923f7ceda76e87f89b30306d2-10",
+      "date": "2026-12-22T18:06:25.158Z",
+      "goal_ids": [
+        "G18"
+      ],
+      "title": "Workflow v2 autonomous cycle 10",
+      "setup": "CPU-only static/dynamic audit of the frozen G18 staged evaluator (g18_staged.py, run_a4_g18_staged.py, test_g18_staged.py, preregistration v2) with deterministic unit tests and fake-engine runner tests; no torch model load, no network/Colab call, no paid API. No canonical ledger modified.",
+      "result": "0 GPU requests, 0 GPU CU, $0 paid API, and 0 measured G18 latency/quality/interrupt samples; this is a CPU-only audit cycle. Independent rerun passed 35/35 test_g18_staged and 113/113 stage_a4 tests; plan reproduces screen 34 (2 smoke + 32 gate), expand 150, e2 56, with frozen v2 SHA-256 7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c verified. Budget artifact shows 14.19/80 CU owned cumulative (65.81 CU room; account-side 16.01 CU including 1.82 CU unowned drift, 63.99 CU room), 30 CU reserve intact, and no canonical ledger modified in commit 83a7818c.",
+      "verdict": "PASSED_INDEPENDENT_EVAL",
+      "evidence": [
+        "Frozen v2 preregistration file unchanged: stage_a4/results/g18_staged_preregistration_v2.json SHA-256 = 7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c (verified by test and --stage plan).",
+        "E2 mismatch: frozen e2.winner_selection says eligible methods need 8/8 rows + all method gates, only event methods must pass interrupt gates, and non-event methods rank with interrupt=inf; prior code additionally required interrupt_samples>0 for every method, so A-D could never be eligible. Fixed in g18_staged.evaluate_e2; new/updated tests assert event interrupt failure leaves A-D eligible (D wins tie-break), all-methods-fail remains FAIL.",
+        "Expand mismatch: frozen winner_selection requires diagnostic best_config (when none passes) to satisfy failure_rate<=0.10; prior code ignored that condition. Fixed and tested; verdict remains FAIL when no config passes.",
+        "Screen compute_metrics now exposes derived filler_or_meaningless, strict_parse_invalid, incomplete_last_utterance, and forced_json_closure_required counts/rates; forced JSON closure is never performed and such rows are failures/truncations. Gate thresholds and prereg JSON untouched.",
+        "Scope note documented in G18_PRE_GPU_AUDIT_003.md: frozen Stage-1 A4-LAT-GPU-SCREEN-001 covers request-start->first meaningful/all-utterance, failure/timeout/truncation/filler/invalid-JSON, display gaps and heuristics; direct user-interrupt ack latency (P95<=100ms, max<=250ms) is measured in Stage-3 A4-E2 methods E/F/G.",
+        "Commit 83a7818c pushed to origin/t3/g18-gpu-latency-screen-1; branch fast-forwarded to include frozen screen branch 3af5b5ef. 0 GPU CU spent, $0 paid API, no Colab/GPU session used, no canonical ledger modified."
+      ],
+      "gpu_cu": 0,
+      "tokens": 0,
+      "model": "DeepSeek V4.1 Flash 1214",
+      "evaluator_model": "opencode-go/deepseek-v4.1-flash (DeepSeek V4.1 Flash 1214)",
+      "cycle": 10
+    },
+    {
+      "id": "cycle-79ddad7923f7ceda76e87f89b30306d2-11",
+      "date": "2026-12-22T18:15:18.278Z",
+      "goal_ids": [
+        "G18"
+      ],
+      "title": "Workflow v2 autonomous cycle 11",
+      "setup": "CPU-only code hardening and offline precondition check: (1) inspect frozen staged runner/evaluator and fix non-event E2 PASS -> final achieved false-positive by requiring an eligible event method with actual interrupt samples, P95<=100ms, max<=250ms, success>=0.9; (2) add offline launch gate that verifies the v2 SHA pin, plan counts, budget and owned AVAILABLE slot without calling Colab; (3) pin expected SHA explicitly in worker plan; (4) run unit tests and plan command. No GPU/Colab/model inference or paid API was used; launch gate output is not research evidence.",
+      "result": "Verified CPU-only cycle with no G18 research evidence: 0 owned-GPU requests, 0 CU spent this cycle, 0 measured latency/quality/interrupt samples. Budget reconciled at 14.19/80 owned CU used, 65.81 CU room, 30 CU reserve intact (account-side 16.01 CU including 1.82 CU unowned drift, not charged to G18); paid API $0. Frozen v2 SHA-256 verified as 7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c. Plan reproduces screen 34 (2 smoke + 32 gate), expand 150, e2 56. Independently reran 41/41 focused tests and 119/119 stage_a4 tests OK.",
+      "verdict": "PASSED_INDEPENDENT_EVAL",
+      "evidence": [
+        "GPU disabled and Colab session NONE per cycle rules; no Colab call, GPU allocation, model weight load/inference, or paid API was performed.",
+        "GPU_ACQUISITION.json status=WAITING_SESSION_SLOT, session=null, gpu=null; active_sessions_readonly lists unowned engawa-psd-emotion-gpu; launch gate records BLOCKED_NO_OWNED_GPU_SLOT.",
+        "Offline launch-gate artifact g18_launch_gate_readiness.json: launch_allowed=false, owned_slot_present=false, pin_ok=true, budget total_used_cu=14.19/80, remaining_cu=65.81.",
+        "Correctness fix: evaluate_e2 now emits event_methods ['E','F','G']; e2_has_event_interrupt_evidence requires eligible event method with samples>0, interrupt_processing_p95_ms<=100, max<=250, method_success_rate>=0.9; final_achieved adds interrupt_evidence_ok and reason e2_interrupt_evidence_not_demonstrated. New test proves non-event D PASS with E/F/G at 180ms yields achieved_claim=false.",
+        "Worker plan now passes explicit --expected-prereg-sha256=7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c to the screen runner; test asserts pin argument.",
+        "Frozen v2 preregistration was not edited; SHA-256 unchanged. Canonical ledgers were not modified. Branch t3/g18-gpu-screen-plan pushed to origin at commit aee6f3d6."
+      ],
+      "gpu_cu": 0,
+      "tokens": 0,
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "evaluator_model": "opencode-go/deepseek-v4.1-flash (DeepSeek V4.1 Flash 1214)",
+      "cycle": 11
+    },
+    {
+      "id": "cycle-79ddad7923f7ceda76e87f89b30306d2-12",
+      "date": "2026-12-22T18:25:06.159Z",
+      "goal_ids": [
+        "G18"
+      ],
+      "title": "Workflow v2 autonomous cycle 12",
+      "setup": "CPU-only offline launch-gate hardening and deterministic unit testing. Independent owned CU recomputation from stage A2/A3 ledgers and stage A4 primary balance chain (14.19 CU), freshness check tied to scout 20-minute hold limit, exact frozen plan-count verification (34/150/56), and fail-closed statuses. No model loading, no GPU/Colab calls, no canonical ledger edits.",
+      "result": "Verified commit 6bcff09a on origin/t3/g18-gpu-latency-screen-2 (descends from aee6f3d6) and only the 4 claimed files changed. Prereg SHA-256 independently verified as 7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c; runner reproduced screen 34 (2 smoke + 32 gate), expand 150, e2 56. Reran hardened gate: status BLOCKED_NO_OWNED_GPU_SLOT, launch_allowed=false, gpu_used=false, research_evidence=false, blocking_reasons=[waiting_session_slot]. Pin/plan-count/spend-recompute/80-CU-cap/30-CU-reserve checks all true; acquisition_fresh=false and owned_slot_present=false. Recomputed owned spend 14.19 CU (7.89+4.21+0.36+0.44+1.29; balance chain 271.07->256.88=14.19), room 65.81 CU, minimum account balance 255.40 CU. Re-ran tests in an isolated extraction with bytecode disabled: 45/45 focused tests and 123/123 stage_a4 tests pass. GPU_ACQUISITION remains WAITING_SESSION_SLOT with session=null and gpu=null. No real GPU latency, quality, or interrupt evidence exists, so achieved=false is correct.",
+      "verdict": "PASSED_INDEPENDENT_EVAL",
+      "evidence": [
+        "stage_a4/results/g18_launch_gate_readiness_v2.json: status=BLOCKED_NO_OWNED_GPU_SLOT, launch_allowed=false, gpu_used=false, research_evidence=false, blocking_reasons=[waiting_session_slot], checks pin_ok/plan_counts_ok/spend_recompute_ok/budget_cap_ok/budget_reserve_ok all true, acquisition_fresh=false, owned_slot_present=false",
+        "Recomputed owned spend 14.19 CU from A2 7.89 + A3 4.21 + A4 attempt 0.36 + A4 residual 0.44 + A4 E1 1.29; balance chain 271.07->256.88=14.19; room 65.81 CU (>=30 reserve); min account balance 255.4 CU; reported total equals recomputed (0.00 drift) this snapshot",
+        "stage_a4/GPU_ACQUISITION.json remains WAITING_SESSION_SLOT with session=null, gpu=null, unowned engawa-psd-emotion-gpu untouched",
+        "Frozen prereg unchanged at SHA-256 7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c; plan counts 34/150/56",
+        "Commit 6bcff09a pushed to origin/t3/g18-gpu-latency-screen-2",
+        "stage_a4/G18_PRE_GPU_AUDIT_005.md documents hardening and honest boundary"
+      ],
+      "gpu_cu": 0,
+      "tokens": 0,
+      "model": "DeepSeek V4.1 Flash 1214",
+      "evaluator_model": "DeepSeek V4.1 Flash 1214 (opencode-go/deepseek-v4.1-flash); explicit fallback evaluator",
+      "cycle": 12
+    },
+    {
+      "id": "cycle-79ddad7923f7ceda76e87f89b30306d2-13",
+      "date": "2026-12-22T18:39:21.838Z",
+      "goal_ids": [
+        "G18"
+      ],
+      "title": "Workflow v2 autonomous cycle 13",
+      "setup": "CPU-only code hardening and registry reconciliation on work branch t3/g18-fast-conversation-generation. No GPU, no Colab, no model inference, no paid API. Verified via Python unit tests, plan-stage runner, and offline launch gate CLI.",
+      "result": "Verified G18 status=RESEARCHING and achieved=false; frozen v2 SHA-256 7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c; plan screen=34 (2 smoke+32 gate), expand=150, e2=56; isolated tests 51/51 focused and 129/129 total OK; gate status=BLOCKED_NO_OWNED_GPU_SLOT with launch_allowed=false; zero real owned-GPU latency/quality/display-gap/interrupt samples.",
+      "verdict": "PASSED_INDEPENDENT_EVAL",
+      "evidence": [
+        "Commit 0ab9e981067fe1054d001dcaa3d50ffbbafde072 pushed to origin/t3/g18-fast-conversation-generation (verified via git ls-remote).",
+        "Frozen v2 preregistration SHA-256 7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c verified by runner plan stage and launch gate.",
+        "a4_gpu_worker.start_job now calls g18_launch_gate.evaluate_launch_gate and only uploads/launches when READY_FOR_OWNED_GPU_LAUNCH, all hardened checks pass, owned slot is fresh, and v2 SHA matches; blocked paths perform no upload/exec/usage and persist gate status; pin is re-verified after uploads immediately before remote launch.",
+        "Six new worker-gate tests cover workspace-blocked gate, blocked gate no upload/exec, stale acquisition block, tampered prereg before Colab, launch-time pin tamper after uploads, and ready-gate launch of only g18_screen.",
+        "GOAL_REGISTRY G18 reconciled to status=RESEARCHING, achieved=false, with zero real owned-GPU latency/quality/display-gap/interrupt samples explicitly recorded.",
+        "Report: research/multi-character-dialogue/stage_a4/G18_WORKER_GATE_WIRING_20261223.md",
+        "No GPU CU or paid API spend; canonical GPU/token/experiment ledgers untouched."
+      ],
+      "gpu_cu": 0,
+      "tokens": 0,
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "evaluator_model": "opencode-go/deepseek-v4.1-flash",
+      "cycle": 13
+    },
+    {
+      "id": "cycle-79ddad7923f7ceda76e87f89b30306d2-14",
+      "date": "2026-12-22T18:56:21.533Z",
+      "goal_ids": [
+        "G18"
+      ],
+      "title": "Workflow v2 autonomous cycle 14",
+      "setup": "Read-only sync/merge of origin/t3/g18-fast-conversation-generation (0ab9e981), frozen-v2 hash re-verification, and new alternative preregistration JSON + pure planner/evaluator module + runner + fake-engine unit tests. No Colab, GPU, model weights download, or paid API was used.",
+      "result": "No G18 research metrics were produced: 0 real owned-GPU rows, 0 CU spent, $0 paid API, and no full-generation P50/P95, failure/truncation, display-gap, interrupt, or blind human-quality evidence; achieved=false is correct. Claimed CPU validation is not reproducible from commit 8782f7b3: the committed prereg blob hashes to 8b13a75a... (LF) while code, tests, report, and plan pin 9b6046d1... (its CRLF variant). An isolated LF archive run passes 11/13 new tests, with 2 failures, and '--stage plan' exits 1 on hash mismatch.",
+      "verdict": "FAILED_INDEPENDENT_EVAL",
+      "evidence": [
+        "Frozen v2 unchanged: stage_a4/results/g18_staged_preregistration_v2.json sha256=7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c",
+        "New separate pre-reg: stage_a4/results/g18_fp16_micro_preregistration.json sha256=9b6046d1587faa535ce64f4b0b5ee6bd9ba75a6947aa14919253bd4838638, status FROZEN_BEFORE_OWNED_GPU_RUN, experiment A4-LAT-GPU-SCREEN-FP16-MICRO-001",
+        "Design: Qwen/Qwen2.5-1.5B-Instruct FP16 load_4bit=false batch_size=1 non-thinking streaming, caps 24/48, ndjson/custom, single/duo, 3 scenarios lat_001/lat_002/lat_009, seed 20261222, smoke 2 + gate 24; same 10 gates and near-miss thresholds as frozen v2, early stop at n=8/16/24, wall<=420s and cumulative stage<=1.0 CU, fallback Qwen/Qwen2.5-0.5B-Instruct wall<=300s under same 1.0 CU cap",
+        "Plan snapshot: stage_a4/results/g18_fp16_micro_plan.json (gpu_used=false, research_evidence=false)",
+        "Report: stage_a4/G18_FP16_MICRO_PREREGISTRATION_20261223.md; work branch t3/g18-fast-conversation-generation-1 pushed at 8782f7b31e68d2dbe650bf94279a5f019a839703; 0 CU / 0 paid API this cycle"
+      ],
+      "gpu_cu": 0,
+      "tokens": 0,
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "evaluator_model": "opencode-go/deepseek-v4.1-flash (fallback evaluator; same model family as researcher)",
+      "cycle": 14
+    },
+    {
+      "id": "cycle-79ddad7923f7ceda76e87f89b30306d2-15",
+      "date": "2026-12-22T19:07:23.495Z",
+      "goal_ids": [
+        "G18"
+      ],
+      "title": "Workflow v2 autonomous cycle 15",
+      "setup": "CPU-only line-ending/hash/path repair and verification: (1) replaced the mismatch pin with the LF blob hash 8b13a75a... in code/tests/report/plan/CURRENT_EXPERIMENT; (2) added .gitattributes rules 'stage_a4/results/*.json text eol=lf' and 'stage_a4/scripts/*.py text eol=lf' and made write_json/append_jsonl open with newline='\\n'; (3) added canonical CRLF->LF hashing to the FP16 prereg verifier and routed all FP16 prereg hashes through it; (4) changed cmd_plan to emit repo-relative 'stage_a4/results/g18_fp16_micro_preregistration.json' and regenerated g18_fp16_micro_plan.json; (5) extended existing 13 tests (count unchanged) to assert LF disk bytes, CRLF-copy verification, and relative plan path; (6) verified in current Windows worktree, clean LF git-archive extraction, and a Windows checkout produced via git checkout-index with core.autocrlf=true.",
+      "result": "Verified commit 2fc6775d on origin/t3/g18-lean-generation-speed: committed prereg blob is LF with CR=0 and SHA-256 8b13a75a35c65f7d2ec1e49af6a7ab1ed8325f2074759240e7dc545c9b034b8a, matching the new pin; old CRLF pin 9b6046d1... is absent; frozen v2 remains 7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c; plan uses relative path and regenerates with pin_verified=true, design_valid=true, counts total=26/smoke=2/gate=24. Focused tests 13/13 and full stage_a4 discovery 142/142 pass in a clean git-archive extraction; focused 13/13 pass in a core.autocrlf=true checkout where pinned files remain LF (CR=0). No real owned-GPU rows, 0 CU, $0 paid API; full-generation P50/P95, failure/timeout/truncation, display-gap, interrupt, and quality evidence remain absent, so achieved=false is correct.",
+      "verdict": "PASSED_INDEPENDENT_EVAL",
+      "evidence": [
+        "Commit 2fc6775d9e66f0fd0355b165b38199eec8cbfa4a on branch t3/g18-lean-generation-speed, pushed to origin/t3/g18-lean-generation-speed; parent 8782f7b3 (existing G18 FP16 micro-prereg commit).",
+        "prereg blob SHA-256 on disk = 8b13a75a35c65f7d2ec1e49af6a7ab1ed8325f2074759240e7dc545c9b034b8a with CR=0; old pin 9b6046d1... removed from all tracked code/tests/report/plan/CURRENT_EXPERIMENT.",
+        "g18_fp16_micro.py EXPECTED_PREREG_SHA256 = 8b13a75a...; verify_prereg_sha256 returns True for both LF file and a CRLF copy (canonical LF hash) and rejects appended-byte tamper in existing test.",
+        "g18_fp16_micro_plan.json now contains preregistration='stage_a4/results/g18_fp16_micro_preregistration.json' (no absolute worktree path), both hashes 8b13a75a..., verified true, design_valid true.",
+        ".gitattributes explicitly sets stage_a4/results/*.json and stage_a4/scripts/*.py text eol=lf; git check-attr reports text=set eol=lf.",
+        "Frozen v2 preregistration hash remains 7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c unchanged.",
+        "0 GPU CU spent, 0 paid API, no Colab/model load; canonical ledgers not edited by commit 2fc6775d (only 8 files above)."
+      ],
+      "gpu_cu": 0,
+      "tokens": 0,
+      "model": "DeepSeek V4.1 Flash 1214",
+      "evaluator_model": "opencode-go/deepseek-v4.1-flash",
+      "cycle": 15
+    },
+    {
+      "id": "cycle-79ddad7923f7ceda76e87f89b30306d2-16",
+      "date": "2026-12-22T19:23:58.665Z",
+      "goal_ids": [
+        "G18"
+      ],
+      "title": "Workflow v2 autonomous cycle 16",
+      "setup": "CPU-only local grounded composer v2 + deterministic deadline hybrid controller; frozen screen heuristic evaluation; 6 synthetic complete-event arrival-trace profiles x 12 scenarios x 2 modes x 3 formats; analytical TTFT x inter-event-interval operating envelope. All target/quality claims are explicitly bounded as non-research-evidence.",
+      "result": "CPU-only controller/composer validation; achieved=false. Independently recomputed from raw rows: local composer v2 360/360 strict success, 0 failures/timeouts/truncations, 0 decode tokens, full-generation P50 0.1372ms/P95 ~0.2047ms, gap-within-150-600 rate 1.0; frozen 32-row screen heuristic check PASS on all 10 gates (research_evidence=false); 432 synthetic controller trace rows with 0 failures, 0 hard/design deadline violations, expected mode routing per profile, and interrupt n=72 P95 0.08484ms/max 0.0922ms. GPU unused, 0 CU charged, $0 paid API; all artifacts explicitly mark research_evidence=false and no G18 achievement is claimed.",
+      "verdict": "PASSED_INDEPENDENT_EVAL",
+      "evidence": [
+        "Preregistration: stage_a4/results/g18_deadline_hybrid_prereg.json sha256 b7be3b9b03d5710d82fc84cf6f150825f2f9d25e5a4004b291eeb063b6b8ede4 (matches result)",
+        "Frozen v2 prereg hash verified: 7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c",
+        "Local composer 360 rows: strict success 1.0, failure 0.0, first/full P50 0.1372ms/P95 0.2047ms/P99 0.3519ms, gap within 150-600 rate 1.0, mean gap 422.67ms, full display P95 1056.17ms, screen grounded 1.0, user reply 1.0, repetition 0.0",
+        "Frozen 32-row screen heuristic verdict PASS with all 10 gates; first P50 0.1186ms, full P95 0.2193ms, failure 0.0, gap 1.0, screen grounded 1.0, user reply 1.0, mean chars 11.42; research_evidence=false, human blind review NOT_RUN",
+        "Synthetic controller replay 432 rows: 0 failures, 0 hard-deadline violations, 0 design-deadline violations; fast profile LLM-only 72/72, borderline hybrid 72/72 (1 LLM + 2 local, full P95 2050.16ms), slow CPU-like local-only 72/72 (first/full P95 950.17ms), stream-ended-empty full P95 120.17ms, interrupt profile interrupt P95 0.085ms/max 0.092ms and 2 pending discarded",
+        "Operating envelope: pure-LLM output requires TTFT<=950ms and subsequent complete-event intervals<=600ms in the 3-utterance grid; TTFT>950ms falls back locally at 950ms; interval>600ms yields hybrid fill",
+        "Final achieved check false with reasons not_real_owned_gpu_research_evidence, e2_not_pass_on_winning_config, e2_interrupt_evidence_not_demonstrated, human_blind_review_not_pass",
+        "Branch t3/g18-gpu-generation-speed head 16d64a2f44d71c579d45d227d9c32fa6629c64f9 pushed to origin; 0 canonical ledger files modified relative to 56cebf62"
+      ],
+      "gpu_cu": 0,
+      "tokens": 0,
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "evaluator_model": "DeepSeek V4.1 Flash (opencode-go/deepseek-v4.1-flash)",
+      "cycle": 16
+    },
+    {
+      "id": "cycle-79ddad7923f7ceda76e87f89b30306d2-17",
+      "date": "2026-12-22T19:45:55.570Z",
+      "goal_ids": [
+        "G18"
+      ],
+      "title": "Workflow v2 autonomous cycle 17",
+      "setup": "Deterministic CPU-only audit using stage_a4/scripts/a4_latency_core.py with synthetic payloads across 12 scenarios x 2 modes x 3 formats (72 configs), adversarial failure cases, and 4 arrival profiles (288 scheduler rows). No LLM inference; agent/runner model opencode-go/deepseek-v4.1-flash; experimental model none.",
+      "result": "Verified from commit e04f6a83 and an independent in-memory rerun: valid strict parse 72/72; truncated, forced-closure, and filler-only payloads rejected 72/72 each; single-mode speaker-B violation rejected 36/36; user-question echo 30/30; duplicate repetition flagged 72/72; scheduler invariants 288/288 (fast gap rate 1.0, moderate 1.0, irregular 0.5, slow_cpu 0.0). Pre-registration raw SHA-256 d1e397f6ffc7a11a95f1b342cd30e76f2bcec77eeb857a3caed8ea09434ae088 matches, and all 5 pre-registered predictions pass. Stored elapsed time is 70.533 ms; independent rerun took ~81 ms with identical records and scheduler rows. No GPU, model inference, or paid API; no real OSS GPU latency, failure-rate, display-gap, interrupt, or human quality measurements exist, so achieved=false is correct.",
+      "verdict": "PASSED_INDEPENDENT_EVAL",
+      "evidence": [
+        "research/multi-character-dialogue/stage_a4/G18_CPU_CONTRACT_REPORT.md",
+        "research/multi-character-dialogue/stage_a4/results/g18_cpu_contract_prereg.json (sha256 d1e397f6ffc7a11a95f1b342cd30e76f2bcec77eeb857a3caed8ea09434ae088)",
+        "research/multi-character-dialogue/stage_a4/results/g18_cpu_contract_results.json",
+        "commit e04f6a83 on t3/g18-cpu-research-retry-2",
+        "Primary failure recorded: turn stopped because not done after 15m; prior CPU smoke hit 8s timeout during 11.8-13.2s CPU prefill"
+      ],
+      "gpu_cu": 0,
+      "tokens": 0,
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "evaluator_model": "opencode-go/deepseek-v4.1-flash",
+      "cycle": 17
+    },
+    {
+      "id": "cycle-79ddad7923f7ceda76e87f89b30306d2-18",
+      "date": "2026-12-22T19:58:37.875Z",
+      "goal_ids": [
+        "G18"
+      ],
+      "title": "Workflow v2 autonomous cycle 18",
+      "setup": "CPU-only static/implementation wiring audit with mocked Colab/worker fixtures and a python -S stub-module execution of the FP16 remote setup path; no GPU, no Colab call, no model download/inference, no paid API, no canonical ledger edits. Merged prior G18 prereg/hardening/hybrid/CPU-contract artifacts into the work branch to preserve them.",
+      "result": "Verified CPU-only cycle with zero real GPU latency/quality evidence: 17/17 new tests, 119/119 G18 tests, and 179/179 full stage_a4 tests pass in an isolated archive; prereg pins match (v2 7a68784b..., FP16 8b13a75a...); FP16 plan is 2 smoke + 24 gate = 26; both launch gates are BLOCKED_NO_OWNED_GPU_SLOT; canonical budget shows 14.19/80 CU used, 65.81 CU room, 30 CU reserve intact, 0 GPU CU and $0 paid API spent this cycle. Real P50/P95, failure, display-gap, interrupt, and human-quality metrics: none. G18 remains not achieved.",
+      "verdict": "PASSED_INDEPENDENT_EVAL",
+      "evidence": [
+        "Frozen v2 primary prereg raw SHA-256 verified: 7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c",
+        "FP16 micro prereg LF SHA-256 verified: 8b13a75a35c65f7d2ec1e49af6a7ab1ed8325f2074759240e7dc545c9b034b8a; design validation errors=[]; frozen-v2-unchanged=true",
+        "Offline FP16 launch gate current workspace: status=BLOCKED_NO_OWNED_GPU_SLOT, launch_allowed=false, plans={smoke:2, gate:24, total:26}, budget recomputed_owned_cu=14.19/80, owned_room_cu=65.81, 30 CU reserve ok, 0 GPU CU spent, $0 paid API",
+        "Worker wiring verified with mocked Colab only: FP16 plan runs run_a4_g18_fp16_micro.py without --load-4bit and pins 8b13a75a...; uploads include g18_fp16_micro.py, run_a4_g18_fp16_micro.py and g18_fp16_micro_preregistration.json; tampered prereg fails closed before any upload/exec",
+        "Variant selection verified: default/no prior verdict -> primary; failed primary screen verdict or failed primary DONE.json without verdict -> fp16_micro; existing FP16 micro verdict -> manual review; explicit acquisition/env override supported",
+        "Both screens remain unexecuted due to GPU disabled and no fresh owned AVAILABLE GPU slot; no TTFT/latency/quality or human-review claim exists",
+        "Work committed and pushed: branch t3/g18-owned-gpu-speed-screen, HEAD bbaedbfa9cbe9737680832697ac8c5a52a8d2c69"
+      ],
+      "gpu_cu": 0,
+      "tokens": 0,
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "evaluator_model": "opencode-go/deepseek-v4.1-flash (fallback evaluator for unavailable Antigravity)",
+      "cycle": 18
+    },
+    {
+      "id": "cycle-79ddad7923f7ceda76e87f89b30306d2-19",
+      "date": "2026-12-22T20:10:02.181Z",
+      "goal_ids": [
+        "G18"
+      ],
+      "title": "Workflow v2 autonomous cycle 19",
+      "setup": "CPU-only pre-GPU worker/scout safety audit and hardening: static review of the launch path, targeted guard implementation, 11 new unit tests in test_g18_pre_gpu_safety.py, full 14-module stage_a4 unittest run, and offline launch-gate/pin/plan verification. No GPU/model load, no Colab call, no paid API, no canonical ledger edits.",
+      "result": "No real GPU latency or quality measurements exist for G18; GPU CU spent this cycle was 0 and paid API spend was $0. Verified CPU-only validation: 11 new safety tests and all 14 stage_a4 test modules pass (190/190) in an isolated archive; primary plan counts 2 smoke + 32 gate = 34 screen requests, 150 expand, 56 E2; FP16 micro plan counts 2 smoke + 24 gate = 26; both frozen SHA-256 pins match; both launch gates return BLOCKED_NO_OWNED_GPU_SLOT (WAITING_SESSION_SLOT); canonical budget recomputes to 14.19/80 CU used with 65.81 CU room and the 30 CU reserve intact. Real first-meaningful P50, request-start-to-all-utterance full-generation P95, failure/timeout/truncation/filler rates, display gaps, interrupt latency, and blind human quality ratings remain unmeasured.",
+      "verdict": "PASSED_INDEPENDENT_EVAL",
+      "evidence": [
+        "stage_a4/results/g18_pre_gpu_safety_audit.json (CPU-only pre-GPU safety audit; achieved_claim=false, gpu_used=false)",
+        "stage_a4/scripts/test_g18_pre_gpu_safety.py (11 new CPU tests, all passing)",
+        "git commit 497cb4451877c361c561bda4ca6f40a0818743f3 on t3/g18-gpu-latency-screen-3 pushed to origin",
+        "Frozen v2 SHA-256 7a68784b8c0b4cba2bd58c3c61333307a303839f6b59c3cb6f8d818dfabc0e4c and FP16 micro SHA-256 8b13a75a35c65f7d2ec1e49af6a7ab1ed8325f2074759240e7dc545c9b034b8a both verified unchanged",
+        "No owned GPU session; acquisition status WAITING_SESSION_SLOT; no GPU CU or paid API spent this cycle; canonical ledgers not modified"
+      ],
+      "gpu_cu": 0,
+      "tokens": 0,
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "evaluator_model": "opencode-go/deepseek-v4.1-flash",
+      "cycle": 19
+    },
+    {
+      "id": "A4-LAT-001",
+      "date": "2026-12-23",
+      "goal_ids": [
+        "G18",
+        "G3",
+        "G9",
+        "G10",
+        "G14",
+        "G15",
+        "G17"
+      ],
+      "title": "Actual owned L4 GPU latency/E2/constrained candidate benchmark (Qwen3-4B & Qwen3-1.7B 4bit)",
+      "setup": "NVIDIA L4, torch 2.14.1+cu130, transformers 5.24.1, bnb 0.51.0, 4bit NF4 bf16; Qwen/Qwen3-4B & Qwen/Qwen3-1.7B manual token streaming; 150 latency requests/model (caps 24/48/64/96/128 x json_min/ndjson/custom x single/duo x 5 scenarios), 36 prefix-cache paired, 80 E2 A-J experiments/model, xgrammar/llguidance real packages minimal schema, speculative probe, auxiliary Qwen2.5-3B judge.",
+      "result": "Targets NOT met. Qwen3-4B strict 59/150(39.3%) first P50 1185ms full P95 3916ms <=3s 35.3% decode 14.5tok/s; Qwen3-1.7B strict 19/150(12.7%) first P50 1094ms full P95 3494ms <=3s 82.0% decode 18.8tok/s custom-only 19/50; prefix cache prefill -17ms no e2e gain; E/F/G interrupt P50 1.7-34.9ms max63.7ms <=100ms but strict 0/8; 1.7B A_serial strict 8/8 first687ms fullP95 1762ms (repeat50%, screen50%), D_stream strict5/8 first634ms fullP95 2299ms; H Latest silence 2.36s/4.69s, Oldest stale100%; xgrammar+llguidance installed, parse failure 0/8 vs 3/8 unconstrained, warm mask 18.0ms vs 34.6ms/req, cold 4068/2892ms; auxiliary judge degenerate invalid; human 0. Worker probe bug caused ~30min idle L4 waste; fixed.",
+      "verdict": "GPU_ACTUAL_NEGATIVE_TARGETS_NOT_MET",
+      "evidence": [
+        "A4_LATENCY_GPU_REPORT.md",
+        "stage_a4/data/a4_latency_lat_20261223_040930/A4_LATENCY_REPORT.md",
+        "stage_a4/data/a4_latency_lat_20261223_040930/constrained_packages/summary.json",
+        "stage_a4/data/a4_latency_lat_20261223_040930/e2_methods_Qwen3_17B/summary.json"
+      ],
+      "gpu_cu": 2.83,
+      "tokens": 388591,
+      "model": "Qwen/Qwen3-4B + Qwen/Qwen3-1.7B 4bit",
+      "gpu": "NVIDIA L4",
+      "session": "engawa-scout-l4-040306",
+      "run_id": "lat_20261223_040930",
+      "targets_met": false
+    },
+    {
+      "id": "A4-CONSTRAINED-001",
+      "date": "2026-12-23",
+      "goal_ids": [
+        "G10",
+        "G18"
+      ],
+      "title": "Real xgrammar/llguidance constrained decoding minimal schema (part of A4-LAT-001 run)",
+      "setup": "Qwen3-4B 4bit L4, minimal JSON schema e[2..4]{s,t<=30}, caps48/64 single/duo lat_001/002, 8 req/backend; packages installed via pip during owned L4 job.",
+      "result": "xgrammar & llguidance 1.11.0 parse failure 0/8 vs unconstrained 3/8; strict success 2/8 vs 1/8; tokens 46.1 vs 45.25; warm mask P50 18.0ms (xgrammar) / 34.6ms (llguidance) per request; first-req cold mask 4068/2892ms; full P95 inflated by cold spike (6069/5296ms vs 3570); strict failures due unpunctuated Japanese endings.",
+      "verdict": "PACKAGES_VERIFIED_PARSE_ZERO_QUALITY_PENDING",
+      "evidence": [
+        "stage_a4/data/a4_latency_lat_20261223_040930/constrained_packages/summary.json"
+      ],
+      "gpu_cu": 0.0,
+      "tokens": 0,
+      "note": "CU/tokens counted under A4-LAT-001 to avoid double counting",
+      "targets_met": false
+    },
+    {
+      "id": "A4-E2-PARALLEL-001",
+      "date": "2026-12-23",
+      "goal_ids": [
+        "G3",
+        "G14",
+        "G15",
+        "G17",
+        "G18"
+      ],
+      "title": "E2 H/I/J parallel candidate Latest/Oldest/Random policies on L4 (paper arXiv:2606.13322-inspired)",
+      "setup": "Qwen3-4B & 1.7B cap64 custom, 4 scenarios x single/duo, synthetic playback boundary 1500ms, events 600ms; single-GPU candidate calls serialized.",
+      "result": "Latest silence mean 2.36s(1.7B)/4.69s(4B), method ok 3/8 & 6/8; Oldest stale selection 100% method ok 0/8; Random stale selection 100% method ok 0/8; paper parallel benefit not realized on serialized single GPU; true concurrent vLLM/SGLang test required.",
+      "verdict": "NEGATIVE_ON_SINGLE_GPU_SERIALIZED_NEXT_VLLM_SGLANG",
+      "evidence": [
+        "stage_a4/data/a4_latency_lat_20261223_040930/e2_methods_Qwen3_17B/summary.json",
+        "stage_a4/data/a4_latency_lat_20261223_040930/e2_methods_Qwen3_4B/summary.json"
+      ],
+      "gpu_cu": 0.0,
+      "tokens": 0,
+      "note": "CU/tokens counted under A4-LAT-001",
+      "targets_met": false
+    },
+    {
+      "id": "A7-CONTRACT-001",
+      "goal_ids": [
+        "G19"
+      ],
+      "date": "2026-12-23",
+      "hypothesis": "Split attempt_outcome/intended_silence/all-attempt/strict-conditional contract fixes misleading silence/meta-leak metrics on frozen 920 rows.",
+      "setup": "CPU-only deterministic recomputation of stage_a7 920 latest-wins rows; 0 generations/GPU/API.",
+      "result": "strict 644/920; outcomes {'strict_success': 644, 'parse_failure': 38, 'timeout': 5, 'empty_output': 151, 'contamination/meta_leak': 82, 'hit_cap': 0, 'other': 0}; intended_silence 0; leak diagnostic 82 non-human-adjudicated; stored metrics reproduced=True.",
+      "verdict": "CONTRACT_REPAIRED_G19_STILL_RESEARCHING",
+      "gpu_cu": 0,
+      "tokens": 0,
+      "evidence": [
+        "stage_a7_2/CONTRACT_REPORT.md",
+        "stage_a7_2/results/a7_2_contract_metrics.json"
+      ]
+    },
+    {
+      "id": "A7-DIRECT-API-PREREG-001",
+      "goal_ids": [
+        "G19"
+      ],
+      "date": "2026-12-23",
+      "hypothesis": "Frozen direct-API protocol + mock harness can validate all timing/failure/cache/cost branches before any paid call.",
+      "setup": "CPU-only protocol (324 requests) + MockTransport dry-run; 0 network/API.",
+      "result": "mock requests 324, paid calls 0/$0; all branches exercised; live blocked; planning estimate not billed.",
+      "verdict": "PREREGISTERED_MOCK_TESTED_NOT_EXECUTED",
+      "gpu_cu": 0,
+      "tokens": 0,
+      "evidence": [
+        "stage_a7_2/DIRECT_API_PREREG.md",
+        "stage_a7_2/results/direct_api_dry_run_report.json"
+      ]
+    },
+    {
+      "id": "A7-EVAL-PACKAGE-001",
+      "goal_ids": [
+        "G19"
+      ],
+      "date": "2026-12-23",
+      "hypothesis": "Blind human sheet/UI + non-DeepSeek judge protocol with screening flags can freeze evaluation before any ratings exist.",
+      "setup": "CPU-only preparation over 920 screening rows + 48-item blind sheet + UI + judge protocol; 0 ratings.",
+      "result": "48 blind items (12 methods), 920 screening rows, 0 human/judge ratings, holds preserved; no claims.",
+      "verdict": "FROZEN_PREPARATION_NO_RATINGS",
+      "gpu_cu": 0,
+      "tokens": 0,
+      "evidence": [
+        "stage_a7_2/EVALUATION_PACKAGE_REPORT.md",
+        "stage_a7_2/evaluation/evaluation_package_manifest.json"
+      ]
+    }
+  ],
+  "next_experiments": [
+    {
+      "id": "A4-E1",
+      "goal_ids": [
+        "G1",
+        "G2",
+        "G4",
+        "G6"
+      ],
+      "status": "BLOCKED_GPU_INFRA_RETRY_READY",
+      "description": "Fresh-context banter/repetition prompt experiment with fixed independent Judge and user-reply evaluation."
+    },
+    {
+      "id": "A4-E2",
+      "goal_ids": [
+        "G3",
+        "G10",
+        "G11"
+      ],
+      "status": "READY_AFTER_GPU_RETRY",
+      "description": "Async/low-queue prefetch + strict 3-event JSON schema + replan adaptation in a short realtime run."
+    },
+    {
+      "id": "A4-E3",
+      "goal_ids": [
+        "G5",
+        "G9"
+      ],
+      "status": "NOT_STARTED",
+      "description": "Immediate user-interrupt replan and screen-anchored game commentary evaluation."
+    },
+    {
+      "id": "A4-E4",
+      "goal_ids": [
+        "G7",
+        "G8"
+      ],
+      "status": "NOT_STARTED",
+      "description": "Bounded dialogue-derived relationship updates and inside-joke recall experiment."
+    }
+  ]
+}

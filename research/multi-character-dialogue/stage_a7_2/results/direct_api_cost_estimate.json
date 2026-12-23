@@ -1,0 +1,43 @@
+{
+  "schema": "engawa-a7-2-direct-api-cost-estimate-v1",
+  "note": "Planning estimate only, NOT billed; paid_api_calls=0, paid_api_usd=0.",
+  "matrix_requests": 324,
+  "stage_a7_measured_means_per_row": {
+    "input_tokens": 1368.6,
+    "output_tokens": 113.6,
+    "reasoning_tokens": 315.5
+  },
+  "estimates_usd": {
+    "hit_0pct_off_peak": 0.0885975,
+    "hit_0pct_peak": 0.177195,
+    "hit_50pct_off_peak": 0.05600569,
+    "hit_50pct_peak": 0.11201138,
+    "hit_90pct_off_peak": 0.02993215,
+    "hit_90pct_peak": 0.0598643
+  },
+  "pricing_snapshot": {
+    "off_peak_usd_per_million": {
+      "cache_hit_input": 0.003,
+      "cache_miss_input": 0.15,
+      "output": 0.6
+    },
+    "peak_usd_per_million": {
+      "cache_hit_input": 0.006,
+      "cache_miss_input": 0.3,
+      "output": 1.2
+    },
+    "peak_utc_windows_mon_fri": [
+      [
+        1,
+        4
+      ],
+      [
+        6,
+        10
+      ]
+    ],
+    "fx_jpy_per_usd": 165,
+    "formula": "hit*price_hit + (input-hit)*price_miss + output*price_out (per 1M tokens)",
+    "note": "Prices may change; verify at approval time. Reasoning-token billing treatment recorded separately as sensitivity."
+  }
+}

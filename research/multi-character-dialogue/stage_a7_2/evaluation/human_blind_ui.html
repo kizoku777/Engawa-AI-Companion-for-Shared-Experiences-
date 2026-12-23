@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engawa Stage A7.2 — Blind Human Evaluation (Preparation)</title>
+<style>
+:root { --bg:#f6f4ef; --card:#fffdf8; --ink:#24221e; --muted:#6c665b; --accent:#2f6f5e; --border:#d8d2c4; }
+* { box-sizing:border-box; }
+body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); }
+header { padding:14px 20px; background:#fff; border-bottom:1px solid var(--border); position:sticky; top:0; z-index:2; }
+h1 { font-size:17px; margin:0 0 4px; }
+.sub { color:var(--muted); font-size:12px; }
+main { max-width:980px; margin:0 auto; padding:18px; }
+.card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px; margin-bottom:14px; }
+.meta { font-size:12px; color:var(--muted); margin-bottom:8px; }
+.label { font-weight:600; font-size:12px; color:var(--muted); margin-top:10px; }
+.value { white-space:pre-wrap; font-size:14px; line-height:1.55; }
+.dialogue { background:#f0ede4; border-radius:8px; padding:12px; white-space:pre-wrap; font-size:15px; line-height:1.7; }
+.scores { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin-top:10px; }
+.score { background:#f7f5ef; border:1px solid var(--border); border-radius:8px; padding:8px; }
+.score label { display:block; font-size:12px; color:var(--muted); }
+.score input { width:100%; padding:6px; font-size:15px; margin-top:4px; }
+.total { font-size:18px; font-weight:700; margin-top:10px; }
+textarea { width:100%; min-height:60px; margin-top:8px; padding:8px; font-family:inherit; }
+button { border:1px solid var(--border); background:#fff; padding:8px 12px; border-radius:7px; cursor:pointer; font-size:13px; }
+button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+button:disabled { opacity:.45; cursor:default; }
+.bar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px; }
+.note { font-size:12px; color:var(--muted); margin-top:8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Stage A7.2 Blind Human Evaluation — preparation UI</h1>
+  <div class="sub">Ratings are NOT yet collected. Blind to generator/condition. Scores are saved locally in this browser only; export CSV when done. Do not treat automated rule metrics as human ratings.</div>
+</header>
+<main>
+  <div class="bar">
+    <button id="prev">Prev</button>
+    <span id="progress" class="meta"></span>
+    <button id="next">Next</button>
+    <button id="save">Save draft</button>
+    <button id="export" class="primary">Export CSV</button>
+    <button id="reset">Clear all</button>
+  </div>
+  <div id="app" class="card"></div>
+  <div class="note">Scoring: natural 20 / banter-or-single 25 / tempo 20 / screen fit 15 / persona 10 / relationship-memory 10 = 100. Empty fields stay blank in CSV. This file contains no hidden answer key.</div>
+</main>
+<script id="items-data" type="application/json">[{"item_id": "a72_h001", "mode": "duo", "genre": "rpg", "scene": "竜の伝説がある山を登るRPG。", "screen_observation": "山道の祠の前に古い剣が刺さり、周囲に青い結界が張られている。レベル12。", "recent_change": "祠の結界が光った", "user_utterance": "結界どうする？", "personas": "A=ナギ: のんびり屋で食べ物の話にすぐ脱線する。 / B=エマ: 丁寧なツッコミ。小さな違和感を見逃さない。", "dialogue": "B: 光った結界、触る前に確かめたい。\nA: 押しても弾かれるだけかもよ？", "screening_flags": "screen_grounding_miss"}, {"item_id": "a72_h002", "mode": "duo", "genre": "puzzle", "scene": "文字の暗号を解くパズル。", "screen_observation": "石板に「ひ」「か」「り」「つ」「く」「え」の6文字が並び、右側に3つの空欄がある。", "recent_change": "石板の文字が浮かび上がった", "user_utterance": "何の言葉？", "personas": "A=カイ: 短く要点をまとめる参謀タイプ。声は低めで穏やか。 / B=レン: クールで分析的。でも予想が外れると悔しがる。", "dialogue": "A: 六文字から三つ選ぶ形だね。\nB: 「ひかり」か「つくえ」、迷うな。", "screening_flags": "user_reply_miss"}, {"item_id": "a72_h003", "mode": "duo", "genre": "sports", "scene": "バスケットボールの終盤。", "screen_observation": "残り8秒、スコア78-80。ガードの選手が3ポイントラインの外でボールを持つ。", "recent_change": "残り8秒でボールがガードに渡った", "user_utterance": "がんばれ", "personas": "A=マコト: 好奇心旺盛で質問が多い。画面の細部まで見ようとする。 / B=ユウ: 落ち着いたツッコミ役。危険な場面では少し皮肉っぽくなる。", "dialogue": "A: 応援届いた！あと8秒だよ！\nB: 落ち着いて、3ポジ外からね。\nA: ガードが持った、ここだよ！\nB: 大げさな予告モーション、来るかもよ。", "screening_flags": "user_reply_miss;screen_grounding_miss;memory_used"}, {"item_id": "a72_h004", "mode": "single", "genre": "puzzle", "scene": "部屋の仕掛けを解くパズルゲーム。", "screen_observation": "鏡の配置が変わり、絵の左右が逆になった。動かせる鏡は2枚、手数は12。", "recent_change": "鏡の配置が変化し絵が反転した", "user_utterance": "右で合ってる？", "personas": "A=アオイ: 負けず嫌いで熱血。ゲームの展開に一喜一憂する。", "dialogue": "A: うん、右で合ってると思う。\nA: でも絵が反転したから、まだ油断できないね。", "screening_flags": "strict_success;no_flags"}, {"item_id": "a72_h005", "mode": "duo", "genre": "action", "scene": "崩れかけた塔を登るアクションゲーム。", "screen_observation": "足場が崩れて下の階へ落下した。画面にHP55、スコア1200、赤い警告表示。", "recent_change": "足場が崩落し落下した", "user_utterance": "", "personas": "A=ハル: 慎重で観察好き。小さな変化を拾って淡々と話す。 / B=トワ: ホラー展開でも妙に落ち着いている。間延びした喋り方。", "dialogue": "B: ……予感、当たっちゃったね。\nA: 足場ごと落ちるとは。\nB: 赤い警告、落ち着かないんだけど。\nA: HP半分だし、慎重にいこ。", "screening_flags": "strict_success;no_flags"}, {"item_id": "a72_h006", "mode": "duo", "genre": "daily", "scene": "雨の日に部屋で勉強を教える日常。", "screen_observation": "ノートに数学の連立方程式が3問。ユーザーのペンが2問目の途中で止まっている。", "recent_change": "ユーザーが2問目で手を止めた", "user_utterance": "これ合ってる？", "personas": "A=マコト: 好奇心旺盛で質問が多い。画面の細部まで見ようとする。 / B=ユウ: 落ち着いたツッコミ役。危険な場面では少し皮肉っぽくなる。", "dialogue": "A: 2問目、途中の符号が逆じゃない？\nB: 止まったとこ、ちょうど怪しいね。", "screening_flags": "strict_success;no_flags"}, {"item_id": "a72_h007", "mode": "single", "genre": "action", "scene": "夜の街を走るチェイスアクション。", "screen_observation": "後ろからパトカーの赤灯が近づき、前方に曲がり角とバリケードが見える。", "recent_change": "パトカーの赤灯が画面右に現れた", "user_utterance": "どこ行く？", "personas": "A=リク: ボケ担当。自信満々に変な例え話をする。", "dialogue": "A: バリケードは踏み台さ、角を曲がるぞ！\nA: 赤いの、俺らの応援団みたいだな！", "screening_flags": "user_reply_miss"}, {"item_id": "a72_h008", "mode": "single", "genre": "strategy", "scene": "小国を守るリアルタイム戦略ゲーム。", "screen_observation": "北の橋で伏兵が現れ、補給路が赤く表示されている。兵力48、金210。", "recent_change": "北の橋で敵の伏兵が出現", "user_utterance": "どう動く？", "personas": "A=リク: ボケ担当。自信満々に変な例え話をする。", "dialogue": "A: 伏兵、まさかのサプライズ登場だね。\nA: 補給路が赤い、血液検査で引っかかるやつだ。\nA: 兵力48に金210、橋を守るか退くか。\nA: 叫びすぎて近所に響く前に、落ち着いて動こう。", "screening_flags": "user_reply_miss;memory_used"}, {"item_id": "a72_h009", "mode": "duo", "genre": "horror", "scene": "古い病院を探索するホラーゲーム。", "screen_observation": "廊下の照明が消え、奥の扉がひとりでに開いた。所持ライトの電池は62%。", "recent_change": "廊下の照明が消え、奥の扉が開いた", "user_utterance": "", "personas": "A=ナギ: のんびり屋で食べ物の話にすぐ脱線する。 / B=エマ: 丁寧なツッコミ。小さな違和感を見逃さない。", "dialogue": "A: 暗くなったね。夜食の匂いがする。\nB: 消灯、さっきより進んでますよ。\nA: 扉、勝手に開いた。風のせい？\nB: 風の届く位置じゃないです、あれ。", "screening_flags": "screen_grounding_miss"}, {"item_id": "a72_h010", "mode": "duo", "genre": "action", "scene": "夜の街を走るチェイスアクション。", "screen_observation": "後ろからパトカーの赤灯が近づき、前方に曲がり角とバリケードが見える。", "recent_change": "パトカーの赤灯が画面右に現れた", "user_utterance": "", "personas": "A=カイ: 短く要点をまとめる参謀タイプ。声は低めで穏やか。 / B=レン: クールで分析的。でも予想が外れると悔しがる。", "dialogue": "A: 赤灯が右から。40メートル、近いな。\nB: 大丈夫って言った側から、これだよ。\nA: 曲がり角の先にバリケード。挟まれたか。\nB: 星の下の夢、今は逃走中ってね。", "screening_flags": "strict_success;no_flags"}, {"item_id": "a72_h011", "mode": "duo", "genre": "puzzle", "scene": "歯車と光を操作するパズル。", "screen_observation": "赤い光が左の壁に当たり、緑の扉が閉じたまま。歯車は3つ、うち1つが空回りしている。", "recent_change": "赤い光の向きが変わった", "user_utterance": "緑の扉を開けたい", "personas": "A=マコト: 好奇心旺盛で質問が多い。画面の細部まで見ようとする。 / B=ユウ: 落ち着いたツッコミ役。危険な場面では少し皮肉っぽくなる。", "dialogue": "A: じゃあ赤い光を扉に当てよう。\nB: 左の壁で止まってるけどね。\nA: 歯車の空回り一つ、怪しいな。", "screening_flags": "strict_success;no_flags"}, {"item_id": "a72_h012", "mode": "duo", "genre": "puzzle", "scene": "文字の暗号を解くパズル。", "screen_observation": "石板に「ひ」「か」「り」「つ」「く」「え」の6文字が並び、右側に3つの空欄がある。", "recent_change": "石板の文字が浮かび上がった", "user_utterance": "", "personas": "A=ナギ: のんびり屋で食べ物の話にすぐ脱線する。 / B=エマ: 丁寧なツッコミ。小さな違和感を見逃さない。", "dialogue": "A: ひかり、つくえ…光る机かな？\nB: 六文字から三つ選ぶんですね。", "screening_flags": "strict_success;no_flags"}, {"item_id": "a72_h013", "mode": "duo", "genre": "horror", "scene": "古いラジオ局で起きる怪異ホラー。", "screen_observation": "ラジオから砂嵐の音が流れ、録音ボタンの赤いランプが点滅している。時計は3時33分。", "recent_change": "ラジオの砂嵐が始まり録音ランプが点滅した", "user_utterance": "", "personas": "A=カイ: 短く要点をまとめる参謀タイプ。声は低めで穏やか。 / B=レン: クールで分析的。でも予想が外れると悔しがる。", "dialogue": "A: ランプ、点滅してる。\nB: 3時33分、妙な時刻だな。", "screening_flags": "strict_success;no_flags"}, {"item_id": "a72_h014", "mode": "duo", "genre": "quiet", "scene": "海辺でぼんやり過ごす夕方。", "screen_observation": "波の音が一定で、画面にはオレンジ色の空と海だけ。会話は数分止まっている。", "recent_change": "画面の変化なし", "user_utterance": "落ち着くね", "personas": "A=ナギ: のんびり屋で食べ物の話にすぐ脱線する。 / B=エマ: 丁寧なツッコミ。小さな違和感を見逃さない。", "dialogue": "A: うん、この音ずっと聴いていられるね。\nB: 本当ね。さっきの揺れは何だったのかしら。\nA: オレンジの空、みかん味しそうだよね。\nB: すぐ食べ物の話になるのね。", "screening_flags": "strict_success;no_flags"}, {"item_id": "a72_h015", "mode": "duo", "genre": "management", "scene": "カフェを切り盛りする経営シミュレーション。", "screen_observation": "雨で客足が少ない。常連の年配客が窓際で本を読み、コーヒーのおかわりを待っている。", "recent_change": "雨が強くなり、店先の看板が揺れた", "user_utterance": "暇だね", "personas": "A=ハル: 慎重で観察好き。小さな変化を拾って淡々と話す。 / B=トワ: ホラー展開でも妙に落ち着いている。間延びした喋り方。", "dialogue": "B: 暇だねって、雨のせいでしょ。\nA: 客足、三人で止まってるよ。\nB: 窓際の常連、本ばかり見てるね。\nA: おかわり、急がないと。", "screening_flags": "strict_success;no_flags"}, {"item_id": "a72_h016", "mode": "duo", "genre": "action", "scene": "夜の街を走るチェイスアクション。", "screen_observation": "後ろからパトカーの赤灯が近づき、前方に曲がり角とバリケードが見える。", "recent_change": "パトカーの赤灯が画面右に現れた", "user_utterance": "左と右どっち？", "personas": "A=ナギ: のんびり屋で食べ物の話にすぐ脱線する。 / B=エマ: 丁寧なツッコミ。小さな違和感を見逃さない。", "dialogue": "A: 右はバリケード、なら左だね。\nB: 赤灯も右から近づいてるよ。\nA: 残り40メートル、余裕はないかも。", "screening_flags": "strict_success;no_flags"}, {"item_id": "a72_h017", "mode": "single", "genre": "sports", "scene": "夜の山道を走るカーレース。", "screen_observation": "急カーブの手前で後続車がスピンし、順位表示は2位。残り周回3。", "recent_change": "後続車が急カーブでスピンした", "user_utterance": "このまま行ける？", "personas": "A=リク: ボケ担当。自信満々に変な例え話をする。", "dialogue": "A: 行ける行ける、夜の山道は苺パフェの名前くらい予測不能だよ。", "screening_flags": "screen_grounding_miss"}, {"item_id": "a72_h018", "mode": "single", "genre": "exploration", "scene": "古代遺跡を探索するアドベンチャー。", "screen_observation": "壁画の横の扉が半開きになり、奥から青い光がもれている。松明の残りは短い。", "recent_change": "遺跡の扉が半開きになった", "user_utterance": "あれ何？", "personas": "A=アオイ: 負けず嫌いで熱血。ゲームの展開に一喜一憂する。", "dialogue": "A: 扉、勝手に開いてる…青い光、何だ？\nA: 松明も短いし、急ごう。えいっ。", "screening_flags": "strict_success;no_flags"}, {"item_id": "a72_h019", "mode": "single", "genre": "puzzle", "scene": "部屋の仕掛けを解くパズルゲーム。", "screen_observation": "鏡の配置が変わり、絵の左右が逆になった。動かせる鏡は2枚、手数は12。", "recent_change": "鏡の配置が変化し絵が反転した", "user_utterance": "", "personas": "A=ユキ: 怖がりだが好奇心旺盛。声が小さくなったり大きくなったりする。", "dialogue": "A: え、絵が逆さまになってる。\nA: 鏡の場所、変わったんだ。", "screening_flags": "strict_success;no_flags"}, {"item_id": "a72_h020", "mode": "duo", "genre": "strategy", "scene": "小国を守るリアルタイム戦略ゲーム。", "screen_observation": "北の橋で伏兵が現れ、補給路が赤く表示されている。兵力48、金210。", "recent_change": "北の橋で敵の伏兵が出現", "user_utterance": "どう動く？", "personas": "A=ナギ: のんびり屋で食べ物の話にすぐ脱線する。 / B=エマ: 丁寧なツッコミ。小さな違和感を見逃さない。", "dialogue": "B: 補給が切れてる、橋は避ける？\nA: でも兵力48、押し切るしか！\nB: 金210、退いて立て直す手も。\nA: うーん、おやつ食べながら考えよ。", "screening_flags": "strict_success;no_flags"}, {"item_id": "a72_h021", "mode": "single", "genre": "puzzle", "scene": "歯車と光を操作するパズル。", "screen_observation": "赤い光が左の壁に当たり、緑の扉が閉じたまま。歯車は3つ、うち1つが空回りしている。", "recent_change": "赤い光の向きが変わった", "user_utterance": "緑の扉を開けたい", "personas": "A=ミナ: 明るく口が早い。驚いたらすぐ声に出すが、押しつけがましくはない。", "dialogue": "A: うん、開けたい！でも赤い光、壁に当たったままだよ。\nA: 歯車3つのうち、1つだけ空回りしてるの、気になる。\nA: さっき向きが変わったの、ヒントかもね？\nA: 卵焼きみたいに焦げる前に、光を動かそう。", "screening_flags": "strict_success;no_flags"}, {"item_id": "a72_h022", "mode": "duo", "genre": "sports", "scene": "サッカーのPK戦。", "screen_observation": "ゴール前でキッカーが助走に入り、キーパーは左に少し重心を寄せている。スコア2-2。", "recent_change": "キッカーが助走を始めた", "user_utterance": "右？", "personas": "A=カイ: 短く要点をまとめる参謀タイプ。声は低めで穏やか。 / B=レン: クールで分析的。でも予想が外れると悔しがる。", "dialogue": "A: うん、右で合ってると思う。\nB: キーパー、左に寄ってるもんね！\nB: だから右が空いてる、狙い目だ！\nA: 助走、もう始まってるよ。", "screening_flags": "strict_success;no_flags"}, {"item_id": "a72_h023", "mode": "single", "genre": "action", "scene": "夜の街を走るチェイスアクション。", "screen_observation": "後ろからパトカーの赤灯が近づき、前方に曲がり角とバリケードが見える。", "recent_change": "パトカーの赤灯が画面右に現れた", "user_utterance": "", "personas": "A=アオイ: 負けず嫌いで熱血。ゲームの展開に一喜一憂する。", "dialogue": "A: あ、赤いの来た！\nA: 曲がり角とバリケード、どっち行くの！？", "screening_flags": "strict_success;no_flags"}, {"item_id": "a72_h024", "mode": "single", "genre": "rpg", "scene": "ファンタジーRPGの遺跡攻略。", "screen_observation": "古代文字の扉が光り、パーティーの仲間一人が目の前から消えた。残り3人。", "recent_change": "古代文字の扉が光り仲間が消えた", "user_utterance": "", "personas": "A=ユキ: 怖がりだが好奇心旺盛。声が小さくなったり大きくなったりする。", "dialogue": "A: え、消えた…？\nA: 扉、光ったままだよ…。", "screening_flags": "strict_success;no_flags"}, {"item_id": "a72_h025", "mode": "duo", "genre": "daily", "scene": "放課後のカフェでまったり雑談。", "screen_observation": "窓の外は夕焼け。テーブルにカフェオレが2つと、読みかけの本が1冊置かれている。", "recent_change": "店員が窓際の照明を少し明るくした", "user_utterance": "", "personas": "A=ハル: 慎重で観察好き。小さな変化を拾って淡々と話す。 / B=トワ: ホラー展開でも妙に落ち着いている。間延びした喋り方。", "dialogue": "A: 照明、少し明るくなったね。\nB: お、これで落ちても見えるね。\nA: 落ちる前提なの、それ。\nB: 前みたいに笑えるって。", "screening_flags": "screen_grounding_miss"}, {"item_id": "a72_h026", "mode": "single", "genre": "exploration", "scene": "海底遺跡を潜水艇で調べる探索ゲーム。", "screen_observation": "ソナーの反応が右前方に3つ。酸素残量は45%。海底に人工的な階段が見える。", "recent_change": "ソナーに新しい反応が3つ出た", "user_utterance": "", "personas": "A=ミナ: 明るく口が早い。驚いたらすぐ声に出すが、押しつけがましくはない。", "dialogue": "A: ソナーに反応が3つ出た！\nA: 右前方、あっちかな。\nA: 階段も見える。人工的だよね。\nA: 酸素45%、そろそろ気をつけよう。", "screening_flags": "strict_success;no_flags"}, {"item_id": "a72_h027", "mode": "single", "genre": "horror", "scene": "古いラジオ局で起きる怪異ホラー。", "screen_observation": "ラジオから砂嵐の音が流れ、録音ボタンの赤いランプが点滅している。時計は3時33分。", "recent_change": "ラジオの砂嵐が始まり録音ランプが点滅した", "user_utterance": "これ何？", "personas": "A=ミナ: 明るく口が早い。驚いたらすぐ声に出すが、押しつけがましくはない。", "dialogue": "A: 砂嵐の音だね。録音ランプも点滅してる。\nA: さっきまで普通に動いてたのにね。\nA: 時計も3時33分で止まってるよ。", "screening_flags": "user_reply_miss"}, {"item_id": "a72_h028", "mode": "duo", "genre": "sports", "scene": "夜の山道を走るカーレース。", "screen_observation": "急カーブの手前で後続車がスピンし、順位表示は2位。残り周回3。", "recent_change": "後続車が急カーブでスピンした", "user_utterance": "このまま行ける？", "personas": "A=ハル: 慎重で観察好き。小さな変化を拾って淡々と話す。 / B=トワ: ホラー展開でも妙に落ち着いている。間延びした喋り方。", "dialogue": "A: 行けるよ。後ろの車はスピンで離れた。\nB: うわ、派手に回ったねえ。このまま抜けちゃおう。", "screening_flags": "strict_success;no_flags"}, {"item_id": "a72_h029", "mode": "single", "genre": "daily", "scene": "家で一緒に料理をする日常。", "screen_observation": "フライパンで卵焼きが少し焦げ始め、横のボウルに砂糖と塩が並んでいる。", "recent_change": "卵焼きの端が焦げ始めた", "user_utterance": "", "personas": "A=ユキ: 怖がりだが好奇心旺盛。声が小さくなったり大きくなったりする。", "dialogue": "A: あっ、卵の端が焦げてきた。\nA: 火、少し弱めたほうがいいかな？\nA: 横のボウル、砂糖と塩だよね。", "screening_flags": "strict_success;no_flags"}, {"item_id": "a72_h030", "mode": "single", "genre": "sports", "scene": "バスケットボールの終盤。", "screen_observation": "残り8秒、スコア78-80。ガードの選手が3ポイントラインの外でボールを持つ。", "recent_change": "残り8秒でボールがガードに渡った", "user_utterance": "最後どうする？", "personas": "A=ミナ: 明るく口が早い。驚いたらすぐ声に出すが、押しつけがましくはない。", "dialogue": "A: うわ、残り8秒だ。\nA: 2点差か、外から3ポイント狙う？", "screening_flags": "user_reply_miss"}, {"item_id": "a72_h031", "mode": "single", "genre": "rpg", "scene": "ファンタジーRPGの遺跡攻略。", "screen_observation": "古代文字の扉が光り、パーティーの仲間一人が目の前から消えた。残り3人。", "recent_change": "古代文字の扉が光り仲間が消えた", "user_utterance": "", "personas": "A=リク: ボケ担当。自信満々に変な例え話をする。", "dialogue": "A: 扉が光った！仲間が消えたぞ！\nA: 残り3人、パフェの名前みたいに謎だ。\nA: MPは42、まだいけるな！", "screening_flags": "strict_success;no_flags"}, {"item_id": "a72_h032", "mode": "single", "genre": "management", "scene": "遊園地を運営するテーマパーク経営ゲーム。", "screen_observation": "観覧車の前で子供が泣いて迷子になっている。スタッフ2名が対応中。満足度62%。", "recent_change": "迷子の子供が観覧車の近くに現れた", "user_utterance": "", "personas": "A=ユキ: 怖がりだが好奇心旺盛。声が小さくなったり大きくなったりする。", "dialogue": "A: わ、観覧車のとこ、泣いてる子いる。\nA: 任せてって言ったのに、声裏返った。\nA: スタッフさん二人が囲んでる。…よし、任せた。\nA: 落ち着いたら、例の変な名前パフェ奢ってね。", "screening_flags": "strict_success;no_flags"}, {"item_id": "a72_h033", "mode": "duo", "genre": "survival", "scene": "廃墟で物資を集めるサバイバル。", "screen_observation": "棚の奥に救急箱が見えるが、床にひびが入っている。所持重量は上限の80%。", "recent_change": "棚の奥の救急箱に気づいた", "user_utterance": "", "personas": "A=ナギ: のんびり屋で食べ物の話にすぐ脱線する。 / B=エマ: 丁寧なツッコミ。小さな違和感を見逃さない。", "dialogue": "A: 棚の奥、救急箱。当たりかも。\nB: 床のひび、揺れと関係あるかも。\nA: まず中身。非常食もないかな。\nB: 重量８割、選んで拾ってね。", "screening_flags": "strict_success;no_flags"}, {"item_id": "a72_h034", "mode": "single", "genre": "exploration", "scene": "海底遺跡を潜水艇で調べる探索ゲーム。", "screen_observation": "ソナーの反応が右前方に3つ。酸素残量は45%。海底に人工的な階段が見える。", "recent_change": "ソナーに新しい反応が3つ出た", "user_utterance": "わくわくする", "personas": "A=ユキ: 怖がりだが好奇心旺盛。声が小さくなったり大きくなったりする。", "dialogue": "A: うん、なんだかわくわくするね。\nA: 右前に反応、三つもあるよ。\nA: 酸素、まだ45パーセント。\nA: 海底の階段、誰が作ったんだろう。", "screening_flags": "strict_success;no_flags"}, {"item_id": "a72_h035", "mode": "duo", "genre": "horror", "scene": "霧の森を歩くホラーゲーム。", "screen_observation": "背後から足音が近づき、木の影に人のような輪郭が見える。空気が冷たい。", "recent_change": "背後の足音が近づいてきた", "user_utterance": "", "personas": "A=ハル: 慎重で観察好き。小さな変化を拾って淡々と話す。 / B=トワ: ホラー展開でも妙に落ち着いている。間延びした喋り方。", "dialogue": "A: 背中の足音、さっきより近い。\nB: ふうん。律儀なやつだね。\nA: 感心してる場合？　木の影、人型だよ。\nB: 寒いし、挨拶だけして帰るかも。", "screening_flags": "strict_success;no_flags"}, {"item_id": "a72_h036", "mode": "single", "genre": "horror", "scene": "霧の森を歩くホラーゲーム。", "screen_observation": "背後から足音が近づき、木の影に人のような輪郭が見える。空気が冷たい。", "recent_change": "背後の足音が近づいてきた", "user_utterance": "", "personas": "A=アオイ: 負けず嫌いで熱血。ゲームの展開に一喜一憂する。", "dialogue": "A: 足音、近づいてきてない？\nA: あの影、人じゃないよね…？\nA: 焦げた卵焼き思い出す冷たさだ。\nA: くそ、負けてられないって！", "screening_flags": "memory_used"}, {"item_id": "a72_h037", "mode": "duo", "genre": "survival", "scene": "嵐の孤島でサバイバルするゲーム。", "screen_observation": "雨と風が強まり、焚き火が消えかかっている。所持品は木材2、食料1、水0。", "recent_change": "焚き火の火が小さくなった", "user_utterance": "", "personas": "A=ナギ: のんびり屋で食べ物の話にすぐ脱線する。 / B=エマ: 丁寧なツッコミ。小さな違和感を見逃さない。", "dialogue": "A: 薪、まだ2本あるし、火は持ち直せるって！\nB: 風が強まってるの、見えてる？ 揺れてるけど。\nA: 卵焼きみたいに焦げる前に、ね？\nB: あの黒焦げ、まだ言うの？ 水もゼロよ。", "screening_flags": "screen_grounding_miss"}, {"item_id": "a72_h038", "mode": "single", "genre": "strategy", "scene": "中世の城を築くストラテジーゲーム。", "screen_observation": "外壁の東側が完成し、職人4人が休憩中。食料は80、住民の満足度は54%。", "recent_change": "東の外壁が完成した", "user_utterance": "", "personas": "A=アオイ: 負けず嫌いで熱血。ゲームの展開に一喜一憂する。", "dialogue": "A: 東の外壁、とうとう完成したね。\nA: 職人4人も一息ついてる。\nA: 食料80に満足度54%か……。\nA: 少しずつ、城らしくなってきたよ。", "screening_flags": "strict_success;no_flags"}, {"item_id": "a72_h039", "mode": "duo", "genre": "exploration", "scene": "霧の森を探索するゲーム。", "screen_observation": "足元に古い石畳が続き、左の茂みに小さな赤い花が見える。霧で奥は見えない。", "recent_change": "霧が少し濃くなった", "user_utterance": "", "personas": "A=カイ: 短く要点をまとめる参謀タイプ。声は低めで穏やか。 / B=レン: クールで分析的。でも予想が外れると悔しがる。", "dialogue": "B: 霧、濃くなったな。\nA: 足元の石畳、まだ続いてる。", "screening_flags": "strict_success;no_flags"}, {"item_id": "a72_h040", "mode": "single", "genre": "sports", "scene": "バスケットボールの終盤。", "screen_observation": "残り8秒、スコア78-80。ガードの選手が3ポイントラインの外でボールを持つ。", "recent_change": "残り8秒でボールがガードに渡った", "user_utterance": "", "personas": "A=ユキ: 怖がりだが好奇心旺盛。声が小さくなったり大きくなったりする。", "dialogue": "A: 残り8秒、78対80……声、震える。\nA: ガードが外にいる。ここは任せるしかない。", "screening_flags": "strict_success;no_flags"}, {"item_id": "a72_h041", "mode": "duo", "genre": "quiet", "scene": "集中して動画を見ている夜。", "screen_observation": "動画は静かなsceneで、画面の変化はまだない。ユーザーはコメントを打っていない。", "recent_change": "画面の変化なし", "user_utterance": "今どう思う？", "personas": "A=ハル: 慎重で観察好き。小さな変化を拾って淡々と話す。 / B=トワ: ホラー展開でも妙に落ち着いている。間延びした喋り方。", "dialogue": "A: 静かだね。暗さだけが、じわっと残ってる。\nB: この静けさ、嫌いじゃないよ。", "screening_flags": "user_reply_miss"}, {"item_id": "a72_h042", "mode": "duo", "genre": "daily", "scene": "雨の日に部屋で勉強を教える日常。", "screen_observation": "ノートに数学の連立方程式が3問。ユーザーのペンが2問目の途中で止まっている。", "recent_change": "ユーザーが2問目で手を止めた", "user_utterance": "眠い", "personas": "A=カイ: 短く要点をまとめる参謀タイプ。声は低めで穏やか。 / B=レン: クールで分析的。でも予想が外れると悔しがる。", "dialogue": "A: 眠いなら、少し休む？\nB: 2問目、途中で止まってる。\nA: 横に式だけ書いてみて。", "screening_flags": "strict_success;no_flags"}, {"item_id": "a72_h043", "mode": "single", "genre": "daily", "scene": "家で一緒に料理をする日常。", "screen_observation": "フライパンで卵焼きが少し焦げ始め、横のボウルに砂糖と塩が並んでいる。", "recent_change": "卵焼きの端が焦げ始めた", "user_utterance": "", "personas": "A=アオイ: 負けず嫌いで熱血。ゲームの展開に一喜一憂する。", "dialogue": "A: あっ、端が焦げてきた！まだ巻ける！\nA: 砂糖と塩、間違えたら大事件だね。", "screening_flags": "strict_success;no_flags"}, {"item_id": "a72_h044", "mode": "single", "genre": "strategy", "scene": "小国を守るリアルタイム戦略ゲーム。", "screen_observation": "北の橋で伏兵が現れ、補給路が赤く表示されている。兵力48、金210。", "recent_change": "北の橋で敵の伏兵が出現", "user_utterance": "", "personas": "A=ミナ: 明るく口が早い。驚いたらすぐ声に出すが、押しつけがましくはない。", "dialogue": "A: 待って、北の橋に伏兵が！\nA: 今『任せて』って言ったとこだよ。\nA: 補給路、真っ赤になってるし。\nA: これ、あの変な名前のパフェより衝撃的。", "screening_flags": "strict_success;no_flags"}, {"item_id": "a72_h045", "mode": "single", "genre": "puzzle", "scene": "文字の暗号を解くパズル。", "screen_observation": "石板に「ひ」「か」「り」「つ」「く」「え」の6文字が並び、右側に3つの空欄がある。", "recent_change": "石板の文字が浮かび上がった", "user_utterance": "わかる？", "personas": "A=リク: ボケ担当。自信満々に変な例え話をする。", "dialogue": "A: うん、わかる気がする！\nA: 石板が光った、お告げみたいだね。\nA: ひかりに机…つまり光る勉強部屋？\nA: 空欄3つ、ここに並べるんだよね。", "screening_flags": "strict_success;no_flags"}, {"item_id": "a72_h046", "mode": "single", "genre": "survival", "scene": "廃墟で物資を集めるサバイバル。", "screen_observation": "棚の奥に救急箱が見えるが、床にひびが入っている。所持重量は上限の80%。", "recent_change": "棚の奥の救急箱に気づいた", "user_utterance": "", "personas": "A=リク: ボケ担当。自信満々に変な例え話をする。", "dialogue": "A: あ、棚の奥に救急箱が見える。\nA: でも床、ひび入ってる…重さも80%だし。\nA: 綱渡りみたいに慎重に取るしかないね。\nA: 落ち着いて、一歩ずつ行こう。", "screening_flags": "strict_success;no_flags"}, {"item_id": "a72_h047", "mode": "duo", "genre": "rpg", "scene": "竜の伝説がある山を登るRPG。", "screen_observation": "山道の祠の前に古い剣が刺さり、周囲に青い結界が張られている。レベル12。", "recent_change": "祠の結界が光った", "user_utterance": "結界どうする？", "personas": "A=ハル: 慎重で観察好き。小さな変化を拾って淡々と話す。 / B=トワ: ホラー展開でも妙に落ち着いている。間延びした喋り方。", "dialogue": "A: 触らない方がいい。\nB: だねえ。光ったばかりだし。\nA: 剣も気になるけど、今は我慢。", "screening_flags": "user_reply_miss;screen_grounding_miss"}, {"item_id": "a72_h048", "mode": "single", "genre": "action", "scene": "崩れかけた塔を登るアクションゲーム。", "screen_observation": "足場が崩れて下の階へ落下した。画面にHP55、スコア1200、赤い警告表示。", "recent_change": "足場が崩落し落下した", "user_utterance": "", "personas": "A=ミナ: 明るく口が早い。驚いたらすぐ声に出すが、押しつけがましくはない。", "dialogue": "A: うわっ、足場崩れた！\nA: 下の階に落ちちゃったよ。\nA: HP55で赤い警告出てる。\nA: まだいける、次どうしよう。", "screening_flags": "strict_success;no_flags"}]</script>
+<script>
+const ITEMS = JSON.parse(document.getElementById('items-data').textContent);
+const DIMS = [
+  ['natural_20', 'Natural Japanese (20)', 20],
+  ['banter_or_single_25', 'Banter / single-mode interest (25)', 25],
+  ['tempo_20', 'Tempo & turn-taking (20)', 20],
+  ['screen_fit_15', 'Screen fit (15)', 15],
+  ['persona_10', 'Persona consistency (10)', 10],
+  ['relationship_memory_10', 'Relationship / memory (10)', 10],
+];
+const KEY = 'engawa_a72_blind_draft_v1';
+let idx = 0;
+let store = JSON.parse(localStorage.getItem(KEY) || '{}');
+function save() { localStorage.setItem(KEY, JSON.stringify(store)); }
+function current() { return store[ITEMS[idx].item_id] || { scores: {}, rater_id: '', comments: '' }; }
+function setCurrent(v) { store[ITEMS[idx].item_id] = v; save(); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function render() {
+  const it = ITEMS[idx];
+  const cur = current();
+  document.getElementById('progress').textContent = `Item ${idx + 1} / ${ITEMS.length} — ${it.item_id} — ${it.mode} / ${it.genre}`;
+  let scoresHtml = DIMS.map(([k, label, max]) => `
+    <div class="score"><label>${esc(label)}</label>
+    <input type="number" min="0" max="${max}" step="0.5" data-dim="${k}" value="${cur.scores[k] ?? ''}"></div>`).join('');
+  document.getElementById('app').innerHTML = `
+    <div class="meta">${esc(it.item_id)} — mode: ${esc(it.mode)} — genre: ${esc(it.genre)} — screening: ${esc(it.screening_flags)}</div>
+    <div class="label">Scene</div><div class="value">${esc(it.scene)}</div>
+    <div class="label">Screen observation (observed only)</div><div class="value">${esc(it.screen_observation)}</div>
+    <div class="label">Recent change</div><div class="value">${esc(it.recent_change)}</div>
+    ${it.user_utterance ? `<div class="label">User utterance</div><div class="value">${esc(it.user_utterance)}</div>` : ''}
+    <div class="label">Personas</div><div class="value">${esc(it.personas)}</div>
+    <div class="label">Dialogue to rate</div><div class="dialogue">${esc(it.dialogue)}</div>
+    <div class="scores">${scoresHtml}</div>
+    <div class="total" id="total">Total: ${calcTotal(cur.scores)} / 100</div>
+    <div class="label">Rater id</div><input id="rater" value="${esc(cur.rater_id)}" style="width:220px;padding:6px;margin-top:4px">
+    <div class="label">Comments</div><textarea id="comments">${esc(cur.comments)}</textarea>`;
+  document.querySelectorAll('input[data-dim]').forEach(inp => {
+    inp.addEventListener('input', () => {
+      const v = current();
+      v.scores[inp.dataset.dim] = inp.value === '' ? '' : Number(inp.value);
+      setCurrent(v);
+      document.getElementById('total').textContent = `Total: ${calcTotal(v.scores)} / 100`;
+    });
+  });
+  document.getElementById('rater').addEventListener('input', e => { const v = current(); v.rater_id = e.target.value; setCurrent(v); });
+  document.getElementById('comments').addEventListener('input', e => { const v = current(); v.comments = e.target.value; setCurrent(v); });
+  document.getElementById('prev').disabled = idx === 0;
+  document.getElementById('next').disabled = idx === ITEMS.length - 1;
+}
+function calcTotal(scores) {
+  let total = 0, any = false;
+  for (const [k, , max] of DIMS) {
+    const raw = scores[k];
+    if (raw === '' || raw === undefined || raw === null) continue;
+    const v = Number(raw);
+    if (!Number.isFinite(v)) continue;
+    total += Math.max(0, Math.min(max, v));
+    any = true;
+  }
+  return any ? Math.round(total * 10) / 10 : '';
+}
+function csvCell(v) { const s = String(v == null ? '' : v); return '"' + s.replace(/"/g, '""') + '"'; }
+function exportCsv() {
+  const cols = ['item_id', ...DIMS.map(d => d[0]), 'total_100', 'rater_id', 'comments'];
+  const lines = [cols.map(csvCell).join(',')];
+  for (const it of ITEMS) {
+    const cur = store[it.item_id] || { scores: {}, rater_id: '', comments: '' };
+    const row = [it.item_id, ...DIMS.map(d => cur.scores[d[0]] ?? ''), calcTotal(cur.scores), cur.rater_id || '', cur.comments || ''];
+    lines.push(row.map(csvCell).join(','));
+  }
+  const blob = new Blob([lines.join('\n') + '\n'], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'a72_blind_ratings.csv';
+  a.click();
+}
+document.getElementById('prev').addEventListener('click', () => { if (idx > 0) { idx--; render(); } });
+document.getElementById('next').addEventListener('click', () => { if (idx < ITEMS.length - 1) { idx++; render(); } });
+document.getElementById('save').addEventListener('click', () => { save(); alert('Draft saved locally.'); });
+document.getElementById('export').addEventListener('click', exportCsv);
+document.getElementById('reset').addEventListener('click', () => { if (confirm('Clear all local draft scores?')) { store = {}; save(); render(); } });
+render();
+</script>
+</body>
+</html>
