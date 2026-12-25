@@ -1,6 +1,6 @@
 # Engawa — Android 導入・開発ガイド
 
-**2026-12-21 JST：Phase 19 まで main 統合済み**（PR [#29](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/29)・[#33](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/33)、製品統合基点 [`38c044b`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/38c044baf6055791f667dd92d2d71b284ea43e3b)）。第一段階の実装と固定代理評価は到達。Issue [#26](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/26) の実機・人間による受入は未完了。公開凍結・実験機能の既定 OFF / LEGACY・DISTILLED 未解禁は維持。
+**2026-12-25 JST：Phase 19 まで main 統合済み・v0.6.0-preview 公開（統合候補ブランチ `integration/unified-real-device-candidate` で実機 UX・ハイブリッドリグを整備中）**（PR [#29](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/29)・[#33](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/33)、製品統合基点 [`38c044b`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/38c044baf6055791f667dd92d2d71b284ea43e3b)）。第一段階の実装と固定代理評価は到達。Issue [#26](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/26) の実機・人間による受入は未完了。公開凍結・実験機能の既定 OFF / LEGACY・DISTILLED 未解禁は維持。
 
 [トップ](../README.md) · [現在地](DEVELOPMENT_STATUS.md) · [品質条件](../QUALITY_FREEZE.md)
 
@@ -16,12 +16,12 @@
 
 ## APK のインストール
 
-1. GitHub の Actions →「Engawa APK」の実行から Artifact（`Engawa-<版>-<コミット>`、鍵の登録前は `…-debug`）をダウンロードして展開し、`sha256sum -c` で `.sha256` と照合します。APK を Android 端末に保存し、ファイル管理アプリから開きます。0.5.1 以前からは署名が異なるため、先に記憶を JSON で書き出してからアンインストールが必要です。詳しくは [署名と APK の受け渡し](SIGNING.md)。
+1. 公開プレビュー [`v0.6.0-preview`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/releases/tag/v0.6.0-preview)（比較・移行基準は [`v0.5.1-preview`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/releases/tag/v0.5.1-preview)）、または GitHub の Actions →「Engawa APK」の実行から Artifact（`Engawa-<版>-<コミット>`、鍵の登録前は `…-debug`）をダウンロードして展開し、`sha256sum -c` で `.sha256` と照合します。APK を Android 端末に保存し、ファイル管理アプリから開きます。0.5.1 以前からは署名が異なるため、先に記憶を JSON で書き出してからアンインストールが必要です。詳しくは [署名と APK の受け渡し](SIGNING.md)。
 2. Android の指示に沿って、そのアプリからのインストールを一時的に許可します。USB デバッグを利用できる場合は `adb install -r Engawa-….apk` でもインストールできます。
 3. 初回だけ、設定から AI の接続先（DeepSeek Flash など）を準備します。「お試し」は実際の感想を生成できません。「端末内のみ」は AI を使わず、生活・表情・記憶だけで一緒に過ごします。クラウドを使う場合の送信には別途同意が必要です。
 4. 縁側で「一緒に過ごす」をタップします。初回は範囲、重ねて表示、ユーザー補助を確認します。再生音を使う場合は Android が都度同意を求めます。再生音を断っても画面は使えます。日本語の書き起こしと音の分類には各モデルの準備が必要です。
 5. 普段のアプリを開きます。通常のアプリは個別登録不要です。以前に対象を制限していた場合だけ、設定から「以前の対象制限を解除する」で新しい範囲に同意できます。
-6. キャラクターをタップして「この画面を説明して」「下にスクロールして」「次へを押して」などと入力します。操作中にもう一度タップすると中断できます。実行済みの操作は取り消せません。
+6. キャラクターを1回タップすると会話・指示パネルが開き、「この画面を説明して」「下にスクロールして」「次へを押して」などと入力できます。統合候補ブランチ（`integration/unified-real-device-candidate`）では、**ダブルタップで現在の画面への即時コメント**を要求でき、長文の吹き出しは縦スクロールで見切れずに読めます。操作中にもう一度タップすると中断できます。実行済みの操作は取り消せません。
 7. 停止は縁側、長押し、または通知から。再起動後も縁側から再開します。
 
 ## AI の接続設定
@@ -52,9 +52,9 @@
 
 | コンポーネント | 実装 |
 | --- | --- |
-| `MuseOverlay` / `ChatPanel` | ユーザー起動型の Foreground Service、移動できるボタン、下部パネル、モックと実 API、ストリーミング、読み上げと音声入力 |
+| `MuseOverlay` / `ChatPanel` | ユーザー起動型の Foreground Service、移動できるボタン、下部パネル、モックと実 API、ストリーミング、読み上げと音声入力。統合候補では `OverlayMascotBridge` / `OverlayBubbleHelper` に一部処理を分離し、ダブルタップ即時コメントとスクロール対応吹き出しを追加 |
 | `ScreenAccess` | 同意範囲・除外リストを確認する Accessibility、対象ウィンドウ単位の撮影、パスワード・編集中の入力欄を除外、画像ハッシュ、同梱の日本語/中国語 ML Kit OCR |
-| 観察 | 画面イベントを集約→静止待ち→類似画面判定→関連記憶検索→構造化判定→発言・質問・静観。評価に応じて発言の閾値を補正。観察から操作コードを呼びません。 |
+| 観察 | 画面イベントを集約→静止待ち→類似画面判定→関連記憶検索→構造化判定→発言・質問・静観。統合候補では画面話題優先、`TurboMode`（高速遷移アプリ向け・既定 OFF）、表情過密切替を抑える `ExpressionPaceGuard` を搭載。評価に応じて発言の閾値を補正。観察から操作コードを呼びません。 |
 | `Store` | SQLite に会話・記憶・評価を保存。会話保存は切替式。記憶の編集、重要度、同一記憶の統合、検索、JSON 入出力、AI 推定と手入力の出所表示に対応。 |
 | `UsageBudget` / `ApiUsage` | DeepSeek の日額・月額上限と、API タブ用の呼び出しごとの使用量記録（数値のみ）。 |
 | `Ai` / `Keys` | DeepSeek、OpenAI 互換、Gemini、外部ローカル、モック、端末内のみ。推論は直列。通信タイムアウト、HTTPS、リダイレクト禁止、Keystore。 |
@@ -75,7 +75,9 @@
 
 目や口を個別に合成するには、`manifest.json` に `"layers":{"blink":"eyes_closed.png","talk_small":"mouth_small.png","talk_large":"mouth_large.png"}` を追加します。すべての表情とレイヤーを同じサイズのキャンバスで作り、目と口の PNG では変更箇所以外を透明にします。
 
-512px WebP の標準素材と既存53動作は統合済み。旧形式ZIPインポートの互換性は維持しますが、Stage4/V2 の新メッシュ仕様とパックは PR #29 で統合済みですが、デバッグ限定・既定OFF。実機 Canvas 評価は未完了です。[パック仕様](CHARACTER_PACK_SPEC.md) を参照してください。素材の権利は [権利と配布](../RIGHTS_AND_DISTRIBUTION.md) を確認してください。
+512px WebP の標準素材と既存53動作は統合済み。旧形式ZIPインポートの互換性は維持します。Stage4/V2 の新メッシュ仕様とパックは PR #29 で統合済み（デバッグ限定・既定OFF）。さらに統合候補ブランチ（`integration/unified-real-device-candidate`）では、**ハイブリッド 2.5D 階層リグ（`itako_hybrid_rig`）**（手フリー原画・独立湯呑みパーツ・ゴースト防止遷移・`TrimmedBitmap` による Android 15 Canvas 53動作個別確認 / 60fps 相当 `4.92 ms` p50）を統合し、設定のキャラクター詳細から既存 WebP 方式と切り替えられます（既定は安全な既存動作を維持）。実機での長時間 Canvas 評価は未完了です。[パック仕様](CHARACTER_PACK_SPEC.md) を参照してください。素材の権利は [権利と配布](../RIGHTS_AND_DISTRIBUTION.md) を確認してください。
+
+また、統合候補ブランチでは端末内限定の **PSD / ZIP 立ち絵インポーター**（`PsdLayerPack` / `PsdTachieDrawable` / `PsdTachieMapping`）を追加しています。公開リポジトリおよび公開 APK には第三者の立ち絵素材は一切同梱せず、利用者自身が手元で用意した PSD / ZIP を端末内のみで読み込み、利用条件を確認したうえで使用する設計です。
 
 OSS 基盤比較・採用した移植部分・第三者ライセンスの詳細は [OSS_RESEARCH.md](OSS_RESEARCH.md) を参照してください。
 
@@ -87,6 +89,8 @@ OSS 基盤比較・採用した移植部分・第三者ライセンスの詳細�
 共同体験の活動モードは手動で指定できます。「自動」では、観察 AI が返す活動分類を確信度80以上の場合に限り、その観察の無言反応と記憶候補に使用します。分類は推定であり、映像や音声を実際に理解できたことを保証しません。「ゲーム・動画中は無言の反応を優先」は初期オフで、判定が不確実なら静観します。
 
 字幕などがアクセシビリティに表示されない場合は、「ゲーム・動画の画面文字と変化を定期取得」を有効にしてください。許可したアプリの画面を間欠的に取得し、読み取れた文字を次回の観察判定に使います。この設定は初期オフです。
+
+統合候補ブランチ（`integration/unified-real-device-candidate`）では、**ダブルタップによる即時画面コメント**と、X など画面遷移が速いアプリ向けの**ターボモード（オプトイン・既定 OFF）**を利用できます。ターボモードは画面の変化に追従してコメント頻度を高めるため API 呼び出し回数が増えます。予算ガードと併用し、必要な場面のみ有効化してください。
 
 設定で「DeepSeek Flash を設定」を開き、APIキーと予算を登録します。画面の文字・再生音の認識文・履歴・記憶の共有と、画面画像の共有は別々に同意してください。画像は初期オフです。Androidの権限と観察同意後は「一緒に過ごす」で開始します。完全オフライン設定は優先されます。
 
@@ -177,6 +181,13 @@ python3 tools/stage-mascot.py "$HOME/engawa-webp512.zip" "$HOME/engawa-private"
 ```
 
 重ねて表示する権限を許可し、常駐を開始する。PNG 設定済みなら「キャラクター素材」で「取り込んだ PNG より内蔵 WebP を優先」を有効にする。会話パネルを閉じて「デバッグ情報」から動作を選択。観察は対象アプリを許可した場合のみ。連敗後の反応を試す場合はゲームモードで作品名を指定する。端末のホームを対象に含める場合も画面情報の共有範囲を先に確認する。画面端での位置調整は任意。
+
+個人利用向けに手元の PSD 立ち絵を非公開ビルドへステージングする場合は、統合候補ブランチの `tools/character_pack/stage_private_psd_tachie.py` と `-PengawaPrivatePsdAssets="<local-stage-dir>"` を使用する。ステージングした画像・出力済み APK は絶対にリポジトリへコミットしたり公開配布したりしないこと。
+
+```sh
+python3 tools/character_pack/stage_private_psd_tachie.py "<path-to-local.psd>" "<local-stage-dir>"
+./gradlew -PengawaPrivatePsdAssets="<local-stage-dir>" :app:testDebugUnitTest :app:assembleDebug
+```
 
 ---
 旧 Phase 別の記録は [整理前ガイド](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/38c044baf6055791f667dd92d2d71b284ea43e3b/engawa/README.md) と [履歴](PROGRESS.md) に保存。

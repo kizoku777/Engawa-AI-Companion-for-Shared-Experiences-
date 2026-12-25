@@ -20,12 +20,15 @@ Engawa は、質問に答えるだけの AI ではありません。許可され
 
 ## 現在の開発状況
 
-**2026-12-21 JST · 0.6.0-dev / Phase 19 統合済み**
+**2026-12-25 JST · v0.6.0-preview 公開 / 実機検証統合候補を整備**
 
 - **製品統合:** [main](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/main) に Phase 18・19 を統合 ([#29](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/29)、[#33](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/33))。製品統合基点は [`38c044b`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/38c044baf6055791f667dd92d2d71b284ea43e3b)。
 - **リポジトリ整理:** [#34](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/34)・[#35](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/35) を統合。製品と研究を分け、旧 Kiro 仕様書を現行ツリーから削除。研究成果は [research/](research/README.md) に集約・索引化。
+- **実機検証統合候補 (`integration/unified-real-device-candidate`):** `main` には未統合のまま、実機検証向けの改善を統合。
+  - **UX 改善:** ダブルタップ即時画面コメント、高速画面遷移（X 等）向けオプトイン「ターボモード」、画面話題優先の会話構成、長文吹き出しのスクロール対応、表情の過密な切り替えを抑えるペースガード。
+  - **描画・素材・構造改善:** ハイブリッド 2.5D 階層リグ（`itako_hybrid_rig`：手フリー原画・独立湯呑み・ゴースト防止遷移・Android 15 Canvas 53動作個別確認 / 60fps 相当 `4.92 ms` p50）、端末内限定 PSD/ZIP 立ち絵インポーター（第三者素材は非同梱）、`MuseOverlay` の補助クラス分離（`OverlayMascotBridge` / `OverlayBubbleHelper`）。
 - **第一段階:** YouTube・X・Web の固定代理評価で全分野90%以上。**実機・人間による受入は未完了** ([#26](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/26))。
-- **公開状態:** 現在も開発版。新規公開凍結、実験機能の既定 OFF / LEGACY、DISTILLED 未解禁を維持。
+- **公開状態:** GitHub Releases を整理し、最新の公開プレビュー `v0.6.0-preview` と比較・移行基準の `v0.5.1-preview` を維持。正式リリースの凍結、実験機能の既定 OFF / LEGACY、DISTILLED 未解禁は継続。
 
 ### 第一段階の評価
 
@@ -47,7 +50,7 @@ Engawa は、質問に答えるだけの AI ではありません。許可され
 | 音響・発話区間 | YAMNet、SenseVoice、Silero VAD、Stage 11 音響ゲート。再生音からの認識と音声出力は別の機能 |
 | 長期記憶 | SQLite v6、出典付き共同体験、永続 BM25 検索、忘却・削除伝播、同意撤回・再起動回復 |
 | 人格・考察・ユーモア | 根拠と反証、感情評価、振り返り、人格変化・内輪ネタ、自発発話と静観の仲裁。新機能は実験的・既定 OFF |
-| キャラクター・UX | 53動作、素材を交換できるキャラクターパック、Canvas 描画、縁側・吹き出し・初回案内 |
+| キャラクター・UX | 53動作、交換可能なキャラクターパック、ハイブリッド 2.5D 階層リグ（デバッグ切替対応）、端末内限定 PSD/ZIP 立ち絵読込（素材非同梱）、ダブルタップ即時コメント、ターボモード（オプトイン）、スクロール対応吹き出し、縁側・初回案内 |
 | API・プライバシー | DeepSeek、月500円予算ガード（保守為替165円/USD）、呼出前予約、機密情報処理、権限・保存同意、停止・削除 |
 
 必要な言語推論をクラウドへ相談し、それ以外は端末側の認識・判断・検索を活用する構成です。大型の常駐 LLM は追加していません。未採用の蒸留モデルは研究記録として残しています。
@@ -58,8 +61,9 @@ Engawa は、質問に答えるだけの AI ではありません。許可され
 
 ## 試す・開発する
 
-- **旧公開版:** [v0.5.1-preview](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/releases/tag/v0.5.1-preview)。最新の統合・修正を含まない旧版です。
-- **最新開発版:** [main](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/main) · [GitHub Actions](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions)。正式な新規リリースではありません。署名が異なる APK を試す前に [署名・移行手順](engawa/SIGNING.md) を確認してください。
+- **最新公開プレビュー:** [v0.6.0-preview](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/releases/tag/v0.6.0-preview)（Phase 18・19 統合済みの公開プレビュー版）
+- **旧比較・移行基準:** [v0.5.1-preview](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/releases/tag/v0.5.1-preview)（移行検証用の旧版。古いプレビューやバックアップリリースは整理済み）
+- **最新開発・検証ブランチ:** [main](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/main) · `integration/unified-real-device-candidate` · [GitHub Actions](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions)（正式リリースではありません。署名が異なる APK を試す前に [署名・移行手順](engawa/SIGNING.md) を確認してください）
 - **開発環境:** Android 14+（minSdk 34）、SDK 35、JDK 21、Gradle wrapper 8.10.2。[ビルド・導入ガイド](engawa/README.md)
 
 ### 確認済みの試験と残課題
@@ -69,6 +73,7 @@ Engawa は、質問に答えるだけの AI ではありません。許可され
 | [製品統合 PR #33](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/50695173604) | JVM／ビルド・Android回帰・0.5.1移行成功。Android 106成功・0失敗・21既存条件付きスキップ |
 | [整理 PR #35](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/50733197995) | debug-apk・android-tests・upgrade-from-051 全成功 |
 | [整理後 main の CI](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/50734115746) | debug-apk 成功。Android回帰・移行は依存取得時の Maven Central HTTP 429 で中断。再確認が必要 |
+| 統合候補の自動検証・実描画 QA | 対象 JVM 単体テスト 94/94 通過（UX・ターボ・PSD 読込・ハイブリッドリグ・オーバーレイ分離）、Android 15 Canvas で 53 動作個別確認および描画時間 `4.92 ms` p50（60fps 相当）を計測 |
 | 実機・人間評価 | 未実施・受入未完了。Motorola edge 40 の30/60/120分評価、画面理解・描画・発熱・電池・削除復旧・予算の測定が必要 |
 
 ## リポジトリ構成

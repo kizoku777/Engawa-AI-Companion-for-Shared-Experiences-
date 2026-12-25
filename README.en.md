@@ -20,12 +20,15 @@ These are product goals and design directions. The development version integrate
 
 ## Current status
 
-**2026-12-21 JST · 0.6.0-dev / Phase 19 integrated**
+**2026-12-25 JST · v0.6.0-preview published / unified real-device candidate prepared**
 
 - **Product:** Phase 18 and Phase 19 are merged into [main](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/main) ([#29](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/29), [#33](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/33)); product baseline [`38c044b`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/38c044baf6055791f667dd92d2d71b284ea43e3b).
 - **Repository:** [#34](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/34) and [#35](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/35) are merged. Retired Kiro specifications were removed from the current tree; research is grouped and indexed in [research/](research/README.md).
+- **Unified real-device candidate (`integration/unified-real-device-candidate`):** Prepared separately from `main` without merging:
+  - **UX improvements:** double-tap immediate screen commentary, opt-in Turbo Mode for fast-moving apps (such as X), screen-first topic priority, scrollable long speech bubbles, and an expression pace guard to prevent overly rapid switches.
+  - **Rendering, assets and structure:** Hybrid 2.5D layered rig (`itako_hybrid_rig`: hands-free base art, independent teacup prop, zero-ghost pose transitions, 53/53 individual Android 15 Canvas verification at `4.92 ms` p50 @ 60fps), local-only PSD/ZIP tachie importer (zero bundled third-party art), and modular `MuseOverlay` helpers (`OverlayMascotBridge` / `OverlayBubbleHelper`).
 - **First milestone:** Each of the three domains exceeds 90% on a fixed proxy evaluation. **Real-device and human acceptance remains incomplete** ([#26](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/26)).
-- **Release:** Development build only. Release freeze, LEGACY defaults, debug-only experimental opt-ins, and disabled DISTILLED remain unchanged.
+- **Release:** GitHub Releases have been cleaned up, retaining the latest public preview (`v0.6.0-preview`) and the upgrade/comparison baseline (`v0.5.1-preview`). Formal release freeze, LEGACY defaults, debug-only experimental opt-ins, and disabled DISTILLED remain unchanged.
 
 ### First-milestone evaluation
 
@@ -47,7 +50,7 @@ Each domain abstained on 32/32 unanswerable cases. These are fixed proxy results
 | Audio and speech activity | YAMNet, SenseVoice, Silero VAD, Stage 11 acoustic gate. Playback-audio recognition and voice output are separate |
 | Long-term memory | SQLite v6, source-linked shared experiences, persistent BM25 retrieval, retention, deletion propagation, consent withdrawal and restart recovery |
 | Personality, reflection and humor | Evidence and counterevidence, appraisal, reflection, personality evolution, inside jokes and speech/gesture arbitration. New paths are experimental and default OFF |
-| Character and UX | 53 actions, replaceable character packs, Canvas rendering, veranda, speech bubbles and onboarding |
+| Character and UX | 53 actions, replaceable character packs, hybrid 2.5D layered rig (debug switchable), local-only PSD/ZIP tachie import (no third-party art bundled), double-tap immediate commentary, opt-in Turbo Mode, scrollable speech bubbles, veranda and onboarding |
 | API and privacy | DeepSeek, monthly ¥500 budget guard at conservative 165 JPY/USD, pre-call reservations, privacy filtering, consent, stop and deletion controls |
 
 Use on-device signals, decisions and retrieval where possible; delegate necessary language reasoning to the cloud. No additional always-resident large language model. Rejected distilled models remain research records.
@@ -58,8 +61,9 @@ Advanced game recognition, natural video/environmental audio understanding, humo
 
 ## Try or develop
 
-- **Old public preview:** [v0.5.1-preview](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/releases/tag/v0.5.1-preview). Does not contain the latest fixes and integration.
-- **Development version:** [main](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/main) · [GitHub Actions](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions). Not a new public release. Read the [signing and upgrade guide](engawa/SIGNING.md) before installing APKs with different signatures.
+- **Latest public preview:** [v0.6.0-preview](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/releases/tag/v0.6.0-preview) (public preview with Phase 18 and Phase 19 integrated).
+- **Previous comparison/upgrade baseline:** [v0.5.1-preview](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/releases/tag/v0.5.1-preview) (older baseline kept for upgrade checks; obsolete preview and backup releases were removed).
+- **Development and verification branches:** [main](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/main) · `integration/unified-real-device-candidate` · [GitHub Actions](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions). Not a formal release. Read the [signing and upgrade guide](engawa/SIGNING.md) before installing APKs with different signatures.
 - **Build:** Android 14+ (minSdk 34), SDK 35, JDK 21, Gradle wrapper 8.10.2. [Android guide](engawa/README.md)
 
 ### Verification
@@ -69,6 +73,7 @@ Advanced game recognition, natural video/environmental audio understanding, humo
 | [Product integration PR #33](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/50695173604) | JVM/build, Android regression and 0.5.1 migration passed; Android 106 passed, 0 failed, 21 existing conditional skips |
 | [Cleanup PR #35](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/50733197995) | debug-apk, android-tests and upgrade-from-051 all passed |
 | [Post-cleanup main CI](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/50734115746) | debug-apk passed. Android regression and migration were blocked by Maven Central HTTP 429 during dependency resolution; require re-verification |
+| Unified candidate automated tests & rendering QA | 94/94 targeted JVM unit tests passed (UX, Turbo Mode, PSD importer, hybrid rig, overlay helper split); 53/53 individual Android 15 Canvas actions verified with `4.92 ms` p50 draw time (60fps equivalent) |
 | Physical device and human acceptance | Not performed/completed. Motorola edge 40 30/60/120-minute operation, understanding, rendering, thermal/battery, deletion recovery and billing remain to be measured |
 
 ## Repository layout
