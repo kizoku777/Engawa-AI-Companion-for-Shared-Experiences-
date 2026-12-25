@@ -68,4 +68,56 @@ final class CharacterAnimationFlags {
             return v == null || !v.matches("[a-z0-9_]+") ? "itako" : v;
         } catch (RuntimeException ignored) { return "itako"; }
     }
+
+    /** High-level runtime engine selector for switching between legacy WebP and new hybrid/Stage4 engines. */
+    enum EngineMode { LEGACY, HYBRID_RIG, STAGE4_MESH }
+
+    static EngineMode engineMode(Store store) {
+        if (!portablePack(store)) return EngineMode.LEGACY;
+        String id = packId(store);
+        return id.contains("hybrid") ? EngineMode.HYBRID_RIG : EngineMode.STAGE4_MESH;
+    }
+
+    /** Switches runtime rendering mode between Legacy WebP, Hybrid 2.5D Rig, and Stage 4 Mesh (debug builds). */
+    static void applyEngineMode(Store store, EngineMode mode) {
+        if (store == null || mode == null) return;
+        var ed = store.prefs.edit();
+        switch (mode) {
+            case LEGACY -> ed.putBoolean(PREF_PORTABLE, false)
+                    .putBoolean(PREF_STAGE4, false)
+                    .putBoolean(PREF_V2, false);
+            case HYBRID_RIG -> ed.putBoolean(PREF_V2, true)
+                    .putBoolean(PREF_STAGE4, true)
+                    .putBoolean(PREF_PORTABLE, true)
+                    .putBoolean(PREF_LAYERED, true)
+                    .putBoolean(PREF_EMOTION_DYNAMICS, true)
+                    .putBoolean(PREF_HUMOR, true)
+                    .putString(PREF_PACK_ID, "itako_hybrid_rig");
+            case STAGE4_MESH -> ed.putBoolean(PREF_V2, true)
+                    .putBoolean(PREF_STAGE4, true)
+                    .putBoolean(PREF_PORTABLE, true)
+                    .putString(PREF_PACK_ID, "itako");
+        }
+        ed.apply();
+    }
+
+    /** Switches active portable character pack id cleanly (leaves cognitive/memory state untouched). */
+    static void setPackId(Store store, String packId) {
+        if (store == null || packId == null || !packId.matches("[a-z0-9_]+")) return;
+        store.prefs.edit()
+                .putBoolean(PREF_V2, true)
+                .putBoolean(PREF_STAGE4, true)
+                .putBoolean(PREF_PORTABLE, true)
+                .putString(PREF_PACK_ID, packId)
+                .apply();
+    }
+
+    static String engineModeLabel(EngineMode mode) {
+        if (mode == null) return "既存方式 (Legacy WebP)";
+        return switch (mode) {
+            case HYBRID_RIG -> "ハイブリッド 2.5D リグ（新方式）";
+            case STAGE4_MESH -> "Stage4 メッシュ（比較用）";
+            case LEGACY -> "既存方式 (Legacy WebP)";
+        };
+    }
 }

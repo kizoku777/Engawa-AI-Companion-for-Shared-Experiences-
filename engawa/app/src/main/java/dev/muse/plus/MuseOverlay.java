@@ -109,54 +109,20 @@ public final class MuseOverlay extends Service {
     private final SpeechExpressionDirector uxDirector = new SpeechExpressionDirector();
     private void presentBubble(View container, TextView textView){
         showingBubble=container;
-        String line=bubble;
-        TimeTheme.Palette palette = TimeTheme.sync(store.prefs);
-        boolean reduced = Ui.reducedMotion(this);
-        SpeechBubbleStyle.Emotion em = bubbleEmotion != null ? bubbleEmotion
-                : SpeechBubbleStyle.classify(bubbleStyle, mood != null ? mood.expression() : "", line);
-        SpeechBubbleStyle.Visual visual = SpeechBubbleStyle.visualFor(em, palette, reduced);
-        int fill = store.flag("lightBubble") ? (palette.night() ? 0xF537324A : Ui.BUBBLE_LAVENDER) : visual.fillArgb();
-        int border = visual.borderArgb();
-        int textColor = store.flag("lightBubble") ? (palette.night() ? 0xFFE6E1EF : 0xff463458) : visual.textArgb();
-        container.setBackground(Ui.outlined(this, fill, border, visual.cornerRadiusDp()));
-        textView.setTextColor(textColor);
-        String prefix = (visual.cueTag() != null && !visual.cueTag().isEmpty()) ? visual.cueTag() + "\n" : "";
-        String display = prefix + line;
-        textView.setText(display);
-        container.setContentDescription(em.label + " " + bubbleStyle + " " + line);
-        textView.setContentDescription(em.label + " " + bubbleStyle + " " + line);
+        OverlayBubbleHelper.styleAndAnimate(this, store, container, textView, bubble,
+                bubbleStyle, bubbleEmotion, mood != null ? mood.expression() : "");
         syncBubbleToneToEmotion(bubbleStyle);
-        container.animate().cancel();
-        if (reduced || visual.entranceMs() <= 0L) {
-            container.setAlpha(1f);
-            container.setTranslationY(0f);
-        } else {
-            container.setAlpha(0f);
-            float startDy = em == SpeechBubbleStyle.Emotion.SURPRISE ? Ui.dp(this, 10) : Ui.dp(this, 5);
-            container.setTranslationY(startDy);
-            container.animate().alpha(1f).translationY(0f).setDuration(visual.entranceMs()).start();
-        }
     }
     private void syncBubbleToneToEmotion(String style) {
         if (style == null || style.isEmpty()) return;
         String emo = bubbleToneEmotion(style);
         if (emo.isEmpty()) return;
-        if (mascot != null && mascot.portable() != null && mascot.portable().active()) {
-            mascot.portable().rig().setEmotion(emo, 0.95);
-        }
+        if (mascotBridge != null) mascotBridge.syncBubbleToneEmotion(emo);
     }
 
     /** Maps speech bubble style to a matching facial emotion (prevents idle face on surprise/tsukkomi bubbles). */
     static String bubbleToneEmotion(String style) {
-        if (style == null) return "";
-        return switch (style) {
-            case "驚き" -> "surprise";
-            case "ツッコミ" -> "smug";
-            case "予想" -> "curious";
-            case "思い出" -> "relaxed";
-            case "質問" -> "curious";
-            default -> "";
-        };
+        return OverlayBubbleHelper.toneEmotion(style);
     }
     private void fadeBubble(){
         View current=showingBubble;
@@ -205,12 +171,13 @@ public final class MuseOverlay extends Service {
     private boolean doubleBlink;
     private long blinkUntil;
     private WebpMascot mascot;
-    private PsdTachieDrawable psdMascot;
+    private OverlayMascotBridge mascotBridge;
     private boolean destroyed;
     private boolean psdPackActive() {
-        return store.flag("usePsdTachie") && psdMascot != null && psdMascot.isReady();
+        return mascotBridge != null && mascotBridge.psdPackActive();
     }
-    private boolean nativePack(){return mascot!=null && (store.flag("useWebp") || store.text("characterPack","").isEmpty());}
+    private boolean nativePack(){return mascotBridge != null ? mascotBridge.nativePack()
+            : (mascot!=null && (store.flag("useWebp") || store.text("characterPack","").isEmpty()));}
     private AnimationSpec animation;
     private long animationStarted;
     private long lastCharacterTouch;
@@ -291,25 +258,17 @@ public final class MuseOverlay extends Service {
             // While watching, the interrupted tea or book stays in hand (PNG packs with cup/book layers).
             if (stage.equals("watch") && !life.prop().isEmpty()) stage = "watch_" + life.prop();
             String frameKey = stage + "/" + expression + "/" + blink + "/" + mouth;
-            if (psdPackActive()) {
-                if (badge.getBackground() != psdMascot) {
-                    badge.setBackground(psdMascot);
-                    badge.setText("");
+            if (psdPackActive() || nativePack()) {
+                if (!psdPackActive()) {
+                    // Keep scale synchronized inside bridge renderFrame
                 }
-                badge.setScaleY(1f);
-                psdMascot.update(expression, stage, speaking, mouth, blink,
+                mascotBridge.renderFrame(badge, expression, stage, life.elapsedInAction(),
+                        restMove != null && restMove.isRunning(), speaking, mouth, blink,
                         !store.flag("disableBreathing"), saving,
-                        store.number("gestureAmplitude", 75) / 75f);
+                        store.number("gestureAmplitude", 75) / 75f,
+                        posture.facing().name().toLowerCase(java.util.Locale.ROOT), posture.angle());
                 shownExpression = expression;
                 shownFrame = "";
-            } else if(nativePack()){
-                if(badge.getBackground()!=mascot){badge.setBackground(mascot);badge.setText("");}
-                mascot.setFacing(posture.facing().name().toLowerCase(java.util.Locale.ROOT), posture.angle());
-                mascot.update(expression,stage,life.elapsedInAction(),restMove!=null&&restMove.isRunning(),
-                        speaking,mouth,blink,!store.flag("disableBreathing"),saving,
-                        store.number("gestureAmplitude",75)/75f);
-                shownExpression=expression;
-                shownFrame="";
             }else if (!frameKey.equals(shownFrame)) {
                 var drawable = CharacterPack.frame(MuseOverlay.this, expression, blink, mouth, stage, life.elapsedInAction());
                 shownExpression = blink ? "blink" : mouth.isEmpty() ? expression : mouth;
@@ -706,9 +665,22 @@ public final class MuseOverlay extends Service {
     }
     boolean previewClip(String name){
         if(!nativePack() || badge==null || expanded || speaking)return false;
-        boolean found=mascot.track.preview(name,SystemClock.elapsedRealtime());
+        long now = SystemClock.elapsedRealtime();
+        boolean found=mascot.track.preview(name,now);
+        if (mascotBridge != null) mascotBridge.forwardAction(name, now);
         mascot.invalidateSelf();
         return found;
+    }
+    /** Reloads runtime animation engine / character pack on the live overlay without touching cognitive state. */
+    void reloadAnimationEngine() {
+        if (mascotBridge == null || store == null) return;
+        mascotBridge.reloadAnimationEngine(() -> {
+            if (destroyed) return;
+            mascot = mascotBridge.mascot();
+            applyRenderCaps();
+            mascotBridge.attachActiveDrawable(badge, expanded, () -> shownFrame = "");
+            if (badge != null && !expanded) render(false);
+        });
     }
     void previewExpression(String event) {
         expressionPace.noteMotion(SystemClock.elapsedRealtime());
@@ -751,53 +723,19 @@ public final class MuseOverlay extends Service {
         SpontaneousSpeechIntegration.resetSession();
         CompanionMemory.get(this);
         var power=getSystemService(PowerManager.class);
-        new Thread(()->{
-            try {
-                if (PsdLayerPack.hasImported(this)) {
-                    var mapping = PsdLayerPack.loadDefaultMapping(this);
-                    var psdArt = new PsdTachieDrawable(this, mapping);
-                    main.post(() -> {
-                        if (destroyed) return;
-                        psdMascot = psdArt;
-                        applyRenderCaps();
-                        if (psdPackActive() && badge != null && !expanded) {
-                            badge.animate().cancel();
-                            badge.setTranslationY(0);
-                            badge.setBackground(psdArt);
-                            badge.setText("");
-                            shownFrame = "";
-                        }
-                    });
-                }
-            } catch (Exception | OutOfMemoryError failure) {
-                android.util.Log.w("Engawa", "PSD tachie unavailable", failure);
-            }
-            try{
-                var art=new WebpMascot(getAssets(),power::isInteractive,512);
-                try {
-                    if (CharacterAnimationFlags.portablePack(store)) {
-                        var portable = PortableCharacterController.create(getAssets(), store);
-                        if (portable != null) art.attachPortable(portable);
-                    }
-                } catch (RuntimeException ignored) { /* fail closed to legacy WebpMascot */ }
-                main.post(()->{
-                    if(destroyed)return;
-                    mascot=art;
+        mascotBridge = new OverlayMascotBridge(this, store, main);
+        mascotBridge.loadAsync(power,
+                () -> {
+                    if (destroyed) return;
                     applyRenderCaps();
-                    if(nativePack() && badge!=null && !expanded){
-                        badge.animate().cancel();
-                        badge.setTranslationY(0);
-                        badge.setBackground(art);
-                        badge.setText("");
-                        shownFrame="";
-                    }
+                    mascotBridge.attachActiveDrawable(badge, expanded, () -> shownFrame = "");
+                },
+                () -> {
+                    if (destroyed) return;
+                    mascot = mascotBridge.mascot();
+                    applyRenderCaps();
+                    mascotBridge.attachActiveDrawable(badge, expanded, () -> shownFrame = "");
                 });
-            }catch(java.io.FileNotFoundException absent){
-                // Public builds use imported character packs or the fallback.
-            }catch(Exception|OutOfMemoryError failure){
-                android.util.Log.w("Engawa","Character assets unavailable",failure);
-            }
-        },"EngawaArtwork").start();
         voice = new Voice(this);
         voice.onSpeaking(value -> {
             speaking = value;
@@ -987,7 +925,12 @@ public final class MuseOverlay extends Service {
         if (nativePack() && mascot != null) {
             if (interrupting) mascot.track.clear();
             long nowElapsed=SystemClock.elapsedRealtime();
-            if (mascot.track.perform(animation, nowElapsed, strength)) { mascot.invalidateSelf(); return true; }
+            boolean ok = mascot.track.perform(animation, nowElapsed, strength);
+            if (mascotBridge != null) {
+                mascotBridge.forwardAction(animation, nowElapsed);
+                if (mascot.portable() != null && mascot.portable().active()) ok = true;
+            }
+            if (ok) { mascot.invalidateSelf(); return true; }
             return false;
         }
         // Imported PNG packs keep using the existing CharacterPack animation and GestureAnimation path.
@@ -1226,6 +1169,7 @@ public final class MuseOverlay extends Service {
         if(reaction.peek())posture.peek(nowElapsed);
         boolean played=false;
         if(nativePack() && mascot!=null && mascot.track.perform(reaction.animation(),nowElapsed,weight)){
+            if (mascotBridge != null) mascotBridge.forwardAction(reaction.animation(), nowElapsed);
             mascot.invalidateSelf();
             played=true;
         }
@@ -1277,6 +1221,7 @@ public final class MuseOverlay extends Service {
         }
         if(nativePack()){
             mascot.track.trigger(cue,viewingStatus(),comeback);
+            if (mascotBridge != null) mascotBridge.forwardAction(event, SystemClock.elapsedRealtime());
             mascot.invalidateSelf();
             if(!event.equals("nod") || mascot.track.expansion!=null)return true;
         }
@@ -2235,13 +2180,7 @@ public final class MuseOverlay extends Service {
     boolean ocrReuseAllowed(){ return runtimeTier(SystemClock.elapsedRealtime(), false).ocrStaticReuse(); }
     private void applyRenderCaps(){
         int[] caps=RuntimeBudget.renderCaps(runtimeTier(SystemClock.elapsedRealtime(), false));
-        if (psdMascot != null && RuntimeFlags.defaultOn(store, RuntimeFlags.RENDER_CADENCE)) {
-            psdMascot.setRenderCaps(caps[0], caps[1], caps[2]);
-        }
-        if(mascot==null)return;
-        mascot.setCadenceEnabled(RuntimeFlags.defaultOn(store, RuntimeFlags.RENDER_CADENCE));
-        if (!RuntimeFlags.defaultOn(store, RuntimeFlags.RENDER_CADENCE)) return;
-        mascot.setRenderCaps(caps[0], caps[1], caps[2]);
+        if (mascotBridge != null) mascotBridge.applyRenderCaps(caps);
     }
 
     /** AdaptiveTurbo inputs for one decision; reads device state once per call. */
@@ -3281,7 +3220,11 @@ public final class MuseOverlay extends Service {
         if ("rest".equals(animation)) { if (life.join(LifeEngine.Action.REST, now, ctx)) { saveLife(); return; } }
         if ("read".equals(animation) && life.join(LifeEngine.Action.READ, now, ctx)) { saveLife(); return; }
         life.interrupt(now);
-        if (nativePack() && mascot != null && mascot.track.perform(animation, now, strength)) { mascot.invalidateSelf(); return; }
+        if (nativePack() && mascot != null && mascot.track.perform(animation, now, strength)) {
+            if (mascotBridge != null) mascotBridge.forwardAction(animation, now);
+            mascot.invalidateSelf();
+            return;
+        }
         String cue = AutonomyBridge.gestureCue(animation);
         if (!cue.isEmpty()) gestureDirect(cue, false, strength, false);
     }
@@ -3791,6 +3734,7 @@ public final class MuseOverlay extends Service {
         boolean ownsState = canPersist() && LifeHost.owns(life);
         boolean closingEpochValid = !wiped && store != null && store.clearEpoch() == openedEpoch;
         destroyed=true;
+        if (mascotBridge != null) mascotBridge.markDestroyed();
         if (active == this) active = null;
         // Phase 14: session-scoped SHADOW counters and privacy-minimized log are cleared on stop/destroy.
         SpontaneousSpeechIntegration.resetSession();

@@ -108,3 +108,12 @@ if (new File(mascotAssetsRoot, "engawa/manifest-light.json").isFile()) {
         systemProperty "mascot.root", mascotAssetsRoot.absolutePath
     }
 }
+
+// Optional private local PSD standing-art bundle for personal real-device testing ONLY (never committed to git).
+if (providers.gradleProperty("engawaPrivatePsdAssets").isPresent()) {
+    def psdAssetsRoot = file(providers.gradleProperty("engawaPrivatePsdAssets").get())
+    if (!new File(psdAssetsRoot, "psd_tachie_bundled/meta.json").isFile()) {
+        throw new GradleException("Missing staged private PSD tachie assets in " + psdAssetsRoot)
+    }
+    android.sourceSets.debug.assets.srcDir(psdAssetsRoot)
+}

@@ -3,6 +3,7 @@ package dev.muse.plus;
 import android.content.Context;
 import android.database.Cursor;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.provider.OpenableColumns;
 import java.io.ByteArrayOutputStream;
@@ -32,6 +33,7 @@ import org.json.JSONObject;
  */
 final class PsdLayerPack {
     static final String DIR_NAME = "psd_tachie";
+    static final String BUNDLED_ASSET_DIR = "psd_tachie_bundled";
     static final String META_FILE = "meta.json";
     static final int DEFAULT_TARGET_W = 520;
     static final int DEFAULT_TARGET_H = 640;
@@ -49,8 +51,13 @@ final class PsdLayerPack {
         final float pivotY;
         final int presetCount;
         final long importedAt;
+        final boolean bundled;
 
         Meta(String sourceName, int width, int height, float pivotX, float pivotY, int presetCount, long importedAt) {
+            this(sourceName, width, height, pivotX, pivotY, presetCount, importedAt, false);
+        }
+
+        Meta(String sourceName, int width, int height, float pivotX, float pivotY, int presetCount, long importedAt, boolean bundled) {
             this.sourceName = sourceName;
             this.width = width;
             this.height = height;
@@ -58,6 +65,7 @@ final class PsdLayerPack {
             this.pivotY = pivotY;
             this.presetCount = presetCount;
             this.importedAt = importedAt;
+            this.bundled = bundled;
         }
     }
 
@@ -459,24 +467,59 @@ final class PsdLayerPack {
         return new File(rootDir(ctx), META_FILE).isFile();
     }
 
+    static boolean hasBundledAssets(Context ctx) {
+        try (InputStream is = ctx.getAssets().open(BUNDLED_ASSET_DIR + "/" + META_FILE)) {
+            return true;
+        } catch (IOException absent) {
+            return false;
+        }
+    }
+
+    static boolean hasAvailablePack(Context ctx) {
+        return hasImported(ctx) || hasBundledAssets(ctx);
+    }
+
+    static Bitmap decodeSprite(Context ctx, String presetKey) {
+        if (presetKey == null || presetKey.isEmpty()) return null;
+        File file = spriteFile(ctx, presetKey);
+        if (file.isFile()) {
+            return BitmapFactory.decodeFile(file.getAbsolutePath());
+        }
+        try (InputStream is = ctx.getAssets().open(BUNDLED_ASSET_DIR + "/" + presetKey + ".webp")) {
+            return BitmapFactory.decodeStream(is);
+        } catch (IOException | OutOfMemoryError ignored) {
+            return null;
+        }
+    }
+
     static Meta loadMeta(Context ctx) {
         File f = new File(rootDir(ctx), META_FILE);
-        if (!f.isFile()) return null;
-        try {
-            String text = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
-            JSONObject obj = new JSONObject(text);
-            return new Meta(
-                    obj.optString("sourceName", "PSD"),
-                    obj.optInt("width", DEFAULT_TARGET_W),
-                    obj.optInt("height", DEFAULT_TARGET_H),
-                    (float) obj.optDouble("pivotX", DEFAULT_TARGET_W * 0.5),
-                    (float) obj.optDouble("pivotY", DEFAULT_TARGET_H * 0.96),
-                    obj.optInt("presetCount", 0),
-                    obj.optLong("importedAt", 0L)
-            );
+        if (f.isFile()) {
+            try {
+                String text = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
+                return parseMetaJson(text, false);
+            } catch (Exception ignored) { }
+        }
+        try (InputStream is = ctx.getAssets().open(BUNDLED_ASSET_DIR + "/" + META_FILE)) {
+            String text = new String(is.readAllBytes(), StandardCharsets.UTF_8);
+            return parseMetaJson(text, true);
         } catch (Exception ignored) {
             return null;
         }
+    }
+
+    private static Meta parseMetaJson(String text, boolean bundled) throws org.json.JSONException {
+        JSONObject obj = new JSONObject(text);
+        return new Meta(
+                obj.optString("sourceName", "PSD"),
+                obj.optInt("width", DEFAULT_TARGET_W),
+                obj.optInt("height", DEFAULT_TARGET_H),
+                (float) obj.optDouble("pivotX", DEFAULT_TARGET_W * 0.5),
+                (float) obj.optDouble("pivotY", DEFAULT_TARGET_H * 0.96),
+                obj.optInt("presetCount", 0),
+                obj.optLong("importedAt", 0L),
+                bundled || obj.optBoolean("bundled", false)
+        );
     }
 
     static void clear(Context ctx) {

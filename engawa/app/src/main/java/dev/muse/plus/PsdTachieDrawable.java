@@ -115,14 +115,9 @@ final class PsdTachieDrawable extends Drawable {
 
     private void loadAsync(String key) {
         if (key == null || key.isEmpty() || cache.get(key) != null || !pending.add(key)) return;
-        File file = PsdLayerPack.spriteFile(appCtx, key);
-        if (!file.isFile()) {
-            pending.remove(key);
-            return;
-        }
         DECODER.execute(() -> {
             try {
-                Bitmap bmp = BitmapFactory.decodeFile(file.getAbsolutePath());
+                Bitmap bmp = PsdLayerPack.decodeSprite(appCtx, key);
                 if (bmp != null) {
                     cache.put(key, bmp);
                     main.post(this::invalidateSelf);

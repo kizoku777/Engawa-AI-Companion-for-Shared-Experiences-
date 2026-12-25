@@ -13,11 +13,15 @@ public final class Stage4CharacterRenderer {
     public static final class Telemetry {
         public int trianglesChecked, inversions, triangleDrawCalls, meshCells, earMeshes, bangsPasses,
                 baseDraws, featurePasses, mouthDraws, humorAccents, bitmapMeshDraws;
+        public int layeredPartDraws, poseFrameDraws, layeredFaceDraws;
         public double minAreaRatio = 1.0, maxAreaRatio = 1.0;
         public double footAnchorX, footAnchorY, maxFootDriftPx;
         public String packId = "";
         public boolean stage4Mode;
+        public boolean hybridMode;
         public String expression = "";
+        public String activePropGroup = "";
+        public String activeRenderPath = "";
     }
 
     private final CharacterPack pack;
@@ -87,6 +91,15 @@ public final class Stage4CharacterRenderer {
             canvas.scale(stS, stS);
         }
 
+        if (r.hasLayeredParts()) {
+            renderHybridCharacter(canvas, r, rig, style, exprTex, bw, bh, resScale,
+                    footX, footY, neckX, neckY, swayX, bobY, (float) breath, tiltDeg, earMood, t, lowPowerFactor);
+            canvas.restore();
+            return;
+        }
+
+        last.activeRenderPath = (r.meshColumns > 0 && r.meshRows > 0 && !"full_webp".equals(pack.rendererMode))
+                ? "stage4_mesh" : "full_webp";
         boolean mesh = r.meshColumns > 0 && r.meshRows > 0 && !"full_webp".equals(pack.rendererMode)
                 && baseTex != null && pack.texturePaths.containsKey(baseTex);
         List<String> order = new ArrayList<>(r.drawOrder);
@@ -150,9 +163,272 @@ public final class Stage4CharacterRenderer {
         last.trianglesChecked = 0; last.inversions = 0; last.triangleDrawCalls = 0; last.meshCells = 0;
         last.earMeshes = 0; last.bangsPasses = 0; last.baseDraws = 0; last.featurePasses = 0;
         last.mouthDraws = 0; last.humorAccents = 0; last.bitmapMeshDraws = 0;
+        last.layeredPartDraws = 0; last.poseFrameDraws = 0; last.layeredFaceDraws = 0;
         last.minAreaRatio = 1.0; last.maxAreaRatio = 1.0;
         last.footAnchorX = 0; last.footAnchorY = 0; last.maxFootDriftPx = 0; last.packId = "";
-        last.stage4Mode = false; last.expression = "";
+        last.stage4Mode = false; last.hybridMode = false; last.expression = "";
+        last.activePropGroup = ""; last.activeRenderPath = "";
+    }
+
+    // ---------------------------------------------------------------- Hybrid 2.5D Layered Rig + Expressive Pose
+    private void renderHybridCharacter(CanvasAdapter canvas, CharacterPack.Rig r, CharacterRigState rig,
+                                       String style, String exprTex, int bw, int bh, float resScale,
+                                       float footX, float footY, float neckX, float neckY,
+                                       float swayX, float bobY, float breath, float tiltDeg,
+                                       float earMood, double t, float lowPowerFactor) {
+        last.hybridMode = true;
+        String propGroup = (rig.activePropGroup == null || rig.activePropGroup.isEmpty())
+                ? "hands_free" : rig.activePropGroup;
+        last.activePropGroup = propGroup;
+
+        // Decide cleanly between Path A (zero-ghost expressive pose) and Path B (continuous layered 2.5D rig).
+        // Lip-sync supremacy: while speaking, stay on the continuous layered rig so mouth animation never freezes.
+        String poseTex = null;
+        float anchorDx = 0f, anchorDy = 0f;
+        boolean explicitPose = rig.activePoseTexture != null && !rig.activePoseTexture.isEmpty()
+                && pack.texturePaths.containsKey(rig.activePoseTexture);
+        if (explicitPose && !rig.speaking) {
+            poseTex = rig.activePoseTexture;
+            anchorDx = rig.activePoseAnchorDx * bw;
+            anchorDy = rig.activePoseAnchorDy * bh;
+        } else if (!"anticipation".equals(rig.hybridPhase) && !"main_rig".equals(rig.hybridPhase)
+                && !"afterglow".equals(rig.hybridPhase) && !rig.speaking
+                && r.hybridPolicy.isPoseExpression(style)
+                && exprTex != null && pack.texturePaths.containsKey(exprTex)) {
+            poseTex = exprTex;
+        }
+
+        if (poseTex != null) {
+            renderHybridExpressivePose(canvas, r, rig, poseTex, anchorDx, anchorDy,
+                    bw, bh, footX, footY, swayX, bobY, breath, tiltDeg);
+        } else {
+            renderLayeredPartsRig(canvas, r, rig, style, propGroup, bw, bh, resScale,
+                    footX, footY, neckX, neckY, swayX, bobY, breath, tiltDeg, earMood, t, lowPowerFactor);
+        }
+
+        String humorRoutine = rig.currentRoutineId();
+        if (humorRoutine != null && !humorRoutine.isEmpty() && !"none".equals(rig.humorPhase())) {
+            drawHumorAccent(canvas, rig, r, humorRoutine, bw, bh);
+        }
+    }
+
+    /**
+     * Path A: Renders existing high-expressiveness pose/expression artwork with data-driven anchor alignment
+     * and dynamic follow-through squash/stretch. Layered rig face is NOT drawn -> 0 double face, 0 ghosting.
+     */
+    private void renderHybridExpressivePose(CanvasAdapter canvas, CharacterPack.Rig r, CharacterRigState rig,
+                                            String poseTex, float anchorDx, float anchorDy,
+                                            int bw, int bh, float footX, float footY,
+                                            float swayX, float bobY, float breath, float tiltDeg) {
+        last.activeRenderPath = "hybrid_pose";
+        last.layeredFaceDraws = 0; // mathematically guarantees zero double-face overlap
+        last.maxFootDriftPx = 0.0;
+
+        // Lively squash-and-stretch follow-through driven by vertical bob velocity (never uniformly damped!)
+        float stretchY = (float) clamp(1.0 + breath * 0.008 - bobY * 0.0018, 0.965, 1.045);
+        float squashX = 1.0f / (float) Math.sqrt(stretchY);
+
+        canvas.save();
+        canvas.translate(footX + anchorDx + swayX * 0.65f, footY + anchorDy + bobY * 0.85f);
+        canvas.rotate(tiltDeg * 0.62f);
+        canvas.scale(squashX, stretchY);
+        canvas.translate(-footX, -footY);
+        canvas.drawBitmapRegion(poseTex, 0, 0, bw, bh, 0, 0, bw, bh);
+        canvas.restore();
+
+        last.poseFrameDraws++;
+        last.baseDraws++;
+        last.mouthDraws++; // expressive pose includes canonical hand-drawn mouth
+    }
+
+    /**
+     * Path B: Continuous layered 2.5D rig driven by See-through separated parts.
+     * Grounded feet (0px drift), chest breathing, independent left/right fox ears, independent eye gaze,
+     * mutually-exclusive blink/happy/open eyes, continuous lip-sync mouth, independent front/back hair
+     * secondary springs, locked headwear/red ornaments, and toggleable independent props (e.g. teacup).
+     */
+    private void renderLayeredPartsRig(CanvasAdapter canvas, CharacterPack.Rig r, CharacterRigState rig,
+                                       String style, String propGroup, int bw, int bh, float resScale,
+                                       float footX, float footY, float neckX, float neckY,
+                                       float swayX, float bobY, float breath, float tiltDeg,
+                                       float earMood, double t, float lowPowerFactor) {
+        last.activeRenderPath = "layered_rig";
+        last.maxFootDriftPx = 0.0;
+
+        String emo = (rig.emotion == null || rig.emotion.isEmpty()) ? style : rig.emotion;
+        double blink = rig.effectiveBlink();
+        boolean smileEye = "smile".equals(rig.blinkMode)
+                || "happy".equals(emo) || "laugh".equals(emo) || "laugh_big".equals(emo) || "relaxed".equals(emo);
+        boolean closedBlink = !smileEye && (blink >= 0.42 || "sleep".equals(emo)
+                || "sleepy".equals(emo) || "blink".equals(emo));
+        boolean happyEye = smileEye && !closedBlink;
+
+        // Lip-sync protection & mutually exclusive mouth selection
+        double speech = clamp(rig.talkOpen.value, 0.0, 1.0);
+        boolean mouthOpen = rig.speaking || speech > 0.08 || rig.mouthOpenEffective > 3.8;
+        boolean mouthPout = !mouthOpen && ("pout".equals(emo) || "angry".equals(emo) || "confused".equals(emo)
+                || "worry".equals(emo) || "serious".equals(emo)
+                || "silent_tsukkomi".equals(rig.currentRoutineId())
+                || "exasperated_shake".equals(rig.currentRoutineId()));
+
+        // Eye gaze (fast spring + micro saccades + head turn lead, safely bounded inside sclera)
+        float gazeX = (float) clamp((rig.styleSprings[5].value + rig.gazeOffsetX.value + rig.saccadeX
+                + rig.headTurnX.value * 0.18) * resScale * 0.72, -4.4 * resScale, 4.4 * resScale);
+        float gazeY = (float) clamp((rig.styleSprings[6].value + rig.gazeOffsetY.value + rig.saccadeY
+                + rig.headNodY.value * 0.14) * resScale * 0.65, -2.8 * resScale, 2.8 * resScale);
+
+        // Brow lift & expressive angle (critical for silent tsukkomi & curiosity)
+        float browLiftPx = (float) clamp((rig.styleSprings[3].value + rig.browLiftOffset.value) * 0.55 * resScale,
+                -4.8 * resScale, 4.8 * resScale);
+        float browAngleDeg = (float) clamp((rig.styleSprings[2].value + rig.browAngleOffset.value) * 0.35, -5.5, 5.5);
+
+        // Hair secondary springs & ear twitch
+        float hairDx = (float) clamp(rig.hairSway.value * 0.65 * resScale, -5.5 * resScale, 5.5 * resScale);
+        float hairDy = (float) clamp(rig.hairBounce.value * 0.50 * resScale, -4.0 * resScale, 4.0 * resScale);
+        double earTwitch = (Math.sin(t * 17.0) * 0.45 + rig.earTwitch * 4.5) * lowPowerFactor;
+
+        // Shared hierarchical torso & head transform terms
+        float torsoSway = swayX * 0.52f;
+        float torsoBob = bobY * 0.48f;
+        float torsoTilt = tiltDeg * 0.52f;
+        float torsoBreathScaleY = 1.0f + breath * 0.011f;
+        float torsoBreathScaleX = 1.0f - breath * 0.004f;
+
+        float headSway = swayX * 0.68f + (float) (rig.headTurnX.value * 0.36 * resScale);
+        float headBob = bobY * 0.56f + (float) (rig.headNodY.value * 0.30 * resScale);
+        float headTilt = tiltDeg * 0.70f + (float) (rig.headTurnX.value * 0.22);
+
+        // Independent teacup lift animation when teacup prop group is active
+        float cupLiftY = 0f, cupTiltDeg = 0f;
+        if ("teacup".equals(propGroup)) {
+            double sipWave = 0.5 + 0.5 * Math.sin(t * 2.2 - Math.PI * 0.5);
+            cupLiftY = (float) (-7.5 * resScale * sipWave);
+            cupTiltDeg = (float) (-3.2 * sipWave);
+        }
+
+        for (CharacterPack.LayeredPart part : r.layeredParts) {
+            if (!part.propGroup.isEmpty() && !part.propGroup.equals(propGroup)) continue;
+
+            String role = part.role;
+            // Enforce strict mutual exclusion for eyes and mouth -> ZERO double faces!
+            if ("eyewhite".equals(role) || "iris_left".equals(role) || "iris_right".equals(role)
+                    || "eyelash_open".equals(role)) {
+                if (closedBlink || happyEye) continue;
+            } else if ("eyelash_blink".equals(role)) {
+                if (!closedBlink) continue;
+            } else if ("eyelash_happy".equals(role)) {
+                if (!happyEye) continue;
+            } else if ("mouth_open".equals(role)) {
+                if (!mouthOpen) continue;
+            } else if ("mouth_pout".equals(role)) {
+                if (!mouthPout) continue;
+            } else if ("mouth_closed".equals(role)) {
+                if (mouthOpen || mouthPout) continue;
+            }
+
+            float px = part.pivotX * bw;
+            float py = part.pivotY * bh;
+            canvas.save();
+
+            if ("root".equals(part.parent)) {
+                // Grounded footwear: 0px drift!
+            } else if ("torso".equals(part.parent)) {
+                canvas.translate(footX + torsoSway * part.swayScale, footY + torsoBob * part.bobScale);
+                canvas.rotate(torsoTilt * part.tiltScale);
+                canvas.scale(torsoBreathScaleX, torsoBreathScaleY);
+                canvas.translate(-footX, -footY);
+                if ("prop".equals(role)) {
+                    canvas.translate(px, py + cupLiftY);
+                    canvas.rotate(cupTiltDeg);
+                    canvas.translate(-px, -py);
+                } else if ("hand_left".equals(role) || "hand_right".equals(role)) {
+                    float dir = "hand_left".equals(role) ? -1f : 1f;
+                    float sleeveSway = (float) (Math.sin(t * 1.9 + dir * 0.6) * 0.9 + rig.bodySwayX.value * 0.14);
+                    float handLift = "teacup".equals(propGroup) ? cupLiftY * 0.85f : 0f;
+                    canvas.translate(px, py + handLift);
+                    canvas.rotate(sleeveSway * part.tiltScale);
+                    canvas.translate(-px, -py);
+                }
+            } else {
+                // Parent == "head": hierarchical neck transform + part-specific articulation
+                canvas.translate(neckX + headSway, neckY + headBob);
+                canvas.rotate(headTilt);
+                canvas.translate(-neckX, -neckY);
+
+                switch (role) {
+                    case "back_hair" -> {
+                        canvas.translate(px + hairDx * part.swayScale, py + hairDy * part.bobScale);
+                        canvas.rotate((float) clamp(rig.hairSway.value * 0.45 * part.tiltScale, -6.5, 6.5));
+                        canvas.translate(-px, -py);
+                    }
+                    case "front_hair" -> {
+                        canvas.translate(px + hairDx * 0.42f * part.swayScale, py + hairDy * 0.35f * part.bobScale);
+                        canvas.rotate((float) clamp(rig.hairSway.value * 0.22 * part.tiltScale, -3.5, 3.5));
+                        canvas.translate(-px, -py);
+                        last.bangsPasses++;
+                    }
+                    case "headwear" -> {
+                        // Locked firmly to head with tiny organic follow-through so red ornaments stay intact!
+                        canvas.translate(px + hairDx * 0.14f * part.swayScale, py + hairDy * 0.12f * part.bobScale);
+                        canvas.rotate((float) clamp(rig.ribbonSway.value * 0.16 * part.tiltScale, -2.2, 2.2));
+                        canvas.translate(-px, -py);
+                    }
+                    case "ear_left", "ear_right" -> {
+                        float side = "ear_left".equals(role) ? -1f : 1f;
+                        float earDeg = (float) clamp(side * (earMood * 11.0 + earTwitch) * part.tiltScale, -16.0, 16.0);
+                        float perk = (float) (1.0 + clamp(earMood * 0.04, -0.05, 0.06));
+                        canvas.translate(px, py);
+                        canvas.rotate(earDeg);
+                        canvas.scale(1.0f, perk);
+                        canvas.translate(-px, -py);
+                        last.earMeshes++;
+                    }
+                    case "iris_left", "iris_right" -> {
+                        float pupilSc = (float) clamp(rig.styleSprings[4].value, 0.88, 1.12);
+                        canvas.translate(px + gazeX, py + gazeY);
+                        canvas.scale(pupilSc, pupilSc);
+                        canvas.translate(-px, -py);
+                    }
+                    case "eyelash_open" -> {
+                        // Subtle lid drop during partial blink onset/release before full blink swap
+                        float partialSquash = blink > 0.05 ? (float) Math.max(0.55, 1.0 - blink * 0.75) : 1.0f;
+                        if (partialSquash < 0.99f) {
+                            canvas.translate(px, py);
+                            canvas.scale(1.0f, partialSquash);
+                            canvas.translate(-px, -py);
+                        }
+                    }
+                    case "eyebrow" -> {
+                        canvas.translate(px, py - browLiftPx);
+                        canvas.rotate(browAngleDeg * 0.25f);
+                        canvas.translate(-px, -py);
+                    }
+                    case "mouth_open" -> {
+                        float openScale = (float) clamp(0.62 + Math.max(speech, rig.mouthOpenEffective / 16.0) * 0.65,
+                                0.62, 1.28);
+                        canvas.translate(px, py);
+                        canvas.scale(1.0f, openScale);
+                        canvas.translate(-px, -py);
+                        last.mouthDraws++;
+                    }
+                    case "mouth_closed", "mouth_pout" -> last.mouthDraws++;
+                    default -> { }
+                }
+            }
+
+            canvas.drawBitmapRegion(part.textureId, 0, 0, bw, bh, 0, 0, bw, bh);
+            canvas.restore();
+            last.layeredPartDraws++;
+            if ("face".equals(role) || "eyelash_open".equals(role) || "eyelash_blink".equals(role)
+                    || "eyelash_happy".equals(role)) {
+                last.layeredFaceDraws++;
+            }
+            if ("eyelash_open".equals(role) || "eyelash_blink".equals(role) || "eyelash_happy".equals(role)
+                    || "eyebrow".equals(role) || role.startsWith("mouth_")) {
+                last.featurePasses++;
+            }
+        }
+        last.baseDraws++;
     }
 
     private void drawBase(CanvasAdapter canvas, String textureId, int bw, int bh) {

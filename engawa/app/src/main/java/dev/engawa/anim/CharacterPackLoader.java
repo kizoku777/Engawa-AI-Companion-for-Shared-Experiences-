@@ -205,7 +205,40 @@ public final class CharacterPackLoader {
                 double turn = finiteRange(m, "turn", 0.0, -50.0, 50.0);
                 double nod = finiteRange(m, "nod", 0.0, -50.0, 50.0);
                 double ear = finiteRange(m, "ear", 0.0, -3.0, 3.0);
-                motions.put(aid, new CharacterPack.Motion(aid, mode, emo, power, sway, bob, tilt, turn, nod, ear));
+                String renderMode = m.optString("renderMode", "");
+                if (!renderMode.isEmpty() && !renderMode.equals("layered_rig") && !renderMode.equals("hybrid_pose"))
+                    throw new CharacterPackException("INVALID_MOTION", "unsupported renderMode for " + aid + ": " + renderMode);
+                int anticipationMs = (int) Math.round(finiteRange(m, "anticipationMs", 0.0, 0.0, 2000.0));
+                int mainMs = (int) Math.round(finiteRange(m, "mainMs", 0.0, 0.0, 15000.0));
+                int afterglowMs = (int) Math.round(finiteRange(m, "afterglowMs", 0.0, 0.0, 15000.0));
+                String afterglowEmotion = m.optString("afterglowEmotion", emo);
+                String propGroup = m.optString("propGroup", "");
+                String humorHint = m.optString("humorHint", "");
+                List<String> frames = new ArrayList<>();
+                JSONArray framesArr = m.optJSONArray("frames");
+                if (framesArr != null) {
+                    if (framesArr.length() > 16)
+                        throw new CharacterPackException("INVALID_MOTION", "too many frames for " + aid);
+                    for (int fi = 0; fi < framesArr.length(); fi++) {
+                        String ft = framesArr.optString(fi, "");
+                        if (ft.isBlank() || !texturePaths.containsKey(ft))
+                            throw new CharacterPackException("MISSING_TEXTURE", "motion " + aid + " frame missing texture: " + ft);
+                        frames.add(ft);
+                    }
+                }
+                int[] frameDurs = new int[frames.size()];
+                JSONArray dursArr = m.optJSONArray("frameDurationsMs");
+                for (int fi = 0; fi < frames.size(); fi++) {
+                    int dur = (dursArr != null && fi < dursArr.length()) ? dursArr.optInt(fi, 500) : 500;
+                    if (dur < 16 || dur > 15000)
+                        throw new CharacterPackException("OUT_OF_RANGE", "frame duration out of range for " + aid);
+                    frameDurs[fi] = dur;
+                }
+                float anchorDx = (float) finiteRange(m, "anchorDx", 0.0, -0.5, 0.5);
+                float anchorDy = (float) finiteRange(m, "anchorDy", 0.0, -0.5, 0.5);
+                motions.put(aid, new CharacterPack.Motion(aid, mode, emo, power, sway, bob, tilt, turn, nod, ear,
+                        renderMode, anticipationMs, mainMs, afterglowMs, afterglowEmotion, propGroup, humorHint,
+                        frames, frameDurs, anchorDx, anchorDy));
             }
             if (motions.isEmpty()) throw new CharacterPackException("MISSING_MOTIONS", "motions.actions is empty");
             Map<String, List<String>> fallbackOverrides = new LinkedHashMap<>();
@@ -409,8 +442,57 @@ public final class CharacterPackLoader {
             }
         }
         if (drawOrder.isEmpty()) drawOrder = List.of("torso", "ears", "head", "eyes", "bangs", "brows", "mouth");
+        List<CharacterPack.LayeredPart> layeredParts = parseLayeredParts(r.optJSONArray("layeredParts"), textures);
+        CharacterPack.HybridPolicy hybridPolicy = parseHybridPolicy(r.optJSONObject("hybridPolicy"));
         return new CharacterPack.Rig(bw, bh, dw, dh, fx, fy, nx, ny, cols, rows, xs, ys, ears, face,
-                bubbleX, bubbleY, limits, springs, drawOrder, humorAccents, bubbleTheme);
+                bubbleX, bubbleY, limits, springs, drawOrder, humorAccents, bubbleTheme, layeredParts, hybridPolicy);
+    }
+
+    private static List<CharacterPack.LayeredPart> parseLayeredParts(JSONArray arr, Map<String, String> textures)
+            throws CharacterPackException {
+        if (arr == null || arr.length() == 0) return List.of();
+        if (arr.length() > 48) throw new CharacterPackException("INVALID_RIG", "too many layeredParts");
+        List<CharacterPack.LayeredPart> out = new ArrayList<>();
+        Set<String> seen = new LinkedHashSet<>();
+        for (int i = 0; i < arr.length(); i++) {
+            JSONObject p = arr.optJSONObject(i);
+            if (p == null) throw new CharacterPackException("INVALID_RIG", "layeredParts[" + i + "] must be object");
+            String id = requiredString(p, "id");
+            if (!SAFE_ID.matcher(id).matches() || !seen.add(id))
+                throw new CharacterPackException("INVALID_RIG", "invalid or duplicate layeredPart id: " + id);
+            String tex = requiredString(p, "texture");
+            if (!textures.containsKey(tex))
+                throw new CharacterPackException("MISSING_TEXTURE", "layeredPart " + id + " missing texture: " + tex);
+            String role = requiredString(p, "role");
+            String parent = p.optString("parent", "torso");
+            if (!parent.equals("root") && !parent.equals("torso") && !parent.equals("head"))
+                throw new CharacterPackException("INVALID_RIG", "invalid layeredPart parent: " + parent);
+            String propGroup = p.optString("propGroup", "");
+            JSONObject pv = requiredObject(p, "pivot");
+            float px = unit(pv, "x"), py = unit(pv, "y");
+            float swayScale = (float) finiteRange(p, "swayScale", 1.0, -4.0, 4.0);
+            float bobScale = (float) finiteRange(p, "bobScale", 1.0, -4.0, 4.0);
+            float tiltScale = (float) finiteRange(p, "tiltScale", 1.0, -4.0, 4.0);
+            int zOrder = intRange(p, "zOrder", 0, 1000);
+            boolean defaultVisible = p.optBoolean("defaultVisible", true);
+            out.add(new CharacterPack.LayeredPart(id, tex, role, parent, propGroup,
+                    px, py, swayScale, bobScale, tiltScale, zOrder, defaultVisible));
+        }
+        out.sort((a, b) -> Integer.compare(a.zOrder, b.zOrder));
+        return out;
+    }
+
+    private static CharacterPack.HybridPolicy parseHybridPolicy(JSONObject hp) throws CharacterPackException {
+        if (hp == null) return CharacterPack.HybridPolicy.empty();
+        JSONArray layeredArr = hp.optJSONArray("layeredExpressions");
+        JSONArray poseArr = hp.optJSONArray("poseExpressions");
+        Set<String> layered = layeredArr == null ? Set.of()
+                : stringSet(layeredArr, "hybridPolicy.layeredExpressions", 64);
+        Set<String> pose = poseArr == null ? Set.of()
+                : stringSet(poseArr, "hybridPolicy.poseExpressions", 64);
+        long dwell = Math.round(finiteRange(hp, "minExpressionDwellMs", 2200.0, 0.0, 15000.0));
+        long hold = Math.round(finiteRange(hp, "afterglowHoldMs", 2400.0, 0.0, 15000.0));
+        return new CharacterPack.HybridPolicy(layered, pose, dwell, hold);
     }
 
     private static CharacterPack.FaceMetrics parseFaceMetrics(JSONObject m) throws CharacterPackException {

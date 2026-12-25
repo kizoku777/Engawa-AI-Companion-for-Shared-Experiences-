@@ -86,6 +86,7 @@ final class PortableCharacterController {
     String lastErrorPackId() { return registry.lastErrorPackId(); }
     CharacterRigState rig() { return rig; }
     CharacterPack pack() { return pack; }
+    Stage4CharacterRenderer renderer() { return renderer; }
     long frames() { return frames; }
     int maxFps() { return maxFps; }
 
@@ -156,14 +157,28 @@ final class PortableCharacterController {
         boolean emotionChanged = !targetEmotion.equals(lastAppliedEmotion);
         boolean intensityChanged = Math.abs(targetIntensity - lastAppliedIntensity) >= 0.08;
         if (emotionChanged || intensityChanged) {
-            rig.setEmotion(targetEmotion, targetIntensity);
-            lastAppliedEmotion = targetEmotion;
-            lastAppliedIntensity = targetIntensity;
+            boolean applied = true;
+            if (pack.rig.hasLayeredParts() && pack.rig.hybridPolicy.minExpressionDwellMs > 0) {
+                applied = rig.requestExpressionSmooth(targetEmotion, targetIntensity,
+                        pack.rig.hybridPolicy.minExpressionDwellMs, speaking);
+            } else {
+                rig.setEmotion(targetEmotion, targetIntensity);
+            }
+            if (applied) {
+                lastAppliedEmotion = targetEmotion;
+                lastAppliedIntensity = targetIntensity;
+            }
         }
         double talk = speaking ? ("talk_large".equals(mouth) ? 0.9 : "talk_small".equals(mouth) ? 0.55 : 0.75) : 0.0;
         rig.talkManaged = true;
         rig.setTalkLevel(talk * Math.max(0.25, Math.min(1.0, this.amplitude > 0 ? this.amplitude : 0.25)));
         rig.step(dt);
+    }
+
+    /** Triggers a non-verbal co-viewing humor routine (e.g. silent_tsukkomi, wry_chuckle, idea_spark). */
+    boolean onHumorRoutine(String routineId, double amplitude) {
+        if (!active() || routineId == null || routineId.isEmpty()) return false;
+        return rig.playHumorRoutine(routineId, amplitude) != null;
     }
 
     private String normalizeExpression(String raw) {

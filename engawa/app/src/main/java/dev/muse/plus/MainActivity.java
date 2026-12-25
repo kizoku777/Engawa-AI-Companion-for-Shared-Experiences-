@@ -1000,15 +1000,19 @@ public final class MainActivity extends Activity {
             startActivityForResult(intent, IMPORT_CHARACTER);
         }), 10);
 
-        // Local-only layered PSD/ZIP tachie section (zero third-party artwork bundled in APK/GitHub)
+        // Local-only or private-bundled layered PSD/ZIP tachie section (never published to GitHub Releases)
         PsdLayerPack.Meta psdMeta = PsdLayerPack.loadMeta(this);
-        Ui.spaced(packCard, Ui.title(this, "PSD立ち絵パック（ローカル専用）", 14), 14);
-        String psdStatus = psdMeta != null
-                ? "取り込み済み: " + psdMeta.sourceName + "（" + psdMeta.presetCount + "表情 / " + psdMeta.width + "×" + psdMeta.height + "）"
-                : "未取り込み。配布元から落とした ZIP / PSD を端末内で直接読み込みます（GitHub・APKには含めません）。";
+        Ui.spaced(packCard, Ui.title(this, "PSD立ち絵パック（ローカル/非公開検証用）", 14), 14);
+        String psdStatus;
+        if (psdMeta != null) {
+            String srcTag = psdMeta.bundled ? "内蔵（非公開検証用）" : "取り込み済み";
+            psdStatus = srcTag + ": " + psdMeta.sourceName + "（" + psdMeta.presetCount + "表情 / " + psdMeta.width + "×" + psdMeta.height + "）";
+        } else {
+            psdStatus = "未取り込み。配布元から落とした ZIP / PSD を端末内で直接読み込みます。";
+        }
         Ui.spaced(packCard, Ui.text(this, psdStatus, 12, Ui.MUTED), 4);
         if (psdMeta != null) {
-            addToggleTo(packCard, "PSD立ち絵を使う（OFFで既存アニメ）", null, "usePsdTachie");
+            addToggleTo(packCard, "PSD立ち絵を使う（OFFでハイブリッド2.5Dリグ/既存アニメ）", null, "usePsdTachie");
         }
         Ui.spaced(packCard, Ui.pillButton(this, "立ち絵 ZIP / PSD を読み込む", Ui.SURFACE, Ui.WOOD, Ui.BORDER, () -> {
             Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT)
@@ -1017,7 +1021,7 @@ public final class MainActivity extends Activity {
                     .putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/zip", "application/octet-stream", "image/vnd.adobe.photoshop", "*/*"});
             startActivityForResult(intent, IMPORT_PSD_TACHIE);
         }), 8);
-        if (psdMeta != null) {
+        if (psdMeta != null && !psdMeta.bundled) {
             Ui.spaced(packCard, Ui.pillButton(this, "PSD立ち絵キャッシュを削除", Ui.DANGER_SOFT, Ui.DANGER, 0, () -> {
                 PsdLayerPack.clear(getApplicationContext());
                 store.prefs.edit().putBoolean("usePsdTachie", false).apply();
@@ -1025,7 +1029,50 @@ public final class MainActivity extends Activity {
                 characterOptions();
             }), 6);
         }
+        if (BuildConfig.DEBUG) {
+            packCard.addView(Ui.divider(this));
+            addAnimationEngineControls(packCard, this::characterOptions);
+        }
         Ui.spaced(root, packCard, 14);
+    }
+
+    private void addAnimationEngineControls(LinearLayout parent, Runnable refresh) {
+        var curEngine = CharacterAnimationFlags.engineMode(store);
+        Ui.spaced(parent, Ui.text(this, "アニメーション描画方式（切替テスト）", 14, Ui.TEXT), 4);
+        Ui.spaced(parent, Ui.text(this, "PSD立ち絵がOFFの時に使う新方式（ハイブリッド 2.5D リグ）と既存方式、パックを切り替えます。", 12, Ui.MUTED), 2);
+        var modes = CharacterAnimationFlags.EngineMode.values();
+        String[] modeLabels = new String[modes.length];
+        for (int i = 0; i < modes.length; i++) modeLabels[i] = CharacterAnimationFlags.engineModeLabel(modes[i]);
+        Ui.spaced(parent, Ui.subtleRowButton(this, "描画方式 · " + CharacterAnimationFlags.engineModeLabel(curEngine), () ->
+                new AlertDialog.Builder(this).setTitle("アニメーション描画方式")
+                        .setSingleChoiceItems(modeLabels, curEngine.ordinal(), (d, which) -> {
+                            CharacterAnimationFlags.applyEngineMode(store, modes[which]);
+                            if (MuseOverlay.active != null) MuseOverlay.active.reloadAnimationEngine();
+                            d.dismiss();
+                            refresh.run();
+                        }).setNegativeButton("取消", null).show()), 6);
+
+        java.util.List<String> packs = new java.util.ArrayList<>();
+        try {
+            String[] dirs = getAssets().list("characters");
+            if (dirs != null) {
+                java.util.Arrays.sort(dirs);
+                for (String d : dirs) if (d != null && d.matches("[a-z0-9_]+")) packs.add(d);
+            }
+        } catch (java.io.IOException ignored) { }
+        if (!packs.isEmpty()) {
+            String curPack = CharacterAnimationFlags.packId(store);
+            int curIdx = Math.max(0, packs.indexOf(curPack));
+            String[] packArr = packs.toArray(new String[0]);
+            Ui.spaced(parent, Ui.subtleRowButton(this, "キャラクターパック · " + curPack, () ->
+                    new AlertDialog.Builder(this).setTitle("キャラクターパック切替")
+                            .setSingleChoiceItems(packArr, curIdx, (d, which) -> {
+                                CharacterAnimationFlags.setPackId(store, packArr[which]);
+                                if (MuseOverlay.active != null) MuseOverlay.active.reloadAnimationEngine();
+                                d.dismiss();
+                                refresh.run();
+                            }).setNegativeButton("取消", null).show()), 6);
+        }
     }
 
     // ==================== TAB 4: 設定 (SIMPLIFIED 4-CARD SETTINGS) ====================
@@ -1097,6 +1144,13 @@ public final class MainActivity extends Activity {
             sizeRow.addView(sb, lp);
         }
         Ui.spaced(togetherCard, sizeRow, 6);
+        if (BuildConfig.DEBUG) {
+            togetherCard.addView(Ui.divider(this));
+            if (PsdLayerPack.hasAvailablePack(this)) {
+                addToggleTo(togetherCard, "PSD立ち絵を使う（東北イタコ18表情）", "OFFで下の描画方式（ハイブリッド2.5Dリグ/既存）に切り替えます", "usePsdTachie");
+            }
+            addAnimationEngineControls(togetherCard, this::settings);
+        }
         togetherCard.addView(Ui.divider(this));
         Ui.spaced(togetherCard, Ui.subtleRowButton(this, "初回ガイド・操作ヒントをもう一度見る", () -> {
             VerandaTutorial.resetAll(store.prefs);

@@ -79,6 +79,10 @@ public final class PortableActionResolver {
             return res;
         }
         CharacterPack.Motion m = res.motion;
+        if (m.hasHybridChoreography() || pack.rig.hasLayeredParts()) {
+            rig.triggerHybridMotion(m, variation, withEmotion);
+            return res;
+        }
         Action53Bridge.ActionDef def = new Action53Bridge.ActionDef(
                 m.id, "pack:" + pack.characterId,
                 "passthrough".equals(m.mode) ? Action53Bridge.Mode.PASSTHROUGH_ORIGINAL : Action53Bridge.Mode.RIG_CONTINUOUS,

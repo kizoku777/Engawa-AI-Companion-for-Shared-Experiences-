@@ -213,6 +213,24 @@ public final class CharacterRigState {
     public double recovery = 0;
     public String lastEmergencyStyle = "";
 
+    // Hybrid layered-rig + expressive-pose 3-phase choreography state (data-driven from CharacterPack)
+    public String activePropGroup = "hands_free";
+    public String hybridPhase = "idle";         // "idle", "anticipation", "main_pose", "main_rig", "afterglow"
+    public String activePoseTexture = "";       // non-empty ONLY during "main_pose" -> 0 double face
+    public float activePoseAnchorDx = 0f;
+    public float activePoseAnchorDy = 0f;
+    public double hybridActionElapsed = 0.0;
+    public double lastExpressionChangeTime = -10.0;
+    public String afterglowEmotion = "";
+
+    private static final class HybridMotionState {
+        CharacterPack.Motion motion;
+        double start;
+        double anticipationSec, mainSec, afterglowSec;
+        boolean afterglowTriggered;
+    }
+    private HybridMotionState hybridMotion;
+
     private static final class ActionState {
         String actionId; Action53Bridge.ActionDef def; int variation;
         MotionHash.VariationParams params; MotionHash.ActionProfile profile;
@@ -329,12 +347,19 @@ public final class CharacterRigState {
         recovery = 0.0;
         actionPhase = "baseline";
         humorPhase = "none";
+        hybridMotion = null;
+        hybridPhase = "idle";
+        activePoseTexture = "";
+        activePoseAnchorDx = 0f;
+        activePoseAnchorDy = 0f;
+        hybridActionElapsed = 0.0;
         stageX.target = 0.0; stageY.target = 0.0; stageScale.target = 1.0;
     }
 
     public void stop() {
         stopped = true;
         actionState = null; routineState = null; emergencyState = null;
+        hybridMotion = null; hybridPhase = "idle"; activePoseTexture = "";
         emergencyActive = false; afterglow = 0; talkLevel = 0; speaking = false;
         humorPhase = "none"; actionPhase = "baseline";
         dynamics.clear();
@@ -347,6 +372,9 @@ public final class CharacterRigState {
         for (int i = 0; i < 13; i++) styleSprings[i].setValue(STYLES.get("idle")[i]);
         System.arraycopy(STYLES.get("idle"), 0, styleTargetVector, 0, 13);
         actionState = null; routineState = null; emergencyState = null;
+        hybridMotion = null; hybridPhase = "idle"; activePropGroup = "hands_free";
+        activePoseTexture = ""; activePoseAnchorDx = 0f; activePoseAnchorDy = 0f;
+        hybridActionElapsed = 0.0; lastExpressionChangeTime = -10.0; afterglowEmotion = "";
         activeAction = "idle_alive"; activeActionMode = "rig"; actionPhase = "baseline";
         humorPhase = "none"; emergencyActive = false; recovery = 0; afterglow = 0;
         reactionScale = 1.0; lastVariation = null; lastEmergencyStyle = "";
@@ -372,9 +400,99 @@ public final class CharacterRigState {
         if (name == null || !STYLES.containsKey(name)) return;
         dynamics.clear();
         manualEmotion = true;
+        if (!name.equals(emotion)) lastExpressionChangeTime = time;
         emotion = name;
         emotionPower = clamp(power, 0, 1.5);
         dynamics.noteManualEmotion(name, emotionPower);
+    }
+
+    /**
+     * Anti-flicker expression update: enforces {@code minDwellMs} for ambient changes while allowing
+     * urgent co-viewing reactions (surprise, laugh, anger, pout, cry, excited) through immediately.
+     */
+    public boolean requestExpressionSmooth(String name, double power, long minDwellMs, boolean urgent) {
+        if (name == null || !STYLES.containsKey(name)) return false;
+        if (name.equals(emotion)) {
+            emotionPower = clamp(power, 0, 1.5);
+            return true;
+        }
+        boolean isUrgentReaction = urgent || "surprise".equals(name) || "laugh".equals(name)
+                || "laugh_big".equals(name) || "angry".equals(name) || "pout".equals(name)
+                || "cry".equals(name) || "excited".equals(name);
+        double dwellSec = Math.max(0.0, minDwellMs / 1000.0);
+        if (!isUrgentReaction && hybridMotion != null && !"idle".equals(hybridPhase)) {
+            return false; // Let active 3-phase choreography finish naturally instead of jittering!
+        }
+        if (!isUrgentReaction && (time - lastExpressionChangeTime) < dwellSec) {
+            return false;
+        }
+        setEmotion(name, power);
+        return true;
+    }
+
+    /**
+     * Triggers a pack-defined 3-phase hybrid motion:
+     * anticipation (layered rig) -> main action (layered rig or zero-ghost existing pose frames)
+     * -> emotional afterglow (layered rig holding residual mood & settling hair/ears).
+     */
+    public void triggerHybridMotion(CharacterPack.Motion m, Integer variation, boolean withEmotion) {
+        if (m == null) return;
+        Action53Bridge.ActionDef def = new Action53Bridge.ActionDef(
+                m.id, "pack",
+                "passthrough".equals(m.mode) ? Action53Bridge.Mode.PASSTHROUGH_ORIGINAL : Action53Bridge.Mode.RIG_CONTINUOUS,
+                m.emotion, m.power, m.sway, m.bob, m.tilt, m.turn, m.nod, m.ear);
+        triggerMotion(def, variation, withEmotion);
+        if (!m.hasHybridChoreography()) return;
+
+        HybridMotionState hm = new HybridMotionState();
+        hm.motion = m;
+        hm.start = time;
+        hm.anticipationSec = m.anticipationMs / 1000.0;
+        hm.mainSec = Math.max(0.25, m.mainMs / 1000.0);
+        hm.afterglowSec = Math.max(0.30, m.afterglowMs / 1000.0);
+        hm.afterglowTriggered = false;
+        hybridMotion = hm;
+        hybridActionElapsed = 0.0;
+        activePropGroup = m.propGroup.isEmpty() ? "hands_free" : m.propGroup;
+        afterglowEmotion = m.afterglowEmotion;
+        activePoseTexture = "";
+        activePoseAnchorDx = m.anchorDx;
+        activePoseAnchorDy = m.anchorDy;
+        hybridPhase = hm.anticipationSec > 0.001 ? "anticipation" : ("hybrid_pose".equals(m.renderMode) ? "main_pose" : "main_rig");
+        if (!m.humorHint.isEmpty() && HumorRoutines.known(m.humorHint)) {
+            playHumorRoutine(m.humorHint, Math.max(0.85, m.power), variation);
+        }
+        // Trigger authentic emotional episode so joy/anger/sadness/surprise carry real temporal afterglow.
+        if (withEmotion) {
+            String dynId = mapEmotionToDynamicsSpec(m.id, m.emotion);
+            if (dynId != null) {
+                triggerEmotion(dynId, clamp(m.power, 0.7, 1.25), 1.0);
+            }
+        }
+    }
+
+    private static String mapEmotionToDynamicsSpec(String actionId, String emo) {
+        if ("victory_comeback".equals(actionId)) return "comeback_victory";
+        if ("moved".equals(actionId)) return "moved";
+        if ("frustrated".equals(actionId)) return "exasperated";
+        if (emo == null) return null;
+        return switch (emo) {
+            case "surprise" -> "surprise";
+            case "surprise_mild" -> "joke_idea";
+            case "laugh", "laugh_big", "excited" -> "joy_big";
+            case "happy" -> "joy_small";
+            case "angry" -> "anger";
+            case "pout" -> "exasperated";
+            case "sad", "cry" -> "unexpected_defeat";
+            case "tear" -> "moved";
+            case "curious" -> "curiosity";
+            case "shy", "blush" -> "shyness";
+            case "serious" -> "tension";
+            case "confused" -> "confusion";
+            case "relaxed" -> "relief";
+            case "focus" -> "focus";
+            default -> null;
+        };
     }
 
     public EmotionDynamics.Spec triggerEmotion(String specId) { return triggerEmotion(specId, 1.0, 1.0); }
@@ -571,6 +689,7 @@ public final class CharacterRigState {
         EmergencyEval em = emergencyLayer(time);
         RoutineEval routine = routineLayer(time);
         double[] action = actionLayer(time);
+        double[] hybridOffsets = hybridMotionLayer(time);
         boolean emergencyNow = em != null && !"recovery".equals(em.phase);
         boolean routineActive = routine != null;
 
@@ -611,6 +730,7 @@ public final class CharacterRigState {
         } else {
             if (routine != null) for (int i = 0; i < 10; i++) combined[i] += finite(routine.offsets[i], 0);
             if (action != null && !routineActive) for (int i = 0; i < 10; i++) combined[i] += finite(action[i], 0);
+            if (hybridOffsets != null && !routineActive) for (int i = 0; i < 10; i++) combined[i] += finite(hybridOffsets[i], 0);
             if (!manualEmotion && out.active() && out.spec() != null && out.spec().posture() != null) {
                 EmotionDynamics.Posture post = out.spec().posture();
                 double weight = out.intensity();
@@ -741,6 +861,111 @@ public final class CharacterRigState {
         o[O_NOD] = def.nod() * amp;
         o[O_EAR] = (def.ear() + 0.08 * v.tiltBias()) * amp;
         return o;
+    }
+
+    private double[] hybridMotionLayer(double now) {
+        HybridMotionState hm = hybridMotion;
+        if (hm == null) {
+            hybridPhase = "idle";
+            activePoseTexture = "";
+            return null;
+        }
+        double elapsed = Math.max(0.0, now - hm.start);
+        hybridActionElapsed = elapsed;
+        double ant = hm.anticipationSec;
+        double mainEnd = ant + hm.mainSec;
+        double totalEnd = mainEnd + hm.afterglowSec;
+        CharacterPack.Motion m = hm.motion;
+        if (elapsed >= totalEnd) {
+            hybridMotion = null;
+            hybridPhase = "idle";
+            activePoseTexture = "";
+            activePoseAnchorDx = 0f;
+            activePoseAnchorDy = 0f;
+            activePropGroup = "hands_free";
+            afterglow = 0.0;
+            return null;
+        }
+        double[] o = new double[10];
+        if (elapsed < ant && ant > 0.001) {
+            // Phase 1: Anticipation (予備動作) on layered rig — opposite crouch/pull-back for natural weight!
+            hybridPhase = "anticipation";
+            activePoseTexture = "";
+            double u = Math.sin(Math.PI * clamp(elapsed / ant, 0.0, 1.0));
+            o[O_BOB] = (m.bob < -1.0 ? 4.2 : -1.8) * u;
+            o[O_SWAY] = -Math.signum(m.sway) * Math.min(3.0, Math.abs(m.sway) * 0.35) * u;
+            o[O_TILT] = -Math.signum(m.tilt) * Math.min(2.4, Math.abs(m.tilt) * 0.35) * u;
+            o[O_EAR] = (m.ear >= 0 ? -0.25 : 0.25) * u;
+            return o;
+        }
+        if (elapsed < mainEnd) {
+            // Phase 2: Main action (本動作) — full expressive amplitude (never uniformly damped!)
+            double localMain = elapsed - ant;
+            boolean poseMode = "hybrid_pose".equals(m.renderMode) && !m.frameTextures.isEmpty();
+            // For layered_rig with optional sip/peak frames (like `tea`), use layered rig with prop_teacup
+            // during intro/outro and optionally lift cup smoothly.
+            if (poseMode) {
+                hybridPhase = "main_pose";
+                activePoseTexture = selectFrameTexture(m, localMain);
+                activePoseAnchorDx = m.anchorDx;
+                activePoseAnchorDy = m.anchorDy;
+                // Dynamic follow-through bounce/sway so existing poses feel genuinely alive!
+                double u = clamp(localMain / Math.max(0.05, hm.mainSec), 0.0, 1.0);
+                double punch = Math.sin(Math.PI * Math.min(1.0, u * 1.4));
+                o[O_BOB] = m.bob * 0.45 * punch;
+                o[O_SWAY] = m.sway * 0.40 * Math.sin(localMain * 5.2);
+                o[O_TILT] = m.tilt * 0.42 * Math.sin(localMain * 4.1);
+            } else {
+                hybridPhase = "main_rig";
+                activePoseTexture = "";
+                double u = clamp(localMain / Math.max(0.05, hm.mainSec), 0.0, 1.0);
+                double env = Math.sin(Math.PI * u);
+                o[O_SWAY] = m.sway * 0.55 * Math.sin(localMain * 3.4) * env;
+                o[O_BOB] = m.bob * 0.55 * env;
+                o[O_TILT] = m.tilt * 0.65 * env;
+                o[O_TURN] = m.turn * 0.70 * env;
+                o[O_NOD] = m.nod * 0.70 * Math.sin(localMain * 4.5) * env;
+                o[O_EAR] = m.ear * 0.85 * env;
+                if ("teacup".equals(activePropGroup)) {
+                    // Gentle tea-sip lean & savor nod while independent teacup lifts!
+                    o[O_TILT] -= 2.2 * env;
+                    o[O_NOD] += 2.6 * env;
+                }
+            }
+            return o;
+        }
+        // Phase 3: Emotional afterglow (余韻) — seamlessly returns to layered rig holding residual emotion!
+        hybridPhase = "afterglow";
+        activePoseTexture = "";
+        double agU = clamp((elapsed - mainEnd) / Math.max(0.05, hm.afterglowSec), 0.0, 1.0);
+        double remain = (1.0 - smoothstep(agU));
+        afterglow = Math.max(afterglow, remain * 0.85);
+        if (!hm.afterglowTriggered && afterglowEmotion != null && STYLES.containsKey(afterglowEmotion)) {
+            hm.afterglowTriggered = true;
+            if (!dynamics.isActive()) {
+                emotion = afterglowEmotion;
+                emotionPower = clamp(0.65 * m.power, 0.35, 0.95);
+            }
+        }
+        o[O_TILT] = m.tilt * 0.22 * remain;
+        o[O_EAR] = m.ear * 0.45 * remain;
+        o[O_BOB] = m.bob * 0.12 * remain;
+        return o;
+    }
+
+    private static String selectFrameTexture(CharacterPack.Motion m, double localMainSec) {
+        if (m.frameTextures.isEmpty()) return "";
+        if (m.frameTextures.size() == 1) return m.frameTextures.get(0);
+        double elapsedMs = localMainSec * 1000.0;
+        double acc = 0.0;
+        for (int i = 0; i < m.frameTextures.size(); i++) {
+            int dur = (i < m.frameDurationsMs.length && m.frameDurationsMs[i] > 0) ? m.frameDurationsMs[i] : 500;
+            acc += dur;
+            if (elapsedMs < acc || i == m.frameTextures.size() - 1) {
+                return m.frameTextures.get(i);
+            }
+        }
+        return m.frameTextures.get(m.frameTextures.size() - 1);
     }
 
     private RoutineEval routineLayer(double now) {

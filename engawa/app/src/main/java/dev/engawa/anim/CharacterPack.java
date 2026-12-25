@@ -201,6 +201,57 @@ public final class CharacterPack {
         }
     }
 
+    /** Optional data-driven layered 2.5D rig part (e.g. See-through separated parts + independent props). */
+    public static final class LayeredPart {
+        public final String id, textureId, role, parent, propGroup;
+        public final float pivotX, pivotY, swayScale, bobScale, tiltScale;
+        public final int zOrder;
+        public final boolean defaultVisible;
+
+        public LayeredPart(String id, String textureId, String role, String parent, String propGroup,
+                           float pivotX, float pivotY, float swayScale, float bobScale, float tiltScale,
+                           int zOrder, boolean defaultVisible) {
+            this.id = id;
+            this.textureId = textureId;
+            this.role = role;
+            this.parent = parent;
+            this.propGroup = propGroup == null ? "" : propGroup;
+            this.pivotX = pivotX;
+            this.pivotY = pivotY;
+            this.swayScale = swayScale;
+            this.bobScale = bobScale;
+            this.tiltScale = tiltScale;
+            this.zOrder = zOrder;
+            this.defaultVisible = defaultVisible;
+        }
+    }
+
+    /** Optional pack-driven hybrid expression routing policy (zero hardcoded character rules in Java). */
+    public static final class HybridPolicy {
+        public final java.util.Set<String> layeredExpressions;
+        public final java.util.Set<String> poseExpressions;
+        public final long minExpressionDwellMs;
+        public final long afterglowHoldMs;
+
+        public HybridPolicy(java.util.Set<String> layeredExpressions, java.util.Set<String> poseExpressions,
+                            long minExpressionDwellMs, long afterglowHoldMs) {
+            this.layeredExpressions = layeredExpressions == null
+                    ? Collections.emptySet() : Collections.unmodifiableSet(new java.util.LinkedHashSet<>(layeredExpressions));
+            this.poseExpressions = poseExpressions == null
+                    ? Collections.emptySet() : Collections.unmodifiableSet(new java.util.LinkedHashSet<>(poseExpressions));
+            this.minExpressionDwellMs = minExpressionDwellMs;
+            this.afterglowHoldMs = afterglowHoldMs;
+        }
+
+        public static HybridPolicy empty() {
+            return new HybridPolicy(Collections.emptySet(), Collections.emptySet(), 0L, 0L);
+        }
+
+        public boolean isPoseExpression(String style) {
+            return style != null && poseExpressions.contains(style);
+        }
+    }
+
     public static final class Rig {
         public final int baseWidth, baseHeight, displayWidth, displayHeight;
         public final float footX, footY, neckX, neckY;     // normalized 0..1
@@ -214,12 +265,15 @@ public final class CharacterPack {
         public final List<String> drawOrder;
         public final HumorAccentConfig humorAccents;
         public final BubbleTheme bubbleTheme;
+        public final List<LayeredPart> layeredParts;
+        public final HybridPolicy hybridPolicy;
 
         Rig(int baseWidth, int baseHeight, int displayWidth, int displayHeight,
             float footX, float footY, float neckX, float neckY, int meshColumns, int meshRows,
             float[] torsoXs, float[] torsoYs, List<Ear> ears, Face face, float bubbleX, float bubbleY,
             Limits limits, SpringConfig springs, List<String> drawOrder,
-            HumorAccentConfig humorAccents, BubbleTheme bubbleTheme) {
+            HumorAccentConfig humorAccents, BubbleTheme bubbleTheme,
+            List<LayeredPart> layeredParts, HybridPolicy hybridPolicy) {
             this.baseWidth = baseWidth; this.baseHeight = baseHeight;
             this.displayWidth = displayWidth; this.displayHeight = displayHeight;
             this.footX = footX; this.footY = footY; this.neckX = neckX; this.neckY = neckY;
@@ -231,16 +285,51 @@ public final class CharacterPack {
             this.drawOrder = List.copyOf(drawOrder);
             this.humorAccents = humorAccents;
             this.bubbleTheme = bubbleTheme;
+            this.layeredParts = layeredParts == null ? List.of() : Collections.unmodifiableList(List.copyOf(layeredParts));
+            this.hybridPolicy = hybridPolicy == null ? HybridPolicy.empty() : hybridPolicy;
         }
+
+        public boolean hasLayeredParts() { return !layeredParts.isEmpty(); }
     }
 
     public static final class Motion {
         public final String id, mode, emotion;
         public final double power, sway, bob, tilt, turn, nod, ear;
+        public final String renderMode;        // "", "layered_rig", or "hybrid_pose"
+        public final int anticipationMs, mainMs, afterglowMs;
+        public final String afterglowEmotion, propGroup, humorHint;
+        public final List<String> frameTextures;
+        public final int[] frameDurationsMs;
+        public final float anchorDx, anchorDy;
+
         public Motion(String id, String mode, String emotion, double power, double sway, double bob,
                       double tilt, double turn, double nod, double ear) {
+            this(id, mode, emotion, power, sway, bob, tilt, turn, nod, ear,
+                    "", 0, 0, 0, emotion, "", "", List.of(), new int[0], 0f, 0f);
+        }
+
+        public Motion(String id, String mode, String emotion, double power, double sway, double bob,
+                      double tilt, double turn, double nod, double ear,
+                      String renderMode, int anticipationMs, int mainMs, int afterglowMs,
+                      String afterglowEmotion, String propGroup, String humorHint,
+                      List<String> frameTextures, int[] frameDurationsMs, float anchorDx, float anchorDy) {
             this.id = id; this.mode = mode; this.emotion = emotion; this.power = power;
             this.sway = sway; this.bob = bob; this.tilt = tilt; this.turn = turn; this.nod = nod; this.ear = ear;
+            this.renderMode = renderMode == null ? "" : renderMode;
+            this.anticipationMs = Math.max(0, anticipationMs);
+            this.mainMs = Math.max(0, mainMs);
+            this.afterglowMs = Math.max(0, afterglowMs);
+            this.afterglowEmotion = (afterglowEmotion == null || afterglowEmotion.isBlank()) ? emotion : afterglowEmotion;
+            this.propGroup = propGroup == null ? "" : propGroup;
+            this.humorHint = humorHint == null ? "" : humorHint;
+            this.frameTextures = frameTextures == null ? List.of() : List.copyOf(frameTextures);
+            this.frameDurationsMs = frameDurationsMs == null ? new int[0] : frameDurationsMs.clone();
+            this.anchorDx = anchorDx;
+            this.anchorDy = anchorDy;
+        }
+
+        public boolean hasHybridChoreography() {
+            return !renderMode.isEmpty() || !frameTextures.isEmpty() || mainMs > 0 || !propGroup.isEmpty();
         }
     }
 }
