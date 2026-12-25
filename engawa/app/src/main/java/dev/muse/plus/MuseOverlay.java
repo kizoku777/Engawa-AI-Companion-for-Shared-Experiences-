@@ -1795,7 +1795,8 @@ public final class MuseOverlay extends Service {
                 + (soundContext.isEmpty() ? "" : "\n再生音: " + soundContext);
         String recentCtx = recentScenes.context(SystemClock.uptimeMillis(), frame.capturedAt());
         if (recentCtx.length() > 240) recentCtx = recentCtx.substring(recentCtx.length() - 240);
-        String prompt = TurboMode.buildScreenCommentPrompt(userDoubleTap, viewingStatus(), mood.label(),
+        boolean turboOn = TurboMode.enabled(store);
+        String prompt = TurboMode.buildScreenCommentPrompt(userDoubleTap, turboOn, viewingStatus(), mood.label(),
                 Commentary.avoid(java.util.List.copyOf(recentSuggestions)));
         String picture = Ai.cloudImage(store) && store.flag("observeVision") ? frame.image() : "";
         if (!picture.isEmpty()) {
@@ -1857,8 +1858,9 @@ public final class MuseOverlay extends Service {
 
     private void sendScreenCommentaryStage2(ScreenAccess.Frame frame, boolean userDoubleTap, int attempt,
                                             String screenInput, String recentCtx, String prompt, String picture) {
+        boolean turboOn = TurboMode.enabled(store);
         answering = true;
-        state(userDoubleTap ? "発言を準備中" : "ターボ観察中");
+        state(userDoubleTap ? "発言を準備中" : turboOn ? "ターボ観察中" : "画面に反応中");
         long startedUp = SystemClock.uptimeMillis();
         callBudget.started(startedUp, prompt + screenInput);
         observationJob = Ai.run(store,
@@ -1882,18 +1884,18 @@ public final class MuseOverlay extends Service {
                     }
                     String emo = TurboMode.extractEmotion(raw);
                     if (emo.isEmpty()) emo = Together.expression(line);
-                    showDirectBubble(line, userDoubleTap ? "感想" : "ターボ", emo, true);
+                    showDirectBubble(line, userDoubleTap ? "感想" : turboOn ? "ターボ" : "感想", emo, true);
                     if (autonomy != null) autonomy.replied(line);
                     try {
                         String workTitle = ViewingSession.clean(store.text("workTitle", ""));
                         CompanionMemory.get(this).observeTurn("assistant", line, System.currentTimeMillis(), workTitle, "");
                     } catch (RuntimeException ignored) {}
                     decisions.add(new DecisionTrace.Entry(System.currentTimeMillis(), frame.app(), "", "", mood.label(),
-                            userDoubleTap ? "2回タップ即時発話" : "ターボ高速共視聴", line,
+                            userDoubleTap ? "2回タップ即時発話" : turboOn ? "ターボ高速共視聴" : "軽快画面コメント（予算ガード有効）", line,
                             "SPEAK（画面優先コメント）", "", 0, 0, "", 1));
                     state("観察待機中");
                     if (!userDoubleTap && attempt == generation && eligible() && !main.hasCallbacks(observe)) {
-                        scheduleReplay(viewingStatus(), TurboMode.SAMPLE_BASE_MS);
+                        scheduleReplay(viewingStatus(), turboOn ? TurboMode.SAMPLE_BASE_MS : TurboMode.DEFAULT_OBSERVE_MIN_MS);
                     }
                 },
                 error -> {
@@ -1905,11 +1907,11 @@ public final class MuseOverlay extends Service {
                         showDirectBubble(error == null || error.isBlank() ? "発言の作成に失敗しました" : error, "案内", "worry", false);
                     }
                     decisions.add(new DecisionTrace.Entry(System.currentTimeMillis(), frame.app(), "", "", mood.label(),
-                            userDoubleTap ? "2回タップ発話エラー" : "ターボ発話エラー", "",
+                            userDoubleTap ? "2回タップ発話エラー" : turboOn ? "ターボ発話エラー" : "画面コメントエラー", "",
                             "ERROR", "", 0, 0, error == null ? "" : error, 1));
                     state("観察待機中");
                     if (!userDoubleTap && attempt == generation && eligible() && !main.hasCallbacks(observe)) {
-                        scheduleReplay(viewingStatus(), TurboMode.OBSERVE_MIN_MS);
+                        scheduleReplay(viewingStatus(), turboOn ? TurboMode.OBSERVE_MIN_MS : TurboMode.DEFAULT_OBSERVE_MIN_MS);
                     }
                 });
         if (observationJob == null) {
@@ -2533,6 +2535,8 @@ public final class MuseOverlay extends Service {
         long settle = Rules.observationDelay(now, firstChangeAt);
         if (TurboMode.enabled(store) && !conserveObservationPower())
             settle = Math.min(settle, TurboMode.SETTLE_DELAY_MS);
+        else if (lively() && !conserveObservationPower())
+            settle = Math.min(settle, TurboMode.DEFAULT_SETTLE_DELAY_MS);
         else if (lively() && Ai.flash(store) && !conserveObservationPower())
             settle = Math.min(settle, Math.max(0, Math.min(1500, 5000 - (now - firstChangeAt))));
         if (!RuntimeFlags.defaultOn(store, RuntimeFlags.LEAD_EDGE_DEBOUNCE)) {
@@ -2611,7 +2615,7 @@ public final class MuseOverlay extends Service {
         return lastVoiced == 0 || now - lastVoiced >= 1000L * Math.max(20,store.number("voiceGapSeconds",90));
     }
     private boolean speechReady(long now) {
-        long gap = lively() ? 1000L * Math.max(15, store.number("bubbleGapSeconds", 35))
+        long gap = lively() ? 1000L * Math.max(10, store.number("bubbleGapSeconds", 12))
                 : 60000L * Math.max(1, store.number("interval", 5));
         long previousWallTime = store.prefs.getLong("spokeAt", 0);
         long wallElapsed = System.currentTimeMillis() - previousWallTime;
@@ -2646,7 +2650,7 @@ public final class MuseOverlay extends Service {
         long now = SystemClock.elapsedRealtime();
         boolean turboUnlimited = TurboMode.enabled(store);
         long configured = turboUnlimited ? TurboMode.OBSERVE_MIN_MS
-                : 1000L * Math.max(20, Math.min(180, store.number("observeSeconds", 35)));
+                : 1000L * Math.max(10, Math.min(180, store.number("observeSeconds", 10)));
         boolean conserve = conserveObservationPower();
         // The rolling budget is independent. Evaluate fresh cues in time for a natural gap.
         if(!turboUnlimited && lively() && store.number("frequency",45)>=65)configured=Math.min(configured,30000);
@@ -2683,7 +2687,7 @@ public final class MuseOverlay extends Service {
 
         int attempt = generation;
         state("画面を観察中");
-        long visualGap = turboUnlimited ? TurboMode.VISUAL_CAPTURE_GAP_MS : 30000;
+        long visualGap = turboUnlimited ? TurboMode.VISUAL_CAPTURE_GAP_MS : TurboMode.DEFAULT_VISUAL_CAPTURE_GAP_MS;
         boolean hasFreshMemo = VisionPerceptionClient.twoStageEnabled(store)
                 && sceneMemoCache.fresh(packageHint, System.currentTimeMillis()) != null;
         boolean firstImage=evaluateNow && !hasFreshMemo && Ai.flash(store) && Ai.cloudImage(store) && store.flag("observeVision")
@@ -3392,15 +3396,19 @@ public final class MuseOverlay extends Service {
         boolean sameScreen = frame.app().equals(lastApp) && Long.bitCount(frame.hash() ^ lastHash) < 8 && textHash == lastTextHash;
         rememberFrame(frame);
         if (autonomous()) {
-            // Turbo Mode (opt-in): fast screen-first commentary for high-scroll apps like X, bypassing slow cooldowns.
+            // Fast screen-first commentary: opt-in Turbo Mode (6s, budget bypass) OR budget-guarded lively default (12s, ¥500 cap ON).
             long nowElapsed = SystemClock.elapsedRealtime();
             long nowUp = SystemClock.uptimeMillis();
-            if (TurboMode.enabled(store) && !sameScreen && !store.flag("preferSilent")
+            boolean turboOn = TurboMode.enabled(store);
+            boolean livelyFast = !turboOn && lively() && !conserveObservationPower()
+                    && callBudget.allow(nowUp) && (autonomy == null || !autonomy.busy());
+            long speechGap = turboOn ? TurboMode.MIN_SPEECH_GAP_MS : TurboMode.DEFAULT_SPEECH_GAP_MS;
+            if ((turboOn || livelyFast) && !sameScreen && !store.flag("preferSilent")
                     && Ai.generative(store) && store.flag("shareContext")
                     && !answering && observationJob == null
                     && !Rules.confidential(frame.text())
                     && !frame.text().isBlank()
-                    && (lastTurboSpeechAt == 0 || nowElapsed - lastTurboSpeechAt >= TurboMode.MIN_SPEECH_GAP_MS)
+                    && (lastTurboSpeechAt == 0 || nowElapsed - lastTurboSpeechAt >= speechGap)
                     && !awareness.userSpeaking(nowUp) && echoAllowsSpeechOutput()) {
                 audioPacing.reset();
                 requestScreenCommentary(frame, false);

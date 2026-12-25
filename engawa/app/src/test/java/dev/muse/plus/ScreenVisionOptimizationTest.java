@@ -334,4 +334,19 @@ public class ScreenVisionOptimizationTest {
         String capped = ScreenTextCompressor.compressStateless(huge, 200);
         assertTrue("Expected <= 200 chars, got " + capped.length(), capped.length() <= 200);
     }
+
+    @Test public void livelyDefaultCadenceIsFastAndDistinctFromTurboPrompt() {
+        assertEquals(1_000L, TurboMode.DEFAULT_SETTLE_DELAY_MS);
+        assertEquals(10_000L, TurboMode.DEFAULT_OBSERVE_MIN_MS);
+        assertEquals(12_000L, TurboMode.DEFAULT_SPEECH_GAP_MS);
+        assertEquals(15_000L, TurboMode.DEFAULT_VISUAL_CAPTURE_GAP_MS);
+
+        String defaultPrompt = TurboMode.buildScreenCommentPrompt(false, false, "SNS", "穏やか", "");
+        assertFalse(defaultPrompt.contains("ターボモード"));
+        assertTrue(defaultPrompt.contains("いま目の前にある画面の内容を最優先"));
+        assertTrue(defaultPrompt.contains("\"speak\":true"));
+
+        String turboPrompt = TurboMode.buildScreenCommentPrompt(false, true, "SNS", "穏やか", "");
+        assertTrue(turboPrompt.contains("ターボモード"));
+    }
 }
