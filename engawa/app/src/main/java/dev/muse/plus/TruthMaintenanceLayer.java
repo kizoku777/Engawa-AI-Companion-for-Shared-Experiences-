@@ -417,6 +417,18 @@ final class TruthMaintenanceLayer {
         return n == 0 ? 0 : Math.round(sum / n * 10000.0) / 10000.0;
     }
 
+    synchronized boolean hasContestedClaim() {
+        for (State s : states.values()) if (s.contested) return true;
+        return false;
+    }
+
+    synchronized double averageConfidence() {
+        if (states.isEmpty()) return 0.9;
+        double sum = 0.0;
+        for (State s : states.values()) sum += s.confidence;
+        return sum / states.size();
+    }
+
     String summaryJson() {
         int contested = 0, open = 0; double b = brierScore();
         for (State s : states.values()) if (s.contested) contested++;

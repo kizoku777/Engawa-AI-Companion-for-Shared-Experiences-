@@ -1024,6 +1024,7 @@ public final class MainActivity extends Activity {
         if (psdMeta != null && !psdMeta.bundled) {
             Ui.spaced(packCard, Ui.pillButton(this, "PSD立ち絵キャッシュを削除", Ui.DANGER_SOFT, Ui.DANGER, 0, () -> {
                 PsdLayerPack.clear(getApplicationContext());
+                PsdEmotionDiagnostics.clear();
                 store.prefs.edit().putBoolean("usePsdTachie", false).apply();
                 toast("PSD立ち絵を削除しました（既存アニメに戻ります）");
                 characterOptions();
@@ -1471,7 +1472,54 @@ public final class MainActivity extends Activity {
         addToggleTo(expCard, "自発発話ゲート SHADOW 数値ログ（実験・任意）",
                 "SHADOW 時のみ許可された数値だけを内部保存（最大2000件/1MB・7日・停止/削除で消去。生画面/音声/本文なし）",
                 ShadowEvaluationLog.PREF_ENABLED);
+        // PSD emotion/gesture integration (debug-only opt-in, default OFF; zero persistence of user speech/PII)
+        addToggleTo(expCard, "PSD感情・しぐさ統合アダプター（実験・既定OFF）",
+                "OFF時は従来のPSD単純切替または既存WebpMascot描画へフォールバック。追加API呼び出しゼロ",
+                PsdEmotionExpressionAdapter.PREF_ENABLED);
+        Ui.spaced(expCard, Ui.subtleRowButton(this,
+                "PSD感情・しぐさ診断ログ（非永続）: " + PsdEmotionDiagnostics.summary(),
+                this::psdEmotionDiagnosticsView), 8);
+        // Real-time streaming speech (debug-only experimental, default OFF; release falls back to existing path)
+        addToggleTo(expCard, "ストリーミング逐次読み上げ（実験・既定OFF）",
+                "回答の文が届くたびに文単位で順次読み上げ、停止・新しい質問で即座に打ち切ります。追加API呼び出しゼロ",
+                RealtimeSpeechFlags.PREF_STREAMING_TTS);
         Ui.spaced(root, expCard, 14);
+    }
+
+    /** Developer-only, strictly in-memory diagnostic view (never persists user utterances or PII). */
+    private void psdEmotionDiagnosticsView() {
+        if (!BuildConfig.DEBUG) return;
+        page = "psd_diag";
+        base("PSD感情・しぐさ診断ログ", true);
+        button("開発者向け設定に戻る", this::developerSettings);
+        LinearLayout note = Ui.card(this);
+        note.addView(Ui.text(this,
+                "このログはメモリ上のみ（最大40件・停止/終了時に自動消去）。利用者発言や機密情報は保存しません。",
+                12, Ui.MUTED));
+        Ui.spaced(note, Ui.pillButton(this, "メモリ上の診断ログを消去", Ui.DANGER_SOFT, Ui.DANGER, 0, () -> {
+            PsdEmotionDiagnostics.clear();
+            psdEmotionDiagnosticsView();
+        }), 8);
+        Ui.spaced(root, note, 10);
+
+        var entries = PsdEmotionDiagnostics.snapshot();
+        if (entries.isEmpty()) {
+            LinearLayout empty = Ui.card(this);
+            empty.addView(Ui.text(this, "まだ記録がありません。PSD立ち絵と統合アダプターをONにして常駐すると表示されます。", 13, Ui.MUTED));
+            Ui.spaced(root, empty, 10);
+            return;
+        }
+        for (var e : entries) {
+            LinearLayout c = Ui.card(this);
+            c.addView(Ui.title(this, e.presetKey() + " / " + e.motionHint()
+                    + (e.abstained() ? " [棄権]" : ""), 14));
+            Ui.spaced(c, Ui.text(this, "AI発話: " + e.aiUtterancePreview(), 13, Ui.TEXT), 4);
+            Ui.spaced(c, Ui.text(this, "理由: " + e.reason()
+                    + "\nフェーズ: " + e.phase()
+                    + " · 遅延 " + e.lagMs() + "ms · 保持 " + e.holdMs() + "ms"
+                    + "\n寄与: " + String.join(", ", e.contributors()), 12, Ui.MUTED), 4);
+            Ui.spaced(root, c, 8);
+        }
     }
 
     /** Life-support level & bedtime sub-screen (keeps ActivityTest compatibility). */

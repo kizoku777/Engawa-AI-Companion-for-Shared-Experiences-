@@ -18,6 +18,8 @@ final class CharacterAnimationFlags {
     static final String PREF_PORTABLE = "characterAnimationPortablePack";
     /** Selected pack id override; empty = default bundled "itako". */
     static final String PREF_PACK_ID = "characterPackId";
+    /** Experimental external-animation-pipeline runtime (Arm C): debug-only, default OFF; release fails closed. */
+    static final String PREF_EXTERNAL_PIPELINE = "characterAnimationExternalPipeline";
 
     private CharacterAnimationFlags() {}
 
@@ -53,6 +55,16 @@ final class CharacterAnimationFlags {
     /** Stage 4 Method G enabled only in debug builds with master + Stage4 prefs; release is LEGACY. */
     static boolean stage4(Store store) {
         return resolveStage4(BuildConfig.DEBUG, flag(store, PREF_V2), flag(store, PREF_STAGE4));
+    }
+
+    /** Pure resolver for Arm C external animation pipeline: release builds always fail closed to false. */
+    static boolean resolveExternalPipeline(boolean debugBuild, boolean externalPref) {
+        return debugBuild && externalPref;
+    }
+
+    /** Arm C external animation pipeline enabled only in debug builds with explicit opt-in pref. */
+    static boolean externalPipeline(Store store) {
+        return resolveExternalPipeline(BuildConfig.DEBUG, flag(store, PREF_EXTERNAL_PIPELINE));
     }
 
     /** Portable pack-driven renderer enabled only when Stage4 and portable pref are both on. */
