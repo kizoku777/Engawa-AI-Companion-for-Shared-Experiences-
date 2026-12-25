@@ -349,4 +349,91 @@ public class ScreenVisionOptimizationTest {
         String turboPrompt = TurboMode.buildScreenCommentPrompt(false, true, "SNS", "穏やか", "");
         assertTrue(turboPrompt.contains("ターボモード"));
     }
+
+    // ---- VisionCompositeBuilder (P2) ----
+
+    @Test public void composite2x2GridActivatesOnlyForActiveVisualApps() {
+        // Active game with 4 frames inside 12s -> true
+        assertTrue(VisionCompositeBuilder.shouldUse2x2Grid(true, "com.example.action", "ゲーム", 4, 8_000L, 0.05));
+        // Video with 4 frames inside 12s -> true
+        assertTrue(VisionCompositeBuilder.shouldUse2x2Grid(true, "com.google.android.youtube", "動画", 4, 6_000L, 0.02));
+        // High motion regardless of generic app -> true
+        assertTrue(VisionCompositeBuilder.shouldUse2x2Grid(true, "com.example.app", "自動", 4, 5_000L, 0.12));
+
+        // Disabled / <4 frames / stale span / text-first apps -> false
+        assertFalse(VisionCompositeBuilder.shouldUse2x2Grid(false, "com.example.action", "ゲーム", 4, 6_000L, 0.15));
+        assertFalse(VisionCompositeBuilder.shouldUse2x2Grid(true, "com.example.action", "ゲーム", 3, 6_000L, 0.15));
+        assertFalse(VisionCompositeBuilder.shouldUse2x2Grid(true, "com.example.action", "ゲーム", 4, 15_000L, 0.15));
+        assertFalse(VisionCompositeBuilder.shouldUse2x2Grid(true, "com.twitter.android", "SNS", 4, 6_000L, 0.20));
+        assertFalse(VisionCompositeBuilder.shouldUse2x2Grid(true, "com.android.chrome", "読書", 4, 6_000L, 0.20));
+        assertFalse(VisionCompositeBuilder.shouldUse2x2Grid(true, "com.example.study", "勉強", 4, 6_000L, 0.20));
+    }
+
+    @Test public void compositeRoiSelectionPlanPriorityAndProviderSizing() throws Exception {
+        // Low-confidence OCR line union with padding & clamping
+        List<ScreenAccess.OcrLine> lowLines = List.of(
+                new ScreenAccess.OcrLine("HP 120", 10, 20, 120, 50, 0.42f),
+                new ScreenAccess.OcrLine("MP 80", 130, 22, 220, 52, 0.58f),
+                new ScreenAccess.OcrLine("クリアな見出し", 100, 300, 600, 360, 0.95f)
+        );
+        var roi = VisionCompositeBuilder.selectLowConfidenceRoi(1280, 720, lowLines, 0.0, 0.0, false);
+        assertNotNull(roi);
+        assertEquals("OCR低信頼領域", roi.label());
+        assertEquals(0, roi.left());
+        assertTrue(roi.width() >= VisionCompositeBuilder.ROI_MIN_W);
+        assertTrue(roi.height() >= VisionCompositeBuilder.ROI_MIN_H);
+
+        // Healthy OCR + quiet bands -> null
+        List<ScreenAccess.OcrLine> goodLines = List.of(
+                new ScreenAccess.OcrLine("字幕テスト", 100, 560, 500, 620, 0.92f)
+        );
+        assertNull(VisionCompositeBuilder.selectLowConfidenceRoi(1280, 720, goodLines, 0.01, 0.01, false));
+
+        // Subtitle band changed with no OCR lines there -> subtitle ROI
+        var subRoi = VisionCompositeBuilder.selectLowConfidenceRoi(1280, 720, List.of(), 0.0, 0.12, false);
+        assertNotNull(subRoi);
+        assertEquals("字幕帯", subRoi.label());
+
+        // HUD band changed with no OCR lines there -> HUD ROI
+        var hudRoi = VisionCompositeBuilder.selectLowConfidenceRoi(1280, 720, List.of(), 0.12, 0.0, false);
+        assertNotNull(hudRoi);
+        assertEquals("HUD帯", hudRoi.label());
+
+        // Plan priority: FULL_PLUS_ROI beats GRID_2X2 when OCR needs zooming
+        var roiPlan = VisionCompositeBuilder.decidePlan(true, true, "com.example.game", "ゲーム",
+                1280, 720, lowLines, 0.0, 0.0, 4, 6_000L, 0.15, false);
+        assertEquals(VisionCompositeBuilder.CaptureMode.FULL_PLUS_ROI, roiPlan.mode());
+        assertTrue(roiPlan.promptHint().contains("ZOOM"));
+
+        var gridPlan = VisionCompositeBuilder.decidePlan(true, true, "com.example.game", "ゲーム",
+                1280, 720, goodLines, 0.0, 0.0, 4, 6_000L, 0.15, false);
+        assertEquals(VisionCompositeBuilder.CaptureMode.GRID_2X2, gridPlan.mode());
+        assertTrue(gridPlan.promptHint().contains("2x2"));
+
+        // Patch-aligned Full+ROI sizing & standalone ROI capability
+        var dsSize = VisionCompositeBuilder.computeFullPlusRoiSize(1280, 720, roi, VisionImageEncoder.Profile.DEEPSEEK);
+        assertEquals(0, dsSize.width() % 42);
+        assertEquals(0, dsSize.height() % 42);
+        assertFalse(VisionCompositeBuilder.shouldUseStandaloneRoi(VisionImageEncoder.Profile.DEEPSEEK));
+        assertFalse(VisionCompositeBuilder.shouldUseStandaloneRoi(VisionImageEncoder.Profile.GEMINI_LOW));
+        assertTrue(VisionCompositeBuilder.shouldUseStandaloneRoi(VisionImageEncoder.Profile.QWEN));
+        assertTrue(VisionCompositeBuilder.shouldUseStandaloneRoi(VisionImageEncoder.Profile.OPENAI));
+        assertTrue(VisionCompositeBuilder.shouldUseStandaloneRoi(VisionImageEncoder.Profile.CLAUDE));
+
+        // VisionPerceptionClient: attaches 2nd standalone ROI image for Qwen, skips for DeepSeek, keeps system static
+        JSONObject qwenReq = VisionPerceptionClient.buildRequestBody(
+                "qwen", "qwen3.7-flash", "data:image/webp;base64,AAA", "ocr", "prev", "app.game",
+                "[下部ZOOM領域あり: OCR低信頼領域]", "data:image/webp;base64,BBB");
+        assertEquals(VisionPerceptionClient.NEUTRAL_SYSTEM_PROMPT,
+                qwenReq.getJSONArray("messages").getJSONObject(0).getString("content"));
+        JSONArray qwenContent = qwenReq.getJSONArray("messages").getJSONObject(1).getJSONArray("content");
+        assertEquals(3, qwenContent.length()); // text + full + standalone ROI
+        assertTrue(qwenContent.getJSONObject(0).getString("text").contains("frame_mode="));
+
+        JSONObject dsReq = VisionPerceptionClient.buildRequestBody(
+                "deepseek", "deepseek-flash", "data:image/webp;base64,AAA", "ocr", "prev", "app.game",
+                "[下部ZOOM領域あり: OCR低信頼領域]", "data:image/webp;base64,BBB");
+        JSONArray dsContent = dsReq.getJSONArray("messages").getJSONObject(1).getJSONArray("content");
+        assertEquals(2, dsContent.length()); // text + single composite only (no standalone small ROI)
+    }
 }

@@ -47,23 +47,28 @@ public final class ScreenAccess extends AccessibilityService {
      */
     record Frame(String app, String text, long hash, String image, long capturedAt, String lower,
                  VisualStats.Stats stats, ScreenChangeAnalyzer.Grid grid, Layout layout,
-                 VisionEscalationFilter.Fingerprint fingerprint) {
+                 VisionEscalationFilter.Fingerprint fingerprint, String visionHint, String roiImage) {
+        Frame(String app, String text, long hash, String image, long capturedAt, String lower,
+              VisualStats.Stats stats, ScreenChangeAnalyzer.Grid grid, Layout layout,
+              VisionEscalationFilter.Fingerprint fingerprint) {
+            this(app, text, hash, image, capturedAt, lower, stats, grid, layout, fingerprint, "", "");
+        }
         Frame(String app, String text, long hash, String image, long capturedAt, String lower,
               VisualStats.Stats stats, ScreenChangeAnalyzer.Grid grid, Layout layout) {
-            this(app, text, hash, image, capturedAt, lower, stats, grid, layout, null);
+            this(app, text, hash, image, capturedAt, lower, stats, grid, layout, null, "", "");
         }
         Frame(String app, String text, long hash, String image, long capturedAt, String lower,
               VisualStats.Stats stats, ScreenChangeAnalyzer.Grid grid) {
-            this(app, text, hash, image, capturedAt, lower, stats, grid, Layout.EMPTY, null);
+            this(app, text, hash, image, capturedAt, lower, stats, grid, Layout.EMPTY, null, "", "");
         }
         Frame(String app, String text, long hash, String image, long capturedAt, String lower, VisualStats.Stats stats) {
-            this(app, text, hash, image, capturedAt, lower, stats, ScreenChangeAnalyzer.Grid.EMPTY, Layout.EMPTY, null);
+            this(app, text, hash, image, capturedAt, lower, stats, ScreenChangeAnalyzer.Grid.EMPTY, Layout.EMPTY, null, "", "");
         }
         Frame(String app, String text, long hash, String image, long capturedAt, String lower) {
-            this(app, text, hash, image, capturedAt, lower, VisualStats.Stats.EMPTY, ScreenChangeAnalyzer.Grid.EMPTY, Layout.EMPTY, null);
+            this(app, text, hash, image, capturedAt, lower, VisualStats.Stats.EMPTY, ScreenChangeAnalyzer.Grid.EMPTY, Layout.EMPTY, null, "", "");
         }
         Frame(String app, String text, long hash, String image, long capturedAt) {
-            this(app, text, hash, image, capturedAt, null, VisualStats.Stats.EMPTY, ScreenChangeAnalyzer.Grid.EMPTY, Layout.EMPTY, null);
+            this(app, text, hash, image, capturedAt, null, VisualStats.Stats.EMPTY, ScreenChangeAnalyzer.Grid.EMPTY, Layout.EMPTY, null, "", "");
         }
         double motionScore() { return stats.motionScore(); }
         double borderRedRatio() { return stats.borderRedRatio(); }
@@ -130,6 +135,8 @@ public final class ScreenAccess extends AccessibilityService {
     private String lastTargetApp = "";
     // Runtime optimization D(4): reusable downsample targets and pixel buffers (flag optScreenBufferReuse, default off).
     private Bitmap statBitmap, gridBitmap, hashBitmap;
+    private final VisionCompositeBuilder.FrameRing frameRing = new VisionCompositeBuilder.FrameRing();
+    private ScreenChangeAnalyzer.Grid lastGridForComposite = ScreenChangeAnalyzer.Grid.EMPTY;
     private int[] statPixels = new int[64 * 36];
     private int[] gridPixels = new int[32 * 18];
     private int[] hashPixels = new int[9 * 8];
@@ -151,6 +158,8 @@ public final class ScreenAccess extends AccessibilityService {
         if (hgb7Shadow != null) hgb7Shadow.reset();
         hgb7Prob = Double.NaN;
         hgb7Hash = 0;
+        frameRing.clear();
+        lastGridForComposite = ScreenChangeAnalyzer.Grid.EMPTY;
     }
 
     private boolean bufferReuseEnabled() {
@@ -217,6 +226,8 @@ public final class ScreenAccess extends AccessibilityService {
             if (small != null && !small.isRecycled()) small.recycle();
         }
         statBitmap = gridBitmap = hashBitmap = null;
+        frameRing.clear();
+        lastGridForComposite = ScreenChangeAnalyzer.Grid.EMPTY;
         super.onDestroy();
     }
 
@@ -381,6 +392,8 @@ public final class ScreenAccess extends AccessibilityService {
             if (!pkg.equals(lastTargetApp)) {
                 lastTargetApp = pkg;
                 invalidateOcrCache();
+                frameRing.clear();
+                lastGridForComposite = ScreenChangeAnalyzer.Grid.EMPTY;
                 safeApp = "";
                 safeResult = false;
                 safeUntil = 0;
@@ -476,11 +489,18 @@ public final class ScreenAccess extends AccessibilityService {
                 VisualStats.Stats stats = sf.stats();
                 VisionEscalationFilter.Fingerprint fingerprint = sf.fingerprint();
                 ScreenChangeAnalyzer.Grid grid = screenGrid(scaled);
+                ScreenChangeAnalyzer.Change localChange = lastGridForComposite.usable() && grid.usable()
+                        ? ScreenChangeAnalyzer.analyze(lastGridForComposite, grid)
+                        : ScreenChangeAnalyzer.Change.NONE;
+                lastGridForComposite = grid;
+                if (fingerprint != null && fingerprint.blackout()) {
+                    frameRing.clear();
+                } else {
+                    frameRing.push(target.app(), scaled, hash, started);
+                }
                 int height=scaled.getHeight();
-                // Separate high-res OCR bitmap (<=1280px) from patch-aligned WebP VLM image.
-                String image = includeImage
-                        ? VisionImageEncoder.encode(scaled, VisionPerceptionClient.activeProfile(Store.get(ScreenAccess.this))).dataUri()
-                        : "";
+                // Single-consumption guard ensures scaled is encoded and recycled at most once across OCR + timeout.
+                final boolean[] scaledConsumed = {false};
                 // The screenshot was accepted. If OCR stalls we can still safely use this window's structure.
                 main.removeCallbacks(timeout);
                 boolean ocrReuse = Store.get(ScreenAccess.this).prefs.getBoolean(RuntimeFlags.OCR_REUSE, true)
@@ -495,16 +515,21 @@ public final class ScreenAccess extends AccessibilityService {
                         && SystemClock.uptimeMillis() - lastOcrAt < OCR_REUSE_MAX_AGE_MS;
                 if (reuseOcr) {
                     ocrSkipsInRow++;
-                    scaled.recycle();
-                    completeFrame(started, timeout, target, structure, lastOcrText, lastOcrLower, hash, image, stats, grid,
-                            lastOcrLines, true, fingerprint, success, failure);
+                    var comp = encodeAndRecycleScaled(scaled, scaledConsumed, includeImage, target.app(),
+                            lastOcrLines, stats, localChange);
+                    completeFrame(started, timeout, target, structure, lastOcrText, lastOcrLower, hash,
+                            comp.imageDataUri(), stats, grid, lastOcrLines, true, fingerprint,
+                            comp.promptHint(), comp.roiDataUri(), success, failure);
                     return;
                 }
                 ocrSkipsInRow = 0;
                 Runnable textFallback = () -> {
                     haveOcrCache = false;
-                    completeFrame(started, timeout, target, structure, "", null, hash, image, stats, grid,
-                            List.of(), false, fingerprint, success, failure);
+                    var comp = encodeAndRecycleScaled(scaled, scaledConsumed, includeImage, target.app(),
+                            List.of(), stats, localChange);
+                    completeFrame(started, timeout, target, structure, "", null, hash,
+                            comp.imageDataUri(), stats, grid, List.of(), false, fingerprint,
+                            comp.promptHint(), comp.roiDataUri(), success, failure);
                 };
                 main.postDelayed(textFallback, 5500);
                 try {
@@ -520,7 +545,6 @@ public final class ScreenAccess extends AccessibilityService {
                     }
                     ocr.process(InputImage.fromBitmap(scaled, 0)).addOnCompleteListener(getMainExecutor(), result -> {
                         main.removeCallbacks(textFallback);
-                        scaled.recycle();
                         String recognized = result.isSuccessful() ? result.getResult().getText() : "";
                         var lines=new java.util.LinkedHashSet<String>();
                         List<OcrLine> structuredOcr = new ArrayList<>();
@@ -547,15 +571,20 @@ public final class ScreenAccess extends AccessibilityService {
                             haveOcrCache = false;
                             lastOcrSignature = null;
                         }
-                        completeFrame(started, timeout, target, structure, recognized, lower, hash, image, stats, grid,
-                                ocrSnapshot, false, fingerprint, success, failure);
+                        var comp = encodeAndRecycleScaled(scaled, scaledConsumed, includeImage, target.app(),
+                                ocrSnapshot, stats, localChange);
+                        completeFrame(started, timeout, target, structure, recognized, lower, hash,
+                                comp.imageDataUri(), stats, grid, ocrSnapshot, false, fingerprint,
+                                comp.promptHint(), comp.roiDataUri(), success, failure);
                     });
                 } catch (RuntimeException error) {
                     main.removeCallbacks(textFallback);
                     haveOcrCache = false;
-                    scaled.recycle();
-                    completeFrame(started, timeout, target, structure, "", null, hash, image, stats, grid,
-                            List.of(), false, fingerprint, success, failure);
+                    var comp = encodeAndRecycleScaled(scaled, scaledConsumed, includeImage, target.app(),
+                            List.of(), stats, localChange);
+                    completeFrame(started, timeout, target, structure, "", null, hash,
+                            comp.imageDataUri(), stats, grid, List.of(), false, fingerprint,
+                            comp.promptHint(), comp.roiDataUri(), success, failure);
                 }
             }
         }); } catch (SecurityException | IllegalStateException error) {
@@ -670,10 +699,73 @@ public final class ScreenAccess extends AccessibilityService {
         }
     }
 
+    /**
+     * P2-safe single-consumption encoder: decides between single frame, adaptive 2x2 contact sheet,
+     * and full+ROI composite / standalone ROI, then recycles {@code scaled} exactly once.
+     */
+    private VisionCompositeBuilder.CompositeResult encodeAndRecycleScaled(
+            Bitmap scaled, boolean[] consumed, boolean includeImage, String app,
+            List<OcrLine> ocrLines, VisualStats.Stats stats, ScreenChangeAnalyzer.Change localChange) {
+        if (consumed[0]) return VisionCompositeBuilder.CompositeResult.EMPTY;
+        consumed[0] = true;
+        try {
+            if (!includeImage || scaled == null || scaled.isRecycled()) {
+                return VisionCompositeBuilder.CompositeResult.EMPTY;
+            }
+            Store store = Store.get(ScreenAccess.this);
+            VisionImageEncoder.Profile profile = VisionPerceptionClient.activeProfile(store);
+            boolean gridOn = VisionCompositeBuilder.isAdaptiveGridEnabled(store);
+            boolean roiOn = VisionCompositeBuilder.isOnDemandRoiEnabled(store);
+            boolean twoStage = VisionPerceptionClient.twoStageEnabled(store);
+            String activity = store.text("sharedMode", "自動");
+            double hudDiff = localChange == null ? 0.0 : localChange.hudDiff();
+            double subDiff = localChange == null ? 0.0 : localChange.subtitleDiff();
+            int count = frameRing.count(app);
+            long span = frameRing.spanMs(app);
+            double motion = stats == null ? 0.0 : stats.motionScore();
+
+            VisionCompositeBuilder.Plan plan = VisionCompositeBuilder.decidePlan(
+                    gridOn, roiOn, app, activity, scaled.getWidth(), scaled.getHeight(),
+                    ocrLines, hudDiff, subDiff, count, span, motion, false);
+
+            if (plan.mode() == VisionCompositeBuilder.CaptureMode.FULL_PLUS_ROI && plan.roi() != null) {
+                if (twoStage && VisionCompositeBuilder.shouldUseStandaloneRoi(profile)) {
+                    var fullEnc = VisionImageEncoder.encode(scaled, profile);
+                    var roiEnc = VisionCompositeBuilder.encodeStandaloneRoi(scaled, plan.roi(), profile);
+                    if (roiEnc != null) {
+                        return new VisionCompositeBuilder.CompositeResult(
+                                fullEnc.dataUri(), roiEnc.dataUri(), plan.promptHint(), plan.mode());
+                    }
+                    return new VisionCompositeBuilder.CompositeResult(
+                            fullEnc.dataUri(), "", "", VisionCompositeBuilder.CaptureMode.SINGLE);
+                }
+                var compEnc = VisionCompositeBuilder.composeFullPlusRoi(scaled, plan.roi(), profile);
+                if (compEnc != null) {
+                    return new VisionCompositeBuilder.CompositeResult(
+                            compEnc.dataUri(), "", plan.promptHint(), plan.mode());
+                }
+            } else if (plan.mode() == VisionCompositeBuilder.CaptureMode.GRID_2X2) {
+                var gridEnc = frameRing.compose2x2(app, scaled.getWidth(), scaled.getHeight(), profile);
+                if (gridEnc != null) {
+                    return new VisionCompositeBuilder.CompositeResult(
+                            gridEnc.dataUri(), "", plan.promptHint(), plan.mode());
+                }
+            }
+            var single = VisionImageEncoder.encode(scaled, profile);
+            return new VisionCompositeBuilder.CompositeResult(
+                    single.dataUri(), "", "", VisionCompositeBuilder.CaptureMode.SINGLE);
+        } catch (RuntimeException | OutOfMemoryError failed) {
+            return VisionCompositeBuilder.CompositeResult.EMPTY;
+        } finally {
+            if (scaled != null && !scaled.isRecycled()) scaled.recycle();
+        }
+    }
+
     private void completeFrame(long started, Runnable timeout, Target target, String structure,
                                String recognized, String lower, long hash, String image, VisualStats.Stats stats,
                                ScreenChangeAnalyzer.Grid grid, List<OcrLine> ocrLines, boolean ocrReused,
                                VisionEscalationFilter.Fingerprint fingerprint,
+                               String visionHint, String roiImage,
                                Consumer<Frame> success, Consumer<String> failure) {
         if (!pending(started)) return;
         finish(timeout);
@@ -685,7 +777,7 @@ public final class ScreenAccess extends AccessibilityService {
         if (Rules.confidential(text)) { haveOcrCache = false; failure.accept("機密情報を検出したため観察を休止"); return; }
         Layout layout = captureLayout(target.id(), ocrLines, ocrReused);
         success.accept(new Frame(target.app(), text.substring(0, Math.min(text.length(), 4500)), hash, image, started, lower,
-                stats, grid, layout, fingerprint));
+                stats, grid, layout, fingerprint, visionHint == null ? "" : visionHint, roiImage == null ? "" : roiImage));
     }
 
     private static final Pattern URL_CANDIDATE = Pattern.compile(

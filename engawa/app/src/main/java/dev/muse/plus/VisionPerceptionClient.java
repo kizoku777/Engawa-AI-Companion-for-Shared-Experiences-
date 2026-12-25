@@ -202,13 +202,25 @@ final class VisionPerceptionClient {
     /** Builds the Stage 1 request body with static neutral prefix and explicit non-thinking flags. */
     static JSONObject buildRequestBody(String provider, String model, String dataUri,
                                        String ocrDelta, String prevMemoSummary, String appName) throws Exception {
+        return buildRequestBody(provider, model, dataUri, ocrDelta, prevMemoSummary, appName, "", "");
+    }
+
+    /**
+     * Stage 1 request builder supporting dynamic P2 composite hints and optional standalone ROI image
+     * (never placed inside {@link #NEUTRAL_SYSTEM_PROMPT}, preserving prefix caching).
+     */
+    static JSONObject buildRequestBody(String provider, String model, String dataUri,
+                                       String ocrDelta, String prevMemoSummary, String appName,
+                                       String visionHint, String roiDataUri) throws Exception {
         String safeApp = Rules.redact(appName == null ? "unknown" : appName);
         String safeOcr = Rules.redact(ocrDelta == null ? "" : ocrDelta);
         if (safeOcr.length() > 600) safeOcr = safeOcr.substring(0, 600);
         String safePrev = Rules.redact(prevMemoSummary == null ? "" : prevMemoSummary);
         if (safePrev.length() > 160) safePrev = safePrev.substring(0, 160);
+        String safeHint = visionHint == null ? "" : visionHint.strip();
 
         String userText = "app=" + (safeApp.isEmpty() ? "unknown" : safeApp)
+                + (safeHint.isEmpty() ? "" : "\nframe_mode=" + safeHint)
                 + "\nprevious_memo=" + (safePrev.isEmpty() ? "none" : safePrev)
                 + "\nocr_delta=" + (safeOcr.isEmpty() ? "(none)" : safeOcr);
 
@@ -216,6 +228,12 @@ final class VisionPerceptionClient {
                 .put(new JSONObject().put("type", "text").put("text", userText))
                 .put(new JSONObject().put("type", "image_url").put("image_url",
                         new JSONObject().put("url", VisionImageEncoder.toImageUrl(dataUri))));
+
+        if (roiDataUri != null && !roiDataUri.isEmpty()
+                && VisionCompositeBuilder.shouldUseStandaloneRoi(VisionImageEncoder.profileFor(provider, model))) {
+            content.put(new JSONObject().put("type", "image_url").put("image_url",
+                    new JSONObject().put("url", VisionImageEncoder.toImageUrl(roiDataUri))));
+        }
 
         JSONObject body = new JSONObject()
                 .put("model", model)
@@ -263,6 +281,14 @@ final class VisionPerceptionClient {
     static void analyzeAsync(Store store, String dataUri, String ocrDelta, String prevMemoSummary,
                              String appName, long frameHash, long capturedAtMs,
                              Consumer<SceneMemo> onSuccess, Consumer<String> onFailure) {
+        analyzeAsync(store, dataUri, ocrDelta, prevMemoSummary, appName, frameHash, capturedAtMs,
+                "", "", onSuccess, onFailure);
+    }
+
+    static void analyzeAsync(Store store, String dataUri, String ocrDelta, String prevMemoSummary,
+                             String appName, long frameHash, long capturedAtMs,
+                             String visionHint, String roiDataUri,
+                             Consumer<SceneMemo> onSuccess, Consumer<String> onFailure) {
         if (!canUse(store) || dataUri == null || dataUri.isEmpty()) {
             postMain(() -> onFailure.accept("視覚要約クライアントが利用不可です"));
             return;
@@ -290,7 +316,8 @@ final class VisionPerceptionClient {
                 }
                 if (key.isBlank()) throw new IllegalArgumentException("視覚用 API キーが未設定です");
 
-                JSONObject body = buildRequestBody(effectiveProvider, model, dataUri, ocrDelta, prevMemoSummary, appName);
+                JSONObject body = buildRequestBody(effectiveProvider, model, dataUri, ocrDelta,
+                        prevMemoSummary, appName, visionHint, roiDataUri);
                 String endpoint = baseUrl.strip().replaceAll("/+$", "") + "/chat/completions";
                 conn = (HttpURLConnection) URI.create(endpoint).toURL().openConnection();
                 conn.setInstanceFollowRedirects(false);

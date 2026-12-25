@@ -26,7 +26,9 @@
 | --- | --- | --- |
 | `d02b7b56` | `origin/main`（PR #38 2026-12-22 更新）を保持しつつ、UX・ターボモード・ローカル PSD 読込・ハイブリッド 2.5D リグ・README 更新を統合 | JVM 単体・Lint・APK 成功。Android CI で `OverlayTest` 1 件のみ失敗 |
 | `36de4dbe` | **画面処理最適化 Phase 1:** OCR/VLM 解像度分離＋パッチ整合 WebP Q75、`VisionEscalationFilter`、`SceneMemo` / `SceneMemoCache`、`VisionPerceptionClient`、`Keys.saveScoped`/`readScoped`、`ApiUsage` 単価表追加、設定ダイアログ、`OverlayTest` 修復 | [CI #51748447125](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/51748447125) **全 4 ジョブ成功（オールグリーン）** |
-| （本コミット） | **画面処理最適化 Phase 2:** ①v3 既定パス（`AutonomyHost`）へのフィルタ＆2 段視覚分離の接続、②Text-First ルーティング＋新規テキスト差分圧縮（`ScreenTextCompressor`）、③API タブでの画面コスト割合・キャッシュ率警告・節約統計の可視化、④本ドキュメント作成 | ローカル全 JVM 単体テスト・Lint・APK ビルド・CI で検証 |
+| `7c98652a` | **画面処理最適化 Phase 2:** ①v3 既定パス（`AutonomyHost`）へのフィルタ＆2 段視覚分離の接続、②Text-First ルーティング＋新規テキスト差分圧縮（`ScreenTextCompressor`）、③API タブでの画面コスト割合・キャッシュ率警告・節約統計の可視化、④本ドキュメント作成 | [CI #51751555868](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/51751555868) **全 4 ジョブ成功** |
+| `c3527e23` | **軽快デフォルト＋予算ガード分離:** 標準テンポを静止待ち `1.0s` / 観察下限 `10s` / 最短発言 `12s` / 予算ガード ON へ刷新（ターボモードは `0.65s` / `6s` / 上限バイパスのまま維持） | ローカル全検証・CI 確認対象 |
+| （本コミット） | **画面処理最適化 Phase 3（P2 完了）:** `VisionCompositeBuilder` による適応的 2×2 グリッド結合（アクション・動画で同トークン代 4 倍時間文脈）＋OCR 低信頼度領域のオンデマンド ROI 拡大（DeepSeek は `Full+ZOOM` 1 枚合成、Qwen 等は小 ROI 別添）、設定トグル・API タブ統計 | ローカル全検証・CI で検証 |
 
 ---
 
@@ -42,6 +44,7 @@
 | `SceneMemoCache.java` | 動的 TTL 付き視覚メモキャッシュ＋エコー引き当て（純 Java） | 戦闘 `6s` / 動画・メニュー `15s` / SNS・Web `45s` / DRM 黒画面 `0s`（即時破棄）。視覚エコー再利用 `120s` |
 | `VisionPerceptionClient.java` | Stage 1 中立視覚要約クライアント（画像→`SceneMemo` JSON） | 人格ゼロ固定プレフィックス `NEUTRAL_SYSTEM_PROMPT`（**1,024 tok 以上**で Qwen/Claude/DeepSeek キャッシュ下限を突破）、思考モード明示 OFF（`enable_thinking: false` / `thinking: disabled`）、`max_tokens: 180`、別枠 Keystore キー管理、DeepSeek/OpenAI 両形式のキャッシュヒット数パース |
 | `ScreenTextCompressor.java` | Text-First ルーティング＋新規テキスト差分圧縮（純 Java） | X/SNS・ブラウザ・読書・勉強で十分かつ OCR 信頼度良好（`>= 0.65`）な文字（`>= 45` 字）がある場合は**画像送信をスキップ**。動画・ゲーム・画像投稿候補（`< 45` 字）・OCR 低信頼度・ダブルタップ時は画像を許可。時計/電池/ナビボタン等の定型語を除去し、直近 64 行の既読行を除外して最大 `550` 文字の新規差分だけ抽出 |
+| `VisionCompositeBuilder.java` | P2 適応的 2×2 グリッド結合＋OCR 低信頼度 ROI 拡大 | 動画・ゲーム等の高動き時のみ 4 枚の `<=384px` サムネイルを連番 `1-4`・2px 黒枠付きで 1 枚合成（同トークン代で時間文脈 4 倍）。OCR 信頼度 `< 0.65` や字幕/HUD 帯欠落時のみ原寸 ROI 拡大（DeepSeek は `Full+ZOOM` 合成、Qwen/OpenAI/Claude は小 ROI 別添）。`scaled` 単一解放ガード＆アプリ切替・黒画面・破棄時即時 `recycle()` |
 
 ### 変更した既存ファイル
 
@@ -60,6 +63,8 @@
 
 - `visionTwoStage`（boolean, 既定 `false`）：2 段視覚メモ分離 ON/OFF
 - `visionTextFirst`（boolean, 既定 `true`）：X/Web/読書/勉強での Text-First 画像スキップ ON/OFF
+- `visionAdaptiveGrid`（boolean, 既定 `true`）：アクション・動画向け適応的 2×2 グリッド結合 ON/OFF
+- `visionOnDemandRoi`（boolean, 既定 `true`）：OCR 低信頼度領域・字幕/HUD 帯のオンデマンド ROI 拡大 ON/OFF
 - `visionProvider`（`"same"` | `"qwen"` | `"openai_compat"`, 既定 `"same"`）
 - `visionUrl`（既定 Qwen: `https://dashscope-intl.aliyuncs.com/compatible-mode/v1`）
 - `visionModel`（既定 Qwen: `qwen3.7-flash`）
@@ -80,9 +85,7 @@
 
 ## 5. 残課題・次に着手できる候補
 
-1. **適応的 2×2 グリッド結合（Contact Sheet）＋ OCR 低信頼度領域のオンデマンド ROI 切り出し（P2）**
-   - 激しい動き（ゲーム戦闘・スポーツ）のときだけ直近 4 フレームを連番付き 2×2 の 1 枚に合成（同トークン代で時間文脈 4 倍）。
-   - OCR 信頼度 `< 0.65` の字幕/HUD 領域のみ原寸切り出し（DeepSeek は全体画像にコンポジット化、Qwen は小 ROI 単体送信）。
+1. **適応的 2×2 グリッド結合 ＋ OCR 低信頼度 ROI 切り出し（P2）:** ✅ 完了（`VisionCompositeBuilder.java`）
 2. **実機検証と請求突合（[Issue #26](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/26)）**
    - 最適化済みコードで個人用実機検証 APK をビルドし、Motorola edge 40 上で API タブの画面コスト割合・キャッシュ率・発熱・電池・体感テンポを実測。
 3. **複数キャラ掛け合い・文脈 18 表情連携（研究ブランチ）**

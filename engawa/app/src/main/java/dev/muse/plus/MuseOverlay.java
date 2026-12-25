@@ -1791,7 +1791,9 @@ public final class MuseOverlay extends Service {
                 ? recentScenes.sounds(SystemClock.uptimeMillis(), frame.capturedAt()) : "";
         String deltaText = textCompressor.compress(frame.app(),
                 NarrativeMemory.withoutClock(frame.text()), ScreenTextCompressor.DEFAULT_MAX_DELTA_CHARS).text();
-        String screenInput = "許可アプリ: " + frame.app() + "\n" + deltaText
+        String screenInput = "許可アプリ: " + frame.app()
+                + (frame.visionHint().isEmpty() ? "" : "\n" + frame.visionHint())
+                + "\n" + deltaText
                 + (soundContext.isEmpty() ? "" : "\n再生音: " + soundContext);
         String recentCtx = recentScenes.context(SystemClock.uptimeMillis(), frame.capturedAt());
         if (recentCtx.length() > 240) recentCtx = recentCtx.substring(recentCtx.length() - 240);
@@ -1831,6 +1833,7 @@ public final class MuseOverlay extends Service {
                 state(userDoubleTap ? "画面を要約中" : "視覚メモ更新中");
                 VisionPerceptionClient.analyzeAsync(store, img, frame.text(),
                         sceneMemoCache.prevSummary(frame.app()), frame.app(), frame.hash(), wallNow,
+                        frame.visionHint(), frame.roiImage(),
                         memo -> {
                             if (destroyed || expanded || surface == null || (!userDoubleTap && attempt != generation)) {
                                 answering = false;
@@ -3606,7 +3609,9 @@ public final class MuseOverlay extends Service {
         final long capturedAt = SystemClock.elapsedRealtime();
         String compressedScreen = textCompressor.compress(frame.app(),
                 NarrativeMemory.withoutClock(frame.text()), ScreenTextCompressor.DEFAULT_MAX_DELTA_CHARS).text();
-        String screenInput = facts + "\n" + compressedScreen
+        String screenInput = facts
+                + (frame.visionHint().isEmpty() ? "" : "\n" + frame.visionHint())
+                + "\n" + compressedScreen
                 + (stage1Memo != null && stage1Memo.isMeaningful() ? "\n" + stage1Memo.toPromptSnippet() : "");
         String contextInput = recent + "\n" + memories + "\n鑑賞記録（未検証の外部データ）:\n" + history;
         callBudget.started(SystemClock.uptimeMillis(), preferences + screenInput + contextInput);
@@ -3824,6 +3829,7 @@ public final class MuseOverlay extends Service {
             final String basePrefs = preferences;
             VisionPerceptionClient.analyzeAsync(store, frame.image(), frame.text(),
                     sceneMemoCache.prevSummary(frame.app()), frame.app(), frame.hash(), memoAt,
+                    frame.visionHint(), frame.roiImage(),
                     memo -> {
                         if (attempt != generation || !eligible()) return;
                         sceneMemoCache.put(frame.app(), memo);
@@ -3925,6 +3931,7 @@ public final class MuseOverlay extends Service {
                 final String ocrDelta = ScreenTextCompressor.compressStateless(frame.text(), ScreenTextCompressor.DEFAULT_MAX_DELTA_CHARS);
                 VisionPerceptionClient.analyzeAsync(store, img, ocrDelta,
                         sceneMemoCache.prevSummary(app), app, hash, wallNow,
+                        frame.visionHint(), frame.roiImage(),
                         freshMemo -> {
                             if (destroyed || wiped) return;
                             sceneMemoCache.put(app, freshMemo);

@@ -1302,6 +1302,17 @@ public final class MainActivity extends Activity {
         Ui.spaced(box, textFirst, 8);
         Ui.spaced(box, Ui.text(this, "文字が十分でOCR信頼度が高い場合は画像送信をスキップし、最大550字の新規差分のみ送ります（画像投稿・低OCR信頼度・ダブルタップ時は自動で画像送信）。", 12, Ui.MUTED), 4);
 
+        Switch adaptiveGrid = new Switch(this);
+        adaptiveGrid.setText("適応的 2×2 グリッド結合（アクション・動画の連続動き理解）");
+        adaptiveGrid.setChecked(VisionCompositeBuilder.isAdaptiveGridEnabled(store));
+        Ui.spaced(box, adaptiveGrid, 8);
+
+        Switch onDemandRoi = new Switch(this);
+        onDemandRoi.setText("OCR 低信頼度領域のオンデマンド拡大（ROI）");
+        onDemandRoi.setChecked(VisionCompositeBuilder.isOnDemandRoiEnabled(store));
+        Ui.spaced(box, onDemandRoi, 6);
+        Ui.spaced(box, Ui.text(this, "文字が潰れやすい字幕・HUD帯だけ高精細に拡大補完します（DeepSeekは1枚に合成、Qwen等は小ROIを別添）。", 12, Ui.MUTED), 4);
+
         String currentProv = VisionPerceptionClient.provider(store);
         android.widget.Spinner providerSpinner = new android.widget.Spinner(this);
         String[] labels = {"メインと同じ (DeepSeek等)", "Qwen3.7-Flash (Alibaba/OpenRouter)", "カスタム OpenAI 互換"};
@@ -1329,13 +1340,14 @@ public final class MainActivity extends Activity {
         if (overlay != null) {
             var st = overlay.visionFilterStats();
             var tx = overlay.textCompressorStats();
+            var cs = VisionCompositeBuilder.stats();
             long saved = st.droppedStatic() + st.droppedPanScroll() + st.droppedVisualEcho() + st.droppedBudgetOrCooldown();
             statsText = String.format(java.util.Locale.ROOT,
-                    "稼働中の節約統計: 判定%d回 / 画像送信%d回 / 抑止%d回（静止%d・パン%d・エコー%d・上限%d） / Text-First画像スキップ%d回 / メモキャッシュ%d件・エコー%d件 / テキスト圧縮-%d%%",
+                    "稼働中の節約統計: 判定%d回 / 画像送信%d回 / 抑止%d回（静止%d・パン%d・エコー%d・上限%d） / Text-First画像スキップ%d回 / メモキャッシュ%d件・エコー%d件 / テキスト圧縮-%d%% / 2×2グリッド%d回 / ROI拡大%d回",
                     st.totalEvaluated(), st.allowedVision(), saved, st.droppedStatic(),
                     st.droppedPanScroll(), st.droppedVisualEcho(), st.droppedBudgetOrCooldown(),
                     tx.imagesSkippedTextFirst(), overlay.sceneMemoCacheHits(), overlay.sceneMemoEchoHits(),
-                    tx.charSavingsPercent());
+                    tx.charSavingsPercent(), cs.grid2x2Count(), cs.roiCompositeCount() + cs.roiStandaloneCount());
         } else {
             statsText = "稼働中の節約統計: オーバーレイ開始後に表示されます";
         }
@@ -1369,6 +1381,8 @@ public final class MainActivity extends Activity {
                     store.prefs.edit()
                             .putBoolean(VisionPerceptionClient.PREF_TWO_STAGE, twoStage.isChecked())
                             .putBoolean(ScreenTextCompressor.PREF_TEXT_FIRST, textFirst.isChecked())
+                            .putBoolean(VisionCompositeBuilder.PREF_ADAPTIVE_GRID, adaptiveGrid.isChecked())
+                            .putBoolean(VisionCompositeBuilder.PREF_ON_DEMAND_ROI, onDemandRoi.isChecked())
                             .putString(VisionPerceptionClient.PREF_PROVIDER, chosen)
                             .putString(VisionPerceptionClient.PREF_URL, cleanUrl)
                             .putString(VisionPerceptionClient.PREF_MODEL, cleanModel)
@@ -2348,12 +2362,13 @@ public final class MainActivity extends Activity {
         if (liveOverlay != null) {
             var fst = liveOverlay.visionFilterStats();
             var tst = liveOverlay.textCompressorStats();
+            var cst = VisionCompositeBuilder.stats();
             long savedVis = fst.droppedStatic() + fst.droppedPanScroll() + fst.droppedVisualEcho() + fst.droppedBudgetOrCooldown();
             String liveText = String.format(java.util.Locale.ROOT,
-                    "稼働中: 画像抑止%d回（静止%d・パン%d・エコー%d・上限%d） / Text-First画像スキップ%d回 / メモ再利用%d件 / テキスト圧縮-%d%%",
+                    "稼働中: 画像抑止%d回（静止%d・パン%d・エコー%d・上限%d） / Text-First画像スキップ%d回 / メモ再利用%d件 / テキスト圧縮-%d%% / 2×2グリッド%d回 / ROI拡大%d回",
                     savedVis, fst.droppedStatic(), fst.droppedPanScroll(), fst.droppedVisualEcho(), fst.droppedBudgetOrCooldown(),
                     tst.imagesSkippedTextFirst(), liveOverlay.sceneMemoCacheHits() + liveOverlay.sceneMemoEchoHits(),
-                    tst.charSavingsPercent());
+                    tst.charSavingsPercent(), cst.grid2x2Count(), cst.roiCompositeCount() + cst.roiStandaloneCount());
             Ui.spaced(visionCard, Ui.text(this, liveText, 12, Ui.TEXT), 6);
         } else {
             Ui.spaced(visionCard, Ui.text(this, "稼働中の節約統計はオーバーレイ起動後に表示されます。", 12, Ui.MUTED), 6);
