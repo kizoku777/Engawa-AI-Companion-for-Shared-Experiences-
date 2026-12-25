@@ -90,6 +90,20 @@ public class Phase19Stage15CognitionTest {
         assertEquals("compact duplicate body is kept once", 1, bodyEchoes);
     }
 
+    @Test public void groundedReaderScreenWithSourceIsNotUncertainAndKeepsMemorySummary() {
+        String text = "灯台の歴史\n灯台は1890年に建設され、現在も保存活動が続いている。\n"
+                + "出典: https://news.example.org/lighthouse\n広告 半額";
+        SocialWebScreenEngine.Observation ob = new SocialWebScreenEngine().observe(
+                new SocialWebScreenEngine.Input(NOW)
+                        .platform(UnifiedPerceptionRouter.Platform.UNKNOWN).app("dev.muse.fixture")
+                        .windowTitle("Muse test reader").pageTitle("Muse test reader").text(text)
+                        .axNodes(List.of(ax(text, 140, false))).consent(true, true));
+        assertFalse("grounded source/category is not uncertain", ob.uncertain());
+        String summary = SocialWebExperienceBridge.memorySummary(ob);
+        assertFalse("grounded screen keeps a canonical memory summary", summary.isBlank());
+        assertTrue("summary cites the observed source", summary.contains("出典:"));
+    }
+
     @Test public void engineRecordsTemporalWindowResetAndOfflineConsultSuppression() {
         SocialWebScreenEngine engine = new SocialWebScreenEngine();
         SocialWebScreenEngine.Observation first = engine.observe(new SocialWebScreenEngine.Input(NOW)

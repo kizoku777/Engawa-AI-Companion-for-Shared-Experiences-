@@ -27,6 +27,7 @@
 - `:app:lintDebug :app:assembleDebug`: 成功
 - `:app:compileDebugAndroidTestJavaWithJavac`: 成功（instrumented test の実機実行は未実施）
 - CI は JDK21 構成のため、push 後の GitHub Actions 結果を正とする。
+- CI `android-tests` の `Phase19SocialWebDeviceTest` 失敗への対応: PR #36 の Stage 15 grounding により、出典・カテゴリが不明な画面（`uncertain`）は正本メモリへ保存しない契約になった。既存 device test の fixture は出典のない汎用リーダー画面だったため、ON/SHADOW の fixture に観測可能な出典URLを追加して新契約に整合させた（製品コードの挙動は変更せず、JVMテスト `groundedReaderScreenWithSourceIsNotUncertainAndKeepsMemorySummary` を追加）。
 
 ## 未検証・残課題
 
