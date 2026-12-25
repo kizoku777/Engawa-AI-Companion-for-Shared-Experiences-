@@ -124,6 +124,10 @@ final class WebpMascot extends Drawable {
     private long lastDrawAt = -1;
     private String lastAction = "";
     private long actionChangedAt = 0;
+    // Resolved-sprite crossfade state (covers pose, expression, and front<->oblique transitions cleanly).
+    private String crossfadeCurrentKey = "";
+    private String crossfadeFromKey = "";
+    private long crossfadeStartedAt = -1;
 
     private final Runnable tick = this::invalidateSelf;
     private static final Set<String> GAZE = Set.of("expressions/idle", "expressions/curious", "expressions/relaxed");
@@ -318,9 +322,8 @@ final class WebpMascot extends Drawable {
             lastAction = action;
             actionChangedAt = now;
         }
-        // Smooth ease-in envelope over 150ms when starting any new action so transitions never jerk.
-        float actionEnv = Math.min(1f, Math.max(0f, (now - actionChangedAt) / 150f));
-        actionEnv = actionEnv * actionEnv * (3f - 2f * actionEnv);
+        // Smooth ease-in envelope over 240ms when starting any new action so transitions never jerk.
+        float actionEnv = ExpressionPaceGuard.smoothstep((now - actionChangedAt) / 240f);
 
         // Breathing stays gentle, chest-anchored, and yields smoothly when active gestures/sleep take over.
         float w = wave(now, 3400);
@@ -410,10 +413,11 @@ final class WebpMascot extends Drawable {
             tzoom = clamp(tzoom + 0.006f * afterglow * wave(now, 4100), MIN_ZOOM, MAX_ZOOM);
         }
 
-        // Exponential damping between frames for silky smooth transitions
-        float dt = lastDrawAt < 0 ? 1f : Math.min(0.25f, Math.max(0.016f, (now - lastDrawAt) / 1000f));
+        // Exponential damping between frames for silky smooth transitions (never snap after frame gaps).
+        boolean firstDraw = lastDrawAt < 0;
+        float dt = firstDraw ? 0.016f : Math.min(0.12f, Math.max(0.008f, (now - lastDrawAt) / 1000f));
         lastDrawAt = now;
-        float alpha = lastDrawAt == now && dt >= 0.24f ? 1f : 1f - (float) Math.exp(-12.0 * dt);
+        float alpha = firstDraw ? 1f : 1f - (float) Math.exp(-8.5 * dt);
         curX += (tx - curX) * alpha;
         curY += (ty - curY) * alpha;
         curAngle += (tangle - curAngle) * alpha;
@@ -437,6 +441,26 @@ final class WebpMascot extends Drawable {
         }
         lastRequestedAssetKey = key;
 
+        // Track resolved sprite switches so front<->oblique and pose changes blend smoothly while lip-sync/blink stay crisp.
+        if (!key.equals(crossfadeCurrentKey)) {
+            if (ExpressionPaceGuard.shouldCrossfade(crossfadeCurrentKey, key) && assetPaths.containsKey(crossfadeCurrentKey)) {
+                crossfadeFromKey = crossfadeCurrentKey;
+                crossfadeStartedAt = now;
+            } else {
+                crossfadeFromKey = "";
+                crossfadeStartedAt = -1;
+            }
+            crossfadeCurrentKey = key;
+        }
+        float rawBlend = crossfadeStartedAt < 0 ? 1f : (now - crossfadeStartedAt) / (float) ExpressionPaceGuard.CROSSFADE_MS;
+        boolean crossfade = rawBlend < 1f && !crossfadeFromKey.isEmpty() && !crossfadeFromKey.equals(key)
+                && assetPaths.containsKey(crossfadeFromKey);
+        float blend = crossfade ? ExpressionPaceGuard.smoothstep(rawBlend) : 1f;
+        if (!crossfade && rawBlend >= 1f) {
+            crossfadeFromKey = "";
+            crossfadeStartedAt = -1;
+        }
+
         int saved = c.save();
         var bounds = getBounds();
         c.translate(bounds.left, bounds.top);
@@ -445,14 +469,12 @@ final class WebpMascot extends Drawable {
         c.rotate(curAngle, PIVOT_X, PIVOT_Y);
         c.scale(1f + curZoom, 1f + curZoom, PIVOT_X, PIVOT_Y);
 
-        // Phase 8: short cross-fade when MascotTrack switched sprite paths, so a new pose/expression does not snap.
-        String blendPath = track.previousPath(now);
-        float blend = track.transitionBlend(now);
-        boolean crossfade = blend < .999f && !blendPath.isEmpty() && !blendPath.equals(key)
-                && assetPaths.containsKey(blendPath);
         int savedPaintAlpha = paint.getAlpha();
-        if (crossfade) render(c, blendPath);
-        if (crossfade) paint.setAlpha(Math.round(savedPaintAlpha * blend));
+        if (crossfade) {
+            paint.setAlpha(Math.round(savedPaintAlpha * (1f - blend * 0.65f)));
+            render(c, crossfadeFromKey);
+            paint.setAlpha(Math.round(savedPaintAlpha * blend));
+        }
         boolean drewBase = render(c, key);
         if (crossfade) paint.setAlpha(savedPaintAlpha);
         if (drewBase) {
@@ -488,14 +510,16 @@ final class WebpMascot extends Drawable {
         c.restoreToCount(saved);
 
         if (!saving && amplitude > 0) {
-            int intervalMs;
+            int rawCap;
+            boolean activeMotion = !action.isEmpty() && !action.equals("sleep");
             if (!cadenceEnabled) {
-                intervalMs = action.isEmpty() || action.equals("sleep") ? 72 : 38;
-            } else if (action.isEmpty() || action.equals("sleep")) {
-                intervalMs = now - stateChangedAt >= 10_000L ? idleStaticCapMs : idleCapMs;
+                rawCap = activeMotion ? 16 : 33;
+            } else if (!activeMotion) {
+                rawCap = now - stateChangedAt >= 10_000L ? idleStaticCapMs : idleCapMs;
             } else {
-                intervalMs = activeCapMs;
+                rawCap = activeCapMs;
             }
+            int intervalMs = ExpressionPaceGuard.smoothRenderIntervalMs(rawCap, activeMotion, crossfade, saving);
             scheduleSelf(tick, SystemClock.uptimeMillis() + intervalMs);
         }
     }

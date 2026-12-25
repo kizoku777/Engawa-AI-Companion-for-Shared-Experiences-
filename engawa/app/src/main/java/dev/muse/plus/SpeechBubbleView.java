@@ -78,10 +78,10 @@ final class SpeechBubbleView extends LinearLayout {
         headerRow.addView(closeBtn, new LinearLayout.LayoutParams(-2, -2));
         contentCol.addView(headerRow, new LinearLayout.LayoutParams(-1, -2));
 
-        // Main message text (never truncated or modified without expand option)
+        // Main message text (bounded scroll prevents clipping even on long replies)
         messageView = Ui.text(c, "", 15, Ui.textColor());
         messageView.setGravity(Gravity.START);
-        messageView.setMaxLines(4);
+        messageView.setMaxLines(6);
         messageView.setEllipsize(TextUtils.TruncateAt.END);
         messageView.setLineSpacing(Ui.dp(c, 2), 1.18f);
         messageView.setOnClickListener(v -> {
@@ -91,7 +91,16 @@ final class SpeechBubbleView extends LinearLayout {
                 actions.onOpenHistory();
             }
         });
-        contentCol.addView(messageView, new LinearLayout.LayoutParams(-1, -2));
+        int maxScrollH = Ui.dp(c, 220);
+        android.widget.ScrollView msgScroll = new android.widget.ScrollView(c) {
+            @Override protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+                int maxSpec = View.MeasureSpec.makeMeasureSpec(maxScrollH, View.MeasureSpec.AT_MOST);
+                super.onMeasure(widthMeasureSpec, maxSpec);
+            }
+        };
+        msgScroll.setVerticalScrollBarEnabled(true);
+        msgScroll.addView(messageView, new android.widget.FrameLayout.LayoutParams(-1, -2));
+        contentCol.addView(msgScroll, new LinearLayout.LayoutParams(-1, -2));
 
         // Footer actions row: inline expand toggle + history link
         footerRow = Ui.row(c);
@@ -136,7 +145,7 @@ final class SpeechBubbleView extends LinearLayout {
             messageView.setEllipsize(null);
             expandBtn.setText("たたむ");
         } else {
-            messageView.setMaxLines(4);
+            messageView.setMaxLines(6);
             messageView.setEllipsize(TextUtils.TruncateAt.END);
             expandBtn.setText("全文を読む");
         }
@@ -148,7 +157,7 @@ final class SpeechBubbleView extends LinearLayout {
         fullText = text == null ? "" : text;
         currentEmotion = emotion == null ? SpeechBubbleStyle.Emotion.NORMAL : emotion;
         expanded = false;
-        messageView.setMaxLines(4);
+        messageView.setMaxLines(6);
         messageView.setEllipsize(TextUtils.TruncateAt.END);
         messageView.setText(fullText);
 

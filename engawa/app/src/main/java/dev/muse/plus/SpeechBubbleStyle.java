@@ -65,6 +65,24 @@ final class SpeechBubbleStyle {
     static final int EXPAND_LINE_THRESHOLD = 3;
 
     /**
+     * Computes overlay speech bubble width in pixels from the real screen width and character badge size
+     * so Japanese lines do not wrap excessively or truncate prematurely.
+     */
+    static int overlayBubbleWidthPx(int screenWidthPx, int badgeWidthPx, int marginPx, int maxBubblePx, int minBubblePx) {
+        int available = Math.max(0, screenWidthPx - badgeWidthPx - marginPx);
+        int ratioCap = Math.round(screenWidthPx * 0.68f);
+        int cap = Math.min(available, Math.min(maxBubblePx, ratioCap));
+        if (cap <= 0) return Math.max(1, minBubblePx);
+        return Math.max(Math.min(minBubblePx, available), cap);
+    }
+
+    /** Computes a bounded max height in pixels for scrollable overlay bubbles so long text never clips off-screen. */
+    static int overlayBubbleMaxHeightPx(int screenHeightPx, int maxBubbleHeightPx) {
+        int ratioCap = Math.round(screenHeightPx * 0.36f);
+        return Math.max(1, Math.min(maxBubbleHeightPx, ratioCap));
+    }
+
+    /**
      * Resolves an {@link Emotion} from existing internal signals (OCC/Mood/overlay style/reply text)
      * without invoking any LLM or external model.
      */

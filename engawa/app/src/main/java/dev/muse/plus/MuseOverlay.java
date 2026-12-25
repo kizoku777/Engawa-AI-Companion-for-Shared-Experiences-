@@ -103,12 +103,12 @@ public final class MuseOverlay extends Service {
     private String packageHint = "";
     private final java.util.ArrayDeque<String> recentSuggestions = new java.util.ArrayDeque<>();
     private String bubble = "";
-    private TextView showingBubble;
+    private View showingBubble;
     private String bubbleStyle="", bubbleStyleOverride="";
     private SpeechBubbleStyle.Emotion bubbleEmotion = SpeechBubbleStyle.Emotion.NORMAL;
     private final SpeechExpressionDirector uxDirector = new SpeechExpressionDirector();
-    private void presentBubble(TextView view){
-        showingBubble=view;
+    private void presentBubble(View container, TextView textView){
+        showingBubble=container;
         String line=bubble;
         TimeTheme.Palette palette = TimeTheme.sync(store.prefs);
         boolean reduced = Ui.reducedMotion(this);
@@ -118,22 +118,23 @@ public final class MuseOverlay extends Service {
         int fill = store.flag("lightBubble") ? (palette.night() ? 0xF537324A : Ui.BUBBLE_LAVENDER) : visual.fillArgb();
         int border = visual.borderArgb();
         int textColor = store.flag("lightBubble") ? (palette.night() ? 0xFFE6E1EF : 0xff463458) : visual.textArgb();
-        view.setBackground(Ui.outlined(this, fill, border, visual.cornerRadiusDp()));
-        view.setTextColor(textColor);
+        container.setBackground(Ui.outlined(this, fill, border, visual.cornerRadiusDp()));
+        textView.setTextColor(textColor);
         String prefix = (visual.cueTag() != null && !visual.cueTag().isEmpty()) ? visual.cueTag() + "\n" : "";
-        String display = prefix + line + (SpeechBubbleStyle.needsExpand(line) ? "\n〔タップで全文・履歴〕" : "");
-        view.setText(display);
-        view.setContentDescription(em.label + " " + bubbleStyle + " " + line);
+        String display = prefix + line;
+        textView.setText(display);
+        container.setContentDescription(em.label + " " + bubbleStyle + " " + line);
+        textView.setContentDescription(em.label + " " + bubbleStyle + " " + line);
         syncBubbleToneToEmotion(bubbleStyle);
-        view.animate().cancel();
+        container.animate().cancel();
         if (reduced || visual.entranceMs() <= 0L) {
-            view.setAlpha(1f);
-            view.setTranslationY(0f);
+            container.setAlpha(1f);
+            container.setTranslationY(0f);
         } else {
-            view.setAlpha(0f);
+            container.setAlpha(0f);
             float startDy = em == SpeechBubbleStyle.Emotion.SURPRISE ? Ui.dp(this, 10) : Ui.dp(this, 5);
-            view.setTranslationY(startDy);
-            view.animate().alpha(1f).translationY(0f).setDuration(visual.entranceMs()).start();
+            container.setTranslationY(startDy);
+            container.animate().alpha(1f).translationY(0f).setDuration(visual.entranceMs()).start();
         }
     }
     private void syncBubbleToneToEmotion(String style) {
@@ -158,7 +159,7 @@ public final class MuseOverlay extends Service {
         };
     }
     private void fadeBubble(){
-        TextView current=showingBubble;
+        View current=showingBubble;
         if(current==null){hideBubble();return;}
         current.animate().alpha(0).setDuration(160).withEndAction(()->{
             if(current==showingBubble)hideBubble();
@@ -204,13 +205,19 @@ public final class MuseOverlay extends Service {
     private boolean doubleBlink;
     private long blinkUntil;
     private WebpMascot mascot;
+    private PsdTachieDrawable psdMascot;
     private boolean destroyed;
+    private boolean psdPackActive() {
+        return store.flag("usePsdTachie") && psdMascot != null && psdMascot.isReady();
+    }
     private boolean nativePack(){return mascot!=null && (store.flag("useWebp") || store.text("characterPack","").isEmpty());}
     private AnimationSpec animation;
     private long animationStarted;
     private long lastCharacterTouch;
     private boolean characterTouched;
     private android.animation.ValueAnimator restMove;
+    private final ExpressionPaceGuard expressionPace = new ExpressionPaceGuard();
+    private long lastTurboSpeechAt;
     private final Runnable expressionUpdate = new Runnable() {
         private long powerCheck;
         private boolean saving;
@@ -258,6 +265,7 @@ public final class MuseOverlay extends Service {
                 String frame = routineAnimation == null ? null : routineAnimation.frameAt(life.elapsedInAction());
                 if (frame != null) expression = frame;
             }
+            expression = expressionPace.stabilizeFace(now, expression, speaking || animation != null || "sleep".equals(expression));
             badge.setScaleY(nativePack() ? 1f : routineScale(routine, life.elapsedInAction()));
             if (nextBlink == 0) nextBlink = now + blinkInterval();
             boolean allowBlink = !store.flag("disableBlink") && !expression.equals("sleep");
@@ -283,7 +291,18 @@ public final class MuseOverlay extends Service {
             // While watching, the interrupted tea or book stays in hand (PNG packs with cup/book layers).
             if (stage.equals("watch") && !life.prop().isEmpty()) stage = "watch_" + life.prop();
             String frameKey = stage + "/" + expression + "/" + blink + "/" + mouth;
-            if(nativePack()){
+            if (psdPackActive()) {
+                if (badge.getBackground() != psdMascot) {
+                    badge.setBackground(psdMascot);
+                    badge.setText("");
+                }
+                badge.setScaleY(1f);
+                psdMascot.update(expression, stage, speaking, mouth, blink,
+                        !store.flag("disableBreathing"), saving,
+                        store.number("gestureAmplitude", 75) / 75f);
+                shownExpression = expression;
+                shownFrame = "";
+            } else if(nativePack()){
                 if(badge.getBackground()!=mascot){badge.setBackground(mascot);badge.setText("");}
                 mascot.setFacing(posture.facing().name().toLowerCase(java.util.Locale.ROOT), posture.angle());
                 mascot.update(expression,stage,life.elapsedInAction(),restMove!=null&&restMove.isRunning(),
@@ -692,6 +711,7 @@ public final class MuseOverlay extends Service {
         return found;
     }
     void previewExpression(String event) {
+        expressionPace.noteMotion(SystemClock.elapsedRealtime());
         if(!java.util.Set.of("glance","nod","music").contains(event))mood.event(event);
         if(embodiedEnabled()){embodiedSemantic(event,.85f);return;}
         if(!legacyExpressionEnabled())return;
@@ -732,6 +752,26 @@ public final class MuseOverlay extends Service {
         CompanionMemory.get(this);
         var power=getSystemService(PowerManager.class);
         new Thread(()->{
+            try {
+                if (PsdLayerPack.hasImported(this)) {
+                    var mapping = PsdLayerPack.loadDefaultMapping(this);
+                    var psdArt = new PsdTachieDrawable(this, mapping);
+                    main.post(() -> {
+                        if (destroyed) return;
+                        psdMascot = psdArt;
+                        applyRenderCaps();
+                        if (psdPackActive() && badge != null && !expanded) {
+                            badge.animate().cancel();
+                            badge.setTranslationY(0);
+                            badge.setBackground(psdArt);
+                            badge.setText("");
+                            shownFrame = "";
+                        }
+                    });
+                }
+            } catch (Exception | OutOfMemoryError failure) {
+                android.util.Log.w("Engawa", "PSD tachie unavailable", failure);
+            }
             try{
                 var art=new WebpMascot(getAssets(),power::isInteractive,512);
                 try {
@@ -1162,24 +1202,27 @@ public final class MuseOverlay extends Service {
     /** False until a real luminance grid was analyzed; Change.NONE.kind is STATIC but means "no data" here. */
     private volatile boolean screenChangeValid;
     private void reactMotion(String event){gesture(event,false,1);}
-    private void fastBody(BodyReflex.Inputs in,float weight){
-        fastBody(in,weight,null);
+    private boolean fastBody(BodyReflex.Inputs in,float weight){
+        return fastBody(in,weight,null);
     }
-    private void fastBody(BodyReflex.Inputs in,float weight,String evidence){
-        if(embodiedEnabled()){embodiedFromReflexInputs(in,evidence);return;}
-        if(!legacyExpressionEnabled())return;
-        fastBodyLegacy(in,weight);
+    private boolean fastBody(BodyReflex.Inputs in,float weight,String evidence){
+        if(embodiedEnabled()){embodiedFromReflexInputs(in,evidence);return true;}
+        if(!legacyExpressionEnabled())return false;
+        return fastBodyLegacy(in,weight);
     }
     /**
      * Fast body reaction from screen/acoustic/emotion input. It never speaks, writes memory or interrupts the current
      * life action; the semantic response still arrives later through performDecision -> express.
      */
-    private void fastBodyLegacy(BodyReflex.Inputs in,float weight){
+    private boolean fastBodyLegacy(BodyReflex.Inputs in,float weight){
         if(badge==null || expanded || characterTouched || !getSystemService(PowerManager.class).isInteractive()
-                || conserveObservationPower())return;
+                || conserveObservationPower())return false;
         long nowElapsed=SystemClock.elapsedRealtime();
+        boolean urgent="win".equals(in.cue()) || "victory".equals(in.cue()) || "loss".equals(in.cue()) || "defeat".equals(in.cue())
+                || (in.acousticCategory()!=null && !in.acousticCategory().isEmpty());
+        if(!expressionPace.allowReflex(nowElapsed, urgent))return false;
         var reaction=reflex.choose(SystemClock.uptimeMillis(),in);
-        if(reaction==null)return;
+        if(reaction==null)return false;
         if(reaction.peek())posture.peek(nowElapsed);
         boolean played=false;
         if(nativePack() && mascot!=null && mascot.track.perform(reaction.animation(),nowElapsed,weight)){
@@ -1192,11 +1235,13 @@ public final class MuseOverlay extends Service {
         }
         decisions.add(new DecisionTrace.Entry(System.currentTimeMillis(),packageHint,"","",mood.label(),"即時身体反応",
                 reaction.animation(),reaction.reason()+"（意味理解前）","",0,0,"",1));
+        return true;
     }
     private void presenceTick(boolean sceneChanged,boolean textChanged,boolean numberChanged,PerceptionRules.Outcome outcome){
         // Opt-in embodied modes replace legacy presence with the hybrid idle/afterglow engine; legacy flag off suppresses it.
         if(embodiedEnabled() || !legacyExpressionEnabled())return;
         if(badge==null || expanded || characterTouched || !getSystemService(PowerManager.class).isInteractive())return;
+        if(!expressionPace.allowDecision(SystemClock.elapsedRealtime(), outcome != PerceptionRules.Outcome.NONE))return;
         long now=SystemClock.uptimeMillis();
         BodyPresence.Result result = outcome == PerceptionRules.Outcome.WIN ? BodyPresence.Result.WIN
                 : outcome == PerceptionRules.Outcome.LOSS ? BodyPresence.Result.LOSS : BodyPresence.Result.NONE;
@@ -1474,41 +1519,79 @@ public final class MuseOverlay extends Service {
             LinearLayout characterRow = Ui.row(this);
             characterRow.setGravity(Gravity.CENTER_VERTICAL);
             surface.addView(characterRow);
-            TextView suggestion = null;
+            View bubbleBox = null;
+            int bubbleWidth = 0;
             badgeOffset = 0;
-            int maxBubbleW = Ui.dp(this, 210);
             if (!bubble.isBlank()) {
-                suggestion = Ui.text(this,bubble,store.number("bubbleText",14),Ui.textColor());
-                int maxScreenBubble = (int) (getResources().getDisplayMetrics().widthPixels * 0.54f);
-                maxBubbleW = Math.min(Ui.dp(this, 210), Math.max(Ui.dp(this, 120), maxScreenBubble));
-                suggestion.setMaxWidth(maxBubbleW);
-                suggestion.setElevation(Ui.dp(this, 4));
+                var dm = getResources().getDisplayMetrics();
+                bubbleWidth = SpeechBubbleStyle.overlayBubbleWidthPx(
+                        dm.widthPixels, badgeSize(), Ui.dp(this, 20), Ui.dp(this, 272), Ui.dp(this, 140));
+                int maxBubbleH = SpeechBubbleStyle.overlayBubbleMaxHeightPx(dm.heightPixels, Ui.dp(this, 240));
+                TextView suggestion = Ui.text(this, bubble, store.number("bubbleText", 14), Ui.textColor());
+                suggestion.setMaxLines(Integer.MAX_VALUE);
+                suggestion.setEllipsize(null);
+                suggestion.setLineSpacing(Ui.dp(this, 2), 1.15f);
                 Ui.padding(suggestion, 14, 10);
-                boolean compactTone = "予想".equals(bubbleStyle) || "思い出".equals(bubbleStyle);
-                suggestion.setMaxLines(compactTone ? 3 : (SpeechBubbleStyle.needsExpand(bubble) ? 5 : 4));
-                suggestion.setEllipsize(android.text.TextUtils.TruncateAt.END);
-                presentBubble(suggestion);
-                suggestion.setOnClickListener(v -> render(true));
-                suggestion.setOnTouchListener(new View.OnTouchListener() {
-                    float start;
+
+                final int cappedH = maxBubbleH;
+                android.widget.ScrollView scroll = new android.widget.ScrollView(this) {
+                    @Override protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+                        int maxSpec = View.MeasureSpec.makeMeasureSpec(cappedH, View.MeasureSpec.AT_MOST);
+                        super.onMeasure(widthMeasureSpec, maxSpec);
+                    }
+                };
+                scroll.setFillViewport(false);
+                scroll.setVerticalScrollBarEnabled(true);
+                scroll.setVerticalFadingEdgeEnabled(true);
+                scroll.setFadingEdgeLength(Ui.dp(this, 12));
+                scroll.setElevation(Ui.dp(this, 4));
+                scroll.addView(suggestion, new android.widget.FrameLayout.LayoutParams(-1, -2));
+                bubbleBox = scroll;
+
+                presentBubble(bubbleBox, suggestion);
+                int touchSlop = android.view.ViewConfiguration.get(this).getScaledTouchSlop();
+                int dismissThreshold = Ui.dp(this, 35);
+                scroll.setOnTouchListener(new View.OnTouchListener() {
+                    float startX, startY;
+                    boolean moved;
                     @Override public boolean onTouch(View view, MotionEvent event) {
-                        if (event.getActionMasked() == MotionEvent.ACTION_DOWN) { start = event.getRawX(); return true; }
-                        if (event.getActionMasked() == MotionEvent.ACTION_UP) {
-                            if (Math.abs(event.getRawX() - start) > Ui.dp(MuseOverlay.this, 35)) hideBubble();
-                            else view.performClick();
-                            return true;
+                        int action = event.getActionMasked();
+                        if (action == MotionEvent.ACTION_DOWN) {
+                            startX = event.getRawX();
+                            startY = event.getRawY();
+                            moved = false;
+                            return false;
                         }
-                        return true;
+                        if (action == MotionEvent.ACTION_MOVE) {
+                            if (Math.hypot(event.getRawX() - startX, event.getRawY() - startY) > touchSlop) {
+                                moved = true;
+                            }
+                            return false;
+                        }
+                        if (action == MotionEvent.ACTION_UP) {
+                            float dx = Math.abs(event.getRawX() - startX);
+                            float dy = Math.abs(event.getRawY() - startY);
+                            if (dx > dismissThreshold && dx > dy * 1.4f) {
+                                hideBubble();
+                                return true;
+                            }
+                            if (!moved) {
+                                render(true);
+                                return true;
+                            }
+                        }
+                        return false;
                     }
                 });
-                int bubbleWidth = Math.min(maxBubbleW, Math.min(Ui.dp(this, 200), Math.max(Ui.dp(this, 96), maxOffset(true) - Ui.dp(this, 130))));
                 boolean bubbleOnLeft = anchorX > maxOffset(true) / 2;
-                int subtitleSafeMaxY = Math.max(Ui.dp(this, 48), (int) (maxOffset(false) * 0.72f) - badgeSize());
+                int safeBottomMargin = Math.max(badgeSize(), Math.min(maxBubbleH, Ui.dp(this, 180)));
+                int subtitleSafeMaxY = Math.max(Ui.dp(this, 48), Math.min((int) (maxOffset(false) * 0.72f) - badgeSize(),
+                        maxOffset(false) - safeBottomMargin));
                 if (params.y > subtitleSafeMaxY) params.y = subtitleSafeMaxY;
                 if (bubbleOnLeft) {
                     badgeOffset = bubbleWidth;
                     params.x = Math.max(0, anchorX - badgeOffset);
-                    characterRow.addView(suggestion, new LinearLayout.LayoutParams(bubbleWidth, -2));
+                    characterRow.addView(bubbleBox, new LinearLayout.LayoutParams(bubbleWidth, -2));
                 } else {
                     params.x = Math.min(anchorX, Math.max(0, maxOffset(true) - bubbleWidth - (badgeSize() + Ui.dp(this, 4))));
                 }
@@ -1531,9 +1614,8 @@ public final class MuseOverlay extends Service {
             breathe(character);
             badge.setContentDescription("Engawa チャットを開く");
             characterRow.addView(badge, badgeSize(), badgeSize());
-            if (suggestion != null && badgeOffset == 0) {
-                int bubbleWidth = Math.min(Ui.dp(this, 190), Math.max(Ui.dp(this, 90), maxOffset(true) - Ui.dp(this, 130)));
-                characterRow.addView(suggestion, new LinearLayout.LayoutParams(bubbleWidth, -2));
+            if (bubbleBox != null && badgeOffset == 0) {
+                characterRow.addView(bubbleBox, new LinearLayout.LayoutParams(bubbleWidth, -2));
             }
             main.post(expressionUpdate);
             badge.setOnClickListener(v -> {
@@ -1565,7 +1647,7 @@ public final class MuseOverlay extends Service {
             }
             @Override public boolean onDoubleTap(MotionEvent event) {
                 if (badge != character) return false;
-                previewExpression("pet");
+                requestImmediateSpeech();
                 return true;
             }
             @Override public void onLongPress(MotionEvent event) {
@@ -1637,11 +1719,189 @@ public final class MuseOverlay extends Service {
         });
     }
 
+    private void showDirectBubble(String text, String style, String emotion, boolean allowVoice) {
+        if (destroyed || expanded || surface == null || text == null || text.isBlank()) return;
+        String clean = AutonomyBridge.speakable(text);
+        if (clean.isEmpty()) return;
+        long nowElapsed = SystemClock.elapsedRealtime();
+        lastSpoken = nowElapsed;
+        lastTurboSpeechAt = nowElapsed;
+        store.prefs.edit().putLong("spokeAt", System.currentTimeMillis()).apply();
+        awareness.spoke(SystemClock.uptimeMillis());
+        recentSuggestions.addLast(clean);
+        if (recentSuggestions.size() > 8) recentSuggestions.removeFirst();
+        bubbleStyle = style == null || style.isBlank() ? "感想" : style;
+        String moodEvt = AutonomyBridge.moodEvent(emotion);
+        bubbleEmotion = SpeechBubbleStyle.classify(bubbleStyle, moodEvt.isEmpty() ? (emotion == null ? "" : emotion) : moodEvt, clean);
+        bubble = clean;
+        bubbleSaved = false;
+        expressionPace.noteMotion(nowElapsed);
+        mood.event(moodEvt.isEmpty() ? "talk" : moodEvt);
+        render(false);
+        if (!moodEvt.isEmpty() && !"talk".equals(moodEvt)) {
+            if (embodiedEnabled()) embodiedSemantic(moodEvt, .85f);
+            else if (legacyExpressionEnabled()) expressDirect(moodEvt, .85f);
+        } else if (embodiedEnabled()) {
+            embodiedEvent("prepare", "", "speak:" + (++embodiedSpeakSeq), "", true);
+        }
+        main.removeCallbacks(dismissBubble);
+        main.postDelayed(dismissBubble, Math.max(4500L, SpeechBubbleStyle.readingDurationMs(clean, bubbleEmotion, false)));
+        if (allowVoice && store.flag("speakProactive") && echoAllowsSpeechOutput()
+                && !Rules.quiet(LocalTime.now().getHour(), store.number("quietFrom", 22), store.number("quietTo", 7))
+                && !awareness.userSpeaking(SystemClock.uptimeMillis())) {
+            lastVoiced = nowElapsed;
+            autoVoice = voice.speak(clean, store.localAudioOnly(), () -> autoVoice = false);
+        }
+    }
+
+    /** Double-tap on the overlay character: capture the current permitted screen and comment immediately. */
+    private void requestImmediateSpeech() {
+        if (destroyed || expanded || badge == null || surface == null) return;
+        if (PhoneTools.running()) {
+            PhoneTools.stop();
+            operationState(false);
+        }
+        if (answering || observationJob != null) {
+            android.widget.Toast.makeText(this, "いま考え中です…", android.widget.Toast.LENGTH_SHORT).show();
+            return;
+        }
+        long now = SystemClock.elapsedRealtime();
+        life.wake(now);
+        expressionPace.noteMotion(now);
+        if (!store.flag("observe") || ScreenAccess.active == null) {
+            showDirectBubble("画面の観察がオフです。設定で観察をオンにすると今の画面について話せます", "案内", "curious", false);
+            return;
+        }
+        String fg = ScreenAccess.active.foregroundApp();
+        if (fg.isEmpty() || !store.permitted(fg)) {
+            showDirectBubble("このアプリは観察対象外です。許可したアプリの上で2回タップしてください", "案内", "curious", false);
+            return;
+        }
+        if (!Ai.generative(store) || !store.flag("shareContext")) {
+            showDirectBubble("AI送信またはデータ共有がオフです。設定を確認してください", "案内", "worry", false);
+            return;
+        }
+        answering = true;
+        packageHint = fg;
+        state("画面を見て発言を準備中");
+        gesture("glance", false, .6f);
+        boolean wantImage = Ai.flash(store) && Ai.cloudImage(store) && store.flag("observeVision") && !conserveObservationPower();
+        ScreenAccess.active.capture(wantImage, frame -> {
+            if (destroyed || expanded || surface == null) { answering = false; return; }
+            if (!store.permitted(frame.app())) {
+                answering = false;
+                showDirectBubble("このアプリは観察対象外です", "案内", "curious", false);
+                state("待機中");
+                return;
+            }
+            if (Rules.confidential(frame.text())) {
+                answering = false;
+                showDirectBubble("個人情報や認証画面のため発言を控えました", "案内", "worry", false);
+                state("観察待機中");
+                return;
+            }
+            requestScreenCommentary(frame, true);
+        }, failure -> {
+            answering = false;
+            if (!destroyed && !expanded && surface != null) {
+                showDirectBubble("画面を読み取れませんでした（保護画面や入力中は読み取れません）", "案内", "worry", false);
+                state("観察待機中");
+            }
+        });
+    }
+
+    /** Direct screen-first commentary call used by double-tap and Turbo Mode fast co-viewing. */
+    private void requestScreenCommentary(ScreenAccess.Frame frame, boolean userDoubleTap) {
+        if (destroyed || expanded || surface == null || frame == null || !store.permitted(frame.app())
+                || Rules.confidential(frame.text())) {
+            answering = false;
+            return;
+        }
+        int attempt = generation;
+        long nowElapsed = SystemClock.elapsedRealtime();
+        lastApp = frame.app();
+        lastHash = frame.hash();
+        lastTextHash = Rules.sceneTextHash(frame.text());
+        lastEvaluation = nowElapsed;
+        if (!frame.image().isEmpty()) lastVisualCapture = nowElapsed;
+        String soundContext = store.flag("audioContext")
+                ? recentScenes.sounds(SystemClock.uptimeMillis(), frame.capturedAt()) : "";
+        String screenInput = "許可アプリ: " + frame.app() + "\n" + NarrativeMemory.withoutClock(frame.text())
+                + (soundContext.isEmpty() ? "" : "\n再生音: " + soundContext);
+        String recentCtx = recentScenes.context(SystemClock.uptimeMillis(), frame.capturedAt());
+        if (recentCtx.length() > 240) recentCtx = recentCtx.substring(recentCtx.length() - 240);
+        String prompt = TurboMode.buildScreenCommentPrompt(userDoubleTap, viewingStatus(), mood.label(),
+                Commentary.avoid(java.util.List.copyOf(recentSuggestions)));
+        String picture = Ai.cloudImage(store) && store.flag("observeVision") ? frame.image() : "";
+        answering = true;
+        state(userDoubleTap ? "発言を準備中" : "ターボ観察中");
+        long startedUp = SystemClock.uptimeMillis();
+        callBudget.started(startedUp, prompt + screenInput);
+        observationJob = Ai.run(store,
+                new Ai.Request("observe", prompt, screenInput, recentCtx, picture,
+                        picture.isEmpty() ? ApiUsage.SPONTANEOUS : ApiUsage.SCREEN),
+                ignored -> {},
+                raw -> {
+                    observationJob = null;
+                    answering = false;
+                    callBudget.finished(SystemClock.uptimeMillis(), raw);
+                    if (destroyed || expanded || surface == null || (!userDoubleTap && attempt != generation)) return;
+                    if (!userDoubleTap && (ScreenAccess.active == null || !ScreenAccess.active.stillOn(frame.app()))) {
+                        state("観察待機中");
+                        return;
+                    }
+                    String line = TurboMode.extractSpokenLine(raw);
+                    if (line.isEmpty()) {
+                        if (userDoubleTap) showDirectBubble("いまの画面からはうまくコメントを作れませんでした", "案内", "curious", false);
+                        state("観察待機中");
+                        return;
+                    }
+                    String emo = TurboMode.extractEmotion(raw);
+                    if (emo.isEmpty()) emo = Together.expression(line);
+                    showDirectBubble(line, userDoubleTap ? "感想" : "ターボ", emo, true);
+                    if (autonomy != null) autonomy.replied(line);
+                    try {
+                        String workTitle = ViewingSession.clean(store.text("workTitle", ""));
+                        CompanionMemory.get(this).observeTurn("assistant", line, System.currentTimeMillis(), workTitle, "");
+                    } catch (RuntimeException ignored) {}
+                    decisions.add(new DecisionTrace.Entry(System.currentTimeMillis(), frame.app(), "", "", mood.label(),
+                            userDoubleTap ? "2回タップ即時発話" : "ターボ高速共視聴", line,
+                            "SPEAK（画面優先コメント）", "", 0, 0, "", 1));
+                    state("観察待機中");
+                    if (!userDoubleTap && attempt == generation && eligible() && !main.hasCallbacks(observe)) {
+                        scheduleReplay(viewingStatus(), TurboMode.SAMPLE_BASE_MS);
+                    }
+                },
+                error -> {
+                    observationJob = null;
+                    answering = false;
+                    callBudget.failed(SystemClock.uptimeMillis(), error);
+                    if (destroyed || expanded || surface == null) return;
+                    if (userDoubleTap) {
+                        showDirectBubble(error == null || error.isBlank() ? "発言の作成に失敗しました" : error, "案内", "worry", false);
+                    }
+                    decisions.add(new DecisionTrace.Entry(System.currentTimeMillis(), frame.app(), "", "", mood.label(),
+                            userDoubleTap ? "2回タップ発話エラー" : "ターボ発話エラー", "",
+                            "ERROR", "", 0, 0, error == null ? "" : error, 1));
+                    state("観察待機中");
+                    if (!userDoubleTap && attempt == generation && eligible() && !main.hasCallbacks(observe)) {
+                        scheduleReplay(viewingStatus(), TurboMode.OBSERVE_MIN_MS);
+                    }
+                });
+        if (observationJob == null) {
+            answering = false;
+            if (userDoubleTap) showDirectBubble("別のAI処理を実行中です。少し待って再度タップしてください", "案内", "curious", false);
+            state("観察待機中");
+        }
+    }
+
     private void characterMenu(TextView anchor) {
         var menu = new android.widget.PopupMenu(this, anchor);
         boolean observing = store.flag("observe");
+        boolean turboOn = TurboMode.enabled(store);
         menu.getMenu().add(0, 6, 0, "会話履歴・画面参照");
         menu.getMenu().add(0, 7, 0, observing ? "観察を一時停止" : "観察を再開（設定）");
+        menu.getMenu().add(0, 8, 0, turboOn ? "ターボモード: ON（タップでOFF）" : "ターボモードをON（API上限無視・X高速）");
         menu.getMenu().add(0, 1, 0, "なでる");
         menu.getMenu().add(0, 2, 0, "左端へ");
         menu.getMenu().add(0, 3, 0, "右端へ");
@@ -1651,6 +1911,21 @@ public final class MuseOverlay extends Service {
             if (badge != anchor) return false;
             switch (item.getItemId()) {
                 case 6 -> render(true);
+                case 8 -> {
+                    boolean next = !TurboMode.enabled(store);
+                    TurboMode.setEnabled(store, next);
+                    android.widget.Toast.makeText(this,
+                            next ? "ターボモードON（API上限を無視して高速反応します。課金にご注意ください）"
+                                    : "ターボモードOFF（通常の上限・間隔に戻しました）",
+                            android.widget.Toast.LENGTH_LONG).show();
+                    if (next && eligible() && ScreenAccess.active != null) {
+                        String fg = ScreenAccess.active.foregroundApp();
+                        if (!fg.isEmpty() && store.permitted(fg)) {
+                            lastEvaluation = 0;
+                            schedule(fg);
+                        }
+                    }
+                }
                 case 7 -> {
                     if (store.flag("observe")) {
                         uxDirector.onEmergencyStop();
@@ -1867,6 +2142,7 @@ public final class MuseOverlay extends Service {
         if(autoVoice)voice.stop();
         if(badge!=null){badge.clearAnimation();shownFrame="";}
         gestures.clear();
+        expressionPace.reset();
         if(mascot!=null)mascot.track.clear();
         cognitionEvents.clear();previousGrid=ScreenChangeAnalyzer.Grid.EMPTY;screenChange=ScreenChangeAnalyzer.Change.NONE;screenChangeValid=false;
         presence.reset();
@@ -1958,10 +2234,13 @@ public final class MuseOverlay extends Service {
     RuntimeBudget.Outputs budgetState(){ return runtimeTier(SystemClock.elapsedRealtime(), false); }
     boolean ocrReuseAllowed(){ return runtimeTier(SystemClock.elapsedRealtime(), false).ocrStaticReuse(); }
     private void applyRenderCaps(){
+        int[] caps=RuntimeBudget.renderCaps(runtimeTier(SystemClock.elapsedRealtime(), false));
+        if (psdMascot != null && RuntimeFlags.defaultOn(store, RuntimeFlags.RENDER_CADENCE)) {
+            psdMascot.setRenderCaps(caps[0], caps[1], caps[2]);
+        }
         if(mascot==null)return;
         mascot.setCadenceEnabled(RuntimeFlags.defaultOn(store, RuntimeFlags.RENDER_CADENCE));
         if (!RuntimeFlags.defaultOn(store, RuntimeFlags.RENDER_CADENCE)) return;
-        int[] caps=RuntimeBudget.renderCaps(runtimeTier(SystemClock.elapsedRealtime(), false));
         mascot.setRenderCaps(caps[0], caps[1], caps[2]);
     }
 
@@ -2171,6 +2450,7 @@ public final class MuseOverlay extends Service {
         cognition.clear();
         musicUntil=0;lastDb=-90;
         gestures.clear();
+        expressionPace.reset();
         if(mascot!=null)mascot.track.clear();
         if(badge!=null){
             badge.clearAnimation();
@@ -2230,7 +2510,9 @@ public final class MuseOverlay extends Service {
         changeAt = now;
         windowRetries = 0;
         long settle = Rules.observationDelay(now, firstChangeAt);
-        if (lively() && Ai.flash(store) && !conserveObservationPower())
+        if (TurboMode.enabled(store) && !conserveObservationPower())
+            settle = Math.min(settle, TurboMode.SETTLE_DELAY_MS);
+        else if (lively() && Ai.flash(store) && !conserveObservationPower())
             settle = Math.min(settle, Math.max(0, Math.min(1500, 5000 - (now - firstChangeAt))));
         if (!RuntimeFlags.defaultOn(store, RuntimeFlags.LEAD_EDGE_DEBOUNCE)) {
             main.removeCallbacks(observe);
@@ -2341,22 +2623,32 @@ public final class MuseOverlay extends Service {
             return;
         }
         long now = SystemClock.elapsedRealtime();
-        long configured = 1000L * Math.max(20, Math.min(180, store.number("observeSeconds", 35)));
+        boolean turboUnlimited = TurboMode.enabled(store);
+        long configured = turboUnlimited ? TurboMode.OBSERVE_MIN_MS
+                : 1000L * Math.max(20, Math.min(180, store.number("observeSeconds", 35)));
         boolean conserve = conserveObservationPower();
         // The rolling budget is independent. Evaluate fresh cues in time for a natural gap.
-        if(lively() && store.number("frequency",45)>=65)configured=Math.min(configured,30000);
+        if(!turboUnlimited && lively() && store.number("frequency",45)>=65)configured=Math.min(configured,30000);
         long minimum = conserve ? Math.max(90000, configured) : configured;
         final long configuredMs = configured;
         String viewing = viewingStatus();
         // Before the first classification a video may have no view events (SurfaceView).
         // Adaptive Turbo (Phase 3): 3 s base / 1.1-1.5 s burst / 10-20 s static / forced slow; degrades to the old cadence.
         // Preview only when enabled: a reschedule-only wake must not advance AdaptiveTurbo state.
-        long normalSample = turboEnabled() ? nextTurboDelay(configuredMs,SystemClock.uptimeMillis())
-                : cognition.interval(samplePeriod(viewing,conserve,minimum),SystemClock.uptimeMillis());
+        long normalSample;
+        if (turboUnlimited && !conserve) {
+            PowerManager pm = getSystemService(PowerManager.class);
+            boolean thermalWarn = pm != null && pm.getCurrentThermalStatus() >= PowerManager.THERMAL_STATUS_MODERATE;
+            boolean bp = observationJob != null || (autonomy != null && autonomy.busy());
+            normalSample = TurboMode.nextTurboObservationIntervalMs(thermalWarn, bp, changeAt > lastScreenSample);
+        } else {
+            normalSample = turboEnabled() ? nextTurboDelay(configuredMs,SystemClock.uptimeMillis())
+                    : cognition.interval(samplePeriod(viewing,conserve,minimum),SystemClock.uptimeMillis());
+        }
         // A real accessibility change can end static-screen backoff. Never advance the AI budget.
-        long sampleInterval = (!conserve && normalSample > 0 && changeAt > lastScreenSample && lively() && Ai.flash(store)
+        long sampleInterval = (!conserve && normalSample > 0 && changeAt > lastScreenSample && (turboUnlimited || (lively() && Ai.flash(store)))
                 && Rules.remainingInterval(now, lastEvaluation, minimum) == 0)
-            ? Math.min(normalSample, 4000) : normalSample;
+            ? Math.min(normalSample, turboUnlimited ? TurboMode.SAMPLE_BURST_MS : 4000) : normalSample;
         long wait = Rules.remainingInterval(now, sampleInterval == 0 ? lastEvaluation : lastScreenSample,
                 sampleInterval == 0 ? minimum : sampleInterval);
         if (wait > 0) {
@@ -2370,8 +2662,9 @@ public final class MuseOverlay extends Service {
 
         int attempt = generation;
         state("画面を観察中");
+        long visualGap = turboUnlimited ? TurboMode.VISUAL_CAPTURE_GAP_MS : 30000;
         boolean firstImage=evaluateNow && Ai.flash(store) && Ai.cloudImage(store) && store.flag("observeVision")
-                && !conserve && (lastVisualCapture==0 || now-lastVisualCapture>=30000);
+                && !conserve && (lastVisualCapture==0 || now-lastVisualCapture>=visualGap);
         ScreenAccess.active.capture(firstImage, frame -> {
             if (attempt != generation) return;
             if (!eligible() || !frame.app().equals(packageHint)) {
@@ -2484,12 +2777,15 @@ public final class MuseOverlay extends Service {
             long reflexNow=SystemClock.uptimeMillis();
             if (embodiedEnabled()) feedEmbodiedFrame(frame, outcome, sceneChanged, textChanged, numberChanged);
             else if (legacyExpressionEnabled()) {
-                fastBody(new BodyReflex.Inputs(viewingStatus(),reflexCue,"",sceneChanged,numberChanged,false,mood.expression(),
-                        outcome!=PerceptionRules.Outcome.NONE||sceneChanged?.75:.4,
-                        awareness.mediaDialogue(reflexNow),awareness.tense(reflexNow),
-                        conserveObservationPower(),life.action()==LifeEngine.Action.SLEEP),reflexCue.isEmpty()?.6f:1f,
-                        "frame:"+frame.app()+"|"+frame.hash()+"|"+frame.capturedAt()+"|"+reflexCue+"|"+sceneChanged+"|"+numberChanged);
-                presenceTick(sceneChanged,textChanged,numberChanged,outcome);
+                boolean reflexFired = false;
+                if (outcome != PerceptionRules.Outcome.NONE || sceneChanged || numberChanged) {
+                    reflexFired = fastBody(new BodyReflex.Inputs(viewingStatus(),reflexCue,"",sceneChanged,numberChanged,false,"",
+                            outcome!=PerceptionRules.Outcome.NONE||sceneChanged?.75:.4,
+                            awareness.mediaDialogue(reflexNow),awareness.tense(reflexNow),
+                            conserveObservationPower(),life.action()==LifeEngine.Action.SLEEP),reflexCue.isEmpty()?.6f:1f,
+                            "frame:"+frame.app()+"|"+frame.hash()+"|"+frame.capturedAt()+"|"+reflexCue+"|"+sceneChanged+"|"+numberChanged);
+                }
+                if (!reflexFired) presenceTick(sceneChanged,textChanged,numberChanged,outcome);
             }
             // Story memory on the device for every frame (answer checks by PredictionJudge), then the engine with what it adds.
             var obs=observation(frame.app(),frame.text(),frame.lower(),frame.hash(),"",work);
@@ -2772,6 +3068,9 @@ public final class MuseOverlay extends Service {
     private final AutonomyHost.Stage autonomyStage = new AutonomyHost.Stage() {
         @Override public boolean mayCall() {
             long now = SystemClock.uptimeMillis();
+            if (TurboMode.enabled(store)) {
+                return observationJob == null && !answering && !PhoneTools.running() && !conserveObservationPower();
+            }
             callBudget.limit(store.number("observeCallsPerHour", lively() ? 60 : 40));
             return callBudget.allow(now) && observationJob == null && !answering && !PhoneTools.running() && !conserveObservationPower();
         }
@@ -2889,7 +3188,13 @@ public final class MuseOverlay extends Service {
                 embodiedEvent(kind, semantic, "decision:" + d.tickId() + "|" + semantic,
                         embodiedEmotionFor(kind, semantic), true);
             }
-        } else if (legacyExpressionEnabled()) expressDirect(bodyAnim, speech ? .8f : .65f);
+        } else if (legacyExpressionEnabled()) {
+            long nowMotion = SystemClock.elapsedRealtime();
+            if (speech || expressionPace.allowDecision(nowMotion, false)) {
+                if (speech) expressionPace.noteMotion(nowMotion);
+                expressDirect(bodyAnim, speech ? .8f : .65f);
+            }
+        }
         if (!speech && bubble.isEmpty() && (o.userText() == null || o.userText().isBlank())) maybeSpontaneousMemory(o);
     }
 
@@ -2928,7 +3233,9 @@ public final class MuseOverlay extends Service {
     private void maybeSpontaneousMemory(AutonomyBridge.Observation o) {
         if (o == null || !o.permitted() || !store.prefs.getBoolean("episodicSpontaneous", true)) return;
         long now = System.currentTimeMillis();
-        if (lastSpontaneousMemoryAt > 0 && now - lastSpontaneousMemoryAt < 45_000) return;
+        boolean screenHasText = o.screenText() != null && !o.screenText().isBlank();
+        if (!TurboMode.allowSpontaneousMemory(TurboMode.enabled(store), SystemClock.elapsedRealtime(), changeAt,
+                now, lastSpontaneousMemoryAt, screenHasText)) return;
         String work = o.work() == null ? "" : o.work();
         if (!spontaneousMemoryWork.equals(work)) { spontaneousMemoryWork = work; spontaneousMemorySession = 0; }
         if (spontaneousMemorySession >= 3) return;
@@ -3053,20 +3360,35 @@ public final class MuseOverlay extends Service {
     }
 
     private void evaluate(ScreenAccess.Frame frame, int attempt) {
+        int textHash = Rules.sceneTextHash(frame.text());
+        boolean sameScreen = frame.app().equals(lastApp) && Long.bitCount(frame.hash() ^ lastHash) < 8 && textHash == lastTextHash;
         rememberFrame(frame);
         if (autonomous()) {
+            // Turbo Mode (opt-in): fast screen-first commentary for high-scroll apps like X, bypassing slow cooldowns.
+            long nowElapsed = SystemClock.elapsedRealtime();
+            long nowUp = SystemClock.uptimeMillis();
+            if (TurboMode.enabled(store) && !sameScreen && !store.flag("preferSilent")
+                    && Ai.generative(store) && store.flag("shareContext")
+                    && !answering && observationJob == null
+                    && !Rules.confidential(frame.text())
+                    && !frame.text().isBlank()
+                    && (lastTurboSpeechAt == 0 || nowElapsed - lastTurboSpeechAt >= TurboMode.MIN_SPEECH_GAP_MS)
+                    && !awareness.userSpeaking(nowUp) && echoAllowsSpeechOutput()) {
+                audioPacing.reset();
+                requestScreenCommentary(frame, false);
+                return;
+            }
             // The v3 engine decides on the device and calls the model only when it is worth it (AutonomyHost).
             lastApp = frame.app();
             lastHash = frame.hash();
+            lastTextHash = textHash;
             // Runtime F1: an audio-triggered observation must consume the salient flag; otherwise AdaptiveTurbo's
             // 1.2 s burst is re-armed on every frame forever in the real v3 autonomous path.
             audioPacing.reset();
-            scheduleReplay(viewingStatus(), 15000);
+            scheduleReplay(viewingStatus(), TurboMode.enabled(store) ? TurboMode.SAMPLE_BASE_MS : 15000);
             state("観察待機中");
             return;
         }
-        int textHash = Rules.sceneTextHash(frame.text());
-        boolean sameScreen = frame.app().equals(lastApp) && Long.bitCount(frame.hash() ^ lastHash) < 8 && textHash == lastTextHash;
         if (sameScreen && !audioPacing.salient() && !Rules.mayRevisitScreen(SystemClock.elapsedRealtime() - lastContentDecision)) {
             callBudget.gated();
             var quiet = awareness.snapshot(SystemClock.uptimeMillis());

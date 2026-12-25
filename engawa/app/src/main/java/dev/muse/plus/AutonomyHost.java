@@ -98,6 +98,8 @@ final class AutonomyHost {
     /** Non-null while a user turn came from ChatPanel: its local save switch decides whether any automatic write runs. */
     private volatile Boolean chatPanelTurnSave;
     private long evalPhase19Memories;
+    private long lastCostFrameHash;
+    private String lastCostScreenText = "";
 
     AutonomyHost(Context context, Store store, Stage stage) {
         this.store = store;
@@ -910,8 +912,11 @@ final class AutonomyHost {
                 // User turns are answered by the conversation panel; a second model reply would double the cost.
                 if (!allowed || userTurn || !cloudAllowed(store)) return new Reply(null, false);
                 // Phase 9 item 7: simple/repeated/known moments stay on-device; important/new/uncertain ones ask the API.
-                var costDecision = costGate.decide(costInputs(current));
-                if (costDecision.saved()) return new Reply(null, false);
+                // Turbo Mode bypasses the local suppression gate so fast-scrolling apps (e.g. X) react promptly.
+                if (!TurboMode.enabled(store)) {
+                    var costDecision = costGate.decide(costInputs(current));
+                    if (costDecision.saved()) return new Reply(null, false);
+                }
                 String picture = Ai.cloudImage(store) && store.flag("observeVision") ? image : "";
                 // Phase 10: recall from the shared memory store (backend follows memorySearchMode) right before the call.
                 String memoryNote = "";
@@ -923,12 +928,12 @@ final class AutonomyHost {
                                 + clipMemory(seen.screenText(), 160)).strip();
                         if (!q.isEmpty())
                             memoryNote = memory.promptContext(q, seen.work() == null ? "" : seen.work(), "",
-                                    System.currentTimeMillis(), 4, null);
+                                    System.currentTimeMillis(), 2, null);
                     }
                 } catch (RuntimeException ignored) {}
                 String timelineNote = "";
                 try {
-                    timelineNote = EventTimeline.get(store.context()).promptContext(android.os.SystemClock.uptimeMillis(), Long.MAX_VALUE, 6);
+                    timelineNote = EventTimeline.get(store.context()).promptContext(android.os.SystemClock.uptimeMillis(), Long.MAX_VALUE, 3);
                 } catch (RuntimeException ignored) {}
                 String phase17Note = "";
                 try {
@@ -940,9 +945,13 @@ final class AutonomyHost {
                         if (!q.isEmpty()) phase17Note = phase17.promptContext(seen, q, System.currentTimeMillis());
                     }
                 } catch (RuntimeException ignored) {}
-                String prompt = AutonomyBridge.canonical(context) + predictionNote
-                        + (memoryNote == null || memoryNote.isBlank() ? "" : "\n記憶（参考・推測は未確認）:\n" + memoryNote)
-                        + (timelineNote == null || timelineNote.isBlank() ? "" : "\n共通イベント（推測は未確認）:\n" + timelineNote)
+                var currentSeen = current;
+                String screenHeader = currentSeen != null && currentSeen.permitted()
+                        ? TurboMode.buildScreenPriorityHeader(currentSeen.screenText(), currentSeen.subtitle()) : "";
+                String prompt = (screenHeader.isEmpty() ? "" : screenHeader + "\n")
+                        + AutonomyBridge.canonical(context) + predictionNote
+                        + (memoryNote == null || memoryNote.isBlank() ? "" : "\n参考記憶（今の画面と関係がある時のみ軽く触れる）:\n" + memoryNote)
+                        + (timelineNote == null || timelineNote.isBlank() ? "" : "\n直近の出来事（参考）:\n" + timelineNote)
                         + (phase17Note == null || phase17Note.isBlank() ? "" : "\n" + phase17Note);
                 String raw = call(new Ai.Request("think", prompt, "", "", picture,
                         picture.isEmpty() ? ApiUsage.SPONTANEOUS : ApiUsage.SCREEN));
@@ -988,8 +997,17 @@ final class AutonomyHost {
         boolean complex = o.resolvedQuestion() != null && !o.resolvedQuestion().isBlank();
         boolean audioHighlight = "audio_only_highlight".equals(eventType);
         boolean clearNonverbal = audioHighlight || "scene_cut".equals(eventType) || "hud_oscillation".equals(eventType);
+        String screenNow = o.screenText() == null ? "" : o.screenText().replaceAll("\\s+", " ").strip();
+        boolean hashChanged = o.frameHash() != 0 && lastCostFrameHash != 0 && o.frameHash() != lastCostFrameHash;
+        boolean textChanged = !screenNow.isEmpty() && !screenNow.equals(lastCostScreenText);
+        boolean screenChanged = hashChanged || textChanged;
+        if (screenChanged && screenNow.length() >= 12) {
+            novelty = Math.max(novelty, 0.56);
+        }
+        if (o.frameHash() != 0) lastCostFrameHash = o.frameHash();
+        if (!screenNow.isEmpty()) lastCostScreenText = screenNow;
         return new ApiCostGate.Inputs(now, eventType, o.screenText() == null ? "" : o.screenText(), o.frameHash(),
-                o.entities(), novelty, importance, false, contradiction, complex, false, memoryLink, uncertain,
+                o.entities(), novelty, importance, screenChanged, contradiction, complex, false, memoryLink, uncertain,
                 clearNonverbal, audioHighlight);
     }
 

@@ -40,7 +40,7 @@ import org.json.JSONObject;
 import dev.engawa.policy.SpontaneousSpeechGate;
 
 public final class MainActivity extends Activity {
-    private static final int EXPORT = 41, IMPORT = 42, MIC = 43, NOTIFY = 44, IMPORT_CHARACTER = 46;
+    private static final int EXPORT = 41, IMPORT = 42, MIC = 43, NOTIFY = 44, IMPORT_CHARACTER = 46, IMPORT_PSD_TACHIE = 47;
     private static final String[] KINDS = {"long", "study", "episode", "project", "open", "summary"};
     private static final String[] KIND_LABELS = {"好み・目標", "学習", "エピソード", "プロジェクト", "未完了の話題", "要約"};
 
@@ -999,6 +999,32 @@ public final class MainActivity extends Activity {
             Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/zip");
             startActivityForResult(intent, IMPORT_CHARACTER);
         }), 10);
+
+        // Local-only layered PSD/ZIP tachie section (zero third-party artwork bundled in APK/GitHub)
+        PsdLayerPack.Meta psdMeta = PsdLayerPack.loadMeta(this);
+        Ui.spaced(packCard, Ui.title(this, "PSD立ち絵パック（ローカル専用）", 14), 14);
+        String psdStatus = psdMeta != null
+                ? "取り込み済み: " + psdMeta.sourceName + "（" + psdMeta.presetCount + "表情 / " + psdMeta.width + "×" + psdMeta.height + "）"
+                : "未取り込み。配布元から落とした ZIP / PSD を端末内で直接読み込みます（GitHub・APKには含めません）。";
+        Ui.spaced(packCard, Ui.text(this, psdStatus, 12, Ui.MUTED), 4);
+        if (psdMeta != null) {
+            addToggleTo(packCard, "PSD立ち絵を使う（OFFで既存アニメ）", null, "usePsdTachie");
+        }
+        Ui.spaced(packCard, Ui.pillButton(this, "立ち絵 ZIP / PSD を読み込む", Ui.SURFACE, Ui.WOOD, Ui.BORDER, () -> {
+            Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                    .addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType("*/*")
+                    .putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/zip", "application/octet-stream", "image/vnd.adobe.photoshop", "*/*"});
+            startActivityForResult(intent, IMPORT_PSD_TACHIE);
+        }), 8);
+        if (psdMeta != null) {
+            Ui.spaced(packCard, Ui.pillButton(this, "PSD立ち絵キャッシュを削除", Ui.DANGER_SOFT, Ui.DANGER, 0, () -> {
+                PsdLayerPack.clear(getApplicationContext());
+                store.prefs.edit().putBoolean("usePsdTachie", false).apply();
+                toast("PSD立ち絵を削除しました（既存アニメに戻ります）");
+                characterOptions();
+            }), 6);
+        }
         Ui.spaced(root, packCard, 14);
     }
 
@@ -1048,6 +1074,7 @@ public final class MainActivity extends Activity {
 
         togetherCard.addView(Ui.divider(this));
         addToggleTo(togetherCard, "自発的な発言を声で読み上げる", "台詞や会話中は自動で控えます", "speakProactive");
+        addTurboToggleTo(togetherCard);
         addToggleTo(togetherCard, "縁側に雨を降らせる", "しっとりとした雨の庭に切り替えます", "verandaRain");
 
         // Compact 3-choice character size selector for overlay
@@ -1325,6 +1352,45 @@ public final class MainActivity extends Activity {
 
     private void addToggleTo(LinearLayout container, String title, String subtitle, String key) {
         addToggleDefaultTo(container, title, subtitle, key, false);
+    }
+    private void addTurboToggleTo(LinearLayout container) {
+        LinearLayout row = Ui.column(this);
+        Switch view = new Switch(this);
+        view.setText("ターボモード（API上限無視・高速反応）");
+        view.setTextSize(14);
+        view.setTextColor(Ui.textColor());
+        view.setChecked(TurboMode.enabled(store));
+        view.setMinHeight(Ui.dp(this, 44));
+        view.setOnClickListener(v -> {
+            boolean wantOn = view.isChecked();
+            if (!wantOn) {
+                TurboMode.setEnabled(store, false);
+                refreshObservation();
+                toast("ターボモードをOFFにしました（通常の上限・間隔に戻ります）");
+                return;
+            }
+            // Revert until the user explicitly confirms bypassing daily/monthly API caps.
+            view.setChecked(false);
+            new AlertDialog.Builder(this)
+                    .setTitle("ターボモードを有効にしますか？")
+                    .setMessage("X など画面移動が速いアプリ向けに、短い間隔で画面内容へ反応します。\n\n"
+                            + "・ON の間は日額・月額の API 上限による停止を無視します（課金が増える可能性があります）\n"
+                            + "・利用額の記録・プライバシー保護・許可アプリ制限・高温保護は維持されます\n"
+                            + "・設定画面またはキャラクター長押しメニューからいつでも OFF にできます")
+                    .setNegativeButton("やめる", null)
+                    .setPositiveButton("有効にする", (d, w) -> {
+                        TurboMode.setEnabled(store, true);
+                        view.setChecked(true);
+                        refreshObservation();
+                        toast("ターボモードをONにしました（API上限無視・高速反応）");
+                    })
+                    .show();
+        });
+        row.addView(view);
+        TextView sub = Ui.text(this, "Xなど画面移動が速いアプリ向け。日額・月額上限を無視して反応します（既定OFF・利用額は記録）", 12, Ui.MUTED);
+        Ui.padding(sub, 2, 0);
+        row.addView(sub);
+        Ui.spaced(container, row, 4);
     }
     private void addToggleDefaultTo(LinearLayout container, String title, String subtitle, String key, boolean defaultOn) {
         LinearLayout row = Ui.column(this);
@@ -1956,6 +2022,27 @@ public final class MainActivity extends Activity {
         }
         if (result != RESULT_OK || data == null || data.getData() == null) return;
         try {
+            if (request == IMPORT_PSD_TACHIE) {
+                Uri uri = data.getData();
+                try {
+                    getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                } catch (SecurityException ignored) { }
+                toast("PSD立ち絵を読み込み中...");
+                new Thread(() -> {
+                    try {
+                        PsdTachieMapping mapping = PsdLayerPack.loadDefaultMapping(getApplicationContext());
+                        PsdLayerPack.Meta meta = PsdLayerPack.importFromUri(getApplicationContext(), uri, mapping, null);
+                        store.prefs.edit().putBoolean("usePsdTachie", true).apply();
+                        runOnUiThread(() -> {
+                            toast("PSD立ち絵を保存しました（" + meta.presetCount + "表情）。常駐を再開すると反映されます");
+                            characterOptions();
+                        });
+                    } catch (Exception error) {
+                        runOnUiThread(() -> toast("PSD立ち絵を取り込めませんでした: " + error.getMessage()));
+                    }
+                }, "psd-tachie-import").start();
+                return;
+            }
             if (request == IMPORT_CHARACTER) {
                 Uri uri = data.getData();
                 getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);

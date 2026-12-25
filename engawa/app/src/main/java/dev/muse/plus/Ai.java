@@ -218,6 +218,7 @@ final class Ai {
         job.connection = connection;
         UsageBudget budget=new UsageBudget(store);
         boolean guardOn = deepseek;
+        boolean unlimitedTurbo = TurboMode.enabled(store);
         String guardCallId = guardOn ? java.util.UUID.randomUUID().toString() : "";
         UnifiedBudgetGuard.Bucket guardBucket = UnifiedBudgetGuard.Bucket.CHAT_SPONTANEOUS;
         long guardMaxTokens = body.optInt("max_tokens", 256);
@@ -234,12 +235,12 @@ final class Ai {
                 UnifiedBudgetGuard.Reservation res = UnifiedBudgetGuard.reserve(store.narrative(), guardCallId,
                         guardBucket, model, guardEstInput, guardMaxTokens, image.isEmpty() ? 0 : 1,
                         System.currentTimeMillis(), UnifiedBudgetGuard.DEFAULT_JPY_PER_USD);
-                if (!res.accepted()) {
+                if (!res.accepted() && !unlimitedTurbo) {
                     throw new IllegalArgumentException("DeepSeek の日額または月額上限です。利用額を確認してください");
                 }
-                guardReserved = true;
+                guardReserved = res.accepted();
             }
-            if(!budget.reserve(estimate,body.getInt("max_tokens"),true)) {
+            if(!budget.reserve(estimate,body.getInt("max_tokens"),!unlimitedTurbo)) {
                 if (guardReserved) {
                     UnifiedBudgetGuard.release(store.narrative(), guardCallId, System.currentTimeMillis());
                     guardReserved = false;
