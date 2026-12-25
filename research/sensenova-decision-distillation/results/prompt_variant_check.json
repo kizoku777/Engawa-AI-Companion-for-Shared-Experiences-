@@ -1,0 +1,9 @@
+{
+  "schema": "engawa-sensenova-prompt-variant-val-v1",
+  "subset": "30 val frames (first frame from each of 3 val sources x 10 categories)",
+  "original_prompt": {"speak_auroc": 0.9, "best_f1": 0.9091, "best_threshold": 0.3074, "precision": 0.833, "recall": 1.0, "false_positive_rate": 0.2, "scene_accuracy": 1.0,
+    "mean_speak_by_category": {"blackout_drm": 0.098, "blurry_unreadable": 0.266, "flashing_ui_loop": 0.179, "gameplay_combat": 0.44, "gameplay_menu": 0.337, "pan_scroll": 0.47, "sns_feed": 0.632, "static_idle": 0.103, "video_dialogue": 0.55, "web_article": 0.47}},
+  "explicit_criteria_prompt": {"speak_auroc": 0.98, "best_f1": 0.9091, "best_threshold": 0.4194, "precision": 0.833, "recall": 1.0, "false_positive_rate": 0.2, "scene_accuracy": 1.0,
+    "mean_speak_by_category": {"blackout_drm": 0.012, "blurry_unreadable": 0.076, "flashing_ui_loop": 0.077, "gameplay_combat": 0.798, "gameplay_menu": 0.812, "pan_scroll": 0.746, "sns_feed": 0.775, "static_idle": 0.027, "video_dialogue": 0.817, "web_article": 0.746}},
+  "interpretation": "Explicit positive/abstain criteria fixed compressed score calibration (AUROC 0.90->0.98; positives moved ~0.75-0.82, negatives mostly <0.08). However pan_scroll remains high (~0.75) because a single frame is indistinguishable from a web article; prompt alone cannot supply temporal context. F1 stayed 0.909 on this subset because all 3 pan_scroll frames remained false positives. Main 600-frame teacher run kept the original prompt (already completed before this check); prompt design is reported as a feasible pre-distillation calibration improvement, not used to rewrite the main run."
+}

@@ -1,0 +1,52 @@
+{
+  "schema": "engawa-sensenova-cost-textfirst-scenario-v1",
+  "baseline_vlm_filter_rate": 0.46,
+  "baseline_total_trigger_rate": 0.66,
+  "observations_per_month": 21600,
+  "models": {
+    "teacher_bf16": {
+      "threshold": 0.32599694814739955,
+      "trigger_rate": 0.5867,
+      "vlm_rate_after_textfirst": 0.2867,
+      "vlm_monthly_calls": 6192.0,
+      "vlm_call_reduction_vs_main_filter": 0.3768,
+      "monthly_cost_no_cache": 606.8,
+      "monthly_cost_cache80": 246.4,
+      "monthly_saving_no_cache": 366.9,
+      "monthly_saving_cache80": 149.0
+    },
+    "s_img": {
+      "threshold": 0.33401674032211304,
+      "trigger_rate": 0.6,
+      "vlm_rate_after_textfirst": 0.3,
+      "vlm_monthly_calls": 6480.0,
+      "vlm_call_reduction_vs_main_filter": 0.3478,
+      "monthly_cost_no_cache": 635.0,
+      "monthly_cost_cache80": 257.9,
+      "monthly_saving_no_cache": 338.7,
+      "monthly_saving_cache80": 137.5
+    },
+    "s_hybrid": {
+      "threshold": 0.3253132998943329,
+      "trigger_rate": 0.5333,
+      "vlm_rate_after_textfirst": 0.3,
+      "vlm_monthly_calls": 6480.0,
+      "vlm_call_reduction_vs_main_filter": 0.3478,
+      "monthly_cost_no_cache": 635.0,
+      "monthly_cost_cache80": 257.9,
+      "monthly_saving_no_cache": 338.7,
+      "monthly_saving_cache80": 137.5
+    },
+    "m_1gb": {
+      "threshold": 0.32393427193164825,
+      "trigger_rate": 0.5933,
+      "vlm_rate_after_textfirst": 0.2933,
+      "vlm_monthly_calls": 6336.0,
+      "vlm_call_reduction_vs_main_filter": 0.3623,
+      "monthly_cost_no_cache": 620.9,
+      "monthly_cost_cache80": 252.2,
+      "monthly_saving_no_cache": 352.8,
+      "monthly_saving_cache80": 143.3
+    }
+  }
+}

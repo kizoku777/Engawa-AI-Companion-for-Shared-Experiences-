@@ -1,0 +1,181 @@
+{
+  "schema": "engawa-sensenova-screen-benchmark-v1",
+  "seed": 20261225,
+  "width": 640,
+  "height": 360,
+  "categories": [
+    {
+      "name": "gameplay_combat",
+      "positive": true,
+      "scene": "gameplay_combat",
+      "focus": [
+        0.03,
+        0.04,
+        0.58,
+        0.25
+      ],
+      "priority": "hud"
+    },
+    {
+      "name": "gameplay_menu",
+      "positive": true,
+      "scene": "gameplay_menu",
+      "focus": [
+        0.1,
+        0.62,
+        0.9,
+        0.94
+      ],
+      "priority": "dialogue"
+    },
+    {
+      "name": "video_dialogue",
+      "positive": true,
+      "scene": "video_dialogue",
+      "focus": [
+        0.08,
+        0.76,
+        0.92,
+        0.93
+      ],
+      "priority": "subtitle"
+    },
+    {
+      "name": "sns_feed",
+      "positive": true,
+      "scene": "sns_feed",
+      "focus": [
+        0.14,
+        0.27,
+        0.86,
+        0.79
+      ],
+      "priority": "content"
+    },
+    {
+      "name": "web_article",
+      "positive": true,
+      "scene": "web_article",
+      "focus": [
+        0.12,
+        0.14,
+        0.88,
+        0.73
+      ],
+      "priority": "content"
+    },
+    {
+      "name": "static_idle",
+      "positive": false,
+      "scene": "unknown",
+      "focus": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "priority": "none"
+    },
+    {
+      "name": "pan_scroll",
+      "positive": false,
+      "scene": "web_article",
+      "focus": [
+        0.12,
+        0.14,
+        0.88,
+        0.73
+      ],
+      "priority": "none"
+    },
+    {
+      "name": "flashing_ui_loop",
+      "positive": false,
+      "scene": "unknown",
+      "focus": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "priority": "none"
+    },
+    {
+      "name": "blackout_drm",
+      "positive": false,
+      "scene": "blackout_drm",
+      "focus": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "priority": "none"
+    },
+    {
+      "name": "blurry_unreadable",
+      "positive": false,
+      "scene": "unknown",
+      "focus": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "priority": "none"
+    }
+  ],
+  "scene_classes": [
+    "gameplay_combat",
+    "gameplay_menu",
+    "video_dialogue",
+    "sns_feed",
+    "web_article",
+    "blackout_drm",
+    "unknown"
+  ],
+  "split": {
+    "rule": "source_idx 0-11 train, 12-14 val, 15-19 test; 3 frames/source; no source crosses splits"
+  },
+  "n": 600,
+  "sources": 200,
+  "leaks": {},
+  "counts": {
+    "train": {
+      "blackout_drm": 36,
+      "blurry_unreadable": 36,
+      "flashing_ui_loop": 36,
+      "gameplay_combat": 36,
+      "gameplay_menu": 36,
+      "pan_scroll": 36,
+      "sns_feed": 36,
+      "static_idle": 36,
+      "video_dialogue": 36,
+      "web_article": 36
+    },
+    "val": {
+      "blackout_drm": 9,
+      "blurry_unreadable": 9,
+      "flashing_ui_loop": 9,
+      "gameplay_combat": 9,
+      "gameplay_menu": 9,
+      "pan_scroll": 9,
+      "sns_feed": 9,
+      "static_idle": 9,
+      "video_dialogue": 9,
+      "web_article": 9
+    },
+    "test": {
+      "blackout_drm": 15,
+      "blurry_unreadable": 15,
+      "flashing_ui_loop": 15,
+      "gameplay_combat": 15,
+      "gameplay_menu": 15,
+      "pan_scroll": 15,
+      "sns_feed": 15,
+      "static_idle": 15,
+      "video_dialogue": 15,
+      "web_article": 15
+    }
+  }
+}

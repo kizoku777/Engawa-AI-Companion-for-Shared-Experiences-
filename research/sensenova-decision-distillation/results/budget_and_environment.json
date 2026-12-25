@@ -1,0 +1,95 @@
+{
+  "schema": "engawa-sensenova-colab-budget-v1",
+  "date_jst": "2026-12-25",
+  "branch": "research/sensenova-decision-distillation",
+  "base_commit": "9061722415cb8cbfd3d57dcf70277f5196984773",
+  "colab_start_balance_cu": 218.85,
+  "colab_end_balance_cu": 215.24,
+  "colab_cu_consumed": 3.61,
+  "reserve_min_cu": 30,
+  "gpu_attempts": [
+    {
+      "accelerator": "A100",
+      "result": "HTTP 503 capacity/unavailable after 240s retry",
+      "charged_cu": 0
+    },
+    {
+      "accelerator": "L4",
+      "result": "not READY within 180s; no active session",
+      "charged_cu": 0
+    },
+    {
+      "accelerator": "T4",
+      "session": "engawa-sensenova-t4",
+      "result": "used for Teacher + all Student/export/runtime measurements; session later lost",
+      "rate_cu_per_hour": 1.32
+    },
+    {
+      "accelerator": "T4",
+      "session": "engawa-sensenova-t4b",
+      "result": "fresh session for torchao int4 proxy and Q4 weight recheck; stopped",
+      "rate_cu_per_hour": 1.32
+    }
+  ],
+  "session": "engawa-sensenova-t4",
+  "paid_api_calls": 0,
+  "paid_api_usd": 0,
+  "models": {
+    "sensenova/SenseNova-Decision-4B": {
+      "revision": "b90dab0b176188260a3fba91e0b3af99b8fb0503",
+      "license": "Apache-2.0",
+      "weight_bytes": 9094399216,
+      "sha256": "b51c62081f01ef4877d39c31ca60aa1b8573e80d4609220255e264263dd42b73",
+      "sha256_match": true
+    },
+    "sensenova/SenseNova-Decision-4B-GGUF-Q4": {
+      "revision": "017e641316c3999ecac2ffcd88f678a0280994ce",
+      "Q4_K_M_bytes": 2762724576,
+      "Q4_K_M_sha256": "d006bb664c707d8a1093708941523edfb1ae96e82b858dca798567042dbf55f4",
+      "mmproj_F16_bytes": 672423328,
+      "mmproj_F16_sha256": "8f2f44450bbca8f9e5bbc14536eb5da2447fea761cd2e236be4d4d0512a96d34",
+      "sha256_verified": true,
+      "total_bytes": 3435147904
+    },
+    "OpenSenseNova/SenseNova-Decision": {
+      "commit": "757d60d89cd1759679ca64eee1ab281520644e58"
+    },
+    "Qwen3.5-4B backbone (inside teacher)": {
+      "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+      "license": "Apache-2.0"
+    },
+    "google/siglip-base-patch16-224": {
+      "license": "Apache-2.0",
+      "use": "candidate investigated; not selected for measured M-1GB due to T4 fallback/LiteRT conversion risk"
+    },
+    "convnext_base.fb_in22k_ft_in1k (timm)": {
+      "license": "ImageNet pretrained weights; see timm/model card",
+      "use": "M-1GB frozen vision tower"
+    },
+    "timm MobileNetV4": {
+      "use": "S-Img/S-Hybrid backbone"
+    }
+  },
+  "reserve_preserved": true,
+  "sessions": [
+    "engawa-sensenova-t4 (ended unexpectedly; build incomplete)",
+    "engawa-sensenova-t4b (int4 proxy attempt; stopped)"
+  ],
+  "q4_gguf": {
+    "weights_sha256_verified": true,
+    "weights_downloaded_bytes": 3435147904,
+    "build_status": "started detached on engawa-sensenova-t4; session ended before completion; no binary",
+    "inference_measured": false,
+    "owner": "Q4_K_M + F16 mmproj 3.435GB"
+  },
+  "int4_proxy": {
+    "library": "torchao 0.10.0 int4_weight_only(group_size=128)",
+    "result": "failed on T4: CUDA error named symbol not found (tinygemm int4 kernels unavailable on sm75)",
+    "inference_measured": false
+  },
+  "teacher_main": {
+    "hardware": "Tesla T4 15GiB",
+    "compute": "BF16 checkpoint loaded; FP16 compute on T4 (no native BF16)",
+    "inference_measured": true
+  }
+}

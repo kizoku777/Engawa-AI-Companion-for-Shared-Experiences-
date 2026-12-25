@@ -1,0 +1,25 @@
+{
+  "schema": "engawa-sensenova-q4-status-v1",
+  "weights": {
+    "repo": "sensenova/SenseNova-Decision-4B-GGUF-Q4",
+    "revision": "017e641316c3999ecac2ffcd88f678a0280994ce",
+    "q4_k_m": {"file": "SenseNova-Decision-4B-Q4_K_M.gguf", "bytes": 2762724576, "sha256": "d006bb664c707d8a1093708941523edfb1ae96e82b858dca798567042dbf55f4", "verified": true},
+    "mmproj_f16": {"file": "mmproj-SenseNova-Decision-4B-F16.gguf", "bytes": 672423328, "sha256": "8f2f44450bbca8f9e5bbc14536eb5da2447fea761cd2e236be4d4d0512a96d34", "verified": true},
+    "total_bytes": 3435147904
+  },
+  "build": {
+    "official_repo_commit": "757d60d89cd1759679ca64eee1ab281520644e58",
+    "arch": "sm75 (T4)",
+    "harness_patch": "allow --worker to accept MODEL MMPROJ --worker (passes mmproj to official decision runtime)",
+    "status": "cmake configure ok; cmake --build started; 76 CUDA source units on 2 vCPU; detached build log reached 12% (ggml-cuda template instances) before Colab T4 session ended; no binary produced",
+    "binary_exists": false
+  },
+  "inference": {"measured": false, "accuracy": null, "latency_ms": null, "vram_GB": null},
+  "int4_proxy": {
+    "runtime": "torchao 0.10.0 int4_weight_only(group_size=128)",
+    "dtype_fix_attempt": "patched zero_point dtype mismatch (fp16 scale vs bf16 zeros)",
+    "result": "failed on Tesla T4 sm75: CUDA error named symbol not found (tinygemm int4 kernels unavailable)",
+    "measured": false
+  },
+  "honesty_note": "Q4_K_M is not in the quantitative comparison as a measured row; report and decision mark it UNVERIFIED. Do not claim GGUF Q4 accuracy/speed from this run."
+}

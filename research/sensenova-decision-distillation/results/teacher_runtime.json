@@ -1,0 +1,17 @@
+{
+  "schema": "engawa-sensenova-teacher-runtime-v1",
+  "hardware": "Tesla T4 15GiB, 2 vCPU, Colab",
+  "compute": "BF16 checkpoint loaded, FP16 compute on T4 (no native BF16)",
+  "frame_count": 600,
+  "load_s": 21.94,
+  "wall_s_600_frames": 830.22,
+  "latency_s_per_frame": {"mean": 1.3828, "median": 1.3793, "first_frame_after_restart_s": 6.033},
+  "first_frame_compile_s_observed_earlier": 118.04,
+  "latency_s_per_question_estimate": 0.461,
+  "peak_host_rss_MB": 9027.2,
+  "vram_alloc_GB": 8.567,
+  "vram_peak_GB": 9.752,
+  "input_tokens_per_frame_3_questions": 1492,
+  "output_tokens": 0,
+  "notes": "Each frame sends 3 decision questions (Score/Choice/Box) and requests no free-form text. Official loader maps safetensors directly; weights ~9.1GB. T4 BF16-compute run was ~28.5s/frame, hence FP16 compute was used for the full run after 3-frame parity check."
+}

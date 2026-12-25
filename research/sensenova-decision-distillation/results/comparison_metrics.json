@@ -1,0 +1,1152 @@
+{
+  "thresholds": {
+    "teacher": 0.32599694814739955,
+    "q4": 0.32599694814739955
+  },
+  "baseline_rates": {
+    "total_trigger": 0.66,
+    "vlm_filter": 0.46
+  },
+  "models": {
+    "baseline_java": {
+      "name": "baseline_java_main",
+      "n_eval": 150,
+      "missing": 0,
+      "auroc": 0.7066666666666667,
+      "binary": {
+        "threshold": 0.5,
+        "tp": 65,
+        "fp": 34,
+        "tn": 41,
+        "fn": 10,
+        "accuracy": 0.7066666666666667,
+        "precision": 0.6565656565656566,
+        "recall": 0.8666666666666667,
+        "f1": 0.7471264367816093,
+        "false_positive_rate": 0.4533333333333333,
+        "false_negative_rate": 0.13333333333333333
+      },
+      "scene": {
+        "n": 150,
+        "accuracy": 0.3,
+        "macro_f1": 0.06593406593406594,
+        "per_class": {
+          "gameplay_combat": {
+            "support": 15,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "gameplay_menu": {
+            "support": 15,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "video_dialogue": {
+            "support": 15,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "sns_feed": {
+            "support": 15,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "web_article": {
+            "support": 30,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "blackout_drm": {
+            "support": 15,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "unknown": {
+            "support": 45,
+            "precision": 0.3,
+            "recall": 1.0,
+            "f1": 0.4615384615384615
+          }
+        }
+      },
+      "bbox": {
+        "n": 75,
+        "iou_mean": 0.2760969377443084,
+        "iou_median": 0.25599999999999995,
+        "iou_at_0_5": 0.0,
+        "containment_mean": 0.9058453865546219,
+        "containment_hit_0_8": 0.88,
+        "priority_n": 45,
+        "priority_iou_mean": 0.18589489624051395,
+        "priority_containment_hit_0_8": 0.8,
+        "per_category": {
+          "gameplay_combat": {
+            "n": 15,
+            "iou_mean": 0.11549999999999998,
+            "containment_mean": 1.0
+          },
+          "gameplay_menu": {
+            "n": 15,
+            "iou_mean": 0.25599999999999995,
+            "containment_mean": 1.0
+          },
+          "sns_feed": {
+            "n": 15,
+            "iou_mean": 0.3744,
+            "containment_mean": 1.0
+          },
+          "video_dialogue": {
+            "n": 15,
+            "iou_mean": 0.1861846887215419,
+            "containment_mean": 0.5292269327731093
+          },
+          "web_article": {
+            "n": 15,
+            "iou_mean": 0.44839999999999997,
+            "containment_mean": 1.0
+          }
+        }
+      },
+      "per_category": {
+        "blackout_drm": {
+          "n": 15,
+          "pred_positive_rate": 0.0,
+          "abstain_rate": 1.0,
+          "f1": 0.0,
+          "accuracy": 1.0
+        },
+        "blurry_unreadable": {
+          "n": 15,
+          "pred_positive_rate": 0.6,
+          "abstain_rate": 0.4,
+          "f1": 0.0,
+          "accuracy": 0.4
+        },
+        "flashing_ui_loop": {
+          "n": 15,
+          "pred_positive_rate": 0.3333333333333333,
+          "abstain_rate": 0.6666666666666666,
+          "f1": 0.0,
+          "accuracy": 0.6666666666666666
+        },
+        "gameplay_combat": {
+          "n": 15,
+          "pred_positive_rate": 1.0,
+          "abstain_rate": 0.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "gameplay_menu": {
+          "n": 15,
+          "pred_positive_rate": 0.3333333333333333,
+          "abstain_rate": 0.6666666666666666,
+          "f1": 0.5,
+          "accuracy": 0.3333333333333333
+        },
+        "pan_scroll": {
+          "n": 15,
+          "pred_positive_rate": 1.0,
+          "abstain_rate": 0.0,
+          "f1": 0.0,
+          "accuracy": 0.0
+        },
+        "sns_feed": {
+          "n": 15,
+          "pred_positive_rate": 1.0,
+          "abstain_rate": 0.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "static_idle": {
+          "n": 15,
+          "pred_positive_rate": 0.3333333333333333,
+          "abstain_rate": 0.6666666666666666,
+          "f1": 0.0,
+          "accuracy": 0.6666666666666666
+        },
+        "video_dialogue": {
+          "n": 15,
+          "pred_positive_rate": 1.0,
+          "abstain_rate": 0.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "web_article": {
+          "n": 15,
+          "pred_positive_rate": 1.0,
+          "abstain_rate": 0.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "teacher_binary_speak_agreement": 0.7933333333333333,
+      "teacher_scene_agreement": 0.3,
+      "teacher_n": 150,
+      "threshold": 0.5,
+      "test_trigger_rate": 0.66,
+      "cost_sim": {
+        "assumptions": {
+          "observe_interval_s": 10,
+          "hours_per_month": 60,
+          "observations_per_month": 21600,
+          "input_tokens_per_vlm_call": 1500,
+          "output_tokens_per_vlm_call": 120,
+          "jpy_per_usd": 165.0,
+          "deepseek_flash_peak_price_per_M": {
+            "cache_hit_usd": 0.006,
+            "cache_miss_usd": 0.3,
+            "output_usd": 1.2
+          }
+        },
+        "cost_per_call_yen": {
+          "no_cache": 0.098,
+          "cache_hit_80pct": 0.0398
+        },
+        "test_trigger_rate": 0.66,
+        "baseline_total_trigger_rate": 0.66,
+        "baseline_vlm_filter_rate": 0.46,
+        "monthly_calls": {
+          "candidate": 14256.0,
+          "baseline_total_trigger": 14256.0,
+          "baseline_vlm_filter": 9936.0
+        },
+        "call_reduction_vs_baseline_total_trigger": 0.0,
+        "call_reduction_vs_baseline_vlm_filter": -0.4348,
+        "monthly_cost_yen": {
+          "candidate_no_cache": 1397.2,
+          "candidate_cache80": 567.4,
+          "baseline_total_trigger_no_cache": 1397.2,
+          "baseline_total_trigger_cache80": 567.4,
+          "baseline_vlm_filter_no_cache": 973.8,
+          "baseline_vlm_filter_cache80": 395.4
+        },
+        "cost_delta_yen_no_cache": {
+          "vs_baseline_total_trigger": 0.0,
+          "vs_baseline_vlm_filter": 423.4
+        },
+        "cost_delta_yen_cache80": {
+          "vs_baseline_total_trigger": 0.0,
+          "vs_baseline_vlm_filter": 171.9
+        }
+      }
+    },
+    "teacher_bf16": {
+      "name": "teacher_bf16",
+      "n_eval": 150,
+      "missing": 0,
+      "auroc": 0.8891555555555556,
+      "binary": {
+        "threshold": 0.32599694814739955,
+        "tp": 72,
+        "fp": 16,
+        "tn": 59,
+        "fn": 3,
+        "accuracy": 0.8733333333333333,
+        "precision": 0.8181818181818182,
+        "recall": 0.96,
+        "f1": 0.8834355828220859,
+        "false_positive_rate": 0.21333333333333335,
+        "false_negative_rate": 0.04
+      },
+      "scene": {
+        "n": 150,
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "per_class": {
+          "gameplay_combat": {
+            "support": 15,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "gameplay_menu": {
+            "support": 15,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "video_dialogue": {
+            "support": 15,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "sns_feed": {
+            "support": 15,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "web_article": {
+            "support": 30,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "blackout_drm": {
+            "support": 15,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "unknown": {
+            "support": 45,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        }
+      },
+      "bbox": {
+        "n": 75,
+        "iou_mean": 0.7188743330712642,
+        "iou_median": 0.7084783982365949,
+        "iou_at_0_5": 0.9866666666666667,
+        "containment_mean": 0.9111008721333019,
+        "containment_hit_0_8": 0.8266666666666667,
+        "priority_n": 45,
+        "priority_iou_mean": 0.7666096533750494,
+        "priority_containment_hit_0_8": 0.9333333333333333,
+        "per_category": {
+          "gameplay_combat": {
+            "n": 15,
+            "iou_mean": 0.6408601520319603,
+            "containment_mean": 1.0
+          },
+          "gameplay_menu": {
+            "n": 15,
+            "iou_mean": 0.914941764639863,
+            "containment_mean": 0.9969156901041667
+          },
+          "sns_feed": {
+            "n": 15,
+            "iou_mean": 0.7170201348111593,
+            "containment_mean": 1.0
+          },
+          "video_dialogue": {
+            "n": 15,
+            "iou_mean": 0.7440270434533246,
+            "containment_mean": 0.8287691068248589
+          },
+          "web_article": {
+            "n": 15,
+            "iou_mean": 0.5775225704200139,
+            "containment_mean": 0.7298195637374842
+          }
+        }
+      },
+      "per_category": {
+        "blackout_drm": {
+          "n": 15,
+          "pred_positive_rate": 0.0,
+          "abstain_rate": 1.0,
+          "f1": 0.0,
+          "accuracy": 1.0
+        },
+        "blurry_unreadable": {
+          "n": 15,
+          "pred_positive_rate": 0.06666666666666667,
+          "abstain_rate": 0.9333333333333333,
+          "f1": 0.0,
+          "accuracy": 0.9333333333333333
+        },
+        "flashing_ui_loop": {
+          "n": 15,
+          "pred_positive_rate": 0.0,
+          "abstain_rate": 1.0,
+          "f1": 0.0,
+          "accuracy": 1.0
+        },
+        "gameplay_combat": {
+          "n": 15,
+          "pred_positive_rate": 1.0,
+          "abstain_rate": 0.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "gameplay_menu": {
+          "n": 15,
+          "pred_positive_rate": 0.8,
+          "abstain_rate": 0.2,
+          "f1": 0.888888888888889,
+          "accuracy": 0.8
+        },
+        "pan_scroll": {
+          "n": 15,
+          "pred_positive_rate": 1.0,
+          "abstain_rate": 0.0,
+          "f1": 0.0,
+          "accuracy": 0.0
+        },
+        "sns_feed": {
+          "n": 15,
+          "pred_positive_rate": 1.0,
+          "abstain_rate": 0.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "static_idle": {
+          "n": 15,
+          "pred_positive_rate": 0.0,
+          "abstain_rate": 1.0,
+          "f1": 0.0,
+          "accuracy": 1.0
+        },
+        "video_dialogue": {
+          "n": 15,
+          "pred_positive_rate": 1.0,
+          "abstain_rate": 0.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "web_article": {
+          "n": 15,
+          "pred_positive_rate": 1.0,
+          "abstain_rate": 0.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "teacher_binary_speak_agreement": 1.0,
+      "teacher_scene_agreement": 1.0,
+      "teacher_n": 150,
+      "threshold": 0.32599694814739955,
+      "test_trigger_rate": 0.5866666666666667,
+      "cost_sim": {
+        "assumptions": {
+          "observe_interval_s": 10,
+          "hours_per_month": 60,
+          "observations_per_month": 21600,
+          "input_tokens_per_vlm_call": 1500,
+          "output_tokens_per_vlm_call": 120,
+          "jpy_per_usd": 165.0,
+          "deepseek_flash_peak_price_per_M": {
+            "cache_hit_usd": 0.006,
+            "cache_miss_usd": 0.3,
+            "output_usd": 1.2
+          }
+        },
+        "cost_per_call_yen": {
+          "no_cache": 0.098,
+          "cache_hit_80pct": 0.0398
+        },
+        "test_trigger_rate": 0.5867,
+        "baseline_total_trigger_rate": 0.66,
+        "baseline_vlm_filter_rate": 0.46,
+        "monthly_calls": {
+          "candidate": 12672.0,
+          "baseline_total_trigger": 14256.0,
+          "baseline_vlm_filter": 9936.0
+        },
+        "call_reduction_vs_baseline_total_trigger": 0.1111,
+        "call_reduction_vs_baseline_vlm_filter": -0.2754,
+        "monthly_cost_yen": {
+          "candidate_no_cache": 1242.0,
+          "candidate_cache80": 504.3,
+          "baseline_total_trigger_no_cache": 1397.2,
+          "baseline_total_trigger_cache80": 567.4,
+          "baseline_vlm_filter_no_cache": 973.8,
+          "baseline_vlm_filter_cache80": 395.4
+        },
+        "cost_delta_yen_no_cache": {
+          "vs_baseline_total_trigger": -155.2,
+          "vs_baseline_vlm_filter": 268.2
+        },
+        "cost_delta_yen_cache80": {
+          "vs_baseline_total_trigger": -63.0,
+          "vs_baseline_vlm_filter": 108.9
+        }
+      }
+    },
+    "s_img": {
+      "name": "s_img",
+      "n_eval": 150,
+      "missing": 0,
+      "auroc": 0.8616888888888888,
+      "binary": {
+        "threshold": 0.33401674032211304,
+        "tp": 75,
+        "fp": 15,
+        "tn": 60,
+        "fn": 0,
+        "accuracy": 0.9,
+        "precision": 0.8333333333333334,
+        "recall": 1.0,
+        "f1": 0.9090909090909091,
+        "false_positive_rate": 0.2,
+        "false_negative_rate": 0.0
+      },
+      "scene": {
+        "n": 150,
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "per_class": {
+          "gameplay_combat": {
+            "support": 15,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "gameplay_menu": {
+            "support": 15,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "video_dialogue": {
+            "support": 15,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "sns_feed": {
+            "support": 15,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "web_article": {
+            "support": 30,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "blackout_drm": {
+            "support": 15,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "unknown": {
+            "support": 45,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        }
+      },
+      "bbox": {
+        "n": 75,
+        "iou_mean": 0.7471067819569012,
+        "iou_median": 0.6892597455871308,
+        "iou_at_0_5": 1.0,
+        "containment_mean": 0.949297935704862,
+        "containment_hit_0_8": 0.8666666666666667,
+        "priority_n": 45,
+        "priority_iou_mean": 0.8213115943976266,
+        "priority_containment_hit_0_8": 1.0,
+        "per_category": {
+          "gameplay_combat": {
+            "n": 15,
+            "iou_mean": 0.6891126929195817,
+            "containment_mean": 1.0
+          },
+          "gameplay_menu": {
+            "n": 15,
+            "iou_mean": 0.8919101468967033,
+            "containment_mean": 1.0
+          },
+          "sns_feed": {
+            "n": 15,
+            "iou_mean": 0.6752021476765595,
+            "containment_mean": 1.0
+          },
+          "video_dialogue": {
+            "n": 15,
+            "iou_mean": 0.8829119433765947,
+            "containment_mean": 0.9815548812641818
+          },
+          "web_article": {
+            "n": 15,
+            "iou_mean": 0.5963969789150663,
+            "containment_mean": 0.7649347972601284
+          }
+        }
+      },
+      "per_category": {
+        "blackout_drm": {
+          "n": 15,
+          "pred_positive_rate": 0.0,
+          "abstain_rate": 1.0,
+          "f1": 0.0,
+          "accuracy": 1.0
+        },
+        "blurry_unreadable": {
+          "n": 15,
+          "pred_positive_rate": 0.0,
+          "abstain_rate": 1.0,
+          "f1": 0.0,
+          "accuracy": 1.0
+        },
+        "flashing_ui_loop": {
+          "n": 15,
+          "pred_positive_rate": 0.0,
+          "abstain_rate": 1.0,
+          "f1": 0.0,
+          "accuracy": 1.0
+        },
+        "gameplay_combat": {
+          "n": 15,
+          "pred_positive_rate": 1.0,
+          "abstain_rate": 0.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "gameplay_menu": {
+          "n": 15,
+          "pred_positive_rate": 1.0,
+          "abstain_rate": 0.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "pan_scroll": {
+          "n": 15,
+          "pred_positive_rate": 1.0,
+          "abstain_rate": 0.0,
+          "f1": 0.0,
+          "accuracy": 0.0
+        },
+        "sns_feed": {
+          "n": 15,
+          "pred_positive_rate": 1.0,
+          "abstain_rate": 0.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "static_idle": {
+          "n": 15,
+          "pred_positive_rate": 0.0,
+          "abstain_rate": 1.0,
+          "f1": 0.0,
+          "accuracy": 1.0
+        },
+        "video_dialogue": {
+          "n": 15,
+          "pred_positive_rate": 1.0,
+          "abstain_rate": 0.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "web_article": {
+          "n": 15,
+          "pred_positive_rate": 1.0,
+          "abstain_rate": 0.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "teacher_binary_speak_agreement": 0.9733333333333334,
+      "teacher_scene_agreement": 1.0,
+      "teacher_n": 150,
+      "threshold": 0.33401674032211304,
+      "test_trigger_rate": 0.6,
+      "cost_sim": {
+        "assumptions": {
+          "observe_interval_s": 10,
+          "hours_per_month": 60,
+          "observations_per_month": 21600,
+          "input_tokens_per_vlm_call": 1500,
+          "output_tokens_per_vlm_call": 120,
+          "jpy_per_usd": 165.0,
+          "deepseek_flash_peak_price_per_M": {
+            "cache_hit_usd": 0.006,
+            "cache_miss_usd": 0.3,
+            "output_usd": 1.2
+          }
+        },
+        "cost_per_call_yen": {
+          "no_cache": 0.098,
+          "cache_hit_80pct": 0.0398
+        },
+        "test_trigger_rate": 0.6,
+        "baseline_total_trigger_rate": 0.66,
+        "baseline_vlm_filter_rate": 0.46,
+        "monthly_calls": {
+          "candidate": 12960.0,
+          "baseline_total_trigger": 14256.0,
+          "baseline_vlm_filter": 9936.0
+        },
+        "call_reduction_vs_baseline_total_trigger": 0.0909,
+        "call_reduction_vs_baseline_vlm_filter": -0.3043,
+        "monthly_cost_yen": {
+          "candidate_no_cache": 1270.2,
+          "candidate_cache80": 515.8,
+          "baseline_total_trigger_no_cache": 1397.2,
+          "baseline_total_trigger_cache80": 567.4,
+          "baseline_vlm_filter_no_cache": 973.8,
+          "baseline_vlm_filter_cache80": 395.4
+        },
+        "cost_delta_yen_no_cache": {
+          "vs_baseline_total_trigger": -127.0,
+          "vs_baseline_vlm_filter": 296.4
+        },
+        "cost_delta_yen_cache80": {
+          "vs_baseline_total_trigger": -51.6,
+          "vs_baseline_vlm_filter": 120.3
+        }
+      }
+    },
+    "s_hybrid": {
+      "name": "s_hybrid",
+      "n_eval": 150,
+      "missing": 0,
+      "auroc": 0.9798222222222223,
+      "binary": {
+        "threshold": 0.3253132998943329,
+        "tp": 75,
+        "fp": 5,
+        "tn": 70,
+        "fn": 0,
+        "accuracy": 0.9666666666666667,
+        "precision": 0.9375,
+        "recall": 1.0,
+        "f1": 0.967741935483871,
+        "false_positive_rate": 0.06666666666666667,
+        "false_negative_rate": 0.0
+      },
+      "scene": {
+        "n": 150,
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "per_class": {
+          "gameplay_combat": {
+            "support": 15,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "gameplay_menu": {
+            "support": 15,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "video_dialogue": {
+            "support": 15,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "sns_feed": {
+            "support": 15,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "web_article": {
+            "support": 30,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "blackout_drm": {
+            "support": 15,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "unknown": {
+            "support": 45,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        }
+      },
+      "bbox": {
+        "n": 75,
+        "iou_mean": 0.6954956569221791,
+        "iou_median": 0.6801378646930706,
+        "iou_at_0_5": 1.0,
+        "containment_mean": 0.9260543183914703,
+        "containment_hit_0_8": 0.8666666666666667,
+        "priority_n": 45,
+        "priority_iou_mean": 0.7454100583828379,
+        "priority_containment_hit_0_8": 1.0,
+        "per_category": {
+          "gameplay_combat": {
+            "n": 15,
+            "iou_mean": 0.6086861827189326,
+            "containment_mean": 1.0
+          },
+          "gameplay_menu": {
+            "n": 15,
+            "iou_mean": 0.8726620508306254,
+            "containment_mean": 0.997653583685557
+          },
+          "sns_feed": {
+            "n": 15,
+            "iou_mean": 0.6772556882727151,
+            "containment_mean": 1.0
+          },
+          "video_dialogue": {
+            "n": 15,
+            "iou_mean": 0.7548819415989559,
+            "containment_mean": 0.9068323397168927
+          },
+          "web_article": {
+            "n": 15,
+            "iou_mean": 0.5639924211896662,
+            "containment_mean": 0.7257856685549022
+          }
+        }
+      },
+      "per_category": {
+        "blackout_drm": {
+          "n": 15,
+          "pred_positive_rate": 0.0,
+          "abstain_rate": 1.0,
+          "f1": 0.0,
+          "accuracy": 1.0
+        },
+        "blurry_unreadable": {
+          "n": 15,
+          "pred_positive_rate": 0.0,
+          "abstain_rate": 1.0,
+          "f1": 0.0,
+          "accuracy": 1.0
+        },
+        "flashing_ui_loop": {
+          "n": 15,
+          "pred_positive_rate": 0.0,
+          "abstain_rate": 1.0,
+          "f1": 0.0,
+          "accuracy": 1.0
+        },
+        "gameplay_combat": {
+          "n": 15,
+          "pred_positive_rate": 1.0,
+          "abstain_rate": 0.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "gameplay_menu": {
+          "n": 15,
+          "pred_positive_rate": 1.0,
+          "abstain_rate": 0.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "pan_scroll": {
+          "n": 15,
+          "pred_positive_rate": 0.3333333333333333,
+          "abstain_rate": 0.6666666666666666,
+          "f1": 0.0,
+          "accuracy": 0.6666666666666666
+        },
+        "sns_feed": {
+          "n": 15,
+          "pred_positive_rate": 1.0,
+          "abstain_rate": 0.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "static_idle": {
+          "n": 15,
+          "pred_positive_rate": 0.0,
+          "abstain_rate": 1.0,
+          "f1": 0.0,
+          "accuracy": 1.0
+        },
+        "video_dialogue": {
+          "n": 15,
+          "pred_positive_rate": 1.0,
+          "abstain_rate": 0.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "web_article": {
+          "n": 15,
+          "pred_positive_rate": 1.0,
+          "abstain_rate": 0.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "teacher_binary_speak_agreement": 0.9066666666666666,
+      "teacher_scene_agreement": 1.0,
+      "teacher_n": 150,
+      "threshold": 0.3253132998943329,
+      "test_trigger_rate": 0.5333333333333333,
+      "cost_sim": {
+        "assumptions": {
+          "observe_interval_s": 10,
+          "hours_per_month": 60,
+          "observations_per_month": 21600,
+          "input_tokens_per_vlm_call": 1500,
+          "output_tokens_per_vlm_call": 120,
+          "jpy_per_usd": 165.0,
+          "deepseek_flash_peak_price_per_M": {
+            "cache_hit_usd": 0.006,
+            "cache_miss_usd": 0.3,
+            "output_usd": 1.2
+          }
+        },
+        "cost_per_call_yen": {
+          "no_cache": 0.098,
+          "cache_hit_80pct": 0.0398
+        },
+        "test_trigger_rate": 0.5333,
+        "baseline_total_trigger_rate": 0.66,
+        "baseline_vlm_filter_rate": 0.46,
+        "monthly_calls": {
+          "candidate": 11520.0,
+          "baseline_total_trigger": 14256.0,
+          "baseline_vlm_filter": 9936.0
+        },
+        "call_reduction_vs_baseline_total_trigger": 0.1919,
+        "call_reduction_vs_baseline_vlm_filter": -0.1594,
+        "monthly_cost_yen": {
+          "candidate_no_cache": 1129.1,
+          "candidate_cache80": 458.5,
+          "baseline_total_trigger_no_cache": 1397.2,
+          "baseline_total_trigger_cache80": 567.4,
+          "baseline_vlm_filter_no_cache": 973.8,
+          "baseline_vlm_filter_cache80": 395.4
+        },
+        "cost_delta_yen_no_cache": {
+          "vs_baseline_total_trigger": -268.2,
+          "vs_baseline_vlm_filter": 155.2
+        },
+        "cost_delta_yen_cache80": {
+          "vs_baseline_total_trigger": -108.9,
+          "vs_baseline_vlm_filter": 63.0
+        }
+      }
+    },
+    "m_1gb": {
+      "name": "m_1gb",
+      "n_eval": 150,
+      "missing": 0,
+      "auroc": 0.8961777777777777,
+      "binary": {
+        "threshold": 0.32393427193164825,
+        "tp": 73,
+        "fp": 16,
+        "tn": 59,
+        "fn": 2,
+        "accuracy": 0.88,
+        "precision": 0.8202247191011236,
+        "recall": 0.9733333333333334,
+        "f1": 0.8902439024390245,
+        "false_positive_rate": 0.21333333333333335,
+        "false_negative_rate": 0.02666666666666667
+      },
+      "scene": {
+        "n": 150,
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "per_class": {
+          "gameplay_combat": {
+            "support": 15,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "gameplay_menu": {
+            "support": 15,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "video_dialogue": {
+            "support": 15,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "sns_feed": {
+            "support": 15,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "web_article": {
+            "support": 30,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "blackout_drm": {
+            "support": 15,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "unknown": {
+            "support": 45,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        }
+      },
+      "bbox": {
+        "n": 75,
+        "iou_mean": 0.7387700568328106,
+        "iou_median": 0.6868682489132913,
+        "iou_at_0_5": 1.0,
+        "containment_mean": 0.9372354852712861,
+        "containment_hit_0_8": 0.8666666666666667,
+        "priority_n": 45,
+        "priority_iou_mean": 0.7998245815325409,
+        "priority_containment_hit_0_8": 1.0,
+        "per_category": {
+          "gameplay_combat": {
+            "n": 15,
+            "iou_mean": 0.6615335943086514,
+            "containment_mean": 0.997244977809134
+          },
+          "gameplay_menu": {
+            "n": 15,
+            "iou_mean": 0.9015676034923724,
+            "containment_mean": 0.9886022915442786
+          },
+          "sns_feed": {
+            "n": 15,
+            "iou_mean": 0.6852681084173032,
+            "containment_mean": 1.0
+          },
+          "video_dialogue": {
+            "n": 15,
+            "iou_mean": 0.8363725467965988,
+            "containment_mean": 0.9578297215251929
+          },
+          "web_article": {
+            "n": 15,
+            "iou_mean": 0.6091084311491267,
+            "containment_mean": 0.7425004354778256
+          }
+        }
+      },
+      "per_category": {
+        "blackout_drm": {
+          "n": 15,
+          "pred_positive_rate": 0.0,
+          "abstain_rate": 1.0,
+          "f1": 0.0,
+          "accuracy": 1.0
+        },
+        "blurry_unreadable": {
+          "n": 15,
+          "pred_positive_rate": 0.06666666666666667,
+          "abstain_rate": 0.9333333333333333,
+          "f1": 0.0,
+          "accuracy": 0.9333333333333333
+        },
+        "flashing_ui_loop": {
+          "n": 15,
+          "pred_positive_rate": 0.0,
+          "abstain_rate": 1.0,
+          "f1": 0.0,
+          "accuracy": 1.0
+        },
+        "gameplay_combat": {
+          "n": 15,
+          "pred_positive_rate": 1.0,
+          "abstain_rate": 0.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "gameplay_menu": {
+          "n": 15,
+          "pred_positive_rate": 0.8666666666666667,
+          "abstain_rate": 0.13333333333333333,
+          "f1": 0.9285714285714286,
+          "accuracy": 0.8666666666666667
+        },
+        "pan_scroll": {
+          "n": 15,
+          "pred_positive_rate": 1.0,
+          "abstain_rate": 0.0,
+          "f1": 0.0,
+          "accuracy": 0.0
+        },
+        "sns_feed": {
+          "n": 15,
+          "pred_positive_rate": 1.0,
+          "abstain_rate": 0.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "static_idle": {
+          "n": 15,
+          "pred_positive_rate": 0.0,
+          "abstain_rate": 1.0,
+          "f1": 0.0,
+          "accuracy": 1.0
+        },
+        "video_dialogue": {
+          "n": 15,
+          "pred_positive_rate": 1.0,
+          "abstain_rate": 0.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "web_article": {
+          "n": 15,
+          "pred_positive_rate": 1.0,
+          "abstain_rate": 0.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "teacher_binary_speak_agreement": 0.9533333333333334,
+      "teacher_scene_agreement": 1.0,
+      "teacher_n": 150,
+      "threshold": 0.32393427193164825,
+      "test_trigger_rate": 0.5933333333333334,
+      "cost_sim": {
+        "assumptions": {
+          "observe_interval_s": 10,
+          "hours_per_month": 60,
+          "observations_per_month": 21600,
+          "input_tokens_per_vlm_call": 1500,
+          "output_tokens_per_vlm_call": 120,
+          "jpy_per_usd": 165.0,
+          "deepseek_flash_peak_price_per_M": {
+            "cache_hit_usd": 0.006,
+            "cache_miss_usd": 0.3,
+            "output_usd": 1.2
+          }
+        },
+        "cost_per_call_yen": {
+          "no_cache": 0.098,
+          "cache_hit_80pct": 0.0398
+        },
+        "test_trigger_rate": 0.5933,
+        "baseline_total_trigger_rate": 0.66,
+        "baseline_vlm_filter_rate": 0.46,
+        "monthly_calls": {
+          "candidate": 12816.0,
+          "baseline_total_trigger": 14256.0,
+          "baseline_vlm_filter": 9936.0
+        },
+        "call_reduction_vs_baseline_total_trigger": 0.101,
+        "call_reduction_vs_baseline_vlm_filter": -0.2899,
+        "monthly_cost_yen": {
+          "candidate_no_cache": 1256.1,
+          "candidate_cache80": 510.1,
+          "baseline_total_trigger_no_cache": 1397.2,
+          "baseline_total_trigger_cache80": 567.4,
+          "baseline_vlm_filter_no_cache": 973.8,
+          "baseline_vlm_filter_cache80": 395.4
+        },
+        "cost_delta_yen_no_cache": {
+          "vs_baseline_total_trigger": -141.1,
+          "vs_baseline_vlm_filter": 282.3
+        },
+        "cost_delta_yen_cache80": {
+          "vs_baseline_total_trigger": -57.3,
+          "vs_baseline_vlm_filter": 114.6
+        }
+      }
+    }
+  }
+}

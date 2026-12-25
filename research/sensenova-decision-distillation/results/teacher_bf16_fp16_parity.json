@@ -1,0 +1,9 @@
+{
+  "schema": "engawa-sensenova-teacher-precision-parity-v1",
+  "note": "T4 has no native BF16. Official loader loads BF16 checkpoint; FP16 compute variant casts DecisionModel to torch.float16 after load. Three test frames (blackout_drm_s15_f0..f2) were run with both settings.",
+  "frames": 3,
+  "bf16_compute_t4": {"mean_latency_s": 28.5046, "median_latency_s": 28.5522, "vram_peak_GB": 8.798},
+  "fp16_compute_t4": {"first_frame_compile_latency_s": 118.0366, "steady_latency_s": [1.2774, 1.28], "vram_peak_GB": 9.662},
+  "parity": {"scene_agreement": 1.0, "speak_max_abs_diff": 0.0049337, "bbox_max_abs_diff": 0.0088},
+  "caveat": "BF16 native compute could not be measured because A100 allocation returned HTTP 503 and L4 never became READY; T4 FP16 compute was used for the main 600-frame Teacher run. Precision parity was checked only on 3 frames."
+}
