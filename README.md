@@ -8,6 +8,24 @@ Android 14+ 向けの、スマートフォンでの体験を一緒に楽しむ A
 
 Engawa は、質問に答えるだけの AI ではありません。許可された画面や再生音、過去の共同体験を手がかりに、キャラクターが自分から反応し、考え、話しかけ、ときには静かに寄り添うことを目指しています。
 
+## いま開発していること
+
+**2026年12月25日更新**　Android 14 以降向けの開発版は **0.6.0-dev（Phase 19 + 実機検証 UX・ハイブリッド 2.5D リグ統合済み）**、最新公開プレビューは **`v0.6.0-preview`** です。以下の研究テーマのうち、2人掛け合い実況と文脈感情連携プロトタイプは研究ブランチで開発中です（基本のローカル PSD/ZIP 立ち絵読込と実機 UX 改善・ハイブリッド 2.5D リグは `main` に統合済み）。
+
+### ゲームを見ながら、ふたりで掛け合う
+
+たとえば、同じ場所で何度も失敗したら、一人が前の失敗を思い出し、もう一人が軽くツッコむ。そこでプレイヤーが話したら、用意していた続きは止めて返事をする。こんなやり取りを目指し、二人のキャラクターが画面の変化や共有した記憶をもとに、次に誰が話すか、いつ黙るかを決める仕組みを試しています。
+
+[30分の実験](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/e9a630e2dcc29c90dbf317ae4f5e82f0d936f90f/research/multi-character-dialogue/stage_a3/GAME_COMMENTARY_REPORT.md)では、雑談と自作ゲームの実況で81件の発話と9件の沈黙を表示しました。数発言をまとめて生成するのに平均38.28秒かかり、会話に間が空きました。[次の実験](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/e9a630e2dcc29c90dbf317ae4f5e82f0d936f90f/research/multi-character-dialogue/AUTO_PROGRESS.md)では、台詞の先読みや途中からの表示、割り込み時の切り替えを検証しています。
+
+### 台詞に合った表情を、手元の立ち絵で
+
+「びっくりしてはいないよ」と言いながら驚いた顔をしないように、否定や引用、誰の気持ちを話しているかを考慮します。既存の動きを保ち、発言、気分、共有した記憶に応じて表情を選ぶ方針です。
+
+[Android試作](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/49dce4b527f0059b156884417437238e22b1758c/research/psd-emotional-expression-integration/ANDROID_INTEGRATION_HANDOFF.md)では、利用者が端末上のPSDまたはZIPを読み込み、18種類の表情を使えます。対象の立ち絵素材は同梱せず、読み込み機能と感情連携は既定OFFです。[合成320場面の再評価](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/49dce4b527f0059b156884417437238e22b1758c/research/psd-emotional-expression-integration/ABLATION_AND_INDEPENDENT_EVAL_REPORT.md)で文脈適合率は98.44%。実際の会話での自然さは人による確認が残っています。
+
+[研究結果と課題](research/README.md) · [今後の計画](engawa/ENGAWA_ROADMAP.md) · [統合候補のPR #36](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/36)
+
 ## どんな体験を目指しているか
 
 - YouTube を一緒に見て、内容や過去の場面に合った反応をする。
@@ -18,15 +36,15 @@ Engawa は、質問に答えるだけの AI ではありません。許可され
 
 これらは目標と実装方針です。現在の開発版には下記の基盤を統合していますが、実際の体験品質は検証中です。
 
-## 現在の開発状況
+## main に統合済みの機能と検証状況
 
-**2026-12-25 JST · v0.6.0-preview 公開 / 実機検証統合候補を整備**
+**2026-12-25 JST · v0.6.0-preview 公開 / 実機検証 UX・ハイブリッド 2.5D リグを main 統合済み**
 
 - **製品統合:** [main](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/main) に Phase 18・19 を統合 ([#29](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/29)、[#33](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/33))。製品統合基点は [`38c044b`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/38c044baf6055791f667dd92d2d71b284ea43e3b)。
 - **リポジトリ整理:** [#34](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/34)・[#35](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/35) を統合。製品と研究を分け、旧 Kiro 仕様書を現行ツリーから削除。研究成果は [research/](research/README.md) に集約・索引化。
-- **実機検証統合候補 (`integration/unified-real-device-candidate`):** `main` には未統合のまま、実機検証向けの改善を統合。
+- **実機検証 UX・描画の統合 (`main`):**
   - **UX 改善:** ダブルタップ即時画面コメント、高速画面遷移（X 等）向けオプトイン「ターボモード」、画面話題優先の会話構成、長文吹き出しのスクロール対応、表情の過密な切り替えを抑えるペースガード。
-  - **描画・素材・構造改善:** ハイブリッド 2.5D 階層リグ（`itako_hybrid_rig`：手フリー原画・独立湯呑み・ゴースト防止遷移・Android 15 Canvas 53動作個別確認 / 60fps 相当 `4.92 ms` p50）、端末内限定 PSD/ZIP 立ち絵インポーター（第三者素材は非同梱）、`MuseOverlay` の補助クラス分離（`OverlayMascotBridge` / `OverlayBubbleHelper`）。
+  - **描画・素材・構造改善:** ハイブリッド 2.5D 階層リグ（`itako_hybrid_rig`：手フリー原画・独立湯呑み・ゴースト防止遷移・Android 15 Canvas 53動作個別確認 / 60fps 相当 `4.92 ms` p50）、端末内限定 PSD/ZIP 立ち絵インポーター（第三者素材は非同梱・既定安全設定）、`MuseOverlay` の補助クラス分離（`OverlayMascotBridge` / `OverlayBubbleHelper`）。
 - **第一段階:** YouTube・X・Web の固定代理評価で全分野90%以上。**実機・人間による受入は未完了** ([#26](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/26))。
 - **公開状態:** GitHub Releases を整理し、最新の公開プレビュー `v0.6.0-preview` と比較・移行基準の `v0.5.1-preview` を維持。正式リリースの凍結、実験機能の既定 OFF / LEGACY、DISTILLED 未解禁は継続。
 
@@ -63,7 +81,7 @@ Engawa は、質問に答えるだけの AI ではありません。許可され
 
 - **最新公開プレビュー:** [v0.6.0-preview](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/releases/tag/v0.6.0-preview)（Phase 18・19 統合済みの公開プレビュー版）
 - **旧比較・移行基準:** [v0.5.1-preview](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/releases/tag/v0.5.1-preview)（移行検証用の旧版。古いプレビューやバックアップリリースは整理済み）
-- **最新開発・検証ブランチ:** [main](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/main) · `integration/unified-real-device-candidate` · [GitHub Actions](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions)（正式リリースではありません。署名が異なる APK を試す前に [署名・移行手順](engawa/SIGNING.md) を確認してください）
+- **最新開発版:** [main](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/main) · [GitHub Actions](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions)（正式リリースではありません。署名が異なる APK を試す前に [署名・移行手順](engawa/SIGNING.md) を確認してください）
 - **開発環境:** Android 14+（minSdk 34）、SDK 35、JDK 21、Gradle wrapper 8.10.2。[ビルド・導入ガイド](engawa/README.md)
 
 ### 確認済みの試験と残課題
@@ -73,7 +91,7 @@ Engawa は、質問に答えるだけの AI ではありません。許可され
 | [製品統合 PR #33](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/50695173604) | JVM／ビルド・Android回帰・0.5.1移行成功。Android 106成功・0失敗・21既存条件付きスキップ |
 | [整理 PR #35](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/50733197995) | debug-apk・android-tests・upgrade-from-051 全成功 |
 | [整理後 main の CI](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/50734115746) | debug-apk 成功。Android回帰・移行は依存取得時の Maven Central HTTP 429 で中断。再確認が必要 |
-| 統合候補の自動検証・実描画 QA | 対象 JVM 単体テスト 94/94 通過（UX・ターボ・PSD 読込・ハイブリッドリグ・オーバーレイ分離）、Android 15 Canvas で 53 動作個別確認および描画時間 `4.92 ms` p50（60fps 相当）を計測 |
+| 実機 UX・ハイブリッドリグ統合の自動検証・実描画 QA | 全 JVM 単体テスト通過（UX・ターボ・PSD 読込・ハイブリッドリグ・オーバーレイ分離を含む）、Android 15 Canvas で 53 動作個別確認および描画時間 `4.92 ms` p50（60fps 相当）を計測 |
 | 実機・人間評価 | 未実施・受入未完了。Motorola edge 40 の30/60/120分評価、画面理解・描画・発熱・電池・削除復旧・予算の測定が必要 |
 
 ## リポジトリ構成

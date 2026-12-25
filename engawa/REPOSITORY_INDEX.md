@@ -2,6 +2,12 @@
 
 2026-12-21 JST · **製品の唯一の正本は [main](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/main)**。古い Phase のブランチは研究・証跡参照用で、最新アプリとしてビルドしない。
 
+## 2026-12-22 の関連ブランチ
+
+- [掛け合いとゲーム実況](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/e9a630e2dcc29c90dbf317ae4f5e82f0d936f90f/research/multi-character-dialogue/stage_a3/FINAL_REPORT.md) · [A4進捗](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/e9a630e2dcc29c90dbf317ae4f5e82f0d936f90f/research/multi-character-dialogue/AUTO_PROGRESS.md)
+- [PSD立ち絵と感情連携](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/49dce4b527f0059b156884417437238e22b1758c/research/psd-emotional-expression-integration/ANDROID_INTEGRATION_HANDOFF.md) · [合成評価](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/49dce4b527f0059b156884417437238e22b1758c/research/psd-emotional-expression-integration/ABLATION_AND_INDEPENDENT_EVAL_REPORT.md)
+- [PR #36](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/36) は画面の時系列理解、作品別の記憶検索、個人情報保護の統合候補。上の2研究は別管理。
+
 ## まず見る場所
 
 | 用途 | 場所 |

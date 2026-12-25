@@ -8,6 +8,24 @@ An AI companion for Android 14+ that shares everyday smartphone experiences. An 
 
 Rather than simply answering questions, Engawa aims to understand permitted screen and playback-audio signals, recall shared experiences, and choose comments, expressive gestures, or quiet presence.
 
+## What we’re building
+
+**December 25, 2026** · The Android 14+ development build is **0.6.0-dev (Phase 19 + real-device UX and hybrid 2.5D rig integrated)**, and the latest public preview is **`v0.6.0-preview`**. Two-character game commentary and the contextual emotion-routing prototype below remain on research branches (the base local PSD/ZIP tachie loader, real-device UX improvements and hybrid 2.5D rig are now integrated in `main`).
+
+### Two characters commenting on a game
+
+When the player falls into the same pit again, one character might remember the last attempt and the other might tease them about it. If the player speaks up, the pair should drop any stale lines and respond. We’re testing how two characters use screen changes and shared memories to decide who speaks next and when to stay quiet.
+
+A [30-minute trial](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/e9a630e2dcc29c90dbf317ae4f5e82f0d936f90f/research/multi-character-dialogue/stage_a3/GAME_COMMENTARY_REPORT.md) combined casual conversation with commentary on a custom game. It displayed 81 spoken lines as text and nine pauses. Generating a batch of lines took 38.28 seconds on average, leaving gaps in the conversation. [Follow-up work](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/e9a630e2dcc29c90dbf317ae4f5e82f0d936f90f/research/multi-character-dialogue/AUTO_PROGRESS.md) explores prefetching, streaming and interruptions.
+
+### Expressions that fit the conversation
+
+A character saying “I wasn’t surprised” should rarely look startled. The [Android prototype](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/49dce4b527f0059b156884417437238e22b1758c/research/psd-emotional-expression-integration/ANDROID_INTEGRATION_HANDOFF.md) uses negation, quoted speech, mood and shared memories to choose among 18 expressions while preserving the existing motion. Users supply a local PSD or ZIP. The artwork is excluded and both import and emotional expression controls default to off.
+
+After rule changes, the system matched the expected context in [98.44% of 320 synthetic scenes](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/blob/49dce4b527f0059b156884417437238e22b1758c/research/psd-emotional-expression-integration/ABLATION_AND_INDEPENDENT_EVAL_REPORT.md). Human review of natural conversations is pending.
+
+[Research notes in Japanese](research/README.md) · [Draft integration PR #36](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/36)
+
 ## The experience we are aiming for
 
 - Watch YouTube together and react to the content and earlier scenes.
@@ -18,15 +36,15 @@ Rather than simply answering questions, Engawa aims to understand permitted scre
 
 These are product goals and design directions. The development version integrates the foundations below; actual experience quality is still being evaluated.
 
-## Current status
+## What is in main
 
-**2026-12-25 JST · v0.6.0-preview published / unified real-device candidate prepared**
+**2026-12-25 JST · v0.6.0-preview published / real-device UX and hybrid 2.5D rig integrated into main**
 
 - **Product:** Phase 18 and Phase 19 are merged into [main](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/main) ([#29](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/29), [#33](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/33)); product baseline [`38c044b`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/38c044baf6055791f667dd92d2d71b284ea43e3b).
 - **Repository:** [#34](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/34) and [#35](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/35) are merged. Retired Kiro specifications were removed from the current tree; research is grouped and indexed in [research/](research/README.md).
-- **Unified real-device candidate (`integration/unified-real-device-candidate`):** Prepared separately from `main` without merging:
+- **Real-device UX and rendering (`main`):**
   - **UX improvements:** double-tap immediate screen commentary, opt-in Turbo Mode for fast-moving apps (such as X), screen-first topic priority, scrollable long speech bubbles, and an expression pace guard to prevent overly rapid switches.
-  - **Rendering, assets and structure:** Hybrid 2.5D layered rig (`itako_hybrid_rig`: hands-free base art, independent teacup prop, zero-ghost pose transitions, 53/53 individual Android 15 Canvas verification at `4.92 ms` p50 @ 60fps), local-only PSD/ZIP tachie importer (zero bundled third-party art), and modular `MuseOverlay` helpers (`OverlayMascotBridge` / `OverlayBubbleHelper`).
+  - **Rendering, assets and structure:** Hybrid 2.5D layered rig (`itako_hybrid_rig`: hands-free base art, independent teacup prop, zero-ghost pose transitions, 53/53 individual Android 15 Canvas verification at `4.92 ms` p50 @ 60fps), local-only PSD/ZIP tachie importer (zero bundled third-party art, safe defaults), and modular `MuseOverlay` helpers (`OverlayMascotBridge` / `OverlayBubbleHelper`).
 - **First milestone:** Each of the three domains exceeds 90% on a fixed proxy evaluation. **Real-device and human acceptance remains incomplete** ([#26](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/26)).
 - **Release:** GitHub Releases have been cleaned up, retaining the latest public preview (`v0.6.0-preview`) and the upgrade/comparison baseline (`v0.5.1-preview`). Formal release freeze, LEGACY defaults, debug-only experimental opt-ins, and disabled DISTILLED remain unchanged.
 
@@ -63,7 +81,7 @@ Advanced game recognition, natural video/environmental audio understanding, humo
 
 - **Latest public preview:** [v0.6.0-preview](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/releases/tag/v0.6.0-preview) (public preview with Phase 18 and Phase 19 integrated).
 - **Previous comparison/upgrade baseline:** [v0.5.1-preview](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/releases/tag/v0.5.1-preview) (older baseline kept for upgrade checks; obsolete preview and backup releases were removed).
-- **Development and verification branches:** [main](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/main) · `integration/unified-real-device-candidate` · [GitHub Actions](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions). Not a formal release. Read the [signing and upgrade guide](engawa/SIGNING.md) before installing APKs with different signatures.
+- **Development version:** [main](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/main) · [GitHub Actions](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions). Not a formal release. Read the [signing and upgrade guide](engawa/SIGNING.md) before installing APKs with different signatures.
 - **Build:** Android 14+ (minSdk 34), SDK 35, JDK 21, Gradle wrapper 8.10.2. [Android guide](engawa/README.md)
 
 ### Verification
@@ -73,7 +91,7 @@ Advanced game recognition, natural video/environmental audio understanding, humo
 | [Product integration PR #33](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/50695173604) | JVM/build, Android regression and 0.5.1 migration passed; Android 106 passed, 0 failed, 21 existing conditional skips |
 | [Cleanup PR #35](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/50733197995) | debug-apk, android-tests and upgrade-from-051 all passed |
 | [Post-cleanup main CI](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/50734115746) | debug-apk passed. Android regression and migration were blocked by Maven Central HTTP 429 during dependency resolution; require re-verification |
-| Unified candidate automated tests & rendering QA | 94/94 targeted JVM unit tests passed (UX, Turbo Mode, PSD importer, hybrid rig, overlay helper split); 53/53 individual Android 15 Canvas actions verified with `4.92 ms` p50 draw time (60fps equivalent) |
+| Real-device UX & hybrid rig automated tests & rendering QA | Full JVM unit test suite passed (including UX, Turbo Mode, PSD importer, hybrid rig and overlay helper split); 53/53 individual Android 15 Canvas actions verified with `4.92 ms` p50 draw time (60fps equivalent) |
 | Physical device and human acceptance | Not performed/completed. Motorola edge 40 30/60/120-minute operation, understanding, rendering, thermal/battery, deletion recovery and billing remain to be measured |
 
 ## Repository layout
