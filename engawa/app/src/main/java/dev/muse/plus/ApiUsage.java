@@ -67,6 +67,12 @@ final class ApiUsage {
      */
     static final Price FLASH_PEAK = new Price("deepseek-flash@2026-12-16/peak", 6_000, 300_000, 1_200_000);
     static final Price FLASH_OFF_PEAK = new Price("deepseek-flash@2026-12-16/off-peak", 3_000, 150_000, 600_000);
+    /** 2026-12-25 reference prices for optional dedicated Vision/Dialogue providers (<=32K / <=100K / <=272K tiers). */
+    static final Price QWEN37_FLASH = new Price("qwen3.7-flash@2026-12-25", 3_000, 30_000, 130_000);
+    static final Price QWEN35_FLASH = new Price("qwen3.5-flash@2026-12-25", 10_000, 100_000, 400_000);
+    static final Price QWEN38_FLASH = new Price("qwen3.8-flash@2026-12-25", 11_300, 113_000, 382_000);
+    static final Price CLAUDE_HAIKU_55 = new Price("claude-haiku-5-5@2026-12-25", 10_000, 100_000, 500_000);
+    static final Price GPT6_LUNA = new Price("gpt-6-luna@2026-12-25", 10_000, 100_000, 500_000);
 
     static boolean peak(long epochMillis) {
         ZonedDateTime utc = Instant.ofEpochMilli(epochMillis).atZone(ZoneOffset.UTC);
@@ -77,7 +83,13 @@ final class ApiUsage {
     }
 
     static Price price(String model, long epochMillis) {
-        // Only deepseek-flash is requested by the app; unknown models fall back to the higher (peak) table.
+        String m = model == null ? "" : model.toLowerCase(java.util.Locale.ROOT);
+        if (m.contains("qwen3.7-flash") || m.contains("qwen-3.7-flash")) return QWEN37_FLASH;
+        if (m.contains("qwen3.8-flash") || m.contains("qwen-3.8-flash")) return QWEN38_FLASH;
+        if (m.contains("qwen3.5-flash") || m.contains("qwen-3.5-flash")) return QWEN35_FLASH;
+        if (m.contains("claude-haiku-5-5") || m.contains("haiku-5-5")) return CLAUDE_HAIKU_55;
+        if (m.contains("gpt-6-luna")) return GPT6_LUNA;
+        // Unknown models fall back conservatively to DeepSeek peak.
         if (!"deepseek-flash".equals(model)) return FLASH_PEAK;
         return peak(epochMillis) ? FLASH_PEAK : FLASH_OFF_PEAK;
     }

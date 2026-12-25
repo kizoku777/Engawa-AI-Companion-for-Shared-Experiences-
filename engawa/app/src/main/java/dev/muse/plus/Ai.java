@@ -176,7 +176,8 @@ final class Ai {
         if (gemini) {
             JSONArray parts = new JSONArray().put(new JSONObject().put("text", payload));
             if (!image.isEmpty()) parts.put(new JSONObject().put("inline_data", new JSONObject()
-                    .put("mime_type", "image/jpeg").put("data", image)));
+                    .put("mime_type", VisionImageEncoder.mimeType(image))
+                    .put("data", VisionImageEncoder.rawBase64(image))));
             body = new JSONObject().put("systemInstruction", new JSONObject().put("parts",
                     new JSONArray().put(new JSONObject().put("text", system))))
                     .put("contents", new JSONArray().put(new JSONObject().put("role", "user").put("parts", parts)))
@@ -194,7 +195,7 @@ final class Ai {
             if (!image.isEmpty()) content = new JSONArray()
                     .put(new JSONObject().put("type", "text").put("text", payload))
                     .put(new JSONObject().put("type", "image_url").put("image_url",
-                            new JSONObject().put("url", "data:image/jpeg;base64," + image)));
+                            new JSONObject().put("url", VisionImageEncoder.toImageUrl(image))));
             body = new JSONObject().put("model", model).put("stream", stream).put("messages",
                     new JSONArray().put(new JSONObject().put("role", "system").put("content", system))
                             .put(new JSONObject().put("role", "user").put("content", content)));
@@ -223,7 +224,8 @@ final class Ai {
         UnifiedBudgetGuard.Bucket guardBucket = UnifiedBudgetGuard.Bucket.CHAT_SPONTANEOUS;
         long guardMaxTokens = body.optInt("max_tokens", 256);
         long guardEstInput = Math.max(1L, CallBudget.estimateTokens(system + payload)
-                + (image.isEmpty() ? 0 : UnifiedBudgetGuard.IMAGE_TOKENS));
+                + (image.isEmpty() ? 0 : VisionImageEncoder.estimateTokensFromDataUri(
+                        image, VisionImageEncoder.profileFor(store.text("provider", "deepseek"), model))));
         boolean guardReserved = false;
         if(deepseek){
             long estimate=(system+payload).getBytes(StandardCharsets.UTF_8).length+512L+(image.isEmpty()?0:1024);

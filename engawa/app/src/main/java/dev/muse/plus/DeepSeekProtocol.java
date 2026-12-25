@@ -28,7 +28,7 @@ final class DeepSeekProtocol {
         if (!image.isEmpty()) content = new JSONArray()
                 .put(new JSONObject().put("type", "text").put("text", payload))
                 .put(new JSONObject().put("type", "image_url").put("image_url",
-                        new JSONObject().put("url", "data:image/jpeg;base64," + image)));
+                        new JSONObject().put("url", VisionImageEncoder.toImageUrl(image))));
         JSONObject body = new JSONObject().put("model", model).put("stream", stream).put("messages",
                 new JSONArray().put(new JSONObject().put("role", "system").put("content", system))
                         .put(new JSONObject().put("role", "user").put("content", content)))

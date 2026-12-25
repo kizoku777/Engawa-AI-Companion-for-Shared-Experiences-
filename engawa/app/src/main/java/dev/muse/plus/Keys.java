@@ -55,6 +55,27 @@ final class Keys {
         cipher.init(Cipher.DECRYPT_MODE, key(), new GCMParameterSpec(128, Base64.decode(parts[0], Base64.NO_WRAP)));
         return new String(cipher.doFinal(Base64.decode(parts[1], Base64.NO_WRAP)), StandardCharsets.UTF_8);
     }
+    static synchronized void saveScoped(Store store, String dataPref, String bindingPref,
+                                        String value, String binding) throws Exception {
+        if (value == null || value.isBlank()) {
+            store.prefs.edit().remove(dataPref).remove(bindingPref).apply();
+            return;
+        }
+        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+        cipher.init(Cipher.ENCRYPT_MODE, key());
+        store.prefs.edit().putString(dataPref, Base64.encodeToString(cipher.getIV(), Base64.NO_WRAP) + ":"
+                + Base64.encodeToString(cipher.doFinal(value.getBytes(StandardCharsets.UTF_8)), Base64.NO_WRAP))
+                .putString(bindingPref, binding).apply();
+    }
+    static synchronized String readScoped(Store store, String dataPref, String bindingPref, String binding) throws Exception {
+        String data = store.text(dataPref, "");
+        if (data.isEmpty()) return "";
+        if (!store.text(bindingPref, "").equals(binding)) return "";
+        String[] parts = data.split(":", 2);
+        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+        cipher.init(Cipher.DECRYPT_MODE, key(), new GCMParameterSpec(128, Base64.decode(parts[0], Base64.NO_WRAP)));
+        return new String(cipher.doFinal(Base64.decode(parts[1], Base64.NO_WRAP)), StandardCharsets.UTF_8);
+    }
     static synchronized void clear() throws Exception {
         KeyStore store = KeyStore.getInstance(KEYSTORE);
         store.load(null);

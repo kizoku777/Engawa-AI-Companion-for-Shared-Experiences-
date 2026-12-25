@@ -1248,8 +1248,10 @@ public final class MainActivity extends Activity {
 
         addToggleTo(privacyCard, "再生音の認識を観察に利用する", "録音ファイルは保存しません", "audioContext");
         addToggleTo(privacyCard, "会話で頼んだ操作を許可する", "画面のボタンは押す前に確認します", "tools");
-        if(store.flag("deepseekImages") || store.flag("cloudVision") || store.flag("localVision"))
+        if(store.flag("deepseekImages") || store.flag("cloudVision") || store.flag("localVision")) {
             addToggleTo(privacyCard,"画像理解を許可","外部画像送信は別の許可が必要です","observeVision");
+            Ui.spaced(privacyCard, Ui.subtleRowButton(this, "画面処理のコスト最適化（2段VLM分離）", this::visionOptimizationDialog), 6);
+        }
         if(store.flag("audioContext")) Ui.spaced(privacyCard,Ui.subtleRowButton(this,"音の種類・日本語の認識を追加",()->{
             var box=Ui.column(this);
             soundModels(box);
@@ -1280,6 +1282,99 @@ public final class MainActivity extends Activity {
             Ui.spaced(root, devCard, 14);
         }
         Ui.spaced(root, new View(this), 16);
+    }
+
+    private void visionOptimizationDialog() {
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+        LinearLayout box = Ui.column(this);
+        Ui.padding(box, 16, 10);
+        scroll.addView(box);
+
+        Switch twoStage = new Switch(this);
+        twoStage.setText("2段分離（視覚メモ→会話生成）を有効化");
+        twoStage.setChecked(store.prefs.getBoolean(VisionPerceptionClient.PREF_TWO_STAGE, false));
+        box.addView(twoStage);
+        Ui.spaced(box, Ui.text(this, "画面画像はパッチ整合＋WebP Q75で低コスト送信し、中立な状況メモ（棄権対応）だけを会話AIへ渡します。", 12, Ui.MUTED), 4);
+
+        String currentProv = VisionPerceptionClient.provider(store);
+        android.widget.Spinner providerSpinner = new android.widget.Spinner(this);
+        String[] labels = {"メインと同じ (DeepSeek等)", "Qwen3.7-Flash (Alibaba/OpenRouter)", "カスタム OpenAI 互換"};
+        String[] values = {VisionPerceptionClient.PROVIDER_SAME, VisionPerceptionClient.PROVIDER_QWEN, VisionPerceptionClient.PROVIDER_OPENAI_COMPAT};
+        providerSpinner.setAdapter(new android.widget.ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, labels));
+        int sel = 0;
+        for (int i = 0; i < values.length; i++) if (values[i].equals(currentProv)) sel = i;
+        providerSpinner.setSelection(sel);
+        Ui.spaced(box, Ui.text(this, "視覚専用プロバイダー", 12, Ui.MUTED), 10);
+        Ui.spaced(box, providerSpinner, 4);
+
+        EditText url = Ui.input(this, "視覚API URL（HTTPS）", store.text(VisionPerceptionClient.PREF_URL, VisionPerceptionClient.DEFAULT_QWEN_URL));
+        EditText model = Ui.input(this, "視覚モデル名", store.text(VisionPerceptionClient.PREF_MODEL, VisionPerceptionClient.DEFAULT_QWEN_MODEL));
+        EditText apiKey = Ui.input(this, "視覚専用 API キー（空欄で既存維持）", "");
+        apiKey.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        Ui.spaced(box, Ui.text(this, "API URL（Qwen / OpenRouter 等・メインと同じ時は未使用）", 12, Ui.MUTED), 10);
+        Ui.spaced(box, url, 4);
+        Ui.spaced(box, Ui.text(this, "モデル名", 12, Ui.MUTED), 8);
+        Ui.spaced(box, model, 4);
+        Ui.spaced(box, Ui.text(this, "視覚専用 API キー（Android Keystore で別枠暗号化保存）", 12, Ui.MUTED), 8);
+        Ui.spaced(box, apiKey, 4);
+
+        MuseOverlay overlay = MuseOverlay.active;
+        String statsText;
+        if (overlay != null) {
+            var st = overlay.visionFilterStats();
+            long saved = st.droppedStatic() + st.droppedPanScroll() + st.droppedVisualEcho() + st.droppedBudgetOrCooldown();
+            statsText = String.format(java.util.Locale.ROOT,
+                    "稼働中の節約統計: 判定%d回 / 送信%d回 / 抑止%d回（静止%d・パン%d・エコー%d・上限%d） / メモキャッシュ%d件・エコー%d件",
+                    st.totalEvaluated(), st.allowedVision(), saved, st.droppedStatic(),
+                    st.droppedPanScroll(), st.droppedVisualEcho(), st.droppedBudgetOrCooldown(),
+                    overlay.sceneMemoCacheHits(), overlay.sceneMemoEchoHits());
+        } else {
+            statsText = "稼働中の節約統計: オーバーレイ開始後に表示されます";
+        }
+        Ui.spaced(box, Ui.text(this, statsText, 12, Ui.MUTED), 12);
+
+        new AlertDialog.Builder(this).setTitle("画面処理のコスト最適化").setView(scroll)
+                .setPositiveButton("保存", (d, w) -> {
+                    int idx = Math.max(0, Math.min(values.length - 1, providerSpinner.getSelectedItemPosition()));
+                    String chosen = values[idx];
+                    String cleanUrl = url.getText().toString().strip();
+                    String cleanModel = model.getText().toString().strip();
+                    if (!VisionPerceptionClient.PROVIDER_SAME.equals(chosen) && !cleanUrl.isEmpty()) {
+                        try {
+                            Rules.endpoint(cleanUrl, false, false);
+                        } catch (Exception badUrl) {
+                            toast("有効な HTTPS URL を入力してください");
+                            return;
+                        }
+                    }
+                    String rawKey = apiKey.getText().toString().strip();
+                    if (!rawKey.isEmpty() && !VisionPerceptionClient.PROVIDER_SAME.equals(chosen)) {
+                        try {
+                            Keys.saveScoped(store, VisionPerceptionClient.KEY_PREF,
+                                    VisionPerceptionClient.KEY_ENDPOINT_PREF, rawKey,
+                                    VisionPerceptionClient.keyBinding(cleanUrl));
+                        } catch (Exception err) {
+                            toast("視覚用 API キーを安全に保存できませんでした");
+                            return;
+                        }
+                    }
+                    store.prefs.edit()
+                            .putBoolean(VisionPerceptionClient.PREF_TWO_STAGE, twoStage.isChecked())
+                            .putString(VisionPerceptionClient.PREF_PROVIDER, chosen)
+                            .putString(VisionPerceptionClient.PREF_URL, cleanUrl)
+                            .putString(VisionPerceptionClient.PREF_MODEL, cleanModel)
+                            .apply();
+                    toast("画面処理の最適化設定を保存しました");
+                    refreshObservation();
+                })
+                .setNeutralButton("視覚キー消去", (d, w) -> {
+                    try {
+                        Keys.saveScoped(store, VisionPerceptionClient.KEY_PREF,
+                                VisionPerceptionClient.KEY_ENDPOINT_PREF, "", "");
+                        toast("視覚専用 API キーを消去しました");
+                    } catch (Exception ignored) {}
+                })
+                .setNegativeButton("取消", null).show();
     }
 
     private void cloudDetailsDialog() {

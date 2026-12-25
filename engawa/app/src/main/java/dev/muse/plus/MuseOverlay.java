@@ -153,6 +153,15 @@ public final class MuseOverlay extends Service {
     private long lastContentDecision;
     private long lastVisualCapture;
     private long lastSpoken;
+    private final VisionEscalationFilter visionFilter = new VisionEscalationFilter();
+    private final SceneMemoCache sceneMemoCache = new SceneMemoCache();
+    VisionEscalationFilter.Stats visionFilterStats() { return visionFilter.stats(); }
+    long sceneMemoCacheHits() { return sceneMemoCache.cacheHits(); }
+    long sceneMemoEchoHits() { return sceneMemoCache.echoHits(); }
+    private int thermalStatus() {
+        PowerManager pm = getSystemService(PowerManager.class);
+        return pm == null ? 0 : pm.getCurrentThermalStatus();
+    }
     private final RoundReaction rounds=new RoundReaction();
     private long lastSilentReaction;
     private String lastSilentEmotion = "";
@@ -356,6 +365,8 @@ public final class MuseOverlay extends Service {
         diary = null;
         shadowEvaluationLog = null;
         shadowEvaluationLogEpoch = -1L;
+        visionFilter.clear();
+        sceneMemoCache.invalidateAll();
     }
 
     /**
@@ -381,6 +392,8 @@ public final class MuseOverlay extends Service {
         try { unregisterReceiver(display); } catch (RuntimeException ignored) {}
         displayRegistered = false;
         if (autonomy != null) { try { autonomy.discard(); } catch (RuntimeException ignored) {} }
+        visionFilter.clear();
+        sceneMemoCache.invalidateAll();
         narrative = null;
         worldModel = null;
         worldModelEpoch = -1L;
@@ -1477,6 +1490,7 @@ public final class MuseOverlay extends Service {
                 suggestion.setEllipsize(null);
                 suggestion.setLineSpacing(Ui.dp(this, 2), 1.15f);
                 Ui.padding(suggestion, 14, 10);
+                suggestion.setOnClickListener(v -> render(true));
 
                 final int cappedH = maxBubbleH;
                 android.widget.ScrollView scroll = new android.widget.ScrollView(this) {
@@ -1521,7 +1535,7 @@ public final class MuseOverlay extends Service {
                                 return true;
                             }
                             if (!moved) {
-                                render(true);
+                                suggestion.performClick();
                                 return true;
                             }
                         }
@@ -1778,6 +1792,59 @@ public final class MuseOverlay extends Service {
         String prompt = TurboMode.buildScreenCommentPrompt(userDoubleTap, viewingStatus(), mood.label(),
                 Commentary.avoid(java.util.List.copyOf(recentSuggestions)));
         String picture = Ai.cloudImage(store) && store.flag("observeVision") ? frame.image() : "";
+        long wallNow = System.currentTimeMillis();
+        if (VisionPerceptionClient.twoStageEnabled(store)) {
+            SceneMemo cached = sceneMemoCache.fresh(frame.app(), wallNow);
+            if (cached == null && !userDoubleTap && frame.fingerprint() != null) {
+                var fDec = visionFilter.evaluate(frame.app(), frame.fingerprint(), wallNow, thermalStatus(),
+                        TurboMode.enabled(store) ? TurboMode.VISUAL_CAPTURE_GAP_MS : VisionEscalationFilter.BASE_COOLDOWN_MS);
+                if (fDec.isEcho()) {
+                    cached = sceneMemoCache.forHash(fDec.matchedEchoHash(), frame.app(), wallNow);
+                } else if (!fDec.allowCloudVision()) {
+                    picture = "";
+                }
+            }
+            if (cached != null && cached.isMeaningful()) {
+                sendScreenCommentaryStage2(frame, userDoubleTap, attempt,
+                        screenInput + "\n" + cached.toPromptSnippet(), recentCtx, prompt, "");
+                return;
+            }
+            if (!picture.isEmpty() && VisionPerceptionClient.canUse(store)) {
+                final String img = picture;
+                final String baseScreen = screenInput;
+                final String baseRecent = recentCtx;
+                final String basePrompt = prompt;
+                answering = true;
+                state(userDoubleTap ? "画面を要約中" : "視覚メモ更新中");
+                VisionPerceptionClient.analyzeAsync(store, img, frame.text(),
+                        sceneMemoCache.prevSummary(frame.app()), frame.app(), frame.hash(), wallNow,
+                        memo -> {
+                            if (destroyed || expanded || surface == null || (!userDoubleTap && attempt != generation)) {
+                                answering = false;
+                                return;
+                            }
+                            sceneMemoCache.put(frame.app(), memo);
+                            visionFilter.noteVisionSent(frame.hash(), System.currentTimeMillis());
+                            String enriched = memo.isMeaningful() ? baseScreen + "\n" + memo.toPromptSnippet() : baseScreen;
+                            sendScreenCommentaryStage2(frame, userDoubleTap, attempt, enriched, baseRecent, basePrompt, "");
+                        },
+                        err -> {
+                            if (destroyed || expanded || surface == null || (!userDoubleTap && attempt != generation)) {
+                                answering = false;
+                                return;
+                            }
+                            sendScreenCommentaryStage2(frame, userDoubleTap, attempt, baseScreen, baseRecent, basePrompt, "");
+                        });
+                return;
+            }
+        } else if (!picture.isEmpty()) {
+            visionFilter.noteVisionSent(frame.hash(), wallNow);
+        }
+        sendScreenCommentaryStage2(frame, userDoubleTap, attempt, screenInput, recentCtx, prompt, picture);
+    }
+
+    private void sendScreenCommentaryStage2(ScreenAccess.Frame frame, boolean userDoubleTap, int attempt,
+                                            String screenInput, String recentCtx, String prompt, String picture) {
         answering = true;
         state(userDoubleTap ? "発言を準備中" : "ターボ観察中");
         long startedUp = SystemClock.uptimeMillis();
@@ -2396,6 +2463,8 @@ public final class MuseOverlay extends Service {
             shownFrame="";
         }
         recentScenes.reset();
+        visionFilter.clear();
+        sceneMemoCache.invalidateAll();
         stage8GateSignals.reset();
         stage11AcousticGate.reset();
         if (autonomy != null) autonomy.resetRuntimeState();
@@ -3421,10 +3490,27 @@ public final class MuseOverlay extends Service {
             return;
         }
         long elapsed = SystemClock.elapsedRealtime();
-        if(!frame.image().isEmpty())lastVisualCapture=elapsed;
-        boolean direct=Ai.flash(store) && Ai.cloudImage(store) && store.flag("observeVision")
+        long wallNowForVision = System.currentTimeMillis();
+        boolean twoStage = VisionPerceptionClient.twoStageEnabled(store);
+        SceneMemo stage1Memo = twoStage ? sceneMemoCache.fresh(frame.app(), wallNowForVision) : null;
+        VisionEscalationFilter.Decision filterDec = null;
+        if (!twoStage && !frame.image().isEmpty()) {
+            lastVisualCapture = elapsed;
+            visionFilter.noteVisionSent(frame.hash(), wallNowForVision);
+        } else if (frame.fingerprint() != null && (!sameScreen || audioPacing.salient())) {
+            filterDec = visionFilter.evaluate(frame.app(), frame.fingerprint(), wallNowForVision, thermalStatus());
+            if (filterDec.isEcho()) {
+                stage1Memo = sceneMemoCache.forHash(filterDec.matchedEchoHash(), frame.app(), wallNowForVision);
+            }
+        }
+        boolean allowVisualByFilter = filterDec == null || filterDec.allowCloudVision();
+        boolean direct = Ai.flash(store) && Ai.cloudImage(store) && store.flag("observeVision")
                 && !conserveObservationPower();
-        if ((!sameScreen || audioPacing.salient()) && frame.image().isEmpty() && (lastVisualCapture == 0 || elapsed - lastVisualCapture >= (direct ? 30000 : audioPacing.salient() && !sameScreen ? 45000 : 120000))
+        long visualCooldown = filterDec != null ? filterDec.recommendedCooldownMs()
+                : (direct ? 30000 : audioPacing.salient() && !sameScreen ? 45000 : 120000);
+        if (stage1Memo == null && allowVisualByFilter
+                && (!sameScreen || audioPacing.salient()) && frame.image().isEmpty()
+                && (lastVisualCapture == 0 || elapsed - lastVisualCapture >= visualCooldown)
                 && (direct || Rules.visualObservationAllowed(store.flag("observeVision"), activity, store.text("mode", Ai.DEFAULT_MODE),
                 store.flag("offline"), store.flag("shareContext"), store.flag("localVision"),
                 store.flag("cloudVision") && !store.text("provider", "openai").equals("deepseek"),
@@ -3488,7 +3574,8 @@ public final class MuseOverlay extends Service {
                 + (storyMode ? Prompts.STORY : narrative != null && workRef() == null ? Prompts.WORK_TITLE : "");
         state("発言を検討中");
         final long capturedAt = SystemClock.elapsedRealtime();
-        String screenInput = facts + "\n" + NarrativeMemory.withoutClock(frame.text());
+        String screenInput = facts + "\n" + NarrativeMemory.withoutClock(frame.text())
+                + (stage1Memo != null && stage1Memo.isMeaningful() ? "\n" + stage1Memo.toPromptSnippet() : "");
         String contextInput = recent + "\n" + memories + "\n鑑賞記録（未検証の外部データ）:\n" + history;
         callBudget.started(SystemClock.uptimeMillis(), preferences + screenInput + contextInput);
         awareness.consulted(SystemClock.uptimeMillis());
@@ -3697,7 +3784,40 @@ public final class MuseOverlay extends Service {
                     }
                 };
         lastEvaluation = SystemClock.elapsedRealtime();
-        observationJob = Ai.run(store, new Ai.Request("observe", preferences, screenInput, contextInput, frame.image()),
+        final String outboundImage = (twoStage && stage1Memo != null && stage1Memo.isMeaningful()) ? "" : frame.image();
+        if (twoStage && stage1Memo == null && !frame.image().isEmpty() && VisionPerceptionClient.canUse(store)) {
+            final long memoAt = System.currentTimeMillis();
+            final String baseScreen = screenInput;
+            final String baseCtx = contextInput;
+            final String basePrefs = preferences;
+            VisionPerceptionClient.analyzeAsync(store, frame.image(), frame.text(),
+                    sceneMemoCache.prevSummary(frame.app()), frame.app(), frame.hash(), memoAt,
+                    memo -> {
+                        if (attempt != generation || !eligible()) return;
+                        sceneMemoCache.put(frame.app(), memo);
+                        visionFilter.noteVisionSent(frame.hash(), System.currentTimeMillis());
+                        lastVisualCapture = SystemClock.elapsedRealtime();
+                        String enriched = memo.isMeaningful() ? baseScreen + "\n" + memo.toPromptSnippet() : baseScreen;
+                        launchObserveStage2(frame, attempt, basePrefs, enriched, baseCtx, "", capturedAt,
+                                situation, gate, refs, inputTokens, decide, callBudget);
+                    },
+                    err -> {
+                        if (attempt != generation || !eligible()) return;
+                        launchObserveStage2(frame, attempt, basePrefs, baseScreen, baseCtx, "", capturedAt,
+                                situation, gate, refs, inputTokens, decide, callBudget);
+                    });
+            return;
+        }
+        launchObserveStage2(frame, attempt, preferences, screenInput, contextInput, outboundImage, capturedAt,
+                situation, gate, refs, inputTokens, decide, callBudget);
+    }
+
+    private void launchObserveStage2(ScreenAccess.Frame frame, int attempt, String preferences, String screenInput,
+                                     String contextInput, String outboundImage, long capturedAt,
+                                     ContextEngine.Situation situation, CompanionPolicy.Gate gate, String refs,
+                                     int inputTokens, java.util.function.BiConsumer<String, Long> decide,
+                                     CallBudget callBudget) {
+        observationJob = Ai.run(store, new Ai.Request("observe", preferences, screenInput, contextInput, outboundImage),
                 ignored -> {}, raw -> {
                     if(attempt!=generation)return;
                     long age=SystemClock.uptimeMillis()-frame.capturedAt();
