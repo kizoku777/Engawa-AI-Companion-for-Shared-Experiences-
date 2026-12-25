@@ -52,8 +52,10 @@ final class VisionEscalationFilter {
                     hue *= 60f;
                     if (hue < 0f) hue += 360f;
                 }
-                int hBin = Math.min(15, (int) (hue / 22.5f));
                 int sBin = Math.min(3, (int) (sat * 4f));
+                // Achromatic pixels (white/gray/black) have undefined hue; collapse them into bin 0
+                // so 1-bit RGB/JPEG noise does not scatter across all 16 hue bins and inflate hsvDist.
+                int hBin = sBin == 0 ? 0 : Math.min(15, (int) (hue / 22.5f));
                 hist[hBin * 4 + sBin] += 1f;
             }
             for (int i = 0; i < 64; i++) hist[i] /= n;
@@ -81,6 +83,7 @@ final class VisionEscalationFilter {
     static final double GRADUAL_RESET_HSV = 0.08;
     static final double GRADUAL_ACCUM_TRIGGER = 0.35;
     static final double PAN_MAX_RESIDUAL = 0.055;
+    static final double STICKY_PAN_MAX_RESIDUAL = 0.060;
     static final double PAN_IMPROVEMENT_RATIO = 0.65;
     static final double PAN_MAX_HSV = 0.24;
     static final double EMA_ALPHA = 0.25;
@@ -232,10 +235,39 @@ final class VisionEscalationFilter {
         boolean sceneCut = hardCut || gradualCut;
 
         // 1D luminance projection shift estimation for pan/scroll suppression.
-        int[] shift = estimateShift1D(prev, curr);
+        Fingerprint base = prev;
+        int[] shift = estimateShift1D(base, curr, 0, curr.h());
         int dx = shift[0];
         int dy = shift[1];
-        double mcResidual = motionCompensatedWeightedResidual(prev, curr, dx, dy);
+        double mcResidual = motionCompensatedWeightedResidual(base, curr, dx, dy);
+
+        boolean fullPan = !sceneCut && (dx != 0 || dy != 0)
+                && mcResidual < PAN_MAX_RESIDUAL
+                && mcResidual < rawDiff * PAN_IMPROVEMENT_RATIO
+                && hsvDist < PAN_MAX_HSV;
+        boolean stickyPan = false;
+        int panDx = dx, panDy = dy;
+        double panResidual = mcResidual;
+        if (!sceneCut && !fullPan && hsvDist < PAN_MAX_HSV) {
+            int bandTop = curr.h() / 6;
+            int bandBottom = curr.h() - bandTop;
+            if (bandBottom - bandTop >= 8) {
+                int[] cShift = estimateShift1D(base, curr, bandTop, bandBottom);
+                int cDx = dx != 0 ? dx : cShift[0];
+                int cDy = cShift[1] != 0 ? cShift[1] : dy;
+                if (cDx != 0 || cDy != 0) {
+                    double[] cStats = bandRawAndMcResidual(base, curr, cDx, cDy, bandTop, bandBottom);
+                    double cRaw = cStats[0];
+                    double cMc = cStats[1];
+                    if (cMc < STICKY_PAN_MAX_RESIDUAL && cMc < cRaw * PAN_IMPROVEMENT_RATIO) {
+                        stickyPan = true;
+                        panDx = cDx;
+                        panDy = cDy;
+                        panResidual = cMc;
+                    }
+                }
+            }
+        }
 
         // Always advance reference frame for smooth sequential tracking.
         prev = curr;
@@ -250,13 +282,10 @@ final class VisionEscalationFilter {
             }
         }
 
-        // Camera pan / scrolling feed check.
-        if (!sceneCut && (dx != 0 || dy != 0)
-                && mcResidual < PAN_MAX_RESIDUAL
-                && mcResidual < rawDiff * PAN_IMPROVEMENT_RATIO
-                && hsvDist < PAN_MAX_HSV) {
+        // Camera pan / scrolling feed check (including sticky-header vertical scroll).
+        if (fullPan || stickyPan) {
             droppedPanScroll++;
-            return new Decision(Action.DROP_PAN_SCROLL, hsvDist, mcResidual, dx, dy, 0L,
+            return new Decision(Action.DROP_PAN_SCROLL, hsvDist, panResidual, panDx, panDy, 0L,
                     scaleCooldown(baseCooldownMs, lowBudget, thermalStatus), "カメラパン/スクロール除外");
         }
 
@@ -311,44 +340,82 @@ final class VisionEscalationFilter {
         return sum / n;
     }
 
-    private int[] estimateShift1D(Fingerprint a, Fingerprint b) {
+    private int[] estimateShift1D(Fingerprint a, Fingerprint b, int yStart, int yEnd) {
         int w = a.w(), h = a.h();
+        int bandY0 = Math.max(0, yStart);
+        int bandY1 = Math.min(h, yEnd);
+        int bandH = Math.max(1, bandY1 - bandY0);
         float[] pxA = new float[w], pxB = new float[w];
-        float[] pyA = new float[h], pyB = new float[h];
-        for (int y = 0; y < h; y++) {
+        float[] pyA = new float[bandH], pyB = new float[bandH];
+        for (int y = bandY0; y < bandY1; y++) {
             int row = y * w;
+            int by = y - bandY0;
             for (int x = 0; x < w; x++) {
                 float va = a.luma()[row + x];
                 float vb = b.luma()[row + x];
                 pxA[x] += va;
                 pxB[x] += vb;
-                pyA[y] += va;
-                pyB[y] += vb;
+                pyA[by] += va;
+                pyB[by] += vb;
             }
         }
-        for (int x = 0; x < w; x++) { pxA[x] /= h; pxB[x] /= h; }
-        for (int y = 0; y < h; y++) { pyA[y] /= w; pyB[y] /= w; }
+        for (int x = 0; x < w; x++) { pxA[x] /= bandH; pxB[x] /= bandH; }
+        for (int by = 0; by < bandH; by++) { pyA[by] /= w; pyB[by] /= w; }
 
         int maxDx = Math.min(MAX_SHIFT_CELLS, w / 3);
-        int maxDy = Math.min(MAX_SHIFT_CELLS, h / 3);
+        int maxDy = Math.min(MAX_SHIFT_CELLS, bandH / 3);
         int bestDx = best1DShift(pxA, pxB, maxDx);
         int bestDy = best1DShift(pyA, pyB, maxDy);
         return new int[]{bestDx, bestDy};
     }
 
-    private static int best1DShift(float[] a, float[] b, int maxShift) {
-        int n = a.length;
+    static int best1DShift(float[] a, float[] b, int maxShift) {
+        double zeroErr = projectionError(a, b, 0);
         int bestS = 0;
-        double bestErr = projectionError(a, b, 0);
+        double bestErr = zeroErr;
         for (int s = -maxShift; s <= maxShift; s++) {
             if (s == 0) continue;
             double err = projectionError(a, b, s);
-            if (err < bestErr * 0.90 && err < bestErr - 0.5) {
+            if (err < bestErr) {
                 bestErr = err;
                 bestS = s;
             }
         }
-        return bestS;
+        return (bestErr < zeroErr * 0.90 && bestErr < zeroErr - 0.5) ? bestS : 0;
+    }
+
+    private static double[] bandRawAndMcResidual(Fingerprint a, Fingerprint b, int dx, int dy,
+                                                 int bandY0, int bandY1) {
+        int w = a.w(), h = a.h();
+        int top = Math.max(0, bandY0);
+        int bottom = Math.min(h, bandY1);
+        int bandH = bottom - top;
+        if (bandH < 4) return new double[]{1.0, 1.0};
+        double rawSum = 0.0;
+        int rawCount = 0;
+        for (int y = top; y < bottom; y++) {
+            int row = y * w;
+            for (int x = 0; x < w; x++) {
+                rawSum += Math.abs(a.luma()[row + x] - b.luma()[row + x]) / 255.0;
+                rawCount++;
+            }
+        }
+        int x0 = Math.max(0, -dx);
+        int x1 = Math.min(w, w - dx);
+        int y0 = Math.max(top, top - dy);
+        int y1 = Math.min(bottom, bottom - dy);
+        if (x1 - x0 < w / 3 || y1 - y0 < bandH / 3) return new double[]{rawSum / Math.max(1, rawCount), 1.0};
+        double mcSum = 0.0;
+        int mcCount = 0;
+        for (int y = y0; y < y1; y++) {
+            int rowA = y * w;
+            int rowB = (y + dy) * w;
+            for (int x = x0; x < x1; x++) {
+                mcSum += Math.abs(a.luma()[rowA + x] - b.luma()[rowB + x + dx]) / 255.0;
+                mcCount++;
+            }
+        }
+        return new double[]{rawSum / Math.max(1, rawCount), mcSum / Math.max(1, mcCount)};
     }
 
     private static double projectionError(float[] a, float[] b, int shift) {
