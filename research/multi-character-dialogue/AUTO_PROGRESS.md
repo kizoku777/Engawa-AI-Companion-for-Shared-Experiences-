@@ -1,6 +1,6 @@
 # AUTO_PROGRESS — 自動進捗（30分ごと）
 
-- 更新JST: 2026-12-26T00:48:11.196+09:00
+- 更新JST: 2026-12-26T01:18:14.274+09:00
 - runId: d73bb3bd6ec7b61975017443c3a1a7b7
 - run_status: running
 - cycle: 1
@@ -14,6 +14,6 @@
 - 失敗: ["A4-E1 GPU T4 OOM/bf16 too slow; L4 allocation hung","CPU trial run 5182502 evaluator failed/timeout","prod run cycle1: research-1 timeout 1h30m, research-fallback-1 worktree provisioning git failure, antigravity evaluator failed, fallback evaluator verified FAIL"]
 - 次の実験: Complete cycle2 CPU replay, then A4-E1 on available L4 (T4 only with float16), A4-E2 runtime integration, screen-loop fix, preference learning, long-term/OSS audits
 - 障害: none
-- freshness: {"live_status_updated_jst":"2026-12-26T00:48:11.196+09:00","latest_artifact_mtime_jst":"2026-12-26T00:17:29.975+09:00","artifact_age_seconds":1841}
+- freshness: {"live_status_updated_jst":"2026-12-26T01:18:14.274+09:00","latest_artifact_mtime_jst":"2026-12-26T00:48:19.162+09:00","artifact_age_seconds":1795}
 - 台帳ソース: GPU_RESOURCE_LEDGER.json / TOKEN_USAGE_LEDGER.json から再計算。
 - 注: 実測不能項目はUNKNOWN。自動生成（engawa-auto-report、古いstateコピーを廃止）。
