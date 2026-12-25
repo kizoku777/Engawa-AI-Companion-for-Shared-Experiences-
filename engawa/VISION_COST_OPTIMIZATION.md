@@ -28,7 +28,8 @@
 | `36de4dbe` | **画面処理最適化 Phase 1:** OCR/VLM 解像度分離＋パッチ整合 WebP Q75、`VisionEscalationFilter`、`SceneMemo` / `SceneMemoCache`、`VisionPerceptionClient`、`Keys.saveScoped`/`readScoped`、`ApiUsage` 単価表追加、設定ダイアログ、`OverlayTest` 修復 | [CI #51748447125](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/51748447125) **全 4 ジョブ成功（オールグリーン）** |
 | `7c98652a` | **画面処理最適化 Phase 2:** ①v3 既定パス（`AutonomyHost`）へのフィルタ＆2 段視覚分離の接続、②Text-First ルーティング＋新規テキスト差分圧縮（`ScreenTextCompressor`）、③API タブでの画面コスト割合・キャッシュ率警告・節約統計の可視化、④本ドキュメント作成 | [CI #51751555868](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/51751555868) **全 4 ジョブ成功** |
 | `c3527e23` | **軽快デフォルト＋予算ガード分離:** 標準テンポを静止待ち `1.0s` / 観察下限 `10s` / 最短発言 `12s` / 予算ガード ON へ刷新（ターボモードは `0.65s` / `6s` / 上限バイパスのまま維持） | ローカル全検証・CI 確認対象 |
-| （本コミット） | **画面処理最適化 Phase 3（P2 完了）:** `VisionCompositeBuilder` による適応的 2×2 グリッド結合（アクション・動画で同トークン代 4 倍時間文脈）＋OCR 低信頼度領域のオンデマンド ROI 拡大（DeepSeek は `Full+ZOOM` 1 枚合成、Qwen 等は小 ROI 別添）、設定トグル・API タブ統計 | ローカル全検証・CI で検証 |
+| `688c8550` | **画面処理最適化 Phase 3（P2 完了）:** `VisionCompositeBuilder` による適応的 2×2 グリッド結合（アクション・動画で同トークン代 4 倍時間文脈）＋OCR 低信頼度領域のオンデマンド ROI 拡大（DeepSeek は `Full+ZOOM` 1 枚合成、Qwen 等は小 ROI 別添）、設定トグル・API タブ統計 | ローカル全検証・CI 確認対象 |
+| （本コミット） | **画面処理最適化 Phase 3 仕上げ:** ①`Full+ZOOM` 合成時の ROI アスペクト比維持（`fitCenteredRect` 中央レターボックス）、②通常モード（10 秒間隔）でゲーム・動画の 2×2 グリッドが発火するよう許容スパン `45s` 対応、③`ChatPanel` の細部質問（`isDetailQuery`）から `userDetailQuery`＋上下方向 ROI 連動を配線 | ローカル全検証・CI で検証 |
 
 ---
 

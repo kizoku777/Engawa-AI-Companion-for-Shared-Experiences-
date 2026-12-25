@@ -34,8 +34,22 @@ final class VisionCompositeBuilder {
     static final int RING_CAPACITY = 4;
     static final int THUMB_MAX_EDGE = 384;
     static final long GRID_MAX_SPAN_MS = 12_000L;
+    static final long GRID_NORMAL_VISUAL_SPAN_MS = 45_000L;
     static final int GRID_MIN_HAMMING = 3;
     static final double GRID_MIN_MOTION = 0.08;
+
+    private static final List<String> VIDEO_PACKAGE_HINTS = List.of(
+            "youtube", "netflix", "twitch", "nicovideo", "bilibili", "primevideo"
+    );
+    private static final List<String> DETAIL_QUERY_KEYWORDS = List.of(
+            "なんて書い", "何て書い", "書いてある", "文字", "読め", "読んで",
+            "数字", "数値", "字幕", "左上", "右上", "左下", "右下",
+            "hp", "mp", "スコア", "拡大", "ズーム", "細かい", "小さい",
+            "read text", "zoom", "what does it say"
+    );
+    private static final List<String> TOP_HUD_KEYWORDS = List.of(
+            "左上", "右上", "上部", "上の方", "hp", "mp", "スコア", "ステータス", "体力", "hud"
+    );
 
     static final float ROI_LOW_OCR_CONF = 0.65f;
     static final double ROI_MIN_BAND_DIFF = 0.08;
@@ -97,10 +111,52 @@ final class VisionCompositeBuilder {
                 && profile != VisionImageEncoder.Profile.GEMINI_LOW;
     }
 
+    static long maxGridSpanMs(String pkg, String activity) {
+        if ("ゲーム".equals(activity) || "動画".equals(activity)) return GRID_NORMAL_VISUAL_SPAN_MS;
+        if (pkg != null && !pkg.isBlank()) {
+            String lower = pkg.toLowerCase(java.util.Locale.ROOT);
+            for (String hint : VIDEO_PACKAGE_HINTS) {
+                if (lower.contains(hint)) return GRID_NORMAL_VISUAL_SPAN_MS;
+            }
+        }
+        return GRID_MAX_SPAN_MS;
+    }
+
+    static boolean isDetailQuery(String userMessage) {
+        if (userMessage == null || userMessage.isBlank()) return false;
+        String lower = userMessage.toLowerCase(java.util.Locale.ROOT);
+        for (String kw : DETAIL_QUERY_KEYWORDS) {
+            if (lower.contains(kw)) return true;
+        }
+        return false;
+    }
+
+    static boolean prefersTopHudBand(String userMessage) {
+        if (userMessage == null || userMessage.isBlank()) return false;
+        String lower = userMessage.toLowerCase(java.util.Locale.ROOT);
+        for (String kw : TOP_HUD_KEYWORDS) {
+            if (lower.contains(kw)) return true;
+        }
+        return false;
+    }
+
+    /** Aspect-ratio-preserving centered fit of (srcW x srcH) inside (boxLeft, boxTop, boxW, boxH). */
+    static int[] fitCenteredRect(int srcW, int srcH, int boxLeft, int boxTop, int boxW, int boxH) {
+        if (srcW <= 0 || srcH <= 0 || boxW <= 0 || boxH <= 0) {
+            return new int[]{boxLeft, boxTop, boxLeft, boxTop};
+        }
+        double scale = Math.min((double) boxW / srcW, (double) boxH / srcH);
+        int drawW = Math.max(1, Math.min(boxW, (int) Math.round(srcW * scale)));
+        int drawH = Math.max(1, Math.min(boxH, (int) Math.round(srcH * scale)));
+        int l = boxLeft + (boxW - drawW) / 2;
+        int t = boxTop + (boxH - drawH) / 2;
+        return new int[]{l, t, l + drawW, t + drawH};
+    }
+
     static boolean shouldUse2x2Grid(boolean enabled, String pkg, String activity,
                                     int bufferedFrames, long spanMs, double motionScore) {
         if (!enabled || bufferedFrames < RING_CAPACITY) return false;
-        if (spanMs <= 0L || spanMs > GRID_MAX_SPAN_MS) return false;
+        if (spanMs <= 0L || spanMs > maxGridSpanMs(pkg, activity)) return false;
         if (ScreenTextCompressor.isTextFirstPackage(pkg)) return false;
         if ("読書".equals(activity) || "勉強".equals(activity)) return false;
         return "ゲーム".equals(activity) || "動画".equals(activity) || motionScore >= GRID_MIN_MOTION;
@@ -108,6 +164,12 @@ final class VisionCompositeBuilder {
 
     static RoiBox selectLowConfidenceRoi(int frameW, int frameH, List<ScreenAccess.OcrLine> ocrLines,
                                          double hudDiff, double subtitleDiff, boolean userDetailQuery) {
+        return selectLowConfidenceRoi(frameW, frameH, ocrLines, hudDiff, subtitleDiff, userDetailQuery, "");
+    }
+
+    static RoiBox selectLowConfidenceRoi(int frameW, int frameH, List<ScreenAccess.OcrLine> ocrLines,
+                                         double hudDiff, double subtitleDiff,
+                                         boolean userDetailQuery, String userQueryText) {
         if (frameW < ROI_MIN_W || frameH < 120) return null;
 
         // 1) Explicit union of low-confidence ML Kit OCR lines.
@@ -151,22 +213,22 @@ final class VisionCompositeBuilder {
             }
         }
 
-        // 2) Subtitle band changed significantly with no OCR text detected there (e.g., decorative font).
+        // 2) Explicit directional user detail query (e.g., "左上のHPいくつ？") before heuristic fallback.
+        if (userDetailQuery && prefersTopHudBand(userQueryText)) {
+            return topHudBand(frameW, frameH, "詳細要求(HUD)");
+        }
+
+        // 3) Subtitle band changed significantly with no OCR text detected there (e.g., decorative font).
         if (subtitleDiff >= ROI_MIN_BAND_DIFF && !hasOcrInBand(ocrLines, (int) (frameH * 0.72), frameH)) {
             return subtitleBand(frameW, frameH, "字幕帯");
         }
 
-        // 3) Top HUD band changed significantly with no OCR text detected there.
+        // 4) Top HUD band changed significantly with no OCR text detected there.
         if (hudDiff >= ROI_MIN_BAND_DIFF && !hasOcrInBand(ocrLines, 0, (int) (frameH * 0.22))) {
-            return new RoiBox(
-                    clamp((int) Math.round(frameW * 0.02), 0, frameW),
-                    clamp((int) Math.round(frameH * 0.02), 0, frameH),
-                    clamp((int) Math.round(frameW * 0.98), 0, frameW),
-                    clamp((int) Math.round(frameH * 0.24), 0, frameH),
-                    "HUD帯");
+            return topHudBand(frameW, frameH, "HUD帯");
         }
 
-        // 4) Explicit user request asking about fine detail text.
+        // 5) Explicit user request asking about fine detail text (defaults to subtitle band).
         if (userDetailQuery) {
             return subtitleBand(frameW, frameH, "詳細要求");
         }
@@ -177,8 +239,17 @@ final class VisionCompositeBuilder {
                            int frameW, int frameH, List<ScreenAccess.OcrLine> ocrLines,
                            double hudDiff, double subtitleDiff, int bufferedFrames, long spanMs,
                            double motionScore, boolean userDetailQuery) {
+        return decidePlan(gridEnabled, roiEnabled, pkg, activity, frameW, frameH, ocrLines,
+                hudDiff, subtitleDiff, bufferedFrames, spanMs, motionScore, userDetailQuery, "");
+    }
+
+    static Plan decidePlan(boolean gridEnabled, boolean roiEnabled, String pkg, String activity,
+                           int frameW, int frameH, List<ScreenAccess.OcrLine> ocrLines,
+                           double hudDiff, double subtitleDiff, int bufferedFrames, long spanMs,
+                           double motionScore, boolean userDetailQuery, String userQueryText) {
         if (roiEnabled) {
-            RoiBox roi = selectLowConfidenceRoi(frameW, frameH, ocrLines, hudDiff, subtitleDiff, userDetailQuery);
+            RoiBox roi = selectLowConfidenceRoi(frameW, frameH, ocrLines, hudDiff, subtitleDiff,
+                    userDetailQuery, userQueryText);
             if (roi != null) {
                 return new Plan(CaptureMode.FULL_PLUS_ROI, roi,
                         "[下部ZOOM領域あり: " + roi.label() + "]", "OCR補完ROI(" + roi.label() + ")");
@@ -319,22 +390,31 @@ final class VisionCompositeBuilder {
                                                          VisionImageEncoder.Profile profile) {
         if (fullSrc == null || fullSrc.isRecycled() || roi == null) return null;
         int fw = fullSrc.getWidth(), fh = fullSrc.getHeight();
+        VisionImageEncoder.TargetSize base = VisionImageEncoder.computeSize(fw, fh, profile);
         VisionImageEncoder.TargetSize target = computeFullPlusRoiSize(fw, fh, roi, profile);
         int outW = target.width();
         int outH = target.height();
-        int roiStripH = Math.max(48, Math.min(outH / 3, (int) Math.round(outH * 0.28)));
-        int topH = outH - roiStripH;
+        int topH = Math.max(48, Math.min(base.height(), outH - 48));
+        int roiStripH = outH - topH;
 
         Bitmap out = Bitmap.createBitmap(outW, outH, Bitmap.Config.ARGB_8888);
         try {
             Canvas canvas = new Canvas(out);
             canvas.drawColor(Color.BLACK);
             Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG);
-            canvas.drawBitmap(fullSrc, null, new Rect(0, 0, outW, topH), paint);
+            int[] topFitted = fitCenteredRect(fw, fh, 0, 0, outW, topH);
+            canvas.drawBitmap(fullSrc, null, new Rect(topFitted[0], topFitted[1], topFitted[2], topFitted[3]), paint);
+
+            // Dark matte bottom strip + aspect-ratio-preserving centered ROI (never stretched horizontally).
+            Paint matte = new Paint();
+            matte.setColor(0xFF111111);
+            canvas.drawRect(0, topH, outW, outH, matte);
             Rect srcRoi = new Rect(clamp(roi.left(), 0, fw), clamp(roi.top(), 0, fh),
                     clamp(roi.right(), 0, fw), clamp(roi.bottom(), 0, fh));
-            if (srcRoi.width() > 0 && srcRoi.height() > 0) {
-                canvas.drawBitmap(fullSrc, srcRoi, new Rect(0, topH, outW, outH), paint);
+            if (srcRoi.width() > 0 && srcRoi.height() > 0 && roiStripH > 4) {
+                int[] roiFitted = fitCenteredRect(srcRoi.width(), srcRoi.height(), 0, topH + 2, outW, roiStripH - 2);
+                canvas.drawBitmap(fullSrc, srcRoi,
+                        new Rect(roiFitted[0], roiFitted[1], roiFitted[2], roiFitted[3]), paint);
             }
             Paint divider = new Paint();
             divider.setColor(Color.BLACK);
@@ -418,6 +498,15 @@ final class VisionCompositeBuilder {
                 clamp((int) Math.round(frameH * 0.72), 0, frameH),
                 clamp((int) Math.round(frameW * 0.95), 0, frameW),
                 clamp((int) Math.round(frameH * 0.98), 0, frameH),
+                label);
+    }
+
+    private static RoiBox topHudBand(int frameW, int frameH, String label) {
+        return new RoiBox(
+                clamp((int) Math.round(frameW * 0.02), 0, frameW),
+                clamp((int) Math.round(frameH * 0.02), 0, frameH),
+                clamp((int) Math.round(frameW * 0.98), 0, frameW),
+                clamp((int) Math.round(frameH * 0.24), 0, frameH),
                 label);
     }
 

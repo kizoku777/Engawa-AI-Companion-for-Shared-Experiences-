@@ -404,6 +404,11 @@ public final class ScreenAccess extends AccessibilityService {
     }
 
     void capture(boolean includeImage, Consumer<Frame> success, Consumer<String> failure) {
+        capture(includeImage, false, "", success, failure);
+    }
+
+    void capture(boolean includeImage, boolean userDetailQuery, String userQueryText,
+                 Consumer<Frame> success, Consumer<String> failure) {
         Target target = target();
         if (target == null) {
             failure.accept("画面参照には Android 14 以降と観察できるアプリの画面が必要です");
@@ -516,7 +521,7 @@ public final class ScreenAccess extends AccessibilityService {
                 if (reuseOcr) {
                     ocrSkipsInRow++;
                     var comp = encodeAndRecycleScaled(scaled, scaledConsumed, includeImage, target.app(),
-                            lastOcrLines, stats, localChange);
+                            lastOcrLines, stats, localChange, userDetailQuery, userQueryText);
                     completeFrame(started, timeout, target, structure, lastOcrText, lastOcrLower, hash,
                             comp.imageDataUri(), stats, grid, lastOcrLines, true, fingerprint,
                             comp.promptHint(), comp.roiDataUri(), success, failure);
@@ -526,7 +531,7 @@ public final class ScreenAccess extends AccessibilityService {
                 Runnable textFallback = () -> {
                     haveOcrCache = false;
                     var comp = encodeAndRecycleScaled(scaled, scaledConsumed, includeImage, target.app(),
-                            List.of(), stats, localChange);
+                            List.of(), stats, localChange, userDetailQuery, userQueryText);
                     completeFrame(started, timeout, target, structure, "", null, hash,
                             comp.imageDataUri(), stats, grid, List.of(), false, fingerprint,
                             comp.promptHint(), comp.roiDataUri(), success, failure);
@@ -572,7 +577,7 @@ public final class ScreenAccess extends AccessibilityService {
                             lastOcrSignature = null;
                         }
                         var comp = encodeAndRecycleScaled(scaled, scaledConsumed, includeImage, target.app(),
-                                ocrSnapshot, stats, localChange);
+                                ocrSnapshot, stats, localChange, userDetailQuery, userQueryText);
                         completeFrame(started, timeout, target, structure, recognized, lower, hash,
                                 comp.imageDataUri(), stats, grid, ocrSnapshot, false, fingerprint,
                                 comp.promptHint(), comp.roiDataUri(), success, failure);
@@ -581,7 +586,7 @@ public final class ScreenAccess extends AccessibilityService {
                     main.removeCallbacks(textFallback);
                     haveOcrCache = false;
                     var comp = encodeAndRecycleScaled(scaled, scaledConsumed, includeImage, target.app(),
-                            List.of(), stats, localChange);
+                            List.of(), stats, localChange, userDetailQuery, userQueryText);
                     completeFrame(started, timeout, target, structure, "", null, hash,
                             comp.imageDataUri(), stats, grid, List.of(), false, fingerprint,
                             comp.promptHint(), comp.roiDataUri(), success, failure);
@@ -705,7 +710,8 @@ public final class ScreenAccess extends AccessibilityService {
      */
     private VisionCompositeBuilder.CompositeResult encodeAndRecycleScaled(
             Bitmap scaled, boolean[] consumed, boolean includeImage, String app,
-            List<OcrLine> ocrLines, VisualStats.Stats stats, ScreenChangeAnalyzer.Change localChange) {
+            List<OcrLine> ocrLines, VisualStats.Stats stats, ScreenChangeAnalyzer.Change localChange,
+            boolean userDetailQuery, String userQueryText) {
         if (consumed[0]) return VisionCompositeBuilder.CompositeResult.EMPTY;
         consumed[0] = true;
         try {
@@ -726,7 +732,7 @@ public final class ScreenAccess extends AccessibilityService {
 
             VisionCompositeBuilder.Plan plan = VisionCompositeBuilder.decidePlan(
                     gridOn, roiOn, app, activity, scaled.getWidth(), scaled.getHeight(),
-                    ocrLines, hudDiff, subDiff, count, span, motion, false);
+                    ocrLines, hudDiff, subDiff, count, span, motion, userDetailQuery, userQueryText);
 
             if (plan.mode() == VisionCompositeBuilder.CaptureMode.FULL_PLUS_ROI && plan.roi() != null) {
                 if (twoStage && VisionCompositeBuilder.shouldUseStandaloneRoi(profile)) {

@@ -353,20 +353,50 @@ public class ScreenVisionOptimizationTest {
     // ---- VisionCompositeBuilder (P2) ----
 
     @Test public void composite2x2GridActivatesOnlyForActiveVisualApps() {
-        // Active game with 4 frames inside 12s -> true
+        // Active game / video allow normal-mode 45s span (matching 10s default cadence)
         assertTrue(VisionCompositeBuilder.shouldUse2x2Grid(true, "com.example.action", "ゲーム", 4, 8_000L, 0.05));
-        // Video with 4 frames inside 12s -> true
-        assertTrue(VisionCompositeBuilder.shouldUse2x2Grid(true, "com.google.android.youtube", "動画", 4, 6_000L, 0.02));
-        // High motion regardless of generic app -> true
-        assertTrue(VisionCompositeBuilder.shouldUse2x2Grid(true, "com.example.app", "自動", 4, 5_000L, 0.12));
+        assertTrue(VisionCompositeBuilder.shouldUse2x2Grid(true, "com.example.action", "ゲーム", 4, 30_000L, 0.05));
+        assertFalse(VisionCompositeBuilder.shouldUse2x2Grid(true, "com.example.action", "ゲーム", 4, 50_000L, 0.05));
+        assertTrue(VisionCompositeBuilder.shouldUse2x2Grid(true, "com.google.android.youtube", "動画", 4, 30_000L, 0.02));
+        // Generic app high-motion burst keeps 12s span limit
+        assertTrue(VisionCompositeBuilder.shouldUse2x2Grid(true, "com.example.app", "自動", 4, 10_000L, 0.12));
+        assertFalse(VisionCompositeBuilder.shouldUse2x2Grid(true, "com.example.app", "自動", 4, 15_000L, 0.12));
 
-        // Disabled / <4 frames / stale span / text-first apps -> false
+        // Disabled / <4 frames / text-first apps -> false
         assertFalse(VisionCompositeBuilder.shouldUse2x2Grid(false, "com.example.action", "ゲーム", 4, 6_000L, 0.15));
         assertFalse(VisionCompositeBuilder.shouldUse2x2Grid(true, "com.example.action", "ゲーム", 3, 6_000L, 0.15));
-        assertFalse(VisionCompositeBuilder.shouldUse2x2Grid(true, "com.example.action", "ゲーム", 4, 15_000L, 0.15));
         assertFalse(VisionCompositeBuilder.shouldUse2x2Grid(true, "com.twitter.android", "SNS", 4, 6_000L, 0.20));
         assertFalse(VisionCompositeBuilder.shouldUse2x2Grid(true, "com.android.chrome", "読書", 4, 6_000L, 0.20));
         assertFalse(VisionCompositeBuilder.shouldUse2x2Grid(true, "com.example.study", "勉強", 4, 6_000L, 0.20));
+    }
+
+    @Test public void compositeAspectFitAndDirectionalDetailQueriesWork() {
+        // 180x120 HUD box inside 756x120 strip stays 180x120 centered horizontally (never stretched to 756)
+        int[] fitted = VisionCompositeBuilder.fitCenteredRect(180, 120, 0, 10, 756, 120);
+        assertEquals(288, fitted[0]);
+        assertEquals(10, fitted[1]);
+        assertEquals(468, fitted[2]);
+        assertEquals(130, fitted[3]);
+
+        // Detail query detection
+        assertTrue(VisionCompositeBuilder.isDetailQuery("左上のHPいくつ？"));
+        assertTrue(VisionCompositeBuilder.isDetailQuery("下の字幕なんて書いてある？"));
+        assertTrue(VisionCompositeBuilder.isDetailQuery("Zoom in and read text"));
+        assertFalse(VisionCompositeBuilder.isDetailQuery("こんにちは"));
+        assertFalse(VisionCompositeBuilder.isDetailQuery("おもしろいね"));
+
+        // Directional ROI targeting
+        var hudQuery = VisionCompositeBuilder.selectLowConfidenceRoi(
+                1280, 720, List.of(), 0.0, 0.0, true, "左上のHPいくつ？");
+        assertNotNull(hudQuery);
+        assertEquals("詳細要求(HUD)", hudQuery.label());
+        assertTrue(hudQuery.top() < 100);
+
+        var subQuery = VisionCompositeBuilder.selectLowConfidenceRoi(
+                1280, 720, List.of(), 0.0, 0.0, true, "下の字幕なんて書いてある？");
+        assertNotNull(subQuery);
+        assertEquals("詳細要求", subQuery.label());
+        assertTrue(subQuery.top() > 450);
     }
 
     @Test public void compositeRoiSelectionPlanPriorityAndProviderSizing() throws Exception {

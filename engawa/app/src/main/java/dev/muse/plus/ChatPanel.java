@@ -209,7 +209,8 @@ final class ChatPanel {
     private void capture(ScreenAccess access,boolean vision,String message,int attempt,int tries){
         if(attempt!=generation)return;
         if(access!=ScreenAccess.active || response!=null && !store.flag("observe")){reply("画面参照を停止しました",false);return;}
-        access.capture(vision, frame -> {
+        boolean detailQuery = vision && VisionCompositeBuilder.isDetailQuery(message);
+        access.capture(vision, detailQuery, message, frame -> {
             if (attempt == generation) request(message, frame, attempt);
         }, error -> {
             if(attempt!=generation)return;
@@ -267,7 +268,9 @@ final class ChatPanel {
         addLine("あなた", message);
         pending = addLine(name(), "考え中…");
         status.setText(label() + " · 考え中");
-        job = Ai.run(store, new Ai.Request("chat", message, frame == null ? "" : frame.text(),
+        String screenText = frame == null ? ""
+                : (frame.visionHint().isEmpty() ? frame.text() : frame.visionHint() + "\n" + frame.text());
+        job = Ai.run(store, new Ai.Request("chat", message, screenText,
                         context, frame == null ? "" : frame.image()),
                 partial -> {
                     if (attempt != generation) return;
