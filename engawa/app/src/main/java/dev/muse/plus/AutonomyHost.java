@@ -1029,4 +1029,37 @@ final class AutonomyHost {
         try { done.await(60, TimeUnit.SECONDS); } catch (InterruptedException stop) { Thread.currentThread().interrupt(); }
         return answer.get();
     }
+
+    /**
+     * Debug-only default-OFF multi-character dialogue prototype entry point.
+     * Existing observation/decision/budget paths are untouched; callers must explicitly invoke this
+     * factory only in developer mode. Returns null unless MultiCharacterFlags is enabled in a debug build.
+     */
+    static dev.engawa.dialogue.MultiCharacterDialogueController multiCharacterPrototype(Store store, SpeechOutput output) {
+        if (output == null || !MultiCharacterFlags.enabled(store)) return null;
+        dev.engawa.dialogue.SpeechOutputAdapter adapter = new dev.engawa.dialogue.SpeechOutputAdapter() {
+            @Override public void present(dev.engawa.dialogue.DialogueEvent event) {
+                output.speak(event.text(), false, () -> {});
+            }
+            @Override public void cancelGeneration(long generationId) { output.stop(); }
+            @Override public void cancelAll() { output.stop(); }
+        };
+        return new dev.engawa.dialogue.MultiCharacterDialogueController(adapter);
+    }
+
+    /**
+     * Debug-only default-OFF A3 stateful multi-character session entry point. Shares the same
+     * AutonomyHost ownership gate and SpeechOutputAdapter; returns null unless the debug flag is enabled.
+     */
+    static dev.engawa.dialogue.A3ContinuousDialogueSession multiCharacterA3Session(Store store, SpeechOutput output, String personaA, String personaB) {
+        if (output == null || !MultiCharacterFlags.enabled(store)) return null;
+        dev.engawa.dialogue.SpeechOutputAdapter adapter = new dev.engawa.dialogue.SpeechOutputAdapter() {
+            @Override public void present(dev.engawa.dialogue.DialogueEvent event) {
+                output.speak(event.text(), false, () -> {});
+            }
+            @Override public void cancelGeneration(long generationId) { output.stop(); }
+            @Override public void cancelAll() { output.stop(); }
+        };
+        return new dev.engawa.dialogue.MultiCharacterDialogueController(adapter).a3Session(personaA, personaB);
+    }
 }
