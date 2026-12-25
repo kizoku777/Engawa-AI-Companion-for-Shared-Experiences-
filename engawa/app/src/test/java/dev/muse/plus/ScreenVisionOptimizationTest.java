@@ -182,6 +182,100 @@ public class ScreenVisionOptimizationTest {
         assertEquals("1時間予算上限", d.reason());
     }
 
+    private static int[] stickyHeaderArticleFrame(int w, int h, int scrollY) {
+        int[] px = new int[w * h];
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                int r, g, b;
+                if (y < 6 || y >= h - 5) {
+                    // Fixed sticky header & footer bars
+                    r = 35; g = 45; b = 65;
+                } else {
+                    int sy = y + scrollY;
+                    boolean band = (sy % 6 == 1 || sy % 6 == 2);
+                    boolean thick = (sy % 18 == 7 || sy % 18 == 8);
+                    if (thick && x >= 6 && x < 42) { r = 30; g = 32; b = 36; }
+                    else if (band && x >= 6 && x < 54 && (x % 9 != 0)) { r = 90; g = 92; b = 95; }
+                    else { r = 248; g = 248; b = 250; }
+                }
+                px[y * w + x] = (0xFF << 24) | (r << 16) | (g << 8) | b;
+            }
+        }
+        return px;
+    }
+
+    @Test public void filterAchromaticNoiseDoesNotInflateHsvDist() {
+        int w = 64, h = 36;
+        int[] a = new int[w * h];
+        int[] b = new int[w * h];
+        for (int i = 0; i < w * h; i++) {
+            // 1-bit RGB tint flips across white/gray pixels (reddish vs bluish vs greenish)
+            int base = (i % 7 == 0) ? 180 : 246;
+            a[i] = (0xFF << 24) | ((base + 2) << 16) | (base << 8) | (base - 2);
+            b[i] = (0xFF << 24) | ((base - 2) << 16) | (base << 8) | (base + 2);
+        }
+        var fa = VisionEscalationFilter.Fingerprint.fromArgb(a, w, h, 0x100L);
+        var fb = VisionEscalationFilter.Fingerprint.fromArgb(b, w, h, 0x200L);
+        double dist = VisionEscalationFilter.bhattacharyyaDistance(fa.hsvHist64(), fb.hsvHist64());
+        assertTrue("Expected achromatic 1-bit noise hsvDist < 0.05, got " + dist, dist < 0.05);
+    }
+
+    @Test public void filterSuppressesVerticalScrollWithStickyHeader() {
+        VisionEscalationFilter filter = new VisionEscalationFilter(100);
+        int w = 64, h = 36;
+        var f1 = VisionEscalationFilter.Fingerprint.fromArgb(stickyHeaderArticleFrame(w, h, 0), w, h, 0x1111L);
+        assertEquals(VisionEscalationFilter.Action.ALLOW_VISION,
+                filter.evaluate("com.android.chrome", f1, 1_000L, 0).action());
+        filter.noteVisionSent(0x1111L, 1_000L);
+
+        var f2 = VisionEscalationFilter.Fingerprint.fromArgb(stickyHeaderArticleFrame(w, h, 3), w, h, 0x99999999L);
+        var d2 = filter.evaluate("com.android.chrome", f2, 12_000L, 0);
+        assertEquals(VisionEscalationFilter.Action.DROP_PAN_SCROLL, d2.action());
+        assertNotEquals(0, d2.shiftY());
+    }
+
+    @Test public void filterBestShiftFindsGlobalMinimumNotFirstLocal() {
+        int n = 48;
+        float[] a = new float[n];
+        float[] b = new float[n];
+        // Peak at index 18 in a, true shift is +4 (peak at 22 in b), with a smaller bump at 12 (-6)
+        for (int i = 0; i < n; i++) {
+            a[i] = 200f;
+            if (i >= 16 && i <= 20) a[i] = 60f;
+            if (i >= 10 && i <= 11) a[i] = 140f;
+            int src = i - 4;
+            b[i] = (src >= 0 && src < n) ? a[src] : 200f;
+        }
+        int best = VisionEscalationFilter.best1DShift(a, b, 12);
+        assertEquals(4, best);
+    }
+
+    @Test public void filterAllowsGenuineContentChangeOnSameWhiteBackground() {
+        VisionEscalationFilter filter = new VisionEscalationFilter(100);
+        int w = 64, h = 36;
+        int[] page1 = new int[w * h];
+        int[] page2 = new int[w * h];
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                // Page 1: dark block on left, bright blue card on top-right
+                boolean p1dark = (y >= 8 && y < 28 && x >= 4 && x < 28);
+                page1[y * w + x] = p1dark ? 0xFF203050 : 0xFFFAFAFA;
+                // Page 2: completely different layout (dark block on right, red/amber banner on bottom)
+                boolean p2dark = (y >= 8 && y < 28 && x >= 36 && x < 60);
+                boolean p2banner = (y >= 22 && y < 32 && x >= 6 && x < 58);
+                page2[y * w + x] = p2banner ? 0xFFE05020 : (p2dark ? 0xFF203050 : 0xFFFAFAFA);
+            }
+        }
+        var f1 = VisionEscalationFilter.Fingerprint.fromArgb(page1, w, h, 0xAAAA1111L);
+        assertEquals(VisionEscalationFilter.Action.ALLOW_VISION,
+                filter.evaluate("com.android.chrome", f1, 1_000L, 0).action());
+        filter.noteVisionSent(0xAAAA1111L, 1_000L);
+
+        var f2 = VisionEscalationFilter.Fingerprint.fromArgb(page2, w, h, 0x5555EEEEFFFF0000L);
+        var d2 = filter.evaluate("com.android.chrome", f2, 12_000L, 0);
+        assertEquals(VisionEscalationFilter.Action.ALLOW_VISION, d2.action());
+    }
+
     // ---- SceneMemo & SceneMemoCache ----
 
     @Test public void sceneMemoParsesFencedAndMalformedJsonSafely() {
