@@ -947,7 +947,11 @@ final class AutonomyHost {
                 } catch (RuntimeException ignored) {}
                 var currentSeen = current;
                 String screenHeader = currentSeen != null && currentSeen.permitted()
-                        ? TurboMode.buildScreenPriorityHeader(currentSeen.screenText(), currentSeen.subtitle()) : "";
+                        ? TurboMode.buildScreenPriorityHeader(
+                                ScreenTextCompressor.compressStateless(currentSeen.screenText(),
+                                        ScreenTextCompressor.DEFAULT_MAX_DELTA_CHARS),
+                                currentSeen.subtitle())
+                        : "";
                 String prompt = (screenHeader.isEmpty() ? "" : screenHeader + "\n")
                         + AutonomyBridge.canonical(context) + predictionNote
                         + (memoryNote == null || memoryNote.isBlank() ? "" : "\n参考記憶（今の画面と関係がある時のみ軽く触れる）:\n" + memoryNote)

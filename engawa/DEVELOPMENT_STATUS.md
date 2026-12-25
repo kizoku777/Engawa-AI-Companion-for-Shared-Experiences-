@@ -1,6 +1,14 @@
-# Engawa 開発状況（2026-12-21 JST）
+# Engawa 開発状況（2026-12-25 JST）
 
-**2026-12-21 JST：Phase 19 まで main 統合済み**（PR [#29](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/29)・[#33](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/33)、製品統合基点 [`38c044b`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/38c044baf6055791f667dd92d2d71b284ea43e3b)）。第一段階の実装と固定代理評価は到達。Issue [#26](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/26) の実機・人間による受入は未完了。公開凍結・実験機能の既定 OFF / LEGACY・DISTILLED 未解禁は維持。
+**2026-12-25 JST：Phase 19・実機 UX・ハイブリッド 2.5D リグ・画面処理コスト最適化（Phase 1・2）を `main` 統合済み**（製品統合基点 [`38c044b`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/38c044baf6055791f667dd92d2d71b284ea43e3b)、公開プレビュー `v0.6.0-preview` / `v0.5.1-preview`）。文章生成・感情制御はほぼ完成に近いと判断されているため変更せず、API 使用量の約 85% を占める画面処理を重点最適化しています。詳細は [**画面処理 API コスト最適化 実装・引き継ぎガイド**](VISION_COST_OPTIMIZATION.md) を参照してください。
+
+## 2026-12-25 の `main` 統合
+
+| コミット | 内容 | 状況 |
+| --- | --- | --- |
+| `d02b7b56` | PR #38 を保持したうえで UX（ダブルタップ即時コメント・ターボモード・画面話題優先・長文吹き出しスクロール）・ハイブリッド 2.5D リグ（`itako_hybrid_rig`）・端末内限定 PSD/ZIP 立ち絵読込を統合 | 統合済み |
+| `36de4dbe` | 画面処理最適化 Phase 1（OCR/VLM 解像度分離＋パッチ整合 WebP Q75、`VisionEscalationFilter`、`SceneMemo` / `SceneMemoCache`、`VisionPerceptionClient`、`OverlayTest` 修復） | [CI #51748447125](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/51748447125) 全 4 ジョブ成功 |
+| 最新統合 | 画面処理最適化 Phase 2（v3 既定パス `AutonomyHost` 接続、`ScreenTextCompressor` による Text-First＋差分圧縮、API タブの節約実績・キャッシュ率 `<80%` 警告、[引き継ぎガイド](VISION_COST_OPTIMIZATION.md)） | ローカル全検証・CI 確認対象 |
 
 ## 2026-12-22 の変更と開発中の機能
 

@@ -266,4 +266,72 @@ public class ScreenVisionOptimizationTest {
         assertEquals(ApiUsage.GPT6_LUNA, ApiUsage.price("gpt-6-luna", offPeakUtc));
         assertEquals(ApiUsage.FLASH_PEAK, ApiUsage.price("unknown-model-xyz", offPeakUtc));
     }
+
+    // ---- ScreenTextCompressor ----
+
+    @Test public void textFirstRoutingSkipsTextAppsAndKeepsVisualOrLowOcrCases() {
+        ScreenTextCompressor tc = new ScreenTextCompressor();
+        String richPost = "今日はとても天気が良くて、公園で散歩していたら猫に出会いました。写真を撮ろうとしたらすぐに逃げてしまいました。";
+
+        // X/SNS with rich text and good OCR confidence -> skip image
+        var xSkip = tc.decideVisionRouting(true, "com.twitter.android", "SNS", richPost, 0.90f, false);
+        assertTrue(xSkip.skipImage());
+
+        // Chrome reading article with healthy OCR -> skip image
+        var webSkip = tc.decideVisionRouting(true, "com.android.chrome", "読書", richPost, 0.85f, false);
+        assertTrue(webSkip.skipImage());
+
+        // Explicit user double-tap -> always allow image
+        var dblTap = tc.decideVisionRouting(true, "com.twitter.android", "SNS", richPost, 0.95f, true);
+        assertFalse(dblTap.skipImage());
+
+        // Short-text illustration/photo post (<45 meaningful chars) -> allow image
+        var photoPost = tc.decideVisionRouting(true, "com.twitter.android", "SNS", "ホーム\nいいね\nかわいい！", 0.95f, false);
+        assertFalse(photoPost.skipImage());
+
+        // Low OCR confidence (<0.65) -> allow image to handle decorative fonts/subtitles
+        var lowOcr = tc.decideVisionRouting(true, "com.twitter.android", "SNS", richPost, 0.50f, false);
+        assertFalse(lowOcr.skipImage());
+
+        // YouTube / game -> always allow image
+        var yt = tc.decideVisionRouting(true, "com.google.android.youtube", "動画", richPost, 0.92f, false);
+        assertFalse(yt.skipImage());
+        var game = tc.decideVisionRouting(true, "com.example.actiongame", "ゲーム", richPost, 0.92f, false);
+        assertFalse(game.skipImage());
+
+        assertEquals(2L, tc.stats().imagesSkippedTextFirst());
+    }
+
+    @Test public void textCompressorStripsBoilerplateDeduplicatesScrollAndResetsOnAppSwitch() {
+        ScreenTextCompressor tc = new ScreenTextCompressor();
+        String screen1 = "16:52\n85%\nホーム\nおすすめ\nいいね\nリポスト\n新しいAIコンパニオンの記事を読んでいます。動作がとても軽いです。\n1234";
+        var r1 = tc.compress("com.twitter.android", screen1, 550);
+        assertTrue(r1.text().contains("新しいAIコンパニオンの記事を読んでいます"));
+        assertFalse(r1.text().contains("ホーム"));
+        assertFalse(r1.text().contains("リポスト"));
+        assertFalse(r1.text().contains("16:52"));
+        assertFalse(r1.text().contains("85%"));
+
+        // Scrolled screen keeps old post plus one new post -> only new post returned
+        String screen2 = screen1 + "\n次にカレーのレシピ投稿が表示されました。スパイスを3種類使うそうです。";
+        var r2 = tc.compress("com.twitter.android", screen2, 550);
+        assertFalse(r2.text().contains("新しいAIコンパニオンの記事を読んでいます"));
+        assertTrue(r2.text().contains("カレーのレシピ投稿"));
+        assertEquals(1, r2.newLineCount());
+
+        // Exact repeat -> compact anchor fallback
+        var rRepeat = tc.compress("com.twitter.android", screen2, 550);
+        assertTrue(rRepeat.text().startsWith("[画面変化小] "));
+        assertEquals(0, rRepeat.newLineCount());
+
+        // App switch resets seen lines
+        var rOther = tc.compress("com.android.chrome", screen1, 550);
+        assertTrue(rOther.text().contains("新しいAIコンパニオンの記事を読んでいます"));
+        assertTrue(rOther.newLineCount() >= 1);
+
+        // Max length cap + stateless helper
+        String huge = "あ".repeat(1200) + "\n" + "い".repeat(1200);
+        String capped = ScreenTextCompressor.compressStateless(huge, 200);
+        assertTrue("Expected <= 200 chars, got " + capped.length(), capped.length() <= 200);
+    }
 }

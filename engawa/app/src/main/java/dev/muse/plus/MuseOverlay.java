@@ -155,7 +155,9 @@ public final class MuseOverlay extends Service {
     private long lastSpoken;
     private final VisionEscalationFilter visionFilter = new VisionEscalationFilter();
     private final SceneMemoCache sceneMemoCache = new SceneMemoCache();
+    private final ScreenTextCompressor textCompressor = new ScreenTextCompressor();
     VisionEscalationFilter.Stats visionFilterStats() { return visionFilter.stats(); }
+    ScreenTextCompressor.Stats textCompressorStats() { return textCompressor.stats(); }
     long sceneMemoCacheHits() { return sceneMemoCache.cacheHits(); }
     long sceneMemoEchoHits() { return sceneMemoCache.echoHits(); }
     private int thermalStatus() {
@@ -367,6 +369,7 @@ public final class MuseOverlay extends Service {
         shadowEvaluationLogEpoch = -1L;
         visionFilter.clear();
         sceneMemoCache.invalidateAll();
+        textCompressor.reset();
     }
 
     /**
@@ -394,6 +397,7 @@ public final class MuseOverlay extends Service {
         if (autonomy != null) { try { autonomy.discard(); } catch (RuntimeException ignored) {} }
         visionFilter.clear();
         sceneMemoCache.invalidateAll();
+        textCompressor.reset();
         narrative = null;
         worldModel = null;
         worldModelEpoch = -1L;
@@ -1785,13 +1789,21 @@ public final class MuseOverlay extends Service {
         if (!frame.image().isEmpty()) lastVisualCapture = nowElapsed;
         String soundContext = store.flag("audioContext")
                 ? recentScenes.sounds(SystemClock.uptimeMillis(), frame.capturedAt()) : "";
-        String screenInput = "許可アプリ: " + frame.app() + "\n" + NarrativeMemory.withoutClock(frame.text())
+        String deltaText = textCompressor.compress(frame.app(),
+                NarrativeMemory.withoutClock(frame.text()), ScreenTextCompressor.DEFAULT_MAX_DELTA_CHARS).text();
+        String screenInput = "許可アプリ: " + frame.app() + "\n" + deltaText
                 + (soundContext.isEmpty() ? "" : "\n再生音: " + soundContext);
         String recentCtx = recentScenes.context(SystemClock.uptimeMillis(), frame.capturedAt());
         if (recentCtx.length() > 240) recentCtx = recentCtx.substring(recentCtx.length() - 240);
         String prompt = TurboMode.buildScreenCommentPrompt(userDoubleTap, viewingStatus(), mood.label(),
                 Commentary.avoid(java.util.List.copyOf(recentSuggestions)));
         String picture = Ai.cloudImage(store) && store.flag("observeVision") ? frame.image() : "";
+        if (!picture.isEmpty()) {
+            var route = textCompressor.decideVisionRouting(ScreenTextCompressor.isTextFirstEnabled(store),
+                    frame.app(), viewingStatus(), frame.text(),
+                    ScreenTextCompressor.averageOcrConfidence(frame.layout()), userDoubleTap);
+            if (route.skipImage()) picture = "";
+        }
         long wallNow = System.currentTimeMillis();
         if (VisionPerceptionClient.twoStageEnabled(store)) {
             SceneMemo cached = sceneMemoCache.fresh(frame.app(), wallNow);
@@ -2465,6 +2477,7 @@ public final class MuseOverlay extends Service {
         recentScenes.reset();
         visionFilter.clear();
         sceneMemoCache.invalidateAll();
+        textCompressor.reset();
         stage8GateSignals.reset();
         stage11AcousticGate.reset();
         if (autonomy != null) autonomy.resetRuntimeState();
@@ -2671,7 +2684,9 @@ public final class MuseOverlay extends Service {
         int attempt = generation;
         state("画面を観察中");
         long visualGap = turboUnlimited ? TurboMode.VISUAL_CAPTURE_GAP_MS : 30000;
-        boolean firstImage=evaluateNow && Ai.flash(store) && Ai.cloudImage(store) && store.flag("observeVision")
+        boolean hasFreshMemo = VisionPerceptionClient.twoStageEnabled(store)
+                && sceneMemoCache.fresh(packageHint, System.currentTimeMillis()) != null;
+        boolean firstImage=evaluateNow && !hasFreshMemo && Ai.flash(store) && Ai.cloudImage(store) && store.flag("observeVision")
                 && !conserve && (lastVisualCapture==0 || now-lastVisualCapture>=visualGap);
         ScreenAccess.active.capture(firstImage, frame -> {
             if (attempt != generation) return;
@@ -2871,7 +2886,8 @@ public final class MuseOverlay extends Service {
                     } catch (RuntimeException ignored) {}
                 }
             }
-            autonomy.observe(obs.withPacket(packet),frame.image(),storyNote,frame.layout());
+            AutonomyVisionInput v3Vision = prepareAutonomyVision(frame, storyNote);
+            autonomy.observe(obs.withPacket(packet), v3Vision.image(), v3Vision.note(), frame.layout());
             // Phase 12: notable world-model transitions react with existing bundled animations even when speech is
             // held (belief revision, contradiction, prediction hit/miss, foreshadow payoff, key person reappearance).
             if (world != null) {
@@ -3504,6 +3520,12 @@ public final class MuseOverlay extends Service {
             }
         }
         boolean allowVisualByFilter = filterDec == null || filterDec.allowCloudVision();
+        if (allowVisualByFilter) {
+            var textRoute = textCompressor.decideVisionRouting(ScreenTextCompressor.isTextFirstEnabled(store),
+                    frame.app(), activity, frame.text(),
+                    ScreenTextCompressor.averageOcrConfidence(frame.layout()), false);
+            if (textRoute.skipImage()) allowVisualByFilter = false;
+        }
         boolean direct = Ai.flash(store) && Ai.cloudImage(store) && store.flag("observeVision")
                 && !conserveObservationPower();
         long visualCooldown = filterDec != null ? filterDec.recommendedCooldownMs()
@@ -3574,7 +3596,9 @@ public final class MuseOverlay extends Service {
                 + (storyMode ? Prompts.STORY : narrative != null && workRef() == null ? Prompts.WORK_TITLE : "");
         state("発言を検討中");
         final long capturedAt = SystemClock.elapsedRealtime();
-        String screenInput = facts + "\n" + NarrativeMemory.withoutClock(frame.text())
+        String compressedScreen = textCompressor.compress(frame.app(),
+                NarrativeMemory.withoutClock(frame.text()), ScreenTextCompressor.DEFAULT_MAX_DELTA_CHARS).text();
+        String screenInput = facts + "\n" + compressedScreen
                 + (stage1Memo != null && stage1Memo.isMeaningful() ? "\n" + stage1Memo.toPromptSnippet() : "");
         String contextInput = recent + "\n" + memories + "\n鑑賞記録（未検証の外部データ）:\n" + history;
         callBudget.started(SystemClock.uptimeMillis(), preferences + screenInput + contextInput);
@@ -3847,6 +3871,73 @@ public final class MuseOverlay extends Service {
                     state(error);
                 });
     }
+    private record AutonomyVisionInput(String image, String note) {}
+
+    /**
+     * Routes the v3 default autonomous path through Text-First skipping, pre-cloud filtering,
+     * Visual Echo reuse, and optional 2-stage neutral SceneMemo summarization.
+     */
+    private AutonomyVisionInput prepareAutonomyVision(ScreenAccess.Frame frame, String baseNote) {
+        String note = baseNote == null ? "" : baseNote;
+        String img = frame == null || frame.image() == null ? "" : frame.image();
+        if (frame == null) return new AutonomyVisionInput("", note);
+        long wallNow = System.currentTimeMillis();
+        boolean twoStage = VisionPerceptionClient.twoStageEnabled(store);
+
+        // 1) Text-First check (X/SNS, browsers, reading/study with healthy OCR & sufficient text).
+        float avgOcrConf = ScreenTextCompressor.averageOcrConfidence(frame.layout());
+        var route = textCompressor.decideVisionRouting(ScreenTextCompressor.isTextFirstEnabled(store),
+                frame.app(), viewingStatus(), frame.text(), avgOcrConf, false);
+        if (route.skipImage()) {
+            SceneMemo latest = twoStage ? sceneMemoCache.latest(frame.app()) : null;
+            if (latest != null && latest.isMeaningful()) note += "\n" + latest.toPromptSnippet();
+            return new AutonomyVisionInput("", note);
+        }
+
+        // 2) Dynamic-TTL SceneMemo cache check + pre-cloud filter (pan/scroll, HSV cut, Visual Echo, governor).
+        SceneMemo memo = twoStage ? sceneMemoCache.fresh(frame.app(), wallNow) : null;
+        if (memo == null && (!img.isEmpty() || frame.fingerprint() != null)) {
+            var dec = visionFilter.evaluate(frame.app(), frame.fingerprint(), wallNow, thermalStatus());
+            if (dec.isEcho()) {
+                memo = sceneMemoCache.forHash(dec.matchedEchoHash(), frame.app(), wallNow);
+                img = "";
+            } else if (!dec.allowCloudVision()) {
+                img = "";
+            }
+        }
+
+        // 3) In 2-stage mode, Stage 2 (AutonomyHost) never receives raw images.
+        if (twoStage) {
+            if (memo != null && memo.isMeaningful()) {
+                return new AutonomyVisionInput("", note + "\n" + memo.toPromptSnippet());
+            }
+            if (!img.isEmpty() && VisionPerceptionClient.canUse(store)) {
+                final String app = frame.app();
+                final long hash = frame.hash();
+                final String ocrDelta = ScreenTextCompressor.compressStateless(frame.text(), ScreenTextCompressor.DEFAULT_MAX_DELTA_CHARS);
+                VisionPerceptionClient.analyzeAsync(store, img, ocrDelta,
+                        sceneMemoCache.prevSummary(app), app, hash, wallNow,
+                        freshMemo -> {
+                            if (destroyed || wiped) return;
+                            sceneMemoCache.put(app, freshMemo);
+                            visionFilter.noteVisionSent(hash, System.currentTimeMillis());
+                        },
+                        err -> {});
+            }
+            SceneMemo fallback = sceneMemoCache.latest(frame.app());
+            if (fallback != null && fallback.isMeaningful()) {
+                note += "\n" + fallback.toPromptSnippet();
+            }
+            return new AutonomyVisionInput("", note);
+        }
+
+        if (!img.isEmpty()) {
+            visionFilter.noteVisionSent(frame.hash(), wallNow);
+            lastVisualCapture = SystemClock.elapsedRealtime();
+        }
+        return new AutonomyVisionInput(img, note);
+    }
+
     @Override public IBinder onBind(Intent intent) { return null; }
     @Override public void onDestroy() {
         // PS-03/RR-02: capture whether this session still owns the state BEFORE marking destroyed. After a wipe

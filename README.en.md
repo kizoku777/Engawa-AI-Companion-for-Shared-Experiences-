@@ -44,6 +44,7 @@ These are product goals and design directions. The development version integrate
 - **Repository:** [#34](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/34) and [#35](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/35) are merged. Retired Kiro specifications were removed from the current tree; research is grouped and indexed in [research/](research/README.md).
 - **Real-device UX and rendering (`main`):**
   - **UX improvements:** double-tap immediate screen commentary, opt-in Turbo Mode for fast-moving apps (such as X), screen-first topic priority, scrollable long speech bubbles, and an expression pace guard to prevent overly rapid switches.
+  - **Screen-processing cost optimization (`main`):** OCR/VLM resolution separation + patch-aligned WebP Q75 (`VisionImageEncoder`), pan/scroll/HSV-cut/dHash-echo/thermal filter (`VisionEscalationFilter`), Text-First routing + incremental text-delta compression (`ScreenTextCompressor`), 2-stage neutral scene-memo separation wired through the default v3 `AutonomyHost` path (`SceneMemo` / `VisionPerceptionClient`), and API-tab savings/cache-rate warnings. See the [AI handoff guide (JP)](engawa/VISION_COST_OPTIMIZATION.md).
   - **Rendering, assets and structure:** Hybrid 2.5D layered rig (`itako_hybrid_rig`: hands-free base art, independent teacup prop, zero-ghost pose transitions, 53/53 individual Android 15 Canvas verification at `4.92 ms` p50 @ 60fps), local-only PSD/ZIP tachie importer (zero bundled third-party art, safe defaults), and modular `MuseOverlay` helpers (`OverlayMascotBridge` / `OverlayBubbleHelper`).
 - **First milestone:** Each of the three domains exceeds 90% on a fixed proxy evaluation. **Real-device and human acceptance remains incomplete** ([#26](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/26)).
 - **Release:** GitHub Releases have been cleaned up, retaining the latest public preview (`v0.6.0-preview`) and the upgrade/comparison baseline (`v0.5.1-preview`). Formal release freeze, LEGACY defaults, debug-only experimental opt-ins, and disabled DISTILLED remain unchanged.
@@ -111,6 +112,7 @@ Research files were relocated without changing their contents. Independent resea
 | Documentation | Purpose |
 | --- | --- |
 | [Current status](engawa/DEVELOPMENT_STATUS.md) | Integrated, unverified and deferred work |
+| [Vision cost optimization handoff (JP)](engawa/VISION_COST_OPTIMIZATION.md) | Policy, implementation map and guardrails for reducing the 85% screen API cost |
 | [Roadmap](engawa/ENGAWA_ROADMAP.md) | First-milestone acceptance, API optimization, UX, life/study management and research |
 | [Research index](research/README.md) | Studies, evaluation, reproduction and pinned commits |
 | [Repository index](engawa/REPOSITORY_INDEX.md) | Product, research, issues and PRs |

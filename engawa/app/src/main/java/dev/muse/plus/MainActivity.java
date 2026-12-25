@@ -1296,6 +1296,12 @@ public final class MainActivity extends Activity {
         box.addView(twoStage);
         Ui.spaced(box, Ui.text(this, "画面画像はパッチ整合＋WebP Q75で低コスト送信し、中立な状況メモ（棄権対応）だけを会話AIへ渡します。", 12, Ui.MUTED), 4);
 
+        Switch textFirst = new Switch(this);
+        textFirst.setText("テキスト優先（X・Web・読書は差分テキストのみ送信）");
+        textFirst.setChecked(ScreenTextCompressor.isTextFirstEnabled(store));
+        Ui.spaced(box, textFirst, 8);
+        Ui.spaced(box, Ui.text(this, "文字が十分でOCR信頼度が高い場合は画像送信をスキップし、最大550字の新規差分のみ送ります（画像投稿・低OCR信頼度・ダブルタップ時は自動で画像送信）。", 12, Ui.MUTED), 4);
+
         String currentProv = VisionPerceptionClient.provider(store);
         android.widget.Spinner providerSpinner = new android.widget.Spinner(this);
         String[] labels = {"メインと同じ (DeepSeek等)", "Qwen3.7-Flash (Alibaba/OpenRouter)", "カスタム OpenAI 互換"};
@@ -1322,12 +1328,14 @@ public final class MainActivity extends Activity {
         String statsText;
         if (overlay != null) {
             var st = overlay.visionFilterStats();
+            var tx = overlay.textCompressorStats();
             long saved = st.droppedStatic() + st.droppedPanScroll() + st.droppedVisualEcho() + st.droppedBudgetOrCooldown();
             statsText = String.format(java.util.Locale.ROOT,
-                    "稼働中の節約統計: 判定%d回 / 送信%d回 / 抑止%d回（静止%d・パン%d・エコー%d・上限%d） / メモキャッシュ%d件・エコー%d件",
+                    "稼働中の節約統計: 判定%d回 / 画像送信%d回 / 抑止%d回（静止%d・パン%d・エコー%d・上限%d） / Text-First画像スキップ%d回 / メモキャッシュ%d件・エコー%d件 / テキスト圧縮-%d%%",
                     st.totalEvaluated(), st.allowedVision(), saved, st.droppedStatic(),
                     st.droppedPanScroll(), st.droppedVisualEcho(), st.droppedBudgetOrCooldown(),
-                    overlay.sceneMemoCacheHits(), overlay.sceneMemoEchoHits());
+                    tx.imagesSkippedTextFirst(), overlay.sceneMemoCacheHits(), overlay.sceneMemoEchoHits(),
+                    tx.charSavingsPercent());
         } else {
             statsText = "稼働中の節約統計: オーバーレイ開始後に表示されます";
         }
@@ -1360,6 +1368,7 @@ public final class MainActivity extends Activity {
                     }
                     store.prefs.edit()
                             .putBoolean(VisionPerceptionClient.PREF_TWO_STAGE, twoStage.isChecked())
+                            .putBoolean(ScreenTextCompressor.PREF_TEXT_FIRST, textFirst.isChecked())
                             .putString(VisionPerceptionClient.PREF_PROVIDER, chosen)
                             .putString(VisionPerceptionClient.PREF_URL, cleanUrl)
                             .putString(VisionPerceptionClient.PREF_MODEL, cleanModel)
@@ -2312,6 +2321,45 @@ public final class MainActivity extends Activity {
         outcomes.addView(stat("未報告・拒否", (detail.unreported() + detail.rejected()) + " 回"), new LinearLayout.LayoutParams(0, -2, 1));
         Ui.spaced(measured, outcomes, 8);
         Ui.spaced(body, measured, 10);
+
+        // Screen-processing cost optimization & savings dashboard card
+        double loggedTotal = m.byPurpose().values().stream().mapToDouble(Double::doubleValue).sum();
+        double screenCost = m.byPurpose().getOrDefault(ApiUsage.SCREEN, 0.0);
+        String screenShareLabel = loggedTotal <= 0 ? "—" : Math.round(screenCost / loggedTotal * 100) + "%";
+        LinearLayout visionCard = Ui.card(this);
+        visionCard.addView(Ui.title(this, "画面処理コスト最適化", 15));
+        LinearLayout visionRow = Ui.row(this);
+        visionRow.addView(stat("画面理解の費用割合", screenShareLabel), new LinearLayout.LayoutParams(0, -2, 1));
+        String cacheStatus = rate == null ? "不明" : (rate < 0.80 ? Math.round(rate * 100) + "%（注意）" : Math.round(rate * 100) + "%（良好）");
+        visionRow.addView(stat("キャッシュ率判定", cacheStatus), new LinearLayout.LayoutParams(0, -2, 1));
+        Ui.spaced(visionCard, visionRow, 8);
+        boolean twoStageOn = VisionPerceptionClient.twoStageEnabled(store);
+        boolean textFirstOn = ScreenTextCompressor.isTextFirstEnabled(store);
+        String visionSummary = "2段分離: " + (twoStageOn ? "ON" : "OFF")
+                + "（" + VisionPerceptionClient.provider(store) + " / " + VisionPerceptionClient.visionModel(store) + "）"
+                + " · Text-First: " + (textFirstOn ? "ON" : "OFF");
+        Ui.spaced(visionCard, Ui.text(this, visionSummary, 12, Ui.MUTED), 6);
+        if (rate != null && rate < 0.80) {
+            Ui.spaced(visionCard, Ui.text(this,
+                    "キャッシュヒット率が80%未満です。固定プレフィックス構成や視覚プロバイダー設定を確認してください。",
+                    12, Ui.DANGER), 4);
+        }
+        MuseOverlay liveOverlay = MuseOverlay.active;
+        if (liveOverlay != null) {
+            var fst = liveOverlay.visionFilterStats();
+            var tst = liveOverlay.textCompressorStats();
+            long savedVis = fst.droppedStatic() + fst.droppedPanScroll() + fst.droppedVisualEcho() + fst.droppedBudgetOrCooldown();
+            String liveText = String.format(java.util.Locale.ROOT,
+                    "稼働中: 画像抑止%d回（静止%d・パン%d・エコー%d・上限%d） / Text-First画像スキップ%d回 / メモ再利用%d件 / テキスト圧縮-%d%%",
+                    savedVis, fst.droppedStatic(), fst.droppedPanScroll(), fst.droppedVisualEcho(), fst.droppedBudgetOrCooldown(),
+                    tst.imagesSkippedTextFirst(), liveOverlay.sceneMemoCacheHits() + liveOverlay.sceneMemoEchoHits(),
+                    tst.charSavingsPercent());
+            Ui.spaced(visionCard, Ui.text(this, liveText, 12, Ui.TEXT), 6);
+        } else {
+            Ui.spaced(visionCard, Ui.text(this, "稼働中の節約統計はオーバーレイ起動後に表示されます。", 12, Ui.MUTED), 6);
+        }
+        Ui.spaced(visionCard, Ui.subtleRowButton(this, "画面処理の最適化設定を開く", this::visionOptimizationDialog), 8);
+        Ui.spaced(body, visionCard, 10);
 
         LinearLayout daily = Ui.card(this);
         daily.addView(Ui.title(this, "日別の費用", 15));

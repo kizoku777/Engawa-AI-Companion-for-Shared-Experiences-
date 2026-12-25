@@ -44,6 +44,7 @@ Engawa は、質問に答えるだけの AI ではありません。許可され
 - **リポジトリ整理:** [#34](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/34)・[#35](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/35) を統合。製品と研究を分け、旧 Kiro 仕様書を現行ツリーから削除。研究成果は [research/](research/README.md) に集約・索引化。
 - **実機検証 UX・描画の統合 (`main`):**
   - **UX 改善:** ダブルタップ即時画面コメント、高速画面遷移（X 等）向けオプトイン「ターボモード」、画面話題優先の会話構成、長文吹き出しのスクロール対応、表情の過密な切り替えを抑えるペースガード。
+  - **画面処理コスト最適化 (`main`):** OCR/VLM 解像度分離＋モデル別パッチ整合 WebP Q75（`VisionImageEncoder`）、パン・スクロール除外・HSV カット・dHash 視覚エコー・サーマル連動（`VisionEscalationFilter`）、Text-First ルーティング＋新規テキスト差分圧縮（`ScreenTextCompressor`）、v3 既定パスを含む 2 段知覚メモ分離（`SceneMemo` / `VisionPerceptionClient`）、API タブの節約実績・キャッシュ率警告。詳細は [引き継ぎガイド](engawa/VISION_COST_OPTIMIZATION.md)。
   - **描画・素材・構造改善:** ハイブリッド 2.5D 階層リグ（`itako_hybrid_rig`：手フリー原画・独立湯呑み・ゴースト防止遷移・Android 15 Canvas 53動作個別確認 / 60fps 相当 `4.92 ms` p50）、端末内限定 PSD/ZIP 立ち絵インポーター（第三者素材は非同梱・既定安全設定）、`MuseOverlay` の補助クラス分離（`OverlayMascotBridge` / `OverlayBubbleHelper`）。
 - **第一段階:** YouTube・X・Web の固定代理評価で全分野90%以上。**実機・人間による受入は未完了** ([#26](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/26))。
 - **公開状態:** GitHub Releases を整理し、最新の公開プレビュー `v0.6.0-preview` と比較・移行基準の `v0.5.1-preview` を維持。正式リリースの凍結、実験機能の既定 OFF / LEGACY、DISTILLED 未解禁は継続。
@@ -111,6 +112,7 @@ research/
 | 資料 | 内容 |
 | --- | --- |
 | [開発状況](engawa/DEVELOPMENT_STATUS.md) | 統合済・未検証・保留 |
+| [画面処理最適化・引き継ぎ](engawa/VISION_COST_OPTIMIZATION.md) | API 使用量 85% 削減の方針・実装マップ・厳守事項（他 AI 向け） |
 | [ロードマップ](engawa/ENGAWA_ROADMAP.md) | 第一段階の受入、API最適化、UX・生活／学習管理、次の研究 |
 | [研究成果一覧](research/README.md) | 研究、評価資料、再現手順、固定コミット |
 | [リポジトリ索引](engawa/REPOSITORY_INDEX.md) | 製品、研究、Issue・PR |
