@@ -183,9 +183,75 @@ public final class MuseOverlay extends Service {
     private long blinkUntil;
     private WebpMascot mascot;
     private OverlayMascotBridge mascotBridge;
+    private final PsdEmotionExpressionAdapter psdEmotionAdapter = new PsdEmotionExpressionAdapter();
+    private String lastPsdDiagSig = "";
     private boolean destroyed;
     private boolean psdPackActive() {
         return mascotBridge != null && mascotBridge.psdPackActive();
+    }
+
+    /**
+     * Debug/opt-in PSD emotion/gesture adapter (PREF_ENABLED default OFF). Returns the original
+     * expression unchanged when disabled or on any failure; performs zero paid API calls and never
+     * persists user utterances or PII.
+     */
+    private String resolvePsdExpression(String expression, String activity, long now) {
+        if (!psdPackActive() || !store.flag(PsdEmotionExpressionAdapter.PREF_ENABLED)) return expression;
+        var cont = mood != null && mood.continuity() != null ? mood.continuity().snapshot(now) : null;
+        OccAppraisal.Reading occReading = null;
+        double truthConf = 0.9;
+        boolean truthContested = false;
+        try {
+            var wm = worldModel();
+            if (wm != null && wm.companion() != null) {
+                occReading = wm.companion().appraisal().peek(now);
+                var tm = wm.companion().truth();
+                truthContested = tm.hasContestedClaim();
+                truthConf = tm.averageConfidence();
+            }
+        } catch (RuntimeException ignored) {}
+        try {
+            String aiLine = (bubble != null && !bubble.isEmpty()) ? bubble : "";
+            String humorMode = "none";
+            boolean humorSerious = "勉強".equals(activity) || "読書".equals(activity);
+            if (bubbleEmotion == SpeechBubbleStyle.Emotion.TSUKKOMI || "ツッコミ".equals(bubbleStyle)) {
+                humorMode = "tsukkomi";
+            } else if ("冗談".equals(bubbleStyle) || "皮肉".equals(bubbleStyle)) {
+                humorMode = "皮肉".equals(bubbleStyle) ? "irony" : "joke";
+            }
+            String embodiedClip = "";
+            try {
+                if (embodied != null && embodied.activeId() != null) embodiedClip = embodied.activeId();
+            } catch (RuntimeException ignored) {}
+            double moodVal = mood != null ? mood.valence() : 0.0;
+            double moodAro = mood != null ? mood.activation() : 0.2;
+            double moodEng = mood != null ? mood.energy() : 0.6;
+            double moodSlp = mood != null ? mood.sleepiness() : 0.2;
+            double personaExp = Math.max(0.55, Math.min(1.45, store.number("gestureAmplitude", 75) / 75.0));
+            double familiarity = Math.max(0.0, Math.min(1.0, store.number("bondScore", 50) / 100.0));
+            double sharedHist = Math.max(-1.0, Math.min(1.0, moodVal * 0.5 + (familiarity - 0.5) * 0.6));
+            boolean userDistress = bubbleEmotion == SpeechBubbleStyle.Emotion.SAD || "sad".equals(expression);
+            var ctx = PsdEmotionExpressionAdapter.fromRuntime(
+                    activity, expression, moodVal, moodAro, moodEng, moodSlp,
+                    occReading, cont,
+                    aiLine, "", "", userDistress,
+                    humorMode, humorSerious,
+                    truthConf, truthContested,
+                    false, sharedHist, familiarity,
+                    personaExp, embodiedClip,
+                    occReading != null && occReading.evidenceId != null ? occReading.evidenceId : "");
+            var decision = psdEmotionAdapter.decide(now, ctx);
+            if (BuildConfig.DEBUG) {
+                String diagSig = decision.presetKey() + "|" + decision.phase() + "|" + aiLine;
+                if (!diagSig.equals(lastPsdDiagSig)) {
+                    lastPsdDiagSig = diagSig;
+                    PsdEmotionDiagnostics.record(now, aiLine, decision);
+                }
+            }
+            return decision.presetKey();
+        } catch (RuntimeException ignored) {
+            return expression;
+        }
     }
     private boolean nativePack(){return mascotBridge != null ? mascotBridge.nativePack()
             : (mascot!=null && (store.flag("useWebp") || store.text("characterPack","").isEmpty()));}
@@ -273,7 +339,8 @@ public final class MuseOverlay extends Service {
                 if (!psdPackActive()) {
                     // Keep scale synchronized inside bridge renderFrame
                 }
-                mascotBridge.renderFrame(badge, expression, stage, life.elapsedInAction(),
+                String psdExpression = resolvePsdExpression(expression, activity, now);
+                mascotBridge.renderFrame(badge, expression, psdExpression, stage, life.elapsedInAction(),
                         restMove != null && restMove.isRunning(), speaking, mouth, blink,
                         !store.flag("disableBreathing"), saving,
                         store.number("gestureAmplitude", 75) / 75f,
@@ -4015,6 +4082,8 @@ public final class MuseOverlay extends Service {
         if (active == this) active = null;
         // Phase 14: session-scoped SHADOW counters and privacy-minimized log are cleared on stop/destroy.
         SpontaneousSpeechIntegration.resetSession();
+        PsdEmotionDiagnostics.clear();
+        psdEmotionAdapter.reset();
         stage8GateSignals.reset();
         embodiedReactionScheduler.reset();
         ShadowEvaluationLog.bumpEpoch();

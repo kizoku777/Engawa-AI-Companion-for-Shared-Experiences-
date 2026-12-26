@@ -73,6 +73,10 @@ final class OverlayMascotBridge {
                         PortableCharacterController portable = PortableCharacterController.create(ctx.getAssets(), store);
                         if (portable != null) art.attachPortable(portable);
                     }
+                    if (CharacterAnimationFlags.externalPipeline(store)) {
+                        var ext = ExternalAnimationPipeline.loadFromAssets(ctx.getAssets());
+                        if (ext != null) art.attachExternalPipeline(ext);
+                    }
                 } catch (RuntimeException ignored) { /* fail closed to legacy WebpMascot */ }
                 main.post(() -> {
                     if (destroyed) return;
@@ -162,13 +166,22 @@ final class OverlayMascotBridge {
                      boolean walk, boolean speaking, String mouth, boolean blink,
                      boolean breathing, boolean saving, float amplitude,
                      String facing, float facingAngle) {
+        renderFrame(badge, expression, expression, stage, lifeElapsedMs, walk, speaking, mouth, blink,
+                breathing, saving, amplitude, facing, facingAngle);
+    }
+
+    void renderFrame(TextView badge, String expression, String psdExpression, String stage, long lifeElapsedMs,
+                     boolean walk, boolean speaking, String mouth, boolean blink,
+                     boolean breathing, boolean saving, float amplitude,
+                     String facing, float facingAngle) {
         if (psdPackActive()) {
             if (badge.getBackground() != psdMascot) {
                 badge.setBackground(psdMascot);
                 badge.setText("");
             }
             badge.setScaleY(1f);
-            psdMascot.update(expression, stage, speaking, mouth, blink, breathing, saving, amplitude);
+            psdMascot.update(psdExpression == null ? expression : psdExpression,
+                    stage, speaking, mouth, blink, breathing, saving, amplitude);
         } else if (nativePack()) {
             if (badge.getBackground() != mascot) {
                 badge.setBackground(mascot);

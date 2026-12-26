@@ -164,6 +164,7 @@ final class Mood {
         return MoodMath.label(values.clone(), recent ? emotion : null, miru.valence());
     }
 
+    synchronized double valence() { relax(System.currentTimeMillis()); return miru.valence(); }
     synchronized float energy() { return values[3]; }
     synchronized float curiosity() { return values[1]; }
     synchronized float calmness() { return (values[2] + values[9]) / 2; }
