@@ -74,11 +74,17 @@ public final class PlaybackService extends Service {
         if(app==null || app.isEmpty() || !Store.get(this).permitted(app))return false;
         return PlaybackGate.allowed(inputs());
     }
+    /** Phase 1.1: pure acoustic activity gate for YAMNet (SFX/music/alarms pass even without human speech). */
+    static boolean acousticActive(SoundWindow.Cue cue, boolean speechActive) {
+        return speechActive || (cue != null && (cue.busy() || cue.salient()));
+    }
+
     private void pause(){
         running=false;session.stop();
         echoGuard.reset();echoDecision=null;
         pausedAt=SystemClock.uptimeMillis();
         if(retainedVadGate!=null)retainedVadGate.reset();
+        if(words!=null)words.resetContext();
         vadSilenceGate.reset();
         if (!Store.get(this).prefs.getBoolean(RuntimeFlags.AUDIO_RETENTION, true)) unloadEngines();
     }
@@ -208,16 +214,22 @@ public final class PlaybackService extends Service {
                 long blockStart=SystemClock.uptimeMillis();
                 short[] block=pool!=null?pool.acquire():new short[4000];
                 int n=record.read(block,0,block.length);
-                if(n!=block.length)throw new IllegalStateException();
+                if(n<=0)throw new IllegalStateException();
                 long blockEnd=SystemClock.uptimeMillis();
+                if(n!=block.length){
+                    // Keep validLength strictly bounded on partial AudioRecord reads.
+                    java.util.Arrays.fill(block,n,block.length,(short)0);
+                }
                 var cue=sound.analyze(block);
                 SileroVadGate.State vad;
                 if(useSilenceGate){
                     int peak=0;
-                    for(short sample16:block){int v=sample16;if(v<0)v=-v;if(v>peak)peak=v;}
+                    for(int i=0;i<n;i++){int v=block[i];if(v<0)v=-v;if(v>peak)peak=v;}
                     vad=vadSilenceGate.onBlock(peak/32768f)?SileroVadGate.State.quiet():vadGate.accept(block);
                 }else vad=vadGate.accept(block);
-                boolean active=vad.available()?vad.active():cue.busy();
+                // Phase 1.1: separate speech VAD gating (for PhraseBuffer/ASR) from acoustic/SFX gating (for YAMNet).
+                boolean speechActive=vad.available()?vad.active():cue.busy();
+                boolean yamActive=acousticActive(cue,speechActive);
                 // E2E-005: playback capture stays playback-only. A separate push-to-talk microphone probe (MicInput)
                 // reports its own level and onset only while the user holds the voice button, so AudioEchoGuard can
                 // tell USER_MIC from PLAYBACK/echo instead of receiving a hard-coded micAvailable=false.
@@ -226,15 +238,15 @@ public final class PlaybackService extends Service {
                 double micDb = micOn ? MicInput.rmsDb() : -90;
                 boolean micOnset = micOn && MicInput.consumeOnset();
                 echoDecision=echoGuard.observe(blockStart,new AudioEchoGuard.Inputs(micOn,aecAvailable || MicInput.aecAvailable(),echoRoute,
-                        active,vad.available()?vad.probability():(cue.busy()?.5:0),cue.db(),micProb,micDb,false,0,micOnset));
+                        speechActive,vad.available()?vad.probability():(cue.busy()?.5:0),cue.db(),micProb,micDb,false,0,micOnset));
                 priority|=cue.salient()||vad.onset();
-                short[] sample=phrases.push(block,active,loaded);
+                short[] sample=phrases.push(block,n,speechActive,loaded);
                 boolean important=priority;
                 if(sample!=null)priority=false;
                 long at=blockStart;
                 boolean yamOffered=false;
                 if(installed && Store.get(this).flag("yamnet")){
-                    AudioFanout.offer(yamQueue,new Block(block,blockStart,blockEnd,active),blockEnd);
+                    AudioFanout.offer(yamQueue,new Block(block,blockStart,blockEnd,yamActive),blockEnd);
                     yamOffered=true;
                 }
                 if(!yamOffered && pool!=null)pool.release(block);

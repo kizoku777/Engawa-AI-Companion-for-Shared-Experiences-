@@ -43,11 +43,25 @@ final class PlaybackWords {
     PlaybackWords(){this(null);}
     PlaybackWords(AudioPipelineStats stats){this.stats=stats;}
     private final AudioBacklog<Consumer<Result>> queue=new AudioBacklog<>();
-    private String previous="";
-    private long previousEnd;
+    private volatile String previous="";
+    private volatile long previousEnd;
     private volatile long decodeMs;
-    // Runtime optimization D(5): reusable worker-thread float buffer (one decode at a time).
-    private float[] floatScratch=new float[0];
+
+    /** Converts exactly {@code validLength} PCM16 samples to normalized floats (no stale trailing silence). */
+    static float[] pcmToUnitFloat(short[] pcm, int validLength) {
+        if (pcm == null || validLength <= 0) return new float[0];
+        int len = Math.min(pcm.length, validLength);
+        float[] out = new float[len];
+        for (int i = 0; i < len; i++) out[i] = pcm[i] / 32768f;
+        return out;
+    }
+
+    /** Clears cross-utterance overlap context and queued phrases on pause, stop, or app change. */
+    void resetContext() {
+        previous = "";
+        previousEnd = 0L;
+        queue.clear();
+    }
     boolean loaded(){return queue.depth()>1 || decodeMs>3000;}
     int pending(){return queue.depth();}
     void start(Context c,short[] pcm,Consumer<Result> callback){
@@ -93,10 +107,9 @@ final class PlaybackWords {
                 }
                 if(closed)return;
                 var stream=engine.createStream();
-                float[] samples=floatScratch;
-                if(samples.length<pcm.length){samples=new float[pcm.length];floatScratch=samples;}
+                // Exact-length float array prevents trailing silence from an earlier longer phrase leaking into decode.
+                float[] samples=pcmToUnitFloat(pcm, pcm.length);
                 try{
-                    for(int i=0;i<pcm.length;i++)samples[i]=pcm[i]/32768f;
                     stream.acceptWaveform(samples,16000);
                     engine.decode(stream);
                     var out=engine.getResult(stream);
@@ -119,7 +132,7 @@ final class PlaybackWords {
                         clip.delivery().accept(result);
                     });
                 }finally{
-                    java.util.Arrays.fill(samples,0,pcm.length,0f);
+                    java.util.Arrays.fill(samples,0f);
                     stream.release();
                 }
             }catch(RuntimeException | LinkageError | OutOfMemoryError e){
