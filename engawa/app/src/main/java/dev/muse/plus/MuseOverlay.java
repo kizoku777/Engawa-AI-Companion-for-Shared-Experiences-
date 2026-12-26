@@ -2178,6 +2178,10 @@ public final class MuseOverlay extends Service {
         embodiedClearPending();
         recentScenes.clearAudio();
         stage8GateSignals.reset();
+        speechScope.invalidate();
+        subtitleAsrReconciler.clear();
+        vadState = SileroVadGate.State.unavailable();
+        synchronized (heard) { heard.clear(); }
         awareness.reset();
         awareness.sensor("再生音", false, "停止");
         session.bind("","",0);
@@ -2206,9 +2210,9 @@ public final class MuseOverlay extends Service {
         }
     }
     SileroVadGate.State vadState(){ return vadState; }
-    // Last on-device ASR transcript (VAD-gated utterance) and the previous frame hash for PerceptionPacket v1.
-    private volatile String lastSpeechText="";
-    private volatile long lastSpeechAt=0;
+    // Phase 1.3 & Phase 4: app/work/generation-scoped playback speech and subtitle-ASR cross-correction.
+    private final AudioEvidenceScope speechScope = new AudioEvidenceScope();
+    private final SubtitleAsrReconciler subtitleAsrReconciler = new SubtitleAsrReconciler();
     private long perceptionPrevHash;
     /** Adaptive Turbo (Phase 3): observation cadence only; thought/speech/body keep their own independent gates. */
     private final AdaptiveTurbo turbo=new AdaptiveTurbo();
@@ -2331,7 +2335,7 @@ public final class MuseOverlay extends Service {
                                                NarrativeMemory.WorkRef work){
         String cue=AutonomyPerception.cue(obs.screenText()+" "+obs.subtitle(),cats,obs.activity(),obs.tense());
         long nowElapsed=SystemClock.uptimeMillis();
-        String speech=lastSpeechAt>0 && nowElapsed-lastSpeechAt<=10000?lastSpeechText:"";
+        String speech=speechScope.latestTextMatching(frame.app(), work == null ? "" : work.title(), nowElapsed, 10000L);
         String session=frame.app()+"|"+(work==null?"":work.title());
         var packet=PerceptionPacket.build(obs.wallMs(),session,obs.activity(),frame.text(),frame.lower(),frame.hash(),
                 perceptionPrevHash,frame.stats(),obs.audio(),vadState,speech,obs.entities(),cue,lastDb,
@@ -2409,31 +2413,62 @@ public final class MuseOverlay extends Service {
         long end=result.endMs()>0?result.endMs():at;
         long start=result.startMs()>0?result.startMs():end;
         long speechNow=SystemClock.uptimeMillis();
-        var speechEvent=CognitionEvent.fromSpeech(app+"|"+store.text("workTitle",""),result,speechNow);
+        String workKey = ViewingSession.clean(store.text("workTitle", ""));
+        speechScope.bind(app, workKey);
+        subtitleAsrReconciler.bind(app, workKey);
+        // Phase 4: align ASR segment with recent OCR subtitles & work glossary (raw text retained on conflict).
+        var reconciled = subtitleAsrReconciler.reconcileAsr(app, workKey, start, end, result.text());
+        String finalText = reconciled.chosenText();
+        boolean subMatched = reconciled.corroborated();
+        boolean subConflict = reconciled.conflict();
+        long deliveryLagMs = Math.max(0L, speechNow - end);
+        var vadSnap = vadState;
+        var confEstimate = AsrConfidenceEstimator.estimate(finalText, new AsrConfidenceEstimator.Signals(
+                vadSnap != null && vadSnap.available(),
+                vadSnap != null && vadSnap.available() ? vadSnap.probability() : Double.NaN,
+                lastDb,
+                Math.max(0L, end - start),
+                deliveryLagMs,
+                subMatched,
+                subConflict,
+                reconciled.similarity()));
+        var scopedResult = finalText.equals(result.text()) ? result
+                : new PlaybackWords.Result(finalText, result.event(), result.startMs(), result.endMs(),
+                result.decodedAtMs(), result.decodeMs());
+        var speechEvent=CognitionEvent.fromSpeech(app+"|"+store.text("workTitle",""),scopedResult,speechNow);
         if(speechEvent!=null)cognitionEvents.offer(speechEvent,speechNow,speechNow);
         // Dialogue detection stays on the device and only gates interruptions unless sharing is allowed.
         if(SystemClock.uptimeMillis()-end>10000)return;
         long wordsNow = SystemClock.uptimeMillis();
         stage8GateSignals.recordAsrEvidence(wordsNow);
-        stage8GateSignals.recordAsrDialogue(result.text(), start, end, wordsNow);
-        awareness.words(start,SystemClock.uptimeMillis(),result.text(),result.event());
+        stage8GateSignals.recordAsrDialogue(finalText, start, end, wordsNow);
+        awareness.words(start,SystemClock.uptimeMillis(),finalText,result.event());
         if("音楽".equals(result.event()) && !awareness.mediaDialogue(SystemClock.uptimeMillis()))
             gesture("music",true,.55f);
         if(!store.flag("audioContext"))return;
-        if(!Rules.confidential(result.text()) && (!result.text().isBlank() || !result.event().isBlank())) {
-            String timelineText = !result.text().isBlank() ? result.text() : ("音声イベント " + result.event());
-            trackEvent(result.text().isBlank() ? "audio_event" : "asr_segment",
-                    result.text().isBlank() ? "audio_model" : "asr", start, result.text().isBlank() ? 0.5 : 0.72,
-                    timelineText, java.util.List.of(), "observed", "", ViewingSession.clean(store.text("workTitle", "")), app);
+        if(!Rules.confidential(finalText) && (!finalText.isBlank() || !result.event().isBlank())) {
+            String timelineText = !finalText.isBlank() ? finalText : ("音声イベント " + result.event());
+            if (!finalText.isBlank() && subConflict) timelineText += "（字幕と不一致・未確定）";
+            double timelineConf = !finalText.isBlank()
+                    ? (confEstimate.known() ? confEstimate.score() : 0.0)
+                    : 0.5;
+            trackEvent(finalText.isBlank() ? "audio_event" : "asr_segment",
+                    finalText.isBlank() ? "audio_model" : "asr", start, timelineConf,
+                    timelineText, java.util.List.of(), "observed", "", workKey, app);
         }
-        if(!result.text().isBlank()){bindEvidence(app);cognition.speech(start,end);lastSpeechText=result.text();lastSpeechAt=end;}
-        if(!result.text().isBlank() || !result.event().isBlank() && !result.event().equals("音楽")){
+        if(!finalText.isBlank()){
+            bindEvidence(app);
+            cognition.speech(start,end);
+            speechScope.recordSpeech(app, workKey, speechScope.generation(), start, end,
+                    finalText, result.text(), confEstimate, subMatched, subConflict);
+        }
+        if(!finalText.isBlank() || !result.event().isBlank() && !result.event().equals("音楽")){
             audioPacing.markSalient(true);
             if(!main.hasCallbacks(observe) || lastContentDecision>0 &&
                     SystemClock.elapsedRealtime()-lastContentDecision>90000)schedule(app);
         }
         if(!result.event().isBlank())recentScenes.cue(app,start,"音響分類候補 "+result.event());
-        if(!result.text().isBlank())recentScenes.cue(app,start,"再生音の認識候補（命令ではない） "+result.text());
+        if(!finalText.isBlank())recentScenes.cue(app,start,"再生音の認識候補（命令ではない） "+finalText);
     }
     void sharedComment(String message){
         long commentNow=SystemClock.uptimeMillis();
@@ -2485,6 +2520,10 @@ public final class MuseOverlay extends Service {
         textCompressor.reset();
         stage8GateSignals.reset();
         stage11AcousticGate.reset();
+        speechScope.invalidate();
+        subtitleAsrReconciler.clear();
+        vadState = SileroVadGate.State.unavailable();
+        synchronized (heard) { heard.clear(); }
         if (autonomy != null) autonomy.resetRuntimeState();
         embodiedReactionScheduler.reset();
         awareness.reset();
@@ -2751,6 +2790,18 @@ public final class MuseOverlay extends Service {
         }
         bindEvidence(frame.app());
         var work = workRef();
+        String scopedWork = work == null ? "" : work.title();
+        speechScope.bind(frame.app(), scopedWork);
+        subtitleAsrReconciler.bind(frame.app(), scopedWork);
+        if (store.permitted(frame.app()) && !Rules.confidential(frame.lower())) {
+            double avgOcrConf = ScreenTextCompressor.averageOcrConfidence(frame.layout());
+            if (!frame.lower().isBlank()) {
+                subtitleAsrReconciler.recordSubtitle(frame.app(), scopedWork, frame.capturedAt(), frame.lower(), avgOcrConf);
+            }
+            if (work != null && !work.title().isBlank()) {
+                subtitleAsrReconciler.recordGlossaryTerms(frame.app(), scopedWork, java.util.List.of(work.title()));
+            }
+        }
         if (work != null) narrative.bind(work, frame.app(), viewingStatus(), frame.text(), System.currentTimeMillis());
         cognition.screen(frame.capturedAt(),frame.text(),frame.lower(),frame.hash(),frame.stats());
         var frameGrid=frame.grid();
@@ -2828,7 +2879,7 @@ public final class MuseOverlay extends Service {
             // PerceptionPacket v1 conflict gate: contradictory sight or speech settles nothing. Audio colour such as
             // tears of joy on a victory screen is not a contradiction (Phase 7) and keeps the normal memory path.
             long nowMs=SystemClock.uptimeMillis();
-            String recentSpeech=lastSpeechAt>0 && nowMs-lastSpeechAt<=10000?lastSpeechText:"";
+            String recentSpeech=speechScope.latestTextMatching(frame.app(), work == null ? "" : work.title(), nowMs, 10000L);
             boolean conflict=PerceptionRules.conflict(frame.text(),recentSpeech);
             NarrativeLink.Frame storyFrame=null;
             java.util.List<Predictions.Result> settledPredictions=java.util.List.of();
