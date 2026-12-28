@@ -17,12 +17,13 @@ import android.content.SharedPreferences;
  */
 final class OnboardingState {
     static final int STEP_WELCOME = 0;       // 1. はじめまして
-    static final int STEP_ABOUT_YOU = 1;     // 2. あなたのことを教えてください
-    static final int STEP_HOW_TO_SPEND = 2;  // 3. どんなふうに過ごしましょうか？
-    static final int STEP_CHAT_PREP = 3;     // 4. 会話の準備
-    static final int STEP_OBSERVE_PREP = 4;  // 5. 一緒に見るための準備
-    static final int STEP_READY = 5;         // 6. これからよろしくお願いしますね
-    static final int TOTAL_STEPS = 6;
+    static final int STEP_TACHIE_SETUP = 1;  // 2. 立ち絵の準備（任意）
+    static final int STEP_ABOUT_YOU = 2;     // 3. あなたのことを教えてください
+    static final int STEP_HOW_TO_SPEND = 3;  // 4. どんなふうに過ごしましょうか？
+    static final int STEP_CHAT_PREP = 4;     // 5. 会話の準備
+    static final int STEP_OBSERVE_PREP = 5;  // 6. 一緒に見るための準備
+    static final int STEP_READY = 6;         // 7. これからよろしくお願いしますね
+    static final int TOTAL_STEPS = 7;
 
     static final String KEY_COMPLETED = "uxOnboardingCompleted";
     static final String KEY_STARTED = "uxOnboardingStarted";
@@ -271,9 +272,42 @@ final class OnboardingState {
         return clean + "さん、これからよろしくお願いしますね。縁側でいつでもお待ちしていますわ。";
     }
 
+    static String tachieStatusSummary(boolean imported, boolean bundled, String sourceName, int presetCount) {
+        if (imported || bundled) {
+            String tag = bundled ? "内蔵（検証用）" : "取り込み済み";
+            String cleanName = (sourceName == null || sourceName.isBlank()) ? "PSD立ち絵" : sourceName.strip();
+            return tag + "：" + cleanName + "（" + Math.max(0, presetCount) + "表情）";
+        }
+        return "未取り込み（このまま内蔵立ち絵でも始められます）";
+    }
+
+    static PreviewReaction previewForTachieExpression(String expression) {
+        return switch (expression == null ? "" : expression) {
+            case "happy" ->
+                    new PreviewReaction("win", "happy", "わあ、にっこり笑顔ですわ！一緒に楽しみましょうね。");
+            case "surprise" ->
+                    new PreviewReaction("surprise", "surprise", "あっ、驚きの表情ですの！すごい展開になりそうですわね！");
+            case "shy" ->
+                    new PreviewReaction("blush", "shy", "もう、そんなに見つめられると照れますわ……！");
+            case "think" ->
+                    new PreviewReaction("interesting", "think", "ふむふむ、ここは少し考えてみる価値がありそうですの。");
+            default ->
+                    new PreviewReaction("nod", "idle", "いつもの落ち着いた表情ですわ。");
+        };
+    }
+
+    /**
+     * Saves only the PSD standing-art preference without touching observation or cloud consent keys.
+     */
+    static void saveTachiePreference(SharedPreferences prefs, boolean usePsdTachie) {
+        if (prefs == null) return;
+        prefs.edit().putBoolean("usePsdTachie", usePsdTachie).apply();
+    }
+
     static String stepTitle(int step) {
         return switch (step) {
             case STEP_WELCOME -> "はじめまして";
+            case STEP_TACHIE_SETUP -> "立ち絵の準備（任意）";
             case STEP_ABOUT_YOU -> "あなたのことを教えてください";
             case STEP_HOW_TO_SPEND -> "どんなふうに過ごしましょうか？";
             case STEP_CHAT_PREP -> "会話の準備";

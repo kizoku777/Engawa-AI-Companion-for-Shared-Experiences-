@@ -188,6 +188,9 @@ public final class MainActivity extends Activity {
             @Override public void onRequestAccessibilityPermission() {
                 startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
             }
+            @Override public void onPickPsdTachie() {
+                launchPsdTachiePicker();
+            }
         }, initialStep);
         setContentView(onboardingView);
         onboardingView.running(foreground);
@@ -1014,13 +1017,10 @@ public final class MainActivity extends Activity {
         if (psdMeta != null) {
             addToggleTo(packCard, "PSD立ち絵を使う（OFFでハイブリッド2.5Dリグ/既存アニメ）", null, "usePsdTachie");
         }
-        Ui.spaced(packCard, Ui.pillButton(this, "立ち絵 ZIP / PSD を読み込む", Ui.SURFACE, Ui.WOOD, Ui.BORDER, () -> {
-            Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT)
-                    .addCategory(Intent.CATEGORY_OPENABLE)
-                    .setType("*/*")
-                    .putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/zip", "application/octet-stream", "image/vnd.adobe.photoshop", "*/*"});
-            startActivityForResult(intent, IMPORT_PSD_TACHIE);
-        }), 8);
+        Ui.spaced(packCard, Ui.pillButton(this, "立ち絵 ZIP / PSD を読み込む", Ui.SURFACE, Ui.WOOD, Ui.BORDER,
+                this::launchPsdTachiePicker), 8);
+        Ui.spaced(packCard, Ui.subtleRowButton(this, "立ち絵の取り込みガイドを開く",
+                () -> onboarding(OnboardingState.STEP_TACHIE_SETUP)), 6);
         if (psdMeta != null && !psdMeta.bundled) {
             Ui.spaced(packCard, Ui.pillButton(this, "PSD立ち絵キャッシュを削除", Ui.DANGER_SOFT, Ui.DANGER, 0, () -> {
                 PsdLayerPack.clear(getApplicationContext());
@@ -2247,18 +2247,41 @@ public final class MainActivity extends Activity {
                 try {
                     getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 } catch (SecurityException ignored) { }
-                toast("PSD立ち絵を読み込み中...");
+                final OnboardingView activeOnboarding = onboardingView;
+                if (activeOnboarding != null) {
+                    activeOnboarding.onPsdImportStarted();
+                } else {
+                    toast("PSD立ち絵を読み込み中...");
+                }
                 new Thread(() -> {
                     try {
                         PsdTachieMapping mapping = PsdLayerPack.loadDefaultMapping(getApplicationContext());
-                        PsdLayerPack.Meta meta = PsdLayerPack.importFromUri(getApplicationContext(), uri, mapping, null);
+                        PsdLayerPack.Meta meta = PsdLayerPack.importFromUri(getApplicationContext(), uri, mapping,
+                                (done, total, label) -> runOnUiThread(() -> {
+                                    if (onboardingView != null) {
+                                        onboardingView.onPsdImportProgress(done, total, label);
+                                    }
+                                }));
                         store.prefs.edit().putBoolean("usePsdTachie", true).apply();
                         runOnUiThread(() -> {
-                            toast("PSD立ち絵を保存しました（" + meta.presetCount + "表情）。常駐を再開すると反映されます");
-                            characterOptions();
+                            if (MuseOverlay.active != null) {
+                                MuseOverlay.active.reloadAnimationEngine();
+                            }
+                            if (onboardingView != null) {
+                                onboardingView.onPsdImportFinished(meta, null);
+                            } else {
+                                toast("PSD立ち絵を保存しました（" + meta.presetCount + "表情）。常駐を再開すると反映されます");
+                                characterOptions();
+                            }
                         });
                     } catch (Exception error) {
-                        runOnUiThread(() -> toast("PSD立ち絵を取り込めませんでした: " + error.getMessage()));
+                        runOnUiThread(() -> {
+                            if (onboardingView != null) {
+                                onboardingView.onPsdImportFinished(null, error.getMessage());
+                            } else {
+                                toast("PSD立ち絵を取り込めませんでした: " + error.getMessage());
+                            }
+                        });
                     }
                 }, "psd-tachie-import").start();
                 return;
@@ -2297,6 +2320,14 @@ public final class MainActivity extends Activity {
                 toast("記憶を取り込みました");
             }
         } catch (Exception error) { toast("JSON ファイルを読み書きできませんでした"); }
+    }
+
+    private void launchPsdTachiePicker() {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                .addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("*/*")
+                .putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/zip", "application/octet-stream", "image/vnd.adobe.photoshop", "*/*"});
+        startActivityForResult(intent, IMPORT_PSD_TACHIE);
     }
 
     private String sizeText(long bytes) { return android.text.format.Formatter.formatShortFileSize(this, bytes); }

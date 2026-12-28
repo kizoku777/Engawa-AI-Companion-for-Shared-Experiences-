@@ -35,6 +35,7 @@ final class OnboardingView extends FrameLayout {
         void onOpenExcludeApps();
         void onRequestOverlayPermission();
         void onRequestAccessibilityPermission();
+        void onPickPsdTachie();
     }
 
     private final Store store;
@@ -51,11 +52,16 @@ final class OnboardingView extends FrameLayout {
     private final PowerManager power;
 
     private WebpMascot art;
+    private PsdTachieDrawable psdArt;
     private boolean resumed = true;
     private boolean detached;
     private int step;
     private int safeTop;
     private int previewSizeDp = 112;
+    private TextView tachieStatusView;
+    private String tachieImportStatus = "";
+    private boolean tachieImporting;
+    private boolean draftUsePsdTachie;
 
     // Draft state kept across step navigation
     private String draftCallName;
@@ -176,10 +182,81 @@ final class OnboardingView extends FrameLayout {
         draftAudio = store.flag("audioContext");
         draftShareCloud = store.flag("shareContext");
         draftShareImages = store.flag("deepseekImages");
+        draftUsePsdTachie = store.flag("usePsdTachie");
+    }
+
+    private boolean usingPsdPreview() {
+        return draftUsePsdTachie && psdArt != null && psdArt.isReady();
+    }
+
+    private void reloadPsdPreviewAsync(Context c) {
+        if (!PsdLayerPack.hasAvailablePack(c)) {
+            psdArt = null;
+            return;
+        }
+        Context appCtx = c.getApplicationContext();
+        new Thread(() -> {
+            try {
+                PsdTachieMapping mapping = PsdLayerPack.loadDefaultMapping(appCtx);
+                PsdTachieDrawable drawable = new PsdTachieDrawable(appCtx, mapping);
+                new Handler(Looper.getMainLooper()).post(() -> {
+                    if (detached) return;
+                    psdArt = drawable.isReady() ? drawable : null;
+                    applyActiveActorDrawable();
+                    updateActorPreviewSize();
+                    if (step == OnboardingState.STEP_TACHIE_SETUP) renderStep();
+                });
+            } catch (Exception | OutOfMemoryError ignored) { /* keep WebpMascot fallback */ }
+        }, "OnboardingPsdArt").start();
+    }
+
+    private void applyActiveActorDrawable() {
+        if (usingPsdPreview()) {
+            actorView.setBackground(psdArt);
+            actorView.setText("");
+            psdArt.update(currentExpression, "idle", false, "", false,
+                    !Ui.reducedMotion(getContext()),
+                    power != null && power.isPowerSaveMode(), 0.9f);
+        } else if (art != null) {
+            actorView.setBackground(art);
+            actorView.setText("");
+            art.invalidateSelf();
+        }
+    }
+
+    void onPsdImportStarted() {
+        tachieImporting = true;
+        tachieImportStatus = "PSD立ち絵を読み込んでいます…";
+        if (step == OnboardingState.STEP_TACHIE_SETUP) renderStep();
+    }
+
+    void onPsdImportProgress(int done, int total, String label) {
+        String suffix = (label == null || label.isBlank()) ? "" : "（" + label + "）";
+        tachieImportStatus = "表情を準備中… " + done + "/" + total + suffix;
+        if (tachieStatusView != null) {
+            tachieStatusView.setText(tachieImportStatus);
+        }
+    }
+
+    void onPsdImportFinished(PsdLayerPack.Meta meta, String errorMessage) {
+        tachieImporting = false;
+        if (meta != null) {
+            draftUsePsdTachie = true;
+            OnboardingState.saveTachiePreference(store.prefs, true);
+            tachieImportStatus = "取り込み完了：" + meta.sourceName + "（" + meta.presetCount + "表情）";
+            currentExpression = "happy";
+            setBubble("わあ、新しい立ち絵が届きましたわ！下のボタンで表情も試してみてくださいね。");
+            reloadPsdPreviewAsync(getContext());
+        } else {
+            String reason = (errorMessage == null || errorMessage.isBlank()) ? "ファイルを確認してください" : errorMessage;
+            tachieImportStatus = "取り込めませんでした：" + reason + "\n（内蔵立ち絵のまま次へ進めます）";
+        }
+        if (step == OnboardingState.STEP_TACHIE_SETUP) renderStep();
     }
 
     private void loadMascotAsync(Context c) {
         var assets = c.getAssets();
+        reloadPsdPreviewAsync(c);
         new Thread(() -> {
             try {
                 var drawable = new WebpMascot(assets,
@@ -187,8 +264,7 @@ final class OnboardingView extends FrameLayout {
                 new Handler(Looper.getMainLooper()).post(() -> {
                     if (detached) return;
                     art = drawable;
-                    actorView.setBackground(art);
-                    actorView.setText("");
+                    applyActiveActorDrawable();
                     triggerPreviewClip("welcome", "happy");
                     actorView.post(mascotTick);
                 });
@@ -198,12 +274,18 @@ final class OnboardingView extends FrameLayout {
 
     private final Runnable mascotTick = new Runnable() {
         @Override public void run() {
-            if (detached || !resumed || !isShown() || art == null) return;
-            art.setFacing("front", 0f);
-            art.update(currentExpression, "idle", 0, false, false, "",
-                    false, !Ui.reducedMotion(getContext()),
-                    power != null && power.isPowerSaveMode(), 0.9f);
-            actorView.postDelayed(this, power != null && power.isPowerSaveMode() ? 450 : 140);
+            if (detached || !resumed || !isShown()) return;
+            boolean saving = power != null && power.isPowerSaveMode();
+            boolean breathe = !Ui.reducedMotion(getContext());
+            if (usingPsdPreview()) {
+                if (actorView.getBackground() != psdArt) actorView.setBackground(psdArt);
+                psdArt.update(currentExpression, "idle", false, "", false, breathe, saving, 0.9f);
+            } else if (art != null) {
+                if (actorView.getBackground() != art) actorView.setBackground(art);
+                art.setFacing("front", 0f);
+                art.update(currentExpression, "idle", 0, false, false, "", false, breathe, saving, 0.9f);
+            }
+            actorView.postDelayed(this, saving ? 450 : 140);
         }
     };
 
@@ -211,6 +293,12 @@ final class OnboardingView extends FrameLayout {
 
     private void triggerPreviewClip(String clipId, String expression) {
         currentExpression = expression == null ? "happy" : expression;
+        if (usingPsdPreview()) {
+            psdArt.update(currentExpression, "idle", false, "", false,
+                    !Ui.reducedMotion(getContext()),
+                    power != null && power.isPowerSaveMode(), 0.9f);
+            return;
+        }
         if (art == null) return;
         long now = android.os.SystemClock.elapsedRealtime();
         if ("welcome".equals(clipId)) {
@@ -229,7 +317,8 @@ final class OnboardingView extends FrameLayout {
 
     private void updateActorPreviewSize() {
         int px = Ui.dp(getContext(), Math.round(previewSizeDp * 1.25f));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(px, px);
+        int h = usingPsdPreview() ? Math.min(Ui.dp(getContext(), 210), Math.round(px * 1.18f)) : px;
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(px, h);
         actorView.setLayoutParams(lp);
     }
 
@@ -237,7 +326,7 @@ final class OnboardingView extends FrameLayout {
         resumed = on;
         scene.running(on);
         actorView.removeCallbacks(mascotTick);
-        if (on && art != null) actorView.post(mascotTick);
+        if (on && (art != null || psdArt != null)) actorView.post(mascotTick);
     }
 
     int currentStep() { return step; }
@@ -270,6 +359,7 @@ final class OnboardingView extends FrameLayout {
 
         switch (step) {
             case OnboardingState.STEP_WELCOME -> buildStep1Welcome(c, card);
+            case OnboardingState.STEP_TACHIE_SETUP -> buildStepTachieSetup(c, card);
             case OnboardingState.STEP_ABOUT_YOU -> buildStep2AboutYou(c, card);
             case OnboardingState.STEP_HOW_TO_SPEND -> buildStep3HowToSpend(c, card);
             case OnboardingState.STEP_CHAT_PREP -> buildStep4ChatPrep(c, card);
@@ -323,7 +413,89 @@ final class OnboardingView extends FrameLayout {
             host.onOnboardingFinished();
         });
         addNavSpacer(c);
-        addNavButton(c, "はじめる", true, () -> goToStep(OnboardingState.STEP_ABOUT_YOU));
+        addNavButton(c, "はじめる", true, () -> goToStep(OnboardingState.STEP_TACHIE_SETUP));
+    }
+
+    // ---- Step 2: 立ち絵の準備（任意・東北イタコ PSD 専用ガイド） ----
+    private void buildStepTachieSetup(Context c, LinearLayout card) {
+        setBubble("わたくしの立ち絵（PSD / ZIP）をお持ちでしたら、ここで取り込めますわ。あとからでも大丈夫ですの。");
+        triggerPreviewClip("nod", currentExpression);
+
+        Ui.spaced(card, Ui.text(c,
+                "感情表現の動きは、東北イタコさんのレイヤー分け PSD 立ち絵に合わせて調整しています。",
+                13, Ui.textColor()), 8);
+        Ui.spaced(card, Ui.text(c,
+                "※ 権利保護のため第三者素材はアプリに同梱せず、選んだファイルをスマホ内部だけに保存します（外部サーバーへは送信しません）。",
+                11, Ui.muted()), 4);
+
+        LinearLayout guideBox = Ui.column(c);
+        guideBox.setBackground(Ui.outlined(c, Ui.surface(), Ui.border(), 14));
+        Ui.padding(guideBox, 12, 10);
+        guideBox.addView(Ui.text(c, "取り込み手順（3ステップ）", 13, Ui.textColor()));
+        Ui.spaced(guideBox, Ui.text(c,
+                "1. 配布元から東北イタコさんの立ち絵（.psd または .zip）をスマホに保存\n"
+                        + "2. 下の「立ち絵（PSD / ZIP）を選ぶ」からファイルを選択\n"
+                        + "3. 読み込み完了後、上のプレビューで表情を確認",
+                12, Ui.muted()), 4);
+        Ui.spaced(card, guideBox, 10);
+
+        PsdLayerPack.Meta meta = PsdLayerPack.loadMeta(c);
+        String baseStatus = OnboardingState.tachieStatusSummary(
+                meta != null && !meta.bundled,
+                meta != null && meta.bundled,
+                meta != null ? meta.sourceName : "",
+                meta != null ? meta.presetCount : 0);
+        String displayStatus = tachieImportStatus.isEmpty() ? baseStatus : baseStatus + "\n" + tachieImportStatus;
+        tachieStatusView = Ui.text(c, displayStatus, 12, Ui.accentInk());
+        tachieStatusView.setBackground(Ui.outlined(c, Ui.accentSoft(), Ui.border(), 12));
+        Ui.padding(tachieStatusView, 12, 8);
+        Ui.spaced(card, tachieStatusView, 8);
+
+        Button pickBtn = Ui.pillButton(c,
+                tachieImporting ? "読み込み中…" : "立ち絵（PSD / ZIP）を選ぶ",
+                Ui.accent(), Ui.accentOnFill(), 0,
+                host::onPickPsdTachie);
+        pickBtn.setEnabled(!tachieImporting);
+        Ui.spaced(card, pickBtn, 10);
+
+        if (meta != null) {
+            Switch swUsePsd = makeSwitch(c, "取り込んだPSD立ち絵を使う", draftUsePsdTachie, v -> {
+                draftUsePsdTachie = v;
+                OnboardingState.saveTachiePreference(store.prefs, v);
+                if (MuseOverlay.active != null) MuseOverlay.active.reloadAnimationEngine();
+                applyActiveActorDrawable();
+                updateActorPreviewSize();
+            });
+            Ui.spaced(card, swUsePsd, 8);
+
+            Ui.spaced(card, Ui.text(c, "表情プレビューを試す（通信 0 回）", 12, Ui.textColor()), 6);
+            LinearLayout expRow = Ui.row(c);
+            String[] exps = {"happy", "surprise", "shy", "think"};
+            String[] expLabels = {"にっこり", "おどろき", "照れ", "考え中"};
+            for (int i = 0; i < exps.length; i++) {
+                String key = exps[i];
+                Button eb = Ui.pillButton(c, expLabels[i], Ui.surface(), Ui.wood(), Ui.border(), () -> {
+                    var rx = OnboardingState.previewForTachieExpression(key);
+                    triggerPreviewClip(rx.clipId(), rx.expression());
+                    setBubble(rx.bubbleText());
+                });
+                eb.setTextSize(11);
+                Ui.padding(eb, 6, 6);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, Ui.dp(c, 40), 1);
+                if (i < exps.length - 1) lp.rightMargin = Ui.dp(c, 4);
+                expRow.addView(eb, lp);
+            }
+            Ui.spaced(card, expRow, 4);
+        } else {
+            Ui.spaced(card, Ui.text(c,
+                    "※ 今すぐ持っていなくても大丈夫です。後から「人物 → プロフィール」でいつでも読み込めます。",
+                    11, Ui.muted()), 6);
+        }
+
+        addNavButton(c, "戻る", false, () -> goToStep(OnboardingState.STEP_WELCOME));
+        addNavSpacer(c);
+        addNavButton(c, "あとで設定", false, () -> goToStep(OnboardingState.STEP_ABOUT_YOU));
+        addNavButton(c, "次へ", true, () -> goToStep(OnboardingState.STEP_ABOUT_YOU));
     }
 
     // ---- Step 2: あなたのことを教えてください ----
@@ -373,7 +545,7 @@ final class OnboardingView extends FrameLayout {
         addNavButton(c, "戻る", false, () -> {
             draftCallName = nameField.getText().toString();
             draftLikes = likesField.getText().toString();
-            goToStep(OnboardingState.STEP_WELCOME);
+            goToStep(OnboardingState.STEP_TACHIE_SETUP);
         });
         addNavSpacer(c);
         addNavButton(c, "スキップ", false, () -> goToStep(OnboardingState.STEP_HOW_TO_SPEND));
@@ -710,7 +882,10 @@ final class OnboardingView extends FrameLayout {
         triggerPreviewClip("win", "happy");
 
         Ui.spaced(card, Ui.text(c, greeting, 14, Ui.textColor()), 8);
-        String summary = "・ 反応の雰囲気：" + SettingsMigration.presetLabel(draftPreset) + "\n"
+        String tachieLine = (draftUsePsdTachie && PsdLayerPack.hasAvailablePack(c))
+                ? "PSD立ち絵（使用中）" : "内蔵立ち絵（人物設定からいつでも変更可能）";
+        String summary = "・ 立ち絵：" + tachieLine + "\n"
+                + "・ 反応の雰囲気：" + SettingsMigration.presetLabel(draftPreset) + "\n"
                 + "・ 観察設定：" + (draftObserve ? "端末内観察オン（いつでも停止可能）" : "オフ（縁側でいつでもオンにできます）") + "\n"
                 + "・ クラウド送信：" + (draftShareCloud ? "許可済み" : "オフ（端末内のみ）");
         Ui.spaced(card, Ui.text(c, summary, 13, Ui.muted()), 8);

@@ -13,6 +13,7 @@ final class VerandaTutorial {
     enum Step {
         TAP_CHARACTER("uxTutTap", "キャラクターをタップすると、すぐにお話しできます", "nod"),
         TOGETHER_START("uxTutTogether", "下の「一緒に過ごす」から、他のアプリの上でも一緒に過ごせます", "happy"),
+        TACHIE_SETUP("uxTutTachie", "「人物 → プロフィール」から東北イタコさんのPSD立ち絵を取り込めます", "happy"),
         DRAG_OVERLAY("uxTutDrag", "ドラッグで好きな位置へ動かせます。長押しでメニューも開けます", "curious_lean"),
         STOP_OBSERVATION("uxTutStop", "観察は長押しメニューや設定からいつでもすぐに止められます", "rest"),
         MEMORIES_VIEW("uxTutMemories", "共同体験や日記はここで見返したり、いつでも訂正・削除できます", "read");
@@ -47,6 +48,19 @@ final class VerandaTutorial {
         if (!isDone(prefs, Step.TAP_CHARACTER)) return Step.TAP_CHARACTER;
         if (!overlayRunning && !isDone(prefs, Step.TOGETHER_START)) return Step.TOGETHER_START;
         if (overlayRunning && !isDone(prefs, Step.STOP_OBSERVATION)) return Step.STOP_OBSERVATION;
+        return null;
+    }
+
+    /**
+     * Extended home hint selector that also points users without a PSD standing-art pack to the
+     * optional Tohoku Itako PSD import screen once the core hints have been acknowledged.
+     */
+    static Step nextHomeHint(SharedPreferences prefs, boolean overlayRunning, boolean hasPsdTachie) {
+        Step base = nextHomeHint(prefs, overlayRunning);
+        if (base != null) return base;
+        if (!overlayRunning && !hasPsdTachie && !isDone(prefs, Step.TACHIE_SETUP)) {
+            return Step.TACHIE_SETUP;
+        }
         return null;
     }
 
