@@ -52,7 +52,7 @@ public class CharacterAnimationPhase14AdapterTest {
     }
 
     @Test public void flagsResolveLegacyByDefaultAndRequireDebugAndMasterPreference() {
-        assertEquals(CharacterAnimationFlags.Mode.LEGACY, CharacterAnimationFlags.resolve(false, true));
+        assertEquals(CharacterAnimationFlags.Mode.V2, CharacterAnimationFlags.resolve(false, true));
         assertEquals(CharacterAnimationFlags.Mode.LEGACY, CharacterAnimationFlags.resolve(true, false));
         assertEquals(CharacterAnimationFlags.Mode.LEGACY, CharacterAnimationFlags.resolve(false, false));
         assertEquals(CharacterAnimationFlags.Mode.V2, CharacterAnimationFlags.resolve(true, true));
@@ -65,12 +65,12 @@ public class CharacterAnimationPhase14AdapterTest {
         assertFalse(CharacterAnimationFlags.stage4(null));
         assertFalse(CharacterAnimationFlags.portablePack(null));
         assertEquals("itako", CharacterAnimationFlags.packId(null));
-        assertFalse(CharacterAnimationFlags.resolveStage4(false, true, true));
+        assertTrue(CharacterAnimationFlags.resolveStage4(false, true, true));
         assertFalse(CharacterAnimationFlags.resolveStage4(true, false, true));
         assertFalse(CharacterAnimationFlags.resolveStage4(true, true, false));
         assertTrue(CharacterAnimationFlags.resolveStage4(true, true, true));
         assertFalse(CharacterAnimationFlags.resolvePortable(true, true, true, false));
-        assertFalse(CharacterAnimationFlags.resolvePortable(false, true, true, true));
+        assertTrue(CharacterAnimationFlags.resolvePortable(false, true, true, true));
         assertTrue(CharacterAnimationFlags.resolvePortable(true, true, true, true));
     }
 

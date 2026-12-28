@@ -143,7 +143,7 @@ public class Phase16EmbodiedRouterTest {
     }
 
     @Test public void modeResolutionAndReset() {
-        assertEquals(SpontaneousEmbodiedRouter.Mode.LEGACY, SpontaneousEmbodiedRouter.resolveMode("unified", false));
+        assertEquals(SpontaneousEmbodiedRouter.Mode.UNIFIED, SpontaneousEmbodiedRouter.resolveMode("unified", false));
         assertEquals(SpontaneousEmbodiedRouter.Mode.LEGACY, SpontaneousEmbodiedRouter.resolveMode("distilled", true));
         assertEquals(SpontaneousEmbodiedRouter.Mode.SHADOW, SpontaneousEmbodiedRouter.resolveMode("shadow", true));
         assertEquals(SpontaneousEmbodiedRouter.Mode.UNIFIED, SpontaneousEmbodiedRouter.resolveMode("unified", true));

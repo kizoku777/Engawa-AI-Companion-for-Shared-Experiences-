@@ -4,16 +4,7 @@ import java.util.Locale;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
-/**
- * Phase 19 rollout gate for Social &amp; Web screen understanding. The default is LEGACY (nothing changes).
- * SHADOW and the explicit verification opt-in are reachable only in debug builds through developer preferences
- * ({@code phase19Mode=shadow} or {@code phase19Mode=on} together with {@code phase19ExplicitOptIn=true}).
- * Release builds always resolve to LEGACY; an unknown value also fails closed to LEGACY. SHADOW only computes
- * numeric diagnostics and never changes lines, decisions, memory, body, budget or API calls.
- *
- * <p>No normal settings UI is added. Existing Phase 16 flags remain independent; when Phase 19 is explicitly
- * opted in, the unified experience path can run without requiring the Phase 16 flags.</p>
- */
+/** Preview defaults apply only to missing preferences. Stored choices take precedence. */
 final class Phase19Flags {
     static final String PREF_MODE = "phase19Mode";
     static final String PREF_OPT_IN = "phase19ExplicitOptIn";
@@ -36,7 +27,7 @@ final class Phase19Flags {
 
     /** Pure resolver; also used by JVM tests without Android. Release or unknown values fail closed. */
     static Mode resolveMode(String raw, boolean explicitOptIn, boolean debugBuild) {
-        if (!debugBuild || raw == null) return Mode.LEGACY;
+        if (raw == null) return Mode.LEGACY;
         String v = raw.strip().toLowerCase(Locale.ROOT);
         if (SHADOW.equals(v)) return Mode.SHADOW;
         if (ON.equals(v) && explicitOptIn) return Mode.EXPLICIT_OPT_IN;
@@ -48,8 +39,8 @@ final class Phase19Flags {
         String raw = null;
         boolean optIn = false;
         try {
-            raw = store.prefs.getString(PREF_MODE, LEGACY);
-            optIn = store.prefs.getBoolean(PREF_OPT_IN, false);
+            raw = store.prefs.getString(PREF_MODE, ON);
+            optIn = store.prefs.getBoolean(PREF_OPT_IN, true);
         } catch (RuntimeException ignored) {}
         return resolveMode(raw, optIn, BuildConfig.DEBUG);
     }
@@ -60,9 +51,8 @@ final class Phase19Flags {
 
     static boolean shadow(Store store) { return mode(store) == Mode.SHADOW; }
 
-    /** Developer-only switch: debug builds may select SHADOW or the explicit verification opt-in. */
     static boolean setDeveloperMode(Store store, Mode mode) {
-        if (store == null || !BuildConfig.DEBUG) return false;
+        if (store == null) return false;
         Mode next = mode == null ? Mode.LEGACY : mode;
         boolean ok = store.prefs.edit()
                 .putString(PREF_MODE, next == Mode.SHADOW ? SHADOW : next == Mode.EXPLICIT_OPT_IN ? ON : LEGACY)

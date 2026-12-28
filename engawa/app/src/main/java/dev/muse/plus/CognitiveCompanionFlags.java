@@ -1,6 +1,6 @@
 package dev.muse.plus;
 
-/** Phase 13 opt-in feature gates. All new cognitive models are shadow/opt-in only until real-data validation. */
+/** Preview defaults apply only to missing preferences. Stored choices take precedence. */
 final class CognitiveCompanionFlags {
     static final String MASTER = "cognitiveCompanion";
     static final String TRUTH = "cognitiveTruth";
@@ -12,7 +12,7 @@ final class CognitiveCompanionFlags {
     private CognitiveCompanionFlags() {}
 
     static boolean enabled(Store store) {
-        return store != null && store.prefs.getBoolean(MASTER, false);
+        return store != null && store.prefs.getBoolean(MASTER, true);
     }
 
     static boolean flag(Store store, String key) {
