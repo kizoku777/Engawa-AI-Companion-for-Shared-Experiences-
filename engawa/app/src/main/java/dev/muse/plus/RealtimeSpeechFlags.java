@@ -2,7 +2,7 @@ package dev.muse.plus;
 
 /** Preview defaults apply only to missing preferences. Stored choices take precedence. */
 final class RealtimeSpeechFlags {
-    /** Incremental sentence splitting + sequential TTS during chat streaming (default OFF). */
+    /** Incremental sentence splitting + sequential TTS during chat streaming (default ON). */
     static final String PREF_STREAMING_TTS = "realtimeStreamingTts";
 
     private RealtimeSpeechFlags() {}

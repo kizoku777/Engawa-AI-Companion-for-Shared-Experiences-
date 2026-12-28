@@ -23,7 +23,7 @@ final class Phase17Flags {
 
     private Phase17Flags() {}
 
-    /** Pure resolver; also used by JVM tests without Android. Release or unknown values fail closed. */
+    /** Pure resolver; also used by JVM tests without Android. Unknown values fall back to legacy. */
     static Mode resolveMode(String raw, boolean explicitOptIn, boolean debugBuild) {
         if (raw == null) return Mode.LEGACY;
         String v = raw.strip().toLowerCase(Locale.ROOT);

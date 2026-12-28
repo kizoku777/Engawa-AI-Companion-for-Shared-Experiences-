@@ -8,6 +8,8 @@ set -euo pipefail
 [[ $(adb shell getprop ro.kernel.qemu | tr -d '\r') == 1 || $(adb shell getprop ro.boot.qemu | tr -d '\r') == 1 ]]
 : "${OLD_APK:?}" "${OLD_TEST_APK:?}" "${NEW_APK:?}" "${NEW_TEST_APK:?}"
 
+version=$(sed -n "s/^ *versionName '\(.*\)'$/\1/p" app/build.gradle)
+[[ -n "$version" ]]
 pkg=dev.muse.plus
 runner=dev.muse.plus.test/androidx.test.runner.AndroidJUnitRunner
 signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
@@ -52,7 +54,7 @@ adb uninstall "$pkg" >/dev/null 2>&1 || true
 adb install "$OLD_APK" >/dev/null
 expect_rejected "$lab/new.apk"
 adb uninstall "$pkg" >/dev/null
-report+=("published 0.5.1-preview -> 0.6 with another key: rejected (INSTALL_FAILED_UPDATE_INCOMPATIBLE)")
+report+=("published 0.5.1-preview -> $version with another key: rejected (INSTALL_FAILED_UPDATE_INCOMPATIBLE)")
 
 # 2. 0.5.1 writes its own data, with the permissions a user would have granted.
 adb install "$lab/old.apk" >/dev/null
@@ -73,13 +75,13 @@ report+=("0.5.1-preview wrote its data and exported $memories memories as JSON")
 expect_rejected "$lab/other.apk"
 adb shell run-as "$pkg" test -f databases/muse.db
 
-# 4. Same key: update in place, then the 0.6 checks.
+# 4. Same key: update in place, then the current checks.
 adb install -r "$lab/new.apk" >/dev/null
-adb shell dumpsys package "$pkg" | grep -q 'versionName=0.6.0-dev'
+adb shell dumpsys package "$pkg" | tr -d '\r' | sed 's/^ *//' | grep -Fx "versionName=$version"
 adb install -r -t "$lab/new-test.apk" >/dev/null
 instrument dev.muse.plus.UpgradeFrom051Test#updatedOver051 updated
 done_marker updated
-report+=("same-key update 0.5.1 -> 0.6.0-dev: data, settings, permissions, budget, device-only, retired-model question: passed")
+report+=("same-key update 0.5.1 -> $version: data, settings, permissions, budget, device-only, retired-model question: passed")
 
 # 5. Force stop: a new process reads the persona state back.
 adb shell am force-stop "$pkg"
@@ -100,5 +102,5 @@ report+=("fresh install + import of the 0.5.1 JSON: all $memories memories resto
 
 printf '%s\n' "${report[@]}"
 if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
-  { echo "### Upgrade check: 0.5.1-preview -> 0.6.0-dev (Android 15 emulator)"; printf -- '- %s\n' "${report[@]}"; } >> "$GITHUB_STEP_SUMMARY"
+  { echo "### Upgrade check: 0.5.1-preview -> $version (Android 15 emulator)"; printf -- '- %s\n' "${report[@]}"; } >> "$GITHUB_STEP_SUMMARY"
 fi
