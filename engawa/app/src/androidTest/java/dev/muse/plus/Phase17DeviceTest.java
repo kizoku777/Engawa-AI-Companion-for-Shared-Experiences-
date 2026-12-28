@@ -84,7 +84,9 @@ public class Phase17DeviceTest {
 
     private int memoryCount() { return store.rows("memory", 1000).size(); }
 
-    @Test public void legacyDefaultIsInertAndLeavesStoreAndDecisionUntouched() {
+    @Test public void legacyRollbackIsInertAndLeavesStoreAndDecisionUntouched() {
+        assertEquals(Phase17Flags.Mode.EXPLICIT_OPT_IN, Phase17Flags.mode(store));
+        assertTrue(Phase17Flags.setDeveloperMode(store, Phase17Flags.Mode.LEGACY));
         Phase17Coordinator c = new Phase17Coordinator(store);
         long before = store.deletionGeneration();
         int rows = memoryCount();

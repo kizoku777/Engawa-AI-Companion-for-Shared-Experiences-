@@ -78,6 +78,8 @@ public final class Phase19SocialWebDeviceTest {
         try {
             assertEquals("existing Phase 18 canonical schema v6 (no schema change)", 6,
                     store.getReadableDatabase().getVersion());
+            assertEquals(Phase19Flags.Mode.EXPLICIT_OPT_IN, Phase19Flags.mode(store));
+            assertTrue(Phase19Flags.setDeveloperMode(store, Phase19Flags.Mode.LEGACY));
             assertEquals(Phase19Flags.Mode.LEGACY, Phase19Flags.mode(store));
             store.prefs.edit().putBoolean("observe", true).putBoolean("narrativeMemory", true)
                     .putBoolean("ordinaryApps", true).putString("allow", "com.android.chrome")

@@ -93,13 +93,11 @@ public final class Phase16UnifiedDeviceTest {
         assertNull(UnifiedMemoryLedger.putDerived(after, "summary", "灯台の秘密を要約した文", List.of("entry:99999"), "workA", now + 10, 70, false));
     }
 
-    @Test public void flagsAreOffByDefaultAndRolloutModesAreLegacy() {
-        for (String key : Phase16Flags.ALL) assertFalse(key + " must default OFF", Phase16Flags.enabled(store, key));
-        assertFalse(Phase16Flags.anyEnabled(store));
+    @Test public void previewDefaultsAndLegacyRollback() {
+        for (String key : Phase16Flags.ALL) assertTrue(key + " must default ON", Phase16Flags.enabled(store, key));
+        assertTrue(Phase16Flags.anyEnabled(store));
         assertEquals(dev.engawa.policy.SpontaneousSpeechGate.Mode.LEGACY, SpontaneousSpeechIntegration.mode(store));
-        assertEquals(SpontaneousEmbodiedRouter.Mode.LEGACY, SpontaneousEmbodiedRouter.mode(store));
-        assertFalse("execution flag cannot activate without debug+pref", BuildConfig.DEBUG && false);
-        // Developer-only debug opt-in persists and can be rolled back.
+        assertEquals(SpontaneousEmbodiedRouter.Mode.UNIFIED, SpontaneousEmbodiedRouter.mode(store));
         assertTrue(Phase16Flags.set(store, Phase16Flags.EXPERIENCE, true));
         assertTrue(Phase16Flags.enabled(store, Phase16Flags.EXPERIENCE));
         assertTrue(Phase16Flags.set(store, Phase16Flags.EXPERIENCE, false));

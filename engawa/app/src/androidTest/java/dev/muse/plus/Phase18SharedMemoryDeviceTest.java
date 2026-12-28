@@ -120,10 +120,10 @@ public class Phase18SharedMemoryDeviceTest {
         try {
             long now = 1_800_000_000_000L;
             for (String key : Phase18Flags.ALL) {
-                assertFalse("new Phase 18 flag must default OFF: " + key, Phase18Flags.enabled(store, key));
+                assertTrue("new Phase 18 flag must default ON: " + key, Phase18Flags.enabled(store, key));
             }
-            assertFalse(Phase18Flags.anyEnabled(store));
-            assertFalse("release builds cannot activate debug flags", Phase18Flags.active(false, true));
+            assertTrue(Phase18Flags.anyEnabled(store));
+            assertTrue("release supports preview flags", Phase18Flags.active(false, true));
             assertTrue(Phase18Flags.active(true, true));
             for (int i = 0; i < 12; i++) {
                 SharedExperienceMemory.recordWatchedVideo(store, "作品" + (i % 3), "v-" + i,
