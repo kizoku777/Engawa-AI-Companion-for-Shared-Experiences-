@@ -191,6 +191,9 @@ public final class MainActivity extends Activity {
             @Override public void onPickPsdTachie() {
                 launchPsdTachiePicker();
             }
+            @Override public void onOpenPsdSourcePage() {
+                openPsdTachieSourcePage();
+            }
         }, initialStep);
         setContentView(onboardingView);
         onboardingView.running(foreground);
@@ -1019,6 +1022,8 @@ public final class MainActivity extends Activity {
         }
         Ui.spaced(packCard, Ui.pillButton(this, "立ち絵 ZIP / PSD を読み込む", Ui.SURFACE, Ui.WOOD, Ui.BORDER,
                 this::launchPsdTachiePicker), 8);
+        Ui.spaced(packCard, Ui.subtleRowButton(this, "公式配布ページを開く（akihiyo 様 / im10573336）",
+                this::openPsdTachieSourcePage), 6);
         Ui.spaced(packCard, Ui.subtleRowButton(this, "立ち絵の取り込みガイドを開く",
                 () -> onboarding(OnboardingState.STEP_TACHIE_SETUP)), 6);
         if (psdMeta != null && !psdMeta.bundled) {
@@ -2320,6 +2325,14 @@ public final class MainActivity extends Activity {
                 toast("記憶を取り込みました");
             }
         } catch (Exception error) { toast("JSON ファイルを読み書きできませんでした"); }
+    }
+
+    private void openPsdTachieSourcePage() {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(OnboardingState.PSD_TACHIE_SOURCE_URL)));
+        } catch (android.content.ActivityNotFoundException | SecurityException e) {
+            toast("ブラウザを開けませんでした: " + OnboardingState.PSD_TACHIE_SOURCE_URL);
+        }
     }
 
     private void launchPsdTachiePicker() {

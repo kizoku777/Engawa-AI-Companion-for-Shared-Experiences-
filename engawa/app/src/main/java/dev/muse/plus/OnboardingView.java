@@ -36,6 +36,7 @@ final class OnboardingView extends FrameLayout {
         void onRequestOverlayPermission();
         void onRequestAccessibilityPermission();
         void onPickPsdTachie();
+        void onOpenPsdSourcePage();
     }
 
     private final Store store;
@@ -422,10 +423,11 @@ final class OnboardingView extends FrameLayout {
         triggerPreviewClip("nod", currentExpression);
 
         Ui.spaced(card, Ui.text(c,
-                "感情表現の動きは、東北イタコさんのレイヤー分け PSD 立ち絵に合わせて調整しています。",
+                "対応立ち絵：" + OnboardingState.PSD_TACHIE_SOURCE_LABEL + "\n"
+                        + "感情表現の動きは、このレイヤー分け PSD 立ち絵に合わせて調整しています。",
                 13, Ui.textColor()), 8);
         Ui.spaced(card, Ui.text(c,
-                "※ 権利保護のため第三者素材はアプリに同梱せず、選んだファイルをスマホ内部だけに保存します（外部サーバーへは送信しません）。",
+                "※ 配布元の利用規約および株式会社 SSS LLC の公式ガイドラインをご自身で確認のうえご利用ください。選んだファイルはスマホ内部だけに保存されます（二次配布・外部送信なし）。",
                 11, Ui.muted()), 4);
 
         LinearLayout guideBox = Ui.column(c);
@@ -433,8 +435,8 @@ final class OnboardingView extends FrameLayout {
         Ui.padding(guideBox, 12, 10);
         guideBox.addView(Ui.text(c, "取り込み手順（3ステップ）", 13, Ui.textColor()));
         Ui.spaced(guideBox, Ui.text(c,
-                "1. 配布元から東北イタコさんの立ち絵（.psd または .zip）をスマホに保存\n"
-                        + "2. 下の「立ち絵（PSD / ZIP）を選ぶ」からファイルを選択\n"
+                "1. 下の「公式配布ページを開く」から配布ページを開き、利用規約を確認のうえ立ち絵（.psd または .zip）をスマホに保存\n"
+                        + "2. Engawa に戻って「立ち絵（PSD / ZIP）を選ぶ」から保存したファイルを選択\n"
                         + "3. 読み込み完了後、上のプレビューで表情を確認",
                 12, Ui.muted()), 4);
         Ui.spaced(card, guideBox, 10);
@@ -450,6 +452,12 @@ final class OnboardingView extends FrameLayout {
         tachieStatusView.setBackground(Ui.outlined(c, Ui.accentSoft(), Ui.border(), 12));
         Ui.padding(tachieStatusView, 12, 8);
         Ui.spaced(card, tachieStatusView, 8);
+
+        Button sourceBtn = Ui.pillButton(c,
+                "公式配布ページを開く（ニコニコ静画）",
+                Ui.surface(), Ui.wood(), Ui.border(),
+                host::onOpenPsdSourcePage);
+        Ui.spaced(card, sourceBtn, 8);
 
         Button pickBtn = Ui.pillButton(c,
                 tachieImporting ? "読み込み中…" : "立ち絵（PSD / ZIP）を選ぶ",
