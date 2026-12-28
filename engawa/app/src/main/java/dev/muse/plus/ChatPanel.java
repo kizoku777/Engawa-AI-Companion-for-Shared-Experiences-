@@ -23,6 +23,7 @@ final class ChatPanel {
     private final Switch screen;
     private final Switch save;
     private final SpeechOutput voice;
+    private final StreamingReplyCoordinator streamSpeech;
     private Ai.Job job;
     private int generation;
     private TextView pending;
@@ -32,6 +33,7 @@ final class ChatPanel {
     ChatPanel(Context context, SpeechOutput voice, Runnable microphone) {
         this.voice = voice;
         store = Store.get(context);
+        this.streamSpeech = new StreamingReplyCoordinator(voice, () -> store.localAudioOnly());
         view = Ui.column(context);
         view.setBackgroundColor(Ui.bg());
         Ui.padding(view, 12, 8);
@@ -71,6 +73,7 @@ final class ChatPanel {
         var sendBtn = Ui.pillButton(context, "送信", Ui.ACCENT, 0xFFFFFDF9, 0, this::send);
         var micBtn = Ui.pillButton(context, "音声", Ui.SURFACE, Ui.WOOD, Ui.BORDER, microphone);
         var speakBtn = Ui.pillButton(context, "読む", Ui.SURFACE, Ui.WOOD, Ui.BORDER, () -> {
+            streamSpeech.stop();
             if (!lastAnswer.isEmpty() && !voice.speak(lastAnswer, store.localAudioOnly(), () -> {})) {
                 status.setText("端末の日本語音声を確認してください");
             }
@@ -111,6 +114,7 @@ final class ChatPanel {
         generation++;
         if (job != null) job.cancel();
         job = null;
+        streamSpeech.stop();
         voice.stop();
         if (pending != null) {
             conversation.removeView(pending);
@@ -270,16 +274,20 @@ final class ChatPanel {
         status.setText(label() + " · 考え中");
         String screenText = frame == null ? ""
                 : (frame.visionHint().isEmpty() ? frame.text() : frame.visionHint() + "\n" + frame.text());
+        final boolean streamSpeechOn = RealtimeSpeechFlags.streamingTts(store);
+        if (streamSpeechOn) streamSpeech.begin();
         job = Ai.run(store, new Ai.Request("chat", message, screenText,
                         context, frame == null ? "" : frame.image()),
                 partial -> {
                     if (attempt != generation) return;
                     pending.setText(name() + "\n" + partial);
+                    if (streamSpeechOn) streamSpeech.feed(partial);
                     scroll.post(() -> scroll.fullScroll(View.FOCUS_DOWN));
                 }, answer -> {
                     if (attempt != generation) return;
                     // Phase 10: strip canned prefixes and replace hard dependency wording; keep the chat natural.
                     if (store.prefs.getBoolean("personalityLabChatGuard", true)) answer = PersonalityLayer.guardChatAnswer(answer);
+                    if (streamSpeechOn) streamSpeech.complete(answer);
                     pending.setText(name() + "\n" + answer);
                     pending = null;
                     lastAnswer = answer;
@@ -302,6 +310,7 @@ final class ChatPanel {
                     }
                 }, error -> {
                     if (attempt != generation) return;
+                    if (streamSpeechOn) streamSpeech.stop();
                     pending.setText(name() + "\n" + error);
                     reply(error, false);
                     pending = null;

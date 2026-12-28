@@ -73,6 +73,9 @@ final class WebpMascot extends Drawable {
     private final Map<String, String> assetPaths = new HashMap<>();
     private PortableCharacterController portable;
     PortableCharacterController portable() { return portable; }
+    private ExternalAnimationPipeline externalPipeline;
+    ExternalAnimationPipeline externalPipeline() { return externalPipeline; }
+    private final android.view.Choreographer.FrameCallback vsyncTick = frameTimeNanos -> invalidateSelf();
     private final Set<String> pending = Collections.synchronizedSet(new HashSet<>());
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
@@ -207,6 +210,12 @@ final class WebpMascot extends Drawable {
         invalidateSelf();
     }
 
+    /** Debug-only development attach for Arm C external animation pipeline; null keeps legacy path untouched. */
+    void attachExternalPipeline(ExternalAnimationPipeline pipeline) {
+        this.externalPipeline = pipeline;
+        invalidateSelf();
+    }
+
     void setFacing(String facing, float angle) {
         this.facing = facing == null ? "front" : facing;
         this.facingAngle = angle;
@@ -215,8 +224,11 @@ final class WebpMascot extends Drawable {
     void update(String expression, String stage, long life, boolean walk, boolean speaking, String mouth,
                 boolean blink, boolean breathing, boolean saving, float amplitude) {
         long now = SystemClock.elapsedRealtime();
+        String effectiveExpression = externalPipeline != null
+                ? externalPipeline.resolveExpression(now, expression, speaking, false)
+                : expression;
         if (cadenceEnabled) {
-            String contentKey = expression + "/" + stage + "/" + walk + "/" + speaking + "/" + mouth + "/"
+            String contentKey = effectiveExpression + "/" + stage + "/" + walk + "/" + speaking + "/" + mouth + "/"
                     + breathing + "/" + saving + "/" + amplitude + "/" + Math.round(afterglow * 1000f) + "/"
                     + facing + "/" + Math.round(facingAngle);
             String fullKey = contentKey + "/" + blink;
@@ -231,7 +243,7 @@ final class WebpMascot extends Drawable {
                 invalidateSelf();
             }
         }
-        face = expression;
+        face = effectiveExpression;
         this.stage = stage;
         lifeStart = now - life;
         this.walking = walk;
@@ -241,7 +253,7 @@ final class WebpMascot extends Drawable {
         this.breathing = breathing;
         this.saving = saving;
         this.amplitude = amplitude;
-        if (portable != null) portable.update(expression, stage, speaking, mouth, amplitude, now);
+        if (portable != null) portable.update(effectiveExpression, stage, speaking, mouth, amplitude, now);
         if (!cadenceEnabled) invalidateSelf();
     }
 
@@ -262,9 +274,21 @@ final class WebpMascot extends Drawable {
             while (longest / (sample * 2) >= maxDecodeDim) sample *= 2;
             BitmapFactory.Options opts = new BitmapFactory.Options();
             opts.inSampleSize = sample;
+            if (externalPipeline != null) opts.inMutable = true;
             Bitmap bmp;
             try (var in = assets.open(rel)) { bmp = BitmapFactory.decodeStream(in, null, opts); }
-            if (bmp != null) cache().put(ck, bmp);
+            if (bmp != null) {
+                if (externalPipeline != null && bmp.isMutable()) {
+                    try {
+                        int bw = bmp.getWidth(), bh = bmp.getHeight();
+                        int[] px = new int[bw * bh];
+                        bmp.getPixels(px, 0, bw, 0, 0, bw, bh);
+                        ExternalAnimationPipeline.cleanDecodedPixels(px);
+                        bmp.setPixels(px, 0, bw, 0, 0, bw, bh);
+                    } catch (RuntimeException ignored) {}
+                }
+                cache().put(ck, bmp);
+            }
             return bmp;
         } catch (IOException | OutOfMemoryError error) {
             return null;
@@ -274,7 +298,11 @@ final class WebpMascot extends Drawable {
     private Bitmap getBitmapAsync(String key) {
         if (!assetPaths.containsKey(key)) return null;
         Bitmap cached = cache().get(cacheKey(key));
-        if (cached != null && !cached.isRecycled()) return cached;
+        if (cached != null && !cached.isRecycled()) {
+            if (externalPipeline != null) externalPipeline.noteCacheHit();
+            return cached;
+        }
+        if (externalPipeline != null) externalPipeline.noteCacheMiss();
         if (pending.add(key)) {
             DECODER.execute(() -> {
                 decodeAndCache(key);
@@ -283,6 +311,33 @@ final class WebpMascot extends Drawable {
             });
         }
         return null;
+    }
+
+    private void prefetchAsync(List<String> keys) {
+        if (keys == null || keys.isEmpty()) return;
+        for (String key : keys) {
+            if (!assetPaths.containsKey(key)) continue;
+            Bitmap cached = cache().get(cacheKey(key));
+            if (cached != null && !cached.isRecycled()) continue;
+            if (pending.add(key)) {
+                DECODER.execute(() -> {
+                    decodeAndCache(key);
+                    pending.remove(key);
+                });
+            }
+        }
+    }
+
+    private boolean renderAligned(Canvas c, String key, ExternalAnimationPipeline.AnchorCorrection corr) {
+        if (corr == null || corr.isIdentity()) return render(c, key);
+        int s = c.save();
+        c.translate(corr.dx1024(), corr.dy1024());
+        if (Math.abs(corr.scale() - 1f) >= 0.0005f) {
+            c.scale(corr.scale(), corr.scale(), PIVOT_X, PIVOT_Y);
+        }
+        boolean ok = render(c, key);
+        c.restoreToCount(s);
+        return ok;
     }
 
     private boolean render(Canvas c, String key) {
@@ -441,6 +496,10 @@ final class WebpMascot extends Drawable {
         }
         lastRequestedAssetKey = key;
 
+        if (externalPipeline != null && !action.isEmpty()) {
+            prefetchAsync(externalPipeline.prefetchKeysForAction(track, action));
+        }
+
         // Track resolved sprite switches so front<->oblique and pose changes blend smoothly while lip-sync/blink stay crisp.
         if (!key.equals(crossfadeCurrentKey)) {
             if (ExpressionPaceGuard.shouldCrossfade(crossfadeCurrentKey, key) && assetPaths.containsKey(crossfadeCurrentKey)) {
@@ -470,19 +529,44 @@ final class WebpMascot extends Drawable {
         c.scale(1f + curZoom, 1f + curZoom, PIVOT_X, PIVOT_Y);
 
         int savedPaintAlpha = paint.getAlpha();
-        if (crossfade) {
+        ExternalAnimationPipeline.CrossfadePlan extPlan = null;
+        if (externalPipeline != null) {
+            extPlan = externalPipeline.observeSpriteAndPlan(key, now);
+            if (extPlan.mode() == ExternalAnimationPipeline.BlendMode.SMOOTH_CROSSFADE) {
+                String prevKey = externalPipeline.previousSpriteKey();
+                if (!prevKey.isEmpty() && assetPaths.containsKey(prevKey)) {
+                    paint.setAlpha(Math.round(savedPaintAlpha * extPlan.outgoingAlpha()));
+                    renderAligned(c, prevKey, externalPipeline.correctionFor(prevKey));
+                    paint.setAlpha(Math.round(savedPaintAlpha * extPlan.incomingAlpha()));
+                }
+            } else if (crossfade) {
+                paint.setAlpha(Math.round(savedPaintAlpha * (1f - blend * 0.65f)));
+                renderAligned(c, crossfadeFromKey, externalPipeline.correctionFor(crossfadeFromKey));
+                paint.setAlpha(Math.round(savedPaintAlpha * blend));
+            }
+            if (extPlan.mode() == ExternalAnimationPipeline.BlendMode.CRISP_HANDOFF
+                    && Math.abs(extPlan.settleScale() - 1f) > 0.0005f) {
+                c.scale(extPlan.settleScale(), extPlan.settleScale(), PIVOT_X, PIVOT_Y);
+            }
+        } else if (crossfade) {
             paint.setAlpha(Math.round(savedPaintAlpha * (1f - blend * 0.65f)));
             render(c, crossfadeFromKey);
             paint.setAlpha(Math.round(savedPaintAlpha * blend));
         }
-        boolean drewBase = render(c, key);
-        if (crossfade) paint.setAlpha(savedPaintAlpha);
+        boolean drewBase = externalPipeline != null
+                ? renderAligned(c, key, externalPipeline.correctionFor(key))
+                : render(c, key);
+        paint.setAlpha(savedPaintAlpha);
         if (drewBase) {
             lastValidKey = key;
             lastDrawnAssetKey = key;
             drawnFrames++;
+            if (externalPipeline != null) externalPipeline.noteFrameRendered();
         } else {
-            drewBase = render(c, lastValidKey);
+            if (externalPipeline != null) externalPipeline.noteLastGoodFallback();
+            drewBase = externalPipeline != null
+                    ? renderAligned(c, lastValidKey, externalPipeline.correctionFor(lastValidKey))
+                    : render(c, lastValidKey);
             if (!drewBase && idleBitmap != null && !idleBitmap.isRecycled()) {
                 c.drawBitmap(idleBitmap, null, canvasRect, paint);
                 drewBase = true;
@@ -494,7 +578,12 @@ final class WebpMascot extends Drawable {
             render(c, "layers/blink_overlay");
         }
         if (sample != null) {
-            for (String layer : sample.phase().layers()) render(c, layer);
+            ExternalAnimationPipeline.AnchorCorrection layerCorr = externalPipeline != null
+                    ? externalPipeline.correctionFor(key) : null;
+            for (String layer : sample.phase().layers()) {
+                if (layerCorr != null && !layerCorr.isIdentity()) renderAligned(c, layer, layerCorr);
+                else render(c, layer);
+            }
         }
         if (GAZE.contains(key) && !canBlink && !speaking && !useOblique) {
             // Subtle eye micro-gaze clamped safely inside eye bounds (<= 4px X, <= 2.5px Y)
@@ -510,17 +599,30 @@ final class WebpMascot extends Drawable {
         c.restoreToCount(saved);
 
         if (!saving && amplitude > 0) {
-            int rawCap;
             boolean activeMotion = !action.isEmpty() && !action.equals("sleep");
-            if (!cadenceEnabled) {
-                rawCap = activeMotion ? 16 : 33;
-            } else if (!activeMotion) {
-                rawCap = now - stateChangedAt >= 10_000L ? idleStaticCapMs : idleCapMs;
+            if (externalPipeline != null) {
+                int intervalMs = ExternalAnimationPipeline.nextFrameIntervalMs(
+                        activeCapMs, idleCapMs, idleStaticCapMs, activeMotion, saving, interactive.getAsBoolean());
+                if (intervalMs > 0) {
+                    try {
+                        android.view.Choreographer.getInstance().removeFrameCallback(vsyncTick);
+                        android.view.Choreographer.getInstance().postFrameCallbackDelayed(vsyncTick, intervalMs);
+                    } catch (RuntimeException fallback) {
+                        scheduleSelf(tick, SystemClock.uptimeMillis() + intervalMs);
+                    }
+                }
             } else {
-                rawCap = activeCapMs;
+                int rawCap;
+                if (!cadenceEnabled) {
+                    rawCap = activeMotion ? 16 : 33;
+                } else if (!activeMotion) {
+                    rawCap = now - stateChangedAt >= 10_000L ? idleStaticCapMs : idleCapMs;
+                } else {
+                    rawCap = activeCapMs;
+                }
+                int intervalMs = ExpressionPaceGuard.smoothRenderIntervalMs(rawCap, activeMotion, crossfade, saving);
+                scheduleSelf(tick, SystemClock.uptimeMillis() + intervalMs);
             }
-            int intervalMs = ExpressionPaceGuard.smoothRenderIntervalMs(rawCap, activeMotion, crossfade, saving);
-            scheduleSelf(tick, SystemClock.uptimeMillis() + intervalMs);
         }
     }
 
