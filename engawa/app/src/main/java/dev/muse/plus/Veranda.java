@@ -41,6 +41,7 @@ final class Veranda extends FrameLayout {
 
     private final PowerManager power;
     private WebpMascot art;
+    private PsdTachieDrawable psdArt;
     private boolean resumed, thinking, detached;
     private String shown = "";
     private int safeTop;
@@ -136,6 +137,23 @@ final class Veranda extends FrameLayout {
             return insets;
         });
 
+        if (store.flag("usePsdTachie") && PsdLayerPack.hasAvailablePack(c)) {
+            Context appCtx = c.getApplicationContext();
+            new Thread(() -> {
+                try {
+                    PsdTachieMapping mapping = PsdLayerPack.loadDefaultMapping(appCtx);
+                    PsdTachieDrawable drawable = new PsdTachieDrawable(appCtx, mapping);
+                    new Handler(Looper.getMainLooper()).post(() -> {
+                        if (detached || !drawable.isReady()) return;
+                        psdArt = drawable;
+                        actor.setBackground(psdArt);
+                        actor.setText("");
+                        syncAmbientTint();
+                        psdArt.invalidateSelf();
+                    });
+                } catch (Exception | OutOfMemoryError ignored) { /* fallback to WebpMascot */ }
+            }, "VerandaPsdArt").start();
+        }
         if (store.text("characterPack", "").isEmpty() || store.flag("useWebp")) {
             var assets = c.getAssets();
             new Thread(() -> {
@@ -196,7 +214,8 @@ final class Veranda extends FrameLayout {
             hint.setVisibility(GONE);
             return;
         }
-        activeTutorialStep = VerandaTutorial.nextHomeHint(store.prefs, MuseOverlay.active != null);
+        activeTutorialStep = VerandaTutorial.nextHomeHint(
+                store.prefs, MuseOverlay.active != null, PsdLayerPack.hasAvailablePack(getContext()));
         if (activeTutorialStep == null) {
             hint.setVisibility(GONE);
         } else {
@@ -243,7 +262,7 @@ final class Veranda extends FrameLayout {
 
     /** Draw a soft grounded double-layer contact shadow ellipse right beneath the character's feet. */
     @Override protected boolean drawChild(Canvas canvas, View child, long drawingTime) {
-        if (child == actor && actor.getWidth() > 0 && actor.getHeight() > 0 && art != null) {
+        if (child == actor && actor.getWidth() > 0 && actor.getHeight() > 0 && (art != null || psdArt != null)) {
             float cx = actor.getLeft() + actor.getWidth() * 0.56f;
             float footY = actor.getTop() + actor.getHeight() * (972f / 1024f);
             // Antigravity visual-quality fix: outer warm ambient penumbra + inner contact core, cached per size.
@@ -268,11 +287,12 @@ final class Veranda extends FrameLayout {
     }
 
     private void syncAmbientTint() {
-        if (art == null) return;
         int tint = sky.ambientTintColor();
         if (tint != appliedTint) {
             appliedTint = tint;
-            art.setColorFilter(tint == Color.TRANSPARENT ? null : new PorterDuffColorFilter(tint, PorterDuff.Mode.SRC_ATOP));
+            var filter = tint == Color.TRANSPARENT ? null : new PorterDuffColorFilter(tint, PorterDuff.Mode.SRC_ATOP);
+            if (art != null) art.setColorFilter(filter);
+            if (psdArt != null) psdArt.setColorFilter(filter);
         }
     }
 
@@ -506,7 +526,20 @@ final class Veranda extends FrameLayout {
             actor.setRotationY(0f);
             if (blinkAt == 0 || now > blinkAt + 140) blinkAt = now + 2800 + (long) (Math.random() * 3200);
             boolean blink = now >= blinkAt && !store.flag("disableBlink");
-            if (art != null) {
+            if (store.flag("usePsdTachie") && psdArt != null && psdArt.isReady()) {
+                if (actor.getBackground() != psdArt) {
+                    actor.setBackground(psdArt);
+                    actor.setText("");
+                }
+                syncAmbientTint();
+                psdArt.update(face, state.stage(), false, "", blink,
+                        !store.flag("disableBreathing"), power != null && power.isPowerSaveMode(),
+                        store.number("gestureAmplitude", 75) / 75f);
+            } else if (art != null) {
+                if (actor.getBackground() != art) {
+                    actor.setBackground(art);
+                    actor.setText("");
+                }
                 if (arriving) {
                     arriving = false;
                     boolean quiet = editing() || thinking || bubble.isShown() || store.number("gestureRate", 75) <= 0
@@ -541,7 +574,7 @@ final class Veranda extends FrameLayout {
         int maxByWidth = (int) (w * (w > h ? 0.42f : 0.68f));
         int maxByRoom = (int) (room * (w > h ? 0.84f : editing() ? 0.78f : 0.64f));
         int size = Math.max(Ui.dp(getContext(), 96), Math.min(maxByWidth, maxByRoom));
-        if (art == null && CharacterPack.expression(getContext(), "idle") == null) {
+        if (art == null && psdArt == null && CharacterPack.expression(getContext(), "idle") == null) {
             size = Math.min(size, Ui.dp(getContext(), 132));
         }
         actor.measure(MeasureSpec.makeMeasureSpec(size, MeasureSpec.EXACTLY),

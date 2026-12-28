@@ -306,6 +306,53 @@ public class ImmersiveVerandaUxTest {
         assertEquals(VerandaTutorial.Step.MEMORIES_VIEW, VerandaTutorial.nextMemoriesHint(prefs));
     }
 
+    @Test public void onboardingPsdTachieStepAndVerandaHintAreFailClosed() {
+        assertEquals(7, OnboardingState.TOTAL_STEPS);
+        assertEquals(1, OnboardingState.STEP_TACHIE_SETUP);
+        assertEquals(6, OnboardingState.STEP_READY);
+        for (int i = 0; i < OnboardingState.TOTAL_STEPS; i++) {
+            String title = OnboardingState.stepTitle(i);
+            assertNotNull(title);
+            assertFalse("stepTitle(" + i + ") must not be blank", title.isBlank());
+        }
+
+        var prefs = new MemoryPrefs();
+        OnboardingState.saveStep(prefs, OnboardingState.STEP_TACHIE_SETUP);
+        assertEquals(OnboardingState.STEP_TACHIE_SETUP, OnboardingState.savedStep(prefs));
+
+        assertTrue(OnboardingState.tachieStatusSummary(false, false, "", 0).contains("未取り込み"));
+        assertTrue(OnboardingState.tachieStatusSummary(true, false, "itako1.01.psd", 18).contains("取り込み済み"));
+        assertTrue(OnboardingState.tachieStatusSummary(true, false, "itako1.01.psd", 18).contains("18表情"));
+        assertTrue(OnboardingState.tachieStatusSummary(false, true, "itako.psd", 20).contains("内蔵"));
+
+        for (String exp : new String[]{"happy", "surprise", "shy", "think", "other"}) {
+            var rx = OnboardingState.previewForTachieExpression(exp);
+            assertFalse(rx.clipId().isEmpty());
+            assertFalse(rx.expression().isEmpty());
+            assertFalse(rx.bubbleText().isEmpty());
+        }
+
+        OnboardingState.saveTachiePreference(prefs, true);
+        assertTrue(prefs.getBoolean("usePsdTachie", false));
+        assertFalse(prefs.getBoolean("observe", false));
+        assertFalse(prefs.getBoolean("audioContext", false));
+        assertFalse(prefs.getBoolean("shareContext", false));
+        assertFalse(prefs.getBoolean("deepseekImages", false));
+
+        // Extended VerandaTutorial home hint suggests PSD setup only when not yet available
+        var tutPrefs = new MemoryPrefs();
+        assertEquals(VerandaTutorial.Step.TAP_CHARACTER, VerandaTutorial.nextHomeHint(tutPrefs, false, false));
+        VerandaTutorial.markDone(tutPrefs, VerandaTutorial.Step.TAP_CHARACTER);
+        assertEquals(VerandaTutorial.Step.TOGETHER_START, VerandaTutorial.nextHomeHint(tutPrefs, false, false));
+        VerandaTutorial.markDone(tutPrefs, VerandaTutorial.Step.TOGETHER_START);
+        assertEquals(VerandaTutorial.Step.TACHIE_SETUP, VerandaTutorial.nextHomeHint(tutPrefs, false, false));
+        assertNull(VerandaTutorial.nextHomeHint(tutPrefs, false, true));
+        VerandaTutorial.markDone(tutPrefs, VerandaTutorial.Step.TACHIE_SETUP);
+        assertNull(VerandaTutorial.nextHomeHint(tutPrefs, false, false));
+        VerandaTutorial.resetAll(tutPrefs);
+        assertFalse(VerandaTutorial.isDone(tutPrefs, VerandaTutorial.Step.TACHIE_SETUP));
+    }
+
     // ==================== Phase 5 & 6: SpeechBubbleStyle & SpeechExpressionDirector ====================
 
     @Test public void speechBubbleAllElevenEmotionsHaveNonColorCuesAndWcagAaContrastAcrossAllThemes() {
