@@ -320,6 +320,11 @@ public class ImmersiveVerandaUxTest {
         OnboardingState.saveStep(prefs, OnboardingState.STEP_TACHIE_SETUP);
         assertEquals(OnboardingState.STEP_TACHIE_SETUP, OnboardingState.savedStep(prefs));
 
+        assertEquals("https://seiga.nicovideo.jp/seiga/im10573336", OnboardingState.PSD_TACHIE_SOURCE_URL);
+        assertTrue(OnboardingState.PSD_TACHIE_SOURCE_URL.startsWith("https://"));
+        assertTrue(OnboardingState.PSD_TACHIE_SOURCE_LABEL.contains("im10573336"));
+        assertTrue(OnboardingState.PSD_TACHIE_SOURCE_LABEL.contains("akihiyo"));
+
         assertTrue(OnboardingState.tachieStatusSummary(false, false, "", 0).contains("未取り込み"));
         assertTrue(OnboardingState.tachieStatusSummary(true, false, "itako1.01.psd", 18).contains("取り込み済み"));
         assertTrue(OnboardingState.tachieStatusSummary(true, false, "itako1.01.psd", 18).contains("18表情"));

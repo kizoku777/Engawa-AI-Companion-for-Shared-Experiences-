@@ -52,6 +52,9 @@ final class OnboardingState {
     static final String SIDE_RIGHT = "right";
     static final String SIDE_LEFT = "left";
 
+    static final String PSD_TACHIE_SOURCE_URL = "https://seiga.nicovideo.jp/seiga/im10573336";
+    static final String PSD_TACHIE_SOURCE_LABEL = "立ち東北イタコ素材（akihiyo 様 / ニコニコ静画 im10573336）";
+
     record PreviewReaction(String clipId, String expression, String bubbleText) {}
 
     /**
