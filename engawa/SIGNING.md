@@ -91,6 +91,8 @@ Artifact の作成だけでは GitHub Release は公開されません。公開�
 `signed-install` は署名済み release APK を別ジョブで検証します。新規導入、起動、再インストールのほか、versionCode 7 では旧公開 v0.6 の上書きが拒否されることを確かめます。保持期限内は同じ継続鍵の CI 用ビルド `9d452c9`（versionCode 6、一般配布していないもの）からの上書きも確認します。実行ログに `PASS pinned v6 CI build` がある場合だけ、異なる版の継続鍵試験を実施済みと数えます。この試験では更新後の起動を確認します。記憶復元の試験とは別です。
 
 
+[候補版 8ba0e80 の実行記録](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/52442271089/job/162230199999) では、旧公開版の上書き拒否、同じ継続鍵での versionCode 6 → 7 の更新と起動、新規インストールと再インストールを Android 15 エミュレーターで確認しました。
+
 `upgrade-from-051` ジョブ（`ci/prepare-upgrade.sh`、`ci/check-upgrade.sh`）が、公開中の 0.5.1-preview APK（SHA-256 `09940282…2e8879` を照合）を使って次を確認します。署名には、その場で作って破棄する試験用の鍵を使います。
 
 1. 公開中の 0.5.1（CI のデバッグ鍵）に、別の鍵の現行版は上書きできないこと。

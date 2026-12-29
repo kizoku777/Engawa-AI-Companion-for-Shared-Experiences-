@@ -5,6 +5,8 @@
 
 This map extends the Phase 16/18 call graph with the Phase 19 integration. See [Phase 19](PHASE19_INTEGRATION_REPORT.md) and [acceptance](SCREEN_UNDERSTANDING_ACCEPTANCE.md).
 Phase 17 and 19 mode flags are internal route selectors. Their ON state never grants an Android permission or consent to store or transmit data.
+An unsaved chat turn remains in the conversation panel. A request to stop joking can mute session humor without writing a feedback row.
+
 Phase 16 or Phase 19 can activate the unified host. In that path the Phase 17 standalone writer is skipped to avoid duplicate writes.
 
 ## 1. Observation / unified experience path (`phase16Experience`)
@@ -40,7 +42,7 @@ MuseOverlay frame observation (autonomous() true in device and cloud+deepseek mo
                  SpontaneousSpeechIntegration.observe(...)   // numeric/diagnostic gate observation
                  unified.step(StepInput) -> SPEAK | SILENT_EMBODIED | IGNORE
                    - UnifiedPerceptionRouter.plan (platform/role/redaction/dedupe/audio gate/consent)
-                   - SpontaneousEmbodiedRouter.route(UNIFIED)
+                   - SpontaneousEmbodiedRouter.route(SpontaneousEmbodiedRouter.mode(store))
                    - approved scene/memory joke can take the speech slot before a competing reflection
                    - reflectionFirst && ReflectionIntegration.Outcome.speakEligible -> reflection local text
                    - else UnifiedHumorPolicy.Result from HumorIntegration ->-joke/normal local text
