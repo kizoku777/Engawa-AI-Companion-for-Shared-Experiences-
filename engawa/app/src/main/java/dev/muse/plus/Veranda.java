@@ -3,6 +3,7 @@ package dev.muse.plus;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.ColorFilter;
 import android.graphics.Paint;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
@@ -19,11 +20,13 @@ import android.view.WindowInsets;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import java.util.List;
 
 /**
  * Full-bleed immersive Veranda (縁側) with independent painted scene, grounded character layer,
  * soft contact shadow, emotion-aware speech bubble, progressive non-blocking tutorial hint,
- * unobtrusive observation status badge, dock controls, and compact chat composer.
+ * unobtrusive observation status badge, dock controls, compact chat composer, and optional
+ * experimental 2nd Tohoku Itako actor for live back-and-forth banter ("2人イタコ掛け合い").
  * Child indices 0..4 stay [sky, actor, bubble, dock, editor] for layout & snapshot compatibility.
  */
 final class Veranda extends FrameLayout {
@@ -35,24 +38,41 @@ final class Veranda extends FrameLayout {
     private final Composer editor;
     private final TextView hint;
     private final TextView statusPill;
+    private final TextView actorB;
+    private final TextView dualPill;
+    private final TextView banterPill;
     private final ChatPanel chat;
     private final Paint shadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final SpeechExpressionDirector director = new SpeechExpressionDirector();
+    private final DualItakoBanterCoordinator banter;
 
     private final PowerManager power;
     private WebpMascot art;
     private PsdTachieDrawable psdArt;
+    private WebpMascot artB;
+    private PsdTachieDrawable psdArtB;
+    private boolean secondArtRequested;
     private boolean resumed, thinking, detached;
     private String shown = "";
+    private String shownB = "";
     private int safeTop;
     private long blinkAt;
+    private long blinkAtB;
     private int appliedTint = Color.TRANSPARENT;
+    private ColorFilter activeTintFilter;
     private float cachedShadowRx = -1f;
     private Shader cachedShadowShader;
     private Shader cachedShadowInner;
     private final BodyMotion motion = new BodyMotion();
+    private final BodyMotion motionB = new BodyMotion();
     private final Runnable hide = this::hideBubble;
     private VerandaTutorial.Step activeTutorialStep;
+
+    // Dual-Itako banter presentation state
+    private String banterFaceA = "";
+    private String banterFaceB = "";
+    private String banterActiveSpeaker = "";
+    private long banterMouthUntilMs = 0L;
 
     Veranda(Context c, ChatPanel panel, LinearLayout controls) {
         super(c);
@@ -60,6 +80,7 @@ final class Veranda extends FrameLayout {
         dock = controls;
         store = Store.get(c);
         power = c.getSystemService(PowerManager.class);
+        banter = new DualItakoBanterCoordinator(store, chat.speechOutput());
         setBackgroundColor(Ui.tabBar());
 
         // Child 0: Painted time-of-day / 4-season / weather Veranda scene
@@ -79,11 +100,15 @@ final class Veranda extends FrameLayout {
         bubble = new SpeechBubbleView(c);
         bubble.setTextSizeSp(store.number("bubbleText", 15));
         bubble.setActions(new SpeechBubbleView.Actions() {
-            @Override public void onDismiss() { hideBubble(); }
+            @Override public void onDismiss() {
+                banter.interrupt();
+                clearBanterState();
+                hideBubble();
+            }
             @Override public void onOpenHistory() { history(); }
             @Override public void onExpandChanged(boolean expanded) {
                 removeCallbacks(hide);
-                if (!expanded && !thinking && bubble.getVisibility() == VISIBLE) {
+                if (!expanded && !thinking && !banter.isPlaying() && bubble.getVisibility() == VISIBLE) {
                     long ms = SpeechBubbleStyle.readingDurationMs(bubble.currentText(), bubble.currentEmotion(), false);
                     if (ms > 0) postDelayed(hide, ms);
                 }
@@ -125,6 +150,39 @@ final class Veranda extends FrameLayout {
         });
         addView(statusPill, new LayoutParams(-2, -2));
 
+        // Child 7: Experimental 2nd Tohoku Itako actor (mirrored to face Itako A)
+        actorB = Ui.text(c, "• ᴗ •", 38, Ui.wood());
+        actorB.setGravity(Gravity.CENTER);
+        actorB.setBackground(Ui.outlined(c, Ui.bubbleBg(), Ui.border(), 999));
+        actorB.setContentDescription("2人目のイタコさんに話しかける");
+        actorB.setScaleX(-1f);
+        actorB.setOnClickListener(v -> compose());
+        actorB.setOnLongClickListener(v -> {
+            triggerVerandaBanter();
+            return true;
+        });
+        addView(actorB);
+
+        // Child 8: 1-tap Dual-Itako toggle pill at top-left
+        dualPill = Ui.chip(c, "", Ui.bubbleBg(), Ui.wood());
+        dualPill.setTextSize(11);
+        dualPill.setContentDescription("2人のイタコさん掛け合いモードを切り替え");
+        dualPill.setOnClickListener(v -> {
+            boolean next = !DualItakoBanterCoordinator.enabled(store);
+            DualItakoBanterCoordinator.setEnabled(store, next);
+            if (MuseOverlay.active != null) MuseOverlay.active.onDualItakoModeChanged(next);
+            applyDualModeChange(next);
+        });
+        addView(dualPill, new LayoutParams(-2, -2));
+
+        // Child 9: 1-tap banter trigger pill shown alongside dualPill when Dual-Itako mode is ON
+        banterPill = Ui.chip(c, "掛け合い", Ui.accentSoft(), Ui.accentInk());
+        banterPill.setTextSize(11);
+        banterPill.setContentDescription("2人のイタコさんの掛け合いを見る");
+        banterPill.setOnClickListener(v -> triggerVerandaBanter());
+        addView(banterPill, new LayoutParams(-2, -2));
+
+        refreshDualPills();
         refreshTutorialHint();
         refreshStatusPill();
 
@@ -137,6 +195,13 @@ final class Veranda extends FrameLayout {
             return insets;
         });
 
+        loadPrimaryActorArt(c);
+        if (DualItakoBanterCoordinator.enabled(store)) {
+            ensureSecondActorArtLoaded();
+        }
+    }
+
+    private void loadPrimaryActorArt(Context c) {
         if (store.flag("usePsdTachie") && PsdLayerPack.hasAvailablePack(c)) {
             Context appCtx = c.getApplicationContext();
             new Thread(() -> {
@@ -162,14 +227,117 @@ final class Veranda extends FrameLayout {
                     new Handler(Looper.getMainLooper()).post(() -> {
                         if (detached) return;
                         art = drawable;
-                        actor.setBackground(art);
-                        actor.setText("");
+                        if (!(store.flag("usePsdTachie") && psdArt != null && psdArt.isReady())) {
+                            actor.setBackground(art);
+                            actor.setText("");
+                        }
                         syncAmbientTint();
                         art.invalidateSelf();
                     });
                 } catch (Exception | OutOfMemoryError absent) { /* Keep imported PNG or warm neutral fallback. */ }
             }, "VerandaArt").start();
         }
+    }
+
+    private void ensureSecondActorArtLoaded() {
+        if (secondArtRequested || detached) return;
+        secondArtRequested = true;
+        Context c = getContext();
+        if (store.flag("usePsdTachie") && PsdLayerPack.hasAvailablePack(c)) {
+            Context appCtx = c.getApplicationContext();
+            new Thread(() -> {
+                try {
+                    PsdTachieMapping mapping = PsdLayerPack.loadDefaultMapping(appCtx);
+                    PsdTachieDrawable drawable = new PsdTachieDrawable(appCtx, mapping);
+                    new Handler(Looper.getMainLooper()).post(() -> {
+                        if (detached || !drawable.isReady()) return;
+                        psdArtB = drawable;
+                        if (activeTintFilter != null) psdArtB.setColorFilter(activeTintFilter);
+                        actorB.setBackground(psdArtB);
+                        actorB.setText("");
+                        psdArtB.invalidateSelf();
+                    });
+                } catch (Exception | OutOfMemoryError ignored) { /* fallback to WebpMascot */ }
+            }, "VerandaPsdArtB").start();
+        }
+        if (store.text("characterPack", "").isEmpty() || store.flag("useWebp")) {
+            var assets = c.getAssets();
+            new Thread(() -> {
+                try {
+                    var drawable = new WebpMascot(assets,
+                            () -> resumed && isShown() && DualItakoBanterCoordinator.enabled(store)
+                                    && (power == null || power.isInteractive()),
+                            768);
+                    new Handler(Looper.getMainLooper()).post(() -> {
+                        if (detached) return;
+                        artB = drawable;
+                        if (activeTintFilter != null) artB.setColorFilter(activeTintFilter);
+                        if (!(store.flag("usePsdTachie") && psdArtB != null && psdArtB.isReady())) {
+                            actorB.setBackground(artB);
+                            actorB.setText("");
+                        }
+                        artB.invalidateSelf();
+                    });
+                } catch (Exception | OutOfMemoryError ignored) { /* Keep imported PNG or warm neutral fallback. */ }
+            }, "VerandaArtB").start();
+        }
+    }
+
+    void onDualItakoModeChanged(boolean enabled) { applyDualModeChange(enabled); }
+
+    private void applyDualModeChange(boolean enabled) {
+        banter.interrupt();
+        clearBanterState();
+        if (enabled) {
+            ensureSecondActorArtLoaded();
+            refreshDualPills();
+            requestLayout();
+            banter.playIntroBanter(createBanterListener(false));
+        } else {
+            hideBubble();
+            refreshDualPills();
+            requestLayout();
+        }
+    }
+
+    void triggerVerandaBanter() {
+        if (!DualItakoBanterCoordinator.enabled(store)) {
+            DualItakoBanterCoordinator.setEnabled(store, true);
+            if (MuseOverlay.active != null) MuseOverlay.active.onDualItakoModeChanged(true);
+            ensureSecondActorArtLoaded();
+            refreshDualPills();
+            requestLayout();
+        }
+        director.onResumeSession();
+        String memCtx = chat.buildBanterMemoryContext("縁側 お茶 掛け合い");
+        banter.triggerBanter("縁側での2人イタコ掛け合い", "", memCtx, "", "雑談",
+                true, createBanterListener(false));
+    }
+
+    private void clearBanterState() {
+        banterFaceA = "";
+        banterFaceB = "";
+        banterActiveSpeaker = "";
+        banterMouthUntilMs = 0L;
+    }
+
+    private void refreshDualPills() {
+        Context c = getContext();
+        boolean dual = DualItakoBanterCoordinator.enabled(store);
+        boolean hideChrome = editing();
+        actorB.setVisibility(dual ? VISIBLE : GONE);
+
+        dualPill.setText(dual ? "2人イタコ ON" : "2人イタコ");
+        dualPill.setTextColor(dual ? Ui.accentInk() : Ui.wood());
+        dualPill.setBackground(Ui.outlined(c,
+                dual ? Ui.accentSoft() : Ui.bubbleBg(),
+                dual ? Ui.accentInk() : Ui.border(), 16));
+        dualPill.setVisibility(hideChrome ? GONE : VISIBLE);
+
+        banterPill.setText("掛け合い");
+        banterPill.setTextColor(Ui.wood());
+        banterPill.setBackground(Ui.outlined(c, Ui.bubbleBg(), Ui.border(), 16));
+        banterPill.setVisibility((dual && !hideChrome) ? VISIBLE : GONE);
     }
 
     /** Refreshes all UI chrome smoothly on live TimeTheme changes without losing input or conversation. */
@@ -180,6 +348,7 @@ final class Veranda extends FrameLayout {
         editor.refreshTheme();
         hint.setBackground(Ui.outlined(c, Ui.bubbleBg(), Ui.border(), 18));
         hint.setTextColor(Ui.wood());
+        refreshDualPills();
         refreshStatusPill();
         refreshControls();
         refreshDockTabs();
@@ -260,13 +429,16 @@ final class Veranda extends FrameLayout {
         statusPill.setVisibility(editing() ? GONE : VISIBLE);
     }
 
-    /** Draw a soft grounded double-layer contact shadow ellipse right beneath the character's feet. */
+    /** Draw a soft grounded double-layer contact shadow ellipse right beneath each visible character's feet. */
     @Override protected boolean drawChild(Canvas canvas, View child, long drawingTime) {
-        if (child == actor && actor.getWidth() > 0 && actor.getHeight() > 0 && (art != null || psdArt != null)) {
-            float cx = actor.getLeft() + actor.getWidth() * 0.56f;
-            float footY = actor.getTop() + actor.getHeight() * (972f / 1024f);
-            // Antigravity visual-quality fix: outer warm ambient penumbra + inner contact core, cached per size.
-            float rx = actor.getWidth() * 0.27f;
+        boolean isPrimary = child == actor && actor.getWidth() > 0 && actor.getHeight() > 0 && (art != null || psdArt != null);
+        boolean isSecondary = child == actorB && actorB.getVisibility() == VISIBLE
+                && actorB.getWidth() > 0 && actorB.getHeight() > 0 && (artB != null || psdArtB != null);
+        if (isPrimary || isSecondary) {
+            float anchorRatio = isSecondary ? 0.44f : 0.56f;
+            float cx = child.getLeft() + child.getWidth() * anchorRatio;
+            float footY = child.getTop() + child.getHeight() * (972f / 1024f);
+            float rx = child.getWidth() * 0.27f;
             float ry = rx * 0.22f;
             if (cachedShadowShader == null || Math.abs(cachedShadowRx - rx) > 1f) {
                 cachedShadowRx = rx;
@@ -290,9 +462,11 @@ final class Veranda extends FrameLayout {
         int tint = sky.ambientTintColor();
         if (tint != appliedTint) {
             appliedTint = tint;
-            var filter = tint == Color.TRANSPARENT ? null : new PorterDuffColorFilter(tint, PorterDuff.Mode.SRC_ATOP);
-            if (art != null) art.setColorFilter(filter);
-            if (psdArt != null) psdArt.setColorFilter(filter);
+            activeTintFilter = tint == Color.TRANSPARENT ? null : new PorterDuffColorFilter(tint, PorterDuff.Mode.SRC_ATOP);
+            if (art != null) art.setColorFilter(activeTintFilter);
+            if (psdArt != null) psdArt.setColorFilter(activeTintFilter);
+            if (artB != null) artB.setColorFilter(activeTintFilter);
+            if (psdArtB != null) psdArtB.setColorFilter(activeTintFilter);
         }
     }
 
@@ -316,6 +490,7 @@ final class Veranda extends FrameLayout {
     void hideBubble() {
         removeCallbacks(hide);
         bubbleExpressionOverride = "";
+        if (!banter.isPlaying()) clearBanterState();
         bubble.setVisibility(GONE);
         refreshTutorialHint();
     }
@@ -395,9 +570,13 @@ final class Veranda extends FrameLayout {
     void compose() {
         if (editing()) return;
         VerandaTutorial.markDone(store.prefs, VerandaTutorial.Step.TAP_CHARACTER);
+        banter.interrupt();
+        clearBanterState();
         director.onUserSpeaking(true);
         hint.setVisibility(GONE);
         statusPill.setVisibility(GONE);
+        dualPill.setVisibility(GONE);
+        banterPill.setVisibility(GONE);
         hideBubble();
         dock.setVisibility(GONE);
         editor.setVisibility(VISIBLE);
@@ -413,6 +592,7 @@ final class Veranda extends FrameLayout {
         editor.setVisibility(GONE);
         dock.setVisibility(VISIBLE);
         director.onUserSpeaking(false);
+        refreshDualPills();
         refreshStatusPill();
         refreshTutorialHint();
     }
@@ -424,6 +604,8 @@ final class Veranda extends FrameLayout {
     }
 
     void onEmergencyStop() {
+        banter.withdrawConsent();
+        clearBanterState();
         director.onEmergencyStop();
         thinking = false;
         hideBubble();
@@ -431,6 +613,10 @@ final class Veranda extends FrameLayout {
     }
 
     private void send(String text) {
+        if (DualItakoBanterCoordinator.enabled(store)) {
+            sendDualBanter(text);
+            return;
+        }
         director.onResumeSession();
         thinking = true;
         say("考え中…", SpeechBubbleStyle.Emotion.CONFUSED, true);
@@ -448,6 +634,73 @@ final class Veranda extends FrameLayout {
         });
     }
 
+    private void sendDualBanter(String text) {
+        String clean = text == null ? "" : text.strip();
+        if (clean.isEmpty()) return;
+        director.onResumeSession();
+        ensureSecondActorArtLoaded();
+        boolean persist = chat.isSaveEnabled() && store.flag("history");
+        if (MuseOverlay.active != null) {
+            MuseOverlay.active.userSpeaking();
+            MuseOverlay.active.userText(clean, persist);
+        }
+        chat.recordUserMessageForBanter(clean, persist);
+        String memCtx = chat.buildBanterMemoryContext(clean);
+        banter.respondToUser(clean, "", memCtx, "", "会話", createBanterListener(persist));
+    }
+
+    private DualItakoBanterCoordinator.Listener createBanterListener(boolean persistToChat) {
+        return new DualItakoBanterCoordinator.Listener() {
+            @Override public void onThinking(String statusText) {
+                if (detached || editing()) return;
+                removeCallbacks(hide);
+                thinking = true;
+                banterActiveSpeaker = "";
+                banterFaceA = "think";
+                banterFaceB = "think";
+                hint.setVisibility(GONE);
+                bubble.showMessage(statusText, SpeechBubbleStyle.Emotion.CONFUSED, false);
+                requestLayout();
+            }
+
+            @Override public void onTurn(DualItakoBanterCoordinator.BanterTurn turn, boolean hasMore) {
+                thinking = false;
+                if (detached || editing()) return;
+                removeCallbacks(hide);
+                hint.setVisibility(GONE);
+                banterActiveSpeaker = turn.speaker();
+                boolean aSpeaks = DualItakoBanterCoordinator.SPEAKER_A.equals(turn.speaker());
+                banterFaceA = aSpeaks ? turn.speakerFace() : turn.listenerFace();
+                banterFaceB = aSpeaks ? turn.listenerFace() : turn.speakerFace();
+                banterMouthUntilMs = SystemClock.elapsedRealtime()
+                        + Math.min(turn.holdMs() - 250L, 1100L + turn.text().length() * 75L);
+                bubbleExpressionOverride = turn.speakerFace();
+
+                if (aSpeaks) react(turn.bodyReaction());
+                else reactSecond(turn.bodyReaction());
+
+                chat.recordBanterTurn(turn.speakerLabel(), turn.text(), persistToChat, false);
+                bubble.showMessage(turn.formattedBubble(), turn.bubbleEmotion(), true);
+                requestLayout();
+            }
+
+            @Override public void onSequenceFinished(List<DualItakoBanterCoordinator.BanterTurn> deliveredTurns) {
+                thinking = false;
+                banterMouthUntilMs = 0L;
+                if (detached || editing() || bubble.getVisibility() != VISIBLE) {
+                    clearBanterState();
+                    return;
+                }
+                long linger = bubble.isExpanded() ? 8000L : 3200L;
+                removeCallbacks(hide);
+                postDelayed(() -> {
+                    clearBanterState();
+                    hideBubble();
+                }, linger);
+            }
+        };
+    }
+
     private void react(String event) {
         var current = LifeHost.mood(getContext());
         current.event(event.equals("nod") ? "talk" : event);
@@ -460,8 +713,20 @@ final class Veranda extends FrameLayout {
         }
     }
 
+    private void reactSecond(String event) {
+        if (store.number("gestureRate", 75) == 0) return;
+        var current = LifeHost.mood(getContext());
+        var cue = motionB.choose(event, SystemClock.elapsedRealtime(), false, store.number("gestureRate", 75),
+                store.number("gestureAmplitude", 75), store.number("expressionStrength", 60), current.activation(), .8f);
+        if (artB != null && cue != null) {
+            artB.track.trigger(cue);
+            artB.invalidateSelf();
+        }
+    }
+
     private boolean guideShown;
     void refreshControls() {
+        refreshDualPills();
         refreshStatusPill();
         if (dock.getChildAt(0) instanceof TextView label) {
             boolean active = MuseOverlay.active != null;
@@ -490,10 +755,13 @@ final class Veranda extends FrameLayout {
         if (value) {
             arriving = true;
             sky.setRain(store.flag("verandaRain"));
+            if (DualItakoBanterCoordinator.enabled(store)) ensureSecondActorArtLoaded();
             refreshControls();
             refreshTutorialHint();
             actor.post(tick);
         } else {
+            banter.interrupt();
+            clearBanterState();
             LifeHost.welcome.leave(SystemClock.elapsedRealtime());
             CompanionData.pauseHome(getContext());
         }
@@ -501,6 +769,7 @@ final class Veranda extends FrameLayout {
 
     @Override protected void onDetachedFromWindow() {
         detached = true;
+        banter.interrupt();
         running(false);
         removeCallbacks(hide);
         super.onDetachedFromWindow();
@@ -520,21 +789,31 @@ final class Veranda extends FrameLayout {
             long now = SystemClock.elapsedRealtime();
             refreshControls();
             var state = CompanionData.tickHome(getContext());
-            String face = thinking ? "think"
+            boolean dual = DualItakoBanterCoordinator.enabled(store);
+            boolean mouthActive = now < banterMouthUntilMs && !store.flag("disableLipSync");
+            boolean speakingA = dual && mouthActive && DualItakoBanterCoordinator.SPEAKER_A.equals(banterActiveSpeaker);
+            boolean speakingB = dual && mouthActive && DualItakoBanterCoordinator.SPEAKER_B.equals(banterActiveSpeaker);
+            String mouthFrame = ((now / 150L) % 2L == 0L) ? "talk_open" : "";
+
+            String faceA = thinking ? "think"
+                    : (!banterFaceA.isEmpty() ? banterFaceA
                     : (bubble.getVisibility() == VISIBLE && !bubbleExpressionOverride.isEmpty()
-                    ? bubbleExpressionOverride : state.expression());
+                    ? bubbleExpressionOverride : state.expression()));
             actor.setRotationY(0f);
             if (blinkAt == 0 || now > blinkAt + 140) blinkAt = now + 2800 + (long) (Math.random() * 3200);
             boolean blink = now >= blinkAt && !store.flag("disableBlink");
+            boolean powerSave = power != null && power.isPowerSaveMode();
+            float amp = store.number("gestureAmplitude", 75) / 75f;
+            boolean breathe = !store.flag("disableBreathing");
+
             if (store.flag("usePsdTachie") && psdArt != null && psdArt.isReady()) {
                 if (actor.getBackground() != psdArt) {
                     actor.setBackground(psdArt);
                     actor.setText("");
                 }
                 syncAmbientTint();
-                psdArt.update(face, state.stage(), false, "", blink,
-                        !store.flag("disableBreathing"), power != null && power.isPowerSaveMode(),
-                        store.number("gestureAmplitude", 75) / 75f);
+                psdArt.update(faceA, state.stage(), speakingA, speakingA ? mouthFrame : "", blink,
+                        breathe, powerSave, amp);
             } else if (art != null) {
                 if (actor.getBackground() != art) {
                     actor.setBackground(art);
@@ -544,25 +823,59 @@ final class Veranda extends FrameLayout {
                     arriving = false;
                     boolean quiet = editing() || thinking || bubble.isShown() || store.number("gestureRate", 75) <= 0
                             || store.number("expressionStrength", 60) <= 0 || store.number("gestureAmplitude", 75) <= 0
-                            || store.number("lifeFrequency", 45) <= 0 || power != null && power.isPowerSaveMode();
+                            || store.number("lifeFrequency", 45) <= 0 || powerSave;
                     String greeting = LifeHost.welcome.arrive(now, java.time.LocalTime.now().getHour(), quiet,
-                            state.action().equals("idle") && state.interrupted().isEmpty() && face.equals("idle"));
+                            state.action().equals("idle") && state.interrupted().isEmpty() && faceA.equals("idle"));
                     if (!greeting.isEmpty()) art.track.welcome(greeting, now);
                 }
                 syncAmbientTint();
                 art.setFacing("front", 0f);
-                art.update(face, state.stage(), state.elapsed(), false, false, "",
-                        blink, !store.flag("disableBreathing"), power != null && power.isPowerSaveMode(),
-                        store.number("gestureAmplitude", 75) / 75f);
-            } else if (!shown.equals(face)) {
-                shown = face;
-                var image = CharacterPack.expression(getContext(), face);
+                art.update(faceA, state.stage(), state.elapsed(), false, speakingA,
+                        speakingA ? ("talk_open".equals(mouthFrame) ? "talk_large" : "talk_small") : "",
+                        blink, breathe, powerSave, amp);
+            } else if (!shown.equals(faceA)) {
+                shown = faceA;
+                var image = CharacterPack.expression(getContext(), faceA);
                 if (image != null) {
                     actor.setBackground(image);
                     actor.setText("");
                 }
             }
-            actor.postDelayed(this, power != null && power.isPowerSaveMode() ? 500 : 150);
+
+            if (dual) {
+                ensureSecondActorArtLoaded();
+                String faceB = thinking ? "think" : (!banterFaceB.isEmpty() ? banterFaceB : "idle");
+                if (blinkAtB == 0 || now > blinkAtB + 140) blinkAtB = now + 2300 + (long) (Math.random() * 3400);
+                boolean blinkB = now >= blinkAtB && !store.flag("disableBlink");
+                if (store.flag("usePsdTachie") && psdArtB != null && psdArtB.isReady()) {
+                    if (actorB.getBackground() != psdArtB) {
+                        actorB.setBackground(psdArtB);
+                        actorB.setText("");
+                    }
+                    syncAmbientTint();
+                    psdArtB.update(faceB, "idle", speakingB, speakingB ? mouthFrame : "", blinkB,
+                            breathe, powerSave, amp);
+                } else if (artB != null) {
+                    if (actorB.getBackground() != artB) {
+                        actorB.setBackground(artB);
+                        actorB.setText("");
+                    }
+                    syncAmbientTint();
+                    artB.setFacing("front", 0f);
+                    artB.update(faceB, "idle", state.elapsed(), false, speakingB,
+                            speakingB ? ("talk_open".equals(mouthFrame) ? "talk_large" : "talk_small") : "",
+                            blinkB, breathe, powerSave, amp);
+                } else if (!shownB.equals(faceB)) {
+                    shownB = faceB;
+                    var imageB = CharacterPack.expression(getContext(), faceB);
+                    if (imageB != null) {
+                        actorB.setBackground(imageB);
+                        actorB.setText("");
+                    }
+                }
+            }
+
+            actor.postDelayed(this, powerSave ? 500 : 150);
         }
     };
 
@@ -571,14 +884,20 @@ final class Veranda extends FrameLayout {
         int w = getMeasuredWidth(), h = getMeasuredHeight();
         int bottomUi = (editing() ? editor : dock).getMeasuredHeight();
         int room = Math.max(0, h - getPaddingBottom() - safeTop - bottomUi);
-        int maxByWidth = (int) (w * (w > h ? 0.42f : 0.68f));
-        int maxByRoom = (int) (room * (w > h ? 0.84f : editing() ? 0.78f : 0.64f));
+        boolean dual = DualItakoBanterCoordinator.enabled(store);
+        int maxByWidth = dual
+                ? (int) (w * (w > h ? 0.35f : 0.50f))
+                : (int) (w * (w > h ? 0.42f : 0.68f));
+        int maxByRoom = (int) (room * (w > h ? 0.84f : editing() ? 0.78f : (dual ? 0.58f : 0.64f)));
         int size = Math.max(Ui.dp(getContext(), 96), Math.min(maxByWidth, maxByRoom));
         if (art == null && psdArt == null && CharacterPack.expression(getContext(), "idle") == null) {
             size = Math.min(size, Ui.dp(getContext(), 132));
         }
-        actor.measure(MeasureSpec.makeMeasureSpec(size, MeasureSpec.EXACTLY),
-                MeasureSpec.makeMeasureSpec(size, MeasureSpec.EXACTLY));
+        int exactActorSpec = MeasureSpec.makeMeasureSpec(size, MeasureSpec.EXACTLY);
+        actor.measure(exactActorSpec, exactActorSpec);
+        if (dual) {
+            actorB.measure(exactActorSpec, exactActorSpec);
+        }
         int maxBubbleH = bubble.isExpanded()
                 ? Math.max(Ui.dp(getContext(), 140), (int) (room * 0.52f))
                 : Math.max(Ui.dp(getContext(), 64), (int) (room * 0.34f));
@@ -586,7 +905,11 @@ final class Veranda extends FrameLayout {
                 MeasureSpec.makeMeasureSpec(maxBubbleH, MeasureSpec.AT_MOST));
         hint.measure(MeasureSpec.makeMeasureSpec((int) (w * 0.80f), MeasureSpec.AT_MOST),
                 MeasureSpec.makeMeasureSpec(Ui.dp(getContext(), 48), MeasureSpec.AT_MOST));
-        statusPill.measure(MeasureSpec.makeMeasureSpec((int) (w * 0.50f), MeasureSpec.AT_MOST),
+        statusPill.measure(MeasureSpec.makeMeasureSpec((int) (w * 0.46f), MeasureSpec.AT_MOST),
+                MeasureSpec.makeMeasureSpec(Ui.dp(getContext(), 36), MeasureSpec.AT_MOST));
+        dualPill.measure(MeasureSpec.makeMeasureSpec((int) (w * 0.42f), MeasureSpec.AT_MOST),
+                MeasureSpec.makeMeasureSpec(Ui.dp(getContext(), 36), MeasureSpec.AT_MOST));
+        banterPill.measure(MeasureSpec.makeMeasureSpec((int) (w * 0.30f), MeasureSpec.AT_MOST),
                 MeasureSpec.makeMeasureSpec(Ui.dp(getContext(), 36), MeasureSpec.AT_MOST));
     }
 
@@ -604,34 +927,69 @@ final class Veranda extends FrameLayout {
         if (actorBottom - size < safeTop) {
             actorBottom = Math.min(maxBottom, safeTop + size);
         }
-        int cx = Math.round(sky.anchorX());
-        int left = Math.max(0, Math.min(w - size, cx - size / 2));
-        actor.layout(left, Math.max(0, actorBottom - size), left + size, actorBottom);
 
-        // Unobtrusive observation status pill at top-right below status bar
-        int sw = statusPill.getMeasuredWidth(), sh = statusPill.getMeasuredHeight();
-        int sx = w - sw - Ui.dp(getContext(), 12);
+        boolean dual = DualItakoBanterCoordinator.enabled(store) && actorB.getVisibility() == VISIBLE;
+        int cxA;
+        int cxB;
+        if (dual) {
+            cxA = Math.round(w * (w > h ? 0.34f : 0.30f));
+            cxB = Math.round(w * (w > h ? 0.66f : 0.70f));
+            int leftA = Math.max(0, Math.min(w - size, cxA - size / 2));
+            int leftB = Math.max(0, Math.min(w - size, cxB - size / 2));
+            actor.layout(leftA, Math.max(0, actorBottom - size), leftA + size, actorBottom);
+            actorB.layout(leftB, Math.max(0, actorBottom - size), leftB + size, actorBottom);
+        } else {
+            cxA = Math.round(sky.anchorX());
+            cxB = cxA;
+            int left = Math.max(0, Math.min(w - size, cxA - size / 2));
+            actor.layout(left, Math.max(0, actorBottom - size), left + size, actorBottom);
+        }
+
+        // Top-right observation status pill & top-left Dual-Itako toggle / banter trigger pills
+        int padX = Ui.dp(getContext(), 12);
         int sy = safeTop + Ui.dp(getContext(), 10);
-        statusPill.layout(Math.max(Ui.dp(getContext(), 12), sx), sy, Math.max(Ui.dp(getContext(), 12) + sw, sx + sw), sy + sh);
+        int sw = statusPill.getMeasuredWidth(), sh = statusPill.getMeasuredHeight();
+        int sx = Math.max(padX, w - sw - padX);
+        statusPill.layout(sx, sy, sx + sw, sy + sh);
 
-        // Speech bubble floats gently above her head/ears in portrait, or softly beside her in tight landscape
+        int dw = dualPill.getMeasuredWidth(), dh = dualPill.getMeasuredHeight();
+        dualPill.layout(padX, sy, padX + dw, sy + dh);
+        int topBarBottom = sy + Math.max(sh, dh);
+        if (banterPill.getVisibility() == VISIBLE) {
+            int tw = banterPill.getMeasuredWidth(), th = banterPill.getMeasuredHeight();
+            int tx = padX + dw + Ui.dp(getContext(), 6);
+            if (tx + tw <= sx - Ui.dp(getContext(), 4)) {
+                banterPill.layout(tx, sy, tx + tw, sy + th);
+                topBarBottom = Math.max(topBarBottom, sy + th);
+            } else {
+                int ty = sy + dh + Ui.dp(getContext(), 4);
+                banterPill.layout(padX, ty, padX + tw, ty + th);
+                topBarBottom = Math.max(topBarBottom, ty + th);
+            }
+        }
+
+        // Speech bubble floats gently above the active speaking Itako (or centered when idle)
         int headTop = actor.getTop() + Math.round(size * 0.08f);
         int bw = bubble.getMeasuredWidth(), bh = bubble.getMeasuredHeight();
+        int speakerCx = !dual ? cxA
+                : DualItakoBanterCoordinator.SPEAKER_B.equals(banterActiveSpeaker) ? cxB
+                : DualItakoBanterCoordinator.SPEAKER_A.equals(banterActiveSpeaker) ? cxA
+                : w / 2;
         int bx, by;
-        if (w > h && headTop - bh - Ui.dp(getContext(), 8) < safeTop + Ui.dp(getContext(), 8)) {
+        if (!dual && w > h && headTop - bh - Ui.dp(getContext(), 8) < safeTop + Ui.dp(getContext(), 8)) {
             bx = Math.min(w - bw - Ui.dp(getContext(), 16), actor.getRight() + Ui.dp(getContext(), 8));
             if (bx + bw > w - Ui.dp(getContext(), 12)) bx = Math.max(Ui.dp(getContext(), 16), actor.getLeft() - bw - Ui.dp(getContext(), 8));
             by = Math.max(safeTop + Ui.dp(getContext(), 16), actor.getTop() + Math.round(size * 0.14f));
         } else {
-            int minTop = sy + sh + Ui.dp(getContext(), 8);
+            int minTop = topBarBottom + Ui.dp(getContext(), 8);
             by = Math.max(minTop, headTop - bh - Ui.dp(getContext(), 8));
-            bx = Math.max(Ui.dp(getContext(), 16), Math.min(w - bw - Ui.dp(getContext(), 16), cx - bw / 2));
+            bx = Math.max(Ui.dp(getContext(), 16), Math.min(w - bw - Ui.dp(getContext(), 16), speakerCx - bw / 2));
         }
         bubble.layout(bx, by, bx + bw, by + bh);
 
         // Progressive tutorial hint pill floats softly above her head when bubble is hidden
         int hw = hint.getMeasuredWidth(), hh = hint.getMeasuredHeight();
-        int hy = Math.max(sy + sh + Ui.dp(getContext(), 8), headTop - hh - Ui.dp(getContext(), 10));
+        int hy = Math.max(topBarBottom + Ui.dp(getContext(), 8), headTop - hh - Ui.dp(getContext(), 10));
         int hx = (w - hw) / 2;
         hint.layout(hx, hy, hx + hw, hy + hh);
     }

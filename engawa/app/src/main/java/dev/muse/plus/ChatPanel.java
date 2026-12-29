@@ -25,6 +25,7 @@ final class ChatPanel {
     private final SpeechOutput voice;
     private final StreamingReplyCoordinator streamSpeech;
     private Ai.Job job;
+    private DualItakoBanterCoordinator banter;
     private int generation;
     private TextView pending;
     private String lastAnswer = "";
@@ -109,11 +110,60 @@ final class ChatPanel {
 
     void setInput(String text) { input.setText(text); input.setSelection(input.length()); }
     String draft() { return input.getText().toString(); }
+    SpeechOutput speechOutput() { return voice; }
+    boolean isSaveEnabled() { return save.isChecked(); }
+
+    String buildBanterMemoryContext(String queryText) {
+        String safeQuery = queryText == null ? "" : queryText;
+        String previous = session.isEmpty() ? ContextData.recent(store) : String.join("\n", session);
+        String related = safeQuery.isBlank() ? "" : ContextData.memories(store, safeQuery);
+        String relation = "";
+        try { relation = CompanionMemory.get(store.context()).relationshipSummary(); } catch (RuntimeException ignored) {}
+        return previous
+                + (relation.isBlank() ? "" : "\n[記憶の関係]\n" + relation)
+                + (related.isBlank() ? "" : "\n" + related);
+    }
+
+    void recordUserMessageForBanter(String message, boolean persist) {
+        if (message == null || message.isBlank()) return;
+        addLine("あなた", message);
+        rememberForSession("あなた", message);
+        if (persist && save.isChecked() && store.flag("history")) {
+            try {
+                var memory = CompanionMemory.get(store.context());
+                String work = ViewingSession.clean(store.text("workTitle", ""));
+                memory.observeTurnExplicit("user", message, System.currentTimeMillis(), work, "");
+                memory.rememberExplicit("EPISODIC", message, dev.engawa.episodic.MemoryRecord.Provenance.USER_STATED,
+                        work, "", "", 60, 100, "", "", 0, System.currentTimeMillis(),
+                        "chat:" + System.currentTimeMillis());
+            } catch (RuntimeException ignored) {}
+            store.add("chat", message, "user", 2);
+        }
+    }
+
+    void recordBanterTurn(String speakerLabel, String body, boolean persist, boolean hasScreenFrame) {
+        if (body == null || body.isBlank()) return;
+        String who = (speakerLabel == null || speakerLabel.isBlank()) ? name() : speakerLabel;
+        addLine(who, body);
+        lastAnswer = body;
+        rememberForSession(who, body);
+        if (persist && save.isChecked() && store.flag("history")) {
+            String tagged = "【" + who + "】" + body;
+            if (!hasScreenFrame) {
+                try {
+                    CompanionMemory.get(store.context()).observeTurnExplicit("assistant", tagged,
+                            System.currentTimeMillis(), ViewingSession.clean(store.text("workTitle", "")), "");
+                } catch (RuntimeException ignored) {}
+            }
+            store.add("chat", hasScreenFrame ? "画面を参照した掛け合い回答（本文は保存しません）" : tagged, "assistant", 2);
+        }
+    }
 
     void stop() {
         generation++;
         if (job != null) job.cancel();
         job = null;
+        if (banter != null) banter.interrupt();
         streamSpeech.stop();
         voice.stop();
         if (pending != null) {
@@ -225,6 +275,10 @@ final class ChatPanel {
     }
 
     private void request(String message, ScreenAccess.Frame frame, int attempt) {
+        if (DualItakoBanterCoordinator.enabled(store)) {
+            requestDual(message, frame, attempt);
+            return;
+        }
         String moment = LifeHost.userTurn(view.getContext(), message);
         String previous = session.isEmpty() ? ContextData.recent(store) : String.join("\n", session);
         String query = frame == null ? message : frame.app() + " " + message + " " + frame.text();
@@ -316,6 +370,55 @@ final class ChatPanel {
                     pending = null;
                     if (draft().isBlank()) setInput(message);
                     status.setText(label());
+                });
+    }
+
+    /** Experimental 2-person Itako turn: both characters answer the user in one shared floor, one model call. */
+    private void requestDual(String message, ScreenAccess.Frame frame, int attempt) {
+        if (attempt != generation) return;
+        boolean persist = save.isChecked();
+        setInput("");
+        recordUserMessageForBanter(message, persist);
+        pending = addLine("2人", "考え中…");
+        status.setText(label() + " · 2人で掛け合い中");
+        if (banter == null) banter = new DualItakoBanterCoordinator(store, voice);
+        String screenText = frame == null ? ""
+                : (frame.visionHint().isEmpty() ? frame.text() : frame.visionHint() + "\n" + frame.text());
+        String image = frame == null ? "" : frame.image();
+        boolean hasScreenFrame = frame != null;
+        String context = buildBanterMemoryContext(message);
+        banter.respondToUser(message, screenText, context, image, "会話",
+                new DualItakoBanterCoordinator.Listener() {
+                    private String last = "";
+                    @Override public void onThinking(String statusText) {
+                        if (attempt != generation) return;
+                        status.setText(label() + " · " + statusText);
+                    }
+                    @Override public void onTurn(DualItakoBanterCoordinator.BanterTurn turn, boolean hasMore) {
+                        if (attempt != generation) return;
+                        if (pending != null) {
+                            conversation.removeView(pending);
+                            pending = null;
+                        }
+                        last = turn.text();
+                        recordBanterTurn(turn.speakerLabel(), turn.text(), persist, hasScreenFrame);
+                        if (persist && save.isChecked() && MuseOverlay.active != null && !hasScreenFrame) {
+                            MuseOverlay.active.assistantReplied(turn.text());
+                        }
+                    }
+                    @Override public void onSequenceFinished(java.util.List<DualItakoBanterCoordinator.BanterTurn> finished) {
+                        if (attempt != generation) return;
+                        if (pending != null) {
+                            conversation.removeView(pending);
+                            pending = null;
+                        }
+                        lastAnswer = last;
+                        reply(lastAnswer, true);
+                        status.setText(label());
+                    }
+                    @Override public void onError(String error) {
+                        if (attempt == generation) status.setText(label());
+                    }
                 });
     }
 

@@ -1038,6 +1038,10 @@ public final class MainActivity extends Activity {
             }), 6);
         }
         packCard.addView(Ui.divider(this));
+        addToggleTo(packCard, "2人のイタコさんで掛け合い（実験）",
+                "縁側や常駐画面にもう一人のイタコさんが並び、ボケとツッコミで掛け合います",
+                DualItakoBanterCoordinator.PREF_ENABLED);
+        packCard.addView(Ui.divider(this));
         addAnimationEngineControls(packCard, this::characterOptions);
         Ui.spaced(root, packCard, 14);
     }
@@ -1131,6 +1135,9 @@ public final class MainActivity extends Activity {
                 "次の質問から反映します。再生中はチャットの停止ボタンで止められます。",
                 RealtimeSpeechFlags.PREF_STREAMING_TTS, true);
         addTurboToggleTo(togetherCard);
+        addToggleTo(togetherCard, "2人のイタコさんで掛け合い（実験）",
+                "縁側や常駐画面にもう一人のイタコさんが並び、掛け合いを楽しめます",
+                DualItakoBanterCoordinator.PREF_ENABLED);
         addToggleTo(togetherCard, "縁側に雨を降らせる", "しっとりとした雨の庭に切り替えます", "verandaRain");
 
         // Compact 3-choice character size selector for overlay
@@ -1654,6 +1661,11 @@ public final class MainActivity extends Activity {
                 if(checked && MuseOverlay.active!=null && store.flag("observe"))startPlayback();
             }
             if (key.equals("useWebp") && MuseOverlay.active != null) MuseOverlay.active.refreshCharacterSize();
+            if (key.equals(DualItakoBanterCoordinator.PREF_ENABLED)) {
+                DualItakoBanterCoordinator.setEnabled(store, checked);
+                if (MuseOverlay.active != null) MuseOverlay.active.onDualItakoModeChanged(checked);
+                if (veranda != null) veranda.onDualItakoModeChanged(checked);
+            }
             if (key.equals("disableBreathing") && MuseOverlay.active != null) MuseOverlay.active.refreshBreathing();
             if (key.equals("observe") || key.equals("sampleViewing") || key.equals("shareContext") || key.equals("offline")
                     || key.equals("observeVision") || key.equals("localVision") || key.equals("cloudVision")) refreshObservation();
