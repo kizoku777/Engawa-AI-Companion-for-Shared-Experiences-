@@ -1019,6 +1019,8 @@ public final class MainActivity extends Activity {
         Ui.spaced(packCard, Ui.text(this, psdStatus, 12, Ui.MUTED), 4);
         if (psdMeta != null) {
             addToggleTo(packCard, "PSD立ち絵を使う（OFFでハイブリッド2.5Dリグ/既存アニメ）", null, "usePsdTachie");
+            addToggleDefaultTo(packCard, "PSDの表情としぐさを感情に合わせる",
+                    "オフにすると基本の表情切替に戻ります。", PsdEmotionExpressionAdapter.PREF_ENABLED, true);
         }
         Ui.spaced(packCard, Ui.pillButton(this, "立ち絵 ZIP / PSD を読み込む", Ui.SURFACE, Ui.WOOD, Ui.BORDER,
                 this::launchPsdTachiePicker), 8);
@@ -1035,16 +1037,14 @@ public final class MainActivity extends Activity {
                 characterOptions();
             }), 6);
         }
-        if (BuildConfig.DEBUG) {
-            packCard.addView(Ui.divider(this));
-            addAnimationEngineControls(packCard, this::characterOptions);
-        }
+        packCard.addView(Ui.divider(this));
+        addAnimationEngineControls(packCard, this::characterOptions);
         Ui.spaced(root, packCard, 14);
     }
 
     private void addAnimationEngineControls(LinearLayout parent, Runnable refresh) {
         var curEngine = CharacterAnimationFlags.engineMode(store);
-        Ui.spaced(parent, Ui.text(this, "アニメーション描画方式（切替テスト）", 14, Ui.TEXT), 4);
+        Ui.spaced(parent, Ui.text(this, "アニメーション描画方式", 14, Ui.TEXT), 4);
         Ui.spaced(parent, Ui.text(this, "PSD立ち絵がOFFの時に使う新方式（ハイブリッド 2.5D リグ）と既存方式、パックを切り替えます。", 12, Ui.MUTED), 2);
         var modes = CharacterAnimationFlags.EngineMode.values();
         String[] modeLabels = new String[modes.length];
@@ -1127,6 +1127,9 @@ public final class MainActivity extends Activity {
 
         togetherCard.addView(Ui.divider(this));
         addToggleTo(togetherCard, "自発的な発言を声で読み上げる", "台詞や会話中は自動で控えます", "speakProactive");
+        addToggleDefaultTo(togetherCard, "チャットの回答を届いた文から読み上げる",
+                "次の質問から反映します。再生中はチャットの停止ボタンで止められます。",
+                RealtimeSpeechFlags.PREF_STREAMING_TTS, true);
         addTurboToggleTo(togetherCard);
         addToggleTo(togetherCard, "縁側に雨を降らせる", "しっとりとした雨の庭に切り替えます", "verandaRain");
 
@@ -1477,16 +1480,9 @@ public final class MainActivity extends Activity {
         addToggleTo(expCard, "自発発話ゲート SHADOW 数値ログ（実験・任意）",
                 "SHADOW 時のみ許可された数値だけを内部保存（最大2000件/1MB・7日・停止/削除で消去。生画面/音声/本文なし）",
                 ShadowEvaluationLog.PREF_ENABLED);
-        // PSD emotion/gesture integration (debug-only opt-in, default OFF; zero persistence of user speech/PII)
-        addToggleTo(expCard, "PSD感情・しぐさ統合アダプター（実験・既定OFF）",
-                "OFF時は従来のPSD単純切替または既存WebpMascot描画へフォールバック。追加API呼び出しゼロ",
-                PsdEmotionExpressionAdapter.PREF_ENABLED);
         Ui.spaced(expCard, Ui.subtleRowButton(this,
                 "PSD感情・しぐさ診断ログ（非永続）: " + PsdEmotionDiagnostics.summary(),
                 this::psdEmotionDiagnosticsView), 8);
-        addToggleDefaultTo(expCard, "ストリーミング逐次読み上げ（実験）",
-                "回答の文が届くたびに文単位で順次読み上げ、停止・新しい質問で即座に打ち切ります。追加API呼び出しゼロ",
-                RealtimeSpeechFlags.PREF_STREAMING_TTS, true);
         Ui.spaced(root, expCard, 14);
     }
 

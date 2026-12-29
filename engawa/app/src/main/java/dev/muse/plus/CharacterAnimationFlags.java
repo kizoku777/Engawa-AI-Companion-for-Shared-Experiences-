@@ -10,7 +10,8 @@ final class CharacterAnimationFlags {
     static final String PREF_HUMOR = "characterAnimationHumor";
     static final String PREF_STAGE4 = "characterAnimationStage4";
     static final String PREF_PORTABLE = "characterAnimationPortablePack";
-    /** Selected pack id override; empty = default bundled "itako". */
+    /** Fresh installations use the hybrid rig. Explicit Stage4 and legacy choices survive upgrades. */
+    static final String DEFAULT_PACK_ID = "itako_hybrid_rig";
     static final String PREF_PACK_ID = "characterPackId";
     static final String PREF_EXTERNAL_PIPELINE = "characterAnimationExternalPipeline";
 
@@ -53,7 +54,11 @@ final class CharacterAnimationFlags {
     }
 
     static boolean externalPipeline(Store store) {
-        return resolveExternalPipeline(BuildConfig.DEBUG, flag(store, PREF_EXTERNAL_PIPELINE));
+        return mode(store) == Mode.V2 && resolveExternalPipeline(BuildConfig.DEBUG, flag(store, PREF_EXTERNAL_PIPELINE));
+    }
+
+    static boolean psdEmotion(Store store) {
+        return flag(store, PsdEmotionExpressionAdapter.PREF_ENABLED);
     }
 
     /** Portable pack-driven renderer enabled only when Stage4 and portable pref are both on. */
@@ -61,11 +66,11 @@ final class CharacterAnimationFlags {
         return resolvePortable(BuildConfig.DEBUG, flag(store, PREF_V2), flag(store, PREF_STAGE4), flag(store, PREF_PORTABLE));
     }
 
-    /** Requested pack id (default "itako"); validated by the registry before use. */
+    /** Unknown or invalid overrides fall back to the original Itako pack. */
     static String packId(Store store) {
         if (store == null) return "itako";
         try {
-            String v = store.prefs.getString(PREF_PACK_ID, "itako");
+            String v = store.prefs.getString(PREF_PACK_ID, DEFAULT_PACK_ID);
             return v == null || !v.matches("[a-z0-9_]+") ? "itako" : v;
         } catch (RuntimeException ignored) { return "itako"; }
     }
@@ -92,7 +97,7 @@ final class CharacterAnimationFlags {
                     .putBoolean(PREF_LAYERED, true)
                     .putBoolean(PREF_EMOTION_DYNAMICS, true)
                     .putBoolean(PREF_HUMOR, true)
-                    .putString(PREF_PACK_ID, "itako_hybrid_rig");
+                    .putString(PREF_PACK_ID, DEFAULT_PACK_ID);
             case STAGE4_MESH -> ed.putBoolean(PREF_V2, true)
                     .putBoolean(PREF_STAGE4, true)
                     .putBoolean(PREF_PORTABLE, true)

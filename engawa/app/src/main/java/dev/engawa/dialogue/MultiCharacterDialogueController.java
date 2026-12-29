@@ -3,7 +3,7 @@ package dev.engawa.dialogue;
 import java.util.List;
 
 /**
- * Debug-only multi-character dialogue prototype controller (default OFF; not wired to default product path).
+ * Multi-character dialogue prototype controller for explicit structured streams.
  * Single owner for one generationId/worldRevision stream, shared memory/relationship state, lookahead queue,
  * semantic-delta replanning and phone/TTS-agnostic speech event output.
  */

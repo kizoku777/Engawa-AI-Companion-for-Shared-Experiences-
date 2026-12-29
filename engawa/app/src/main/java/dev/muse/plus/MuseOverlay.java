@@ -191,12 +191,12 @@ public final class MuseOverlay extends Service {
     }
 
     /**
-     * Debug/opt-in PSD emotion/gesture adapter (PREF_ENABLED default OFF). Returns the original
+     * PSD emotion/gesture adapter for an active local pack. Returns the original
      * expression unchanged when disabled or on any failure; performs zero paid API calls and never
      * persists user utterances or PII.
      */
     private String resolvePsdExpression(String expression, String activity, long now) {
-        if (!psdPackActive() || !store.flag(PsdEmotionExpressionAdapter.PREF_ENABLED)) return expression;
+        if (!psdPackActive() || !CharacterAnimationFlags.psdEmotion(store)) return expression;
         var cont = mood != null && mood.continuity() != null ? mood.continuity().snapshot(now) : null;
         OccAppraisal.Reading occReading = null;
         double truthConf = 0.9;

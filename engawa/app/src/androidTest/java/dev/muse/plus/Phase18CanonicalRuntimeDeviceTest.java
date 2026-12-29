@@ -26,7 +26,7 @@ import static org.junit.Assert.*;
  * P0 runtime integration on Android: the normal {@code device} and {@code deepseek} (cloud+deepseek, offline so
  * no paid API is reachable) modes run through {@link AutonomyHost}, the v3 engine path used by {@code MuseOverlay}
  * when {@code autonomous()} is true. Proves that with every experimental flag OFF nothing is written, and that
- * debug opt-in turns on the canonical Phase 16 unified controller and the real schema v6 memory / reflection /
+ * the preview defaults turn on the canonical Phase 16 unified controller and the real schema v6 memory / reflection /
  * humor / explicit-rejection writers. Synthetic text only; zero network or paid API calls.
  */
 @RunWith(AndroidJUnit4.class)
@@ -265,7 +265,17 @@ public class Phase18CanonicalRuntimeDeviceTest {
                     store.derivedMemories("reflection", null, "memory").isEmpty());
 
             HumorStateStore.Data used = HumorStateStore.load(store.narrative());
-            assertFalse(spec.label() + ": HumorIntegration.recordUse persisted joke state", used.jokes.isEmpty());
+            if (used.jokes.isEmpty()) {
+                // Synthetic input only. Distinguish arbitration, veto and persistence regressions.
+                var probe = MemoryCognitionBridge.runtimeHumor(store, "ボス戦でまた負けた 第2形態", "TestGame",
+                        "ゲーム", "ボス戦でまた負けた 第2形態", false, .1f, .1f, .1f, .65f, wall + 1);
+                String reason = probe == null ? "no recall" : probe.result() == null ? "no result"
+                        : probe.result().reason() + " sources=" + probe.result().memoryIds().size()
+                          + " veto=" + probe.result().vetoes() + " blocked=" + probe.result().blocked();
+                fail(spec.label() + ": missing joke use, delivered=" + d.intent() + " probe=" + reason);
+            }
+            assertTrue(spec.label() + ": only a spoken joke may count as used", "joke".equals(d.intent())
+                    || "inside_joke".equals(d.intent()));
             boolean hasUse = false;
             for (HumorStateStore.Joke j : used.jokes.values()) if (j.useCount >= 1) hasUse = true;
             assertTrue(spec.label() + ": spoken joke use count persisted", hasUse);

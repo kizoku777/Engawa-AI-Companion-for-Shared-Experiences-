@@ -12,7 +12,7 @@ import java.util.Map;
  * AdaptiveProfile, NarrativeMemory, JapaneseHumor, EmbodiedBody, BodyEvidenceGate) to the untouched
  * {@link PsdTachieDrawable}.
  *
- * <p>Opt-in only via preference {@value #PREF_ENABLED} (defaults to {@code false}).
+ * <p>Enabled by default only when the user has selected an available PSD pack.
  * Adds zero paid API calls, embeds zero artwork, and never deletes or modifies WebpMascot.</p>
  */
 final class PsdEmotionExpressionAdapter {

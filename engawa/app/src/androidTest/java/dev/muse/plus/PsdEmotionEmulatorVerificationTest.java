@@ -199,7 +199,7 @@ public final class PsdEmotionEmulatorVerificationTest {
         ensureImported(ctx);
         Store store = Store.get(ctx);
         boolean oldPsd = store.flag("usePsdTachie");
-        boolean oldInt = store.flag(PsdEmotionExpressionAdapter.PREF_ENABLED);
+        boolean oldInt = CharacterAnimationFlags.psdEmotion(store);
 
         PsdTachieMapping mapping = PsdLayerPack.loadDefaultMapping(ctx);
         PsdTachieDrawable psd = new PsdTachieDrawable(ctx, mapping);

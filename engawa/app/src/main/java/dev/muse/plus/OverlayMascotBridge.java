@@ -98,6 +98,8 @@ final class OverlayMascotBridge {
             try {
                 PortableCharacterController next = CharacterAnimationFlags.portablePack(store)
                         ? PortableCharacterController.create(ctx.getAssets(), store) : null;
+                ExternalAnimationPipeline pipeline = CharacterAnimationFlags.externalPipeline(store)
+                        ? ExternalAnimationPipeline.loadFromAssets(ctx.getAssets()) : null;
                 boolean wantPsd = PsdLayerPack.hasAvailablePack(ctx);
                 PsdTachieDrawable nextPsd = null;
                 if (wantPsd && psdMascot == null) {
@@ -112,6 +114,7 @@ final class OverlayMascotBridge {
                     if (mascot != null) {
                         PortableCharacterController prev = mascot.portable();
                         mascot.attachPortable(next);
+                        mascot.attachExternalPipeline(pipeline);
                         if (prev != null && prev != next) prev.release();
                         mascot.invalidateSelf();
                     }

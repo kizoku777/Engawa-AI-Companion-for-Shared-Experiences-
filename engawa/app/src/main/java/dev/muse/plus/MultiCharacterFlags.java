@@ -9,7 +9,7 @@ final class MultiCharacterFlags {
 
     static boolean enabled(Store store) {
         if (store == null) return false;
-        try { return resolve(true, store.prefs.getBoolean(PREF_ENABLED, true)); }
+        try { return resolve(BuildConfig.DEBUG, store.prefs.getBoolean(PREF_ENABLED, true)); }
         catch (RuntimeException ignored) { return false; }
     }
     static boolean set(Store store, boolean on) {

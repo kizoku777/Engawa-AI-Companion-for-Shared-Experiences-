@@ -550,7 +550,7 @@ final class AutonomyHost {
     }
 
     /**
-     * Canonical ReflectionIntegration/MemoryCognitionBridge runtime write path (debug opt-in). Writes one
+     * Canonical ReflectionIntegration/MemoryCognitionBridge runtime write path (preview default). Writes one
      * evidence-cited derived reflection per changed observation signature (60 s debounce) and returns the
      * outcome so the unified controller can decide whether to speak it under the same ReflectionTiming gate.
      */
@@ -703,11 +703,13 @@ final class AutonomyHost {
                 .userSpeaking(o.userSpeaking())
                 .tier(stage.runtimeTier())
                 .phase19(p19mode, phase19Input);
-        // A new memory can produce a reflection on the very same tick as a grounded joke.
-        // Keep both records, but let approved humor use the one available speech slot.
+        // A new observation can also produce a reflection. A veto-free local joke may draw on
+        // recalled memory OR on the live observation. Do not require a fabricated citation for
+        // a scene-only rule. All speech, cooldown and rejection gates still apply.
         boolean humorEnabled = Phase16Flags.enabled(store, Phase16Flags.HUMOR);
-        boolean groundedJoke = humorEnabled && runtimeHumor != null && runtimeHumor.joke()
-                && !runtimeHumor.result().memoryIds().isEmpty();
+        boolean eligibleJoke = humorEnabled && runtimeHumor != null && runtimeHumor.joke()
+                && runtimeHumor.result().vetoes().isEmpty()
+                && (!runtimeHumor.result().memoryIds().isEmpty() || !runtimeHumor.input().observation.isBlank());
         UnifiedExperienceController.StepInput step = new UnifiedExperienceController.StepInput(wallNow)
                 .perception(perception)
                 .embodied(embodiedIn)
@@ -716,7 +718,7 @@ final class AutonomyHost {
                 .humorResult(runtimeHumor == null ? null : runtimeHumor.result())
                 .escalation(escalation)
                 .reflection(reflection)
-                .reflectionFirst(reflection != null && !groundedJoke)
+                .reflectionFirst(reflection != null && !eligibleJoke)
                 .flags(Phase16Flags.enabled(store, Phase16Flags.PERCEPTION) || phase19On,
                         humorEnabled,
                         Phase16Flags.enabled(store, Phase16Flags.ESCALATION))
@@ -1036,15 +1038,14 @@ final class AutonomyHost {
     }
 
     /**
-     * Debug-only default-OFF multi-character dialogue prototype entry point.
-     * Existing observation/decision/budget paths are untouched; callers must explicitly invoke this
-     * factory only in developer mode. Returns null unless MultiCharacterFlags is enabled in a debug build.
+     * Multi-character prototype entry point. Callers supply a structured dialogue stream.
+     * Normal chat remains single-speaker. This factory never makes an additional API request.
      */
     static dev.engawa.dialogue.MultiCharacterDialogueController multiCharacterPrototype(Store store, SpeechOutput output) {
         if (output == null || !MultiCharacterFlags.enabled(store)) return null;
         dev.engawa.dialogue.SpeechOutputAdapter adapter = new dev.engawa.dialogue.SpeechOutputAdapter() {
             @Override public void present(dev.engawa.dialogue.DialogueEvent event) {
-                output.speak(event.text(), false, () -> {});
+                output.speak(event.text(), store.localAudioOnly(), () -> {});
             }
             @Override public void cancelGeneration(long generationId) { output.stop(); }
             @Override public void cancelAll() { output.stop(); }
@@ -1053,14 +1054,13 @@ final class AutonomyHost {
     }
 
     /**
-     * Debug-only default-OFF A3 stateful multi-character session entry point. Shares the same
-     * AutonomyHost ownership gate and SpeechOutputAdapter; returns null unless the debug flag is enabled.
+     * A3 stateful session with the same ownership, user preference and audio policy as the prototype.
      */
     static dev.engawa.dialogue.A3ContinuousDialogueSession multiCharacterA3Session(Store store, SpeechOutput output, String personaA, String personaB) {
         if (output == null || !MultiCharacterFlags.enabled(store)) return null;
         dev.engawa.dialogue.SpeechOutputAdapter adapter = new dev.engawa.dialogue.SpeechOutputAdapter() {
             @Override public void present(dev.engawa.dialogue.DialogueEvent event) {
-                output.speak(event.text(), false, () -> {});
+                output.speak(event.text(), store.localAudioOnly(), () -> {});
             }
             @Override public void cancelGeneration(long generationId) { output.stop(); }
             @Override public void cancelAll() { output.stop(); }

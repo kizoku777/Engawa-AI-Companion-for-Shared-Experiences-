@@ -14,7 +14,7 @@ import static org.junit.Assert.*;
 
 /**
  * Phase 16 Android runtime probes: SQLite 501st+ memory candidate retrieval, deletion propagation through
- * the real Store into ledger/humor/reflection + backup import tombstone, default-off flags, and budget
+ * the real Store into ledger/humor/reflection + backup import tombstone, default-on flags and explicit rollback, and budget
  * ledger persistence cleared by full wipe. Uses an isolated Store DB/prefs sandbox.
  */
 @RunWith(AndroidJUnit4.class)
@@ -40,6 +40,50 @@ public final class Phase16UnifiedDeviceTest {
         try { store.close(); } catch (RuntimeException ignored) {}
         context.deleteDatabase(dbName);
         context.deleteSharedPreferences(prefsName);
+    }
+
+    @Test public void previewDefaultsLoadRealPacksAndRespectRollbackWithoutConsentChanges() {
+        assertTrue(CharacterAnimationFlags.layeredMotion(store));
+        assertTrue(CharacterAnimationFlags.emotionDynamics(store));
+        assertTrue(CharacterAnimationFlags.humor(store));
+        assertTrue(CharacterAnimationFlags.stage4(store));
+        assertTrue(CharacterAnimationFlags.portablePack(store));
+        assertTrue(CharacterAnimationFlags.externalPipeline(store));
+        assertNotNull(ExternalAnimationPipeline.loadFromAssets(context.getAssets()));
+        assertTrue(CharacterAnimationFlags.psdEmotion(store));
+        assertFalse(store.flag("usePsdTachie"));
+        assertEquals(CharacterAnimationFlags.EngineMode.HYBRID_RIG, CharacterAnimationFlags.engineMode(store));
+        PortableCharacterController controller = PortableCharacterController.create(context.getAssets(), store);
+        assertNotNull(controller);
+        try {
+            assertEquals("itako_hybrid_rig", controller.packId());
+            assertTrue(controller.pack().rig.hasLayeredParts());
+        } finally { controller.release(); }
+        CharacterAnimationFlags.applyEngineMode(store, CharacterAnimationFlags.EngineMode.STAGE4_MESH);
+        assertEquals("itako", CharacterAnimationFlags.packId(store));
+        CharacterAnimationFlags.applyEngineMode(store, CharacterAnimationFlags.EngineMode.LEGACY);
+        assertFalse(CharacterAnimationFlags.externalPipeline(store));
+        assertNull(PortableCharacterController.create(context.getAssets(), store));
+        assertTrue(RealtimeSpeechFlags.streamingTts(store));
+        assertTrue(MultiCharacterFlags.enabled(store));
+        SpeechOutput silent = new SpeechOutput() {
+            @Override public boolean speak(String text, boolean offline, Runnable done) {
+                fail("Starting a session must not speak"); return false;
+            }
+            @Override public void stop() { }
+        };
+        assertNotNull(AutonomyHost.multiCharacterPrototype(store, silent));
+        assertNotNull(AutonomyHost.multiCharacterA3Session(store, silent, "A", "B"));
+        assertTrue(MultiCharacterFlags.set(store, false));
+        store.prefs.edit().putBoolean(RealtimeSpeechFlags.PREF_STREAMING_TTS, false)
+                .putBoolean(PsdEmotionExpressionAdapter.PREF_ENABLED, false).apply();
+        assertNull(AutonomyHost.multiCharacterA3Session(store, silent, "A", "B"));
+        assertFalse(RealtimeSpeechFlags.streamingTts(store));
+        assertFalse(CharacterAnimationFlags.psdEmotion(store));
+        for (String key : List.of("observe", "observeVision", "shareContext", "deepseekImages", "cloudVision",
+                "audioContext", "history", "narrativeMemory", "logs", TurboMode.PREF_ENABLED)) {
+            assertFalse("Feature defaults must not grant " + key, store.flag(key));
+        }
     }
 
     @Test public void relatedRetrievesMemoryBeyondTheOld500RowWindow() {

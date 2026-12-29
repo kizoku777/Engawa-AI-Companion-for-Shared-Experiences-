@@ -210,7 +210,7 @@ final class WebpMascot extends Drawable {
         invalidateSelf();
     }
 
-    /** Debug-only development attach for Arm C external animation pipeline; null keeps legacy path untouched. */
+    /** Attach the external animation pipeline; null keeps legacy path untouched. */
     void attachExternalPipeline(ExternalAnimationPipeline pipeline) {
         this.externalPipeline = pipeline;
         invalidateSelf();
