@@ -240,9 +240,11 @@ public class Phase18CanonicalRuntimeDeviceTest {
         AutonomyHost host = newHost(store, stage);
         try {
             long wall = System.currentTimeMillis();
+            stage.latch = new CountDownLatch(1);
             host.userSaid(observation(wall, "dev.muse.fixture", "TestGame", "ゲーム",
                     "", "", "そのネタはもう言わないで"), false);
-            // A subsequent empty observation on the serial worker is the completion barrier.
+            assertTrue("unsaved chat turn still delivers in-memory stage callback",
+                    stage.latch.await(25, TimeUnit.SECONDS));
             assertNotNull(observe(host, stage, observation(wall + 10, "dev.muse.fixture", "TestGame",
                     "ゲーム", "", "", "")));
             HumorStateStore.Data data = HumorStateStore.load(store.narrative());

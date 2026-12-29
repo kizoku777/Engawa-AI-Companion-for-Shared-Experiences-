@@ -210,14 +210,6 @@ final class AutonomyHost {
         if (closed || stale()) return;
         worker.execute(() -> {
             if (stale() || closed) return;
-            if (Boolean.FALSE.equals(chatLocalSave)) {
-                // The panel owns the reply. Do not feed unsaved turns to persistence-capable
-                // observers (including the feedback ledger) even if global history is enabled.
-                if (o != null && o.userText() != null && JapaneseHumor.isExplicitReject(o.userText())) {
-                    sessionHumorMuted = true;
-                }
-                return;
-            }
             userTurn = true;
             chatPanelTurnSave = chatLocalSave;
             try { step(o); } finally { userTurn = false; chatPanelTurnSave = null; }
@@ -447,7 +439,8 @@ final class AutonomyHost {
         long memoryEntryId = -1;
         // ChatPanel turns never auto-record canonical user memories: local save OFF retains nothing and local save
         // ON is written once by the panel's explicit APIs. Non-ChatPanel paths and SHADOW diagnostics are unchanged.
-        boolean skipChatPhase17Writes = chatPanelTurnSave != null && Phase17Flags.optIn(store);
+        boolean skipChatPhase17Writes = Boolean.FALSE.equals(chatPanelTurnSave)
+                || (chatPanelTurnSave != null && Phase17Flags.optIn(store));
         if (!skipChatPhase17Writes && !unifiedActive && Phase17Flags.mode(store) != Phase17Flags.Mode.LEGACY) {
             try {
                 finalDecision = phase17.process(o, reviewed, userTurnNow, currentNote, stage.worldModelForPhase17(), wallNow);
@@ -473,7 +466,7 @@ final class AutonomyHost {
         final AutonomyTypes.Decision delivered = finalDecision;
         main.post(() -> { if (!closed && !stale()) stage.perform(delivered, o); });
         long wall = System.currentTimeMillis();
-        if (wall - lastSave >= SAVE_EVERY_MS) save(false);
+        if (!Boolean.FALSE.equals(chatPanelTurnSave) && wall - lastSave >= SAVE_EVERY_MS) save(false);
     }
 
     /** OCC object from the host's read-only world model (null when unavailable). */
@@ -621,7 +614,7 @@ final class AutonomyHost {
                 || Phase18Flags.enabled(store, Phase18Flags.HUMOR_MEMORY);
         if (!optIn) return;
         boolean reject = JapaneseHumor.isExplicitReject(text);
-        if (chatPanelTurnSave == null && !store.flag("history")) {
+        if (Boolean.FALSE.equals(chatPanelTurnSave) || (chatPanelTurnSave == null && !store.flag("history"))) {
             if (reject) sessionHumorMuted = true;
             return;
         }
