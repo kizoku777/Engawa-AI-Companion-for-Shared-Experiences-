@@ -1,6 +1,6 @@
 # Engawa — Android 導入・開発ガイド
 
-**2026-12-25 JST：Phase 19・実機 UX・ハイブリッド 2.5D リグを main 統合済み / v0.6.0-preview 公開**（PR [#29](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/29)・[#33](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/33)、製品統合基点 [`38c044b`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/38c044baf6055791f667dd92d2d71b284ea43e3b)）。第一段階の実装と固定代理評価は到達。Issue [#26](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/26) の実機・人間による受入は未完了。公開凍結・実験機能の既定 OFF / LEGACY・DISTILLED 未解禁は維持。
+**2026-12-29 JST · [v0.7.0-preview](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/releases/tag/v0.7.0-preview)**　Android 14 以降向け。統合機能は未設定なら ON です。既存の OFF、観察・保存・送信の同意、停止・削除、利用額の制限は維持します。正式版の実機・人間評価は未完了です。
 
 [トップ](../README.md) · [現在地](DEVELOPMENT_STATUS.md) · [品質条件](../QUALITY_FREEZE.md)
 
@@ -16,7 +16,7 @@
 
 ## APK のインストール
 
-1. 公開プレビュー [`v0.6.0-preview`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/releases/tag/v0.6.0-preview)（比較・移行基準は [`v0.5.1-preview`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/releases/tag/v0.5.1-preview)）、または GitHub の Actions →「Engawa APK」の実行から Artifact（`Engawa-<版>-<コミット>`、鍵の登録前は `…-debug`）をダウンロードして展開し、`sha256sum -c` で `.sha256` と照合します。APK を Android 端末に保存し、ファイル管理アプリから開きます。0.5.1 以前からは署名が異なるため、先に記憶を JSON で書き出してからアンインストールが必要です。詳しくは [署名と APK の受け渡し](SIGNING.md)。
+1. [v0.7.0-preview](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/releases/tag/v0.7.0-preview) の `Engawa-0.7.0-preview.apk` と `.apk.sha256` を同じフォルダに置き、`sha256sum -c Engawa-0.7.0-preview.apk.sha256` で照合します。**公開 v0.6.0-preview 以前から上書きできません。** 先に [署名・移行時の注意](SIGNING.md) を確認し、旧版から記憶を JSON に書き出します。会話・設定・API キー等を失いたくない場合は旧版を削除しないでください。
 2. Android の指示に沿って、そのアプリからのインストールを一時的に許可します。USB デバッグを利用できる場合は `adb install -r Engawa-….apk` でもインストールできます。
 3. 初回だけ、設定から AI の接続先（DeepSeek Flash など）を準備します。「お試し」は実際の感想を生成できません。「端末内のみ」は AI を使わず、生活・表情・記憶だけで一緒に過ごします。クラウドを使う場合の送信には別途同意が必要です。
 4. 縁側で「一緒に過ごす」をタップします。初回は範囲、重ねて表示、ユーザー補助を確認します。再生音を使う場合は Android が都度同意を求めます。再生音を断っても画面は使えます。日本語の書き起こしと音の分類には各モデルの準備が必要です。
@@ -111,7 +111,7 @@ cd engawa
 ./gradlew :app:connectedDebugAndroidTest
 ```
 
-APK の出力先は `app/build/outputs/apk/debug/app-debug.apk` です。GitHub Actions のワークフローは、専用ブランチへの push、対象ファイルの変更を含む PR、または手動実行でビルドします。Actions の該当実行ページにある `Engawa-debug` の Artifact ZIP を展開すると APK を取得できます。デバッグ署名はビルド環境によって異なるため、異なる署名の APK を上書きインストールできない場合があります。必要な記憶を JSON に書き出してから既存版を削除してください。
+ローカルのデバッグ版は `app/build/outputs/apk/debug/app-debug.apk` です。配布用には `:app:assembleRelease` の未署名 APK を GitHub Actions の独立ジョブで署名します。継続署名版の Artifact は `Engawa-<版>-<コミット>` です。末尾が `-debug` の一時署名版は上書き更新に使えません。
 
 通常の CI は単体テストと Android の回帰テストを実行します。最新の実行結果は [PROGRESS.md](PROGRESS.md) を参照してください。
 
@@ -126,8 +126,8 @@ APK の出力先は `app/build/outputs/apk/debug/app-debug.apk` です。GitHub 
 - 画面取得は Accessibility のウィンドウ撮影です。MediaProjection、画面動画、バックグラウンドでの永続キャプチャは未実装です。
 - 観察の判断概要は短い分類とスコアを記録します。`remember` の候補は設定で許可した場合にパネルに表示し、ユーザーが選んだ候補だけを AI 推測として保存します。
 - ボタン押下・対象欄へのテキスト入力や、送信・購入・削除・アカウント変更は実行対象外です。操作確認では Android のバックグラウンド起動制限や対象アプリ側の条件も適用されます。
-- 標準素材53動作は統合済み。連続メッシュ描画・記憶・音響・ユーモアは一部統合済み（実験機能既定OFFあり）。未採用の研究モデルは別です。
-- 次の段階は Motorola 実機での長時間計測、v3 の反応と実 DeepSeek 応答の確認、継続利用する署名の決定、記憶候補のレビュー画面、ジェスチャー操作の対象検証強化です。
+- ハイブリッド 2.5D リグと身体表現が既定です。「プロフィール・話し方を整える」で従来の描画方式を選べます。PSD 連携には手元の立ち絵の取り込みが必要です。「設定」でチャットの逐次読み上げを切り替えられます。
+- 次の段階は Motorola 実機での長時間計測、v3 の反応と実 DeepSeek 応答の確認、オフライン署名鍵の保管確認、記憶候補のレビュー画面、ジェスチャー操作の対象検証強化です。
 
 
 ## 関連資料

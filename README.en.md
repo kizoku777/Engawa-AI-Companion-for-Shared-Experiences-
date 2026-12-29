@@ -10,7 +10,7 @@ Rather than simply answering questions, Engawa aims to understand permitted scre
 
 ## What we’re building
 
-**December 25, 2026** · The Android 14+ development build is **0.6.0-dev (Phase 19 + real-device UX and hybrid 2.5D rig integrated)**, and the latest public preview is **`v0.6.0-preview`**. Two-character game commentary and the contextual emotion-routing prototype below remain on research branches (the base local PSD/ZIP tachie loader, real-device UX improvements and hybrid 2.5D rig are now integrated in `main`).
+**December 29, 2026** · [v0.7.0-preview](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/releases/tag/v0.7.0-preview) for Android 14+ enables integrated cognition, shared memory, screen understanding, character motion and streaming speech by default. Existing preferences, permissions and consent still apply.
 
 ### Two characters commenting on a game
 
@@ -38,7 +38,10 @@ These are product goals and design directions. The development version integrate
 
 ## What is in main
 
-**2026-12-25 JST · v0.6.0-preview published / real-device UX and hybrid 2.5D rig integrated into main**
+**[v0.7.0-preview](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/44) · Persistent signing and preview defaults**
+
+- Switch sentence-by-sentence chat playback in Settings. Choose the hybrid rig, Stage4 mesh or original WebP under character preferences. PSD emotion routing applies only to a locally imported, active pack.
+- The multi-character session factory is available to structured streams. Standard chat keeps its single speaker. Automatic two-speaker commentary remains a research prototype.
 
 - **Product:** Phase 18 and Phase 19 are merged into [main](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/main) ([#29](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/29), [#33](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/33)); product baseline [`38c044b`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/38c044baf6055791f667dd92d2d71b284ea43e3b).
 - **Repository:** [#34](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/34) and [#35](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/35) are merged. Retired Kiro specifications were removed from the current tree; research is grouped and indexed in [research/](research/README.md).
@@ -47,7 +50,7 @@ These are product goals and design directions. The development version integrate
   - **Screen-processing cost optimization (`main`):** OCR/VLM resolution separation + patch-aligned WebP Q75 (`VisionImageEncoder`), pan/scroll/HSV-cut/dHash-echo/thermal filter (`VisionEscalationFilter`), Text-First routing + incremental text-delta compression (`ScreenTextCompressor`), 2-stage neutral scene-memo separation wired through the default v3 `AutonomyHost` path (`SceneMemo` / `VisionPerceptionClient`), and API-tab savings/cache-rate warnings. See the [AI handoff guide (JP)](engawa/VISION_COST_OPTIMIZATION.md).
   - **Rendering, assets and structure:** Hybrid 2.5D layered rig (`itako_hybrid_rig`: hands-free base art, independent teacup prop, zero-ghost pose transitions, 53/53 individual Android 15 Canvas verification at `4.92 ms` p50 @ 60fps), local-only PSD/ZIP tachie importer (zero bundled third-party art, safe defaults), and modular `MuseOverlay` helpers (`OverlayMascotBridge` / `OverlayBubbleHelper`).
 - **First milestone:** Each of the three domains exceeds 90% on a fixed proxy evaluation. **Real-device and human acceptance remains incomplete** ([#26](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/26)).
-- **Release:** GitHub Releases have been cleaned up, retaining the latest public preview (`v0.6.0-preview`) and the upgrade/comparison baseline (`v0.5.1-preview`). Formal release freeze, LEGACY defaults, debug-only experimental opt-ins, and disabled DISTILLED remain unchanged.
+- **Distribution and privacy** · This is a prerelease. Screen capture, playback capture, storage and external sharing require their own permissions. Turbo mode and additional vision calls remain optional. Standalone DISTILLED speech and developer diagnostics stay disabled in the distributed app.
 
 ### First-milestone evaluation
 
@@ -65,11 +68,11 @@ Each domain abstained on 32/32 unanswerable cases. These are fixed proxy results
 
 | Area | Integrated technology |
 | --- | --- |
-| Screen understanding | Accessibility, ML Kit OCR, title/URL and temporal evidence, Phase 19 SocialWebScreenEngine. New understanding path is debug opt-in only |
+| Screen understanding | Accessibility, ML Kit OCR, title/URL and temporal evidence, Phase 19 SocialWebScreenEngine on permitted content |
 | Audio and speech activity | YAMNet, SenseVoice, Silero VAD, Stage 11 acoustic gate. Playback-audio recognition and voice output are separate |
 | Long-term memory | SQLite v6, source-linked shared experiences, persistent BM25 retrieval, retention, deletion propagation, consent withdrawal and restart recovery |
-| Personality, reflection and humor | Evidence and counterevidence, appraisal, reflection, personality evolution, inside jokes and speech/gesture arbitration. New paths are experimental and default OFF |
-| Character and UX | 53 actions, replaceable character packs, hybrid 2.5D layered rig (debug switchable), local-only PSD/ZIP tachie import (no third-party art bundled), double-tap immediate commentary, opt-in Turbo Mode, scrollable speech bubbles, veranda and onboarding |
+| Personality, reflection and humor | Evidence and counterevidence, appraisal, reflection, personality evolution, inside jokes and speech/gesture arbitration |
+| Character and UX | 53 actions, replaceable character packs, hybrid 2.5D layered rig (default, with legacy fallback), local-only PSD/ZIP tachie import (no third-party art bundled), double-tap immediate commentary, opt-in Turbo Mode, scrollable speech bubbles, veranda and onboarding |
 | API and privacy | DeepSeek, monthly ¥500 budget guard at conservative 165 JPY/USD, pre-call reservations, privacy filtering, consent, stop and deletion controls |
 
 Use on-device signals, decisions and retrieval where possible; delegate necessary language reasoning to the cloud. No additional always-resident large language model. Rejected distilled models remain research records.
@@ -80,7 +83,8 @@ Advanced game recognition, natural video/environmental audio understanding, humo
 
 ## Try or develop
 
-- **Latest public preview:** [v0.6.0-preview](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/releases/tag/v0.6.0-preview) (public preview with Phase 18 and Phase 19 integrated).
+- **Latest public preview** · [v0.7.0-preview](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/releases/tag/v0.7.0-preview), signed with the persistent certificate, versionCode 7.
+- **Migration warning** · Public v0.6.0-preview and earlier have different signers and cannot be upgraded in place. Export memories as JSON first. Chats, settings and API keys are outside that backup. Keep the old installation if you cannot afford to lose its data. [Migration guide](engawa/SIGNING.md)
 - **Previous comparison/upgrade baseline:** [v0.5.1-preview](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/releases/tag/v0.5.1-preview) (older baseline kept for upgrade checks; obsolete preview and backup releases were removed).
 - **Development version:** [main](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/main) · [GitHub Actions](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions). Not a formal release. Read the [signing and upgrade guide](engawa/SIGNING.md) before installing APKs with different signatures.
 - **Build:** Android 14+ (minSdk 34), SDK 35, JDK 21, Gradle wrapper 8.10.2. [Android guide](engawa/README.md)

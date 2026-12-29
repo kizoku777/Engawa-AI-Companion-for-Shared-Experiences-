@@ -1,11 +1,11 @@
-# Phase 16/18 Active Execution Paths (updated for PR #29 P0 repairs)
+# Engawa preview execution paths
 
-> Current as of 2026-12-21 JST: PR #29 and #33 merged into main (`38c044b`). [Main CI run 50729300988](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions/runs/50729300988) succeeded. Older branch/draft descriptions are historical. Real-device/human acceptance and release gates remain pending. See [current status](DEVELOPMENT_STATUS.md).
+> v0.7.0-preview · [PR #44](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/44) enables the integrated paths in both build variants. A saved OFF or legacy mode overrides its default. The device permissions and independent storage and network consent checks still apply. Hardware and human acceptance are pending.
 
 
-This document records the call-path map after the core-product P0 repairs; for the subsequent Phase 19 changes, see [Phase 19 integration](PHASE19_INTEGRATION_REPORT.md) and [acceptance](SCREEN_UNDERSTANDING_ACCEPTANCE.md). All experimental
-Phase 16/17/18 features default **OFF** and are debug-only. With every flag OFF, the existing LEGACY/product
-paths run unchanged.
+This map extends the Phase 16/18 call graph with the Phase 19 integration. See [Phase 19](PHASE19_INTEGRATION_REPORT.md) and [acceptance](SCREEN_UNDERSTANDING_ACCEPTANCE.md).
+Phase 17 and 19 mode flags are internal route selectors. Their ON state never grants an Android permission or consent to store or transmit data.
+Phase 16 or Phase 19 can activate the unified host. In that path the Phase 17 standalone writer is skipped to avoid duplicate writes.
 
 ## 1. Observation / unified experience path (`phase16Experience`)
 
@@ -17,14 +17,14 @@ MuseOverlay frame observation (autonomous() true in device and cloud+deepseek mo
             2. base decision from engine.step(...)       // v3 engine, existing model cost gate
             3. (not unified, Phase17 explicit opt-in only)
                  phase17.process(...)                    // compatibility path; mutually exclusive with EXPERIENCE
-            4. canonical runtime memory writer (debug opt-in phase18SharedMemory):
+            4. canonical runtime memory writer (phase18SharedMemory):
                  SharedExperienceMemory.record(...) -> schema v6 entries + SqliteMemorySearch index
                  optional SharedExperienceMemory.consolidate(...) when phase18Retention is on
-            5. canonical reflection writer (debug opt-in phase16Reflection / phase18ReflectionMemory):
+            5. canonical reflection writer (phase16Reflection / phase18ReflectionMemory):
                  MemoryCognitionBridge.reflect -> ReflectionIntegration.reflect
                  (fallback: direct ReflectionIntegration.reflect cited to entry:<id>)
                  one changed observation signature per 60 s; persistent ReflectionTiming
-            6. canonical unified arbitration (debug opt-in phase16Experience):
+            6. canonical unified arbitration (phase16Experience):
                  UnifiedExperienceController(new UnifiedPerceptionRouter(stage.acousticGate()),
                                              new SpontaneousEmbodiedRouter())
                  buildUnifiedBundle:
@@ -41,6 +41,7 @@ MuseOverlay frame observation (autonomous() true in device and cloud+deepseek mo
                  unified.step(StepInput) -> SPEAK | SILENT_EMBODIED | IGNORE
                    - UnifiedPerceptionRouter.plan (platform/role/redaction/dedupe/audio gate/consent)
                    - SpontaneousEmbodiedRouter.route(UNIFIED)
+                   - approved scene/memory joke can take the speech slot before a competing reflection
                    - reflectionFirst && ReflectionIntegration.Outcome.speakEligible -> reflection local text
                    - else UnifiedHumorPolicy.Result from HumorIntegration ->-joke/normal local text
                    - UnifiedEscalationRouter.plan -> NO_SEND/LOCAL_ONLY/TEXT_ONLY/IMAGE_TEXT/MULTI_FRAME
@@ -51,7 +52,7 @@ MuseOverlay frame observation (autonomous() true in device and cloud+deepseek mo
                  user-typed turns are never overridden by this proactive path
                  applyUnifiedDecision maps SPEAK/SILENT_EMBODIED/IGNORE onto AutonomyTypes.Decision
                  (reasonCode PHASE16_UNIFIED) and hands it to Stage.perform on the main thread
-            7. canonical feedback writer (debug opt-in phase16Humor / phase18HumorMemory):
+            7. canonical feedback writer (phase16Humor / phase18HumorMemory):
                  JapaneseHumor explicit positive/negative/reject detection on user turns
                  -> HumorIntegration.onFeedback(...) / HumorIntegration.onExplicitReject(...)
                  -> HumorStateStore (use history, feedback, rejected topics/jokes)
@@ -59,9 +60,9 @@ MuseOverlay frame observation (autonomous() true in device and cloud+deepseek mo
             9. save() throttled narrative state
 ```
 
-- **Activation condition:** `Phase16Flags.enabled(store, "phase16Experience")` (debug build + preference) for
-  unified arbitration; each writer has its own debug-only default-OFF flag above. With flags OFF none of steps
-  4-7 run; the v3 base decision is delivered unchanged.
+- **Activation condition** · `phase16Experience` or Phase 19 ON enables arbitration in `AutonomyHost`.
+  Individual write paths check their own flags and access conditions. Explicitly disabling all writers and
+  selecting the legacy routes for Phase 17/19 leaves the base v3 decision intact.
 - **Single owner:** `MuseOverlay.evaluate()` still early-returns for the autonomous v3 path; unified orchestration
   now runs inside `AutonomyHost`. The former duplicate `MuseOverlay.unifiedExperienceStep()` and its second
   `UnifiedExperienceController` instance were removed. Mock/legacy companion modes keep their existing path.
@@ -73,7 +74,7 @@ MuseOverlay frame observation (autonomous() true in device and cloud+deepseek mo
   otherwise `derived:sources=<ids>` from humor `memoryIds` or reflection `record.sourceIds`; derived rows are
   written through `UnifiedMemoryLedger.putDerived` with those `source_ids` so Store deletion cascades.
 - **Evidence:** `CoreProductP0RepairTest.p0RuntimeCallPathsAndRemovedHardcodedBudgetAreWired` and
-  `Phase18CanonicalRuntimeDeviceTest` (device + cloud/deepseek offline modes; opt-in writes and default-off inertness).
+  `Phase18CanonicalRuntimeDeviceTest` exercises preview defaults and explicit rollback in device and offline cloud configurations.
 
 ## 2. Prompt/context path (memory, reflection, humor)
 
@@ -85,7 +86,7 @@ MuseOverlay autonomous observation (worldModel context)
 
 CompanionMemory.promptContext(query, work, personId, now, limit, legacyFallback)
   |-- promptContextBase(...) -> legacy/episodic backend unchanged by default
-  |-- (phase18MemoryContext=true, debug only) SharedExperienceMemory.context -> schema v6 cited context
+  |-- (phase18MemoryContext=true) SharedExperienceMemory.context -> schema v6 cited context
   |     (takes precedence; Phase 16 JSON-ledger derived context is NOT concatenated)
   |-- else (phase16Memory=true) UnifiedMemoryIntegration.derivedContext -> UnifiedMemoryLedger.liveDerived
 ```
@@ -164,8 +165,8 @@ Phase17Budget compatibility planner uses 165.0 and also checks UnifiedBudgetGuar
 
 | Failure / condition | Result | User-visible effect |
 | --- | --- | --- |
-| Any experimental flag false (default) | Existing product/LEGACY path; no canonical writes | Unchanged behavior |
-| No flags / default device & DeepSeek mode | Base v3 decision delivered; no unified writes | Unchanged behavior |
+| All experimental routes explicitly disabled | Original v3 path | No new canonical writes |
+| Missing route settings | Unified arbitration with individual permission checks | One decision per observation |
 | `phase16Experience` step throws or returns null | Base v3 decision delivered | No partial controller output |
 | Unified controller returns IGNORE | No speech/body; reason PHASE16_UNIFIED silence | Silence |
 | User speaking / tense / busy / stop / consent / deletion pending / duplicate evidence | IGNORE or SILENT_EMBODIED (never SPEAK) | Silence or existing body clip |
