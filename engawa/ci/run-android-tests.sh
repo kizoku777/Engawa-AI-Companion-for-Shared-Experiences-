@@ -58,6 +58,7 @@ done
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
 adb shell rm -rf /sdcard/Download/engawa-phase7
+if [[ -n "${SIGNED_APK_DIR:-}" ]]; then bash ci/check-signed-release.sh; exit; fi
 if [[ -n "${SOAK_MINUTES:-}" ]]; then
   # Phase 7: 60+ minute continuous soak (single instrumentation class; metrics pulled before the emulator stops).
   gradle_args=()

@@ -69,6 +69,8 @@ jobs:
   # the scripts, installs only build-tools and never runs Gradle, so no project build code sees the key.
   release-signed-apk:
     needs: debug-apk
+    outputs:
+      artifact: ${{ steps.release.outputs.name }}
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     defaults:
@@ -108,6 +110,49 @@ jobs:
           path: ${{ runner.temp }}/apk-release/
           if-no-files-found: error
           retention-days: 90
+
+  signed-install:
+    needs: release-signed-apk
+    if: needs.release-signed-apk.outputs.artifact != '' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/engawa-070-preview')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    defaults:
+      run:
+        working-directory: engawa
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            engawa/ci
+            engawa/app/build.gradle
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install Android 15 emulator packages
+        run: bash ci/setup-android.sh 'platform-tools' 'emulator' 'system-images;android-35;default;x86_64'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.release-signed-apk.outputs.artifact }}
+          path: ${{ runner.temp }}/signed
+      - name: Fetch retained same-key predecessor for 0.7 upgrade check
+        if: github.repository == 'kizoku777/Engawa-AI-Companion-for-Shared-Experiences-'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if grep -Eq '^ *versionCode 7$' app/build.gradle &&
+             [[ $(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18066114929" --jq .expired || true) == false ]]; then
+            gh run download 52337719595 --repo "$GITHUB_REPOSITORY" -n Engawa-0.6.0-dev-9d452c9 -D "$RUNNER_TEMP/previous"
+          fi
+      - name: Install and upgrade the actual signed public APK
+        env:
+          SIGNED_APK_DIR: ${{ runner.temp }}/signed
+        run: bash ci/run-android-tests.sh
 
   android-tests:
     runs-on: ubuntu-latest
