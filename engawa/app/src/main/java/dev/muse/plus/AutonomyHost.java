@@ -97,6 +97,8 @@ final class AutonomyHost {
     private volatile boolean userTurn;
     /** Non-null while a user turn came from ChatPanel: its local save switch decides whether any automatic write runs. */
     private volatile Boolean chatPanelTurnSave;
+    // An unsaved "no more jokes" can stop output for this session without storing a topic or utterance.
+    private boolean sessionHumorMuted;
     private long evalPhase19Memories;
     private long lastCostFrameHash;
     private String lastCostScreenText = "";
@@ -207,7 +209,7 @@ final class AutonomyHost {
     private void enqueueUserSaid(AutonomyBridge.Observation o, Boolean chatLocalSave) {
         if (closed || stale()) return;
         worker.execute(() -> {
-            if (stale()) return;
+            if (stale() || closed) return;
             userTurn = true;
             chatPanelTurnSave = chatLocalSave;
             try { step(o); } finally { userTurn = false; chatPanelTurnSave = null; }
@@ -437,7 +439,8 @@ final class AutonomyHost {
         long memoryEntryId = -1;
         // ChatPanel turns never auto-record canonical user memories: local save OFF retains nothing and local save
         // ON is written once by the panel's explicit APIs. Non-ChatPanel paths and SHADOW diagnostics are unchanged.
-        boolean skipChatPhase17Writes = chatPanelTurnSave != null && Phase17Flags.optIn(store);
+        boolean skipChatPhase17Writes = Boolean.FALSE.equals(chatPanelTurnSave)
+                || (chatPanelTurnSave != null && Phase17Flags.optIn(store));
         if (!skipChatPhase17Writes && !unifiedActive && Phase17Flags.mode(store) != Phase17Flags.Mode.LEGACY) {
             try {
                 finalDecision = phase17.process(o, reviewed, userTurnNow, currentNote, stage.worldModelForPhase17(), wallNow);
@@ -463,7 +466,7 @@ final class AutonomyHost {
         final AutonomyTypes.Decision delivered = finalDecision;
         main.post(() -> { if (!closed && !stale()) stage.perform(delivered, o); });
         long wall = System.currentTimeMillis();
-        if (wall - lastSave >= SAVE_EVERY_MS) save(false);
+        if (!Boolean.FALSE.equals(chatPanelTurnSave) && wall - lastSave >= SAVE_EVERY_MS) save(false);
     }
 
     /** OCC object from the host's read-only world model (null when unavailable). */
@@ -510,7 +513,7 @@ final class AutonomyHost {
         return q;
     }
 
-    /** Runtime writes into the canonical schema v6 shared-experience memory (debug opt-in only). */
+    /** Runtime writes into the canonical schema v6 shared-experience memory. */
     private long recordRuntimeExperience(AutonomyBridge.Observation o, long wallNow, boolean userTurnNow) {
         if (store == null || o == null || !Phase18Flags.enabled(store, Phase18Flags.SHARED_MEMORY)) return -1;
         try {
@@ -550,7 +553,7 @@ final class AutonomyHost {
     }
 
     /**
-     * Canonical ReflectionIntegration/MemoryCognitionBridge runtime write path (debug opt-in). Writes one
+     * Canonical ReflectionIntegration/MemoryCognitionBridge runtime write path (preview default). Writes one
      * evidence-cited derived reflection per changed observation signature (60 s debounce) and returns the
      * outcome so the unified controller can decide whether to speak it under the same ReflectionTiming gate.
      */
@@ -611,6 +614,10 @@ final class AutonomyHost {
                 || Phase18Flags.enabled(store, Phase18Flags.HUMOR_MEMORY);
         if (!optIn) return;
         boolean reject = JapaneseHumor.isExplicitReject(text);
+        if (Boolean.FALSE.equals(chatPanelTurnSave) || (chatPanelTurnSave == null && !store.flag("history"))) {
+            if (reject) sessionHumorMuted = true;
+            return;
+        }
         boolean positive = !reject && JapaneseHumor.isExplicitPositive(text);
         boolean negative = !reject && JapaneseHumor.isExplicitNegative(text);
         String topic = !lastHumorTopic.isBlank() ? lastHumorTopic : MemoryKeys.workKey(o.work() == null ? "" : o.work());
@@ -655,7 +662,7 @@ final class AutonomyHost {
         MemoryCognitionBridge.RuntimeHumor runtimeHumor = null;
         boolean humorOptIn = Phase16Flags.enabled(store, Phase16Flags.HUMOR)
                 || Phase18Flags.enabled(store, Phase18Flags.HUMOR_MEMORY);
-        if (humorOptIn) {
+        if (humorOptIn && !sessionHumorMuted) {
             String query = runtimeQuery(o);
             if (query.isBlank()) query = work;
             float receptivity = Math.max(0f, Math.min(1f, store.prefs.getInt("humorReceptivity", 60) / 100f));
@@ -703,17 +710,24 @@ final class AutonomyHost {
                 .userSpeaking(o.userSpeaking())
                 .tier(stage.runtimeTier())
                 .phase19(p19mode, phase19Input);
+        // A new observation can also produce a reflection. A veto-free local joke may draw on
+        // recalled memory OR on the live observation. Do not require a fabricated citation for
+        // a scene-only rule. All speech, cooldown and rejection gates still apply.
+        boolean humorEnabled = Phase16Flags.enabled(store, Phase16Flags.HUMOR);
+        boolean eligibleJoke = humorEnabled && runtimeHumor != null && runtimeHumor.joke()
+                && runtimeHumor.result().vetoes().isEmpty()
+                && (!runtimeHumor.result().memoryIds().isEmpty() || !runtimeHumor.input().observation.isBlank());
         UnifiedExperienceController.StepInput step = new UnifiedExperienceController.StepInput(wallNow)
                 .perception(perception)
                 .embodied(embodiedIn)
-                .embodiedMode(SpontaneousEmbodiedRouter.Mode.UNIFIED)
+                .embodiedMode(SpontaneousEmbodiedRouter.mode(store))
                 .humor(runtimeHumor == null ? null : runtimeHumor.input())
                 .humorResult(runtimeHumor == null ? null : runtimeHumor.result())
                 .escalation(escalation)
                 .reflection(reflection)
-                .reflectionFirst(reflection != null)
+                .reflectionFirst(reflection != null && !eligibleJoke)
                 .flags(Phase16Flags.enabled(store, Phase16Flags.PERCEPTION) || phase19On,
-                        Phase16Flags.enabled(store, Phase16Flags.HUMOR),
+                        humorEnabled,
                         Phase16Flags.enabled(store, Phase16Flags.ESCALATION))
                 .workKey(MemoryKeys.workKey(work));
         return new UnifiedBundle(step, situation, gate, runtimeHumor, remaining);
@@ -777,7 +791,7 @@ final class AutonomyHost {
         return id;
     }
 
-    /** Canonical Phase 16/18 opt-in orchestration from the v3 host path; never runs in release/default mode. */
+    /** Canonical Phase 16/18 orchestration from the v3 host path. */
     private AutonomyTypes.Decision unifiedDecision(AutonomyBridge.Observation o, AutonomyTypes.Decision base,
                                                     ReflectionIntegration.Outcome reflection, long wallNow, long uptime) {
         // User-typed turns are answered by the conversation panel; never override them from this proactive path.
@@ -1031,15 +1045,14 @@ final class AutonomyHost {
     }
 
     /**
-     * Debug-only default-OFF multi-character dialogue prototype entry point.
-     * Existing observation/decision/budget paths are untouched; callers must explicitly invoke this
-     * factory only in developer mode. Returns null unless MultiCharacterFlags is enabled in a debug build.
+     * Multi-character prototype entry point. Callers supply a structured dialogue stream.
+     * Normal chat remains single-speaker. This factory never makes an additional API request.
      */
     static dev.engawa.dialogue.MultiCharacterDialogueController multiCharacterPrototype(Store store, SpeechOutput output) {
         if (output == null || !MultiCharacterFlags.enabled(store)) return null;
         dev.engawa.dialogue.SpeechOutputAdapter adapter = new dev.engawa.dialogue.SpeechOutputAdapter() {
             @Override public void present(dev.engawa.dialogue.DialogueEvent event) {
-                output.speak(event.text(), false, () -> {});
+                output.speak(event.text(), store.localAudioOnly(), () -> {});
             }
             @Override public void cancelGeneration(long generationId) { output.stop(); }
             @Override public void cancelAll() { output.stop(); }
@@ -1048,14 +1061,13 @@ final class AutonomyHost {
     }
 
     /**
-     * Debug-only default-OFF A3 stateful multi-character session entry point. Shares the same
-     * AutonomyHost ownership gate and SpeechOutputAdapter; returns null unless the debug flag is enabled.
+     * A3 stateful session with the same ownership, user preference and audio policy as the prototype.
      */
     static dev.engawa.dialogue.A3ContinuousDialogueSession multiCharacterA3Session(Store store, SpeechOutput output, String personaA, String personaB) {
         if (output == null || !MultiCharacterFlags.enabled(store)) return null;
         dev.engawa.dialogue.SpeechOutputAdapter adapter = new dev.engawa.dialogue.SpeechOutputAdapter() {
             @Override public void present(dev.engawa.dialogue.DialogueEvent event) {
-                output.speak(event.text(), false, () -> {});
+                output.speak(event.text(), store.localAudioOnly(), () -> {});
             }
             @Override public void cancelGeneration(long generationId) { output.stop(); }
             @Override public void cancelAll() { output.stop(); }

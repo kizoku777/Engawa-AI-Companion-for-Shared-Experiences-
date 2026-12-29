@@ -1,10 +1,6 @@
 package dev.muse.plus;
 
-/**
- * Phase 18 shared long-term memory rollout flags. Every new capability is debug-only and OFF by default;
- * schema v6 migration, tombstone safety and the durable search index are data-safety fixes enabled for all
- * builds, while new memory-context/retention/bridge behavior stays opt-in for evaluation.
- */
+/** Preview defaults apply only to missing preferences. Stored choices take precedence. */
 final class Phase18Flags {
     static final String SHARED_MEMORY = "phase18SharedMemory";
     static final String MEMORY_CONTEXT = "phase18MemoryContext";
@@ -19,22 +15,22 @@ final class Phase18Flags {
     private Phase18Flags() {}
 
     static boolean active(boolean debugBuild, boolean preference) {
-        return debugBuild && preference;
+        return preference;
     }
 
     static boolean enabled(Store store, String key) {
-        if (store == null || key == null || !BuildConfig.DEBUG) return false;
-        try { return store.prefs.getBoolean(key, false); } catch (RuntimeException ignored) { return false; }
+        if (store == null || key == null) return false;
+        try { return store.prefs.getBoolean(key, true); } catch (RuntimeException ignored) { return false; }
     }
 
     static boolean set(Store store, String key, boolean on) {
-        if (store == null || key == null || !BuildConfig.DEBUG) return false;
+        if (store == null || key == null) return false;
         store.prefs.edit().putBoolean(key, on).apply();
         return true;
     }
 
     static boolean anyEnabled(Store store) {
-        if (store == null || !BuildConfig.DEBUG) return false;
+        if (store == null) return false;
         for (String key : ALL) if (enabled(store, key)) return true;
         return false;
     }

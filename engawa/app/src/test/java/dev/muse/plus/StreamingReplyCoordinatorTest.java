@@ -133,8 +133,8 @@ public class StreamingReplyCoordinatorTest {
     }
 
     @Test
-    public void flagResolverFailsClosedInReleaseBuilds() {
-        assertFalse(RealtimeSpeechFlags.resolveStreamingTts(false, true));
+    public void bothBuildsHonorStreamingPreference() {
+        assertTrue(RealtimeSpeechFlags.resolveStreamingTts(false, true));
         assertFalse(RealtimeSpeechFlags.resolveStreamingTts(true, false));
         assertTrue(RealtimeSpeechFlags.resolveStreamingTts(true, true));
     }

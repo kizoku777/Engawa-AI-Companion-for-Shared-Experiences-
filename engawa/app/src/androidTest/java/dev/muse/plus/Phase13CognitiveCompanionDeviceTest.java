@@ -93,7 +93,7 @@ public class Phase13CognitiveCompanionDeviceTest {
         Store store = new Store(context, name);
         AdaptiveProfile ap = store.adaptation();
         assertFalse(ap.enabled());
-        assertFalse(CognitiveCompanionFlags.enabled(store));
+        assertTrue(CognitiveCompanionFlags.enabled(store));
         ap.setEnabled(true, T);
         assertEquals(1, ap.observeUserMessage("音楽が好きです", T + 1));
         long before = ap.journalSeq();
@@ -110,12 +110,12 @@ public class Phase13CognitiveCompanionDeviceTest {
         assertTrue(ap2.journalHealthy());
         assertTrue("journal state survives real SQLite restart",
                 ap2.items().stream().anyMatch(it -> it.domain().equals("topic:音楽") && "like".equals(it.value())));
-        assertFalse(CognitiveCompanionFlags.enabled(reopened)); // master default off (opt-in only)
+        assertTrue(CognitiveCompanionFlags.enabled(reopened));
         CognitiveCompanionFlags.setEnabled(reopened, true);
         assertTrue(CognitiveCompanionFlags.flag(reopened, CognitiveCompanionFlags.KNOWLEDGE));
         reopened.clearAll();
         Store clean = new Store(context, name);
-        assertFalse("clearAll resets opt-in master and state", CognitiveCompanionFlags.enabled(clean));
+        assertTrue("clearAll restores feature defaults", CognitiveCompanionFlags.enabled(clean));
         assertTrue("clearAll purges learned topic profile rows",
                 clean.adaptation().items().stream().noneMatch(it -> it.domain().startsWith("topic:")));
         clean.close();

@@ -179,11 +179,11 @@ public class Phase16UnifiedExperienceTest {
         var empty = c.step(new UnifiedExperienceController.StepInput(NOW));
         assertTrue(empty.ignored());
         assertEquals("no_embodied_input", empty.reason());
-        assertFalse(Phase16Flags.active(false, true));
+        assertTrue(Phase16Flags.active(false, true));
         assertTrue(Phase16Flags.active(true, true));
         assertFalse(Phase16Flags.active(true, false));
         assertFalse(Phase16Flags.enabled(null, Phase16Flags.EXPERIENCE));
         assertFalse("release builds cannot enable integration", Phase16Flags.set(null, Phase16Flags.EXPERIENCE, true));
-        assertEquals(SpontaneousEmbodiedRouter.Mode.LEGACY, SpontaneousEmbodiedRouter.resolveMode("unified", false));
+        assertEquals(SpontaneousEmbodiedRouter.Mode.UNIFIED, SpontaneousEmbodiedRouter.resolveMode("unified", false));
     }
 }

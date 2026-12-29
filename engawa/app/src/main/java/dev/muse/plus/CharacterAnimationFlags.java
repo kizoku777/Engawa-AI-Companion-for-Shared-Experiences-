@@ -1,10 +1,6 @@
 package dev.muse.plus;
 
-/**
- * Staged rollout flags for the character animation engine (Phase 15: Stage 4 portable pack path).
- * Default is LEGACY. New engines are reachable only in debug builds with the master preference enabled,
- * and each stage is default OFF. Release builds always fail closed to LEGACY.
- */
+/** Preview defaults apply only to missing preferences. Stored choices take precedence. */
 final class CharacterAnimationFlags {
     enum Mode { LEGACY, V2 }
 
@@ -12,26 +8,23 @@ final class CharacterAnimationFlags {
     static final String PREF_LAYERED = "characterAnimationLayeredMotion";
     static final String PREF_EMOTION_DYNAMICS = "characterAnimationEmotionDynamics";
     static final String PREF_HUMOR = "characterAnimationHumor";
-    /** Stage 4 Method G mesh/physics integration; default false (debug-only developer switch). */
     static final String PREF_STAGE4 = "characterAnimationStage4";
-    /** Pack-driven portable renderer; requires Stage 4 flag; default false. */
     static final String PREF_PORTABLE = "characterAnimationPortablePack";
-    /** Selected pack id override; empty = default bundled "itako". */
+    /** Fresh installations use the hybrid rig. Explicit Stage4 and legacy choices survive upgrades. */
+    static final String DEFAULT_PACK_ID = "itako_hybrid_rig";
     static final String PREF_PACK_ID = "characterPackId";
-    /** Experimental external-animation-pipeline runtime (Arm C): debug-only, default OFF; release fails closed. */
     static final String PREF_EXTERNAL_PIPELINE = "characterAnimationExternalPipeline";
 
     private CharacterAnimationFlags() {}
 
-    /** Pure resolver (unit-testable): release builds always fail closed to LEGACY. */
     static Mode resolve(boolean debugBuild, boolean masterPref) {
-        return debugBuild && masterPref ? Mode.V2 : Mode.LEGACY;
+        return masterPref ? Mode.V2 : Mode.LEGACY;
     }
 
     static Mode mode(Store store) {
         if (store == null) return Mode.LEGACY;
         boolean master = false;
-        try { master = store.prefs.getBoolean(PREF_V2, false); } catch (RuntimeException ignored) {}
+        try { master = store.prefs.getBoolean(PREF_V2, true); } catch (RuntimeException ignored) {}
         return resolve(BuildConfig.DEBUG, master);
     }
 
@@ -41,30 +34,31 @@ final class CharacterAnimationFlags {
 
     private static boolean flag(Store store, String key) {
         if (store == null) return false;
-        try { return store.prefs.getBoolean(key, false); } catch (RuntimeException ignored) { return false; }
+        try { return store.prefs.getBoolean(key, true); } catch (RuntimeException ignored) { return false; }
     }
 
     static boolean resolveStage4(boolean debugBuild, boolean masterPref, boolean stage4Pref) {
-        return debugBuild && masterPref && stage4Pref;
+        return masterPref && stage4Pref;
     }
 
     static boolean resolvePortable(boolean debugBuild, boolean masterPref, boolean stage4Pref, boolean portablePref) {
-        return debugBuild && masterPref && stage4Pref && portablePref;
+        return masterPref && stage4Pref && portablePref;
     }
 
-    /** Stage 4 Method G enabled only in debug builds with master + Stage4 prefs; release is LEGACY. */
     static boolean stage4(Store store) {
         return resolveStage4(BuildConfig.DEBUG, flag(store, PREF_V2), flag(store, PREF_STAGE4));
     }
 
-    /** Pure resolver for Arm C external animation pipeline: release builds always fail closed to false. */
     static boolean resolveExternalPipeline(boolean debugBuild, boolean externalPref) {
-        return debugBuild && externalPref;
+        return externalPref;
     }
 
-    /** Arm C external animation pipeline enabled only in debug builds with explicit opt-in pref. */
     static boolean externalPipeline(Store store) {
-        return resolveExternalPipeline(BuildConfig.DEBUG, flag(store, PREF_EXTERNAL_PIPELINE));
+        return mode(store) == Mode.V2 && resolveExternalPipeline(BuildConfig.DEBUG, flag(store, PREF_EXTERNAL_PIPELINE));
+    }
+
+    static boolean psdEmotion(Store store) {
+        return flag(store, PsdEmotionExpressionAdapter.PREF_ENABLED);
     }
 
     /** Portable pack-driven renderer enabled only when Stage4 and portable pref are both on. */
@@ -72,11 +66,11 @@ final class CharacterAnimationFlags {
         return resolvePortable(BuildConfig.DEBUG, flag(store, PREF_V2), flag(store, PREF_STAGE4), flag(store, PREF_PORTABLE));
     }
 
-    /** Requested pack id (default "itako"); validated by the registry before use. */
+    /** Unknown or invalid overrides fall back to the original Itako pack. */
     static String packId(Store store) {
         if (store == null) return "itako";
         try {
-            String v = store.prefs.getString(PREF_PACK_ID, "itako");
+            String v = store.prefs.getString(PREF_PACK_ID, DEFAULT_PACK_ID);
             return v == null || !v.matches("[a-z0-9_]+") ? "itako" : v;
         } catch (RuntimeException ignored) { return "itako"; }
     }
@@ -90,7 +84,6 @@ final class CharacterAnimationFlags {
         return id.contains("hybrid") ? EngineMode.HYBRID_RIG : EngineMode.STAGE4_MESH;
     }
 
-    /** Switches runtime rendering mode between Legacy WebP, Hybrid 2.5D Rig, and Stage 4 Mesh (debug builds). */
     static void applyEngineMode(Store store, EngineMode mode) {
         if (store == null || mode == null) return;
         var ed = store.prefs.edit();
@@ -104,7 +97,7 @@ final class CharacterAnimationFlags {
                     .putBoolean(PREF_LAYERED, true)
                     .putBoolean(PREF_EMOTION_DYNAMICS, true)
                     .putBoolean(PREF_HUMOR, true)
-                    .putString(PREF_PACK_ID, "itako_hybrid_rig");
+                    .putString(PREF_PACK_ID, DEFAULT_PACK_ID);
             case STAGE4_MESH -> ed.putBoolean(PREF_V2, true)
                     .putBoolean(PREF_STAGE4, true)
                     .putBoolean(PREF_PORTABLE, true)

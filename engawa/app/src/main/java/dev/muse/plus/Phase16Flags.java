@@ -1,10 +1,6 @@
 package dev.muse.plus;
 
-/**
- * Phase 16 unified-experience rollout flags. Every new capability is opt-in and OFF by default;
- * LEGACY behaviour is unchanged while a flag is false. Flags are only writable in debug builds so a
- * release build cannot enable an unverified integration through preferences.
- */
+/** Preview defaults apply only to missing preferences. Stored choices take precedence. */
 final class Phase16Flags {
     static final String MEMORY = "phase16Memory";
     static final String REFLECTION = "phase16Reflection";
@@ -22,25 +18,23 @@ final class Phase16Flags {
 
     private Phase16Flags() {}
 
-    /** Pure check used by tests: an integration is active only in a debug build with its preference set. */
     static boolean active(boolean debugBuild, boolean preference) {
-        return debugBuild && preference;
+        return preference;
     }
 
     static boolean enabled(Store store, String key) {
-        if (store == null || key == null || !BuildConfig.DEBUG) return false;
-        try { return store.prefs.getBoolean(key, false); } catch (RuntimeException ignored) { return false; }
+        if (store == null || key == null) return false;
+        try { return store.prefs.getBoolean(key, true); } catch (RuntimeException ignored) { return false; }
     }
 
-    /** Developer-only switch; release builds fail closed and return false. */
     static boolean set(Store store, String key, boolean on) {
-        if (store == null || key == null || !BuildConfig.DEBUG) return false;
+        if (store == null || key == null) return false;
         store.prefs.edit().putBoolean(key, on).apply();
         return true;
     }
 
     static boolean anyEnabled(Store store) {
-        if (store == null || !BuildConfig.DEBUG) return false;
+        if (store == null) return false;
         for (String key : ALL) if (enabled(store, key)) return true;
         return false;
     }

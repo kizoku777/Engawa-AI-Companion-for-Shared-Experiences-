@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Packages the dev APK for download from GitHub Actions: APK, SHA-256, signing certificate and licence files.
+# Packages a debug or release APK for download from GitHub Actions: APK, SHA-256, signing certificate and licence files.
 #   bash ci/deliver-apk.sh <built apk> <output dir> debug    CI debug key of this run (changes every run)
 #   bash ci/deliver-apk.sh <built apk> <output dir> release  persistent Engawa key from the repository secrets
 # The release key arrives only through ENGAWA_KEYSTORE_B64 / ENGAWA_KEYSTORE_PASSWORD (optional ENGAWA_KEY_ALIAS),
@@ -18,8 +18,15 @@ if [[ "$kind" == release ]]; then
     echo "signed=false" >> "${GITHUB_OUTPUT:-/dev/null}"
     report "### 継続署名の APK" \
       "継続署名の鍵（Secrets の ENGAWA_KEYSTORE_B64 と ENGAWA_KEYSTORE_PASSWORD）が未登録のため作成していません。手順は engawa/SIGNING.md。"
+    if [[ "${GITHUB_REPOSITORY:-}" == "kizoku777/Engawa-AI-Companion-for-Shared-Experiences-" &&
+          "${GITHUB_REF:-}" == refs/heads/main ]]; then
+      echo "::error::No continuity key on main"
+      exit 1
+    fi
     exit 0
   fi
+  pin=$(<ci/release-signing-cert.sha256)
+  [[ "$pin" =~ ^[a-f0-9]{64}$ ]] || { echo "::error::Invalid release certificate pin"; exit 1; }
   umask 077
   keystore=$(mktemp "${RUNNER_TEMP:-/tmp}/engawa-key.XXXXXX")
   trap 'rm -f "$keystore"' EXIT
@@ -38,9 +45,8 @@ certs=$("$signer" verify --print-certs "$out/$name.apk")
 [[ $(grep -c '^Signer #[0-9]* certificate SHA-256 digest' <<<"$certs") == 1 ]] || { echo "::error::Expected exactly one signer"; exit 1; }
 cert=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' <<<"$certs")
 dn=$(sed -n 's/^Signer #1 certificate DN: //p' <<<"$certs")
-pin=$(grep -v '^#' ci/release-signing-cert.sha256 2>/dev/null | tr -d ' \n' || true)
 pinned="（未固定）"
-if [[ "$kind" == release && -n "$pin" ]]; then
+if [[ "$kind" == release ]]; then
   [[ "$cert" == "$pin" ]] || { echo "::error::The release key in the secrets is not the pinned Engawa key ($cert)"; exit 1; }
   pinned="ci/release-signing-cert.sha256 と一致"
 fi

@@ -82,8 +82,8 @@ public class ExternalAnimationPipelineComparisonTest {
         return out;
     }
 
-    @Test public void releaseBuildRejectsExperimentalFlagAndDebugOffMatchesLegacy() throws Exception {
-        assertFalse("release must fail closed even when pref=true",
+    @Test public void bothBuildsHonorExternalPipelinePreference() throws Exception {
+        assertTrue("release honors enabled preference",
                 CharacterAnimationFlags.resolveExternalPipeline(false, true));
         assertFalse("debug with pref=false stays LEGACY",
                 CharacterAnimationFlags.resolveExternalPipeline(true, false));

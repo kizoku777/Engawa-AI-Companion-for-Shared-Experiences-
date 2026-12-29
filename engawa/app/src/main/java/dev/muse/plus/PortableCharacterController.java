@@ -20,8 +20,8 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Minimal Android product glue for the debug-only Stage 4 portable character pack path.
- * Default OFF; legacy WebpMascot remains authoritative when flags are off or a pack fails to load.
+ * Android product glue for the Stage 4 portable character pack path.
+ * The legacy WebpMascot remains authoritative when flags are off or a pack fails to load.
  * Pack swaps replace only visual rig/pack state: no cognitive/memory keys or Store rows are touched.
  */
 final class PortableCharacterController {
@@ -50,14 +50,15 @@ final class PortableCharacterController {
         rig.setStage4Mode(true);
     }
 
-    /** Returns null unless debug + V2 master + Stage4 + portable flags are all enabled. */
+    /** Returns null unless V2 master + Stage4 + portable flags are all enabled. */
     static PortableCharacterController create(AssetManager assets, Store store) {
         if (assets == null || !CharacterAnimationFlags.portablePack(store)) return null;
         CharacterPackRegistry reg = new CharacterPackRegistry(new AssetPackSource(assets), "characters");
         String requested = CharacterAnimationFlags.packId(store);
         PortableCharacterController c = new PortableCharacterController(assets, reg);
         if (!c.switchPack(requested)) {
-            // Discover any valid bundled pack without hardcoding a character id literal.
+            // Try the original Itako pack before unrelated characters if the override cannot load.
+            if (!"itako".equals(requested) && c.switchPack("itako")) return c;
             List<String> discovered = discoverBundledPacks(assets, requested);
             if (!c.switchFirstAvailable(discovered)) {
                 return null; // caller never attaches → WebpMascot legacy path stays 100% unchanged

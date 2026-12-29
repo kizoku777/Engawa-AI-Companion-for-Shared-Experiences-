@@ -10,7 +10,7 @@ Engawa は、質問に答えるだけの AI ではありません。許可され
 
 ## いま開発していること
 
-**2026年12月25日更新**　Android 14 以降向けの開発版は **0.6.0-dev（Phase 19 + 実機検証 UX・ハイブリッド 2.5D リグ統合済み）**、最新公開プレビューは **`v0.6.0-preview`** です。以下の研究テーマのうち、2人掛け合い実況と文脈感情連携プロトタイプは研究ブランチで開発中です（基本のローカル PSD/ZIP 立ち絵読込と実機 UX 改善・ハイブリッド 2.5D リグは `main` に統合済み）。
+**2026年12月29日更新**　Android 14 以降向けの [v0.7.0-preview](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/releases/tag/v0.7.0-preview) から、統合した認知・記憶・画面理解・身体表現と逐次読み上げを既定で有効にしました。初回の利用許可、保存・送信の同意、利用者が明示した OFF は維持します。
 
 ### ゲームを見ながら、ふたりで掛け合う
 
@@ -38,7 +38,10 @@ Engawa は、質問に答えるだけの AI ではありません。許可され
 
 ## main に統合済みの機能と検証状況
 
-**2026-12-25 JST · v0.6.0-preview 公開 / 実機検証 UX・ハイブリッド 2.5D リグを main 統合済み**
+**[v0.7.0-preview](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/44) · 継続署名と統合機能の既定 ON 化**
+
+- 端末内の共同体験、振り返り、ユーモア、状況に応じた発話と身振りを統合しました。「設定」でチャットの逐次読み上げを、「プロフィール・話し方を整える」で描画方式を切り替えられます。PSD の表情連携は自分で取り込んだ立ち絵を使う場合だけ作動します。
+- 2人対話のセッション生成は有効です。通常のチャットは1人のままです。自動で2人実況を始める画面はありません。
 
 - **製品統合:** [main](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/main) に Phase 18・19 を統合 ([#29](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/29)、[#33](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/33))。製品統合基点は [`38c044b`](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/commit/38c044baf6055791f667dd92d2d71b284ea43e3b)。
 - **リポジトリ整理:** [#34](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/34)・[#35](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/pull/35) を統合。製品と研究を分け、旧 Kiro 仕様書を現行ツリーから削除。研究成果は [research/](research/README.md) に集約・索引化。
@@ -47,7 +50,7 @@ Engawa は、質問に答えるだけの AI ではありません。許可され
   - **画面処理コスト最適化 (`main`):** OCR/VLM 解像度分離＋モデル別パッチ整合 WebP Q75（`VisionImageEncoder`）、パン・スクロール除外・HSV カット・dHash 視覚エコー・サーマル連動（`VisionEscalationFilter`）、Text-First ルーティング＋新規テキスト差分圧縮（`ScreenTextCompressor`）、v3 既定パスを含む 2 段知覚メモ分離（`SceneMemo` / `VisionPerceptionClient`）、API タブの節約実績・キャッシュ率警告。詳細は [引き継ぎガイド](engawa/VISION_COST_OPTIMIZATION.md)。
   - **描画・素材・構造改善:** ハイブリッド 2.5D 階層リグ（`itako_hybrid_rig`：手フリー原画・独立湯呑み・ゴースト防止遷移・Android 15 Canvas 53動作個別確認 / 60fps 相当 `4.92 ms` p50）、端末内限定 PSD/ZIP 立ち絵インポーター（第三者素材は非同梱・既定安全設定）、`MuseOverlay` の補助クラス分離（`OverlayMascotBridge` / `OverlayBubbleHelper`）。
 - **第一段階:** YouTube・X・Web の固定代理評価で全分野90%以上。**実機・人間による受入は未完了** ([#26](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/issues/26))。
-- **公開状態:** GitHub Releases を整理し、最新の公開プレビュー `v0.6.0-preview` と比較・移行基準の `v0.5.1-preview` を維持。正式リリースの凍結、実験機能の既定 OFF / LEGACY、DISTILLED 未解禁は継続。
+- **配布と安全設定**　プレリリースです。画面取得・再生音・履歴保存・外部送信の同意は個別に管理します。ターボモードや追加の視覚 API は任意です。単独の DISTILLED 発話経路と開発者診断は配布版で有効にしません。
 
 ### 第一段階の評価
 
@@ -65,11 +68,11 @@ Engawa は、質問に答えるだけの AI ではありません。許可され
 
 | 機能 | 統合済みの技術・実装 |
 | --- | --- |
-| 画面・内容認識 | Accessibility、ML Kit OCR、タイトル・URL・時系列情報、Phase 19 の SocialWebScreenEngine。新しい理解経路はデバッグ限定オプトイン |
+| 画面・内容認識 | Accessibility、ML Kit OCR、タイトル・URL・時系列情報、Phase 19 の SocialWebScreenEngine。許可した対象で動作 |
 | 音響・発話区間 | YAMNet、SenseVoice、Silero VAD、Stage 11 音響ゲート。再生音からの認識と音声出力は別の機能 |
 | 長期記憶 | SQLite v6、出典付き共同体験、永続 BM25 検索、忘却・削除伝播、同意撤回・再起動回復 |
-| 人格・考察・ユーモア | 根拠と反証、感情評価、振り返り、人格変化・内輪ネタ、自発発話と静観の仲裁。新機能は実験的・既定 OFF |
-| キャラクター・UX | 53動作、交換可能なキャラクターパック、ハイブリッド 2.5D 階層リグ（デバッグ切替対応）、端末内限定 PSD/ZIP 立ち絵読込（素材非同梱）、ダブルタップ即時コメント、ターボモード（オプトイン）、スクロール対応吹き出し、縁側・初回案内 |
+| 人格・考察・ユーモア | 根拠と反証、感情評価、振り返り、人格変化・内輪ネタ、自発発話と静観の仲裁 |
+| キャラクター・UX | 53動作、交換可能なキャラクターパック、ハイブリッド 2.5D 階層リグ（既定、旧方式も選択可）、端末内限定 PSD/ZIP 立ち絵読込（素材非同梱）、ダブルタップ即時コメント、ターボモード（オプトイン）、スクロール対応吹き出し、縁側・初回案内 |
 | API・プライバシー | DeepSeek、月500円予算ガード（保守為替165円/USD）、呼出前予約、機密情報処理、権限・保存同意、停止・削除 |
 
 必要な言語推論をクラウドへ相談し、それ以外は端末側の認識・判断・検索を活用する構成です。大型の常駐 LLM は追加していません。未採用の蒸留モデルは研究記録として残しています。
@@ -80,7 +83,8 @@ Engawa は、質問に答えるだけの AI ではありません。許可され
 
 ## 試す・開発する
 
-- **最新公開プレビュー:** [v0.6.0-preview](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/releases/tag/v0.6.0-preview)（Phase 18・19 統合済みの公開プレビュー版）
+- **最新公開プレビュー**　[v0.7.0-preview](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/releases/tag/v0.7.0-preview)（継続署名、versionCode 7）
+- **旧版をご利用の方へ**　公開 v0.6.0-preview 以前とは署名が違うため上書きできません。先に記憶を JSON で書き出してください。会話履歴・設定・API キー等は復元できません。失いたくない情報が残る場合は旧版を削除しないでください。[移行の注意点](engawa/SIGNING.md)
 - **旧比較・移行基準:** [v0.5.1-preview](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/releases/tag/v0.5.1-preview)（移行検証用の旧版。古いプレビューやバックアップリリースは整理済み）
 - **最新開発版:** [main](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/tree/main) · [GitHub Actions](https://github.com/kizoku777/Engawa-AI-Companion-for-Shared-Experiences-/actions)（正式リリースではありません。署名が異なる APK を試す前に [署名・移行手順](engawa/SIGNING.md) を確認してください）
 - **開発環境:** Android 14+（minSdk 34）、SDK 35、JDK 21、Gradle wrapper 8.10.2。[ビルド・導入ガイド](engawa/README.md)

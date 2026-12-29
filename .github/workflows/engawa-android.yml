@@ -41,12 +41,27 @@ jobs:
           path: ${{ runner.temp }}/apk-debug/
           if-no-files-found: error
           retention-days: 14
-      # Unsigned hand-over to the signing job, which runs no project build code.
+      # Build the public variant separately. The signing job never runs project build code.
+      - name: Build and verify unsigned public APK
+        run: |
+          ./gradlew :app:assembleRelease
+          apk=app/build/outputs/apk/release/app-release-unsigned.apk
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
+          "$tools/aapt" dump xmltree "$apk" AndroidManifest.xml > "$RUNNER_TEMP/manifest.txt"
+          unzip -Z1 "$apk" > "$RUNNER_TEMP/entries.txt"
+          if grep -q '^application-debuggable' "$RUNNER_TEMP/badging.txt" ||
+             grep -q 'DemoVideoStageActivity' "$RUNNER_TEMP/manifest.txt" ||
+             grep -Ei '(^|/)psd_tachie_bundled/|[.]psd$' "$RUNNER_TEMP/entries.txt"; then
+            echo "::error::Unexpected debug component or private artwork in release"
+            exit 1
+          fi
+          grep -Fx 'assets/engawa/manifest-light.json' "$RUNNER_TEMP/entries.txt"
       - uses: actions/upload-artifact@v4
         if: github.event_name != 'pull_request'
         with:
           name: Engawa-apk-for-signing
-          path: engawa/app/build/outputs/apk/debug/app-debug.apk
+          path: engawa/app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error
           retention-days: 1
 
@@ -54,6 +69,8 @@ jobs:
   # the scripts, installs only build-tools and never runs Gradle, so no project build code sees the key.
   release-signed-apk:
     needs: debug-apk
+    outputs:
+      artifact: ${{ steps.release.outputs.name }}
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     defaults:
@@ -85,7 +102,7 @@ jobs:
           ENGAWA_KEYSTORE_B64: ${{ secrets.ENGAWA_KEYSTORE_B64 }}
           ENGAWA_KEYSTORE_PASSWORD: ${{ secrets.ENGAWA_KEYSTORE_PASSWORD }}
           ENGAWA_KEY_ALIAS: ${{ secrets.ENGAWA_KEY_ALIAS }}
-        run: bash ci/deliver-apk.sh "$RUNNER_TEMP/unsigned/app-debug.apk" "$RUNNER_TEMP/apk-release" release
+        run: bash ci/deliver-apk.sh "$RUNNER_TEMP/unsigned/app-release-unsigned.apk" "$RUNNER_TEMP/apk-release" release
       - uses: actions/upload-artifact@v4
         if: steps.release.outputs.signed == 'true'
         with:
@@ -93,6 +110,49 @@ jobs:
           path: ${{ runner.temp }}/apk-release/
           if-no-files-found: error
           retention-days: 90
+
+  signed-install:
+    needs: release-signed-apk
+    if: needs.release-signed-apk.outputs.artifact != '' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/engawa-070-preview')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    defaults:
+      run:
+        working-directory: engawa
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            engawa/ci
+            engawa/app/build.gradle
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install Android 15 emulator packages
+        run: bash ci/setup-android.sh 'platform-tools' 'emulator' 'system-images;android-35;default;x86_64'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.release-signed-apk.outputs.artifact }}
+          path: ${{ runner.temp }}/signed
+      - name: Fetch retained same-key predecessor for 0.7 upgrade check
+        if: github.repository == 'kizoku777/Engawa-AI-Companion-for-Shared-Experiences-'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if grep -Eq '^ *versionCode 7$' app/build.gradle &&
+             [[ $(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18066114929" --jq .expired || true) == false ]]; then
+            gh run download 52337719595 --repo "$GITHUB_REPOSITORY" -n Engawa-0.6.0-dev-9d452c9 -D "$RUNNER_TEMP/previous"
+          fi
+      - name: Install and upgrade the actual signed public APK
+        env:
+          SIGNED_APK_DIR: ${{ runner.temp }}/signed
+        run: bash ci/run-android-tests.sh
 
   android-tests:
     runs-on: ubuntu-latest

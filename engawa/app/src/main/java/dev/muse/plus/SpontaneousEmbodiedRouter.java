@@ -16,8 +16,8 @@ import java.util.Locale;
  *   <li>embodiment delivery stays in {@link SpontaneousEmbodiedBridge} / {@link EmbodiedBody} (53 actions).</li>
  * </ul>
  * Single output contract: {@code SPEAK | SILENT_EMBODIED | IGNORE}. Modes:
- * LEGACY (default; output is the untouched legacy decision), SHADOW (diagnostic comparison counters only,
- * zero side effects and legacy output), UNIFIED (debug opt-in only; unified contract with hard guards).
+ * LEGACY (stored rollback to the original decision), SHADOW (diagnostic comparison counters only,
+ * zero side effects and legacy output), UNIFIED (preview default with hard guards).
  */
 final class SpontaneousEmbodiedRouter {
     enum Mode { LEGACY, SHADOW, UNIFIED }
@@ -74,7 +74,7 @@ final class SpontaneousEmbodiedRouter {
     }
 
     static Mode resolveMode(String raw, boolean debugBuild) {
-        if (!debugBuild || raw == null) return Mode.LEGACY;
+        if (raw == null) return Mode.LEGACY;
         String s = raw.strip().toLowerCase(Locale.ROOT);
         if ("shadow".equals(s)) return Mode.SHADOW;
         if ("unified".equals(s)) return Mode.UNIFIED;
@@ -82,11 +82,11 @@ final class SpontaneousEmbodiedRouter {
     }
 
     static Mode mode(Store store) {
-        if (store == null || !BuildConfig.DEBUG || !Phase16Flags.enabled(store, Phase16Flags.EMBODIED_ROUTER)) {
+        if (store == null || !Phase16Flags.enabled(store, Phase16Flags.EMBODIED_ROUTER)) {
             return Mode.LEGACY;
         }
         String raw = null;
-        try { raw = store.prefs.getString(PREF_MODE, "legacy"); } catch (RuntimeException ignored) {}
+        try { raw = store.prefs.getString(PREF_MODE, "unified"); } catch (RuntimeException ignored) {}
         return resolveMode(raw, BuildConfig.DEBUG);
     }
 
