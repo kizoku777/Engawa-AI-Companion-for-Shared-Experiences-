@@ -154,13 +154,13 @@ public class EmbodiedBodyDeviceTest {
         ins.runOnMainSync(() -> mascot.track.clear());
     }
 
-    @Test public void developerSettingsExposeLegacyPreserveAndOptInEmbodiedFlags() throws Exception {
+    @Test public void developerSettingsExposeBodyDefaultsAndRollback() throws Exception {
         var ins = InstrumentationRegistry.getInstrumentation();
         Context context = ins.getTargetContext();
         var prefs = context.getSharedPreferences("muse", Context.MODE_PRIVATE);
         boolean oldLegacy = prefs.getBoolean(EmbodiedBody.PREF_LEGACY, true);
-        boolean oldB = prefs.getBoolean(EmbodiedBody.PREF_B, false);
-        boolean oldHybrid = prefs.getBoolean(EmbodiedBody.PREF_HYBRID, false);
+        boolean oldB = prefs.getBoolean(EmbodiedBody.PREF_B, true);
+        boolean oldHybrid = prefs.getBoolean(EmbodiedBody.PREF_HYBRID, true);
         prefs.edit().remove(EmbodiedBody.PREF_LEGACY).remove(EmbodiedBody.PREF_B).remove(EmbodiedBody.PREF_HYBRID).apply();
         android.app.Activity activity = ins.startActivitySync(new android.content.Intent(context, MainActivity.class)
                 .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
@@ -177,8 +177,10 @@ public class EmbodiedBodyDeviceTest {
                 assertNotNull("B arbitration flag", b);
                 assertNotNull("B+D hybrid flag", hybrid);
                 assertTrue("existing expression path is the default", legacy.isChecked());
-                assertFalse("B mode is opt-in by default", b.isChecked());
-                assertFalse("hybrid mode is opt-in by default", hybrid.isChecked());
+                assertTrue("B enabled by default", b.isChecked());
+                assertTrue("hybrid enabled by default", hybrid.isChecked());
+                b.setChecked(false);
+                hybrid.setChecked(false);
                 b.setChecked(true);
                 hybrid.setChecked(true);
                 assertTrue("B flag persisted", prefs.getBoolean(EmbodiedBody.PREF_B, false));
@@ -229,8 +231,8 @@ public class EmbodiedBodyDeviceTest {
         var prefs = context.getSharedPreferences("muse", Context.MODE_PRIVATE);
         boolean oldObserve = prefs.getBoolean("observe", false);
         boolean oldLegacy = prefs.getBoolean(EmbodiedBody.PREF_LEGACY, true);
-        boolean oldB = prefs.getBoolean(EmbodiedBody.PREF_B, false);
-        boolean oldHybrid = prefs.getBoolean(EmbodiedBody.PREF_HYBRID, false);
+        boolean oldB = prefs.getBoolean(EmbodiedBody.PREF_B, true);
+        boolean oldHybrid = prefs.getBoolean(EmbodiedBody.PREF_HYBRID, true);
         boolean wasAllowed = android.provider.Settings.canDrawOverlays(context);
         prefs.edit().putBoolean("observe", true).putBoolean(EmbodiedBody.PREF_LEGACY, true)
                 .putBoolean(EmbodiedBody.PREF_B, false).putBoolean(EmbodiedBody.PREF_HYBRID, true).apply();

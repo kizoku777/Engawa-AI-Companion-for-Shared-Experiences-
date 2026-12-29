@@ -86,7 +86,7 @@ public class Phase18CanonicalRuntimeDeviceTest {
         return store;
     }
 
-    /** Isolated prefs for one mode/scenario. Experimental flags default OFF; observation memories are opted in. */
+    /** Isolated prefs for one mode/scenario. Uses production feature defaults and opts in to observation memories. */
     private static void baseline(Store store, ModeSpec spec) {
         store.prefs.edit().clear()
                 .putString("mode", spec.mode())
@@ -161,10 +161,17 @@ public class Phase18CanonicalRuntimeDeviceTest {
         @Override public RuntimeBudget.Tier runtimeTier() { return RuntimeBudget.Tier.FULL; }
     }
 
-    @Test public void defaultOffIsInertInDeviceAndDeepSeekModes() throws Exception {
+    @Test public void explicitRollbackIsInertInDeviceAndDeepSeekModes() throws Exception {
         for (ModeSpec spec : MODES) {
             Store store = freshStore();
             baseline(store, spec);
+            for (String key : Phase16Flags.ALL) assertTrue(Phase16Flags.set(store, key, false));
+            for (String key : Phase18Flags.ALL) assertTrue(Phase18Flags.set(store, key, false));
+            assertTrue(Phase17Flags.setDeveloperMode(store, Phase17Flags.Mode.LEGACY));
+            assertTrue(Phase19Flags.setDeveloperMode(store, Phase19Flags.Mode.LEGACY));
+            CognitiveCompanionFlags.setEnabled(store, false);
+            assertFalse(Phase16Flags.anyEnabled(store));
+            assertFalse(Phase18Flags.anyEnabled(store));
             long wall = System.currentTimeMillis();
             int memoryBefore = store.rows("memory", 1000).size();
             long generationBefore = store.deletionGeneration();
@@ -174,7 +181,7 @@ public class Phase18CanonicalRuntimeDeviceTest {
                     "ボス戦でまた負けた 第2形態", "", ""));
             host.close();
             assertNotNull(spec.label() + ": decision delivered", d);
-            assertNotEquals(spec.label() + ": unified path must stay OFF by default",
+            assertNotEquals(spec.label() + ": explicit rollback must disable the unified path",
                     "PHASE16_UNIFIED", d.reasonCode());
             assertEquals(spec.label() + ": no canonical memory entries written", memoryBefore,
                     store.rows("memory", 1000).size());
@@ -226,13 +233,13 @@ public class Phase18CanonicalRuntimeDeviceTest {
         }
     }
 
-    @Test public void optInHumorUseAndExplicitRejectionAreWrittenInDeviceAndDeepSeekModes() throws Exception {
+    @Test public void defaultHumorUseAndExplicitRejectionAreWrittenInDeviceAndDeepSeekModes() throws Exception {
         for (ModeSpec spec : MODES) {
             Store store = freshStore();
             baseline(store, spec);
-            enable(store, Phase16Flags.EXPERIENCE, Phase16Flags.PERCEPTION, Phase16Flags.EMBODIED_ROUTER,
-                    Phase16Flags.ESCALATION, Phase16Flags.HUMOR,
-                    Phase18Flags.SHARED_MEMORY, Phase18Flags.HUMOR_MEMORY);
+            // Regression: an eligible automatic reflection must not starve grounded humor.
+            assertTrue(Phase16Flags.enabled(store, Phase16Flags.REFLECTION));
+            assertTrue(Phase18Flags.enabled(store, Phase18Flags.HUMOR_MEMORY));
             long wall = System.currentTimeMillis();
             long seeded = SharedExperienceMemory.record(store, SharedExperienceMemory.Kind.GAME_FAILURE,
                     "TestGame", "seed-boss-failure", "ボス戦でまた負けた", "", 4, 90, true, wall - 1000, List.of());
@@ -254,6 +261,8 @@ public class Phase18CanonicalRuntimeDeviceTest {
             assertEquals(spec.label() + ": unified path produced the local humor response",
                     "PHASE16_UNIFIED", d.reasonCode());
             assertTrue(spec.label() + ": unified humor text is emitted locally", d.emitsText());
+            assertFalse(spec.label() + ": the competing reflection still has its evidence",
+                    store.derivedMemories("reflection", null, "memory").isEmpty());
 
             HumorStateStore.Data used = HumorStateStore.load(store.narrative());
             assertFalse(spec.label() + ": HumorIntegration.recordUse persisted joke state", used.jokes.isEmpty());

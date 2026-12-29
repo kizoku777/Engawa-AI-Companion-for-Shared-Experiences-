@@ -510,7 +510,7 @@ final class AutonomyHost {
         return q;
     }
 
-    /** Runtime writes into the canonical schema v6 shared-experience memory (debug opt-in only). */
+    /** Runtime writes into the canonical schema v6 shared-experience memory. */
     private long recordRuntimeExperience(AutonomyBridge.Observation o, long wallNow, boolean userTurnNow) {
         if (store == null || o == null || !Phase18Flags.enabled(store, Phase18Flags.SHARED_MEMORY)) return -1;
         try {
@@ -703,6 +703,11 @@ final class AutonomyHost {
                 .userSpeaking(o.userSpeaking())
                 .tier(stage.runtimeTier())
                 .phase19(p19mode, phase19Input);
+        // A new memory can produce a reflection on the very same tick as a grounded joke.
+        // Keep both records, but let approved humor use the one available speech slot.
+        boolean humorEnabled = Phase16Flags.enabled(store, Phase16Flags.HUMOR);
+        boolean groundedJoke = humorEnabled && runtimeHumor != null && runtimeHumor.joke()
+                && !runtimeHumor.result().memoryIds().isEmpty();
         UnifiedExperienceController.StepInput step = new UnifiedExperienceController.StepInput(wallNow)
                 .perception(perception)
                 .embodied(embodiedIn)
@@ -711,9 +716,9 @@ final class AutonomyHost {
                 .humorResult(runtimeHumor == null ? null : runtimeHumor.result())
                 .escalation(escalation)
                 .reflection(reflection)
-                .reflectionFirst(reflection != null)
+                .reflectionFirst(reflection != null && !groundedJoke)
                 .flags(Phase16Flags.enabled(store, Phase16Flags.PERCEPTION) || phase19On,
-                        Phase16Flags.enabled(store, Phase16Flags.HUMOR),
+                        humorEnabled,
                         Phase16Flags.enabled(store, Phase16Flags.ESCALATION))
                 .workKey(MemoryKeys.workKey(work));
         return new UnifiedBundle(step, situation, gate, runtimeHumor, remaining);
@@ -777,7 +782,7 @@ final class AutonomyHost {
         return id;
     }
 
-    /** Canonical Phase 16/18 opt-in orchestration from the v3 host path; never runs in release/default mode. */
+    /** Canonical Phase 16/18 orchestration from the v3 host path. */
     private AutonomyTypes.Decision unifiedDecision(AutonomyBridge.Observation o, AutonomyTypes.Decision base,
                                                     ReflectionIntegration.Outcome reflection, long wallNow, long uptime) {
         // User-typed turns are answered by the conversation panel; never override them from this proactive path.

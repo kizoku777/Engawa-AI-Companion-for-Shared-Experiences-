@@ -51,7 +51,7 @@ public class CharacterAnimationPhase14AdapterTest {
         for (int i = 0; i < n; i++) adapter.step(dt);
     }
 
-    @Test public void flagsResolveLegacyByDefaultAndRequireDebugAndMasterPreference() {
+    @Test public void animationHonorsMasterAndStagePreferencesInBothBuilds() {
         assertEquals(CharacterAnimationFlags.Mode.V2, CharacterAnimationFlags.resolve(false, true));
         assertEquals(CharacterAnimationFlags.Mode.LEGACY, CharacterAnimationFlags.resolve(true, false));
         assertEquals(CharacterAnimationFlags.Mode.LEGACY, CharacterAnimationFlags.resolve(false, false));

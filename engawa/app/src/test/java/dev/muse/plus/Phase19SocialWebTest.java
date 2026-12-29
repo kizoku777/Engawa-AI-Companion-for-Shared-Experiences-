@@ -58,7 +58,7 @@ public class Phase19SocialWebTest {
         assertTrue(sc.getJSONArray("answerable_failure_examples").length() >= 1);
     }
 
-    @Test public void flagsDefaultLegacyAndReleaseFailsClosed() {
+    @Test public void bothBuildsHonorKnownModesAndRejectUnknownModes() {
         assertEquals(Phase19Flags.Mode.LEGACY, Phase19Flags.resolveMode(null, true, true));
         assertEquals(Phase19Flags.Mode.LEGACY, Phase19Flags.resolveMode("legacy", true, true));
         assertEquals(Phase19Flags.Mode.SHADOW, Phase19Flags.resolveMode("shadow", true, false));

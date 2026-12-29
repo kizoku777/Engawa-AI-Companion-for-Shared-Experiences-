@@ -944,8 +944,8 @@ public final class MuseOverlay extends Service {
     private long embodiedSpeakSeq;
     private EmbodiedBody.Mode embodiedMode() {
         if (store == null) return EmbodiedBody.Mode.OFF;
-        if (store.prefs.getBoolean(EmbodiedBody.PREF_HYBRID, false)) return EmbodiedBody.Mode.HYBRID;
-        if (store.prefs.getBoolean(EmbodiedBody.PREF_B, false)) return EmbodiedBody.Mode.B;
+        if (store.prefs.getBoolean(EmbodiedBody.PREF_HYBRID, true)) return EmbodiedBody.Mode.HYBRID;
+        if (store.prefs.getBoolean(EmbodiedBody.PREF_B, true)) return EmbodiedBody.Mode.B;
         return EmbodiedBody.Mode.OFF;
     }
     private boolean embodiedEnabled() { return embodiedMode() != EmbodiedBody.Mode.OFF; }

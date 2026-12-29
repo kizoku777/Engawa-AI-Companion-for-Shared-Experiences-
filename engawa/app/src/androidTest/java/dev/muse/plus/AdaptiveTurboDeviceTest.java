@@ -89,11 +89,29 @@ public class AdaptiveTurboDeviceTest {
             long[] beforeStamps = stamps(overlay);
             int[] beforeCounts = counts(overlay);
             String beforeMode = mode(overlay);
-            // Salient audio (YAMNet hit path): two strong hits within the 6 s window make Cognition.request fire,
-            // which re-arms observation in ~1 s and enters the 1.2 s burst for ~5 s.
-            for (int hit = 0; hit < 2; hit++) {
-                ins.runOnMainSync(() -> overlay.acoustic("dev.muse.fixture", SystemClock.uptimeMillis(),
-                        List.of(new AcousticEvents.Hit("歓声", SystemClock.uptimeMillis(), 1500, .9f))));
+            // The default Stage 11 gate must drop audio without playback consent.
+            ins.runOnMainSync(() -> {
+                long now = SystemClock.uptimeMillis();
+                overlay.acoustic("dev.muse.fixture", now, List.of(new AcousticEvents.Hit("歓声", now, 1500, .9f)));
+                assertFalse("unavailable audio is ignored", overlay.cognition.salientRecently(now));
+            });
+            // Model an available playback session only during the synthetic callbacks. No capture
+            // is started. Two distinct cues pass the per-category 1.5s refractory filter.
+            for (String category : List.of("歓声", "拍手")) {
+                ins.runOnMainSync(() -> {
+                    assertNull("isolated emulator must have no live capture", PlaybackService.active);
+                    try {
+                        PlaybackService.active = new PlaybackService();
+                        prefs.edit().putBoolean("audioContext", true).apply();
+                        long now = SystemClock.uptimeMillis();
+                        overlay.acoustic("dev.muse.fixture", now,
+                                List.of(new AcousticEvents.Hit(category, now, 1500, .9f)));
+                        assertTrue("accepted salient audio", overlay.cognition.salientRecently(now));
+                    } finally {
+                        PlaybackService.active = null;
+                        prefs.edit().putBoolean("audioContext", false).apply();
+                    }
+                });
                 SystemClock.sleep(400);
             }
             SystemClock.sleep(9000);

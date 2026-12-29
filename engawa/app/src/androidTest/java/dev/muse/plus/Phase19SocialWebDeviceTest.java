@@ -282,11 +282,13 @@ public final class Phase19SocialWebDeviceTest {
                     .putString("deny", "").putBoolean("audioContext", false).putBoolean("observe", true)
                     .putBoolean("narrativeMemory", true).putBoolean("tools", false)
                     .putString("mode", "offline").putString("sharedMode", "自動").putBoolean("preferSilent", false)
-                    .putString("talkStyle", "lively").putBoolean("phase16Experience", false)
-                    .putBoolean("phase16Perception", false).putBoolean("phase16Humor", false).putBoolean("phase16Escalation", false)
+                    .putString("talkStyle", "lively")
                     .remove("spokeAt").commit();
             for (String k : Phase18Flags.ALL) store.prefs.edit().putBoolean(k, false).commit();
-            // Explicit opt-in (debug-only): actual MuseOverlay -> AutonomyHost v3 -> UnifiedExperienceController ->
+            // Isolate screen understanding from other proactive writers for both ON and SHADOW.
+            for (String k : Phase16Flags.ALL) assertTrue(Phase16Flags.set(store, k, false));
+            assertTrue(Phase17Flags.setDeveloperMode(store, Phase17Flags.Mode.LEGACY));
+            // Actual MuseOverlay -> AutonomyHost v3 -> UnifiedExperienceController ->
             // SocialWebScreenEngine -> canonical schema v6 memory (source=screen19, shared:web:obs_*) + local decision.
             Phase19Flags.setDeveloperMode(store, Phase19Flags.Mode.EXPLICIT_OPT_IN);
             activity = ins.startActivitySync(new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
@@ -294,6 +296,7 @@ public final class Phase19SocialWebDeviceTest {
             ins.runOnMainSync(() -> ActivityTest.click(a1.getWindow().getDecorView(), "一緒に過ごす"));
             await("overlay active", () -> MuseOverlay.active != null, 20000);
             Thread.sleep(1200);
+            long articleShownAt = System.currentTimeMillis();
             // Include an observable source/URL: Stage 15 grounding abstains from memory for uncertain screens
             // (no attribution/category), so the positive ON path must use a grounded web article fixture.
             context.startActivity(new Intent().setClassName("dev.muse.fixture", "dev.muse.fixture.Reader")
@@ -315,16 +318,15 @@ public final class Phase19SocialWebDeviceTest {
             String body = screenRow.optString("body");
             assertTrue("memory summary cites source and language/missing",
                     body.contains("出典:") && body.contains("言語:") && body.contains("欠損:"));
-            // The v3 path delivered either a grounded local SPEAK (screen_understanding) or SILENT/IGNORE;
-            // either way it must not have made a paid API call (mode=offline).
-            boolean traced = false;
-            for (DecisionTrace.Entry e : MuseOverlay.active.recentDecisions(30)) {
-                String rendered = DecisionTrace.render(e);
-                if (rendered.contains("PHASE19_SCREEN_UNDERSTANDING") || rendered.contains("screen_understanding")) { traced = true; break; }
-            }
-            assertTrue("v3 decision path reflected Phase 19 screen understanding or silence", traced
-                    || MuseOverlay.active.recentDecisions(30).stream().anyMatch(e -> DecisionTrace.render(e).contains("SILENCE")
-                    || DecisionTrace.render(e).contains("IGNORE")));
+            // The worker writes the memory before posting the decision to the main thread.
+            // Only accept the fixture's new v3 decision, including a silent body gesture.
+            await("v3 decision for the observed article", () -> MuseOverlay.active != null
+                    && MuseOverlay.active.recentDecisions(30).stream().anyMatch(e ->
+                        e.wallTime() >= articleShownAt && "dev.muse.fixture".equals(e.app())
+                        && (e.gate().contains("PHASE19_SCREEN_UNDERSTANDING")
+                            || (e.gate().contains("PHASE16_UNIFIED")
+                                && (e.result().startsWith("SILENCE ") || e.result().startsWith("BODY_GESTURE "))))),
+                    10000);
             store.delete(entryId);
             assertNull("Store.delete removes Phase 19 row", store.memoryRow(entryId));
             // Stop overlay, relaunch in SHADOW mode: counters increase, no memory write, no Phase19 decision change.

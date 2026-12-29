@@ -19,7 +19,7 @@ public class Phase17PureIntegrationTest {
 
     // ---------------------------------------------------------------- flags
 
-    @Test public void flagsFailClosedAndOnlyDebugAllowsShadowOrExplicitOptIn() {
+    @Test public void bothBuildsHonorModesAndFailClosedOnUnknownValues() {
         assertEquals(Phase17Flags.Mode.LEGACY, Phase17Flags.resolveMode(null, true, true));
         assertEquals(Phase17Flags.Mode.EXPLICIT_OPT_IN, Phase17Flags.resolveMode("on", true, false));
         assertEquals(Phase17Flags.Mode.SHADOW, Phase17Flags.resolveMode("shadow", true, false));
