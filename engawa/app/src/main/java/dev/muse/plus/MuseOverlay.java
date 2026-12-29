@@ -660,7 +660,7 @@ public final class MuseOverlay extends Service {
         if (!canPersist()) return;
         openQuestionAt = -1;
         if (autonomous()) autonomy.userSaid(observation(packageHint, "", "", 0, message, workRef()), localSave);
-        if (wellbeing != null) { wellbeing.userSaid(message, System.currentTimeMillis()); saveWellbeing(); }
+        if (localSave && wellbeing != null) { wellbeing.userSaid(message, System.currentTimeMillis()); saveWellbeing(); }
     }
 
     /** Feelings and remarks for settled predictions; spoken from memory only when no remark is showing. */

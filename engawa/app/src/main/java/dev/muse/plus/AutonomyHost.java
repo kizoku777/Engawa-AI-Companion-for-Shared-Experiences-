@@ -97,6 +97,8 @@ final class AutonomyHost {
     private volatile boolean userTurn;
     /** Non-null while a user turn came from ChatPanel: its local save switch decides whether any automatic write runs. */
     private volatile Boolean chatPanelTurnSave;
+    // An unsaved "no more jokes" can stop output for this session without storing a topic or utterance.
+    private boolean sessionHumorMuted;
     private long evalPhase19Memories;
     private long lastCostFrameHash;
     private String lastCostScreenText = "";
@@ -207,7 +209,15 @@ final class AutonomyHost {
     private void enqueueUserSaid(AutonomyBridge.Observation o, Boolean chatLocalSave) {
         if (closed || stale()) return;
         worker.execute(() -> {
-            if (stale()) return;
+            if (stale() || closed) return;
+            if (Boolean.FALSE.equals(chatLocalSave)) {
+                // The panel owns the reply. Do not feed unsaved turns to persistence-capable
+                // observers (including the feedback ledger) even if global history is enabled.
+                if (o != null && o.userText() != null && JapaneseHumor.isExplicitReject(o.userText())) {
+                    sessionHumorMuted = true;
+                }
+                return;
+            }
             userTurn = true;
             chatPanelTurnSave = chatLocalSave;
             try { step(o); } finally { userTurn = false; chatPanelTurnSave = null; }
@@ -611,6 +621,10 @@ final class AutonomyHost {
                 || Phase18Flags.enabled(store, Phase18Flags.HUMOR_MEMORY);
         if (!optIn) return;
         boolean reject = JapaneseHumor.isExplicitReject(text);
+        if (chatPanelTurnSave == null && !store.flag("history")) {
+            if (reject) sessionHumorMuted = true;
+            return;
+        }
         boolean positive = !reject && JapaneseHumor.isExplicitPositive(text);
         boolean negative = !reject && JapaneseHumor.isExplicitNegative(text);
         String topic = !lastHumorTopic.isBlank() ? lastHumorTopic : MemoryKeys.workKey(o.work() == null ? "" : o.work());
@@ -655,7 +669,7 @@ final class AutonomyHost {
         MemoryCognitionBridge.RuntimeHumor runtimeHumor = null;
         boolean humorOptIn = Phase16Flags.enabled(store, Phase16Flags.HUMOR)
                 || Phase18Flags.enabled(store, Phase18Flags.HUMOR_MEMORY);
-        if (humorOptIn) {
+        if (humorOptIn && !sessionHumorMuted) {
             String query = runtimeQuery(o);
             if (query.isBlank()) query = work;
             float receptivity = Math.max(0f, Math.min(1f, store.prefs.getInt("humorReceptivity", 60) / 100f));
@@ -713,7 +727,7 @@ final class AutonomyHost {
         UnifiedExperienceController.StepInput step = new UnifiedExperienceController.StepInput(wallNow)
                 .perception(perception)
                 .embodied(embodiedIn)
-                .embodiedMode(SpontaneousEmbodiedRouter.Mode.UNIFIED)
+                .embodiedMode(SpontaneousEmbodiedRouter.mode(store))
                 .humor(runtimeHumor == null ? null : runtimeHumor.input())
                 .humorResult(runtimeHumor == null ? null : runtimeHumor.result())
                 .escalation(escalation)

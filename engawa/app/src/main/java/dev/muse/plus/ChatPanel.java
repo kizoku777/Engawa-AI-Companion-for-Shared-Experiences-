@@ -292,7 +292,7 @@ final class ChatPanel {
                     pending = null;
                     lastAnswer = answer;
                     reply(answer, true);
-                    if (MuseOverlay.active != null) MuseOverlay.active.assistantReplied(answer);
+                    if (remember && save.isChecked() && MuseOverlay.active != null) MuseOverlay.active.assistantReplied(answer);
                     if (remember && save.isChecked()) try {
                         CompanionMemory.get(store.context()).observeTurnExplicit("assistant", answer,
                                 System.currentTimeMillis(), ViewingSession.clean(store.text("workTitle", "")), "");

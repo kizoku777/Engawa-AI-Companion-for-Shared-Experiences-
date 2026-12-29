@@ -233,6 +233,27 @@ public class Phase18CanonicalRuntimeDeviceTest {
         }
     }
 
+    @Test public void unsavedChatCannotLeaveFeedbackOrMemoriesEvenWithHistoryEnabled() throws Exception {
+        Store store = freshStore();
+        baseline(store, MODES[0]);
+        RecordingStage stage = new RecordingStage();
+        AutonomyHost host = newHost(store, stage);
+        try {
+            long wall = System.currentTimeMillis();
+            host.userSaid(observation(wall, "dev.muse.fixture", "TestGame", "ゲーム",
+                    "", "", "そのネタはもう言わないで"), false);
+            // A subsequent empty observation on the serial worker is the completion barrier.
+            assertNotNull(observe(host, stage, observation(wall + 10, "dev.muse.fixture", "TestGame",
+                    "ゲーム", "", "", "")));
+            HumorStateStore.Data data = HumorStateStore.load(store.narrative());
+            assertTrue(data.feedback.isEmpty());
+            assertTrue(data.rejectedTopics.isEmpty());
+            assertTrue(data.jokes.isEmpty());
+            assertTrue(store.rows("memory", 1000).isEmpty());
+            assertTrue(store.derivedMemories("reflection", null, "memory").isEmpty());
+        } finally { host.close(); }
+    }
+
     @Test public void defaultHumorUseAndExplicitRejectionAreWrittenInDeviceAndDeepSeekModes() throws Exception {
         for (ModeSpec spec : MODES) {
             Store store = freshStore();
