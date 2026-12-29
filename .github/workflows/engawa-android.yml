@@ -41,12 +41,27 @@ jobs:
           path: ${{ runner.temp }}/apk-debug/
           if-no-files-found: error
           retention-days: 14
-      # Unsigned hand-over to the signing job, which runs no project build code.
+      # Build the public variant separately. The signing job never runs project build code.
+      - name: Build and verify unsigned public APK
+        run: |
+          ./gradlew :app:assembleRelease
+          apk=app/build/outputs/apk/release/app-release-unsigned.apk
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
+          "$tools/aapt" dump xmltree "$apk" AndroidManifest.xml > "$RUNNER_TEMP/manifest.txt"
+          unzip -Z1 "$apk" > "$RUNNER_TEMP/entries.txt"
+          if grep -q '^application-debuggable' "$RUNNER_TEMP/badging.txt" ||
+             grep -q 'DemoVideoStageActivity' "$RUNNER_TEMP/manifest.txt" ||
+             grep -Ei '(^|/)psd_tachie_bundled/|[.]psd$' "$RUNNER_TEMP/entries.txt"; then
+            echo "::error::Unexpected debug component or private artwork in release"
+            exit 1
+          fi
+          grep -Fx 'assets/engawa/manifest-light.json' "$RUNNER_TEMP/entries.txt"
       - uses: actions/upload-artifact@v4
         if: github.event_name != 'pull_request'
         with:
           name: Engawa-apk-for-signing
-          path: engawa/app/build/outputs/apk/debug/app-debug.apk
+          path: engawa/app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error
           retention-days: 1
 
@@ -85,7 +100,7 @@ jobs:
           ENGAWA_KEYSTORE_B64: ${{ secrets.ENGAWA_KEYSTORE_B64 }}
           ENGAWA_KEYSTORE_PASSWORD: ${{ secrets.ENGAWA_KEYSTORE_PASSWORD }}
           ENGAWA_KEY_ALIAS: ${{ secrets.ENGAWA_KEY_ALIAS }}
-        run: bash ci/deliver-apk.sh "$RUNNER_TEMP/unsigned/app-debug.apk" "$RUNNER_TEMP/apk-release" release
+        run: bash ci/deliver-apk.sh "$RUNNER_TEMP/unsigned/app-release-unsigned.apk" "$RUNNER_TEMP/apk-release" release
       - uses: actions/upload-artifact@v4
         if: steps.release.outputs.signed == 'true'
         with:
