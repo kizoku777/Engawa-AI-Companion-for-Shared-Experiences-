@@ -52,6 +52,7 @@ public final class MuseOverlay extends Service {
                 PhoneTools.stop();
                 closeEditor();
                 if(quickChat!=null)quickChat.stop();
+                if (banter != null) banter.interrupt();
                 answering=false;
                 saveLife();
                 saveNarrative.run();
@@ -99,6 +100,10 @@ public final class MuseOverlay extends Service {
     private WindowManager.LayoutParams params;
     private ChatPanel chat;
     private TextView badge;
+    private TextView badgeB;
+    private DualItakoBanterCoordinator banter;
+    private String dualSpeaker = "", dualFaceA = "", dualFaceB = "", shownDualB = "";
+    private long dualMouthUntil = 0L;
     private boolean expanded;
     private String packageHint = "";
     private final java.util.ArrayDeque<String> recentSuggestions = new java.util.ArrayDeque<>();
@@ -359,6 +364,22 @@ public final class MuseOverlay extends Service {
                 shownFrame = frameKey;
             }
             if (badge.getBackground() instanceof android.graphics.drawable.LayerDrawable) badge.invalidate();
+            if (badgeB != null && store != null && DualItakoBanterCoordinator.enabled(store)) {
+                String faceB = dualFaceB.isEmpty() ? "happy" : dualFaceB;
+                if (!shownDualB.equals(faceB)) {
+                    shownDualB = faceB;
+                    var drawableB = CharacterPack.expression(MuseOverlay.this, faceB);
+                    if (drawableB != null) {
+                        badgeB.setText("");
+                        badgeB.setBackground(drawableB);
+                    } else {
+                        badgeB.setBackground(Ui.outlined(MuseOverlay.this, Ui.BUBBLE_BG, Ui.BORDER, 999));
+                        badgeB.setTextSize(36);
+                        badgeB.setTextColor(Ui.ACCENT);
+                        badgeB.setText(placeholder(faceB));
+                    }
+                }
+            }
             if (now >= powerCheck) {
                 saving = conserveObservationPower();
                 powerCheck = now + 30000;
@@ -437,6 +458,7 @@ public final class MuseOverlay extends Service {
         visionFilter.clear();
         sceneMemoCache.invalidateAll();
         textCompressor.reset();
+        if (banter != null) banter.interrupt();
     }
 
     /**
@@ -452,10 +474,12 @@ public final class MuseOverlay extends Service {
         // Phase 19 screen-understanding rows are derived from narrative/observation consent; drop them from
         // the live overlay path using the existing Store.delete cascade (Store-level withdrawal owns shared:*).
         try { if (store != null) SocialWebExperienceBridge.forgetScreenMemories(store); } catch (RuntimeException ignored) {}
+        if (banter != null) banter.interrupt();
     }
 
     void prepareForWipe() {
         wiped = true;
+        if (banter != null) banter.withdrawConsent();
         main.removeCallbacksAndMessages(null);
         generation++;
         if (observationJob != null) { try { observationJob.cancel(); } catch (RuntimeException ignored) {} observationJob = null; }
@@ -781,6 +805,91 @@ public final class MuseOverlay extends Service {
         badge.setRotation(0);
         breathe(badge);
     }
+
+    /** Adds or removes the experimental 2nd Itako on the resident overlay (called from settings/Veranda). */
+    void onDualItakoModeChanged(boolean enabled) {
+        if (banter != null) banter.interrupt();
+        dualSpeaker = "";
+        dualFaceA = "";
+        dualFaceB = "";
+        dualMouthUntil = 0L;
+        shownDualB = "";
+        if (destroyed || expanded || surface == null) return;
+        boolean on = DualItakoBanterCoordinator.enabled(store);
+        render(false);
+        if (on && enabled && !atVeranda) playOverlayIntroBanter();
+    }
+
+    private DualItakoBanterCoordinator.Listener createOverlayBanterListener(boolean persist, String failedDraft) {
+        return new DualItakoBanterCoordinator.Listener() {
+            @Override public void onThinking(String statusText) {
+                if (destroyed || expanded || surface == null) return;
+                state("発言を検討中");
+            }
+
+            @Override public void onTurn(DualItakoBanterCoordinator.BanterTurn turn, boolean hasMore) {
+                if (destroyed || expanded || surface == null) return;
+                answering = false;
+                dualSpeaker = turn.speaker();
+                boolean aSpeaks = DualItakoBanterCoordinator.SPEAKER_A.equals(turn.speaker());
+                dualFaceA = aSpeaks ? turn.speakerFace() : turn.listenerFace();
+                dualFaceB = aSpeaks ? turn.listenerFace() : turn.speakerFace();
+                dualMouthUntil = SystemClock.elapsedRealtime()
+                        + Math.min(turn.holdMs() - 250L, 1100L + turn.text().length() * 75L);
+                if (quickChat != null) quickChat.recordBanterTurn(turn.speakerLabel(), turn.text(), persist, false);
+                bubbleStyle = "掛け合い";
+                bubbleEmotion = turn.bubbleEmotion();
+                bubble = turn.formattedBubble();
+                bubbleSaved = false;
+                mood.event("talk");
+                render(false);
+                state("発言中");
+            }
+
+            @Override public void onSequenceFinished(java.util.List<DualItakoBanterCoordinator.BanterTurn> deliveredTurns) {
+                answering = false;
+                dualSpeaker = "";
+                dualMouthUntil = 0L;
+                if (destroyed || expanded || surface == null) return;
+                state("待機中");
+                main.removeCallbacks(dismissBubble);
+                long linger = Math.max(3200L,
+                        SpeechBubbleStyle.readingDurationMs(bubble, bubbleEmotion, false));
+                main.postDelayed(dismissBubble, linger);
+            }
+
+            @Override public void onError(String message) {
+                if (!destroyed && failedDraft != null && !failedDraft.isEmpty()) quickDraft = failedDraft;
+            }
+        };
+    }
+
+    private void playOverlayIntroBanter() {
+        if (destroyed || expanded || surface == null || !DualItakoBanterCoordinator.enabled(store)) return;
+        if (banter == null) banter = new DualItakoBanterCoordinator(store, voice);
+        answering = true;
+        state("発言を検討中");
+        banter.playIntroBanter(createOverlayBanterListener(false, ""));
+    }
+
+    private void triggerOverlayBanter() {
+        if (destroyed || expanded || surface == null || !DualItakoBanterCoordinator.enabled(store)) return;
+        if (quickChat == null) quickChat = new ChatPanel(this, voice, () -> openActivity("voice"));
+        if (banter == null) banter = new DualItakoBanterCoordinator(store, voice);
+        answering = true;
+        userSpeaking();
+        mood.event("talk");
+        gesture("glance", true, .45f);
+        state("発言を検討中");
+        String memCtx = quickChat.buildBanterMemoryContext("常駐 掛け合い");
+        banter.triggerBanter("常駐画面での2人イタコ掛け合い", "", memCtx, "", viewingStatus(), true,
+                createOverlayBanterListener(false, ""));
+    }
+
+    private int actorRowWidth() {
+        boolean dual = store != null && DualItakoBanterCoordinator.enabled(store);
+        return dual ? badgeSize() * 2 + Ui.dp(this, 4) : badgeSize();
+    }
     @Override public void onConfigurationChanged(android.content.res.Configuration config) {
         super.onConfigurationChanged(config);
         if(editor!=null){var bar=editor;bar.post(()->liftActor(bar));return;}
@@ -821,6 +930,7 @@ public final class MuseOverlay extends Service {
                     mascotBridge.attachActiveDrawable(badge, expanded, () -> shownFrame = "");
                 });
         voice = new Voice(this);
+        banter = new DualItakoBanterCoordinator(store, voice);
         voice.onSpeaking(value -> {
             speaking = value;
             if(!value)autoVoice=false;
@@ -1326,6 +1436,8 @@ public final class MuseOverlay extends Service {
             surface = null;
         }
         badge = null;
+        badgeB = null;
+        shownDualB = "";
         characterTouched = false;
         shownExpression = "";
         shownFrame = "";
@@ -1361,7 +1473,7 @@ public final class MuseOverlay extends Service {
     private void adjustRestPosition(long now) {
         if (surface == null || !store.flag("restMovement") || !bubble.isEmpty() || speaking
                 || PhoneTools.running() || characterTouched || now - lastCharacterTouch < 30000) return;
-        int rightEdge = Math.max(0, maxOffset(true) - badgeSize() - Ui.dp(this, 5));
+        int rightEdge = Math.max(0, maxOffset(true) - actorRowWidth() - Ui.dp(this, 5));
         int edgeDistance = Math.min(params.x, rightEdge - params.x);
         if (edgeDistance > Ui.dp(this, 12)) return;
         int bottom = Math.max(0, maxOffset(false) - Math.max(badgeSize(), Ui.dp(this, 140)));
@@ -1439,6 +1551,10 @@ public final class MuseOverlay extends Service {
     }
     private void quickSend(String text){
         if(quickChat==null)quickChat=new ChatPanel(this,voice,()->openActivity("voice"));
+        if (DualItakoBanterCoordinator.enabled(store) && text != null && !text.isBlank()) {
+            sendOverlayDual(text);
+            return;
+        }
         answering=true;
         userSpeaking();
         mood.event("talk");
@@ -1461,6 +1577,20 @@ public final class MuseOverlay extends Service {
             state("待機中");
         });
     }
+
+    private void sendOverlayDual(String text) {
+        answering = true;
+        userSpeaking();
+        mood.event("talk");
+        state("思考中");
+        gesture("glance", true, .45f);
+        boolean persist = quickChat.isSaveEnabled() && store.flag("history");
+        quickChat.recordUserMessageForBanter(text, persist);
+        if (banter == null) banter = new DualItakoBanterCoordinator(store, voice);
+        String memCtx = quickChat.buildBanterMemoryContext(text);
+        banter.respondToUser(text, "", memCtx, "", "会話", createOverlayBanterListener(persist, text));
+    }
+
     private void render(boolean open) {
         closeEditor();
         if (open && embodied != null) embodiedReset();
@@ -1542,7 +1672,7 @@ public final class MuseOverlay extends Service {
             params.gravity = Gravity.TOP | Gravity.LEFT;
             params.x = store.number("x", maxOffset(true) - Ui.dp(this, 60));
             params.y = store.number("y", maxOffset(false) / 3);
-            params.x = Math.max(0, Math.min(params.x, Math.max(0, maxOffset(true) - (badgeSize() + Ui.dp(this, 5)))));
+            params.x = Math.max(0, Math.min(params.x, Math.max(0, maxOffset(true) - (actorRowWidth() + Ui.dp(this, 5)))));
             params.y = Math.max(0, Math.min(params.y, maxOffset(false) - Math.max(badgeSize(), Ui.dp(this, 140))));
             int anchorX = params.x;
             LinearLayout characterRow = Ui.row(this);
@@ -1554,7 +1684,7 @@ public final class MuseOverlay extends Service {
             if (!bubble.isBlank()) {
                 var dm = getResources().getDisplayMetrics();
                 bubbleWidth = SpeechBubbleStyle.overlayBubbleWidthPx(
-                        dm.widthPixels, badgeSize(), Ui.dp(this, 20), Ui.dp(this, 272), Ui.dp(this, 140));
+                        dm.widthPixels, actorRowWidth(), Ui.dp(this, 20), Ui.dp(this, 272), Ui.dp(this, 140));
                 int maxBubbleH = SpeechBubbleStyle.overlayBubbleMaxHeightPx(dm.heightPixels, Ui.dp(this, 240));
                 TextView suggestion = Ui.text(this, bubble, store.number("bubbleText", 14), Ui.textColor());
                 suggestion.setMaxLines(Integer.MAX_VALUE);
@@ -1623,7 +1753,7 @@ public final class MuseOverlay extends Service {
                     params.x = Math.max(0, anchorX - badgeOffset);
                     characterRow.addView(bubbleBox, new LinearLayout.LayoutParams(bubbleWidth, -2));
                 } else {
-                    params.x = Math.min(anchorX, Math.max(0, maxOffset(true) - bubbleWidth - (badgeSize() + Ui.dp(this, 4))));
+                    params.x = Math.min(anchorX, Math.max(0, maxOffset(true) - bubbleWidth - (actorRowWidth() + Ui.dp(this, 4))));
                 }
             }
             badge = Ui.title(this, "", 13);
@@ -1644,6 +1774,32 @@ public final class MuseOverlay extends Service {
             breathe(character);
             badge.setContentDescription("Engawa チャットを開く");
             characterRow.addView(badge, badgeSize(), badgeSize());
+            if (DualItakoBanterCoordinator.enabled(store)) {
+                String faceB = dualFaceB.isEmpty() ? "happy" : dualFaceB;
+                shownDualB = faceB;
+                badgeB = Ui.title(this, "", 13);
+                badgeB.setGravity(Gravity.CENTER);
+                badgeB.setAlpha(store.number("characterOpacity", 100) / 100f);
+                badgeB.setTextColor(Ui.WOOD);
+                badgeB.setBackground(Ui.outlined(this, Ui.BUBBLE_BG, Ui.BORDER, 999));
+                var artB = CharacterPack.expression(this, faceB);
+                if (artB != null) {
+                    badgeB.setBackground(artB);
+                    badgeB.setText("");
+                } else {
+                    badgeB.setTextSize(36);
+                    badgeB.setTextColor(Ui.ACCENT);
+                    badgeB.setText(placeholder(faceB));
+                }
+                badgeB.setScaleX(-1f);
+                badgeB.setContentDescription("もう一人のイタコさん（長押しで掛け合い）");
+                TextView second = badgeB;
+                second.addOnLayoutChangeListener((view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) ->
+                        view.setPivotY(bottom - top));
+                badgeB.setOnClickListener(v -> triggerOverlayBanter());
+                badgeB.setOnLongClickListener(v -> { triggerOverlayBanter(); return true; });
+                characterRow.addView(badgeB, badgeSize(), badgeSize());
+            }
             if (bubbleBox != null && badgeOffset == 0) {
                 characterRow.addView(bubbleBox, new LinearLayout.LayoutParams(bubbleWidth, -2));
             }
@@ -2101,7 +2257,7 @@ public final class MuseOverlay extends Service {
         return horizontal ? bounds.width() : bounds.height();
     }
     private void boundPosition() {
-        int rowWidth = (badgeSize() + Ui.dp(this, 5)) + (!bubble.isBlank()
+        int rowWidth = (actorRowWidth() + Ui.dp(this, 5)) + (!bubble.isBlank()
                 ? Math.min(Ui.dp(this, 190), Math.max(Ui.dp(this, 90), maxOffset(true) - Ui.dp(this, 130))) : 0);
         params.x = Math.max(0, Math.min(params.x, Math.max(0, maxOffset(true) - rowWidth)));
         params.y = Math.max(0, Math.min(params.y, maxOffset(false) - Math.max(badgeSize(), Ui.dp(this, 140))));
@@ -2548,7 +2704,7 @@ public final class MuseOverlay extends Service {
         }
     }
     private void scheduleNarrativeSave() { main.removeCallbacks(saveNarrative); main.postDelayed(saveNarrative, 30000); }
-    void userSpeaking(){uxDirector.onUserSpeaking(true);userAt=SystemClock.uptimeMillis();awareness.userSpeech(userAt);voice.stop();cancelObservation();PlaybackService.kick();if(embodiedEnabled())embodiedEvent("user","","user:"+(SystemClock.uptimeMillis()/400L),"",true);}
+    void userSpeaking(){if(banter!=null)banter.interrupt();uxDirector.onUserSpeaking(true);userAt=SystemClock.uptimeMillis();awareness.userSpeech(userAt);voice.stop();cancelObservation();PlaybackService.kick();if(embodiedEnabled())embodiedEvent("user","","user:"+(SystemClock.uptimeMillis()/400L),"",true);}
 
     // A transition can happen while the IME is still open or before the service binds.
     // Re-arm only a missing observation. Do not reset the debounce timer on static screens.
@@ -4078,6 +4234,7 @@ public final class MuseOverlay extends Service {
         boolean ownsState = canPersist() && LifeHost.owns(life);
         boolean closingEpochValid = !wiped && store != null && store.clearEpoch() == openedEpoch;
         destroyed=true;
+        if (banter != null) banter.interrupt();
         if (mascotBridge != null) mascotBridge.markDestroyed();
         if (active == this) active = null;
         // Phase 14: session-scoped SHADOW counters and privacy-minimized log are cleared on stop/destroy.

@@ -181,12 +181,14 @@ final class Ai {
             body = new JSONObject().put("systemInstruction", new JSONObject().put("parts",
                     new JSONArray().put(new JSONObject().put("text", system))))
                     .put("contents", new JSONArray().put(new JSONObject().put("role", "user").put("parts", parts)))
-                    .put("generationConfig", new JSONObject().put("maxOutputTokens", stream ? 1200 : 550));
+                    .put("generationConfig", new JSONObject().put("maxOutputTokens",
+                            stream ? 1200 : ("dialogue".equals(request.task) ? 760 : 550)));
             url += "/models/" + model + (stream ? ":streamGenerateContent?alt=sse" : ":generateContent");
         } else if (deepseek) {
             body = selecting ? DeepSeekProtocol.selection(Rules.redact(request.user), Rules.redact(request.screen)) : DeepSeekProtocol.request(model, system, payload, image, stream, DeepSeekProtocol.deliberate(request.task,request.user));
             // Research client limits (persona.py / client.py): 420 tokens for a thought, 768 for a reflection.
             if (autonomy) body.put("max_tokens", request.task.equals("think") ? 420 : 768);
+            else if ("dialogue".equals(request.task)) body.put("max_tokens", 760);
             else if (labPrompts && "chat".equals(request.task))
                 body.put("max_tokens", PersonalityPromptAssembler.maxTokens(store.context(), "chat"));
             url += "/chat/completions";
@@ -357,6 +359,7 @@ final class Ai {
     }
 
     private static String system(Store store, String task) {
+        if ("dialogue".equals(task)) return DualItakoBanterCoordinator.systemPrompt(store);
         String name = store.text("name", CharacterProfile.ITAKO.name());
         String persona = CharacterProfile.configured(store).prompt();
         String common = Prompts.common(name, persona, false);
@@ -405,6 +408,7 @@ final class Ai {
                         .put("arg", request.user.contains("上げ") ? "up" : "down"))).toString()
                     : "{\"steps\":[]}";
             case "memory" -> "{\"kind\":\"summary\",\"body\":\"\",\"weight\":3}";
+            case "dialogue" -> DualItakoBanterCoordinator.mockJsonResponse(request.user, request.screen);
             default -> "【モック】" + (request.screen.isBlank() ? "質問を受け取りました。" : "画面の情報を含む質問を受け取りました。");
         };
     }
