@@ -42,10 +42,7 @@ public final class A7DialogueParser {
         if (raw.isEmpty()) return new Result(false, "empty_output", new ArrayList<>(), fence);
         Object root;
         try {
-            Parser p = new Parser(raw);
-            root = p.parseValue();
-            p.skipWs();
-            if (!p.eof()) return new Result(false, "json_error:trailing_data", new ArrayList<>(), fence);
+            root = parseJson(raw);
         } catch (Exception e) {
             return new Result(false, "json_error:" + e.getMessage(), new ArrayList<>(), fence);
         }
@@ -94,12 +91,27 @@ public final class A7DialogueParser {
         return Character.isWhitespace(c) || Character.isSpaceChar(c) || c == '\u0085' || c == '\ufeff';
     }
 
+    static Object parseJson(String raw) {
+        Parser parser = new Parser(raw);
+        Object root = parser.parseValue();
+        parser.skipWs();
+        if (!parser.eof()) throw new IllegalArgumentException("trailing_data");
+        return root;
+    }
+
     private static final class Parser {
         final String s; int i = 0;
         Parser(String s) { this.s = s; }
         boolean eof() { return i >= s.length(); }
         void skipWs() { while (i < s.length() && (s.charAt(i) == ' ' || s.charAt(i) == '\t' || s.charAt(i) == '\n' || s.charAt(i) == '\r')) i++; }
+        int depth;
         Object parseValue() {
+            if (++depth > 16) throw new IllegalArgumentException("nesting_limit");
+            Object value = readValue();
+            depth--;
+            return value;
+        }
+        Object readValue() {
             skipWs();
             if (eof()) throw new RuntimeException("unexpected_eof");
             char c = s.charAt(i);
@@ -125,6 +137,7 @@ public final class A7DialogueParser {
                 if (eof() || s.charAt(i) != '"') throw new RuntimeException("object_key_expected");
                 String k = parseString(); skipWs();
                 if (eof() || s.charAt(i) != ':') throw new RuntimeException("colon_expected");
+                if (m.containsKey(k)) throw new IllegalArgumentException("duplicate_key");
                 i++; Object v = parseValue(); m.put(k, v); skipWs();
                 if (eof()) throw new RuntimeException("unterminated_object");
                 char c = s.charAt(i++);
@@ -185,7 +198,8 @@ public final class A7DialogueParser {
                 while (i < s.length() && Character.isDigit(s.charAt(i))) i++;
             }
             String num = s.substring(st, i);
-            if (num.equals("-") || num.isEmpty()) throw new RuntimeException("bad_number");
+            if (!num.matches("-?(0|[1-9][0-9]*)(\\.[0-9]+)?([eE][+-]?[0-9]+)?"))
+                throw new IllegalArgumentException("bad_number");
             try { return new java.math.BigDecimal(num); } catch (Exception ex) { throw new RuntimeException("bad_number"); }
         }
     }

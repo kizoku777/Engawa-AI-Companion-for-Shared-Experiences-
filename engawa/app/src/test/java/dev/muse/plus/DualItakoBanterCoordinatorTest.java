@@ -189,7 +189,6 @@ public class DualItakoBanterCoordinatorTest {
         assertEquals(1, silence.size());
         assertTrue(silence.get(0).isSilence());
 
-        assertEquals("abc", DualItakoBanterCoordinator.stripCodeFence("```\nabc\n```"));
         assertTrue(DualItakoBanterCoordinator.parseModelJson("{\"events\":[]}", 1L, 1L).isEmpty());
     }
 
@@ -383,7 +382,7 @@ public class DualItakoBanterCoordinatorTest {
         for (DualItakoBanterCoordinator.BanterTurn t : chat.turns) assertTurnShape(t);
     }
 
-    @Test public void repeatedOfflineResponseFallsBackToDirectTurnsWithoutStalling() {
+    @Test public void repeatedOfflineResponsePreservesAllTurnsInHistory() {
         FakeScheduler scheduler = new FakeScheduler();
         AiRunnerProbe probe = new AiRunnerProbe();
         DualItakoBanterCoordinator coordinator = offlineCoordinator(scheduler, probe);
@@ -397,8 +396,7 @@ public class DualItakoBanterCoordinatorTest {
             for (DualItakoBanterCoordinator.BanterTurn t : listener.turns) assertTurnShape(t);
         }
         assertEquals(0, probe.calls.get());
-        assertTrue("4th identical variant should hit A3 dedup then direct fallback",
-                coordinator.session().duplicateRejectedCount() > 0);
+        assertEquals(16, coordinator.session().historySize());
         assertFalse(coordinator.isPlaying());
     }
 
@@ -471,7 +469,72 @@ public class DualItakoBanterCoordinatorTest {
         assertEquals(0, listener.finishedCount);
         assertFalse(coordinator.isPlaying());
         assertEquals(0, coordinator.session().undisplayedSize());
+        assertEquals(0, coordinator.session().historySize());
         assertTrue("withdrawConsent must stop speech output", speech.stopCalls >= 1);
+    }
+
+    @Test public void completeBatchesOnlyAndUserFirst() {
+        String raw = DualItakoBanterCoordinator.mockJsonResponse("こんにちは", "");
+        var events = DualItakoBanterCoordinator.parseModelJson(raw, 1, 2);
+        assertTrue(dev.engawa.dialogue.BanterResponse.playable(events, true));
+        assertFalse(dev.engawa.dialogue.BanterResponse.playable(List.of(events.get(1), events.get(0)), true));
+        assertFalse(dev.engawa.dialogue.BanterResponse.playable(List.of(events.get(0)), true));
+        for (String bad : List.of(raw.substring(0, raw.length() - 1), raw + raw,
+                raw.replace("\"speaker\":\"B\"", "\"speaker\":\"BAD\""),
+                raw.replace("\"speaker\":\"B\"", "\"speaker\":\"A\",\"speaker\":\"B\""),
+                raw.replace("\"speaker\":\"B\"", "\"speaker\":\"B\",\"other\":1"),
+                "{\"events\":[{\"speaker\":\"A\",\"text\":12}]}",
+                "{\"events\":[{\"speaker\":\"A\",\"text\":\"途中\"},{\"speaker\":\"B\"}]}")) {
+            assertTrue(DualItakoBanterCoordinator.parseModelJson(bad, 1, 2).isEmpty());
+        }
+    }
+
+    @Test public void stopCancelsPendingSpeechAndDoesNotSwallowQuestions() {
+        FakeScheduler scheduler = new FakeScheduler();
+        AiRunnerProbe probe = new AiRunnerProbe();
+        var coordinator = offlineCoordinator(scheduler, probe);
+        var previous = new RecordingListener();
+        coordinator.respondToUser("こんにちは", "", "", "", "会話", previous);
+        var stop = new RecordingListener();
+        coordinator.respondToUser("静かにして", "", "", "", "会話", stop);
+        scheduler.drain();
+        assertEquals(1, previous.turns.size());
+        assertTrue(stop.turns.isEmpty());
+        assertEquals(1, stop.finishedCount);
+        assertFalse(coordinator.isPlaying());
+        assertEquals(0, coordinator.session().historySize());
+        assertFalse(DualItakoBanterCoordinator.requestsSilence("動画の停止ボタンはどこ？"));
+        assertFalse(DualItakoBanterCoordinator.requestsSilence("静かな映画が好き"));
+        assertTrue(DualItakoBanterCoordinator.requestsSilence("二人とも、黙ってください。"));
+        assertEquals(0, probe.calls.get());
+    }
+
+    @Test public void missingEquationAsksForEvidenceBeforeAnyBanter() {
+        FakeScheduler scheduler = new FakeScheduler();
+        AiRunnerProbe probe = new AiRunnerProbe();
+        var coordinator = offlineCoordinator(scheduler, probe);
+        var listener = new RecordingListener();
+        coordinator.respondToUser("これ合ってる？", "ノートに連立方程式が3問。2問目で手が止まった。", "",
+                "", "勉強", listener);
+        scheduler.drain();
+        assertEquals(2, listener.turns.size());
+        assertTrue(listener.turns.get(0).text().contains("判断できません"));
+        assertTrue(listener.turns.get(1).text().contains("途中の式"));
+        assertEquals(0, probe.calls.get());
+    }
+
+    @Test public void dialoguePayloadRespectsContextConsent() throws Exception {
+        String question = "これ合ってる？";
+        String screen = "非共有画面";
+        String memory = "非共有履歴";
+        var restricted = new JSONObject(ApiPayload.build("dialogue", question, screen, memory, false, false));
+        assertEquals(question, restricted.getString("user_input"));
+        assertEquals("", restricted.getString("external_screen_data"));
+        assertEquals("", restricted.getString("context_data"));
+        var allowed = new JSONObject(ApiPayload.build("dialogue", question, screen, memory, true, false));
+        assertEquals(question, allowed.getString("user_input"));
+        assertEquals(screen, allowed.getString("external_screen_data"));
+        assertEquals(memory, allowed.getString("context_data"));
     }
 
     @Test public void systemPromptAndStaticDefaultsAreSafe() {

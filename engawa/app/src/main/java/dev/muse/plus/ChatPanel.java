@@ -127,7 +127,7 @@ final class ChatPanel {
     void recordUserMessageForBanter(String message, boolean persist) {
         if (message == null || message.isBlank()) return;
         addLine("あなた", message);
-        rememberForSession("あなた", message);
+        if (persist) rememberForSession("あなた", message);
         if (persist && save.isChecked() && store.flag("history")) {
             try {
                 var memory = CompanionMemory.get(store.context());
@@ -146,7 +146,7 @@ final class ChatPanel {
         String who = (speakerLabel == null || speakerLabel.isBlank()) ? name() : speakerLabel;
         addLine(who, body);
         lastAnswer = body;
-        rememberForSession(who, body);
+        if (persist && !hasScreenFrame) rememberForSession(who, body);
         if (persist && save.isChecked() && store.flag("history")) {
             String tagged = "【" + who + "】" + body;
             if (!hasScreenFrame) {
@@ -163,7 +163,7 @@ final class ChatPanel {
         generation++;
         if (job != null) job.cancel();
         job = null;
-        if (banter != null) banter.interrupt();
+        if (banter != null) banter.withdrawConsent();
         streamSpeech.stop();
         voice.stop();
         if (pending != null) {
@@ -246,7 +246,11 @@ final class ChatPanel {
             });
             return;
         }
-        if (!screen.isChecked()) { request(message, null, attempt); return; }
+        if (!screen.isChecked() || (DualItakoBanterCoordinator.enabled(store)
+                && DualItakoBanterCoordinator.requestsSilence(message))) {
+            request(message, null, attempt);
+            return;
+        }
         ScreenAccess access = ScreenAccess.active;
         if (access == null) { status.setText("ユーザー補助で Engawa をオンにしてください"); reply(status.getText().toString(),false); return; }
         status.setText("画面を確認中…");
@@ -386,7 +390,7 @@ final class ChatPanel {
                 : (frame.visionHint().isEmpty() ? frame.text() : frame.visionHint() + "\n" + frame.text());
         String image = frame == null ? "" : frame.image();
         boolean hasScreenFrame = frame != null;
-        String context = buildBanterMemoryContext(message);
+        String context = persist ? buildBanterMemoryContext(message) : "";
         banter.respondToUser(message, screenText, context, image, "会話",
                 new DualItakoBanterCoordinator.Listener() {
                     private String last = "";
@@ -417,7 +421,12 @@ final class ChatPanel {
                         status.setText(label());
                     }
                     @Override public void onError(String error) {
-                        if (attempt == generation) status.setText(label());
+                        if (attempt != generation) return;
+                        if (pending != null) conversation.removeView(pending);
+                        pending = null;
+                        if (draft().isBlank()) setInput(message);
+                        status.setText(error);
+                        reply(error, false);
                     }
                 });
     }

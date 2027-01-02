@@ -127,6 +127,13 @@ public final class A3ContinuousDialogueSession {
 
     public String buildPrompt(int nEvents) { return buildPrompt(nEvents, null); }
 
+    /** A verified batch is atomic. Shared phrases between speakers are normal in a dialogue. */
+    public void queueBanter(List<A3DialogueEvent> events, long genId) {
+        cancelLookahead();
+        generationId = genId;
+        undisplayed.addAll(events);
+    }
+
     public List<A3DialogueEvent> applyGenerated(List<A3DialogueEvent> events, long genId) {
         generationId = genId;
         List<A3DialogueEvent> accepted = new ArrayList<>();
@@ -203,7 +210,22 @@ public final class A3ContinuousDialogueSession {
 
     public int onUserInterrupt() { int n = undisplayed.size(); undisplayed.clear(); discarded += n; if (output != null) output.cancelGeneration(generationId); return n; }
     public int deleteMemory(String id) { int n = memory.deleteMemory(id); int q = undisplayed.size(); undisplayed.clear(); discarded += q; return n + q; }
-    public int withdrawConsent() { int n = memory.withdrawConsent(); int q = undisplayed.size(); undisplayed.clear(); discarded += q; return n + q; }
+    public int withdrawConsent() {
+        int n = memory.withdrawConsent();
+        int q = undisplayed.size();
+        undisplayed.clear();
+        discarded += q;
+        history.clear();
+        unresolved.clear();
+        recentScreenChanges.clear();
+        latestUser = null;
+        latestUserResolved = true;
+        screenDesc = "";
+        screenEvent = "";
+        currentTopic = "";
+        silenceUntilMs = 0;
+        return n + q;
+    }
     public void cancelLookahead() { int n = undisplayed.size(); undisplayed.clear(); discarded += n; }
     public void stop() { undisplayed.clear(); if (output != null) output.cancelAll(); }
     public String screenEvent() { return screenEvent; }
