@@ -286,7 +286,7 @@ final class Veranda extends FrameLayout {
     void onDualItakoModeChanged(boolean enabled) { applyDualModeChange(enabled); }
 
     private void applyDualModeChange(boolean enabled) {
-        banter.interrupt();
+        banter.withdrawConsent();
         clearBanterState();
         if (enabled) {
             ensureSecondActorArtLoaded();
@@ -309,12 +309,13 @@ final class Veranda extends FrameLayout {
             requestLayout();
         }
         director.onResumeSession();
-        String memCtx = chat.buildBanterMemoryContext("縁側 お茶 掛け合い");
+        String memCtx = chat.isSaveEnabled() ? chat.buildBanterMemoryContext("縁側 お茶 掛け合い") : "";
         banter.triggerBanter("縁側での2人イタコ掛け合い", "", memCtx, "", "雑談",
                 true, createBanterListener(false));
     }
 
     private void clearBanterState() {
+        thinking = false;
         banterFaceA = "";
         banterFaceB = "";
         banterActiveSpeaker = "";
@@ -645,11 +646,15 @@ final class Veranda extends FrameLayout {
             MuseOverlay.active.userText(clean, persist);
         }
         chat.recordUserMessageForBanter(clean, persist);
-        String memCtx = chat.buildBanterMemoryContext(clean);
-        banter.respondToUser(clean, "", memCtx, "", "会話", createBanterListener(persist));
+        String memCtx = persist ? chat.buildBanterMemoryContext(clean) : "";
+        banter.respondToUser(clean, "", memCtx, "", "会話", createBanterListener(persist, clean));
     }
 
     private DualItakoBanterCoordinator.Listener createBanterListener(boolean persistToChat) {
+        return createBanterListener(persistToChat, "");
+    }
+
+    private DualItakoBanterCoordinator.Listener createBanterListener(boolean persistToChat, String draft) {
         return new DualItakoBanterCoordinator.Listener() {
             @Override public void onThinking(String statusText) {
                 if (detached || editing()) return;
@@ -684,19 +689,28 @@ final class Veranda extends FrameLayout {
                 requestLayout();
             }
 
+            @Override public void onError(String message) {
+                clearBanterState();
+                if (detached || editing()) return;
+                if (editor.field.length() == 0) editor.field.setText(draft);
+                say(message, SpeechBubbleStyle.Emotion.CONFUSED, false);
+            }
+
             @Override public void onSequenceFinished(List<DualItakoBanterCoordinator.BanterTurn> deliveredTurns) {
                 thinking = false;
                 banterMouthUntilMs = 0L;
+                if (deliveredTurns.isEmpty()) {
+                    clearBanterState();
+                    hideBubble();
+                    return;
+                }
                 if (detached || editing() || bubble.getVisibility() != VISIBLE) {
                     clearBanterState();
                     return;
                 }
                 long linger = bubble.isExpanded() ? 8000L : 3200L;
                 removeCallbacks(hide);
-                postDelayed(() -> {
-                    clearBanterState();
-                    hideBubble();
-                }, linger);
+                postDelayed(hide, linger);
             }
         };
     }

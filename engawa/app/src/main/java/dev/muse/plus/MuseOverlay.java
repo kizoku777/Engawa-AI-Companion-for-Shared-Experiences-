@@ -52,7 +52,7 @@ public final class MuseOverlay extends Service {
                 PhoneTools.stop();
                 closeEditor();
                 if(quickChat!=null)quickChat.stop();
-                if (banter != null) banter.interrupt();
+                stopBanter();
                 answering=false;
                 saveLife();
                 saveNarrative.run();
@@ -103,7 +103,6 @@ public final class MuseOverlay extends Service {
     private TextView badgeB;
     private DualItakoBanterCoordinator banter;
     private String dualSpeaker = "", dualFaceA = "", dualFaceB = "", shownDualB = "";
-    private long dualMouthUntil = 0L;
     private boolean expanded;
     private String packageHint = "";
     private final java.util.ArrayDeque<String> recentSuggestions = new java.util.ArrayDeque<>();
@@ -314,7 +313,10 @@ public final class MuseOverlay extends Service {
                 String frame = routineAnimation == null ? null : routineAnimation.frameAt(life.elapsedInAction());
                 if (frame != null) expression = frame;
             }
-            expression = expressionPace.stabilizeFace(now, expression, speaking || animation != null || "sleep".equals(expression));
+            boolean secondSpeaking = "B".equals(dualSpeaker);
+            boolean firstSpeaking = speaking && !secondSpeaking;
+            if (!dualSpeaker.isEmpty()) expression = dualFaceA;
+            expression = expressionPace.stabilizeFace(now, expression, firstSpeaking || animation != null || "sleep".equals(expression));
             badge.setScaleY(nativePack() ? 1f : routineScale(routine, life.elapsedInAction()));
             if (nextBlink == 0) nextBlink = now + blinkInterval();
             boolean allowBlink = !store.flag("disableBlink") && !expression.equals("sleep");
@@ -324,7 +326,7 @@ public final class MuseOverlay extends Service {
                 nextBlink = now + (doubleBlink?290:blinkInterval());
             }
             boolean blink = allowBlink && now < blinkUntil;
-            String mouth = speaking && !store.flag("disableLipSync") && !expression.equals("sleep")
+            String mouth = firstSpeaking && !store.flag("disableLipSync") && !expression.equals("sleep")
                     ? voice.mouth(now) : "";
             if (animation != null) {
                 String frame = animation.frameAt(now - animationStarted);
@@ -346,7 +348,7 @@ public final class MuseOverlay extends Service {
                 }
                 String psdExpression = resolvePsdExpression(expression, activity, now);
                 mascotBridge.renderFrame(badge, expression, psdExpression, stage, life.elapsedInAction(),
-                        restMove != null && restMove.isRunning(), speaking, mouth, blink,
+                        restMove != null && restMove.isRunning(), firstSpeaking, mouth, blink,
                         !store.flag("disableBreathing"), saving,
                         store.number("gestureAmplitude", 75) / 75f,
                         posture.facing().name().toLowerCase(java.util.Locale.ROOT), posture.angle());
@@ -366,6 +368,8 @@ public final class MuseOverlay extends Service {
             if (badge.getBackground() instanceof android.graphics.drawable.LayerDrawable) badge.invalidate();
             if (badgeB != null && store != null && DualItakoBanterCoordinator.enabled(store)) {
                 String faceB = dualFaceB.isEmpty() ? "happy" : dualFaceB;
+                String mouthB = secondSpeaking && speaking && !store.flag("disableLipSync") ? voice.mouth(now) : "";
+                if (!mouthB.isEmpty()) faceB = mouthB;
                 if (!shownDualB.equals(faceB)) {
                     shownDualB = faceB;
                     var drawableB = CharacterPack.expression(MuseOverlay.this, faceB);
@@ -458,7 +462,7 @@ public final class MuseOverlay extends Service {
         visionFilter.clear();
         sceneMemoCache.invalidateAll();
         textCompressor.reset();
-        if (banter != null) banter.interrupt();
+        stopBanter();
     }
 
     /**
@@ -474,7 +478,7 @@ public final class MuseOverlay extends Service {
         // Phase 19 screen-understanding rows are derived from narrative/observation consent; drop them from
         // the live overlay path using the existing Store.delete cascade (Store-level withdrawal owns shared:*).
         try { if (store != null) SocialWebExperienceBridge.forgetScreenMemories(store); } catch (RuntimeException ignored) {}
-        if (banter != null) banter.interrupt();
+        stopBanter();
     }
 
     void prepareForWipe() {
@@ -808,11 +812,7 @@ public final class MuseOverlay extends Service {
 
     /** Adds or removes the experimental 2nd Itako on the resident overlay (called from settings/Veranda). */
     void onDualItakoModeChanged(boolean enabled) {
-        if (banter != null) banter.interrupt();
-        dualSpeaker = "";
-        dualFaceA = "";
-        dualFaceB = "";
-        dualMouthUntil = 0L;
+        stopBanter();
         shownDualB = "";
         if (destroyed || expanded || surface == null) return;
         boolean on = DualItakoBanterCoordinator.enabled(store);
@@ -829,13 +829,11 @@ public final class MuseOverlay extends Service {
 
             @Override public void onTurn(DualItakoBanterCoordinator.BanterTurn turn, boolean hasMore) {
                 if (destroyed || expanded || surface == null) return;
-                answering = false;
+                main.removeCallbacks(dismissBubble);
                 dualSpeaker = turn.speaker();
                 boolean aSpeaks = DualItakoBanterCoordinator.SPEAKER_A.equals(turn.speaker());
                 dualFaceA = aSpeaks ? turn.speakerFace() : turn.listenerFace();
                 dualFaceB = aSpeaks ? turn.listenerFace() : turn.speakerFace();
-                dualMouthUntil = SystemClock.elapsedRealtime()
-                        + Math.min(turn.holdMs() - 250L, 1100L + turn.text().length() * 75L);
                 if (quickChat != null) quickChat.recordBanterTurn(turn.speakerLabel(), turn.text(), persist, false);
                 bubbleStyle = "掛け合い";
                 bubbleEmotion = turn.bubbleEmotion();
@@ -849,17 +847,24 @@ public final class MuseOverlay extends Service {
             @Override public void onSequenceFinished(java.util.List<DualItakoBanterCoordinator.BanterTurn> deliveredTurns) {
                 answering = false;
                 dualSpeaker = "";
-                dualMouthUntil = 0L;
                 if (destroyed || expanded || surface == null) return;
                 state("待機中");
                 main.removeCallbacks(dismissBubble);
+                if (deliveredTurns.isEmpty()) {
+                    bubble = "";
+                    render(false);
+                    return;
+                }
                 long linger = Math.max(3200L,
                         SpeechBubbleStyle.readingDurationMs(bubble, bubbleEmotion, false));
                 main.postDelayed(dismissBubble, linger);
             }
 
             @Override public void onError(String message) {
-                if (!destroyed && failedDraft != null && !failedDraft.isEmpty()) quickDraft = failedDraft;
+                answering = false;
+                if (destroyed || expanded || surface == null) return;
+                if (failedDraft != null && !failedDraft.isEmpty()) quickDraft = failedDraft;
+                state(message);
             }
         };
     }
@@ -876,12 +881,12 @@ public final class MuseOverlay extends Service {
         if (destroyed || expanded || surface == null || !DualItakoBanterCoordinator.enabled(store)) return;
         if (quickChat == null) quickChat = new ChatPanel(this, voice, () -> openActivity("voice"));
         if (banter == null) banter = new DualItakoBanterCoordinator(store, voice);
-        answering = true;
         userSpeaking();
+        answering = true;
         mood.event("talk");
         gesture("glance", true, .45f);
         state("発言を検討中");
-        String memCtx = quickChat.buildBanterMemoryContext("常駐 掛け合い");
+        String memCtx = quickChat.isSaveEnabled() ? quickChat.buildBanterMemoryContext("常駐 掛け合い") : "";
         banter.triggerBanter("常駐画面での2人イタコ掛け合い", "", memCtx, "", viewingStatus(), true,
                 createOverlayBanterListener(false, ""));
     }
@@ -1579,20 +1584,21 @@ public final class MuseOverlay extends Service {
     }
 
     private void sendOverlayDual(String text) {
-        answering = true;
         userSpeaking();
+        answering = true;
         mood.event("talk");
         state("思考中");
         gesture("glance", true, .45f);
         boolean persist = quickChat.isSaveEnabled() && store.flag("history");
         quickChat.recordUserMessageForBanter(text, persist);
         if (banter == null) banter = new DualItakoBanterCoordinator(store, voice);
-        String memCtx = quickChat.buildBanterMemoryContext(text);
+        String memCtx = persist ? quickChat.buildBanterMemoryContext(text) : "";
         banter.respondToUser(text, "", memCtx, "", "会話", createOverlayBanterListener(persist, text));
     }
 
     private void render(boolean open) {
         closeEditor();
+        if (open) stopBanter();
         if (open && embodied != null) embodiedReset();
         if (chat != null) {
             carriedDraft = chat.draft();
@@ -2704,7 +2710,25 @@ public final class MuseOverlay extends Service {
         }
     }
     private void scheduleNarrativeSave() { main.removeCallbacks(saveNarrative); main.postDelayed(saveNarrative, 30000); }
-    void userSpeaking(){if(banter!=null)banter.interrupt();uxDirector.onUserSpeaking(true);userAt=SystemClock.uptimeMillis();awareness.userSpeech(userAt);voice.stop();cancelObservation();PlaybackService.kick();if(embodiedEnabled())embodiedEvent("user","","user:"+(SystemClock.uptimeMillis()/400L),"",true);}
+    private void stopBanter() {
+        if (banter == null) return;
+        if (banter.isPlaying()) answering = false;
+        banter.withdrawConsent();
+        dualSpeaker = "";
+        dualFaceA = "";
+        dualFaceB = "";
+    }
+
+    void userSpeaking() {
+        stopBanter();
+        uxDirector.onUserSpeaking(true);
+        userAt = SystemClock.uptimeMillis();
+        awareness.userSpeech(userAt);
+        voice.stop();
+        cancelObservation();
+        PlaybackService.kick();
+        if (embodiedEnabled()) embodiedEvent("user", "", "user:" + (userAt / 400L), "", true);
+    }
 
     // A transition can happen while the IME is still open or before the service binds.
     // Re-arm only a missing observation. Do not reset the debounce timer on static screens.
@@ -4234,7 +4258,7 @@ public final class MuseOverlay extends Service {
         boolean ownsState = canPersist() && LifeHost.owns(life);
         boolean closingEpochValid = !wiped && store != null && store.clearEpoch() == openedEpoch;
         destroyed=true;
-        if (banter != null) banter.interrupt();
+        stopBanter();
         if (mascotBridge != null) mascotBridge.markDestroyed();
         if (active == this) active = null;
         // Phase 14: session-scoped SHADOW counters and privacy-minimized log are cleared on stop/destroy.
